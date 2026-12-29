@@ -10,14 +10,22 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `arte.js`: sprites dos peixes, ícones, panoramas e mapa, tudo desenhado por código.
 - `barcos.js`: barcos da vista lateral.
 - `agua.js`: shader da vista lateral e da câmera submarina.
+- `clima.js`: clima contínuo (`CLIMA`): pressão, umidade, instabilidade, nuvem, vento, chuva e neblina por ruído com semente, mais eventos raros. Não usa tela; roda no node.
+- `mar.js`: estado do mar (`MAR`): altura, período e direção da onda do vento e da ondulação de longe. Não usa tela.
 - `oceano.js`: oceano FFT na CPU (classe `Ocean`), malhas 3D dos barcos e dos itens.
 - `fisica.js`: vento (`WIND`), linha Verlet (`Rope`), vara como viga elástica (`ROD`, ajustes em `ROD_FIS`), objetos do convés (`LOOSE`), itens boiando (`FLOATS`).
+- `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
 - `primeira.js`: render em primeira pessoa (`FP`), movimento do casco, câmera e foco do E.
+- `remo.js`: barco a remo (`NAV`): remos, física do casco, deriva, âncora, água no barco e a troca entre remar e pescar.
+- `pontos.js`: pontos de pesca invisíveis e cenário de perto (`LUGAR`): qualidade por maré e hora, esfriamento, abrigo do vento, colisão.
 - `jogo.js`: estado (`S` salvo em localStorage, `G` da sessão), regras, briga (`fightStep`), interface e entrada.
 - `remoto.js`: conexão entre TV e celular (`Remoto`). Único arquivo que conhece o PeerJS; usado pelo jogo e pelo controle.
 - `tv.js`: celular no lado do jogo (`CEL`): painel em Ajustes, aviso na tela, inclinação aplicada na vara e botões.
 - `compat.js`: aviso na tela inicial sem WebGL2 ou WebRTC. JavaScript antigo de propósito, para rodar em TV velha.
 - `controle.html` e `controle.js`: página do celular, aberta em `/controle`.
+- `painel.js`: painel de teste do clima, só com `?painel` ou Ctrl+Alt+C.
+- `api/turn.js`: função da Vercel que entrega o passe do servidor intermediário (TURN).
+- `testes/`: `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
 ## Pontos de entrada para um controle externo
@@ -27,6 +35,8 @@ Toda a ação passa por poucas funções e variáveis. O controle do celular dev
 - `G.lean` de -1 a 1: inclinação lateral da vara na briga.
 - `G.vx` (-1 a 1) e `G.vy` (radianos): giro da vara na tela fora da briga. Só visual, ficam em 0 na briga.
 - `FP.look.base`, `FP.look.ty`, `FP.look.tp`: direção do olhar.
+- `G.giro` de -1 a 1 e `G.freia`: virar e frear enquanto rema. `NAV.troca()` alterna remar e pescar.
+- `G.cel` (celular no comando, muda os textos) e `G.folga` (atraso da rede em segundos, descontado na fisgada e na linha).
 - `G.st`: estado atual (`idle`, `charge`, `fly`, `sink`, `nibble`, `bite`, `fight`, `haul`), útil para vibrar o celular.
 
 ## Celular como vara
@@ -39,10 +49,25 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Mouse, teclado e toque têm prioridade por 1,5 s depois de usados.
 - Exige HTTPS. No iPhone, a permissão do sensor precisa ser pedida dentro de um toque.
 
+### Conexão e gestos, feitos
+- Ordem do caminho: rede local, internet direta (STUN), intermediário (TURN). O WebRTC escolhe o melhor que abrir. A TV mostra o caminho e o atraso.
+- O TURN é o da Cloudflare. A chave fica em `TURN_KEY_ID` e `TURN_KEY_API_TOKEN`, nas variáveis de ambiente da Vercel, nunca no repositório, que é público. Sem elas, o jogo segue com os dois primeiros caminhos.
+- `?rede=turn` na TV força o intermediário, para testar.
+- Arremesso e fisgada são reconhecidos no celular (`gesto` em `controle.js`), pela velocidade com que a ponta desce ou sobe. A TV recebe contas (`a`, `h`), que aguentam envio perdido.
+- A TV manda ao celular o estado, a ordem da briga, a tensão e o fôlego (`conta` em `tv.js`).
+
 ### Ideias para depois, só quando pedirem
-- Arremessar com movimento brusco para a frente, com a força vinda do pico de aceleração (`devicemotion`). Fisgar com puxão para cima. Recolher com giro.
+- Recolher com giro.
 - Vibrar na mordida com `navigator.vibrate` (Android; o Safari do iPhone não oferece).
 - Testar o desempenho no navegador da TV. Alternativa segura: notebook no HDMI.
+
+## Mundo e clima
+- O barco fica sempre na origem. Andar muda `OFF` (`oceano.js`); o que está no mundo é desenhado menos `OFF`. `oc.at(x,z)` recebe posição a partir do barco.
+- Só o barco inicial (`S.boat==0`) tem remos. Nos outros, nada disso muda o jogo.
+- `?semente=123` repete a mesma partida. Sem ela, cada save tem a sua, guardada em `S.clima`.
+- As fases das ondas não mudam depois do `oc.build()`. Para mudar o mar, use `oc.espectro()` e `oc.longe()`, que não dão salto.
+- Nada de texto avisando clima, ponto de pesca ou peixe: o jogador percebe pela água, pelo céu e pelo som.
+- Vento e onda: `WIND.az` e `CLIMA.e.D` dizem de onde vêm.
 
 ## Cuidados
 - Não quebrar saves: a chave é `mare-funda-2`; novos campos entram em `NEW()`.
