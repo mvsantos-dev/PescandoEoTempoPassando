@@ -31,8 +31,11 @@ label{color:#fff;text-align:center;font-size:24px}
 #nivel i{position:absolute;z-index:1;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px var(--k)}
 #segurar{flex:1;min-height:120px;font-size:52px}#segurar small{display:block;font-size:22px}
 #segurar.on{background:var(--coral2)}
-.par{display:grid;grid-template-columns:1fr 1fr;gap:10px}.par button{min-height:84px}
-@media(orientation:landscape) and (max-height:520px){#jogar{max-width:none;display:grid;grid-template:auto 1fr auto/1fr 1fr;gap:10px}#jogar #sit{grid-column:1/-1}#nivel{align-self:center}#segurar{grid-row:2/4;grid-column:2}h1{font-size:36px}#entrar{gap:8px}}
+#segurar.alivia{background:var(--sun);color:var(--k);box-shadow:-3px 0 0 var(--k),3px 0 0 var(--k),0 -3px 0 var(--k),0 3px 0 var(--k),inset 0 -5px 0 #d9a51e}
+#briga{padding:22px 6px 12px;color:#fff}#tens{position:relative;height:40px;box-shadow:0 0 0 3px var(--k);background:linear-gradient(90deg,#5fa8c4 0 32%,#4fbf67 32% 78%,#ffb03a 78% 90%,#ff5d4a 90%)}#tens b{position:absolute;top:-8px;bottom:-8px;width:10px;margin-left:-5px;background:#fff;box-shadow:0 0 0 3px var(--k)}
+#folego{height:14px;margin:22px 0 6px;background:#0f2a33;box-shadow:0 0 0 3px var(--k)}#folego i{display:block;height:100%;background:#ff8fa0}
+.par{display:flex;gap:10px}.par button{flex:1;min-height:84px;padding:8px 4px;font-size:25px}
+@media(orientation:landscape) and (max-height:520px){#jogar{max-width:none;display:grid;grid-template:auto 1fr auto/1fr 1fr;gap:10px}#jogar #sit{grid-column:1/-1}#nivel,#briga{align-self:center}#segurar{grid-row:2/4;grid-column:2}h1{font-size:36px}#entrar{gap:8px}}
 </style>
 </head>
 <body>
@@ -46,8 +49,9 @@ label{color:#fff;text-align:center;font-size:24px}
 <main id="jogar" hidden>
   <div class="box" id="sit" role="status"><span id="st"></span><span id="ms"></span></div>
   <div id="nivel" aria-hidden="true"><i></i></div>
+  <div id="briga" aria-hidden="true" hidden><div id="tens"><b></b></div><div id="folego"><i></i></div>Fôlego do peixe</div>
   <button class="go" id="segurar">Segurar<small>arremessar, fisgar e recolher</small></button>
-  <div class="par"><button id="pegar">Pegar</button><button id="centro">Recentralizar</button></div>
+  <div class="par"><button id="pegar">Pegar</button><button id="remar" hidden>Remar</button><button id="centro">Centrar</button></div>
 </main>
 <noscript>Ative o JavaScript para usar o controle.</noscript>
 <script src="remoto.js"></script>

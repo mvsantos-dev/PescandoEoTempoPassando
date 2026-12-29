@@ -114,7 +114,7 @@ function down(){SND.on();if(G.modal||G.st=='menu'||G.st=='trip')return;G.held=tr
 function up(){G.held=G.rema=false;if(G.st=='charge'){const p=G.pow;G.perf=p>.93;const tp=tip(),x0=tp.x+10,reach=(W-12-x0)*Math.min(1,.86+BOATS[S.boat].cast*.5);G.fx0=tp.x;G.fy0=tp.y;G.fx1=x0+reach*(.08+.92*p);G.ft=0;G.D0=3+15*p;G.pw=p;G.az=FP.look.y+FP.st.yaw;G.st='fly';SND.cast();if(G.perf)toast('Arremesso perfeito!','hot')}}
 function landHot(){G.hot=false;if(!fpOn()||!G.hs)return;const D=B3[S.boat].zf*.55+2+G.D0;if(Math.abs(Math.atan2(Math.sin(G.az-G.hs.az),Math.cos(G.az-G.hs.az)))<.24&&Math.abs(D-G.hs.d)<G.hs.d*.34){G.hot=true;toast('Caiu no meio do cardume!','hot');for(let i=0;i<6;i++){spawn(true);const f=fish[fish.length-1];if(f){f.x=clamp(G.hx+rnd(-60,60),6,W-6);f.life=30;f.cd=rnd(.5,2.5)}}}}
 function reset(){G.hot=false;G.lean=0;G.st='idle';G.f=null;G.o=null;G.F=null;G.perf=false}
-function hookIt(){const f=G.f,perf=G.bw-G.nt<.3;SND.bite();G.st='fight';
+function hookIt(){const f=G.f,perf=G.bw-G.nt-(G.folga||0)<.3;SND.bite();G.st='fight';
  const pw=E.pw*[.7,1,1.3,1.6,2.05][f.sp.r]*(.85+.35*f.q);G.F={ratio:pw/rod().pw,stam:perf?.75:1,T:.42,mode:'rest',mt:perf?1.6:1.1,over:0,slack:0,dir:.9,perf,r:f.sp.r,cafe:S.cafe>0?1.4:1,sp:f.sp,jump:0,side:pick([-1,1])};G.lean=0;if(S.cafe>0)S.cafe--;f.st='hook';
  if(perf){toast('Fisgada perfeita! O peixe já começa cansado.','hot');prog('perf')}burst(f.x,f.y,'#ffffff',10)}
 // Física da briga: separada para poder ser testada
@@ -128,7 +128,7 @@ function fightStep(F,hold,dt,lean=0,extra=0){
  if(hold)F.stam-=(F.mode=='pull'?.06:.04)*(zone?1.7:1)*F.cafe/Math.sqrt(Math.max(.35,F.ratio))*dt;else if(F.mode=='pull')F.stam-=.03*dt;
  F.stam=clamp(F.stam,0,1);F.over=F.T>=.995?F.over+dt:Math.max(0,F.over-dt*2);F.slack=F.T<.04&&!hold?F.slack+dt:0;
  const base=rod().reel;F.vr=hold?base*.62*(F.mode=='pull'?.2:1)*(zone?1.25:1)*(F.stam<=0?1.5:1):0;F.va=F.mode=='pull'?(hold?10:34)*Math.sqrt(k):0;
- return F.over>.28?'quebrou':F.slack>1.9?'escapou':null}
+ return F.over>.28+(G.folga||0)?'quebrou':F.slack>1.9?'escapou':null}
 function lose(msg,line){SND[line?'snap':'lose']();if(S.combo>=3)msg+=' Sequência de '+S.combo+' perdida.';S.combo=0;flee(G.f);toast(msg);reset();dock();save()}
 function stepFight(dt){const F=G.F,f=G.f,tp=tip(),tx=tp.x+3,ty=3;if(fpOn()&&F.T>.08)F.T=clamp(F.T+(G.tv||0)*.2*dt,.05,1);const r=fightStep(F,G.held,dt,fpOn()?G.lean||0:0,(G.bail||0)>.6?.22:0);
  let dx=tx-f.x,dy=ty-f.y,d=Math.hypot(dx,dy)||1;f.x+=dx/d*F.vr*dt;f.y+=dy/d*F.vr*dt;
@@ -186,7 +186,7 @@ function update(dt){
   if(G.hy<=1){if(hv){splash(G.hx,8);gotObj(G.o)}else reset()}
   else if(hv){G.o.x=G.hx;G.o.y=G.hy+6}else{const o=objs.find(o=>Math.hypot(o.x-G.hx,o.y-G.hy)<8);if(o&&!G.f){G.o=o;G.st='haul';SND.nib();toast(o.k=='bau'?'Prendeu num baú! Segure para puxar.':'Prendeu em algo… segure para puxar.')}}}
  else if(G.st=='nibble'){ta=.55;G.nt-=dt;G.ng-=dt;G.nk-=dt;bend=.12;if(G.nk<=0){SND.nib();FP.nib();G.nk=rnd(.18,.4);bend=.4;burst(G.hx,G.hy,'#ffffff',2)}if(G.nt<=0){G.st='bite';G.bw=G.nt=(1.15-G.f.sp.r*.1)*(has('boia')?1.4:1);SND.bite();SND.plop();FP.morde();useBait()}}
- else if(G.st=='bite'){ta=.5;bend=.7;G.nt-=dt;if(G.nt<=0){flee(G.f);G.f=null;G.st='sink';toast('Demorou! O peixe levou a isca.');SND.lose();S.combo=0;hud()}}
+ else if(G.st=='bite'){ta=.5;bend=.7;G.nt-=dt;if(G.nt<=-(G.folga||0)){flee(G.f);G.f=null;G.st='sink';toast('Demorou! O peixe levou a isca.');SND.lose();S.combo=0;hud()}}
  else if(G.st=='fight'){ta=.95;bend=.3+G.F.T*1.1;stepFight(dt)}
  G.ang+=(ta-G.ang)*Math.min(1,dt*(G.st=='fly'?18:7));G.bend+=(bend-G.bend)*Math.min(1,dt*9);
  for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g)p.vy+=p.g*dt;if(p.b&&p.y<2)p.l=0}parts=parts.filter(p=>p.l>0);
@@ -270,9 +270,10 @@ function dock(){const mr=S.miss.filter(m=>m.c>=m.n).length,b=BAITS[S.bait];const
 // números e textos de ajuda saem da tela depois dos primeiros peixes; o comando e a barra da briga ficam
 const novato=()=>S.catches<3,noFundo=()=>G.hy>=bed.bed(clamp(G.hx,0,W-1))-3.6;
 const HINT={idle:()=>S.catches<3?(fpOn()?'Mire na água, segure para carregar e solte para arremessar':'Segure na água para carregar o arremesso e solte no alto'):'Segure e solte para arremessar',charge:()=>'Solte com a barra cheia',sink:()=>fpOn()?(noFundo()?'A linha afrouxou: a isca está no fundo. Segure para subir':'A isca afunda sozinha. Segure para subir e fique de olho na boia'):'A isca afunda sozinha. Segure para subir e leve até um peixe',nibble:()=>'Está beliscando… espere',bite:()=>'Agora! Toque para fisgar',haul:()=>'Segure para puxar'};
+const HCEL={idle:()=>'Levante o celular e jogue para a frente, como uma vara. Ou segure e solte o botão',bite:()=>'Agora! Puxe o celular para cima ou toque no botão'};
 function ui(){const un0=['sink','nibble','bite','fight','haul'].includes(G.st);if(cv.hidden!=fpOn()){cv.hidden=fpOn();for(const d of labs)d.style.display='none'}fv.hidden=!fpOn();const fo=fpOn()&&!G.modal&&G.st!='menu'&&G.st!='fight'&&G.st!='bite'?FP.foc:null,ab=$('#act');ab.hidden=!fo;if(fo){const t=ACT[fo.k](fo);if(ab.dataset.t!=t){ab.dataset.t=t;ab.innerHTML='<b>E</b> '+t}ab.style.transform='translate('+Math.round(clamp(fo.x*FP.scl,110,innerWidth-110))+'px,'+Math.round(clamp(fo.y*FP.scl-74,60,innerHeight-190))+'px) translateX(-50%)'}const f=G.st=='fight'&&G.F,on=!G.modal&&G.st!='menu';$('#power').hidden=G.st!='charge';if(G.st=='charge'){const i=$('#power i');i.style.width=G.pow*100+'%';i.style.background=G.pow>.93?'#ff5d4a':'#ffd23f'}
- $('#fight').hidden=!f;if(f){const c=$('#cmd'),p=f.mode=='pull',tx=f.jump?'Saltou! Solte!':p&&f.T>.5&&G.held?'Solte!':p?(fpOn()?((G.lean||0)*-f.side>.3?'Isso, segure firme!':'Puxe a vara para a '+(f.side>0?'esquerda':'direita')+'!'):'Ele está puxando'):f.warn?'Cuidado…':'Recolha!';if(c.textContent!=tx)c.textContent=tx;c.className=p||f.warn?'pull':'';$('#tens b').style.left=f.T*100+'%';$('#stam i').style.width=f.stam*100+'%';$('#fn').textContent=S.album[f.sp.id]||has('sonar')?f.sp.n:'O que será?';$('#fd').textContent='Fôlego do peixe'}
- const h=G.st=='idle'&&NAV.remo?NAV.dica:novato()&&HINT[G.st];$('#hint').hidden=!(on&&h);if(h){const t=h();if($('#hint').textContent!=t)$('#hint').textContent=t}
+ $('#fight').hidden=!f;if(f){const c=$('#cmd'),p=f.mode=='pull',tx=f.jump?'Saltou! Solte!':p&&f.T>.5&&G.held?'Solte!':p?(fpOn()?((G.lean||0)*-f.side>.3?'Isso, segure firme!':(G.cel?'Incline para a ':'Puxe a vara para a ')+(f.side>0?'esquerda':'direita')+'!'):'Ele está puxando'):f.warn?'Cuidado…':'Recolha!';if(c.textContent!=tx)c.textContent=tx;f.cmd=tx;c.className=p||f.warn?'pull':'';$('#tens b').style.left=f.T*100+'%';$('#stam i').style.width=f.stam*100+'%';$('#fn').textContent=S.album[f.sp.id]||has('sonar')?f.sp.n:'O que será?';$('#fd').textContent='Fôlego do peixe'}
+ const h=G.st=='idle'&&NAV.remo?NAV.dica:novato()&&(G.cel&&HCEL[G.st]||HINT[G.st]);$('#hint').hidden=!(on&&h);if(h){const t=h();if($('#hint').textContent!=t)$('#hint').textContent=t}
  const dp=$('#depth'),un=['sink','nibble','bite','fight','haul'].includes(G.st);dp.hidden=!(on&&un&&novato());if(un&&novato()){const m=Math.max(0,G.hy/E.dp*E.m),lim=G.hy>=lineD()-1&&LINES[S.line].d<E.dp-7;dp.innerHTML=(E.m>99?fmt(Math.round(m/10)*10):m.toFixed(1).replace('.',','))+' m'+(lim?'<small>fim da linha</small>':'')}}
 
 let tab={loja:'vara',album:0},selA=null;

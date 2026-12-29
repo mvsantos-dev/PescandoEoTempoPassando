@@ -24,6 +24,7 @@ const NAV=(()=>{
  function comando(){const o={l:0,r:0,s:0};if(!remo||e<.9||G.modal||G.st!='idle')return o;
   if(keys.w)o.l=o.r=1;if(keys.a)o.l=1;if(keys.d)o.r=1;if(keys.s)o.s=1;let t=0;
   for(const p of dedos.values())if(!p.olha&&performance.now()-p.t>130){t=1;if(p.l)o.l=1;if(p.r)o.r=1}
+  if(G.rema&&G.freia){o.s=1;return o}
   if(G.rema&&!t&&!dedos.size){const g=G.giro||0;o.l=clamp(1+(g+.22)*1.7,0,1);o.r=clamp(1-(g-.22)*1.7,0,1)}return o}
 
  // ---------- Remar ou pescar ----------
@@ -42,14 +43,14 @@ const NAV=(()=>{
  function pa(o,i,dt,cmd,u){const liga=i?cmd.r:cmd.l,re=cmd.re,freia=cmd.s&&!re,on=liga>.05||re||freia;if(on&&o.act<.12&&!freia)o.f=re?NAGUA+.03:.93;
   o.act+=((on?1:0)-o.act)*Math.min(1,dt*(on?9:6));let az=o.az,agua=0,pena=1.3;
   if(freia){az=1.36;agua=1;pena=0}
-  else if(on||o.act>.15){o.f+=dt/CICLO*(re?-.85:1)*(on?Math.max(.35,re?1:liga):.6);o.f=(o.f%1+1)%1;const q=o.f/NAGUA;if(o.f<NAGUA){az=AZ0+(AZ1-AZ0)*(.5-.5*Math.cos(q*Math.PI));agua=sv(0,.12,q)*(1-sv(.88,1,q));pena=0}else{const r=(o.f-NAGUA)/(1-NAGUA);az=AZ1+(AZ0-AZ1)*sv(0,1,r);pena=1.3*sv(.02,.25,r)*(1-sv(.78,.98,r))}}
+  else if(on||o.act>.15){o.f+=dt/CICLO*(re?-.85:1)*(on?1:.6);o.f=(o.f%1+1)%1;const q=o.f/NAGUA;if(o.f<NAGUA){az=AZ0+(AZ1-AZ0)*(.5-.5*Math.cos(q*Math.PI));agua=sv(0,.12,q)*(1-sv(.88,1,q));pena=0}else{const r=(o.f-NAGUA)/(1-NAGUA);az=AZ1+(AZ0-AZ1)*sv(0,1,r);pena=1.3*sv(.02,.25,r)*(1-sv(.78,.98,r))}}
   const a0=o.az;o.az+=(az-o.az)*Math.min(1,dt*16);o.va=(o.az-a0)/dt;o.el+=(EL_AR+(EL_AGUA+o.aj-EL_AR)*agua*o.act-o.el)*Math.min(1,dt*20);o.rl+=(pena*(freia?0:1)+(on?0:(1.3-pena)*(1-o.act))-o.rl)*Math.min(1,dt*16);
   const x=o.d*(APOIO[0]+Math.sin(o.az)*Math.cos(o.el)*PA),z=APOIO[2]+Math.cos(o.az)*Math.cos(o.el)*PA,y=APOIO[1]+Math.sin(o.el)*PA,p=o.pos=noMundo([x,y,z]),ag=FP.height(p[0],p[2]),na=e>.9?clamp((ag+.09-p[1])/.13,0,1):0;
   // o remador procura a superfície: a pá sobe e desce com a onda
   o.aj=clamp(o.aj+(agua>.5?(ag-.05-p[1])*dt*9:-o.aj*dt*2),-.4,.25);
   // velocidade da pá em relação à água; só há força com ela molhada
   // De lado ela corta sem arrastar, e quem rema não deixa a pá segurar o barco no começo da puxada
-  const rel=o.va*Math.sin(o.az)*PA-u,chapa=Math.cos(o.rl)**2*(on&&!freia&&rel*(re?-1:1)<0?.1:1);o.forca=na*chapa*Math.abs(Math.sin(o.az))*K*rel*(Math.abs(rel)+(freia?.8:.25));
+  const rel=o.va*Math.sin(o.az)*PA-u,chapa=Math.cos(o.rl)**2*(on&&!freia&&rel*(re?-1:1)<0?.1:1);o.forca=(on&&!re&&!freia?liga:1)*na*chapa*Math.abs(Math.sin(o.az))*K*rel*(Math.abs(rel)+(freia?.8:.25));
   const X=p[0]+OFF.x,Z=p[2]+OFF.z,ff=clamp(Math.abs(rel)/2,.2,1);
   if(na>.4&&o.na<=.4){SND.agua(.35+.5*ff);SIN.anel(X,Z,.75,1.3,.7);for(let k=0;k<6;k++)FP.pinga([p[0],p[1]+.12,p[2]],[rnd(-.7,.7)-Math.sin(h)*.5,rnd(.7,1.9)*ff,rnd(-.7,.7)-Math.cos(h)*.5],rnd(.3,.55))}
   if(na<=.4&&o.na>.4){if(ff>.25)SIN.redemoinho(X,Z,.24+.16*ff,.95);SIN.espuma(X,Z,.22,1.8,.7);SND.agua(.18);if(Math.random()<.3)SND.creak()}
@@ -101,7 +102,7 @@ const NAV=(()=>{
  function cabo(){if(!anc||S.boat!=0)return null;const a=noMundo([0,.8,2.42]),x=anc.x-OFF.x,z=anc.z-OFF.z,dx=x-a[0],dz=z-a[2],d=Math.hypot(dx,dz)||.01,k=Math.min(d,1.5)/d,b=[a[0]+dx*k,0,a[2]+dz*k];b[1]=FP.height(b[0],b[2]);return[a,b]}
  // onde a vara descansa enquanto se rema: apoiada nos bancos, com a ponta para a proa
  const descanso=()=>[[-.16,.35,-.6],[-.02,.19,1]];
- const dica=()=>!remo||andou>45?null:()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure para remar e incline o celular para virar':G.touch?'Segure no meio para remar. Nos lados, rema com um remo só':'W rema com os dois. A e D remam com um só. S freia';
+ const dica=()=>!remo||andou>45?null:()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure o botão para remar e incline o celular para virar. Aponte para baixo para frear':G.touch?'Segure no meio para remar. Nos lados, rema com um remo só':'W rema com os dois. A e D remam com um só. S freia';
 
  const bt=document.createElement('button');bt.id='remar';bt.hidden=true;bt.onclick=()=>{troca();bt.blur()};document.getElementById('side').prepend(bt);
  return{step,reset,alaga,desenha,cabo,descanso,alvos,usa,troca,modo,ancora,pode,get dica(){return dica()},get e(){return e},get h(){return h},get ac(){return ac},get tq(){return tq},get corpo(){return corpo},get remo(){return remo},get anc(){return anc},get solto(){return pode()&&!anc},corrente,get vel(){return Math.hypot(v.x,v.z)},get giro(){return w},get remos(){return R},poe(x,z,a=h){move(x-OFF.x,z-OFF.z);h=a;v={x:0,z:0};w=0},get livre(){return!remo&&e<.35}}})();

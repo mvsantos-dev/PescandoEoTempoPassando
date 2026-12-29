@@ -2,7 +2,11 @@
 // Não sabe como a conexão funciona (isso é do remoto.js). No jogo, só usa down, up, act, G.lean, G.vx, G.vy e FP.look.
 //
 // O celular manda {n: número do envio, x: graus para o lado, y: graus para cima (x e y faltam no envio só de botão),
-// s: segurando (0 ou 1), c: quantas vezes apertou Segurar, p: quantas vezes apertou Pegar}.
+// s: segurando (0 ou 1), c: quantas vezes apertou Segurar, p: Pegar, r: Remar ou Pescar,
+// a: quantos arremessos fez com o movimento, f: força do último (0 a 1), h: quantas fisgadas}. São contas, e não avisos soltos,
+// porque um envio pode se perder: o próximo traz a mesma conta e nada fica para trás.
+// O movimento é reconhecido no celular. Assim o arremesso e a fisgada chegam prontos, mesmo com a rede lenta.
+// A TV responde {e: estado do jogo, r: remando (1), pescando (0) ou sem remos (-1), l: rede lenta, e na briga k: ordem, q: 1 se é para aliviar, T: tensão, v: fôlego}.
 const CEL=(()=>{
  const GUARDA='mare-funda-celular';                       // só o código, fora do save do jogo
  const LADO=25,CIMA=30;                                   // graus de inclinação para chegar ao máximo
@@ -11,7 +15,7 @@ const CEL=(()=>{
  const VEZ=1500;                                          // ms de prioridade para mouse, teclado ou toque
  const lerp=(dt,v)=>1-Math.exp(-dt*v);
  let lig=null,est={st:'desligado',codigo:''},ax=0,ay=0,x=0,y=0,w=0,fx=1,fy=1,ant=0;
- let ult=-1,novo=true,c0=0,p0=0,seg=false,local=0,preso=false,mx=-1,my=-1;
+ let ult=-1,novo=true,c0=0,p0=0,r0=0,a0=0,h0=0,lento=false,dito='',disse=0,seg=false,local=0,preso=false,mx=-1,my=-1;
 
  // ---------- Quem está no comando ----------
  const usou=()=>{local=performance.now()+VEZ};
@@ -27,25 +31,36 @@ const CEL=(()=>{
   down()}
  function solta(){seg=false;if(!preso)up()}
  function pega(){if(G.modal&&G.modal!='card')close_();else act()}
+ // o arremesso já vem com a força. Se o botão estava seguro, vale a força do movimento
+ function arremessa(f){if(preso||G.modal||!NAV.livre)return;if(G.st=='idle')down();if(G.st!='charge')return;G.pow=clamp(+f||0,.12,1);up()}
+ function fisga(){if(preso||G.modal||G.st!='nibble'&&G.st!='bite')return;down();if(!seg)up()}
  function dados(m){if(!(m.n>ult))return;ult=m.n;if('x'in m){ax=clamp(+m.x/LADO||0,-1,1);ay=clamp(+m.y/CIMA||0,-1,1)}
-  if(novo){novo=false;c0=m.c;p0=m.p}
+  if(novo){novo=false;c0=m.c;p0=m.p;r0=m.r;a0=m.a;h0=m.h}
   if(m.c>c0){c0=m.c;if(seg)solta();aperta();if(!m.s)solta()}else if(m.s&&!seg)aperta();else if(!m.s&&seg)solta();
+  if(m.a>a0){a0=m.a;arremessa(m.f)}if(m.h>h0){h0=m.h;fisga()}if(m.r>r0){r0=m.r;NAV.troca()}
   if(m.p>p0){p0=m.p;pega()}}
 
  // ---------- Inclinação ----------
  function quadro(t){requestAnimationFrame(quadro);const dt=clamp((t-ant)/1000,0,.05);ant=t;
-  const livre=performance.now()>local,on=est.st=='ligado'&&livre,briga=G.st=='fight',arr=G.st=='charge'||G.st=='fly';
-  w+=((on?1:0)-w)*lerp(dt,7);x+=(ax-x)*lerp(dt,20);y+=(ay-y)*lerp(dt,20);
+  const livre=performance.now()>local,on=est.st=='ligado'&&livre,rema=NAV.remo,briga=G.st=='fight',arr=G.st=='charge'||G.st=='fly';
+  conta(t);G.cel=on;G.folga=on?Math.min(.35,(est.atraso||0)/1000):0;
+  // rede lenta chega aos trancos: suaviza mais
+  const m=lento?11:20;w+=((on?1:0)-w)*lerp(dt,7);x+=(ax-x)*lerp(dt,m);y+=(ay-y)*lerp(dt,m);G.giro=rema&&on?x:0;G.freia=rema&&on&&y<-.75;
   // na briga a vara obedece só ao G.lean, como no mouse; no arremesso ela já sobe sozinha
   fx+=((briga?0:1)-fx)*lerp(dt,8);fy+=((briga?0:arr?.3:1)-fy)*lerp(dt,8);
   if(w<.002){G.vx=G.vy=0;return}
   G.vx=x*w*fx;G.vy=y*w*fy*(y>0?VARA_CIMA:VARA_BAIXO);
   if(!livre||G.st=='menu')return;const k=on?1:w;      // sem sinal, a vara volta ao centro aos poucos
   if(on)G.touch=true;                                  // o alvo do Pegar passa a ser o centro da tela
-  if(briga)G.lean=x*k;else{LK.ty=x*k*OLHO_X;LK.tp=y*k*(y>0?OLHO_CIMA:OLHO_BAIXO)}}
+  if(briga)G.lean=x*k;else{LK.ty=x*k*OLHO_X*(rema?.45:1);LK.tp=y*k*(y>0?OLHO_CIMA:OLHO_BAIXO)}}
+
+ // ---------- O que o celular precisa saber ----------
+ function conta(t){if(est.st!='ligado')return;const a=est.atraso||0;lento=a>(lento?60:90);
+  const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal?'tela':G.st,r:NAV.pode()?NAV.remo?1:0:-1,l:lento?1:0};if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
+  const s=JSON.stringify(o),mudou=s!=dito;if(!mudou&&t-disse<(F?100:600)||t-disse<30)return;if(F){o.T=Math.round(F.T*100)/100;o.v=Math.round(F.stam*100)/100}dito=s;disse=t;lig.envia(o)}
 
  // ---------- Conexão ----------
- function mudou(e){const antes=est.st;est=e;try{sessionStorage.setItem(GUARDA,e.codigo)}catch(_){}
+ function mudou(e){const antes=est.st;est=e;document.body.classList.toggle('cel',e.st=='ligado');try{sessionStorage.setItem(GUARDA,e.codigo)}catch(_){}
   if(e.st=='ligado'&&antes!='ligado'){ult=-1;novo=true;toast('Celular conectado!','hot');if(G.modal=='celular')close_()}
   if(e.st!='ligado'&&antes=='ligado'){if(seg)solta();toast('O celular perdeu o sinal. Reconectando…')}
   mostra()}
@@ -53,13 +68,14 @@ const CEL=(()=>{
 
  // ---------- Tela ----------
  document.head.append(el('style','',`#cel{margin:3px;padding:6px 12px;font-size:18px;line-height:1.2;max-width:230px}#cel small{display:block;font-size:18px;color:var(--mute)}#cel.mal{background:var(--sun)}
+body.cel #fight{width:min(680px,86vw)}body.cel #cmd{font-size:60px;margin-bottom:18px}body.cel #tens{height:34px}body.cel #stam{height:14px}body.cel #fl{font-size:26px}
 #pcel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}#pcel canvas{width:264px;height:264px;background:#fff;box-shadow:0 0 0 3px var(--k)}
 #pcel .cod{font-size:84px;line-height:1;letter-spacing:.12em;color:var(--coral2)}#pcel p{font-size:22px;margin:0 0 10px}#pcel .sit{background:var(--soft);padding:10px 12px;margin:12px 0 0}#pcel .sit.mal{background:#ffe99a}
 @media(max-width:640px){#pcel{grid-template-columns:1fr;justify-items:center;text-align:center}}`));
  const chip=el('div','box');chip.id='cel';chip.hidden=true;$('#side').append(chip);
  const mal=()=>est.st=='caiu'||est.st=='falhou';
  function texto(){const a=est.atraso;return{desligado:['Celular desligado',''],abrindo:['Preparando a conexão…',''],esperando:['Esperando o celular','Código '+est.codigo],ligando:['Celular encontrado','Abrindo a conexão…'],
-  ligado:['Celular conectado',a==null?'Medindo o atraso…':'Atraso: '+a+' ms'],caiu:['Celular sem sinal','Reconectando… Código '+est.codigo],falhou:['Celular não conectou',(est.motivo||'')+' '+(est.dica||'')]}[est.st]}
+  ligado:['Celular conectado',a==null||!est.rota?'Medindo o atraso…':est.rota[0].toUpperCase()+est.rota.slice(1)+', '+a+' ms'],caiu:['Celular sem sinal','Reconectando… Código '+est.codigo],falhou:['Celular não conectou',(est.motivo||'')+' '+(est.dica||'')]}[est.st]}
  function mostra(){const[a,b]=texto();chip.hidden=!lig;chip.className='box'+(mal()?' mal':'');chip.textContent=a;if(b)chip.append(el('small','',esc(b)));
   const s=$('#pcel .sit');if(s){s.className='sit'+(mal()?' mal':'');s.textContent=a+(b?(/…$/.test(a)?' ':'. ')+b:'');const c=$('#pcel .cod');if(c.textContent!=est.codigo){c.textContent=est.codigo;qr()}}}
  // Na Vercel e no "npx serve" a página é /controle. No servidor do Python, só existe /controle.html
@@ -72,7 +88,7 @@ const CEL=(()=>{
  function linha(){row(show(rodIcon(S.rod),3),'<b>Celular como vara</b><p>'+(est.st=='ligado'?'Conectado. '+texto()[1]+'.':'Jogue do sofá, inclinando o celular.')+'</p>',est.st=='ligado'?'Ver conexão':'Conectar celular',()=>{SND.click();G.modal='celular';render()},false,false,true)}
  function painel(B,ti){ti.textContent='Conectar celular';const f=Remoto.falta();
   if(f){B.append(el('div','info','<b>Este navegador não tem '+f+'</b><p>Sem isso, o celular não consegue se conectar. Abra o jogo num notebook ligado na TV pelo cabo HDMI, no Chrome, Edge ou Safari. Mouse, teclado e toque continuam funcionando aqui.</p>'));return}
-  liga();const p=el('div','','<canvas aria-label="QR code do controle"></canvas><div><p>1. Aponte a câmera do celular para o QR code e abra o link.</p><p>2. Toque em Começar e permita o sensor.</p><p>Sem câmera? Abra <b>'+esc(pagina().replace(/^https?:\/\//,''))+'</b> e digite:</p><div class="cod"></div><p class="sit"></p></div>');p.id='pcel';B.append(p);
+  liga();const p=el('div','','<canvas aria-label="QR code do controle"></canvas><div><p>1. Aponte a câmera do celular para o QR code e abra o link.</p><p>2. Toque em Começar e permita o sensor.</p><p>Vale Wi-Fi, 4G ou 5G. No mesmo Wi-Fi responde mais rápido.</p><p>Sem câmera? Abra <b>'+esc(pagina().replace(/^https?:\/\//,''))+'</b> e digite:</p><div class="cod"></div><p class="sit"></p></div>');p.id='pcel';B.append(p);
   if(location.protocol!='https:')B.append(el('div','info','<p>O sensor do celular só funciona em endereço https. Este é de teste.</p>'));mostra()}
 
  // Se a página da TV recarregar, volta com o mesmo código e o celular reconecta sozinho
