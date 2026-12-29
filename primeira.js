@@ -90,7 +90,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   if((S.boat==0||S.boat==3)&&Math.abs(st.r)>.035&&Math.sign(st.vr)!=st.sg){st.sg=Math.sign(st.vr);if(Math.random()<.5)SND.creak()}}
  let fpP=[],drops=[],gulls=[],whale=null,wT=40;
  let tick=0,zoom=1,lean_s=0,lastY=0,rope=new Rope(15),fita=new Rope(8),hand={P:[0,0,0],D:[0,0,1],k:[0,0,0]},fl=null,cent=null,fauna=null,faT=14;const height=(x,z)=>oc.at(x,z);
- function update(dt){if(!ok)return;NAV.step(dt);LUGAR.step(dt);SIN.step(dt);const s=SEA[E.id],r=sky.wx=='tempestade'?sky.r:sky.r*.45,tgt=(s[0]+(s[1]-s[0])*r)/s[0];oc.amp+=(tgt-oc.amp)*Math.min(1,dt*.25);oc.lam=1.05;
+ function update(dt){if(!ok)return;NAV.step(dt);LUGAR.step(dt);SIN.step(dt);const s=SEA[E.id],r=Math.max(sky.tmp,sky.r*.45),tgt=(s[0]+(s[1]-s[0])*r)/s[0];oc.amp+=(tgt-oc.amp)*Math.min(1,dt*.25);oc.lam=1.05;
   tick^=1;oc.step(G.t,dt*2,tick);stepWind(dt);const q=S.sway===undefined?1:S.sway;motion(dt);
   // olhar
   look.y+=(look.base+look.ty-look.y)*Math.min(1,dt*7);look.p+=(look.tp-look.p)*Math.min(1,dt*7);const b=B3[S.boat],hs=.78;

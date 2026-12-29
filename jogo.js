@@ -3,11 +3,13 @@ const fmt=n=>Math.round(n).toLocaleString('pt-BR'),CALM=matchMedia('(prefers-red
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 // ---------- Save ----------
-const KEY='mare-funda-2',NEW=()=>({v:1,coins:0,xp:0,lv:1,env:0,rod:0,line:0,boat:0,rods:[0],lines:[0],boats:[0],bait:'minhoca',baits:{massa:5},gear:{},cons:{},album:{},tank:[],cap:6,tt:Date.now(),miss:[],combo:0,best:0,catches:0,clean:{},hour:7.5,mute:false,fov:1,cafe:0,view:1,sway:1,moon:12.6,spot:0});
+const KEY='mare-funda-2',NEW=()=>({v:1,coins:0,xp:0,lv:1,env:0,rod:0,line:0,boat:0,rods:[0],lines:[0],boats:[0],bait:'minhoca',baits:{massa:5},gear:{},cons:{},album:{},tank:[],cap:6,tt:Date.now(),miss:[],combo:0,best:0,catches:0,clean:{},hour:7.5,mute:false,fov:1,cafe:0,view:1,sway:1,moon:12.6,spot:0,clima:null});
 let S=NEW();
 function fix(o){if(!o||typeof o!='object'||typeof o.coins!='number')return null;const s={...NEW(),...o};s.env=clamp(s.env|0,0,6);s.spot=clamp(s.spot|0,0,3);if(!Array.isArray(s.tank))s.tank=[];s.tank=s.tank.filter(f=>f&&SP[f.id]);if(!Array.isArray(s.miss))s.miss=[];if(!BAITS[s.bait])s.bait='minhoca';return s}
 try{const o=fix(JSON.parse(localStorage.getItem(KEY)));if(o)S=o}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// cada partida tem a sua semente de clima, guardada no save. ?semente=123 na URL repete um teste e não mexe no clima salvo
+const SEMENTE=(q=>q===null||q===''||!isFinite(+q)?null:+q)(new URLSearchParams(location.search).get('semente')),comeca=()=>{if(SEMENTE!==null){S.hour=7.5;S.moon=12.6}CLIMA.inicia(S.clima,S.hour,SEMENTE)};comeca();
+const save=()=>{const c=CLIMA.salva();if(c)S.clima=c;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 // ---------- Som ----------
 const SND=(()=>{let A,out,amb,rainG,mus=0,step=0;const N=(f,d,ty='square',v=.08,to,del=0)=>{if(!A||S.mute)return;const t=A.currentTime+del,o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)};
@@ -19,7 +21,7 @@ const SND=(()=>{let A,out,amb,rainG,mus=0,step=0;const N=(f,d,ty='square',v=.08,
  agua:v=>{if(!A||S.mute)return;const b=A.createBuffer(1,A.sampleRate*.5|0,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.2);const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain(),t=A.currentTime;s.buffer=b;f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(rnd(1100,1500),t);f.frequency.exponentialRampToValueAtTime(340,t+.45);g.gain.value=.05+.13*clamp(v,0,1);s.connect(f).connect(g).connect(out);s.start(t)},
  slap:f=>{N(95,.35,'triangle',.1+.1*f,38);N(1800,.22,'sawtooth',.012+.02*f,300)},creak:()=>N(rnd(150,210),.3,'sawtooth',.012,rnd(110,140)),toc:v=>N(120,.09,'triangle',Math.min(.12,.04+v*.05),70),grab:()=>{N(380,.08,'triangle',.1,560);N(760,.12,'triangle',.07,0,.07)},cast:()=>N(300,.25,'sawtooth',.04,900),plop:()=>{N(420,.16,'sine',.16,110);N(900,.08,'sine',.05,300,.05)},nib:()=>{N(700,.05,'square',.04);N(240,.09,'sine',.07,120)},ping:()=>N(1240,.16,'sine',.05,1160),bite:()=>{N(880,.09,'square',.09);N(1320,.14,'square',.09,0,.09)},reel:v=>N(150+v*260,.025,'square',.025),warn:()=>N(1500,.05,'square',.04),
  snap:()=>{N(1200,.3,'sawtooth',.12,60)},lose:()=>{N(330,.18,'triangle',.12);N(247,.3,'triangle',.12,0,.17)},coin:()=>{N(988,.07,'square',.06);N(1319,.22,'square',.06,0,.07)},click:()=>N(520,.04,'square',.03),
- win:r=>{[523,659,784,1047,1319,1568].slice(0,3+r).forEach((f,i)=>N(f,.2,'square',.07,0,i*.09))},level:()=>[392,523,659,784,1047].forEach((f,i)=>N(f,.25,'triangle',.13,0,i*.1)),boom:()=>{N(70,1.4,'sawtooth',.16,28);N(110,.6,'square',.05,35,.1)}}})();
+ win:r=>{[523,659,784,1047,1319,1568].slice(0,3+r).forEach((f,i)=>N(f,.2,'square',.07,0,i*.09))},level:()=>[392,523,659,784,1047].forEach((f,i)=>N(f,.25,'triangle',.13,0,i*.1)),boom:(km=2)=>{const v=Math.min(1,2.2/(km+1));N(70,1.4+km*.15,'sawtooth',.18*v,28);if(km<4)N(110,.6,'square',.05*v,35,.1)}}})();
 
 // ---------- Tela ----------
 const cv=$('#cv'),fv=$('#fv');let g=cv.getContext('2d');const cg=g;let W=300,H=200,SC=3,E=ENVS[S.env],far,bed,over=mk(4,4),og,BT,MANT={},camY=-100;
@@ -35,14 +37,12 @@ let weeds=[],shoal=[],fish=[],objs=[],parts=[];
 
 // ---------- Hora e clima ----------
 const KF=[[0,'#0a1030','#22336a','#5d6cb4'],[4.6,'#0d1438','#2f3a72','#6572b6'],[5.8,'#3c3f86','#ee8f7c','#b493b4'],[7,'#5b8fd2','#ffd2a0','#ffe2cc'],[9,'#2f86d6','#bfe6f4','#ffffff'],[15.5,'#2f86d6','#bfe6f4','#ffffff'],[17.2,'#4a78c4','#ffd08a','#ffe0b8'],[18.4,'#4a4a9c','#ff8a55','#f0a88c'],[19.4,'#1f2058','#7d4a80','#8074b4'],[21,'#0a1030','#22336a','#5d6cb4'],[24,'#0a1030','#22336a','#5d6cb4']];
-const WX={limpo:{n:'céu limpo',c:.12,r:0,f:0},nublado:{n:'nublado',c:.72,r:0,f:.12},chuva:{n:'chuva',c:.92,r:.6,f:.3},tempestade:{n:'tempestade',c:1,r:1,f:.42},neblina:{n:'neblina',c:.5,r:0,f:.95}};
-const sky={wx:'limpo',c:.12,r:0,f:0,left:80,fl:0,top:[0,0,0],bot:[0,0,0],lit:[1,1,1],sun:[0,0],moon:[0,0],sunI:0,moonI:0,night:0,sunC:[1,1,1]};
+const sky={c:.12,r:0,f:0,tmp:0,mol:0,fl:0,top:[0,0,0],bot:[0,0,0],lit:[1,1,1],sun:[0,0],moon:[0,0],sunI:0,moonI:0,night:0,sunC:[1,1,1]};
 const v3=c=>hex(c).map(v=>v/255),m3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const isNight=()=>S.hour>=18.8||S.hour<5.4;
 function updSky(dt){
- S.hour+=dt*24/330;S.moon=(S.moon+dt*1.3/330)%29.53;if(S.hour>=24)S.hour-=24;
- sky.left-=dt;if(sky.left<=0){const was=sky.wx;sky.wx=was=='nublado'?pick(['chuva','chuva','tempestade','limpo','neblina']):pick(['limpo','limpo','nublado','nublado','neblina']);sky.left=rnd(45,95);if(sky.wx=='chuva'||sky.wx=='tempestade')toast(sky.wx=='chuva'?'Começou a chover. Alguns peixes só aparecem assim.':'Tempestade chegando!')}
- const w=WX[sky.wx],k=1-Math.exp(-dt*.35);sky.c+=(w.c-sky.c)*k;sky.r+=(w.r-sky.r)*k;sky.f+=(w.f-sky.f)*k;
+ dt*=CLIMA.vel;S.hour+=dt*24/330;S.moon=(S.moon+dt*1.3/330)%29.53;if(S.hour>=24)S.hour-=24;
+ CLIMA.sinc(S.hour);CLIMA.step(dt/CLIMA.vel);sky.c=CLIMA.ja('N');sky.r=CLIMA.ja('R');sky.f=CLIMA.ja('F');sky.tmp=CLIMA.ja('T');sky.mol=CLIMA.e.mol;
  let i=0;while(KF[i+1][0]<=S.hour&&i<KF.length-2)i++;const a=KF[i],b=KF[i+1],t=(S.hour-a[0])/(b[0]-a[0]);
  let top=m3(v3(a[1]),v3(b[1]),t),bot=m3(v3(a[2]),v3(b[2]),t),lit=m3(v3(a[3]),v3(b[3]),t);
  const gr=(top[0]+top[1]+top[2]+bot[0]+bot[1]+bot[2])/6,cl=Math.max(0,sky.c-.35)*1.1;top=m3(top,[gr*.72,gr*.8,gr*.88],cl*.85);bot=m3(bot,[gr*1.02,gr*1.08,gr*1.12],cl*.85);lit=m3(lit,lit.map(v=>v*.74),cl);
@@ -51,7 +51,8 @@ function updSky(dt){
  const lo=1-clamp(Math.sin(clamp(s,0,1)*Math.PI)*1.6,0,1);sky.sunC=m3([1,.95,.78],[1,.58,.3],lo);
  const mh=(S.hour-S.moon*24/29.53+48)%24,mt=(mh-5.4)/13.2,ill=(1-Math.cos(S.moon/29.53*6.2832))/2;sky.moon=[W*(.14+.72*mt),-HZ+6-Math.sin(clamp(mt,0,1)*Math.PI)*sH*.72];const h=S.hour;sky.night=h<5?1:h<6.6?1-(h-5)/1.6:h<18.2?0:h<20?(h-18.2)/1.8:1;sky.moonI=mt>0&&mt<1?clamp(Math.sin(mt*Math.PI)*3,0,1)*(1-sky.c*.8)*ill*Math.max(.0,sky.night):0;
  const dv=(q,a0,a1,m)=>{const el=Math.sin(clamp(q,-.15,1.15)*Math.PI)*m,az=a0+(a1-a0)*q;return[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)]};sky.sd=dv(s,-.85,.75,.95);sky.md=dv(mt,.8,-.6,.8);sky.mph=S.moon/29.53*6.2832;updTide(dt);
- sky.fl=Math.max(0,sky.fl-dt*3.2);if(sky.wx=='tempestade'&&sky.r>.6&&Math.random()<dt*.1){sky.fl=CALM?.15:.9;setTimeout(SND.boom,500+rnd(900))}}
+ // o clarão vem na hora; o trovão, quase 3 segundos por quilômetro depois
+ sky.fl=Math.max(0,sky.fl-dt/CLIMA.vel*3.2);for(const r of CLIMA.pega()){sky.fl=Math.max(sky.fl,(CALM?.15:.95)*Math.min(1,1.6/r.km));setTimeout(()=>SND.boom(r.km),r.km*2915)}}
 // ---------- Maré ----------
 // Soma das componentes principais: M2 (Lua, 12,42 h) e S2 (Sol, 12 h). Lua nova e cheia somam (sizígia); quartos se anulam em parte (quadratura).
 // [M2, S2] em metros. Baía de Paranaguá: 2,7 m de amplitude na sizígia e 2,0 m na quadratura -> M2 1,175 e S2 0,175.
@@ -59,7 +60,7 @@ const TIDE={baia:[1.175,.175],mangue:[1.175,.175],recife:[.55,.2],mar:[.5,.18],a
 const tideAt=dh=>{const A=TIDE[E.id];if(!A)return 0;const hs=S.hour+dh,hm=hs-(S.moon+dh/24)*24/29.53,k=6.2832/24;return A[0]*Math.cos(2*k*(hm-12)-.7)+A[1]*Math.cos(2*k*(hs-12)-.7)+.09*A[0]*Math.cos(k*(hm-12))};
 const tide={h:0,cur:0};function updTide(){const A=TIDE[E.id];tide.h=tideAt(0);tide.cur=A?clamp((tideAt(.25)-tideAt(-.25))/.5/((A[0]+A[1])*.52),-1,1):0}
 const moonN=()=>{const d=S.moon;return d<1.8||d>27.7?'lua nova':d<5.5?'lua crescente':d<9.2?'quarto crescente':d<13?'lua quase cheia':d<16.6?'lua cheia':d<20.3?'lua minguando':d<24?'quarto minguante':'lua minguante'};
-const swell=()=>E.sw*(1+sky.r*.7)*(1+(sky.wx=='tempestade'?.35:0));
+const swell=()=>E.sw*(1+sky.r*.7)*(1+sky.tmp*.35);
 let SW=1;const wave=x=>SW*(Math.sin(x*.045+G.t*1.1)+.5*Math.sin(x*.09-G.t*1.6+1)+.25*Math.sin(x*.21+G.t*2.3));
 
 // ---------- Estado ----------
@@ -243,7 +244,7 @@ function draw(){
  if(G.st=='nibble')bubble(G.hx,G.hy-c-12,false);if(G.st=='bite')bubble(G.hx,G.hy-c-12+Math.sin(G.t*30),true);
  if(G.st=='idle'&&!G.modal&&G.pow==0&&S.catches==0){}
  // chuva na frente
- if(sky.r>.03){g.fillStyle='rgba(205,228,240,.55)';const n=sky.r*W*.42,wi=sky.wx=='tempestade'?.55:.22;for(let i=0;i<n;i++){const s=(i*.6180339)%1,y=((s*997+G.t*(260+s*90))%(H+30))-15,x=((i*37.7+y*wi+G.t*20)%(W+40))-20;const wy=wave(x)-c;if(y<wy-(s*HZ*.9)){g.fillRect(x|0,y|0,1,4);if(wi>.3)g.fillRect((x|0)+1,(y|0)+3,1,3)}}for(let i=0;i<n*.22;i++){const s=h01(i+Math.floor(G.t*8)*13),x=s*W|0,y=wave(x)-c-h01(i*3+Math.floor(G.t*8))*HZ*.8;px(x-1,y,'rgba(235,248,252,.6)',3);if(i%3==0)px(x,y-2,'rgba(235,248,252,.8)')}}
+ if(sky.r>.03){g.fillStyle='rgba(205,228,240,.55)';const n=sky.r*W*.42,wi=.18+WIND.sp*.03;for(let i=0;i<n;i++){const s=(i*.6180339)%1,y=((s*997+G.t*(260+s*90))%(H+30))-15,x=((i*37.7+y*wi+G.t*20)%(W+40))-20;const wy=wave(x)-c;if(y<wy-(s*HZ*.9)){g.fillRect(x|0,y|0,1,4);if(wi>.3)g.fillRect((x|0)+1,(y|0)+3,1,3)}}for(let i=0;i<n*.22;i++){const s=h01(i+Math.floor(G.t*8)*13),x=s*W|0,y=wave(x)-c-h01(i*3+Math.floor(G.t*8))*HZ*.8;px(x-1,y,'rgba(235,248,252,.6)',3);if(i%3==0)px(x,y-2,'rgba(235,248,252,.8)')}}
  labels(c)}
 const h01=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
 function drawFish(f,c){const y=f.y-c;if(y<-60||y>H+60)return;const s=sprite(f.sp,f.L,f.sh)[Math.floor(f.ph)%4],w=s.cv.width,h=s.cv.height;g.save();const T=f.st=='hook'&&G.F?clamp((f.sp.a.t=='jelly'||f.sp.a.t=='horse')?0:G.F.jump?-.9+(.9-G.F.jump)*2:G.F.mode=='pull'?.3:.45,-1,1):0;
@@ -255,8 +256,8 @@ function labels(c){let n=0;if(has('sonar')&&['sink','nibble'].includes(G.st)&&!G
 // ---------- Interface ----------
 let tq=[];function toast(m,hot){const t=$('#toast'),d=document.createElement('div');d.className='box'+(hot?' hot':'');d.textContent=m;t.append(d);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>d.remove(),hot?3400:2600)}
 $('#cic').getContext('2d').drawImage(icon('moeda'),0,0);
-let hudT=0;function hud(){$('#place').textContent=S.env?E.n:SPOTS[S.spot].n;const h=Math.floor(S.hour),m=Math.floor((S.hour%1)*6)*10;$('#clock').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+', '+WX[sky.wx].n;drawTide();$('#coins').textContent=fmt(S.coins);$('#lvl').textContent='Nível '+S.lv+(S.combo>1?', sequência x'+S.combo:'');$('#xpb i').style.width=S.xp/need(S.lv)*100+'%'}
-function drawTide(){const A=TIDE[E.id]&&(TIDE[E.id][0]+TIDE[E.id][1]),t=$('#tidet'),c=$('#tide');c.hidden=!A;t.textContent=(A?(Math.abs(tide.cur)<.18?'Maré parada':tide.cur>0?'Maré enchendo':'Maré vazando')+(novato()?', '+(tide.h>.05?'+':'')+(Math.abs(tide.h)<.05?0:tide.h).toFixed(1).replace('.',',')+' m':''):'Água sem maré')+'\n'+moonN()[0].toUpperCase()+moonN().slice(1)+'\nVento '+(novato()?'de '+Math.round(WIND.sp*1.944)+' nós':WIND.sp<3?'fraco':WIND.sp<6.5?'moderado':'forte');if(!A)return;const x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.fillStyle='#d8eedd';x.fillRect(0,0,w,h);for(let i=0;i<w;i++){const v=tideAt((i-w*.25)/w*22),y=h/2-v/(A*1.15)*(h/2-2);x.fillStyle=i<w*.25?'#9cc7cf':'#4fa9ba';x.fillRect(i,Math.round(y),1,h)}const y=h/2-tide.h/(A*1.15)*(h/2-2);x.fillStyle='#17323a';x.fillRect(Math.round(w*.25)-2,Math.round(y)-2,5,5);x.fillStyle='#ff5d4a';x.fillRect(Math.round(w*.25)-1,Math.round(y)-1,3,3)}
+let hudT=0;function hud(){$('#place').textContent=S.env?E.n:SPOTS[S.spot].n;const h=Math.floor(S.hour),m=Math.floor((S.hour%1)*6)*10;$('#clock').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');drawTide();$('#coins').textContent=fmt(S.coins);$('#lvl').textContent='Nível '+S.lv+(S.combo>1?', sequência x'+S.combo:'');$('#xpb i').style.width=S.xp/need(S.lv)*100+'%'}
+function drawTide(){const A=TIDE[E.id]&&(TIDE[E.id][0]+TIDE[E.id][1]),t=$('#tidet'),c=$('#tide');c.hidden=!A;t.textContent=(A?(Math.abs(tide.cur)<.18?'Maré parada':tide.cur>0?'Maré enchendo':'Maré vazando')+(novato()?', '+(tide.h>.05?'+':'')+(Math.abs(tide.h)<.05?0:tide.h).toFixed(1).replace('.',',')+' m':''):'Água sem maré')+'\n'+moonN()[0].toUpperCase()+moonN().slice(1);if(!A)return;const x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);x.fillStyle='#d8eedd';x.fillRect(0,0,w,h);for(let i=0;i<w;i++){const v=tideAt((i-w*.25)/w*22),y=h/2-v/(A*1.15)*(h/2-2);x.fillStyle=i<w*.25?'#9cc7cf':'#4fa9ba';x.fillRect(i,Math.round(y),1,h)}const y=h/2-tide.h/(A*1.15)*(h/2-2);x.fillStyle='#17323a';x.fillRect(Math.round(w*.25)-2,Math.round(y)-2,5,5);x.fillStyle='#ff5d4a';x.fillRect(Math.round(w*.25)-1,Math.round(y)-1,3,3)}
 function dock(){const mr=S.miss.filter(m=>m.c>=m.n).length,b=BAITS[S.bait];const it=[['isca',S.bait,b.pack?'Isca '+(S.baits[S.bait]||0):'Isca'],['mapa','mapa','Mapa'],['loja','loja','Loja'],['album','album','Álbum'],['aquario','aquario','Aquário'],['missao','missao','Missões',mr],...(document.body.classList.contains('fp')||innerWidth<760?[]:[['ajuste','ajuste','Ajustes']])];$('#cam').textContent=fpOn()?'Ver de lado':'Primeira pessoa';$('#cam').hidden=!FP.ok||fpOn();const gb=$('#gear');if(!gb.firstChild)gb.append(show(icon('ajuste'),2.4),'Ajustes');gb.hidden=!(document.body.classList.contains('fp')||innerWidth<760);const d=$('#dock');d.textContent='';for(const[id,ic,tx,n]of it){const e=document.createElement('button');e.id='d-'+id;e.append(show(icon(ic),2.4),tx);if(n){const s=document.createElement('span');s.className='n';s.textContent=n;e.append(s)}e.onclick=()=>open_(id);d.append(e)}}
 // números e textos de ajuda saem da tela depois dos primeiros peixes; o comando e a barra da briga ficam
 const novato=()=>S.catches<3,noFundo=()=>G.hy>=bed.bed(clamp(G.hx,0,W-1))-3.6;
@@ -307,7 +308,7 @@ function render(){const B=$('#body'),id=G.modal,ti=$('#stt');const sc=B.scrollTo
    const sw=[[1,'Realista: o corpo sente a onda inteira.'],[.55,'Suave.'],[.18,'Mínimo: bom para quem enjoa.']],k=Math.max(0,sw.findIndex(a=>a[0]==S.sway));row(show(icon('boia'),4),'<b>Balanço do barco</b><p>'+sw[k][1]+'</p>','Mudar',()=>{S.sway=sw[(k+1)%3][0];SND.click();save();render()})}
   row(show(icon('cafe'),4),'<b>Som</b><p>'+(S.mute?'Desligado.':'Ligado.')+'</p>',S.mute?'Ligar':'Desligar',()=>{S.mute=!S.mute;SND.mute();save();render()});
   const w=el('div','info','<b>Seu progresso</b><p>Fica salvo neste navegador. Para levar a outro aparelho, copie o código e cole lá.</p>'),ta=el('textarea');ta.id='code';ta.setAttribute('aria-label','Código do progresso');ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const b1=el('button','','Copiar'),b2=el('button','','Carregar código'),b3=el('button','','Recomeçar do zero'),bt=el('div');bt.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:10px';
-  b1.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);b1.textContent='Copiado'}catch(e){ta.select();b1.textContent='Selecionado, copie'}};b2.onclick=()=>{try{const o=fix(JSON.parse(decodeURIComponent(escape(atob(ta.value.trim())))));if(!o)throw 0;S=o;fillMiss();reset();resize();save();toast('Progresso carregado.');close_()}catch(e){b2.textContent='Código inválido'}};let sure=0;b3.onclick=()=>{if(!sure++){b3.textContent='Apagar tudo mesmo?';b3.className='go';return}S=NEW();fillMiss();reset();resize();save();close_()};bt.append(b1,b2,b3);w.append(ta,bt);B.append(w);
+  b1.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);b1.textContent='Copiado'}catch(e){ta.select();b1.textContent='Selecionado, copie'}};b2.onclick=()=>{try{const o=fix(JSON.parse(decodeURIComponent(escape(atob(ta.value.trim())))));if(!o)throw 0;S=o;comeca();fillMiss();reset();resize();save();toast('Progresso carregado.');close_()}catch(e){b2.textContent='Código inválido'}};let sure=0;b3.onclick=()=>{if(!sure++){b3.textContent='Apagar tudo mesmo?';b3.className='go';return}S=NEW();comeca();fillMiss();reset();resize();save();close_()};bt.append(b1,b2,b3);w.append(ta,bt);B.append(w);
   row(show(icon('album'),4),'<b>Como jogar</b><p>Segure e solte para arremessar. A isca afunda; segure para subir. Quando o peixe morder, toque. Na briga, segure para recolher e solte quando ele puxar, inclinando a vara para o lado contrário do peixe. Olhe para um objeto e aperte E para usar ou pegar. Olhe em volta com o mouse, arrastando o dedo ou com A e D. No teclado, use a barra de espaço. Tecla V troca a câmera.</p>')}
  B.scrollTop=sc}
 let TF=[];function tankInit(){TF=S.tank.map((f,i)=>({f,x:rnd(20,180),y:rnd(18,68),v:rnd(5,12)*(i%2?1:-1),p:rnd(9)}))}
@@ -349,3 +350,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){up();save(
 fillMiss();WATER.init();FP.init(fv);if(CALM&&S.catches==0)S.sway=.18;resize();updSky(0);
 let last=performance.now(),lastR=last,acc=0;function frame(n){const dt=clamp((n-last)/1000,0,.05);last=n;lookKeys(dt);if(fpOn()&&!G.modal)FP.perf((n-lastR)/1000);lastR=n;if(!G.modal)update(dt);else{G.t+=dt;if(G.modal=='aquario')drawTank(dt)}if(!G.modal||n%3<1)draw();ui();hudT-=dt;if(hudT<0){hudT=.5;if(G.st!='menu')hud()}acc+=dt;if(acc>8){acc=0;if(G.st!='menu')save()}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+{const p=()=>{if(!$('#teste')){const s=document.createElement('script');s.src='painel.js';document.body.append(s)}else $('#teste').hidden=!$('#teste').hidden};if(new URLSearchParams(location.search).has('painel'))p();addEventListener('keydown',e=>{if(e.ctrlKey&&e.altKey&&e.code=='KeyC')p()})}
