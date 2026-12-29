@@ -17,7 +17,7 @@ const MAR=(()=>{
   // ondulação: nasce em tempestades longe daqui, muda em dias e não liga para o vento local
   const r=o.ruido;const alt=ond*(o.boca?4:1)*lim(1.15+.9*r(21,52)+.35*r(22,15),.15,2.6);m.h=k(m.h,alt,20,20);m.t=k(m.t,9+2.6*r(23,47),30,30);m.d+=volta(-.3+1*r(24,60)-m.d)*(1-Math.exp(-dt/40));
   // séries: às vezes vem um grupo de ondas maiores
-  m.ser=.84+.55*Math.pow(sv(-.1,.95,r(25,2.1)),2)+.28*r(26,.9);return m}
+  m.ser=.84+.55*Math.pow(sv(-.1,.95,r(25,3.4)),2)+.14*r(26,1.4);return m}
  // altura significativa total; a maior onda de uma série passa disso
  const total=()=>Math.hypot(m.H*(.92+.08*m.ser),m.h*m.ser);
  return{step,pleno,total,LUG,get m(){return m},zera(o){m=novo();if(o)for(let i=0;i<300;i++)step(1,o)},poe(x){m={...novo(),...x}}}})();
