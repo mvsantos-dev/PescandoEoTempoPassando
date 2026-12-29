@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Maré Funda</title>
+<meta name="claude:search" content="Jogo de pesca em primeira pessoa com mar 3D em pixel art, em português. O jogador sente o barco balançar, arremessa a linha, controla a profundidade da isca, fisga e briga com o peixe pela tensão da linha. O barco evolui do bote a remo ao navio de pesquisa, com dia e noite, chuva e raios de sol. Começa na Baía de Paranaguá e tem 7 ambientes até o abismo, 62 espécies, varas, linhas, iscas, itens, missões, álbum e aquário. Fishing game, simulador de pesca, tycoon casual.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+20&display=swap">
+<style>
+:root{--k:#17323a;--paper:#f4fbef;--soft:#d8eedd;--coral:#ff5d4a;--coral2:#c93a30;--sea:#138a9c;--sun:#ffd23f;--mute:#4c6a70}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0d3b4c;color:var(--k);color-scheme:light;font:20px/1.25 "Jersey 20","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:var(--paper);min-height:44px;padding:6px 14px;margin:3px;box-shadow:-3px 0 0 var(--k),3px 0 0 var(--k),0 -3px 0 var(--k),0 3px 0 var(--k),inset 0 -4px 0 rgba(23,50,58,.16)}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+button.go{background:var(--coral);color:#fff;box-shadow:-3px 0 0 var(--k),3px 0 0 var(--k),0 -3px 0 var(--k),0 3px 0 var(--k),inset 0 -4px 0 var(--coral2)}
+button:disabled{background:#c5d3cd;color:#5b7074;cursor:default;transform:none}
+.box{background:var(--paper);box-shadow:-3px 0 0 var(--k),3px 0 0 var(--k),0 -3px 0 var(--k),0 3px 0 var(--k)}
+canvas{image-rendering:pixelated;display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#cv,#fv{position:fixed;left:0;top:0;touch-action:none;cursor:crosshair}
+.fp #cv{box-shadow:-4px 0 0 var(--k),4px 0 0 var(--k),0 -4px 0 var(--k),0 4px 0 var(--k),0 0 0 7px rgba(244,251,239,.92)}
+.fp #hint{left:16px;right:auto;width:calc(var(--cx)*2 - 32px)}
+#tide{display:block;width:150px;height:30px;margin-top:5px;box-shadow:0 0 0 2px var(--k)}#tidet{font-size:18px;color:var(--mute);margin-top:4px}
+#act{position:fixed;left:0;top:0;margin:0;font-size:20px;white-space:nowrap}#act b{display:inline-block;background:var(--k);color:#fff;padding:0 8px;margin-right:4px}
+#tidet{white-space:pre-line;line-height:1.25}
+#side{position:fixed;left:14px;top:194px;display:grid;gap:12px;justify-items:start}#side button{font-size:18px;min-height:44px}#gear{display:flex;align-items:center;gap:8px}
+#hud{position:fixed;left:0;right:0;top:0;padding:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+#hud>div{padding:6px 12px;line-height:1.2}
+#hud .r{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+#place{font-weight:400;font-size:23px}#clock{font-size:18px;color:var(--mute)}
+#coins{font-weight:400;font-size:25px}
+#xpb{width:104px;height:10px;background:#bcd8ca;margin-top:5px;box-shadow:0 0 0 2px var(--k)}#xpb i{display:block;height:100%;background:var(--sea);width:0}
+#lvl{font-size:18px;white-space:nowrap}
+#depth{position:fixed;right:14px;top:96px;color:#fff;font-size:26px;font-weight:400;text-shadow:2px 2px 0 var(--k);pointer-events:none;text-align:right;line-height:1.1}
+#depth small{display:block;font-size:18px;font-weight:400}
+#toast{position:fixed;left:0;right:0;top:100px;display:grid;justify-items:center;gap:10px;pointer-events:none;padding:0 90px}
+#toast div{padding:6px 14px;text-align:center;animation:pop .18s steps(3)}
+#toast .hot{background:var(--sun)}
+@keyframes pop{from{transform:translateY(12px) scale(.8)}}
+#hint{position:fixed;left:16px;right:16px;bottom:96px;text-align:center;color:#fff;font-size:23px;font-weight:400;text-shadow:2px 2px 0 var(--k),-1px 1px 0 var(--k),1px -1px 0 var(--k);pointer-events:none}
+#power,#fight{position:fixed;left:var(--cx);transform:translateX(-50%);bottom:132px;width:var(--cw);pointer-events:none}
+.bar{height:22px;background:#0f2a33;position:relative;box-shadow:-3px 0 0 var(--k),3px 0 0 var(--k),0 -3px 0 var(--k),0 3px 0 var(--k),0 0 0 6px rgba(244,251,239,.9)}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--sun)}
+#tens{background:linear-gradient(90deg,#5fa8c4 0 32%,#4fbf67 32% 78%,#ffb03a 78% 90%,#ff5d4a 90%)}
+#tens b{position:absolute;top:-8px;bottom:-8px;width:8px;margin-left:-4px;background:#fff;box-shadow:0 0 0 3px var(--k)}
+#cmd{text-align:center;font-size:36px;font-weight:400;color:#fff;text-shadow:3px 3px 0 var(--k),-1px -1px 0 var(--k);margin-bottom:14px;line-height:1}
+#cmd.pull{color:#ffdf5c}
+#stam{height:8px;background:#0f2a33;margin-top:16px;box-shadow:0 0 0 3px var(--k)}#stam i{display:block;height:100%;background:#ff8fa0;width:100%}
+#fl{display:flex;justify-content:space-between;color:#fff;font-size:18px;text-shadow:1px 1px 0 var(--k),-1px 0 0 var(--k);margin-top:6px}
+#dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px 12px;display:flex;justify-content:center;gap:8px}
+#dock button{display:flex;align-items:center;gap:8px;position:relative;min-height:52px}
+#dock .n{position:absolute;right:-5px;top:-8px;background:var(--coral);color:#fff;font-size:17px;line-height:1;padding:3px 6px;box-shadow:0 0 0 2px var(--k)}
+#dock canvas{flex:none}
+@media(max-width:760px){#toast{top:176px;padding:0 14px 0 170px}#toast div{font-size:19px}#dock{gap:4px;padding-inline:6px}#dock button{flex:1;flex-direction:column;gap:2px;font-size:17px;padding:6px 2px;line-height:1.1}#hint{bottom:104px;font-size:22px}#power,#fight{bottom:150px}}
+#start{position:fixed;inset:0;display:grid;align-content:space-between;justify-items:center;text-align:center;padding:9vh 20px 9vh}#start div{display:grid;justify-items:center;gap:16px}
+#start h1{margin:0;font-size:clamp(52px,12vw,104px);line-height:.95;color:#fff;font-weight:400;text-shadow:4px 4px 0 var(--k),-3px 0 0 var(--k),0 -3px 0 var(--k),3px 0 0 var(--k),0 8px 0 var(--k)}
+#start p{margin:0;color:#fff;font-size:24px;max-width:26em;text-shadow:2px 2px 0 var(--k),-1px 0 0 var(--k),0 -1px 0 var(--k)}
+#start button{font-size:31px;font-weight:400;padding:10px 40px;min-height:60px}
+</style>
+<canvas id="fv" aria-label="Vista do barco em primeira pessoa" hidden></canvas>
+<canvas id="cv" aria-label="Câmera submarina"></canvas>
+<div id="hud" hidden>
+  <div class="box"><div id="place">Rocio, Paranaguá</div><div id="clock">08:00, céu limpo</div><canvas id="tide" width="75" height="15"></canvas><div id="tidet"></div></div>
+  <div class="box"><div class="r"><canvas id="cic" width="10" height="10" style="width:20px;height:20px"></canvas><span id="coins">0</span></div><div id="lvl">Nível 1</div><div id="xpb"><i></i></div></div>
+</div>
+<div id="depth" hidden></div>
+<div id="toast" aria-live="polite"></div>
+<div id="power" hidden><div class="bar"><i></i></div></div>
+<div id="fight" hidden><div id="cmd">Recolha!</div><div class="bar" id="tens"><b></b></div><div id="stam"><i></i></div><div id="fl"><span id="fn">Peixe</span><span id="fd"></span></div></div>
+<div id="hint" hidden></div>
+<button id="act" hidden></button>
+<div id="side" hidden><button id="cam">Ver de lado</button><button id="gear"></button></div>
+<nav id="dock" hidden></nav>
+<div id="start"><div><h1>Maré Funda</h1><p>Da Baía de Paranaguá até a fossa abissal: sinta o barco balançar, pesque e complete o álbum com 62 espécies.</p></div><button class="go" id="play">Pescar</button></div>
+
+<style>
+#veil{position:fixed;inset:0;background:rgba(9,36,48,.62);display:grid;place-items:center;padding:14px}
+#sheet{width:min(860px,100%);max-height:calc(100% - 8px);display:flex;flex-direction:column}
+#sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 16px;background:var(--sea);color:#fff}
+#sheet h2{margin:0;font-size:31px;line-height:1.1}
+#sheet header button{color:var(--k)}
+#tabs{display:flex;gap:6px;padding:12px 14px 2px;overflow-x:auto;flex:none}#tabs:empty{display:none}
+#tabs button{flex:none}#tabs button[aria-pressed=true]{background:var(--sun)}
+#body{padding:14px;overflow-y:auto;display:grid;gap:10px;grid-template-columns:minmax(0,1fr);-webkit-overflow-scrolling:touch}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--soft);padding:10px 12px}
+.row.on{background:#ffe99a}
+.row b{font-size:23px;font-weight:400;display:block;line-height:1.15}.row p{margin:2px 0 0;font-size:19px;line-height:1.25;color:#2d4f57}
+.row button{white-space:nowrap}
+.meter{height:8px;background:#b4cfc2;margin-top:6px;max-width:260px}.meter i{display:block;height:100%;background:var(--coral)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.grid button{margin:3px;display:grid;justify-items:center;align-content:space-between;gap:4px;padding:10px 4px;font-size:18px;line-height:1.1;min-height:104px;background:var(--soft)}
+.grid button.sel{background:#ffe99a}
+.info{background:#fff;padding:12px 14px;min-height:92px}
+.info p{margin:4px 0 0}.info b{font-size:24px}
+.tag{display:inline-block;padding:1px 8px;color:#fff;font-size:18px}
+.r0{background:#4c6a70}.r1{background:#2c8046}.r2{background:#2467b0}.r3{background:#8436b8}.r4{background:#c4441c}
+@media(max-width:560px){.row{grid-template-columns:auto minmax(0,1fr)}.row button{grid-column:1/-1}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+#body .pin{position:absolute;transform:translate(-9px,-50%);margin:0;padding:0 8px 0 0;min-height:44px;background:none;box-shadow:none;display:flex;align-items:center;gap:5px;font-size:18px;font-weight:400;color:#fff;text-shadow:1px 1px 0 var(--k),-1px 0 0 var(--k),0 -1px 0 var(--k),1px 0 0 var(--k);white-space:nowrap}
+#body .pin{width:max-content}#body p{margin:0}.pin i{width:16px;height:16px;background:var(--coral);box-shadow:0 0 0 3px var(--k),inset -4px -4px 0 var(--coral2);flex:none}.pin.on i{background:var(--sun);box-shadow:0 0 0 3px var(--k),0 0 0 6px #fff}.pin.no i{background:#8fa3a3;box-shadow:0 0 0 3px var(--k)}.pin.no{opacity:.85}#body .pin.lf{flex-direction:row-reverse;transform:translate(calc(-100% + 9px),-50%);padding:0 0 0 8px}
+@media(max-width:560px){#body .pin{font-size:16px}}
+#card{width:min(420px,100%);text-align:center;padding:0 0 16px;max-height:100%;overflow-y:auto}
+#card .pic{background:var(--sea);display:grid;place-items:center;height:190px;overflow:hidden;position:relative}
+#card .pic canvas{position:relative;z-index:1}
+#card .pic::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(#1aa0b2 0 15deg,#138a9c 15deg 30deg)}
+#card h2{margin:12px 14px 2px;font-size:36px;line-height:1.05}
+#card p{margin:6px 18px;font-size:20px}
+#card .st{font-size:25px;font-weight:400}
+#card .new{position:absolute;z-index:2;left:12px;top:12px;background:var(--sun);padding:3px 10px;font-weight:400;box-shadow:0 0 0 3px var(--k)}
+#card .bt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px 14px 0}
+b{font-weight:400}textarea{font:16px ui-monospace,monospace;width:100%;height:92px;border:3px solid var(--k);padding:8px;background:#fff;color:var(--k);-webkit-user-select:text;user-select:text}
+</style>
+<div id="veil" hidden>
+  <section id="sheet" class="box" role="dialog" aria-modal="true" aria-labelledby="stt" hidden><header><h2 id="stt"></h2><button id="shut">Fechar</button></header><div id="tabs"></div><div id="body"></div></section>
+  <section id="card" class="box" role="dialog" aria-modal="true" hidden></section>
+</div>
+
+<script src="dados.js"></script>
+<script src="arte.js"></script>
+<script src="barcos.js"></script>
+<script src="agua.js"></script>
+<script src="oceano.js"></script>
+<script src="fisica.js"></script>
+<script src="primeira.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
