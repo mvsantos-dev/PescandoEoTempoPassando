@@ -75,7 +75,10 @@ const manX=()=>Math.round(clamp(W*.24,40,104)),boatY=()=>wave(manX())*(1-BOATS[S
 function tip(){const x=manX()+9,y=boatY()+BT.deck-(BT.seat?9:13),a=G.ang,L=30;return{hx:x,hy:y,x:x+Math.cos(a)*L+G.bend*5,y:y-Math.sin(a)*L+G.bend*11}}
 
 // ---------- Peixes ----------
-const condOK=c=>!c||(c=='n'?isNight():c=='d'?!isNight():sky.r>.35);
+const condOK=c=>!c||(c=='n'?isNight():c=='d'?!isNight():sky.r>.22);
+// apetite conforme o tempo: queda de pressão antes da chuva anima, garoa ajuda, temporal e sol a pino com água parada atrapalham.
+// r é a parte do fundo em que o peixe vive: vento acorda quem anda em cima, calmaria manda para baixo
+const tempoK=sp=>{const c=CLIMA.e,s=CLIMA.sv,fundo=(sp.d[0]+sp.d[1])/2,v=s(2,6,WIND.sp)*(1-s(9,14,WIND.sp));return clamp((1+.3*s(.05,.7,-c.P)*(1-s(.3,.7,sky.r))+.16*s(.05,.25,sky.r)*(1-sky.tmp)-.3*sky.tmp+.1*sky.f)*(1+(v-.5)*.36*(.5-fundo))*(1-.2*sky.sunI*(1-s(.6,2.5,WIND.sp))),.55,1.45)};
 function weights(){const am=(has('amuleto')?1.5:1)*(G.hot?1.5:1),cl=1+(S.clean[E.id]||0)*.04;return FISH.filter(f=>f.e==S.env&&condOK(f.c)).map(f=>[f,RW[f.r]*(f.r>=2?am*cl:1)*(S.env==0&&SPOTS[S.spot].boost[f.id]||1)*(f.r?LUGAR.k.r:1)*LUGAR.peso(f)])}
 function mkFish(sp,anywhere){const q=Math.pow(Math.random(),1.55),sh=Math.random()<1/70,L=sp.L*(.82+.36*q),hy=clamp(rnd(sp.d[0],sp.d[1])*E.dp,L*sp.a.h*.6+5||12,E.dp-9),dir=Math.random()<.5?1:-1;
  return{sp,q,sh,L,x:anywhere?rnd(W):dir>0?-L:W+L,y:hy,hy,dir,v:rnd(7,15)+sp.r*1.5,st:'swim',t:rnd(4),cd:rnd(.4,1.5),life:rnd(22,48),ph:rnd(9)}}
@@ -89,7 +92,7 @@ function stepFish(dt){
  const fishing=G.st=='sink',R=(44+E.dp*.02)*(G.cham>0?1.4:1)*(G.perf?1.2:1)*(fpOn()?1.2:1);
  for(const f of fish){f.t+=dt;f.cd-=dt;f.life-=dt;f.ph+=dt*(f.st=='flee'?16:f.st=='swim'?5:9);
   if(f.st=='swim'){f.x+=f.dir*f.v*dt;f.y+=(f.hy+Math.sin(f.t*.7)*5-f.y)*dt*.8;
-   if(fishing&&f.cd<=0&&!G.f){const d=Math.hypot(f.x-G.hx,(f.y-G.hy)*1.15);if(d<R){f.cd=.8;if(Math.random()<likes(f.sp)*(G.cham>0?1.15:1)*(G.hot?1.25:1)*tideK()*LUGAR.k.v){f.st='look';f.t=0;f.lk=rnd(.3,.7)}else if(Math.random()<.5)f.cd=4}if(d<R*1.3&&G.t-(G.pg||0)>2.2&&has('sonar')&&fpOn()){G.pg=G.t;SND.ping()}}
+   if(fishing&&f.cd<=0&&!G.f){const d=Math.hypot(f.x-G.hx,(f.y-G.hy)*1.15);if(d<R){f.cd=.8;if(Math.random()<likes(f.sp)*(G.cham>0?1.15:1)*(G.hot?1.25:1)*tideK()*tempoK(f.sp)*LUGAR.k.v){f.st='look';f.t=0;f.lk=rnd(.3,.7)}else if(Math.random()<.5)f.cd=4}if(d<R*1.3&&G.t-(G.pg||0)>2.2&&has('sonar')&&fpOn()){G.pg=G.t;SND.ping()}}
    if(f.life>0){if(f.x<-f.L&&f.dir<0)f.dir=1;if(f.x>W+f.L&&f.dir>0)f.dir=-1}}
   else if(f.st=='look'){f.dir=G.hx>f.x?1:-1;if(!fishing||G.f)f.st='swim';else if(f.t>f.lk){f.st='come';f.t=0}}
   else if(f.st=='come'){if(!fishing||G.f&&G.f!=f){f.st='swim';f.cd=2;continue}
@@ -171,7 +174,7 @@ function splash(x,n){for(let i=0;i<n;i++)parts.push({x:x+rnd(-4,4),y:-1,vx:rnd(-
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=rnd(6.3);parts.push({x,y,vx:Math.cos(a)*rnd(16,44),vy:Math.sin(a)*rnd(16,44),l:.4,c})}}
 function update(dt){
  G.t+=dt;updSky(dt);SW+=(swell()-SW)*Math.min(1,dt*.5);G.cham=Math.max(0,G.cham-dt);stepFish(dt);
- if(FP.ok)FP.update(dt);const wetR=S.boat<3?sky.r:0;G.bail=clamp((G.bail||0)+(wetR>.25?wetR*.0075:-.004)*dt,0,1);if(G.bail>.4&&!G.bw1){G.bw1=1;toast('Está entrando água! Olhe para o balde e aperte E.')}if(G.bail<.1)G.bw1=0;
+ if(FP.ok)FP.update(dt);const wetR=S.boat<3?sky.r:0;NAV.alaga(dt);G.bail=clamp((G.bail||0)+(wetR>.25?wetR*.0075:-.004)*dt,0,1);if(G.bail>.4&&!G.bw1){G.bw1=1;toast('Está entrando água! Olhe para o balde e aperte E.')}if(G.bail<.1)G.bw1=0;
  if(E.sw>.5&&fpOn()){G.hsT-=dt;if(G.hs){G.hs.t-=dt;if(G.hs.t<0&&!G.hot){G.hs=null;G.hsT=rnd(14,30)}}else if(G.hsT<0){const z=B3[S.boat].zf*.55+2,l=NAV.pode()&&!novato();G.hs={az:FP.look.y+FP.st.yaw+rnd(-.75,.75)*(l?2:1),d:z+(l?rnd(18,52):rnd(7,17)),t:l?rnd(80,130):rnd(40,70)};if(novato())toast('Gaivotas! Tem cardume embaixo delas.')}}
  if(G.st=='sink'&&!G.held&&!NAV.solto)G.hx=clamp(G.hx+tide.cur*5*dt,tip().x+8,W-8);
  const tp=tip();let ta=1.05,bend=0;

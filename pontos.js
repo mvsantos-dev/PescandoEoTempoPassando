@@ -42,7 +42,7 @@ const LUGAR=(()=>{
   else if(s<.55&&D<34)SIN.bolhas(x,z,rnd(.25,.55),.9);
   else if(s<.75&&D<26){const g=rnd(6.3),v=rnd(.35,.8);SIN.poe(SIN.SOMBRA,x,z,{r:rnd(.5,1),along:.5,giro:Math.PI/2-g,vx:Math.sin(g)*v,vz:Math.cos(g)*v,d:rnd(3,6),a:.75})}
   else{const r=rnd(.7,1.5)*(1+D*.008);SIN.anel(x,z,r,rnd(1.6,2.4),.75);if(Math.random()<.5)SIN.anel(x,z,r*.6,1.5,.6)}}
- function step(dt){const v=vale();for(const p of P)p.frio=Math.max(0,p.frio-dt/VOLTA);
+ function step(dt){mAbrigo(dt);const v=vale();for(const p of P)p.frio=Math.max(0,p.frio-dt/VOLTA);
   if(v){for(const p of P){const D=Math.hypot(p.x-OFF.x,p.z-OFF.z);p.s-=dt;if(p.s<0){const f=forca(p);p.s=f<.12?2:rnd(.35,1.3)/(.12+f);if(f>=.12&&D<90)sinal(p,f,D)}}
    // marola sem peixe: nem todo sinal é promessa
    if((bobo-=dt)<0){bobo=rnd(5,13);const a=rnd(6.3),d=rnd(12,60);SIN.anel(OFF.x+Math.sin(a)*d,OFF.z+Math.cos(a)*d,rnd(.5,1.1),1.8,.55)}
@@ -52,6 +52,9 @@ const LUGAR=(()=>{
   if(v){k.n=.36+1.05*q;k.v=.26+1.15*q;k.r=.6+1.3*q}else k.n=k.v=k.r=1;
   // a isca caiu num lugar novo: quem está por ali é o peixe daquele lugar
   if(v&&antes=='fly'&&na){if(!ult||Math.abs(ult.q-q)>.12||Math.hypot(ult.x-x,ult.z-z)>6){const n=maxFish();while(fish.length>n)fish.splice(rnd(fish.length)|0,1);for(let i=0;fish.length<n&&i<30;i++)spawn(true)}ult={x,z,q}}antes=G.st}
+
+ // atrás do mangue ou das pedras, do lado protegido do vento, a onda e o vento chegam mais fracos (0 a 1)
+ let abrigo=0;function mAbrigo(dt){let m=0;if(vale()){const n=WIND.sp||1,vx=WIND.x/n,vz=WIND.z/n;for(const c of C){const dx=OFF.x-c.x,dz=OFF.z-c.z,a=dx*vx+dz*vz,l=Math.abs(dx*vz-dz*vx),L=c.k=='junco'?12:26;if(a>-3&&a<L)m+=(1-sv(L*.4,L,a))*(1-sv(3,7.5,l))*(c.k=='mangue'?.8:.55)}}abrigo+=(Math.min(m,1)-abrigo)*Math.min(1,dt*.5)}
 
  // ---------- Barco contra pedra e raiz ----------
  // x,z: para onde o barco vai; devolve o quanto ele precisa voltar, ou nada
@@ -71,4 +74,4 @@ const LUGAR=(()=>{
  function desenha(t){if(!C.length||S.boat!=0)return;if(!M)malhas(t.vao);const y=-(tide.h||0)*.45;for(const c of C){const x=c.x-OFF.x,z=c.z-OFF.z,m=t.ry(c.g).map(v=>v*c.e);if(c.k!='pedra'){const b=Math.sin(G.t*1.3+c.g)*.006*WIND.sp;m[3]+=b*c.e}t.pinta(M[c.k][c.i],m,[x,y,z])}}
  // gaivotas que rondam os pontos mais fortes da hora
  const aves=()=>vale()?P.filter(p=>p.tipo!='largada'&&forca(p)>.62).map(p=>({az:Math.atan2(p.x-OFF.x,p.z-OFF.z),d:Math.hypot(p.x-OFF.x,p.z-OFF.z),n:2,f:p.f})):[];
- return{monta,step,bate,desenha,aves,peso,pescou,k,get q(){return q},get pontos(){return P},get coisas(){return C},forca,mede}})();
+ return{monta,step,bate,desenha,aves,peso,pescou,k,get q(){return q},get abrigo(){return abrigo},get pontos(){return P},get coisas(){return C},forca,mede}})();

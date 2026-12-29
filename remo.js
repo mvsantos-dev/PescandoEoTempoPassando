@@ -56,13 +56,13 @@ const NAV=(()=>{
   if(na>.5&&Math.abs(rel)>.7&&Math.random()<dt*9)SIN.espuma(X,Z,rnd(.12,.24),1.2,.6);
   if(na==0&&o.act>.3&&o.f>NAGUA&&o.f<.8&&Math.random()<dt*22)FP.pinga([p[0],p[1]-.05,p[2]],[0,-.2,0],.5);
   o.na=na}
- function fisica(dt,cmd){const co=Math.cos(h),si=Math.sin(h),c=corrente(),rx=v.x-c[0],rz=v.z-c[1],u=rx*si+rz*co,s=rx*co-rz*si; // u: para a proa, s: para o lado
+ function fisica(dt,cmd){const co=Math.cos(h),si=Math.sin(h),c=corrente(),ve=.0032*(1-.65*LUGAR.abrigo),pe=1-.45*(G.bail||0),rx=v.x-c[0],rz=v.z-c[1],u=rx*si+rz*co,s=rx*co-rz*si; // u: para a proa, s: para o lado
   parou=cmd.s&&u<.14?parou+dt:0;cmd.re=cmd.s&&(parou>.35||R[0].re);R[0].re=cmd.re;
   if(cmd.l&&cmd.r&&R[0].act>.4&&R[1].act>.4){let q=R[0].f-R[1].f;q-=Math.round(q);R[1].f=(R[1].f+q*Math.min(1,dt*5)+1)%1}
   pa(R[0],0,dt,cmd,u+w*2);pa(R[1],1,dt,cmd,u-w*2);
-  const F=R[0].forca+R[1].forca,T=(R[0].forca-R[1].forca)*ALAVANCA*(cmd.l&&cmd.l==cmd.r?.3:1);
+  const F=(R[0].forca+R[1].forca)*pe,T=(R[0].forca-R[1].forca)*pe*ALAVANCA*(cmd.l&&cmd.l==cmd.r?.3:1);
   let au=F-(.1*u+.17*u*Math.abs(u)),as=-(.9*s+1.3*s*Math.abs(s)),aw=T-(.75*w+1.5*w*Math.abs(w));
-  let ax=au*si+as*co+WIND.x*Math.abs(WIND.x)*.0032,az=au*co-as*si+WIND.z*Math.abs(WIND.z)*.0032;
+  let ax=au*si+as*co+WIND.x*Math.abs(WIND.x)*ve,az=au*co-as*si+WIND.z*Math.abs(WIND.z)*ve;
   if(anc){const bx=OFF.x+si*2.4,bz=OFF.z+co*2.4,dx=anc.x-bx,dz=anc.z-bz,d=Math.hypot(dx,dz);if(d>CABO){const t=Math.min(4,(d-CABO)*1.6),nx=dx/d,nz=dz/d;ax+=nx*t-v.x*.8;az+=nz*t-v.z*.8;aw+=(nx*co-nz*si)*t*.45-w*.5}}
   const r=Math.hypot(OFF.x,OFF.z);if(r>LIMITE){const k=(r-LIMITE)*.06/r;ax-=OFF.x*k;az-=OFF.z*k}
   ac+=(au-ac)*Math.min(1,dt*8);tq+=(T-tq)*Math.min(1,dt*8);
@@ -76,6 +76,11 @@ const NAV=(()=>{
   const na=['sink','nibble','bite','haul','fight'].includes(G.st);if(na&&antes=='fly')Dc=G.D0+1.2;antes=G.st;
   if(na&&G.D){const tp=tip(),q=clamp((G.hx-tp.x)/Math.max(10,(G.fx1||W)-tp.x),0,1.35);if(q>.12){const x=Math.sin(G.az)*G.D-dx+bx,z=Math.cos(G.az)*G.D-dz+bz;G.az=Math.atan2(x,z);G.D0=clamp((G.D0||12)+(Math.hypot(x,z)-G.D)/q,1.5,Dc)}}}
 
+ // Temporal no barco a remo: a onda passa da borda e enche. Dá para tirar água com o balde, ancorar (a proa encara a onda)
+ // ou remar para trás do mangue ou das pedras. Se encher de vez, alguém reboca: perde-se o lugar, nunca o progresso.
+ let cheio=0;function alaga(dt){if(!pode()||G.st=='menu'||G.st=='trip'){cheio=0;return}const b=B3[0],y=FP.st.y;let ex=0;for(const d of[-1,1])for(const z of[-1,.2,1.4]){const p=noMundo([d*b.b,b.s0+.02,z]);ex+=Math.max(0,FP.height(p[0],p[2])+.3-p[1])}
+  if(ex>.02){G.bail=Math.min(1,(G.bail||0)+Math.min(ex,.6)*.19*(anc?.5:1)*dt);if(Math.random()<dt*7){const d=Math.random()<.5?-1:1,p=noMundo([d*b.b,b.s0+.1,rnd(-1,1.6)]);FP.pinga(p,[rnd(-1,1),rnd(.8,2),rnd(-1,1)],.6)}}
+  cheio=G.bail>.985?cheio+dt:0;if(cheio>14&&!G.modal){cheio=0;G.st='trip';fade(()=>{G.f=G.o=G.F=null;G.hot=false;G.st='idle';OFF.x=OFF.z=0;v={x:0,z:0};w=0;h=0;anc=null;remo=G.remo=false;e=0;G.hs=null;FLOATS.list=[];SIN.limpa();G.bail=.2;toast('Outro pescador rebocou seu barco. Nada se perdeu.')})}}
  function step(dt){if(dt<=0)return;if(remo&&!pode()){remo=G.remo=false}e+=((remo?1:0)-e)*Math.min(1,dt*5);if(remo&&e>.985)e=1;if(!remo&&e<.012)e=0;
   if(!remo&&pode()&&G.st=='idle'&&!G.modal&&(keys.w||keys.a||keys.d))modo(true);
   if(pode()&&G.st!='menu'){const c=comando();fisica(dt,c);corpo+=((e>.5?(R[0].az+R[1].az)/2-1.1:0)*.13-corpo)*Math.min(1,dt*9)}else{v.x=v.z=w=ac=tq=corpo=0}
@@ -99,4 +104,4 @@ const NAV=(()=>{
  const dica=()=>!remo||andou>45?null:()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure para remar e incline o celular para virar':G.touch?'Segure no meio para remar. Nos lados, rema com um remo só':'W rema com os dois. A e D remam com um só. S freia';
 
  const bt=document.createElement('button');bt.id='remar';bt.hidden=true;bt.onclick=()=>{troca();bt.blur()};document.getElementById('side').prepend(bt);
- return{step,reset,desenha,cabo,descanso,alvos,usa,troca,modo,ancora,pode,get dica(){return dica()},get e(){return e},get h(){return h},get ac(){return ac},get tq(){return tq},get corpo(){return corpo},get remo(){return remo},get anc(){return anc},get solto(){return pode()&&!anc},corrente,get vel(){return Math.hypot(v.x,v.z)},get giro(){return w},get remos(){return R},poe(x,z,a=h){move(x-OFF.x,z-OFF.z);h=a;v={x:0,z:0};w=0},get livre(){return!remo&&e<.35}}})();
+ return{step,reset,alaga,desenha,cabo,descanso,alvos,usa,troca,modo,ancora,pode,get dica(){return dica()},get e(){return e},get h(){return h},get ac(){return ac},get tq(){return tq},get corpo(){return corpo},get remo(){return remo},get anc(){return anc},get solto(){return pode()&&!anc},corrente,get vel(){return Math.hypot(v.x,v.z)},get giro(){return w},get remos(){return R},poe(x,z,a=h){move(x-OFF.x,z-OFF.z);h=a;v={x:0,z:0};w=0},get livre(){return!remo&&e<.35}}})();

@@ -102,7 +102,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
  // O estado do mar (mar.js) vira espectro aos poucos: 1/24 das ondas por quadro
  const omar=()=>({lug:E.id,U:CLIMA.ja('V')*ventoLugar(),D:CLIMA.ja('D'),mare:NAV.corrente(),boca:E.id=='baia'&&SPOTS[S.spot].id=='mel',ruido:CLIMA.ruido});
  let wo=[0,0],ox=0,oz=0;
- function mar(dt){const m=MAR.step(dt*CLIMA.vel,omar()),n=clamp((WIND.sp-6)/8,0,1);oc.que+=(n-oc.que)*Math.min(1,dt*.2);oc.lam=.95+.3*oc.que;oc.amp=.92+.08*m.ser;oc.espectro(m.H,m.T,m.D,1/24,.5);oc.longe(m.h*m.ser,m.t,m.d,dt,OFF.x-ox,OFF.z-oz);ox=OFF.x;oz=OFF.z;wo[0]=(wo[0]+WIND.x*.25*dt)%8192;wo[1]=(wo[1]+WIND.z*.25*dt)%8192;
+ function mar(dt){const m=MAR.step(dt*CLIMA.vel,omar()),n=clamp((WIND.sp-6)/8,0,1);oc.que+=(n-oc.que)*Math.min(1,dt*.2);oc.lam=.95+.3*oc.que;oc.amp=(.92+.08*m.ser)*(1-.6*LUGAR.abrigo);oc.espectro(m.H,m.T,m.D,1/24,.5);oc.longe(m.h*m.ser,m.t,m.d,dt,OFF.x-ox,OFF.z-oz);ox=OFF.x;oz=OFF.z;wo[0]=(wo[0]+WIND.x*.25*dt)%8192;wo[1]=(wo[1]+WIND.z*.25*dt)%8192;
   // borrifo: o vento arranca água das cristas
   if(WIND.sp>8.5)for(let i=0;i<3;i++)if(Math.random()<(WIND.sp-8)*.11){const a=look.y+st.yaw+rnd(-1.1,1.1),d=rnd(3,26),x=Math.sin(a)*d,z=Math.cos(a)*d,h=height(x,z);if(h>MAR.total()*.3)for(let j=0;j<4;j++)fpP.push({p:[x+rnd(-.5,.5),h+.05,z+rnd(-.5,.5)],v:[WIND.x*.45+rnd(-.5,.5),rnd(.5,1.7),WIND.z*.45+rnd(-.5,.5)],l:rnd(.4,.9)})}}
  // ---- luz: nuvem na frente do sol, cortina de chuva e arco-íris
