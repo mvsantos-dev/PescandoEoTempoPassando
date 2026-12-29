@@ -9,7 +9,7 @@ class Ocean{
   this.co=new Float32Array(N/2);this.si=new Float32Array(N/2);for(let i=0;i<N/2;i++){this.co[i]=Math.cos(2*Math.PI*i/N);this.si[i]=Math.sin(2*Math.PI*i/N)}this.amp=1;this.lam=1.1;this.que=0;this.sw=[[0,.01,0,0],[0,.01,0,2.1],[0,.01,0,4.4]]}
  // seed: sorteio das fases (fica fixo); h: profundidade (m); L1: tamanho da malha maior (m)
  // As fases nunca mudam. O tempo só mexe na amplitude de cada onda (espectro), então o mar cresce, encurta e vira sem salto.
- build(seed,h,L1){const N=this.N,R=rng(seed),ga=()=>Math.sqrt(-2*Math.log(R()+1e-6))*Math.cos(6.2832*R());this.h=h;for(let i=0;i<6;i++)R();
+ build(seed,h,L1){const N=this.N,R=rng(seed),ga=()=>Math.sqrt(-2*Math.log(Math.max(R(),1e-6)))*Math.cos(6.2832*R());this.h=h;for(let i=0;i<6;i++)R();
   const kc=Math.PI*N/L1*.55;[L1,L1/6.7].forEach((L,ci)=>{const c=this.c[ci];c.L=L;const dk=2*Math.PI/L;c.G=new Float32Array(N*N*2);c.fx=new Float32Array(N*N);c.w4=new Float32Array(N*N);c.an=new Float32Array(N*N);c.am=new Float32Array(N*N);c.par=[];c.pos=0;c.h0.fill(0);c.fo.fill(0);
    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i,m=i<N/2?i:i-N,n=j<N/2?j:j-N,kx=m*dk,kz=n*dk,k=Math.hypot(kx,kz);c.kx[q]=kx;c.kz[q]=kz;c.ki[q]=k>1e-6?1/k:0;const th=Math.tanh(k*h),w=c.w[q]=Math.sqrt(GRAV*k*th);c.G[q*2]=ga();c.G[q*2+1]=ga();
     if(k<1e-6||(ci?k<kc:k>=kc))continue;const dw=GRAV*(th+k*h*(1-th*th))/(2*w);c.w4[q]=Math.pow(w,-4);c.an[q]=Math.atan2(kx,kz);
