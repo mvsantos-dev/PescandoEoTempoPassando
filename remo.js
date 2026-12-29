@@ -67,12 +67,12 @@ const NAV=(()=>{
   const r=Math.hypot(OFF.x,OFF.z);if(r>LIMITE){const k=(r-LIMITE)*.06/r;ax-=OFF.x*k;az-=OFF.z*k}
   ac+=(au-ac)*Math.min(1,dt*8);tq+=(T-tq)*Math.min(1,dt*8);
   v.x+=ax*dt;v.z+=az*dt;w+=aw*dt;h=gira(h+w*dt);let dx=v.x*dt,dz=v.z*dt;
-  if(typeof LUGAR!='undefined'){const b=LUGAR.bate(OFF.x+dx,OFF.z+dz,h);if(b){dx+=b[0];dz+=b[1];const n=Math.hypot(b[0],b[1]),k=(v.x*b[0]+v.z*b[1])/n;if(k<0){if(k<-.3){SND.toc(-k*2);SND.creak()}v.x-=b[0]/n*k*1.25;v.z-=b[1]/n*k*1.25;w*=.8}}}
+  const b=LUGAR.bate(OFF.x+dx,OFF.z+dz,h);if(b){dx+=b[0];dz+=b[1];const n=Math.hypot(b[0],b[1]),k=(v.x*b[0]+v.z*b[1])/n;if(k<0){if(k<-.3){SND.toc(-k*2);SND.creak()}v.x-=b[0]/n*k*1.25;v.z-=b[1]/n*k*1.25;w*=.8}}
   move(dx,dz,anc?0:c[0]*dt,anc?0:c[1]*dt);
   // esteira: espuma que abre para os lados atrás do barco
   const sp=Math.hypot(rx,rz);andou+=remo?sp*dt:0;rastro+=sp*dt;if(rastro>.42&&sp>.3){rastro=0;const a=clamp((sp-.25)*.8,.15,.9);for(const d of[-1,1]){const p=noMundo([d*.45,0,-1.75]);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,.2,3+sp*1.8,a*.8,{c:.16,vx:d*co*.2,vz:-d*si*.2});const q=noMundo([d*.5,0,1.7]);SIN.poe(SIN.ANEL,q[0]+OFF.x,q[2]+OFF.z,{r:.2,c:.55,d:2.2,a:a*.4,along:.8,vx:d*co*.18,vz:-d*si*.18})}}}
  // desloca o que está solto no mundo quando o barco anda; bx,bz: quanto a boia foi levada pela corrente
- function move(dx,dz,bx=0,bz=0){OFF.x+=dx;OFF.z+=dz;for(const o of FLOATS.list){o.x-=dx;o.z-=dz}FP.move(dx,dz);
+ function move(dx,dz,bx=0,bz=0){OFF.x+=dx;OFF.z+=dz;for(const o of FLOATS.list){o.x-=dx;o.z-=dz}FP.move(dx,dz);const g=G.hs;if(g){const x=Math.sin(g.az)*g.d-dx,z=Math.cos(g.az)*g.d-dz;g.az=Math.atan2(x,z);g.d=Math.hypot(x,z)}
   const na=['sink','nibble','bite','haul','fight'].includes(G.st);if(na&&antes=='fly')Dc=G.D0+1.2;antes=G.st;
   if(na&&G.D){const tp=tip(),q=clamp((G.hx-tp.x)/Math.max(10,(G.fx1||W)-tp.x),0,1.35);if(q>.12){const x=Math.sin(G.az)*G.D-dx+bx,z=Math.cos(G.az)*G.D-dz+bz;G.az=Math.atan2(x,z);G.D0=clamp((G.D0||12)+(Math.hypot(x,z)-G.D)/q,1.5,Dc)}}}
 
@@ -80,7 +80,7 @@ const NAV=(()=>{
   if(!remo&&pode()&&G.st=='idle'&&!G.modal&&(keys.w||keys.a||keys.d))modo(true);
   if(pode()&&G.st!='menu'){const c=comando();fisica(dt,c);corpo+=((e>.5?(R[0].az+R[1].az)/2-1.1:0)*.13-corpo)*Math.min(1,dt*9)}else{v.x=v.z=w=ac=tq=corpo=0}
   ui-=dt;if(ui<0){ui=.2;bt.hidden=!pode();const t=remo?'Pescar':'Remar';if(bt.textContent!=t)bt.textContent=t}}
- function reset(){const l=S.env+'/'+S.spot;if(l==lugar)return;lugar=l;OFF.x=OFF.z=0;v={x:0,z:0};h=w=ac=tq=0;anc=null;remo=G.remo=false;e=0;SIN.limpa()}
+ function reset(){LUGAR.monta();const l=S.env+'/'+S.spot;if(l==lugar)return;lugar=l;OFF.x=OFF.z=0;v={x:0,z:0};h=w=ac=tq=0;anc=null;remo=G.remo=false;e=0;SIN.limpa()}
 
  // ---------- Desenho ----------
  let mR=null,mA=null;

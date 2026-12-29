@@ -23,7 +23,11 @@ const SIN=(()=>{
   if(bT<0)bT=.45}
  function sombras(){if(!['sink','nibble','bite','fight'].includes(G.st))return[];const o=[],tp=tip(),raso=86;for(const f of fish){if(f.y>raso||f.x<tp.x-20||f.st=='hook'&&f.y<4)continue;const p=onde(f),m=clamp(f.L/26,.5,3.4);o.push({k:SOMBRA,x:p[0]+OFF.x,z:p[1]+OFF.z,r:.8*m,along:.5,giro:-(G.az||0)+Math.PI/2+(f.dir<0?Math.PI:0)+Math.sin(f.ph)*.12,a:1.15*(1-f.y/raso),t:f.ph*.12,d:1e9,c:0})}return o}
 
- function step(dt){for(const m of L){m.t+=dt;m.r+=m.c*dt;m.x+=m.vx*dt;m.z+=m.vz*dt}L=L.filter(m=>m.t<m.d);peixes(dt)}
+ // peixe que salta ao longe
+ let J=[];const salto=(x,z)=>{const c=FISH.filter(f=>f.e==S.env&&f.r==0);if(!c.length)return;const sp=pick(c);J.push({x,z,t:0,T:rnd(.65,.95),sp,L:sp.L*rnd(.9,1.2),dir:Math.random()<.5?1:-1,h:rnd(.5,1)});anel(x,z,1,1.6,.9);gotas(x,z)};
+ const gotas=(x,z)=>{for(let i=0;i<7;i++)FP.pinga([x-OFF.x,FP.height(x-OFF.x,z-OFF.z)+.05,z-OFF.z],[rnd(-.8,.8),rnd(1,2.6),rnd(-.8,.8)],rnd(.4,.7))};
+ function saltos(proj,alt,sh){for(const j of J){const v=j.t/j.T,X=j.x-OFF.x+j.dir*(v-.5)*.9,Z=j.z-OFF.z,q=proj([X,alt(X,Z),Z]);if(!q)continue;const k=q[3]/q[2],s=sprite(j.sp,j.L,false)[Math.floor(j.t*12)%4].cv,w=Math.max(4,k*clamp(j.L/26,.45,1.6)),e=w/s.width;g.save();g.beginPath();g.rect(0,0,1e4,q[1]+1);g.clip();g.translate(q[0],q[1]-Math.sin(v*Math.PI)*k*j.h);g.scale(j.dir,1);g.rotate((v-.5)*1.7);g.drawImage(s,-w/2,-s.height*e/2,w,s.height*e);g.restore()}}
+ function step(dt){for(const j of J){j.t+=dt;if(j.t>=j.T){anel(j.x+j.dir*.45,j.z,1.3,1.9,1);gotas(j.x+j.dir*.45,j.z)}}J=J.filter(j=>j.t<j.T);for(const m of L){m.t+=dt;m.r+=m.c*dt;m.x+=m.vx*dt;m.z+=m.vz*dt}L=L.filter(m=>m.t<m.d);peixes(dt)}
 
  // ---------- Desenho ----------
  const VS=P=>`#version 300 es
@@ -40,9 +44,9 @@ precision highp float;in vec3 p;in vec2 q;in vec4 i;${P}out vec2 uv;out vec4 f;v
  const G3=[-1,0,1],T3=[];for(let j=0;j<2;j++)for(let i=0;i<2;i++){const a=j*3+i;T3.push(a,a+3,a+1,a+1,a+3,a+4)}
  let buf=new Float32Array(0);
  function desenha(x,U,eye){if(ctx0!=x)prepara(x);const{gl,set}=x,T=[...sombras(),...L],V=[];
-  for(const m of T){const X=m.x-OFF.x,Z=m.z-OFF.z,D=Math.hypot(X-eye[0],Z-eye[2]);if(D>95)continue;const co=Math.cos(m.giro),si=Math.sin(m.giro),P=[],sobe=.012+D*.0022,vida=clamp(m.t/m.d,0,1);
-   for(const j of G3)for(const i of G3){const u=i*m.r,v=j*m.r*m.along,px=X+u*co-v*si,pz=Z+u*si+v*co;P.push([px,FP.height(px,pz)+sobe,pz,i,j,m.k,vida,m.a*clamp(1.25-D/80,0,1),m.k==SOMBRA?m.t:m.k==REDE?m.t:m.giro])}
+  for(const m of T){const X=m.x-OFF.x,Z=m.z-OFF.z,D=Math.hypot(X-eye[0],Z-eye[2]);if(D>95)continue;const co=Math.cos(m.giro),si=Math.sin(m.giro),P=[],sobe=.012+D*.0022,vida=clamp(m.t/m.d,0,1),al=m.k==SOMBRA&&m.d<1e8?m.a*Math.min(1,Math.sin(vida*Math.PI)*2.2):m.a;
+   for(const j of G3)for(const i of G3){const u=i*m.r,v=j*m.r*m.along,px=X+u*co-v*si,pz=Z+u*si+v*co;P.push([px,FP.height(px,pz)+sobe,pz,i,j,m.k,vida,al*clamp(1.4-D/80,0,1),m.k==SOMBRA?m.t:m.k==REDE?m.t:m.giro])}
    for(const t of T3)V.push(...P[t])}
   if(!V.length)return;if(buf.length<V.length)buf=new Float32Array(V.length*2);buf.set(V);
   set(pr,U);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,V.length),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,V.length/9);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
- return{poe,anel,bolhas,espuma,redemoinho,step,desenha,limpa(){L=[]},get lista(){return L},ANEL,SOMBRA,REDE,ESPUMA,BOLHAS}})();
+ return{poe,anel,bolhas,espuma,redemoinho,salto,saltos,step,desenha,limpa(){L=[]},get lista(){return L},ANEL,SOMBRA,REDE,ESPUMA,BOLHAS}})();
