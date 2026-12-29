@@ -28,8 +28,8 @@ const FP=(()=>{
  const SKY_F=GLSL_COMMON+`uniform mat3 C;uniform float ft,asp;uniform vec2 R;out vec4 o;void main(){vec2 q=(floor(gl_FragCoord.xy)+.5)/R*2.-1.;vec3 d=normalize(C*vec3(q.x*ft*asp,q.y*ft,1.));vec3 c=sky(d,true);vec4 s=pan(d);if(s.a>.5){float em=step(s.a,.9)*nightK;c=mix(s.rgb*mix(lit,vec3(1.25),em)*(1.+flash),bot*mix(vec3(1.),lit,.5),clamp((.1+fog*.8+rain*.3)*(1.-em*.6),0.,.95));}o=outc(c);}`;
  const PROJ=`uniform mat3 C;uniform vec3 cp;uniform float ft,asp;vec4 proj(vec3 w){vec3 v=(w-cp)*C;const float n=.08,f=6000.;return vec4(v.x/(ft*asp),v.y/ft,(v.z*(f+n)-2.*f*n)/(f-n),v.z);}`;
  const SEA_V=`#version 300 es
-precision highp float;precision highp sampler2D;in vec2 a;${PROJ}uniform sampler2D T0,T1;uniform vec2 LL;uniform float amp,lam,yaw,hf;out vec3 wp;out vec2 rp;out float hh;
-void main(){float r=.35*exp(a.y*9.4),an=yaw+a.x*hf;vec2 p=cp.xz+vec2(sin(an),cos(an))*r;float f2=exp(-r/170.),f1=exp(-r/1500.);vec3 d=textureLod(T0,p/LL.x,0.).xyz*f1+textureLod(T1,p/LL.y,0.).xyz*f2;d*=amp;rp=p;hh=d.y;wp=vec3(p.x+d.x*lam,d.y,p.y+d.z*lam);gl_Position=proj(wp);}`;
+precision highp float;precision highp sampler2D;in vec2 a;${PROJ}uniform sampler2D T0,T1;uniform vec2 LL;uniform float amp,lam,yaw,hf;uniform vec2 off;out vec3 wp;out vec2 rp;out float hh;
+void main(){float r=.35*exp(a.y*9.4),an=yaw+a.x*hf;vec2 p=cp.xz+vec2(sin(an),cos(an))*r;float f2=exp(-r/170.),f1=exp(-r/1500.);vec2 w=p+off;vec3 d=textureLod(T0,w/LL.x,0.).xyz*f1+textureLod(T1,w/LL.y,0.).xyz*f2;d*=amp;rp=w;hh=d.y;wp=vec3(p.x+d.x*lam,d.y,p.y+d.z*lam);gl_Position=proj(wp);}`;
  const SEA_F=GLSL_COMMON+`precision highp sampler2D;in vec3 wp;in vec2 rp;in float hh;uniform sampler2D T0,T1,S0,S1;uniform vec2 LL;uniform float amp,depthM;uniform mat3 Rb;uniform vec3 bp;uniform vec4 hull;uniform vec3 ring;out vec4 o;
 void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hull.z*pow(max(0.,1.-pow(max(0.,zz),2.1)),.72);if(q.z>hull.x&&q.z<hull.y&&abs(q.x)<hb*.97)discard;
  float r=distance(wp,cp),k1=exp(-r/420.),k2=exp(-r/95.);vec2 s=(texture(S0,rp/LL.x).xy*k1+texture(S1,rp/LL.y).xy*k2)*amp;
@@ -89,24 +89,26 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   st.sl-=dt;const bow=oc.at(0,b.zf)-(st.y+b.zf*Math.sin(st.p));if(bow>.12+b.s0*.16&&st.vp<-.05&&st.sl<0){st.sl=1.6;const f=clamp(bow/(b.s1+.2),.15,1);SND.slap(f);for(let i=0;i<14+f*46;i++)fpP.push({p:[rnd(-b.b,b.b),b.s1*.3+st.y,b.zf*.9],v:[rnd(-1.6,1.6),rnd(1.4,3.6)*(.6+f),rnd(-1.8,.8)],l:rnd(.7,1.4)});if(f>.35){for(let i=0;i<5*f;i++)drops.push({x:rnd(W),y:rnd(H*.7),r:rnd(1,3),l:rnd(1,2.6)});if(S.boat<3)G.bail=Math.min(1,(G.bail||0)+.025*f)}}
   if((S.boat==0||S.boat==3)&&Math.abs(st.r)>.035&&Math.sign(st.vr)!=st.sg){st.sg=Math.sign(st.vr);if(Math.random()<.5)SND.creak()}}
  let fpP=[],drops=[],gulls=[],whale=null,wT=40;
- let tick=0,ins=0,lean_s=0,lastY=0,rope=new Rope(15),fita=new Rope(8),hand={P:[0,0,0],D:[0,0,1],k:[0,0,0]},fl=null,cent=null,fauna=null,faT=14;const height=(x,z)=>oc.at(x,z);
- function update(dt){if(!ok)return;const s=SEA[E.id],r=sky.wx=='tempestade'?sky.r:sky.r*.45,tgt=(s[0]+(s[1]-s[0])*r)/s[0];oc.amp+=(tgt-oc.amp)*Math.min(1,dt*.25);oc.lam=1.05;
+ let tick=0,zoom=1,lean_s=0,lastY=0,rope=new Rope(15),fita=new Rope(8),hand={P:[0,0,0],D:[0,0,1],k:[0,0,0]},fl=null,cent=null,fauna=null,faT=14;const height=(x,z)=>oc.at(x,z);
+ function update(dt){if(!ok)return;SIN.step(dt);const s=SEA[E.id],r=sky.wx=='tempestade'?sky.r:sky.r*.45,tgt=(s[0]+(s[1]-s[0])*r)/s[0];oc.amp+=(tgt-oc.amp)*Math.min(1,dt*.25);oc.lam=1.05;
   tick^=1;oc.step(G.t,dt*2,tick);stepWind(dt);const q=S.sway===undefined?1:S.sway;motion(dt);
   // olhar
   look.y+=(look.base+look.ty-look.y)*Math.min(1,dt*7);look.p+=(look.tp-look.p)*Math.min(1,dt*7);const b=B3[S.boat],hs=.78;
   const Rf=mul(ry(st.yaw),mul(rx(st.p*q),rz(st.r*q)));for(let i=0;i<9;i++)Rb[i]=Rf[i];
-  const walk=G.t;const e=mv(Rb,b.eye);eye=[e[0],e[1]+st.y*q+Math.sin(walk*1.4)*.006,e[2]];
+  const walk=G.t;// de pé para pescar, sentado para remar: em pé se vê melhor a água
+  const pe=S.boat==0?.46:0;const e=mv(Rb,V.add(b.eye,[0,pe,0]));eye=[e[0],e[1]+st.y*q+Math.sin(walk*1.4)*.006,e[2]];
   C=mul(mul(ry(st.yaw),mul(rx(st.p*q*hs),rz(st.r*q*hs))),mul(ry(look.y),rx(look.p-(H>W?.02:.11))));
-  ft=Math.tan([.5,.62,.78][S.fov]*(H>W?1.12:1));
+  // a atenção fecha na boia: a vista aproxima um pouco com a linha na água e mais no beliscão
+  zoom+=((G.st=='nibble'||G.st=='bite'?.74:G.st=='sink'?.88:1)-zoom)*Math.min(1,dt*2.2);ft=Math.tan([.5,.62,.78][S.fov]*(H>W?1.12:1)*zoom);
   LOOSE.step(dt,st.r*q,st.p*q);FLOATS.step(dt);
   // mão, vara e linha
   // o braço segura a vara: a direção segue o olhar com atraso curto e sem oscilar (amortecimento crítico)
-  const un0=['sink','nibble','bite','haul','fight'].includes(G.st);ins+=((un0&&W>H?1:0)-ins)*Math.min(1,dt*4);lean_s+=((G.lean||0)-lean_s)*Math.min(1,dt*6);
+  const un0=['sink','nibble','bite','haul','fight'].includes(G.st);lean_s+=((G.lean||0)-lean_s)*Math.min(1,dt*6);
   const rate=clamp((look.y-lastY)/Math.max(dt,.004),-3,3);lastY=look.y;const tgtX=-rate*.008,wn=10;look_s.v+=(wn*wn*(tgtX-look_s.x)-2*wn*look_s.v)*Math.min(dt,.03);look_s.x+=look_s.v*Math.min(dt,.03);
-  const el=G.ang*.6+.06-st.p*.1+(G.vy||0),ln=lean_s+(G.vx||0),k=[.25-.24*ins+ln*.1,-.33,.6],hd=-.15+.12*ins+ln*.55+look_s.x,d=[Math.sin(hd)*Math.cos(el),Math.sin(el),Math.cos(hd)*Math.cos(el)];
+  const el=G.ang*.6+.06-st.p*.1+(G.vy||0),ln=lean_s+(G.vx||0),k=[.25+ln*.1,-.33,.6],hd=-.15+ln*.55+look_s.x,d=[Math.sin(hd)*Math.cos(el),Math.sin(el),Math.cos(hd)*Math.cos(el)];
   hand={P:V.add(eye,mv(C,k)),D:mv(C,d)};
   // força da linha na ponta: peso da isca no ar, puxão e cabeçadas do peixe na água
-  let load=[0,0,0];G.nj=Math.max(0,(G.nj||0)-dt);if(ROD.ok){const T0=ROD.tip();if(un0){const l=lure(),v=V.sub(l,T0),n=V.len(v)||1;let q=.02;if(G.st=='fight'){const F=G.F,sh=F.mode=='pull'?(Math.sin(G.t*9)+Math.sin(G.t*5.7+1))*.03*F.stam:0;q=F.T*(1+sh)}else if(G.st=='bite')q=.24+.14*Math.exp(-(G.bw-G.nt)*5);else if(G.st=='nibble')q=.03+(G.nj>0?.16:0);else if(G.st=='haul')q=G.held?.4:.16;else if(G.held)q=.1;load=v.map(x=>x/n*q);
+  let load=[0,0,0];G.nj=Math.max(0,(G.nj||0)-dt);if(ROD.ok){const T0=ROD.tip();if(un0){const l=lure(),v=V.sub(l,T0),n=V.len(v)||1;let q=.02;if(G.st=='fight'){const F=G.F,sh=F.mode=='pull'?(Math.sin(G.t*9)+Math.sin(G.t*5.7+1))*.03*F.stam:0;q=F.T*(1+sh)}else if(G.st=='bite')q=.3+.3*Math.exp(-(G.bw-G.nt)*4)+.12*Math.abs(Math.sin(G.t*17));else if(G.st=='nibble')q=.03+(G.nj>0?.3:0);else if(G.st=='sink'&&!G.held)q=.045*(1-(G.fundo||0));else if(G.st=='haul')q=G.held?.4:.16;else if(G.held)q=.1;load=v.map(x=>x/n*q);
      // subida do barco ou da vara estica a linha; descida afrouxa
      const vv=V.dot(ROD.Rv,v)/n;G.tv+=(clamp(-vv,-1.4,1.4)-(G.tv||0))*Math.min(1,dt*8)}
     else{const g=G.st=='fly'?.05:.022/(1+S.rod*.5),r=rope.p[2]?V.sub(rope.p[2],rope.p[0]):[0,-1,0],n=V.len(r)||1;load=r.map(x=>x/n*g);G.tv=0}}
@@ -115,7 +117,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   if((G.st=='sink'||G.st=='nibble')&&!G.held){const ca=Math.cos(G.az),sa=Math.sin(G.az);G.az+=((WIND.x*.022+tide.cur*.16)*ca-WIND.z*.022*sa)/Math.max(4,G.D||10)*dt}
   if(G.st=='fly'&&fpOn()){if(!fl){const az=G.az,v=5.5+10.5*(G.pw||.5),e=.72;fl={p:T.slice(),v:[Math.sin(az)*Math.cos(e)*v,Math.sin(e)*v,Math.cos(az)*Math.cos(e)*v]};G.fpL=false}
    if(!G.fpL){const r=[fl.v[0]-WIND.x,fl.v[1],fl.v[2]-WIND.z],s=V.len(r),cd=.021;for(let i=0;i<3;i++){fl.v[i]+=(-r[i]*s*cd+(i==1?-9.8:0))*dt;fl.p[i]+=fl.v[i]*dt}if(fl.p[1]<=height(fl.p[0],fl.p[2])){G.fpL=true;const D=Math.hypot(fl.p[0],fl.p[2]);G.az=Math.atan2(fl.p[0],fl.p[2]);G.D0=Math.max(1.5,D-(b.zf*.55+2));for(let i=0;i<16;i++)fpP.push({p:[fl.p[0],fl.p[1]+.03,fl.p[2]],v:[rnd(-1,1),rnd(1.2,3),rnd(-1,1)],l:.6})}}}else fl=null;
-  const inW=['sink','nibble','bite','haul','fight'].includes(G.st);if(inW){const l=lure(),D=V.len(V.sub(l,T)),tight=G.st=='fight'?.88+.12*G.F.T:G.held?.95:G.st=='bite'||G.st=='haul'?.95:.1;rope.step(dt,{a:T,b:[l[0],l[1]+.03,l[2]],L:D*(1+(1-tight)*.022),cd:1.5,sea:height,it:16})}
+  const inW=['sink','nibble','bite','haul','fight'].includes(G.st);G.fundo=(G.fundo||0)+((G.st=='sink'&&!G.held&&noFundo()?1:0)-(G.fundo||0))*Math.min(1,dt*(G.held?9:3.2));if(inW){const l=lure(),D=V.len(V.sub(l,T)),tight=G.st=='fight'?.88+.12*G.F.T:G.held?.95:G.st=='bite'||G.st=='haul'?.95:.1;rope.step(dt,{a:T,b:[l[0],l[1]+.03,l[2]],L:D*(1+(1-tight)*.022+G.fundo*.085),cd:1.5,sea:height,it:16})}
   else if(fl)rope.step(dt,{a:T,b:fl.p,L:V.len(V.sub(fl.p,T))*1.035,cd:1.1,it:12});else{if(V.len(V.sub(rope.p[0],T))>1.2)rope.put(T,V.add(T,[0,-.6,0]));rope.step(dt,{a:T,b:null,L:.5,w:.16,cd:2.2,cdEnd:.42,it:22,da:.986})}
   const lb=mv(Rb,[b.lamp[0],b.lamp[1]+.13,b.lamp[2]]);lb[1]+=st.y*q;if(V.len(V.sub(fita.p[0],lb))>1)fita.put(lb,V.add(lb,[.3,0,-.3]));fita.step(dt,{a:lb,b:null,L:.5+S.boat*.12,w:1,cd:3.4,it:9});
   // linha no mundo
@@ -138,12 +140,12 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
  const look_s={x:0,v:0};
  function draw(){if(!ok)return;gl.viewport(0,0,W,H);const nm=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)};
   const hull=B3[S.boat],bp=[0,st.y*(S.sway===undefined?1:S.sway),0],lp=mv(Rb,hull.lamp);lp[1]+=bp[1];const lpG=S.lampOff?[0,-999,0]:lp;const un=['sink','nibble','bite','fight','haul'].includes(G.st),lu=un?lure():[0,0,0];
-  const U={R:[W,H],C,ft,asp:W/H,cp:eye,t:G.t%600,top:sky.top,bot:sky.bot,w0:v3(E.w[0]),w1:v3(E.w[1]),lit:sky.lit,sunC:sky.sunC,sd:sky.sd,md:sky.md,lampP:lpG,wv:[WIND.x*.25,WIND.z*.25],tdo:TIDE[E.id]&&(E.id=='baia'||E.id=='mangue')?clamp(.5+tide.h/2.7,0,1)*4/76:0,nightK:sky.night,cover:sky.c,rain:sky.r,fog:sky.f*(1-sky.night*.4),flash:sky.fl,sunI:sky.sunI,moonI:sky.moonI,mph:sky.mph,wind:WIND.sp,hs:oc.Hs*oc.amp,turb:E.id=='rio'?.9:E.id=='mangue'?.6:.1,pano:0,T0:1,T1:2,S0:3,S1:4,LL:[oc.c[0].L,oc.c[1].L],amp:oc.amp,lam:oc.lam,yaw:look.y+st.yaw,hf:Math.min(3.1,Math.atan(ft*W/H)*1.35+Math.abs(look.p)*.8+.25),Rb,bp,hull:[hull.za,hull.zf,hull.b,hull.zm],ring:[lu[0],lu[2],un?1:0],bail:(G.bail||0)};
+  const U={R:[W,H],C,ft,asp:W/H,cp:eye,t:G.t%600,top:sky.top,bot:sky.bot,w0:v3(E.w[0]),w1:v3(E.w[1]),lit:sky.lit,sunC:sky.sunC,sd:sky.sd,md:sky.md,lampP:lpG,wv:[WIND.x*.25,WIND.z*.25],tdo:TIDE[E.id]&&(E.id=='baia'||E.id=='mangue')?clamp(.5+tide.h/2.7,0,1)*4/76:0,nightK:sky.night,cover:sky.c,rain:sky.r,fog:sky.f*(1-sky.night*.4),flash:sky.fl,sunI:sky.sunI,moonI:sky.moonI,mph:sky.mph,wind:WIND.sp,hs:oc.Hs*oc.amp,turb:E.id=='rio'?.9:E.id=='mangue'?.6:.1,pano:0,T0:1,T1:2,S0:3,S1:4,LL:[oc.c[0].L,oc.c[1].L],amp:oc.amp,lam:oc.lam,yaw:look.y+st.yaw,off:[OFF.x,OFF.z],hf:Math.min(3.1,Math.atan(ft*W/H)*1.35+Math.abs(look.p)*.8+.25),Rb,bp,hull:[hull.za,hull.zf,hull.b,hull.zm],ring:[lu[0],lu[2],un?1:0],bail:(G.bail||0)};
   for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,gl.RGBA,gl.FLOAT,i<2?oc.c[i].tx:oc.c[i-2].sl)}
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pano);
   gl.disable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);set(P.sky,U);gl.bindVertexArray(P.q);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);set(P.sea,U);gl.bindVertexArray(grid);gl.drawElements(gl.TRIANGLES,gridN,gl.UNSIGNED_INT,0);
-  if(cur!=S.boat)setBoat();set(P.boat,U);gl.bindVertexArray(boat[cur].v);gl.drawArrays(gl.TRIANGLES,0,boat[cur].n);
+  SIN.desenha(FP.ctx,U,eye);if(cur!=S.boat)setBoat();set(P.boat,U);gl.bindVertexArray(boat[cur].v);gl.drawArrays(gl.TRIANGLES,0,boat[cur].n);
   const dm=(k,m,o)=>{const i=itemV(k);set(P.boat,{...U,Rb:m,bp:o});gl.bindVertexArray(i.v);gl.drawArrays(gl.TRIANGLES,0,i.n)},bz=B3[S.boat];
   for(const o of LOOSE.list){const w=mv(Rb,[o.x,bz.fy+(o.z>bz.zm?Math.pow((o.z-bz.zm)/(bz.zf-bz.zm),3)*(bz.s1-bz.fy)*.55:0)+.01,o.z]);w[1]+=bp[1];dm(o.k,mul(Rb,ry(o.a)),w)}
   for(const o of FLOATS.list){const h=height(o.x,o.z),e=.35,sx=(height(o.x+e,o.z)-height(o.x-e,o.z))/(2*e),sz=(height(o.x,o.z+e)-height(o.x,o.z-e))/(2*e);let m=mul(mul(rx(sz),rz(sx>0?-Math.atan(sx):Math.atan(-sx))),ry(o.a));if(o.k=='barril'||o.k=='garrafa')m=mul(m,rz(1.45+Math.sin(G.t*1.1+o.a)*.12));o.y=h;dm(o.k,m,[o.x,h+(o.k=='garrafa'?.01:.04),o.z])}
@@ -161,7 +163,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
     if(G.F.jump>0){const s=sprite(f.sp,f.L,f.sh)[Math.floor(G.t*12)%4].cv,h=Math.sin((1-G.F.jump/.9)*Math.PI),k=pz/s.width*1.15;g.save();g.beginPath();g.rect(0,0,W,lp2[1]+1);g.clip();g.translate(lp2[0],lp2[1]-h*lp2[3]/lp2[2]*(1.1+m*.35));g.scale((G.F.side||1),1);g.rotate(-.9+(.9-G.F.jump)*2);g.drawImage(s,-s.width*k/2,-s.height*k/2,s.width*k,s.height*k);g.restore()}
     else if(f.y<46){g.fillStyle='rgba(6,26,40,'+(.42*(1-f.y/46))+')';g.beginPath();g.ellipse(lp2[0],lp2[1]+2,pz*.5,Math.max(1,pz*.12),0,0,7);g.fill()}
     if(G.F.mode=='pull'&&Math.random()<.5&&f.y<60)for(let i=0;i<2;i++)fpP.push({p:[lu[0]+rnd(-.2,.2),lu[1],lu[2]],v:[rnd(-1,1),rnd(1,2.6),rnd(-1,1)],l:.5})}
-   else if(lp2&&G.st!='fight'){const b=Math.max(2,Math.round(lp2[3]/lp2[2]*.09)),dn=G.st=='bite'?b*2:G.st=='nibble'?(Math.sin(G.t*22)>0?b*.6:0):0;if(dn<b*2){px(lp2[0]-b,lp2[1]-b*2+dn,sh('#ff5d4a'),b*2,b);px(lp2[0]-b,lp2[1]-b+dn,sh('#ffffff'),b*2,Math.max(1,b-dn*.5));px(lp2[0],lp2[1]-b*3+dn,sh('#ffd23f'),1,b)}}}
+   else if(lp2&&G.st!='fight'){const b=Math.max(2,Math.round(lp2[3]/lp2[2]*.09)),dn=G.st=='bite'?b*(G.bw-G.nt<.12?1.2:3.4):G.st=='nibble'?(G.nj>0?b*1.3:(Math.sin(G.t*22)>0?b*.5:0)):0;if(G.st=='nibble')lp2[0]+=Math.sin(G.t*31)*b*.22;if(dn<b*3){g.save();g.beginPath();g.rect(0,0,W,lp2[1]+1);g.clip();px(lp2[0]-b,lp2[1]-b*2+dn,sh('#ff5d4a'),b*2,b);px(lp2[0]-b,lp2[1]-b+dn,sh('#ffffff'),b*2,Math.max(1,b-dn*.5));px(lp2[0],lp2[1]-b*3+dn,sh('#ffd23f'),Math.max(1,b*.3),b);g.restore()}}}
   // gotas no ar
   for(const p of fpP){const q=proj(p.p);if(q)px(q[0],q[1],p.l<.3?sh('#a9ccd8'):sh('#f2fbff'),clamp(q[3]/q[2]*.035,1,4),clamp(q[3]/q[2]*.045,1,5))}
   // brilho da lanterna
@@ -176,7 +178,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   if(fauna){const F=fauna;if(F.k=='boto'){for(let i=0;i<F.n;i++){const u=((F.t-i*.55)%2.6)/1.05;if(F.t<i*.55||u>1||u<0)continue;const a=F.a+F.s*(F.t*.035+i*.05),d=F.d+i*1.3,x=Math.sin(a)*d,z=Math.cos(a)*d,q=proj([x,height(x,z),z]);if(!q)continue;const s=botoSpr(),k=q[3]/q[2]*1.9/s.width,h=Math.sin(u*Math.PI)*.5;g.save();g.beginPath();g.rect(0,0,W,q[1]+1);g.clip();g.translate(q[0],q[1]-h*q[3]/q[2]+k*6);g.scale(F.s,1);g.rotate((u-.5)*1.25);g.drawImage(tintB(s,lt),-s.width*k/2,-s.height*k/2,s.width*k,s.height*k);g.restore();if(u>.8&&Math.random()<.4||u<.12)fpP.push({p:[x+rnd(-.3,.3),height(x,z),z],v:[rnd(-.6,.6),rnd(.8,2.2),0],l:.5})}}
    else for(let i=0;i<9;i++){const r=(i+1>>1)*(i%2?1:-1),u=F.t/16,x=Math.sin(F.a)*F.d+Math.cos(F.a)*F.s*(u*2-1)*70-F.s*Math.abs(r)*1.7*Math.cos(F.a),z=Math.cos(F.a)*F.d-Math.sin(F.a)*F.s*(u*2-1)*70+r*1.1,q=proj([x,F.h+r*.25+Math.sin(G.t*2+i)*.2,z]);if(!q)continue;const w=Math.max(2,q[3]/q[2]*.75),f=Math.sin(G.t*9+i*1.3);for(let k=0;k<=w;k++){px(q[0]-k*.8,q[1]-k*f*.75,sh(k>w*.75?'#2a1418':'#f0402c'),1,w>5?2:1);px(q[0]+k*.8,q[1]-k*f*.75,sh(k>w*.75?'#2a1418':'#d8301f'),1,w>5?2:1)}px(q[0]-(F.s>0?w*.3:w*.9),q[1],sh('#ff5a3c'),w*1.2,w>6?2:1);px(q[0]+F.s*w*.9,q[1],sh('#3a2a2a'),Math.max(1,w*.4),1)}}
   focus();
-  if(G.st=='nibble'&&lp2)bubble(lp2[0],lp2[1]-14,false);if(G.st=='bite'&&lp2)bubble(lp2[0],lp2[1]-14+Math.sin(G.t*30),true);
+  if(G.st=='nibble'&&lp2&&novato())bubble(lp2[0],lp2[1]-14,false);if(G.st=='bite'&&lp2&&novato())bubble(lp2[0],lp2[1]-14+Math.sin(G.t*30),true);
   // seta: lado para onde puxar a vara
   if(G.st=='fight'&&G.F.mode=='pull'&&G.F.side){const s=-G.F.side,x=W/2+s*W*(W>H?.2:.3),y=H*.44,on=(G.lean||0)*s>.3,c=on?'#7fe06a':'#ffd23f',b=Math.sin(G.t*9)*2*s;for(let i=0;i<9;i++){px(x+b+s*(i-4)-1,y-(8-i)-1,INK,3,(8-i)*2+4)}for(let i=0;i<9;i++)px(x+b+s*(i-4),y-(8-i),c,1,(8-i)*2+1);px(x+b-s*12-(s>0?0:0),y-2,c,s>0?8:8,5)}
   // gotas na vista
@@ -190,4 +192,4 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   if(foc){const x=foc.x,y=foc.y,r=9+Math.sin(G.t*6),c='#ffd23f';for(const[a,e]of[[-1,-1],[1,-1],[-1,1],[1,1]]){px(x+a*r-(a>0?3:0),y+e*r,c,4,1);px(x+a*r,y+e*r-(e>0?3:0),c,1,4)}}}
  let tw={};function tintW(s,l){const k=l.map(v=>Math.round(v*10))+'';if(tw.k!=k)tw={k,c:tinted(s,l)};return tw.c}
  function perf(dt){fps+=(1/Math.max(.004,dt)-fps)*.03;if(G.t>6&&fps<27&&low<3){low++;fps=45;size()}}
- return{_dbg:()=>({rope,fita,ROD,fpP}),get foc(){return foc},nib(){G.nj=.09},init,env,size,update,draw,look,st,setBoat,perf,height,get ok(){return ok},get W(){return W},get scl(){return scl},rnd:()=>[oc,W,H]}})();
+ return{_dbg:()=>({rope,fita,ROD,fpP}),get foc(){return foc},nib(){G.nj=.11;const l=lure();SIN.anel(l[0]+OFF.x,l[2]+OFF.z,.7,1.3,.75)},morde(){const l=lure(),x=l[0]+OFF.x,z=l[2]+OFF.z;SIN.anel(x,z,1.7,1.8,1);SIN.anel(x,z,1,1.2,.9);SIN.bolhas(x,z,.4);for(let i=0;i<10;i++)fpP.push({p:[l[0],l[1]+.03,l[2]],v:[rnd(-.8,.8),rnd(.8,2.2),rnd(-.8,.8)],l:.5})},lure,ctx:{get gl(){return gl},prog,set,PROJ},init,env,size,update,draw,look,st,setBoat,perf,height,get ok(){return ok},get W(){return W},get scl(){return scl},rnd:()=>[oc,W,H]}})();

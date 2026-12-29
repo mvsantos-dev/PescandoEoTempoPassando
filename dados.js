@@ -57,7 +57,7 @@ const BOATS=[
 const GEAR={
  boia:{n:'Boia sensível',cost:220,txt:'Mais tempo para fisgar quando o peixe morde.'},
  ima:{n:'Ímã de tesouro',cost:600,txt:'Baús aparecem com o dobro da frequência.'},
- sonar:{n:'Sonar',cost:1200,txt:'Mostra o nome dos peixes perto da isca.'},
+ sonar:{n:'Sonar',cost:1200,txt:'Apita quando tem peixe perto da isca e diz o nome de quem você fisgou.'},
  luvas:{n:'Luvas de couro',cost:1900,txt:'A tensão da linha sobe 15% mais devagar.'},
  lanterna:{n:'Lanterna submarina',cost:3200,txt:'Ilumina bem mais longe à noite e no abismo.'},
  amuleto:{n:'Amuleto da maré',cost:5500,txt:'Peixes raros aparecem 50% mais.'}

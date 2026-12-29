@@ -1,0 +1,48 @@
+// Sinais na água: marolas, sombras de peixe, bolhas, espuma, redemoinhos e o rastro do barco.
+// São marcas desenhadas sobre a superfície 3D, escondidas atrás do casco como qualquer objeto. As posições são do mundo, não do barco.
+const SIN=(()=>{
+ const ANEL=0,SOMBRA=1,REDE=2,ESPUMA=3,BOLHAS=4,MAX=150;
+ let L=[],pr=null,vb=null,va=null,ctx0=null;
+ // k: tipo; x,z: centro; r: raio em metros; d: duração; a: força; c: crescimento; giro, along: rotação e comprimento relativo; vx,vz: deriva
+ const poe=(k,x,z,o)=>{if(L.length>=MAX)L.shift();const m={k,x,z,t:0,r:.5,d:1.5,a:1,c:0,giro:0,along:1,vx:0,vz:0,...o};L.push(m);return m};
+ const anel=(x,z,r=.8,d=1.6,a=.8)=>poe(ANEL,x,z,{r:r*.15,c:r/d,d,a});
+ const bolhas=(x,z,r=.35,a=1)=>poe(BOLHAS,x,z,{r,d:rnd(1,1.8),a,giro:rnd(6)});
+ const espuma=(x,z,r=.4,d=2,a=.8,o)=>poe(ESPUMA,x,z,{r,c:.12,d,a,giro:rnd(6),...o});
+ const redemoinho=(x,z,r=.34,a=.9)=>poe(REDE,x,z,{r,c:.05,d:2.6,a});
+
+ // ---------- Peixes da simulação perto da isca ----------
+ // A simulação 2D continua por trás. Aqui ela vira posição na água: a distância segue a linha e cada peixe tem um desvio lateral, que some quando ele chega na isca.
+ const lado=f=>f.lt===undefined?(f.lt=rnd(-3.2,3.2)):f.lt;
+ function onde(f){const tp=tip(),b=B3[S.boat],esc=Math.max(10,(G.fx1||W)-tp.x),D=b.zf*.55+2+(G.D0||12)*clamp((f.x-tp.x)/esc,-.1,1.5),k=clamp((Math.abs(f.x-G.hx)-6)/50,0,1),l=lado(f)*k,s=Math.sin(G.az||0),c=Math.cos(G.az||0);return[s*D+c*l,c*D-s*l]}
+ let bT=0;
+ function peixes(dt){if(!['sink','nibble','bite'].includes(G.st))return;bT-=dt;const tp=tip(),raso=S.boat<4?86:120;
+  for(const f of fish){if(f.x<tp.x-20||f.st=='hook')continue;const d=Math.hypot(f.x-G.hx,f.y-G.hy),perto=f.st=='look'||f.st=='come'||f.st=='nib';
+   if(bT<0&&d<120&&f.y>=raso*.7&&Math.random()<(perto?.6:.08)){const p=onde(f);bolhas(p[0]+rnd(-.4,.4)+OFF.x,p[1]+rnd(-.4,.4)+OFF.z,rnd(.18,.4),perto?1:.7)}
+   // rente à superfície, o peixe empurra uma marola
+   if(f.y<30&&Math.random()<dt*(perto?3:1)){const p=onde(f);anel(p[0]+OFF.x,p[1]+OFF.z,rnd(.7,1.4),1.8,.75)}}
+  if(bT<0)bT=.45}
+ function sombras(){if(!['sink','nibble','bite','fight'].includes(G.st))return[];const o=[],tp=tip(),raso=86;for(const f of fish){if(f.y>raso||f.x<tp.x-20||f.st=='hook'&&f.y<4)continue;const p=onde(f),m=clamp(f.L/26,.5,3.4);o.push({k:SOMBRA,x:p[0]+OFF.x,z:p[1]+OFF.z,r:.8*m,along:.5,giro:-(G.az||0)+Math.PI/2+(f.dir<0?Math.PI:0)+Math.sin(f.ph)*.12,a:1.15*(1-f.y/raso),t:f.ph*.12,d:1e9,c:0})}return o}
+
+ function step(dt){for(const m of L){m.t+=dt;m.r+=m.c*dt;m.x+=m.vx*dt;m.z+=m.vz*dt}L=L.filter(m=>m.t<m.d);peixes(dt)}
+
+ // ---------- Desenho ----------
+ const VS=P=>`#version 300 es
+precision highp float;in vec3 p;in vec2 q;in vec4 i;${P}out vec2 uv;out vec4 f;void main(){uv=q;f=i;gl_Position=proj(p);gl_Position.z-=.0006*gl_Position.w;}`;
+ const FS=C=>C+`in vec2 uv;in vec4 f;out vec4 o;void main(){float r=length(uv),k=f.x,vida=f.y,a=f.z,s=f.w;vec3 c=vec3(.93,.97,1.)*(lit*.9+sunC*sunI*.1);float m=0.;
+ if(k<.5){if(r>1.)discard;float e=abs(r-.82);m=smoothstep(.17,.02,e)*(1.-vida)+smoothstep(.12,.02,abs(r-.45))*.45*(1.-vida);}
+ else if(k<1.5){float x=uv.x,y=uv.y+sin(x*3.-s*9.)*.1*(1.-x)*.5;float w=.62*pow(max(0.,1.-pow(abs(x-.12)/.86,2.)),.6);float ca=smoothstep(.0,.14,-x-.62)*smoothstep(.75,.2,abs(y)-(-x-.62)*.9)*step(-1.,x);m=max(smoothstep(w,w*.45,abs(y)),ca*.8)*.85;c=w1*lit*.13;}
+ else if(k<2.5){if(r>1.)discard;float an=atan(uv.y,uv.x);float es=sin(an*2.+r*9.-s*7.*(1.-vida*.6));m=smoothstep(.25,.8,es)*smoothstep(1.,.55,r)*(1.-vida);float mi=smoothstep(.3,.0,r);c=mix(c,w1*lit*.3,mi);m=max(m,mi*.7*(1.-vida));}
+ else if(k<3.5){if(r>1.)discard;float n=fb(uv*2.6+s)+ns(uv*7.+s*3.)*.35;m=smoothstep(.42+r*.42+vida*.45,.72+r*.42+vida*.45,n+.12);}
+ else{if(r>1.)discard;vec2 g=uv*3.2,id=floor(g);float h=h2(id+floor(s*7.)),ph=fract(h*7.+vida*2.2);vec2 c2=fract(g)-.5+vec2(h2(id+3.)-.5,h2(id+9.)-.5)*.5;float d=length(c2);m=smoothstep(.1,.02,abs(d-.26*ph))*step(.45,h)*(1.-ph*.4);}
+ m*=a;m=floor(m*6.+by(gl_FragCoord.xy)*.95)/6.;if(m<.08)discard;o=vec4(outc(c).rgb,min(m,.92));}`;
+ function prepara(x){ctx0=x;const{gl,prog,PROJ}=x;pr=prog(VS(PROJ),FS(GLSL_COMMON));va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);let o=0;for(const[n,s]of[['p',3],['q',2],['i',4]]){const l=gl.getAttribLocation(pr.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,36,o)}o+=s*4}gl.bindVertexArray(null)}
+ // malha de 2x2 por marca, colada na altura da onda
+ const G3=[-1,0,1],T3=[];for(let j=0;j<2;j++)for(let i=0;i<2;i++){const a=j*3+i;T3.push(a,a+3,a+1,a+1,a+3,a+4)}
+ let buf=new Float32Array(0);
+ function desenha(x,U,eye){if(ctx0!=x)prepara(x);const{gl,set}=x,T=[...sombras(),...L],V=[];
+  for(const m of T){const X=m.x-OFF.x,Z=m.z-OFF.z,D=Math.hypot(X-eye[0],Z-eye[2]);if(D>95)continue;const co=Math.cos(m.giro),si=Math.sin(m.giro),P=[],sobe=.012+D*.0022,vida=clamp(m.t/m.d,0,1);
+   for(const j of G3)for(const i of G3){const u=i*m.r,v=j*m.r*m.along,px=X+u*co-v*si,pz=Z+u*si+v*co;P.push([px,FP.height(px,pz)+sobe,pz,i,j,m.k,vida,m.a*clamp(1.25-D/80,0,1),m.k==SOMBRA?m.t:m.k==REDE?m.t:m.giro])}
+   for(const t of T3)V.push(...P[t])}
+  if(!V.length)return;if(buf.length<V.length)buf=new Float32Array(V.length*2);buf.set(V);
+  set(pr,U);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,V.length),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,V.length/9);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
+ return{poe,anel,bolhas,espuma,redemoinho,step,desenha,limpa(){L=[]},get lista(){return L},ANEL,SOMBRA,REDE,ESPUMA,BOLHAS}})();

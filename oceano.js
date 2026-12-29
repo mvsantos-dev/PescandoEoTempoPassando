@@ -1,6 +1,8 @@
 // Oceano: espectro de ondas -> FFT inversa (Tessendorf, 2001) em duas escalas, recalculado a cada quadro na CPU.
 // Como a altura da água existe na CPU, o casco flutua na MESMA onda que você vê.
 const GRAV=9.81;
+// Onde o barco está no mundo, em metros. O barco fica sempre na origem do desenho e da física: quem anda é o mundo.
+const OFF={x:0,z:0};
 class Ocean{
  constructor(N){this.N=N;this.c=[0,1].map(()=>({L:1,h0:new Float32Array(N*N*4),w:new Float32Array(N*N),kx:new Float32Array(N*N),kz:new Float32Array(N*N),ki:new Float32Array(N*N),A:new Float32Array(N*N*2),B:new Float32Array(N*N*2),tx:new Float32Array(N*N*4),sl:new Float32Array(N*N*4),fo:new Float32Array(N*N)}));
   this.rev=new Uint16Array(N);const b=Math.log2(N);for(let i=0;i<N;i++){let r=0;for(let j=0;j<b;j++)if(i>>j&1)r|=1<<(b-1-j);this.rev[i]=r}
@@ -26,7 +28,7 @@ class Ocean{
      let F=fo[q]*dec;const nw=clamp((.76-J)*2.4,0,1);if(nw>F)F=nw;fo[q]=F;tx[q*4]=A[q*2+1];tx[q*4+1]=A[q*2];tx[q*4+2]=B[q*2];tx[q*4+3]=F;sl[q*4]=(A[ip*2]-A[im*2])*g;sl[q*4+1]=(A[up*2]-A[dn*2])*g}}}}
  raw(x,z,o){const N=this.N;o[0]=o[1]=o[2]=0;for(const c of this.c){let u=x/c.L*N,v=z/c.L*N;const i=Math.floor(u),j=Math.floor(v),f=u-i,h=v-j,m=N-1,a=((j&m)*N+(i&m))*4,b=((j&m)*N+((i+1)&m))*4,d=(((j+1)&m)*N+(i&m))*4,e=(((j+1)&m)*N+((i+1)&m))*4,t=c.tx;for(let k=0;k<3;k++)o[k]+=(t[a+k]*(1-f)+t[b+k]*f)*(1-h)+(t[d+k]*(1-f)+t[e+k]*f)*h}return o}
  // altura no ponto do mundo, desfazendo o deslocamento horizontal
- at(x,z){const o=this._o||(this._o=[0,0,0]);let qx=x,qz=z;for(let i=0;i<2;i++){this.raw(qx,qz,o);qx=x-o[0]*this.lam*this.amp;qz=z-o[2]*this.lam*this.amp}this.raw(qx,qz,o);return o[1]*this.amp}
+ at(x,z){x+=OFF.x;z+=OFF.z;const o=this._o||(this._o=[0,0,0]);let qx=x,qz=z;for(let i=0;i<2;i++){this.raw(qx,qz,o);qx=x-o[0]*this.lam*this.amp;qz=z-o[2]*this.lam*this.amp}this.raw(qx,qz,o);return o[1]*this.amp}
 }
 
 // ---------- Barcos 3D (metros; x direita, y cima, z proa) ----------
