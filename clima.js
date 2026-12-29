@@ -43,9 +43,9 @@ const CLIMA=(()=>{
   if(!grande&&cansa){
    if(bat(.55*(.35+b.I+b.N*.4)))cria('pancada',entre(9,22),entre(22,75),entre(.35,1)*(.55+.45*firme()),b.D+entre(-1.4,1.4),sorte()<.32);
    else if(bat(.16*(.5+firme()*.5)))cria('frente',entre(18,40),entre(70,190),entre(.4,1)*(.5+.5*firme()),entre(2.6,3.9),sorte()<.12);
-   else if(h>13.5&&h<18.5&&bat(3.1*firme()*sv(.28,.75,b.I)))cria('trovoada',entre(14,38),entre(45,125),entre(.55,1),SERRA+entre(-.5,.5),sorte()<.25)}
+   else if(h>13.5&&h<18.5&&bat(9*(.12+.88*firme())*sv(.28,.75,b.I)))cria('trovoada',entre(14,38),entre(45,125),entre(.55,1),SERRA+entre(-.5,.5),sorte()<.25)}
   if(!tem('calmaria')&&!grande&&bat(.42))cria('calmaria',0,entre(35,130),1,0);
-  if(!tem('neblina')&&h>3.6&&h<5.6&&bat(2.6*sv(.4,.8,b.U)))cria('neblina',0,entre(38,72),entre(.55,1),0);
+  if(!tem('neblina')&&h>3.6&&h<5.6&&bat(4.6*sv(.35,.75,b.U)))cria('neblina',0,entre(38,72),entre(.55,1),0);
   if(!tem('sol')&&h>6.5&&h<17.6&&e.R>.22&&bat(5.5))cria('sol',0,entre(22,48),1,0)}
  const sobe=(t,d,a,c)=>sv(0,a,t)*(1-sv(d-c,d,t));                 // entra em a segundos, sai em c segundos
 
