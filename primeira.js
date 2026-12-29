@@ -103,7 +103,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   // o braço segura a vara: a direção segue o olhar com atraso curto e sem oscilar (amortecimento crítico)
   const un0=['sink','nibble','bite','haul','fight'].includes(G.st);ins+=((un0&&W>H?1:0)-ins)*Math.min(1,dt*4);lean_s+=((G.lean||0)-lean_s)*Math.min(1,dt*6);
   const rate=clamp((look.y-lastY)/Math.max(dt,.004),-3,3);lastY=look.y;const tgtX=-rate*.008,wn=10;look_s.v+=(wn*wn*(tgtX-look_s.x)-2*wn*look_s.v)*Math.min(dt,.03);look_s.x+=look_s.v*Math.min(dt,.03);
-  const el=G.ang*.6+.06-st.p*.1,ln=lean_s,k=[.25-.24*ins+ln*.1,-.33,.6],hd=-.15+.12*ins+ln*.55+look_s.x,d=[Math.sin(hd)*Math.cos(el),Math.sin(el),Math.cos(hd)*Math.cos(el)];
+  const el=G.ang*.6+.06-st.p*.1+(G.vy||0),ln=lean_s+(G.vx||0),k=[.25-.24*ins+ln*.1,-.33,.6],hd=-.15+.12*ins+ln*.55+look_s.x,d=[Math.sin(hd)*Math.cos(el),Math.sin(el),Math.cos(hd)*Math.cos(el)];
   hand={P:V.add(eye,mv(C,k)),D:mv(C,d)};
   // força da linha na ponta: peso da isca no ar, puxão e cabeçadas do peixe na água
   let load=[0,0,0];G.nj=Math.max(0,(G.nj||0)-dt);if(ROD.ok){const T0=ROD.tip();if(un0){const l=lure(),v=V.sub(l,T0),n=V.len(v)||1;let q=.02;if(G.st=='fight'){const F=G.F,sh=F.mode=='pull'?(Math.sin(G.t*9)+Math.sin(G.t*5.7+1))*.03*F.stam:0;q=F.T*(1+sh)}else if(G.st=='bite')q=.24+.14*Math.exp(-(G.bw-G.nt)*5);else if(G.st=='nibble')q=.03+(G.nj>0?.16:0);else if(G.st=='haul')q=G.held?.4:.16;else if(G.held)q=.1;load=v.map(x=>x/n*q);

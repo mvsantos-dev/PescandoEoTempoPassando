@@ -14,25 +14,35 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `fisica.js`: vento (`WIND`), linha Verlet (`Rope`), vara como viga elástica (`ROD`, ajustes em `ROD_FIS`), objetos do convés (`LOOSE`), itens boiando (`FLOATS`).
 - `primeira.js`: render em primeira pessoa (`FP`), movimento do casco, câmera e foco do E.
 - `jogo.js`: estado (`S` salvo em localStorage, `G` da sessão), regras, briga (`fightStep`), interface e entrada.
+- `remoto.js`: conexão entre TV e celular (`Remoto`). Único arquivo que conhece o PeerJS; usado pelo jogo e pelo controle.
+- `tv.js`: celular no lado do jogo (`CEL`): painel em Ajustes, aviso na tela, inclinação aplicada na vara e botões.
+- `compat.js`: aviso na tela inicial sem WebGL2 ou WebRTC. JavaScript antigo de propósito, para rodar em TV velha.
+- `controle.html` e `controle.js`: página do celular, aberta em `/controle`.
+- `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
 ## Pontos de entrada para um controle externo
 Toda a ação passa por poucas funções e variáveis. O controle do celular deve chamar só isto:
 - `down()` e `up()`: apertar e soltar (carregar arremesso, fisgar, recolher).
 - `act()`: tecla E.
 - `G.lean` de -1 a 1: inclinação lateral da vara na briga.
+- `G.vx` (-1 a 1) e `G.vy` (radianos): giro da vara na tela fora da briga. Só visual, ficam em 0 na briga.
 - `FP.look.base`, `FP.look.ty`, `FP.look.tp`: direção do olhar.
 - `G.st`: estado atual (`idle`, `charge`, `fly`, `sink`, `nibble`, `bite`, `fight`, `haul`), útil para vibrar o celular.
 
-## Próxima etapa: celular como vara
+## Celular como vara
 Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
-1. A tela do jogo mostra um código curto e um QR. O celular abre `/controle` e entra com o código.
-2. Tempo real com Supabase Realtime (canal broadcast com o código). WebRTC DataChannel depois, se a latência incomodar.
-3. `/controle` lê `deviceorientation` e `devicemotion`. Exige HTTPS. No iOS, chamar `DeviceMotionEvent.requestPermission()` dentro de um toque.
-4. Mapear: inclinação lateral para `G.lean`; botão segurado e movimento brusco para a frente para arremessar, com a força vinda do pico de aceleração; puxão para cima para fisgar; botão ou giro para recolher; botão Pegar para `act()`.
-5. Botão de recentralizar, porque o giroscópio deriva.
-6. Mandar no máximo umas 30 mensagens por segundo e interpolar no jogo. Conferir o limite do plano do Supabase.
-7. Vibrar na mordida com `navigator.vibrate` (Android; o Safari do iPhone não oferece).
-8. Testar o desempenho no navegador da TV. Alternativa segura: notebook no HDMI.
+
+### Etapa 1, feita
+- PeerJS (WebRTC) com o servidor público gratuito, sem conta nem chave. O ID da TV é `mare-funda-tv-` mais o código de 4 caracteres.
+- O servidor só apresenta os aparelhos. Depois os dados vão direto de um para o outro.
+- A inclinação vem da gravidade (`deviceorientation`, beta e gama), que não deriva. Sai no máximo 30 vezes por segundo; os botões saem na hora.
+- Mouse, teclado e toque têm prioridade por 1,5 s depois de usados.
+- Exige HTTPS. No iPhone, a permissão do sensor precisa ser pedida dentro de um toque.
+
+### Ideias para depois, só quando pedirem
+- Arremessar com movimento brusco para a frente, com a força vinda do pico de aceleração (`devicemotion`). Fisgar com puxão para cima. Recolher com giro.
+- Vibrar na mordida com `navigator.vibrate` (Android; o Safari do iPhone não oferece).
+- Testar o desempenho no navegador da TV. Alternativa segura: notebook no HDMI.
 
 ## Cuidados
 - Não quebrar saves: a chave é `mare-funda-2`; novos campos entram em `NEW()`.
