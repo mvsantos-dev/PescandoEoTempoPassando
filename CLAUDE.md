@@ -3,7 +3,7 @@
 Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Paranaguá. HTML, CSS e JavaScript puros, sem build.
 
 ## Rodar
-`npx serve .` (ou `python3 -m http.server`) e abrir no navegador. Precisa de WebGL2 para a primeira pessoa; sem ele, cai na vista lateral.
+`npx serve .` (ou `python3 -m http.server`) e abrir no navegador. A primeira pessoa tem duas imagens: completa (WebGL 2) e leve (WebGL 1, para TV simples). Sem nenhuma das duas, cai na vista lateral.
 
 ## Arquivos (scripts comuns, nesta ordem, escopo global compartilhado)
 - `dados.js`: ambientes, pontos da baía, 62 espécies, varas, linhas, iscas, barcos, itens. Balanceamento fica aqui.
@@ -15,13 +15,14 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `oceano.js`: oceano FFT na CPU (classe `Ocean`), malhas 3D dos barcos e dos itens.
 - `fisica.js`: vento (`WIND`), linha Verlet (`Rope`), vara como viga elástica (`ROD`, ajustes em `ROD_FIS`), objetos do convés (`LOOSE`), itens boiando (`FLOATS`).
 - `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
+- `leve.js`: imagem leve (`LEVE`): shaders, malha do mar e ruído para WebGL 1 com pouca precisão. Só entra se a completa não abrir ou se for escolhida em Ajustes. Mudou algo visual em `primeira.js`? Mude aqui também.
 - `primeira.js`: render em primeira pessoa (`FP`), movimento do casco, câmera e foco do E.
 - `remo.js`: barco a remo (`NAV`): remos, física do casco, deriva, âncora, água no barco e a troca entre remar e pescar.
 - `pontos.js`: pontos de pesca invisíveis e cenário de perto (`LUGAR`): qualidade por maré e hora, esfriamento, abrigo do vento, colisão.
 - `jogo.js`: estado (`S` salvo em localStorage, `G` da sessão), regras, briga (`fightStep`), interface e entrada.
 - `remoto.js`: conexão entre TV e celular (`Remoto`). Único arquivo que conhece o PeerJS; usado pelo jogo e pelo controle.
 - `tv.js`: celular no lado do jogo (`CEL`): painel em Ajustes, aviso na tela, inclinação aplicada na vara e botões.
-- `compat.js`: aviso na tela inicial sem WebGL2 ou WebRTC. JavaScript antigo de propósito, para rodar em TV velha.
+- `compat.js`: aviso na tela inicial quando a primeira pessoa ou o WebRTC não abrem. JavaScript antigo de propósito, para rodar em TV velha.
 - `controle.html` e `controle.js`: página do celular, aberta em `/controle`.
 - `painel.js`: painel de teste do clima, só com `?painel` ou Ctrl+Alt+C.
 - `api/turn.js`: função da Vercel que entrega o passe do servidor intermediário (TURN).

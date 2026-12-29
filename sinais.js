@@ -39,7 +39,7 @@ precision highp float;in vec3 p;in vec2 q;in vec4 i;${P}out vec2 uv;out vec4 f;v
  else if(k<3.5){if(r>1.)discard;float n=fb(uv*2.6+s)+ns(uv*7.+s*3.)*.35;m=smoothstep(.42+r*.42+vida*.45,.72+r*.42+vida*.45,n+.12);}
  else{if(r>1.)discard;vec2 g=uv*3.2,id=floor(g);float h=h2(id+floor(s*7.)),ph=fract(h*7.+vida*2.2);vec2 c2=fract(g)-.5+vec2(h2(id+3.)-.5,h2(id+9.)-.5)*.5;float d=length(c2);m=smoothstep(.1,.02,abs(d-.26*ph))*step(.45,h)*(1.-ph*.4);}
  m*=a;m=floor(m*6.+by(gl_FragCoord.xy)*.95)/6.;if(m<.08)discard;o=vec4(outc(c).rgb,min(m,.92));}`;
- function prepara(x){ctx0=x;const{gl,prog,PROJ}=x;pr=prog(VS(PROJ),FS(GLSL_COMMON));va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);let o=0;for(const[n,s]of[['p',3],['q',2],['i',4]]){const l=gl.getAttribLocation(pr.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,36,o)}o+=s*4}gl.bindVertexArray(null)}
+ function prepara(x){ctx0=x;const{gl,prog,PROJ}=x;pr=prog(VS(PROJ),FS(x.comum));va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);let o=0;for(const[n,s]of[['p',3],['q',2],['i',4]]){const l=gl.getAttribLocation(pr.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,36,o)}o+=s*4}gl.bindVertexArray(null)}
  // malha de 2x2 por marca, colada na altura da onda
  const G3=[-1,0,1],T3=[];for(let j=0;j<2;j++)for(let i=0;i<2;i++){const a=j*3+i;T3.push(a,a+3,a+1,a+1,a+3,a+4)}
  let buf=new Float32Array(0);
