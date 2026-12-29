@@ -1,21 +1,26 @@
 // Celular como vara, lado do jogo: painel em Ajustes, aviso na tela e a inclinação aplicada na vara.
 // Não sabe como a conexão funciona (isso é do remoto.js). No jogo, só usa down, up, act, G.lean, G.vx, G.vy e FP.look.
 //
-// O celular manda {n: número do envio, x: graus para o lado, y: graus para cima (x e y faltam no envio só de botão),
-// s: segurando (0 ou 1), c: quantas vezes apertou Segurar, p: Pegar, r: Remar ou Pescar,
+// O celular manda {n: número do envio, x: graus para o lado, y: graus para cima, w: quanto a vara subiu em graus, g: 1 com a vara armada para arremessar,
+// z: quantas vezes o centro mudou, u e v: quanto o dedo já deslizou, em larguras do botão (estes faltam no envio só de botão),
+// s: segurando (0 ou 1), c: quantas vezes apertou Segurar, p: Pegar, r: Remar ou Pescar, o: Olhar à frente, k: Menu,
 // a: quantos arremessos fez com o movimento, f: força do último (0 a 1), h: quantas fisgadas}. São contas, e não avisos soltos,
 // porque um envio pode se perder: o próximo traz a mesma conta e nada fica para trás.
 // O movimento é reconhecido no celular. Assim o arremesso e a fisgada chegam prontos, mesmo com a rede lenta.
-// A TV responde {e: estado do jogo, r: remando (1), pescando (0) ou sem remos (-1), l: rede lenta, e na briga k: ordem, q: 1 se é para aliviar, T: tensão, v: fôlego}.
+// A TV responde {e: estado do jogo, r: remando (1), pescando (0) ou sem remos (-1), p: o que o Pegar faz agora, l: rede lenta, e na briga k: ordem, q: 1 se é para aliviar, T: tensão, v: fôlego}.
 const CEL=(()=>{
  const GUARDA='mare-funda-celular';                       // só o código, fora do save do jogo
- const LADO=25,CIMA=30;                                   // graus de inclinação para chegar ao máximo
- const VARA_CIMA=.5,VARA_BAIXO=.34;                       // quanto a vara sobe e desce na tela, em radianos
- const OLHO_X=.5,OLHO_CIMA=.2,OLHO_BAIXO=.45;             // quanto o olhar acompanha
+ const VARA_CIMA=.75,VARA_BAIXO=.34;                      // quanto a vara sobe e desce na tela, em radianos
+ const DEDO_X=1.3,DEDO_Y=.7;                              // quanto a vista vira se o dedo cruza o botão inteiro, em radianos
+ const GRAU=Math.PI/180;
+ // Olhar: fino perto do centro, largo na ponta. 10 graus na mão viram 10 na tela; 30 viram 45
+ const mira=x=>{const a=Math.abs(x),t=a<1.6?a*a/3.2:a-.8;return Math.sign(x)*Math.min(60,t*.9+t*t*.022)*GRAU};
+ const alto=y=>y>4?Math.min(.2,(y-4)*.01):y<-4?Math.max(-.6,(y+4)*.021):0;
+ const puxa=x=>clamp(Math.sign(x)*Math.max(0,Math.abs(x)-1.5)/9,-1,1);  // briga: 4 graus já contam, 10 é o máximo
  const VEZ=1500;                                          // ms de prioridade para mouse, teclado ou toque
  const lerp=(dt,v)=>1-Math.exp(-dt*v);
- let lig=null,est={st:'desligado',codigo:''},ax=0,ay=0,x=0,y=0,w=0,fx=1,fy=1,ant=0;
- let ult=-1,novo=true,c0=0,p0=0,r0=0,a0=0,h0=0,lento=false,dito='',disse=0,seg=false,local=0,preso=false,mx=-1,my=-1;
+ let lig=null,est={st:'desligado',codigo:''},ax=0,ay=0,aw=0,x=0,y=0,va=0,w=0,fx=1,fy=1,ant=0,zs=0,du=0,dv=0,dy=0,brigou=false,remou=false,nx=0,ny=0;
+ let ult=-1,novo=true,c0=0,p0=0,r0=0,a0=0,h0=0,o0=0,k0=0,u0=0,v0=0,lento=false,dito='',disse=0,seg=false,local=0,preso=false,mx=-1,my=-1;
 
  // ---------- Quem está no comando ----------
  const usou=()=>{local=performance.now()+VEZ};
@@ -27,36 +32,65 @@ const CEL=(()=>{
  // ---------- Botões do celular ----------
  function aperta(){seg=true;if(preso)return;
   if(G.st=='menu'){$('#play').click();return}
-  if(G.modal=='card'){const f=document.activeElement;(f&&f.closest('#card button')||$('#sell')).click();return}
+  if(G.modal||menu){const f=atual();if(f)f.click();if(!G.modal)fecha();return}
   down()}
- function solta(){seg=false;if(!preso)up()}
- function pega(){if(G.modal&&G.modal!='card')close_();else act()}
+ // Soltar o arremesso: a pessoa solta pelo que vê, e o que ela vê já está atrasado
+ function solta(){seg=false;if(preso)return;if(G.st=='charge'&&G.cel){const q=Math.max(0,G.pt-1.15*((G.folga||0)/2+.03))%2;G.pow=q<1?q:2-q}up()}
+ function pega(){if(G.modal)return;act(balde()?{k:'balde'}:0)}
+ // entrando muita água, o balde fica à mão sem precisar olhar para ele
+ const balde=()=>(G.bail||0)>.3&&fpOn()&&!G.modal&&['idle','sink'].includes(G.st);
+ const pegar=()=>{if(balde())return ACT.balde();const f=fpOn()&&!G.modal&&!['menu','fight','bite','charge','fly'].includes(G.st)&&FP.foc;return f?ACT[f.k](f):''};
+
+ // ---------- Menus pelo celular ----------
+ // Deslizar o dedo anda pelos botões da tela e tocar escolhe. O botão Menu abre a barra de baixo ou fecha a janela.
+ let menu=false,sel=null;
+ const botoes=()=>[...document.querySelectorAll(G.modal=='card'?'#card button':G.modal?'#sheet button':'#dock button,#gear')].filter(b=>!b.disabled&&b.offsetWidth);
+ function atual(){const L=botoes();if(sel&&L.includes(sel))return sel;return G.modal=='card'&&L.includes($('#sell'))?$('#sell'):G.modal?L.find(b=>b.closest('#body')&&b.className=='go')||L.find(b=>b.closest('#body'))||L[0]:L.find(b=>b.closest('#dock'))||L[0]}
+ function marca(b){if(sel==b&&(!b||b.classList.contains('cf')))return;for(const q of document.querySelectorAll('.cf'))q.classList.remove('cf');sel=b;if(b){b.classList.add('cf');b.scrollIntoView({block:'nearest'})}}
+ function fecha(){menu=false;marca(null)}
+ function abreMenu(){if(G.modal){if(G.modal!='card')close_();fecha();return}if(menu){fecha();return}if(!['idle','sink'].includes(G.st))return;menu=true;SND.click();marca(atual())}
+ // vai para o botão mais perto naquela direção
+ function anda(x,y){const a=atual();if(!a)return;const m=b=>{const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},[X,Y]=m(a);let me=null,q=1e9;for(const b of botoes()){if(b==a)continue;const[p,t]=m(b),d=(p-X)*x+(t-Y)*y,l=Math.abs((p-X)*y)+Math.abs((t-Y)*x);if(d<6)continue;const c=d+l*(x?2.5:.6);if(c<q){q=c;me=b}}if(me){SND.click();marca(me)}else if(y)for(const q of['#body','#sheet'])$(q).scrollTop+=y*170}
+ function desliza(u,v){nx+=u;ny+=v;const P=.13;if(Math.abs(nx)>P||Math.abs(ny)>P){if(Math.abs(nx)>Math.abs(ny))anda(Math.sign(nx),0);else anda(0,Math.sign(ny));nx=ny=0}}
  // o arremesso já vem com a força. Se o botão estava seguro, vale a força do movimento
- function arremessa(f){if(preso||G.modal||!NAV.livre)return;if(G.st=='idle')down();if(G.st!='charge')return;G.pow=clamp(+f||0,.12,1);up()}
+ function arremessa(f){if(preso||G.modal||!NAV.livre)return;fecha();if(G.st=='idle')down();if(G.st!='charge')return;G.pow=clamp(+f||0,.12,1);up()}
  function fisga(){if(preso||G.modal||G.st!='nibble'&&G.st!='bite')return;down();if(!seg)up()}
- function dados(m){if(!(m.n>ult))return;ult=m.n;if('x'in m){ax=clamp(+m.x/LADO||0,-1,1);ay=clamp(+m.y/CIMA||0,-1,1)}
-  if(novo){novo=false;c0=m.c;p0=m.p;r0=m.r;a0=m.a;h0=m.h}
+ // Olhar à frente: a vista volta para a proa
+ function proa(){LK.base=Math.round(LK.base/6.28319)*6.28319;LK.ty=0;x=ax=0;dy=0}
+ function dados(m){if(!(m.n>ult))return;ult=m.n;if('x'in m){ax=clamp(+m.x||0,-60,60);ay=clamp(+m.y||0,-60,60);aw=clamp(+m.w||0,-60,60);G.arma=m.g?1:0;
+   // o celular refez o centro: a vista fica onde está e passa a contar dali
+   if(!novo&&m.z!=zs){if(G.st!='fight'){if(performance.now()>local&&!NAV.remo)LK.base+=mira(x);LK.ty=0}x=ax}zs=m.z}
+  if(novo){novo=false;c0=m.c;p0=m.p;r0=m.r;a0=m.a;h0=m.h;o0=m.o;k0=m.k;u0=+m.u||0;v0=+m.v||0}
+  if('u'in m){const u=+m.u-u0||0,v=+m.v-v0||0;u0=+m.u||0;v0=+m.v||0;if(u||v){if(G.modal||menu)desliza(u,v);else{du+=u*DEDO_X;dv-=v*DEDO_Y}}}
+  if(m.o>o0){o0=m.o;proa()}if(m.k>k0){k0=m.k;abreMenu()}
   if(m.c>c0){c0=m.c;if(seg)solta();aperta();if(!m.s)solta()}else if(m.s&&!seg)aperta();else if(!m.s&&seg)solta();
   if(m.a>a0){a0=m.a;arremessa(m.f)}if(m.h>h0){h0=m.h;fisga()}if(m.r>r0){r0=m.r;NAV.troca()}
   if(m.p>p0){p0=m.p;pega()}}
 
  // ---------- Inclinação ----------
- function quadro(t){requestAnimationFrame(quadro);const dt=clamp((t-ant)/1000,0,.05);ant=t;
-  const livre=performance.now()>local,on=est.st=='ligado'&&livre,rema=NAV.remo,briga=G.st=='fight',arr=G.st=='charge'||G.st=='fly';
-  conta(t);G.cel=on;G.folga=on?Math.min(.35,(est.atraso||0)/1000):0;
+ function quadro(t){requestAnimationFrame(quadro);const dt=clamp((t-ant)/1000,0,.1);ant=t;
+  const livre=performance.now()>local,on=est.st=='ligado'&&livre,rema=NAV.remo,briga=G.st=='fight';
+  conta(t);G.cel=on;G.folga=on?Math.min(.35,(est.atraso||0)/1000):0;if(!on)G.arma=0;
+  if(menu&&(!on||G.modal||!['idle','sink'].includes(G.st)))menu=false;if(on&&(G.modal||menu))marca(atual());else if(sel)marca(null);
   // rede lenta chega aos trancos: suaviza mais
-  const m=lento?11:20;w+=((on?1:0)-w)*lerp(dt,7);x+=(ax-x)*lerp(dt,m);y+=(ay-y)*lerp(dt,m);G.giro=rema&&on?x:0;G.freia=rema&&on&&y<-.75;
+  const m=lento?11:22;w+=((on?1:0)-w)*lerp(dt,7);x+=(ax-x)*lerp(dt,m);y+=(ay-y)*lerp(dt,m);va+=(aw-va)*lerp(dt,m);G.giro=rema&&on?clamp(x/22,-1,1):0;G.freia=rema&&on&&y<-20;
+  // o dedo vira a vista aos poucos, sem trancos
+  {const k=lerp(dt,16),a=du*k,b=dv*k;du-=a;dv-=b;if(on&&!briga){LK.base+=a;dy=clamp(dy+b,-.8,.35)}}
+  if(rema!=remou){remou=rema;if(on)proa()}
+  // depois da briga a vista já virou para o peixe: continua dali
+  if(brigou&&!briga&&on)LK.base+=LK.ty-mira(x);brigou=briga;
   // na briga a vara obedece só ao G.lean, como no mouse; no arremesso ela já sobe sozinha
-  fx+=((briga?0:1)-fx)*lerp(dt,8);fy+=((briga?0:arr?.3:1)-fy)*lerp(dt,8);
+  fx+=((briga?0:1)-fx)*lerp(dt,8);fy+=((briga?0:G.st=='charge'||G.st=='fly'?.3:1)-fy)*lerp(dt,8);
   if(w<.002){G.vx=G.vy=0;return}
-  G.vx=x*w*fx;G.vy=y*w*fy*(y>0?VARA_CIMA:VARA_BAIXO);
+  G.vx=clamp(x/25,-1,1)*w*fx;G.vy=clamp(va/45,-1,1)*w*fy*(va>0?VARA_CIMA:VARA_BAIXO);
   if(!livre||G.st=='menu')return;const k=on?1:w;      // sem sinal, a vara volta ao centro aos poucos
   if(on)G.touch=true;                                  // o alvo do Pegar passa a ser o centro da tela
-  if(briga)G.lean=x*k;else{LK.ty=x*k*OLHO_X*(rema?.45:1);LK.tp=y*k*(y>0?OLHO_CIMA:OLHO_BAIXO)}}
+  if(G.st=='fly'||rema)dy*=1-lerp(dt,1.5);
+  if(briga)G.lean=puxa(x)*k;else{LK.ty=mira(x)*k*(rema?.45:1);LK.tp=clamp(alto(y)*k+dy,-.85,.4)}}
 
  // ---------- O que o celular precisa saber ----------
  function conta(t){if(est.st!='ligado')return;const a=est.atraso||0;lento=a>(lento?60:90);
-  const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal?'tela':G.st,r:NAV.pode()?NAV.remo?1:0:-1,l:lento?1:0};if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
+  const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal||menu?'tela':G.st,r:NAV.pode()?NAV.remo?1:0:-1,l:lento?1:0},p=pegar();if(p)o.p=p;if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
   const s=JSON.stringify(o),mudou=s!=dito;if(!mudou&&t-disse<(F?100:600)||t-disse<30)return;if(F){o.T=Math.round(F.T*100)/100;o.v=Math.round(F.stam*100)/100}dito=s;disse=t;lig.envia(o)}
 
  // ---------- Conexão ----------
@@ -67,7 +101,7 @@ const CEL=(()=>{
  function liga(cod){if(lig||Remoto.falta())return;lig=Remoto.tv({codigo:cod,estado:mudou,dados});requestAnimationFrame(quadro)}
 
  // ---------- Tela ----------
- document.head.append(el('style','',`#cel{margin:3px;padding:6px 12px;font-size:18px;line-height:1.2;max-width:230px}#cel small{display:block;font-size:18px;color:var(--mute)}#cel.mal{background:var(--sun)}
+ document.head.append(el('style','',`#cel{margin:3px;padding:6px 12px;font-size:18px;line-height:1.2;max-width:230px}#cel small{display:block;font-size:18px;color:var(--mute)}#cel.mal{background:var(--sun)}.cf{outline:5px solid var(--sun)!important;outline-offset:3px;box-shadow:0 0 0 3px var(--k),0 0 0 11px var(--k)!important}
 body.cel #fight{width:min(680px,86vw)}body.cel #cmd{font-size:60px;margin-bottom:18px}body.cel #tens{height:34px}body.cel #stam{height:14px}body.cel #fl{font-size:26px}
 #pcel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}#pcel canvas{width:264px;height:264px;background:#fff;box-shadow:0 0 0 3px var(--k)}
 #pcel .cod{font-size:84px;line-height:1;letter-spacing:.12em;color:var(--coral2)}#pcel p{font-size:22px;margin:0 0 10px}#pcel .sit{background:var(--soft);padding:10px 12px;margin:12px 0 0}#pcel .sit.mal{background:#ffe99a}

@@ -32,7 +32,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 ## Pontos de entrada para um controle externo
 Toda a ação passa por poucas funções e variáveis. O controle do celular deve chamar só isto:
 - `down()` e `up()`: apertar e soltar (carregar arremesso, fisgar, recolher).
-- `act()`: tecla E.
+- `act()`: tecla E. `act({k:'balde'})` usa um item sem precisar olhar para ele.
 - `G.lean` de -1 a 1: inclinação lateral da vara na briga.
 - `G.vx` (-1 a 1) e `G.vy` (radianos): giro da vara na tela fora da briga. Só visual, ficam em 0 na briga.
 - `FP.look.base`, `FP.look.ty`, `FP.look.tp`: direção do olhar.
@@ -54,6 +54,11 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Ordem do caminho: rede local, internet direta (STUN), intermediário (TURN). O WebRTC escolhe o melhor que abrir. A TV mostra o caminho e o atraso.
 - O TURN é o da Cloudflare. A chave fica em `TURN_KEY_ID` e `TURN_KEY_API_TOKEN`, nas variáveis de ambiente da Vercel, nunca no repositório, que é público. Sem elas, o jogo segue com os dois primeiros caminhos.
 - `?rede=turn` na TV força o intermediário, para testar.
+- Divisão do trabalho: o celular filtra, acha o centro e reconhece gestos (`controle.js`); a TV só transforma graus em mira, vara e remo (`tv.js`).
+- O lado soma inclinar (gravidade, não deriva) e apontar (giroscópio, deriva devagar). Por isso o centro se refaz sozinho: acompanha a mão na espera, depois do arremesso e depois da fisgada. A conta `z` avisa a TV, que guarda a direção em `LK.base` para a imagem não pular.
+- Levantar o celular arma a vara (`G.arma`) e trava a mira, para o braço não desviar o arremesso. O alvo na água (`alvo` em `primeira.js`) só aparece com o celular no comando e usa a mesma conta do voo da isca.
+- Botão grande: segurar age, deslizar vira a vista. Na briga e no remo, deslizar soma com a inclinação. Quem joga olha para a TV: nada no celular pode exigir pontaria.
+- Menus: o botão Menu e o deslizar andam pelos botões da tela (`anda` em `tv.js`).
 - Arremesso e fisgada são reconhecidos no celular (`gesto` em `controle.js`), pela velocidade com que a ponta desce ou sobe. A TV recebe contas (`a`, `h`), que aguentam envio perdido.
 - A TV manda ao celular o estado, a ordem da briga, a tensão e o fôlego (`conta` em `tv.js`).
 

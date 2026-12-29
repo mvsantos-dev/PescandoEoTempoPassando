@@ -102,7 +102,7 @@ const NAV=(()=>{
  function cabo(){if(!anc||S.boat!=0)return null;const a=noMundo([0,.8,2.42]),x=anc.x-OFF.x,z=anc.z-OFF.z,dx=x-a[0],dz=z-a[2],d=Math.hypot(dx,dz)||.01,k=Math.min(d,1.5)/d,b=[a[0]+dx*k,0,a[2]+dz*k];b[1]=FP.height(b[0],b[2]);return[a,b]}
  // onde a vara descansa enquanto se rema: apoiada nos bancos, com a ponta para a proa
  const descanso=()=>[[-.16,.35,-.6],[-.02,.19,1]];
- const dica=()=>!remo||andou>45?null:()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure o botão para remar e incline o celular para virar. Aponte para baixo para frear':G.touch?'Segure no meio para remar. Nos lados, rema com um remo só':'W rema com os dois. A e D remam com um só. S freia';
+ const dica=()=>!remo||andou>45?null:()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure o botão para remar. Incline ou aponte o celular para virar. Aponte para baixo para frear':G.touch?'Segure no meio para remar. Nos lados, rema com um remo só':'W rema com os dois. A e D remam com um só. S freia';
 
  const bt=document.createElement('button');bt.id='remar';bt.hidden=true;bt.onclick=()=>{troca();bt.blur()};document.getElementById('side').prepend(bt);
  return{step,reset,alaga,desenha,cabo,descanso,alvos,usa,troca,modo,ancora,pode,get dica(){return dica()},get e(){return e},get h(){return h},get ac(){return ac},get tq(){return tq},get corpo(){return corpo},get remo(){return remo},get anc(){return anc},get solto(){return pode()&&!anc},corrente,get vel(){return Math.hypot(v.x,v.z)},get giro(){return w},get remos(){return R},poe(x,z,a=h){move(x-OFF.x,z-OFF.z);h=a;v={x:0,z:0};w=0},get livre(){return!remo&&e<.35}}})();
