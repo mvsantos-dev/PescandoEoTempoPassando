@@ -1,7 +1,7 @@
 // Simula dias de clima com sementes diferentes, sem navegador. Uso: node testes/clima.js [dias por semente] [sementes] [lugar]
 const C=require('../clima.js'),M=require('../mar.js');const DIAS=+(process.argv[2]||5),SEM=+(process.argv[3]||20),LUG=process.argv[4]||'baia';
 const WK={lago:.6,rio:.55,mangue:.65,baia:.9}[LUG]||1.15,T={},seg={};let n=0,maxH=0,maxV=0,brV=0,brN=0,brR=0,brH=0,pior=0,piorS=0,ruimMax=0,trocas=0,total=0,primT=[],ev={},falsos=0;const seqs=[];
-for(let s=1;s<=SEM;s++){const e=C.inicia(null,7.5,s*7919+13);let ruim=0,antes='',hist=[],ini=0,seq='',vistos=new Set(),prim=null;M.zera();const m0=C.ruido;
+for(let s=1;s<=SEM;s++){const e=C.inicia(null,7.5,s*7919+13);let ruim=0,antes='',hist=[],ini=0,seq='',vistos=new Set(),prim=null;M.zera({lug:LUG,U:e.V*WK,D:e.D,ruido:C.ruido});
  for(let i=0;i<DIAS*330/C.PASSO;i++){const q=e.t;C.tick();const t=q+C.HORA*C.PASSO,U=e.V*WK,mare=Math.cos(6.2832*e.t/12.42)*.2;M.step(C.PASSO,{lug:LUG,U,D:e.D,mare:[.97*mare,.25*mare],ruido:C.ruido,boca:process.argv[5]=='boca'});
   for(const v of e.ev)if(!v.v){v.v=1;ev[v.k]=(ev[v.k]||0)+1;if(v.x)falsos++}
   const k=C.tipo();T[k]=(T[k]||0)+1;n++;const onda=M.total()*1.6;maxH=Math.max(maxH,onda);maxV=Math.max(maxV,U);if(k=='tempestade'&&prim===null)prim=e.t/24;

@@ -6,29 +6,36 @@ const OFF={x:0,z:0};
 class Ocean{
  constructor(N){this.N=N;this.c=[0,1].map(()=>({L:1,h0:new Float32Array(N*N*4),w:new Float32Array(N*N),kx:new Float32Array(N*N),kz:new Float32Array(N*N),ki:new Float32Array(N*N),A:new Float32Array(N*N*2),B:new Float32Array(N*N*2),tx:new Float32Array(N*N*4),sl:new Float32Array(N*N*4),fo:new Float32Array(N*N)}));
   this.rev=new Uint16Array(N);const b=Math.log2(N);for(let i=0;i<N;i++){let r=0;for(let j=0;j<b;j++)if(i>>j&1)r|=1<<(b-1-j);this.rev[i]=r}
-  this.co=new Float32Array(N/2);this.si=new Float32Array(N/2);for(let i=0;i<N/2;i++){this.co[i]=Math.cos(2*Math.PI*i/N);this.si[i]=Math.sin(2*Math.PI*i/N)}this.amp=1;this.lam=1.1}
- // Hs: altura significativa (m), Tp: período de pico (s), h: profundidade (m), dir: direção das ondas
- build(Hs,Tp,h,dir,L1,seed){const N=this.N,wp=2*Math.PI/Tp,R=rng(seed),ga=()=>Math.sqrt(-2*Math.log(R()+1e-6))*Math.cos(6.2832*R());this.Hs=Hs;
-  const kc=Math.PI*N/L1*.55;[L1,L1/6.7].forEach((L,ci)=>{const c=this.c[ci];c.L=L;const dk=2*Math.PI/L;
-   const P=(kx,kz)=>{const k=Math.hypot(kx,kz);if(k<1e-6||(ci?k<kc:k>=kc))return 0;const th=Math.tanh(k*h),w=Math.sqrt(GRAV*k*th),dw=GRAV*(th+k*h*(1-th*th))/(2*w);
-    const S=.3125*Hs*Hs*Math.pow(wp,4)*Math.pow(w,-5)*Math.exp(-1.25*Math.pow(wp/w,4)); // Pierson-Moskowitz na forma de Bretschneider
-    const a=Math.atan2(kx,kz)-dir,cs=Math.cos(a),D=(cs>0?cs*cs*.6366*.93:0)+.07/6.2832*2;return S*dw/k*D*Math.exp(-Math.pow(k/(Math.PI*N/L*.9),4))};
-   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i,m=i<N/2?i:i-N,n=j<N/2?j:j-N,kx=m*dk,kz=n*dk,k=Math.hypot(kx,kz);c.kx[q]=kx;c.kz[q]=kz;c.ki[q]=k>1e-6?1/k:0;c.w[q]=Math.sqrt(GRAV*k*Math.tanh(k*h));
-    const a=Math.sqrt(P(kx,kz)*dk*dk/2)*.7071;c.h0[q*4]=ga()*a;c.h0[q*4+1]=ga()*a}
-   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i,r=((N-j)%N)*N+(N-i)%N;c.h0[q*4+2]=c.h0[r*4];c.h0[q*4+3]=-c.h0[r*4+1]}c.fo.fill(0)})}
+  this.co=new Float32Array(N/2);this.si=new Float32Array(N/2);for(let i=0;i<N/2;i++){this.co[i]=Math.cos(2*Math.PI*i/N);this.si[i]=Math.sin(2*Math.PI*i/N)}this.amp=1;this.lam=1.1;this.que=0;this.sw=[[0,.01,0,0],[0,.01,0,2.1],[0,.01,0,4.4]]}
+ // seed: sorteio das fases (fica fixo); h: profundidade (m); L1: tamanho da malha maior (m)
+ // As fases nunca mudam. O tempo só mexe na amplitude de cada onda (espectro), então o mar cresce, encurta e vira sem salto.
+ build(seed,h,L1){const N=this.N,R=rng(seed),ga=()=>Math.sqrt(-2*Math.log(R()+1e-6))*Math.cos(6.2832*R());this.h=h;for(let i=0;i<6;i++)R();
+  const kc=Math.PI*N/L1*.55;[L1,L1/6.7].forEach((L,ci)=>{const c=this.c[ci];c.L=L;const dk=2*Math.PI/L;c.G=new Float32Array(N*N*2);c.fx=new Float32Array(N*N);c.w4=new Float32Array(N*N);c.an=new Float32Array(N*N);c.am=new Float32Array(N*N);c.par=[];c.pos=0;c.h0.fill(0);c.fo.fill(0);
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i,m=i<N/2?i:i-N,n=j<N/2?j:j-N,kx=m*dk,kz=n*dk,k=Math.hypot(kx,kz);c.kx[q]=kx;c.kz[q]=kz;c.ki[q]=k>1e-6?1/k:0;const th=Math.tanh(k*h),w=c.w[q]=Math.sqrt(GRAV*k*th);c.G[q*2]=ga();c.G[q*2+1]=ga();
+    if(k<1e-6||(ci?k<kc:k>=kc))continue;const dw=GRAV*(th+k*h*(1-th*th))/(2*w);c.w4[q]=Math.pow(w,-4);c.an[q]=Math.atan2(kx,kz);
+    // parte de cada onda que não depende do tempo: forma do espectro de Bretschneider, corte das curtas e tamanho da célula
+    c.fx[q]=Math.sqrt(.3125*Math.pow(w,-5)*dw/k*Math.exp(-Math.pow(k/(Math.PI*N/L*.9),4))*dk*dk/2)*.7071;
+    const r=((N-j)%N)*N+(N-i)%N;if(q<=r)c.par.push(q,r)}})}
+ // Hs: altura significativa (m), Tp: período de pico (s), dir: de onde vem. parte: fração das ondas atualizada nesta chamada; k: quanto cada uma anda até o alvo
+ espectro(Hs,Tp,dir,parte=1,k=1){this.Hs=Hs;const wp4=Math.pow(2*Math.PI/Tp,4),e=Hs*Math.sqrt(wp4);for(const c of this.c){const{par,G,h0,fx,w4,an,am}=c,n=par.length/2,m=Math.ceil(n*parte);
+   for(let i=0;i<m;i++){const p=c.pos=(c.pos+1)%n,q=par[p*2],r=par[p*2+1];const s=Math.exp(-.625*wp4*w4[q])*e;for(const b of q==r?[q]:[q,r]){const cs=Math.cos(an[b]-dir),D=(cs>0?cs*cs*.592:0)+.0223;am[b]+=(s*fx[b]*Math.sqrt(D)-am[b])*k}
+    const aq=am[q],ar=am[r],a=G[q*2]*aq,b=G[q*2+1]*aq,d=G[r*2]*ar,f=G[r*2+1]*ar;h0[q*4]=a;h0[q*4+1]=b;h0[q*4+2]=d;h0[q*4+3]=-f;h0[r*4]=d;h0[r*4+1]=f;h0[r*4+2]=a;h0[r*4+3]=-b}}}
+ // ondulação de longe: três ondas compridas somadas à malha. Vivem em coordenadas do barco; andar só soma fase
+ longe(H,T,d,dt,dx,dz){const S=this.sw;for(let i=0;i<3;i++){const o=S[i],t=T*[1,1.11,.9][i],a=d+[0,.2,-.25][i],w=6.2832/t;let k=w*w/GRAV;for(let j=0;j<4;j++)k=w*w/(GRAV*Math.tanh(Math.max(.02,k*this.h)));k=Math.min(k,1);o[0]=Math.sin(a)*k;o[1]=Math.cos(a)*k;o[2]=H*.204;o[3]=(o[3]+w*dt+o[0]*dx+o[1]*dz)%6.28318530718}}
  fft(a){const N=this.N,{rev,co,si}=this;const run=(o,s)=>{for(let i=0;i<N;i++){const j=rev[i];if(j>i){const p=(o+i*s)*2,q=(o+j*s)*2;let t=a[p];a[p]=a[q];a[q]=t;t=a[p+1];a[p+1]=a[q+1];a[q+1]=t}}
    for(let z=2;z<=N;z<<=1){const hf=z>>1,st=N/z;for(let i=0;i<N;i+=z)for(let j=0,k=0;j<hf;j++,k+=st){const p=(o+(i+j)*s)*2,q=(o+(i+j+hf)*s)*2,c=co[k],d=si[k],x=a[q]*c-a[q+1]*d,y=a[q]*d+a[q+1]*c;a[q]=a[p]-x;a[q+1]=a[p+1]-y;a[p]+=x;a[p+1]+=y}}};
   for(let i=0;i<N;i++)run(i*N,1);for(let i=0;i<N;i++)run(i,N)}
  step(t,dt,only){const N=this.N;for(let ci=0;ci<2;ci++){if(only!==undefined&&only!=ci)continue;const c=this.c[ci],{A,B,h0,w,kx,kz,ki,tx,sl,fo}=c;
    for(let q=0;q<N*N;q++){const co=Math.cos(w[q]*t),s=Math.sin(w[q]*t),a=h0[q*4],b=h0[q*4+1],e=h0[q*4+2],f=h0[q*4+3];const hr=a*co-b*s+e*co+f*s,hi=a*s+b*co-e*s+f*co;
     const ux=kx[q]*ki[q],uz=kz[q]*ki[q],dxr=hi*ux,dxi=-hr*ux;A[q*2]=hr-dxi;A[q*2+1]=hi+dxr;B[q*2]=hi*uz;B[q*2+1]=-hr*uz} // A = h + i·Dx ; B = Dz
-   this.fft(A);this.fft(B);const g=N/(2*c.L),lm=this.lam*this.amp,dec=Math.exp(-dt*(ci?1.1:.55));
+   this.fft(A);this.fft(B);const g=N/(2*c.L),lm=this.lam*this.amp,dec=Math.exp(-dt*(ci?1.1:.5)),qb=.74+this.que*.1; // que: vento forte quebra a crista mais cedo
+
    for(let j=0;j<N;j++){const jp=((j+1)&(N-1))*N,jm=((j-1)&(N-1))*N,jj=j*N;for(let i=0;i<N;i++){const q=jj+i,ip=jj+((i+1)&(N-1)),im=jj+((i-1)&(N-1)),up=jp+i,dn=jm+i;
      const xx=(A[ip*2+1]-A[im*2+1])*g*lm,zz=(B[up*2]-B[dn*2])*g*lm,xz=(A[up*2+1]-A[dn*2+1])*g*lm,J=(1+xx)*(1+zz)-xz*xz;
-     let F=fo[q]*dec;const nw=clamp((.76-J)*2.4,0,1);if(nw>F)F=nw;fo[q]=F;tx[q*4]=A[q*2+1];tx[q*4+1]=A[q*2];tx[q*4+2]=B[q*2];tx[q*4+3]=F;sl[q*4]=(A[ip*2]-A[im*2])*g;sl[q*4+1]=(A[up*2]-A[dn*2])*g}}}}
+     let F=fo[q]*dec;const nw=clamp((qb-J)*2.4,0,1);if(nw>F)F=nw;fo[q]=F;tx[q*4]=A[q*2+1];tx[q*4+1]=A[q*2];tx[q*4+2]=B[q*2];tx[q*4+3]=F;sl[q*4]=(A[ip*2]-A[im*2])*g;sl[q*4+1]=(A[up*2]-A[dn*2])*g}}}}
  raw(x,z,o){const N=this.N;o[0]=o[1]=o[2]=0;for(const c of this.c){let u=x/c.L*N,v=z/c.L*N;const i=Math.floor(u),j=Math.floor(v),f=u-i,h=v-j,m=N-1,a=((j&m)*N+(i&m))*4,b=((j&m)*N+((i+1)&m))*4,d=(((j+1)&m)*N+(i&m))*4,e=(((j+1)&m)*N+((i+1)&m))*4,t=c.tx;for(let k=0;k<3;k++)o[k]+=(t[a+k]*(1-f)+t[b+k]*f)*(1-h)+(t[d+k]*(1-f)+t[e+k]*f)*h}return o}
  // altura no ponto do mundo, desfazendo o deslocamento horizontal
- at(x,z){x+=OFF.x;z+=OFF.z;const o=this._o||(this._o=[0,0,0]);let qx=x,qz=z;for(let i=0;i<2;i++){this.raw(qx,qz,o);qx=x-o[0]*this.lam*this.amp;qz=z-o[2]*this.lam*this.amp}this.raw(qx,qz,o);return o[1]*this.amp}
+ at(x,z){let l=0;for(const s of this.sw)l+=s[2]*Math.sin(s[0]*x+s[1]*z+s[3]);x+=OFF.x;z+=OFF.z;const o=this._o||(this._o=[0,0,0]);let qx=x,qz=z;for(let i=0;i<2;i++){this.raw(qx,qz,o);qx=x-o[0]*this.lam*this.amp;qz=z-o[2]*this.lam*this.amp}this.raw(qx,qz,o);return o[1]*this.amp+l}
 }
 
 // ---------- Barcos 3D (metros; x direita, y cima, z proa) ----------

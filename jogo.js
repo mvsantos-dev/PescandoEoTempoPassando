@@ -60,7 +60,7 @@ const TIDE={baia:[1.175,.175],mangue:[1.175,.175],recife:[.55,.2],mar:[.5,.18],a
 const tideAt=dh=>{const A=TIDE[E.id];if(!A)return 0;const hs=S.hour+dh,hm=hs-(S.moon+dh/24)*24/29.53,k=6.2832/24;return A[0]*Math.cos(2*k*(hm-12)-.7)+A[1]*Math.cos(2*k*(hs-12)-.7)+.09*A[0]*Math.cos(k*(hm-12))};
 const tide={h:0,cur:0};function updTide(){const A=TIDE[E.id];tide.h=tideAt(0);tide.cur=A?clamp((tideAt(.25)-tideAt(-.25))/.5/((A[0]+A[1])*.52),-1,1):0}
 const moonN=()=>{const d=S.moon;return d<1.8||d>27.7?'lua nova':d<5.5?'lua crescente':d<9.2?'quarto crescente':d<13?'lua quase cheia':d<16.6?'lua cheia':d<20.3?'lua minguando':d<24?'quarto minguante':'lua minguante'};
-const swell=()=>E.sw*(1+sky.r*.7)*(1+sky.tmp*.35);
+const swell=()=>E.sw*clamp(.25+.75*MAR.total()/MAR.pleno(4.5,MAR.LUG[E.id][0])[0],.2,2.1);
 let SW=1;const wave=x=>SW*(Math.sin(x*.045+G.t*1.1)+.5*Math.sin(x*.09-G.t*1.6+1)+.25*Math.sin(x*.21+G.t*2.3));
 
 // ---------- Estado ----------
