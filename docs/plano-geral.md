@@ -15,7 +15,11 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 | 8 | Progressão e economia | `docs/progressao-economia.md` e o resumo abaixo | na fila |
 | 9 | Ritmo da pescaria | `docs/ritmo-emocional.md` e o resumo abaixo | na fila |
 | 10 | Restos da parte 1: covo, coleta, visor, cenário próprio dos 11 lugares e créditos na tela | `docs/PROMPT-vida-marinha.txt` | na fila |
-| 11 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | no fim |
+| 11 | Peixes lendários e reencontros | `docs/peixes-lendarios.md` e o resumo abaixo | na fila |
+| 12 | Exploração, sonar, naufrágios e mistério | `docs/exploracao-e-misterio.md` e o resumo abaixo | na fila |
+| 13 | Vida a bordo | `docs/vida-a-bordo.md` e o resumo abaixo | na fila |
+| 14 | Lições de 14 jogos: o que elas mudam nas etapas 7 a 13 e os quatro experimentos | `docs/estudo-de-14-jogos.md` e o resumo abaixo | vale durante as etapas 7 a 13 |
+| 15 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | no fim |
 
 ## Etapa 7: a espera, a fisgada e a briga
 
@@ -72,3 +76,66 @@ O que entra:
 9. **Conferir com conta:** `testes/ritmo.js` simula as três saídas em duas versões (convite em hora fixa e convite que espera a ação acabar) e mede tarefas urgentes ao mesmo tempo, tempo de recuperação e folga entre emergências. Calma, tensão, diversão e cansaço só gente jogando diz: fica um roteiro em `docs/teste-ritmo.md`.
 
 As proporções e os minutos do documento são hipóteses do próprio autor, sem medida. Aqui são ajuste do jogo.
+
+## Etapa 11: peixes lendários e reencontros
+
+O que o jogo já tem e fica: tamanho por sorteio (`q`), recorde e troféu por espécie, diário, peixes que escaparam (`S.fuga`) e visitas dos 42 gigantes.
+
+O que entra:
+
+1. **Lendário é a história, não um atributo.** Espécie real, sem mais força, mais vida nem preço maior só por ser lendário. O que o torna especial é o tamanho, o lugar, o reencontro ou a primeira vez.
+2. **O mesmo peixe de novo.** Alguns indivíduos têm número, tamanho e marcas que não mudam e moram em lugares ligados entre si. O mesmo peixe nunca está em dois lugares. O desenho das marcas não muda ao recarregar.
+3. **Cinco estados no diário:** relato, avistamento, candidato a reencontro, reencontro confirmado e ausência prolongada. Nunca dizer que o peixe morreu.
+4. **Quatro histórias:** o robalo da curva (baía), a passagem dos atuns, o visitante de manchas (tubarão-baleia, só observação) e o grande peixe da praia. Falhar deixa sempre uma informação: rumo, hora, lado da corrente.
+5. **O peixe que aprendeu.** Quem escapou desconfia mais daquela isca, naquele lugar, por algum tempo. Outro ângulo ou outra isca resolve. Nunca fica mais forte, e a região inteira não é castigada.
+6. **Variação rara só com fonte.** Uma aparência diferente entra só com registro publicado e com o termo do autor. Sem frequência inventada.
+7. **Diário mais honesto.** Medido e estimado são coisas separadas. Marca pessoal, melhor do lugar e referência histórica também. Nada de dizer que um resultado do jogo vale como recorde oficial.
+8. **Conferir com conta:** `testes/lendas.js` mede presença, encontro, ataque, fisgada e captura em 10.000 saídas, confere que um indivíduo nunca aparece em dois lugares e que largar uma pista não apaga o que já se sabe.
+
+## Etapa 12: exploração, sonar, naufrágios e mistério
+
+O que o jogo já tem e fica: neblina, navio que passa, esteira que chega depois, mar que acende, encontros com o tempo e o sonar simples da loja.
+
+O que entra:
+
+1. **Sonar que se lê.** Uma borda recebe o eco novo e o resto é história. O feixe é um cone: alvo de lado parece mais fundo e forma um arco. Barco parado faz um risco comprido. Nada de nome de peixe na tela. Uma legenda diz qual cor é eco forte.
+2. **Passar duas vezes.** Estrutura fica no lugar, cardume anda. Um naufrágio aparece em três etapas: da superfície, na volta por outro rumo e na expedição com câmera. O diário guarda a hipótese e a imagem.
+3. **Naufrágios e estruturas fictícias**, sem dizer que são de verdade. Dão abrigo e enroscam. Troféu não é garantido. Sítio protegido é só para olhar.
+4. **Doze cenas com explicação natural:** o farol que pisca errado, o casco no nevoeiro, a segunda onda, a sombra sob a popa, o jardim de metal, o mar que acende, o silêncio da máquina, água sem referência, o mergulho do instrumento, luzes na penumbra, o visitante da madrugada e a volta ao mesmo ponto. Nada sobrenatural e nenhuma morte de susto. As que já existem como acontecimento só ganham o que falta.
+5. **Neblina por contraste.** Some primeiro a costa, depois a luz forte. O mapa não entrega o que ninguém identificou.
+6. **Hidrofone separado do sonar.** O som de baixo d'água nunca entra alto na cabine sozinho. Junta com a etapa 5.
+7. **Cena de 3 minutos para testar**, sem prender a câmera, no boletim.
+8. **Conforto:** opção sem susto sonoro, direção do borrifo por texto, contraste alto no sonar e bicho grande que não chega perto.
+9. **Conferir com conta:** `testes/sonar.js` confere tempo de eco, largura do feixe e o arco de um alvo parado.
+
+## Etapa 13: vida a bordo
+
+O que o jogo já tem e fica: café, balde, rádio, lampião, caixa, objetos que escorregam e o barco como corpo rígido.
+
+O que entra:
+
+1. **Seus objetos vão junto.** Trocar de barco não apaga caneca, caixa, primeira vara nem fotos. A pessoa escolhe onde ficam. Guardar é de graça e nada disso dá bônus.
+2. **Preparar o convés.** Prender caixas no cais, em uma ação, e ver o que ficou preso. Caixa solta escorrega e bate, e o peso dela mexe o barco (massa vezes distância dividida pela massa total, pela força em `FP.barco`).
+3. **Gelo de verdade na caixa térmica.** Quanto gelo o peixe pede depende da temperatura em que entrou, pela tabela da FAO citada no documento. A tela separa peso do peixe, gelo que resta e se está esfriando ou esquentando. Isso é jogo e não ensina prazo seguro para comer.
+4. **Doze rituais curtos, todos opcionais:** café, vidro da cabine, rádio com histórico escrito, montar a vara, preparar isca em lote, vara no suporte, passaguá que aceita nova tentativa, foto, cozinhar, dormir no cais, arrumar lembranças e pedir ajuda à tripulação. Repetiu, tem atalho. Nenhum trava a mão com peixe na linha.
+5. **Três jeitos de morar no mar:** o bote alcança tudo do banco, a lancha tem proa e popa, o pesqueiro tem cabine e gente para ajudar. O antigo continua bom no que fazia.
+6. **Trocar de bordo com o peixe na linha** sem perder a linha nem bater em nada invisível.
+7. **A volta.** O motor para e aparecem os sons que ele escondia. Ao abrir o jogo de novo, a janela mostra o porto em que se parou.
+8. **Balanço em três níveis:** conforto, intermediário e imersivo. Junta com a etapa 5.
+9. **Conferir com conta:** `testes/bordo.js` confere gelo, peso deslocado e se tudo volta igual depois de salvar.
+
+## Etapa 14: lições de 14 jogos
+
+O documento cita jogos só como estudo. Nada de arte, nome, som, texto ou cena deles entra aqui. O que vira regra para as etapas 7 a 13:
+
+- **O gesto vem primeiro.** Ler a água, preparar, fisgar, brigar e decidir o que levar. O resto precisa melhorar uma dessas decisões ou dar motivo para voltar.
+- **Lugar que se reconhece sem marcador:** marcos na margem e hábitos do lugar, que não esperam o jogador chegar.
+- **Pista sem prazo do mundo real.** Nada de peixe da semana. O que se aprendeu fica.
+- **Balcão que explica o conjunto:** mostra qual peça limita hoje e, depois de uma perda, só o que dá para ver no material.
+- **Conhecer vale mais que repetir.** O diário libera comparar derivas e montar mais rápido o que já se domina.
+- **Um custo de ambiente por saída**, não cinco barras.
+- **Fisgada legível por som e por imagem**, sem número fixo de toques.
+- **Contato, hipótese e confirmação** são três coisas no sonar, no diário e nos navios.
+- **Destino depois da captura:** vender, relatar, fotografar ou pesquisar, sempre com saída rápida.
+
+Quatro experimentos prontos para gente jogar, com roteiro em `docs/teste-experimentos.md`: pesca na baía (12 min), robalo da passagem (25 min), porto distante (35 min) e a volta (10 min). Diversão e cansaço só gente jogando diz: o computador confere apenas que cada um abre, termina e grava o que aconteceu.
