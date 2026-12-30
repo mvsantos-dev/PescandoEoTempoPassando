@@ -11,8 +11,8 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `barcos.js`: barcos da vista lateral.
 - `agua.js`: shader da vista lateral e da câmera submarina.
 - `clima.js`: clima contínuo (`CLIMA`): pressão, umidade, instabilidade, nuvem, vento, chuva e neblina por ruído com semente, mais eventos raros. Não usa tela; roda no node.
-- `mar.js`: estado do mar (`MAR`): altura, período e direção da onda do vento e da ondulação de longe. Não usa tela.
-- `oceano.js`: oceano FFT na CPU (classe `Ocean`), a água num ponto (`oc.agua`), malhas 3D dos barcos e dos itens.
+- `mar.js`: estado do mar (`MAR`): altura, período e direção da onda do vento e da ondulação de longe, pista por direção, corrente, raso e limites de quebra. Não usa tela.
+- `oceano.js`: oceano FFT na CPU (classe `Ocean`) com espectro JONSWAP, carta do raso, a água num ponto (`oc.agua`), malhas 3D dos barcos e dos itens.
 - `fisica.js`: vento (`WIND`), linha Verlet (`Rope`), vara como viga elástica (`ROD`, ajustes em `ROD_FIS`), objetos do convés (`LOOSE`), itens boiando (`FLOATS`).
 - `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
 - `leve.js`: imagem leve (`LEVE`): shaders, malha do mar e ruído para WebGL 1 com pouca precisão. Só entra se a completa não abrir ou se for escolhida em Ajustes. Mudou algo visual em `primeira.js`? Mude aqui também.
@@ -31,7 +31,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `tato.js`: o que a mão sente no celular (`TATO`): vibração e som. Só na página do celular.
 - `painel.js`: painel de teste do clima, só com `?painel` ou Ctrl+Alt+C.
 - `api/turn.js`: função da Vercel que entrega o passe do servidor intermediário (TURN).
-- `testes/`: `node testes/mar.js` confere dispersão, altura e período da onda, interpolação e coerência da água (rode sempre que mudar `oceano.js`); `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
+- `testes/`: `node testes/mar.js` mede a altura e o período na água gerada contra o JONSWAP, mais pista, corrente, raso, mudança de vento, interpolação e coerência da água (perto de 1 minuto; rode sempre que mudar `mar.js` ou `oceano.js`); `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
@@ -92,12 +92,17 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - A tela mostra um instante entre os dois últimos passos: `FP.foto()` guarda o penúltimo, `FP.draw(k)` mistura, desenha e devolve o presente. Criou algo que se move e aparece na tela? Ponha em `NUM`, `campos`, `fios` ou `tresV` (`primeira.js`), senão treme. Desenhar nunca pode mudar a física.
 - A FFT não roda a cada passo. O mar tem estados prontos a cada `oc.pas` (de 1/20 a 1/7 s, conforme a qualidade), calculados um à frente em 10 fatias (`oc.trabalha`). `oc.anda(dt)` avisa quando um estado novo começa: só aí se muda o espectro.
 - `oc.agua(x,z)` (ou `FP.agua`) é a única porta da física para a água: `y` altura, `ix` e `iz` inclinação, `vx`, `vy` e `vz` velocidade da superfície com a corrente. O objeto devolvido é reaproveitado: guarde os números. `FP.height` é só o `y` dela.
+- A corrente leva a malha junto (`oc.leva`, soma em `oc.der`). Quem lê a malha usa `OFF` menos `oc.der`; no desenho isso já vem em `off`.
+- A mesma conta da água existe em três lugares: `oc.agua`, `SEA_V` (`primeira.js`) e `LEVE.mar`. Mudou uma, mude as três, senão o barco balança numa água que não é a da tela. `mt` é o meio ponto que alinha a textura com a física.
 
 ## Mundo e clima
 - O barco fica sempre na origem. Andar muda `OFF` (`oceano.js`); o que está no mundo é desenhado menos `OFF`. `oc.agua(x,z)` recebe posição a partir do barco.
 - Só o barco inicial (`S.boat==0`) tem remos. Nos outros, nada disso muda o jogo.
 - `?semente=123` repete a mesma partida. Sem ela, cada save tem a sua, guardada em `S.clima`.
 - As fases das ondas não mudam depois do `oc.build()`. Para mudar o mar, use `oc.espectro()` e `oc.longe()`, que não dão salto. Quem chama são `mar` e `ondula` (`primeira.js`).
+- Pista e fundo são fáceis de trocar pelo mapa real: `MAR.mapa.pista=(rumo,lugar,ponto)=>metros` e `MAR.mapa.fundo=(x,z)=>metros de água já com a maré`, com `x` e `z` a partir do barco. Sem eles valem a tabela `SETOR` (`mar.js`, ajuste do jogo) e `PESCA.fundo`.
+- Raso: a FFT é igual em toda parte; `oc.carta` guarda, em 64 x 64 quadrados de 3 m em volta do barco, quanto a onda sobe, encurta e quebra ali. Ela se refaz a cada 1,5 s; em salto no mapa, `oc.cartaNova`. A regra é `MAR.raso`. Depois de 84 m do barco o fundo não muda a onda.
+- A onda sente a corrente do jogo multiplicada por `COR` (`mar.js`), porque a do jogo é fraca para dar para remar.
 - Nada de texto avisando clima, ponto de pesca ou peixe: o jogador percebe pela água, pelo céu e pelo som.
 - Vento e onda: `WIND.az` e `CLIMA.e.D` dizem de onde vêm.
 

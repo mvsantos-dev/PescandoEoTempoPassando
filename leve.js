@@ -36,22 +36,24 @@ vec4 outc(vec3 c){float N=34.;return vec4(floor(clamp(c,0.,1.)*N+by(gl_FragCoord
  // costa e serra: um cilindro com a imagem já no lugar, em vez de procurar o ângulo em cada pixel
  const COSTA_V=`precision highp float;attribute vec2 a;${PROJ}uniform float v_tdo;varying vec2 u;varying vec3 d;void main(){float h=mix(v_tdo,1.,a.y),g=(a.x-.5)*6.28318;d=vec3(sin(g),tan((h-v_tdo)*.2332),cos(g));u=vec2(a.x,(1.-h)*.59375);gl_Position=proj(cp+d*900.);}`;
  const COSTA_F=COMUM+`uniform sampler2D pano;varying vec2 u;varying vec3 d;void main(){vec4 s=texture2D(pano,u);if(s.a<=.5)discard;vec3 D=normalize(d);float em=step(s.a,.9)*nightK;vec3 c=mix(s.rgb*mix(lit,vec3(1.25),em)*(1.+flash),bot*mix(vec3(1.),lit,.5),clamp((.1+fog*.8+rain*.3)*(1.-em*.6),0.,.95));gl_FragColor=outc(iris(cortina(c,D),D));}`;
- const MAR_V=`precision highp float;attribute vec3 a,d;${PROJ}uniform vec2 v_off,v_wo,v_wv,v_LL,v_vn;uniform float v_tv,v_fog,v_rain,v_som[16];uniform vec4 v_sw0,v_sw1,v_sw2,v_cort;uniform mat3 v_Rb;uniform vec3 v_bp,v_ring,v_lampP;
-varying vec2 uv0,uv1,nA,nB,nC,nD,rg;varying vec4 V,K,Q,M;
+ const MAR_V=`precision highp float;attribute vec3 a,d;attribute vec4 e;${PROJ}uniform vec2 v_off,v_wo,v_wv,v_LL,v_vn;uniform float v_mt;uniform vec3 v_swk;uniform float v_tv,v_fog,v_rain,v_som[16];uniform vec4 v_sw0,v_sw1,v_sw2,v_cort;uniform mat3 v_Rb;uniform vec3 v_bp,v_ring,v_lampP;
+varying vec2 uv0,uv1,nA,nB,nC,nD,rg,lo;varying vec4 V,K,Q,M;
 float sombra(vec2 p){float x=clamp(-dot(p,v_vn)/41.6+7.5,0.,14.99);int i=int(x);return mix(v_som[i],v_som[i+1],fract(x));}
-void main(){vec2 p=a.xy;float r=a.z;float s0=dot(v_sw0.xy,p)+v_sw0.w,s1=dot(v_sw1.xy,p)+v_sw1.w,s2=dot(v_sw2.xy,p)+v_sw2.w,k1=exp(-r/420.),k2=exp(-r/95.);
- vec3 wp=vec3(p.x+d.x,d.y+v_sw0.z*sin(s0)+v_sw1.z*sin(s1)+v_sw2.z*sin(s2),p.y+d.z);gl_Position=proj(wp);
- vec3 e=cp-wp;V=vec4(e/max(length(e),.01),v_cort.w*smoothstep(v_cort.z-25.,v_cort.z+45.,dot(p,v_cort.xy)));
+// a: lugar e quanto a ondulação avançou no raso. e: a carta do raso naquele ponto (altura e encurtamento da onda, quebra, altura da ondulação)
+void main(){vec2 p=a.xy;float r=distance(p,cp.xz),h2=e.w*2.55;float s0=dot(v_sw0.xy,p)+v_sw0.w-v_swk.x*a.z,s1=dot(v_sw1.xy,p)+v_sw1.w-v_swk.y*a.z,s2=dot(v_sw2.xy,p)+v_sw2.w-v_swk.z*a.z,k1=exp(-r/420.),k2=exp(-r/95.);lo=vec2(e.x*2.55,e.y*2.55-1.);
+ vec3 wp=vec3(p.x+d.x,d.y+(v_sw0.z*sin(s0)+v_sw1.z*sin(s1)+v_sw2.z*sin(s2))*h2,p.y+d.z);gl_Position=proj(wp);
+ vec3 vc=cp-wp;V=vec4(vc/max(length(vc),.01),v_cort.w*smoothstep(v_cort.z-25.,v_cort.z+45.,dot(p,v_cort.xy)));
  K=vec4(k1,k2,exp(-r/26.),clamp(1.-exp(-r/(1500./(1.+v_fog*42.+v_rain*7.))),0.,1.));float ld=distance(wp,v_lampP);
- M=vec4((v_sw0.xy*v_sw0.z*cos(s0)+v_sw1.xy*v_sw1.z*cos(s1)+v_sw2.xy*v_sw2.z*cos(s2))*k1,.5/(1.+ld*ld*.22),sombra(p));
- vec3 q=(wp-v_bp)*v_Rb;Q=vec4(clamp(q.xz,-50.,50.),wp.y,min(r,200.));rg=clamp(wp.xz-v_ring.xy,-9.,9.);
- vec2 w=p+v_off;uv0=p/v_LL.x+fract(v_off/v_LL.x);uv1=p/v_LL.y+fract(v_off/v_LL.y);
- nA=w*.0359+fract((-v_wo*.3+v_tv*.4)*.015625);nB=w*.0011+fract(-v_wo*.0041);nC=w*.0195+v_tv*.0009;
- vec2 wd=normalize(v_wv+1e-4),W=w-v_wo*.5;nD=vec2(dot(w,vec2(-wd.y,wd.x))*.014,dot(W,wd)*.00086);}`;
- const MAR_F=COMUM+`uniform sampler2D M0,M1,pano;uniform vec2 es;uniform float amp,raj;uniform vec4 hull;uniform vec3 ring;varying vec2 uv0,uv1,nA,nB,nC,nD,rg;varying vec4 V,K,Q,M;
+ M=vec4((v_sw0.xy*v_sw0.z*cos(s0)+v_sw1.xy*v_sw1.z*cos(s1)+v_sw2.xy*v_sw2.z*cos(s2))*k1*h2,.5/(1.+ld*ld*.22),sombra(p));
+ vec3 q=(wp-v_bp)*v_Rb;Q=vec4(clamp(q.xz,-50.,50.),wp.y,e.z);rg=clamp(wp.xz-v_ring.xy,-9.,9.);
+ // a corrente leva a água sem parar: o que passa de uma volta inteira da textura sai aqui, antes de chegar ao pixel
+ uv0=p/v_LL.x+fract(v_off/v_LL.x+v_mt);uv1=p/v_LL.y+fract(v_off/v_LL.y+v_mt);
+ nA=p*.0359+fract(v_off*.0359+(-v_wo*.3+v_tv*.4)*.015625);nB=p*.0011+fract(v_off*.0011-v_wo*.0041);nC=p*.0195+fract(v_off*.0195+v_tv*.0009);
+ vec2 wd=normalize(v_wv+1e-4),wn=vec2(-wd.y,wd.x);nD=vec2(dot(p,wn)*.014+fract(dot(v_off,wn)*.014),dot(p,wd)*.00086+fract(dot(v_off-v_wo*.5,wd)*.00086));}`;
+ const MAR_F=COMUM+`uniform sampler2D M0,M1,pano;uniform vec2 es,ven;uniform float amp,raj;uniform vec4 hull;uniform vec3 ring;varying vec2 uv0,uv1,nA,nB,nC,nD,rg,lo;varying vec4 V,K,Q,M;
 void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(max(0.,zz),2.1)),.72);if(Q.y>hull.x&&Q.y<hull.y&&abs(Q.x)<hb*.97)discard;
  vec4 A=texture2D(M0,uv0),B=texture2D(M1,uv1),na=texture2D(ru,nA),nc=texture2D(ru,nC);float sI=sunI*(1.-.88*M.w),rl=V.w,gp=texture2D(ru,nB).g,man=smoothstep(.5,.72,gp)*smoothstep(1.2,4.5,wind)*(.55+.45*raj);
- vec2 s=((A.xy-.5)*es.x*K.x+(B.xy-.5)*es.y*K.y)*amp+M.xy;float mi=(.007+wind*.0145)*(.4+1.1*gp+man*.7)+max(rain,rl)*.05;s+=(na.ra-.5)*mi*2.6*K.z+(nc.ra-.5)*mi*1.9*K.y;
+ vec2 s=((A.xy-.5)*es.x*K.x+(B.xy-.5)*es.y*K.y)*amp*lo.x;s+=ven*dot(s,ven)*lo.y+M.xy;float mi=(.007+wind*.0145)*(.4+1.1*gp+man*.7)+max(rain,rl)*.05;s+=(na.ra-.5)*mi*2.6*K.z+(nc.ra-.5)*mi*1.9*K.y;
  vec3 n=normalize(vec3(-s.x,1.,-s.y)),v=normalize(V.xyz);float nv=max(dot(n,v),.02),fr=.02+.98*pow(1.-nv,5.);fr=mix(fr,min(fr,.62),K.x);vec3 rf=reflect(-v,n);rf.y=abs(rf.y)+.012;rf=normalize(rf);
  vec3 sk=sky(rf,false);float y=asin(clamp(rf.y*.62,0.,1.))/.2332+tdo;if(y<1.){vec4 sc=texture2D(pano,vec2(atan(rf.x,rf.z)*.159155+.5,(1.-y)*.59375));if(sc.a>.5)sk=mix(sk,sc.rgb*mix(lit,vec3(2.4),step(sc.a,.9)*nightK)*.8,(1.-fog)*.85);}
  float cr=clamp(Q.z/max(hs,.12)*.75+.42,0.,1.),dl=dot(lit,vec3(.333));vec3 body=mix(w1,w0,cr*.62+.1)*mix(lit,vec3(dl),.3)*(.5+.42*max(dot(n,normalize(sd+vec3(0,.6,0))),0.)*(.35+.65*sI));
@@ -59,7 +61,7 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  fr*=1.-man*.34;body*=(1.-man*.2)*(1.-.2*M.w);vec3 c=mix(body,sk*(1.-.1*M.w),min(fr*(1.+mol*.18*(1.-rain)),1.));
  if(rl>.01)c=mix(c,mix(bot,vec3(.5,.56,.6),.6)*mix(vec3(1.),lit,.7)*(.72+.4*na.r),rl*.6);
  float ss=brilho(rf,sd);c+=sunC*sI*(exp(-ss*210.)*2.6+exp(-ss*30.)*.42*(1.+mol*.9)+exp(-ss*6.)*.07*(1.+mol));float ms=brilho(rf,md);c+=vec3(.72,.82,1.)*moonI*(exp(-ms*150.)*1.5+exp(-ms*20.)*.24);
- float fo=A.z*K.x+B.z*.55*K.y,ner=smoothstep(7.,13.,wind),pat=nc.g*.75+na.r*.32,fm=smoothstep(.62-fo*.75,.86-fo*.55,pat)*step(.03,fo);
+ float fo=A.z*K.x+B.z*.55*K.y;if(Q.w>.01)fo=max(fo,Q.w*(.22+.6*smoothstep(-.05,.45,Q.z/(max(hs,.05)*max(lo.x,.2)))));float ner=smoothstep(7.,13.,wind),pat=nc.g*.75+na.r*.32,fm=smoothstep(.62-fo*.75,.86-fo*.55,pat)*step(.03,fo);
  if(ner>.01)fm=max(fm,smoothstep(.62,.82,texture2D(ru,nD).r)*smoothstep(.3,.62,na.a)*ner*.8*K.y);
  float hd=max(abs(Q.x)-hb,max(hull.x-Q.y,Q.y-hull.y)),hm=(Q.y<hull.y+.5&&Q.y>hull.x-.5)?smoothstep(.34,.0,hd)*step(.42,ns(Q.xy*6.+t*.8)):0.;
  float ft2=fract(t*.7),an=ring.z>0.?smoothstep(.13,.0,abs(length(rg)-ft2*1.6))*(1.-ft2)*.7:0.;
@@ -99,15 +101,17 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
 
  // Mar: a CPU já tem a onda (a mesma que balança o casco), então ela mesma levanta a malha. A inclinação e a espuma vão numa textura pequena
- const NX=76,NY=88;let V=null,vb=null,va=null,cor=[],es=[1,1];const RR=[];for(let j=0;j<=NY;j++)RR.push(.35*Math.exp(j/NY*9.4));
+ const NX=76,NY=88,PV=7;let V=null,V8=null,vb=null,va=null,cor=[],es=[1,1];const RR=[];for(let j=0;j<=NY;j++)RR.push(.35*Math.exp(j/NY*9.4));
  function malha(gl,prog){const I=new Uint16Array(NX*NY*6);let k=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+NX+1;I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=a+1;I[k++]=b;I[k++]=b+1}
-  V=new Float32Array((NX+1)*(NY+1)*6);va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,V.byteLength,gl.DYNAMIC_DRAW);for(const[n,o]of[['a',0],['d',12]]){const l=gl.getAttribLocation(prog.p,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,o)}
+  V=new Float32Array((NX+1)*(NY+1)*PV);V8=new Uint8ClampedArray(V.buffer);va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,V.byteLength,gl.DYNAMIC_DRAW);for(const[n,o]of[['a',0],['d',12],['e',24]]){const l=gl.getAttribLocation(prog.p,n);gl.enableVertexAttribArray(l);o<24?gl.vertexAttribPointer(l,3,gl.FLOAT,false,PV*4,o):gl.vertexAttribPointer(l,4,gl.UNSIGNED_BYTE,true,PV*4,o)}
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);return I.length}
- function mar(gl,oc,U){const N=oc.N,m=N-1,[c0,c1]=oc.c,A=c0.tx,B=c1.tx,a0=N/c0.L,a1=N/c1.L,X=U.cp[0],Z=U.cp[2],ox=U.off[0],oz=U.off[1],am=oc.amp,la=oc.lam*am;
-  for(let i=0;i<=NX;i++){const an=U.yaw+(i/NX*2-1)*U.hf,s=Math.sin(an),c=Math.cos(an);for(let j=0;j<=NY;j++){const r=RR[j],x=X+s*r,z=Z+c*r,k=(j*(NX+1)+i)*6;let dx=0,dy=0,dz=0;
-    if(r<1400){const f=Math.exp(-r/1500),u=(x+ox)*a0,v=(z+oz)*a0,p=Math.floor(u),q=Math.floor(v),g=u-p,h=v-q,e=(q&m)*N,w=((q+1)&m)*N,p0=p&m,p1=(p+1)&m,a=(e+p0)*4,b=(e+p1)*4,cc=(w+p0)*4,d=(w+p1)*4,k0=(1-g)*(1-h)*f,k1=g*(1-h)*f,k2=(1-g)*h*f,k3=g*h*f;dx=A[a]*k0+A[b]*k1+A[cc]*k2+A[d]*k3;dy=A[a+1]*k0+A[b+1]*k1+A[cc+1]*k2+A[d+1]*k3;dz=A[a+2]*k0+A[b+2]*k1+A[cc+2]*k2+A[d+2]*k3}
-    if(r<400){const f=Math.exp(-r/170),u=(x+ox)*a1,v=(z+oz)*a1,p=Math.floor(u),q=Math.floor(v),g=u-p,h=v-q,e=(q&m)*N,w=((q+1)&m)*N,p0=p&m,p1=(p+1)&m,a=(e+p0)*4,b=(e+p1)*4,cc=(w+p0)*4,d=(w+p1)*4,k0=(1-g)*(1-h)*f,k1=g*(1-h)*f,k2=(1-g)*h*f,k3=g*h*f;dx+=B[a]*k0+B[b]*k1+B[cc]*k2+B[d]*k3;dy+=B[a+1]*k0+B[b+1]*k1+B[cc+1]*k2+B[d+1]*k3;dz+=B[a+2]*k0+B[b+2]*k1+B[cc+2]*k2+B[d+2]*k3}
-    V[k]=x;V[k+1]=z;V[k+2]=r;V[k+3]=dx*la;V[k+4]=dy*am;V[k+5]=dz*la}}
+ function mar(gl,oc,U){const N=oc.N,m=N-1,[c0,c1]=oc.c,A=c0.tx,B=c1.tx,a0=N/c0.L,a1=N/c1.L,X=U.cp[0],Z=U.cp[2],ox=U.off[0],oz=U.off[1],am=oc.amp,la=oc.lam*am,raso=oc.raso,lo=oc.lo,ux=oc.ven[0],uz=oc.ven[1];
+  for(let i=0;i<=NX;i++){const an=U.yaw+(i/NX*2-1)*U.hf,s=Math.sin(an),c=Math.cos(an);for(let j=0;j<=NY;j++){const r=RR[j],x=X+s*r,z=Z+c*r,k=(j*(NX+1)+i)*PV,b=k*4+24;let dx=0,dy=0,dz=0,al=1,gx=ox,gz=oz,av=0;
+    // no raso a onda muda de altura e é lida mais adiante na malha, como em oc.agua
+    if(raso){oc.local(x,z);al=lo[0];gx+=ux*lo[1];gz+=uz*lo[1];av=lo[7];V8[b]=al*100;V8[b+1]=(lo[14]+1)*100;V8[b+2]=lo[13]*255;V8[b+3]=lo[6]*100}else{V8[b]=V8[b+1]=V8[b+3]=100;V8[b+2]=0}
+    if(r<1400){const f=Math.exp(-r/1500),u=(x+gx)*a0,v=(z+gz)*a0,p=Math.floor(u),q=Math.floor(v),g=u-p,h=v-q,e=(q&m)*N,w=((q+1)&m)*N,p0=p&m,p1=(p+1)&m,a=(e+p0)*4,b=(e+p1)*4,cc=(w+p0)*4,d=(w+p1)*4,k0=(1-g)*(1-h)*f,k1=g*(1-h)*f,k2=(1-g)*h*f,k3=g*h*f;dx=A[a]*k0+A[b]*k1+A[cc]*k2+A[d]*k3;dy=A[a+1]*k0+A[b+1]*k1+A[cc+1]*k2+A[d+1]*k3;dz=A[a+2]*k0+A[b+2]*k1+A[cc+2]*k2+A[d+2]*k3}
+    if(r<400){const f=Math.exp(-r/170),u=(x+gx)*a1,v=(z+gz)*a1,p=Math.floor(u),q=Math.floor(v),g=u-p,h=v-q,e=(q&m)*N,w=((q+1)&m)*N,p0=p&m,p1=(p+1)&m,a=(e+p0)*4,b=(e+p1)*4,cc=(w+p0)*4,d=(w+p1)*4,k0=(1-g)*(1-h)*f,k1=g*(1-h)*f,k2=(1-g)*h*f,k3=g*h*f;dx+=B[a]*k0+B[b]*k1+B[cc]*k2+B[d]*k3;dy+=B[a+1]*k0+B[b+1]*k1+B[cc+1]*k2+B[d+1]*k3;dz+=B[a+2]*k0+B[b+2]*k1+B[cc+2]*k2+B[d+2]*k3}
+    V[k]=x;V[k+1]=z;V[k+2]=av;V[k+3]=dx*la*al;V[k+4]=dy*am*al;V[k+5]=dz*la*al}}
   gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,V);
   for(let i=0;i<2;i++){const{sl,tx}=oc.c[i];if(!cor[i]){cor[i]={d:new Uint8Array(N*N*4),t:gl.createTexture()};gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,cor[i].t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
    const d=cor[i].d;let M=.02;for(let q=0;q<N*N*4;q+=4){const a=Math.abs(sl[q]),b=Math.abs(sl[q+1]);if(a>M)M=a;if(b>M)M=b}es[i]=M*2;const e=127/M;for(let q=0;q<N*N*4;q+=4){d[q]=127.5+sl[q]*e;d[q+1]=127.5+sl[q+1]*e;d[q+2]=tx[q+3]*255;d[q+3]=255}
