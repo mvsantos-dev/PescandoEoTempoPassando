@@ -19,7 +19,10 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `primeira.js`: render em primeira pessoa (`FP`), movimento do casco, câmera e foco do E.
 - `remo.js`: barco a remo (`NAV`): remos, física do casco, deriva, âncora, água no barco e a troca entre remar e pescar.
 - `pontos.js`: pontos de pesca invisíveis e cenário de perto (`LUGAR`): qualidade por maré e hora, esfriamento, abrigo do vento, colisão.
-- `jogo.js`: estado (`S` salvo em localStorage, `G` da sessão), regras, briga (`fightStep`), interface e entrada.
+- `briga.js`: a briga nova em newtons (`Briga`, `BRIGA`): peixe com massa e planos, linha, freio, desgaste, faixa verde e motivos da perda. Não usa tela; roda no node.
+- `mordida.js`: isca na água, desconfiança, mordida de cada espécie, mordida falsa e o resultado da fisgada (`MORDIDA`). Não usa tela; roda no node.
+- `pesca.js`: junta as duas ao jogo (`PESCA`): vara, isca, barra, passaguá, convés, fugas, diário, treino e o painel "Pesca nova". Carrega antes de `jogo.js` e só começa em `PESCA.inicia()`.
+- `jogo.js`: estado (`S` salvo em localStorage, `G` da sessão), regras, briga antiga (`fightStep`), interface e entrada.
 - `remoto.js`: conexão entre TV e celular (`Remoto`). Único arquivo que conhece o PeerJS; usado pelo jogo e pelo controle.
 - `tv.js`: celular no lado do jogo (`CEL`): painel em Ajustes, aviso na tela, inclinação aplicada na vara e botões.
 - `compat.js`: aviso na tela inicial quando a primeira pessoa ou o WebRTC não abrem. JavaScript antigo de propósito, para rodar em TV velha.
@@ -29,6 +32,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `painel.js`: painel de teste do clima, só com `?painel` ou Ctrl+Alt+C.
 - `api/turn.js`: função da Vercel que entrega o passe do servidor intermediário (TURN).
 - `testes/`: `node testes/mar.js` confere dispersão, altura e período da onda, interpolação e coerência da água (rode sempre que mudar `oceano.js`); `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
+- `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
 ## Pontos de entrada para um controle externo
@@ -41,6 +45,16 @@ Toda a ação passa por poucas funções e variáveis. O controle do celular dev
 - `G.giro` de -1 a 1 e `G.freia`: virar e frear enquanto rema. `NAV.troca()` alterna remar e pescar.
 - `G.cel` (celular no comando, muda os textos) e `G.folga` (atraso da rede em segundos, descontado na fisgada e na linha).
 - `G.st`: estado atual (`idle`, `charge`, `fly`, `sink`, `nibble`, `bite`, `fight`, `haul`), útil para vibrar o celular.
+
+## Pesca nova (protótipo)
+Só corvina, robalo e miraguaia, em primeira pessoa e na água do mar. `S.pesca` liga e desliga; desligada, a pesca antiga fica igual.
+- Testar: `?briga=robalo` (ou `corvina`, `miraguaia`; `&kg=10` escolhe o peso, `&nivel=raiz` o nível) abre direto na briga. `?pesca` abre com ela ligada. No jogo: Ajustes, Pesca nova.
+- `PESCA.on` diz se está ligada e `PESCA.ativa` se está em uso agora. Todo desvio em outro arquivo começa por um dos dois.
+- Entrada, para qualquer controle: `PESCA.vara(lado, altura)` de -1 a 1 (mouse), `PESCA.punho(lado, radianos)` direto da mão (celular), `PESCA.freio(q)` em fração da linha, `PESCA.fisga(força)`, `down()` e `up()` para recolher, `act()` para o passaguá ou soltar a linha.
+- A tensão nunca é medidor: sai do comprimento esticado da linha, da vara e do freio em `Briga.step`. Dificuldade se muda na mecânica; confira depois com `testes/briga.js`.
+- Nada de texto de comando na briga. Corrida, salto e cansaço se leem na vara, na linha, na água, no som e no celular.
+- Números marcados como "ajuste do jogo" em `dados.js` não vieram de fonte. Não apresente como dado real.
+- Save: `pesca`, `eq` (linha, vara, chumbo), `nivel`, `fuga` (peixes que escaparam) e `diario`. `fix()` conserta o que vier estragado.
 
 ## Celular como vara
 Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
@@ -65,6 +79,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Tato: a TV manda uma letra por acontecimento (`sente` em `tv.js`) e o celular vibra e toca um som curto (`tato.js`). No iPhone o Safari não tem `navigator.vibrate`, e o truque do interruptor escondido parou no iOS 26.5: lá, quem faz o papel é o som grave do alto-falante.
 - A altura de costume (`base` em `gesto.js`) acompanha a mão, menos quando ela aponta para baixo: olhar o barco não é nova posição. Depois de 7 s parada embaixo, passa a ser. Quem levanta do colo direto para trás joga a partir dali.
 - Fisgada: girar para cima, puxar para o lado ou puxar o braço sem girar (acelerômetro). A TV recebe contas (`a`, `h`), que aguentam envio perdido.
+- Na pesca nova o protocolo é outro (cabeçalho de `tv.js`): o celular manda freio (`d`, `dn`) e força do puxão (`j`); a TV manda `m:1`, tensão pelo limite (`T`), faixa da barra (`z`), linha saindo (`s`) e peso na mordida (`w`). A altura da mão é a altura da vara, grau por grau.
 - A TV manda ao celular o estado, a ordem da briga, a tensão e o fôlego (`conta` em `tv.js`).
 
 ### Ideias para depois, só quando pedirem
