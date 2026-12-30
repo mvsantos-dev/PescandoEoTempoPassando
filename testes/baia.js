@@ -62,7 +62,10 @@ if(require.main===module){tudo();let mal=0;const E1=B.ESCALA;const ok=(n,v,x='')
   {const p=ob('pilar'),t=ob('trapicheA');ok('Antonina: igreja no alto e trapiche na água',T.pe(p.x,p.z)>5&&B.dist(t.x+Math.sin(1.79)*40,t.z+Math.cos(1.79)*40)>15,'chão da igreja a '+T.pe(p.x,p.z).toFixed(0)+' m, ponta do trapiche a '+B.dist(t.x+Math.sin(1.79)*43,t.z+Math.cos(1.79)*43).toFixed(0)+' m da margem')}
   const falta=['pilar','saiva','trapicheA','armazemA','felix','navioF','farol','farolLuz','fortaleza','luzGalheta','bomjesus','cobras','igreja'].filter(n=>!ob(n));ok('todas as construções novas entraram',!falta.length&&new Set(O.map(o=>o.nome)).size==O.length,falta.join());
   // as malhas têm de sair sem número quebrado e a face da terra não pode subir junto com a maré no horizonte
-  let q=0,tri=0;for(const o of O){const m=T.saco();o.f(m,o.x,o.z);const f=m.fim();tri+=f.I.length/3;for(let i=0;i<f.F.length;i++)if(i%5<3&&!isFinite(f.F[i])){q++;break}}ok('malhas das construções sem número quebrado',!q,O.length+' construções, '+Math.round(tri)+' triângulos');
+  let q=0,tri=0;const avesso=[];for(const o of O){const m=T.saco();o.f(m,o.x,o.z);const f=m.fim(),b=new Uint8Array(f.F.buffer);tri+=f.I.length/3;
+   // telha com a normal para baixo fica quase preta
+   for(const i of f.I){const k=i*20,r=b[k+16],g=b[k+17];if(r>120&&r>g*1.45&&g>b[k+18]&&b[k+13]<120){avesso.push(o.nome);break}}
+   for(let i=0;i<f.F.length;i++)if(i%5<3&&!isFinite(f.F[i])){q++;break}}ok('malhas das construções sem número quebrado',!q,O.length+' construções, '+Math.round(tri)+' triângulos');ok('telhado nenhum de cabeça para baixo',!avesso.length,avesso.join());
   const alto=h=>{tide.h=h;T.limpaHorizonte();T.horizonte(2048);const d=T.imagem.data,i=Math.round((180/360+.5)*2048)%2048;let y=0;while(y<76&&!d[(y*2048+i)*4+3])y++;return 76-y};OFF.x=-12;OFF.z=170;const b=alto(-1),c=alto(1);ok('no horizonte a margem baixa quando a maré sobe',b>c,b+' pontos na baixa, '+c+' na cheia')}
  {const t0=process.hrtime.bigint();let a=0;for(let i=0;i<2e5;i++)a+=B.chao(i%900,(i*7)%600);const t1=process.hrtime.bigint();console.log('      custo de um ponto do chão: '+(Number(t1-t0)/2e5/1000).toFixed(2)+' µs')}
  const i=process.argv.indexOf('--foto');if(i>0)foto(process.argv[i+1],+process.argv[i+2]);

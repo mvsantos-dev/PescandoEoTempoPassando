@@ -3,8 +3,8 @@
 const TERRA=(()=>{
  const N=32,CEL=[4,8,16,32],LONGE=2300;                           // células por lado de cada pedaço, tamanho delas (m) e até onde vai a malha
  const {sv,acaso}=BAIA,mist=(a,b,t)=>a+(b-a)*t,cor=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
- // tipos no pixel: 0 liso, 1 folhagem, 2 chão molhado, 3 pedra, 4 janela acesa à noite, 5 luz de sinal
- const LISO=0,FOLHA=1,CHAO=2,PEDRA=3,JANELA=4,SINAL=5;
+ // tipos no pixel: 0 liso, 1 folhagem, 2 chão molhado, 3 pedra, 4 janela acesa à noite, 5 luz de sinal, 6 muralha de pedra em fiadas
+ const LISO=0,FOLHA=1,CHAO=2,PEDRA=3,JANELA=4,SINAL=5,MURO=6;
 
  // ---------- Imagem ----------
  // A profundidade é espremida ao longe: a malha distante fica sempre na frente do mar da mesma distância, sem tremer
@@ -12,7 +12,7 @@ const TERRA=(()=>{
  const VS=P=>`#version 300 es
 precision highp float;in vec3 p;in vec4 n,c;${P}uniform vec3 o,v_lit,v_sunC,v_sd,v_md,v_lampP;uniform float v_sunI,v_moonI,v_nightK;out vec4 K;out vec4 w;out vec3 L;out vec3 d;
 void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit*(.52+.26*N.y)+v_sunC*v_sunI*max(dot(N,v_sd),0.)*.6+vec3(.5,.62,1.)*v_moonI*max(dot(N,v_md),0.)*.2;
- float ld=min(distance(q,v_lampP),900.);L+=vec3(1.,.7,.34)*v_nightK*step(-500.,v_lampP.y)*(1.5/(1.+ld*ld*.2));K=vec4(c.rgb,.62*(1.-exp(-r/5200.)));w=vec4(p.x*.8+p.z*.55,p.y+(p.x-p.z)*.3,q.y,c.a*255.);d=e/max(r,.01)*min(r,2000.)*.01;
+ float ld=min(distance(q,v_lampP),900.);L+=vec3(1.,.7,.34)*v_nightK*step(-500.,v_lampP.y)*(1.5/(1.+ld*ld*.2));K=vec4(c.rgb,.62*(1.-exp(-r/5200.)));w=vec4(p.x*.8+p.z*.55,p.y+(p.x-p.z)*.3,q.y,c.a*255.);if(w.w>5.5)w.xy=vec2((p.x*N.z-p.z*N.x)/max(length(N.xz),.01),p.y);d=e/max(r,.01)*min(r,2000.)*.01;
  gl_Position=proj(q);float z=gl_Position.w,k=1.-.4*smoothstep(80.,300.,z);const float n0=.08,f0=6000.;gl_Position.z=((z*k*(f0+n0)-2.*f0*n0)/(f0-n0))/k;}`;
  const FS=C=>C+`in vec4 K;in vec4 w;in vec3 L;in vec3 d;out vec4 o;void main(){float r=length(d)*100.;if(r>160.&&w.z<0.)discard;vec3 c=K.rgb;float m=w.w,pe=1./(1.+r*.004),fo=min(.97,1.-exp(-r/1500.*(fog*42.+rain*7.))+.1*min(r/900.,1.)*(1.-fog)),pt=r<60.?7.:r<200.?3.:1.;vec2 u=floor(w.xy*pt)/pt;
  if(m<.5){}
@@ -20,6 +20,7 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
  else if(m<2.5){c*=mix(1.,.76+.32*ns(u*1.1)+.16*h2(u*2.3),pe);c*=1.-.3*smoothstep(.5,.05,w.z);}
  else if(m<3.5){c*=mix(1.,.66+.4*ns(u*vec2(1.1,2.3))+.25*h2(u*1.7),pe);}
  else if(m<4.5){c=mix(c*L,vec3(1.,.84,.5)*1.05,nightK*step(.35,h2(floor(w.xy*.7))));c=mix(c,vec3(.66,.79,.83)*lit,K.w*(1.-nightK*.6));c=mix(c,bot*mix(vec3(1.),lit,.35),fo*(1.-nightK*.5));o=vec4(outc(c).rgb,1.);return;}
+ else if(m>5.5){float k=r<60.?6.:3.;vec2 v=floor(w.xy*k)/k;float y=floor(v.y*1.5+.02),x=v.x*.75+.5*mod(y,2.)+.02;c*=mix(1.,.83+.26*h2(vec2(floor(x),y))+.1*h2(v*1.7)-(r<60.?.2:.1)*max(step(fract(v.y*1.5+.02),.2),step(fract(x),.12)),pe*(1.-smoothstep(120.,260.,r)));}
  else{c=mix(c*L,c*1.3,max(nightK,.25));o=vec4(outc(mix(c,bot*mix(vec3(1.),lit,.35),fo*(1.-nightK*.6))).rgb,1.);return;}
  c=c*L+flash*.25*K.rgb;c=mix(c,vec3(.66,.79,.83)*lit,K.w);c=mix(c,bot*mix(vec3(1.),lit,.35),fo);if(cort.w>.01&&r>cort.z*.8)c=cortina(c,normalize(d));o=vec4(outc(c).rgb,1.);}`;
 
@@ -69,9 +70,9 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
     if(d<=0)y=piso(x,z,l,d,t);else{y=BAIA.chao(x,z);if(l>1&&d<e*.5&&t!=BAIA.PORTO)y=Math.min(y,.3)}
     Y[o]=y;if(y>-1.7)tem=true}if(j%6==5)yield}
   if(!tem)return null;const s=saco(),V=new Int32Array(W*W).fill(-1),pega=(i,j)=>{const o=j*W+i;if(V[o]>=0)return V[o];const x=(i-1)*e,z=(j-1)*e,y=Y[o],a=Y[o-1]-Y[o+1],b=Y[o-W]-Y[o+W],q=1/Math.hypot(a,2*e,b),ny=2*e*q,t=K[o],h=acaso(Math.round((X0+x)/4),Math.round((Z0+z)/4),3);let c,ty=CHAO,k=.9+.2*h;
-    // de longe a praia é mais estreita que a célula: olha o tipo na própria linha da margem
-    const P=D[o],gx=D[o+1]-D[o-1],gz=D[o+W]-D[o-W],gn=Math.hypot(gx,gz)||1,b0=l&&P>-e&&P<e*.8&&t!=BAIA.PORTO?BAIA.tipo(X0+x-gx/gn*(P+2.5),Z0+z-gz/gn*(P+2.5)):t;
-    if(P>0||P>(t==BAIA.MANGUE&&l<2?-6.5:-1.2)&&t!=BAIA.PORTO||b0==BAIA.AREIA||b0==BAIA.ROCHA){c=(b0==BAIA.AREIA?AREIA:b0==BAIA.ROCHA?ROCHA:BARRO)[h*3|0];if(b0==BAIA.ROCHA)ty=PEDRA}
+    // de longe a praia é mais estreita que a célula: olha o tipo na própria linha da margem. A pedra fica só no pé do morro
+    const P=D[o],gx=D[o+1]-D[o-1],gz=D[o+W]-D[o-W],gn=Math.hypot(gx,gz)||1,b0=l&&P>-e&&P<e*.8&&y<4&&t!=BAIA.PORTO?BAIA.tipo(X0+x-gx/gn*(P+2.5),Z0+z-gz/gn*(P+2.5)):t;
+    if(P>0||P>(t==BAIA.MANGUE&&l<2?-6.5:-1.2)&&t!=BAIA.PORTO||b0==BAIA.AREIA||b0==BAIA.ROCHA&&y<2.5+h*3){c=(b0==BAIA.AREIA?AREIA:b0==BAIA.ROCHA?ROCHA:BARRO)[h*3|0];if(b0==BAIA.ROCHA&&P<=0)ty=PEDRA}
     else if(t==BAIA.PORTO)c=CAIS[h*3|0],ty=LISO;else if(t==BAIA.CIDADE)c=RUA[h*3|0];
     else{const v=VERDE[t]||VERDE[BAIA.MATA];if(t==BAIA.MATA&&ny<.42&&h<.2&&y>9){c=ROCHA[h*15%3|0];ty=PEDRA}else{c=v[Math.min(2,h*3.2|0)];ty=FOLHA;if(D[o]>-4)k*=.72}}
     return V[o]=s.ponto(x,y,z,a*q,ny,b*q,c,ty,k)};
@@ -80,7 +81,7 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
   const saia=(i,j,I,J)=>{const o=j*W+i,p=J*W+I;if(Math.max(Y[o],Y[p])<.6)return;const f=q=>[(q[0]-1)*e,(q[1]-1)*e],a=f([i,j]),b=f([I,J]),k=e*.8+2,A=pega(i,j),B=pega(I,J),c=VERDE[BAIA.MATA][3],n1=s.ponto(a[0],Y[o]-k,a[1],0,.5,0,c,FOLHA,.8),n2=s.ponto(b[0],Y[p]-k,b[1],0,.5,0,c,FOLHA,.8);s.tri(A,B,n1);s.tri(B,n2,n1)};
   for(let i=1;i<=N;i++){saia(i,1,i+1,1);saia(i,N+1,i+1,N+1);saia(1,i,1,i+1);saia(N+1,i,N+1,i+1)}yield;
   // árvores e casas. De perto, cada célula da margem tem a sua; ao longe, menos e maiores
-  if(l<3)for(let j=1;j<=N;j++){for(let i=1;i<=N;i++){const o=j*W+i,t=K[o],d=D[o],x=(i-1)*e,z=(j-1)*e,I=Math.round((X0+x)/4),J=Math.round((Z0+z)/4),h=acaso(I,J,7),g=acaso(I,J,8);if(d>0||!livre(X0+x,Z0+z))continue;
+  if(l<3)for(let j=1;j<=N;j++){for(let i=1;i<=N;i++){const o=j*W+i,t=K[o]==BAIA.ROCHA&&Y[o]>5?BAIA.MATA:K[o],d=D[o],x=(i-1)*e,z=(j-1)*e,I=Math.round((X0+x)/4),J=Math.round((Z0+z)/4),h=acaso(I,J,7),g=acaso(I,J,8);if(d>0||!livre(X0+x,Z0+z))continue;
     if(t==BAIA.MANGUE||t==BAIA.MATA||t==BAIA.BREJO&&h<.12){const beira=d>(t==BAIA.MANGUE?-9:-6)-e*.4,v=VERDE[t];if(!(beira||h<(l?.34:.3))||ralo&&l&&g>(l>1?.4:.6))continue;const px=x+(h-.5)*e*.8,pz=z+(g-.5)*e*.8,dd=BAIA.dist(X0+px,Z0+pz);if(dd>-.2)continue;const m=t==BAIA.MANGUE;if(beira&&!m&&g<.45&&cidade(X0+x,Z0+z))continue;const al=(m?3.1:5)+h*(m?2.6:3.4),ch=Math.max(BAIA.chao(X0+px,Z0+pz),.2),r=(m?2.5:2.6)*(1+l*.5)*(ralo&&l?1.25:.8+g*.6);
      if(beira){copa(s,px,ch+al,pz,r,al*(m?.95:.7),v,h,l);if(m&&l<2&&g>.35)copa(s,px+(g-.6)*e,ch+al*.5,pz+(h-.5)*e,r*.72,al*.62,v,g,1);if(l<1){if(m){raizes(s,px,pz,ch,1.7,g);s.caixa(px,ch+1.5,pz,.2,al-1.4,.2,h*3,TRONCO,PEDRA,false)}else s.caixa(px,ch-1,pz,.28,al,.28,h*3,TRONCO,PEDRA,false)}else if(l<2)s.caixa(px,ch-1,pz,.3,al*.8,.3,h*3,RAIZ,PEDRA,false)}else copa(s,px,Y[o]+.4,pz,r*1.25,r*1.5,v,h,l)}
     else if(t==BAIA.CIDADE){const hist=HIST.some(q=>Math.hypot(X0+x-q[0],Z0+z-q[1])<q[2]),vila=X0+x>2500||Z0+z>1600&&X0+x>0,p=hist?8:12;if((X0+x)%p||(Z0+z)%p||l==2&&(I+J)%2)continue;if(d>-5||h<(hist?.06:vila?.42:.3))continue;const f=d>-40?paraAgua(X0+x,Z0+z):g*4|0?(g*4|0)*1.5708:0;if(!hist&&h>(vila?.8:.93)){copa(s,x,Y[o]+5,z,2.6,4,VERDE[BAIA.MATA],g,l);continue}
@@ -92,7 +93,7 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
  // cada uma vira uma malha só, com origem no lugar. Tamanho de verdade ou quase
  const Cc=o=>{for(const k in o)o[k]=cor(o[k]);return o},T0=Cc({branco:'#f4f1e6',creme:'#ead9ae',telha:'#a8563a',azul:'#3f7fae',cinza:'#8a9298',ferro:'#5a666c',claro:'#dfe6e8',verm:'#c8443a',verde:'#2f8a5a',escuro:'#2f4a5c',vinho:'#7a2f34',amarelo:'#e0a030',conves:'#8a5a4a',madeira:'#8a6a44',preto:'#26323c'});
  function igreja(s,x,y,z,g,k=1,duas=false){const S=Math.sin(g),C=Math.cos(g),q=(a,b,c)=>[x+(a*C+c*S)*k,y+b*k,z+(-a*S+c*C)*k],cx=(a,b,c,w,h,d,co,t=0)=>{const p=q(a,b,c);s.caixa(p[0],p[1],p[2],w*k,h*k,d*k,g,co,t)};
-  cx(0,-1,-10,13,11,24,T0.branco);s.face([q(-7.2,9.6,2),q(-7.2,9.6,-22.6),q(0,14,-22.6),q(0,14,2)],T0.telha,0,.9);s.face([q(7.2,9.6,-22.6),q(7.2,9.6,2),q(0,14,2),q(0,14,-22.6)],T0.telha);cx(0,-1,2.4,14,13,1.6,T0.creme);s.face([q(-6,12,3.2),q(6,12,3.2),q(3.4,15,3.2),q(0,17.5,3.2),q(-3.4,15,3.2)],T0.creme);s.face([q(6,12,1.8),q(-6,12,1.8),q(-3.4,15,1.8),q(0,17.5,1.8),q(3.4,15,1.8)],T0.creme,0,.8);
+  cx(0,-1,-10,13,11,24,T0.branco);s.face([q(-7.2,9.6,-22.6),q(-7.2,9.6,2),q(0,14,2),q(0,14,-22.6)],T0.telha,0,.9);s.face([q(7.2,9.6,2),q(7.2,9.6,-22.6),q(0,14,-22.6),q(0,14,2)],T0.telha);cx(0,-1,2.4,14,13,1.6,T0.creme);s.face([q(-6,12,3.2),q(6,12,3.2),q(3.4,15,3.2),q(0,17.5,3.2),q(-3.4,15,3.2)],T0.creme);s.face([q(6,12,1.8),q(-6,12,1.8),q(-3.4,15,1.8),q(0,17.5,1.8),q(3.4,15,1.8)],T0.creme,0,.8);
   for(const l of duas?[-1,1]:[0]){const a=l*5.6,b=duas?3.8:4.6;cx(a,0,duas?1.6:1,b,duas?17:21,b,T0.branco);const t=duas?17:21;cx(a,t,duas?1.6:1,b+.7,.7,b+.7,T0.creme);cx(a,t+.7,duas?1.6:1,b*.72,4,b*.72,T0.branco);for(let i=0;i<4;i++){const u=i*1.5708,v=u+1.5708,r=b*.62,zc=duas?1.6:1;s.face([q(a+Math.sin(u+.785)*r,t+4.7,zc+Math.cos(u+.785)*r),q(a+Math.sin(v+.785)*r,t+4.7,zc+Math.cos(v+.785)*r),q(a,t+9,zc)],T0.telha,0,.85+.1*i)}cx(a,t+9,duas?1.6:1,.22,2.4,.22,T0.cinza);cx(a,t+10.2,duas?1.6:1,1.3,.22,.22,T0.cinza);const zf=duas?3.55:3.35;s.face([q(a-.7,t-5,zf),q(a+.7,t-5,zf),q(a+.7,t-2,zf),q(a-.7,t-2,zf)],T0.ferro,JANELA)}
   s.face([q(-1.3,0,3.3),q(1.3,0,3.3),q(1.3,4,3.3),q(-1.3,4,3.3)],PORTA);for(const a of[-4,4])s.face([q(a-.8,5.4,3.3),q(a+.8,5.4,3.3),q(a+.8,8.4,3.3),q(a-.8,8.4,3.3)],VIDRO,JANELA)}
  // guindaste de contêiner: pórtico de quatro pernas com a lança sobre o navio. g: para que lado fica a água
@@ -167,7 +168,7 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
   P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1];bloco(22060*E+(a[0]+b[0])/2,-430*E+(a[1]+b[1])/2,2.4,Math.hypot(dx,dz)+1,Math.atan2(dx,dz))});
   poe('fortaleza',22060,-430,1900,s=>{const y=1.2,H=8.6,cr=cor('#b8ad94'),es=cor('#8f8672'),to=cor('#cfc6ae');for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],n=Math.hypot(dx,dz),nx=dz/n,nz=-dx/n,L=(p,o,h)=>{const q=Q[p===a?i:(i+1)%P.length];return[p[0]-q[0]*o,h,p[1]-q[1]*o]},fr=i<6;
     // muralha em talude, com o parapeito mais claro em cima
-    s.face([L(a,-1.1,y-3),L(b,-1.1,y-3),L(b,0,y+H-1.4),L(a,0,y+H-1.4)].reverse(),i%2?cr:es,PEDRA,1);s.face([L(a,0,y+H-1.4),L(b,0,y+H-1.4),L(b,0,y+H),L(a,0,y+H)].reverse(),to,PEDRA,1);s.face([L(a,0,y+H),L(b,0,y+H),L(b,2,y+H),L(a,2,y+H)].reverse(),to,PEDRA,1.1);s.face([L(a,2,y),L(b,2,y),L(b,2,y+H),L(a,2,y+H)],es,PEDRA,.8);
+    s.face([L(a,-1.1,y-3),L(b,-1.1,y-3),L(b,0,y+H-1.4),L(a,0,y+H-1.4)].reverse(),cr,MURO,1);s.face([L(a,0,y+H-1.4),L(b,0,y+H-1.4),L(b,0,y+H),L(a,0,y+H)].reverse(),to,MURO,1);s.face([L(a,0,y+H),L(b,0,y+H),L(b,2,y+H),L(a,2,y+H)].reverse(),to,PEDRA,1.1);s.face([L(a,2,y),L(b,2,y),L(b,2,y+H),L(a,2,y+H)],es,PEDRA,.8);
     // canhoneiras: cortes escuros no parapeito que olha para o mar
     if(fr)for(let q=1;q<n/3.4-.5;q++){const c=[a[0]+dx*q*3.4/n,a[1]+dz*q*3.4/n],g=Math.atan2(nx,nz);s.caixa(c[0]+nx*.06,y+H-1.1,c[1]+nz*.06,.9,.9,.1,g,cor('#3d3a34'))}}
    // guaritas nos cantos e as casas de dentro, com a porta no lado da ilha
@@ -201,7 +202,7 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
  // o desenho em si. Vem depois do mar e antes do barco. q: qualidade, de 1 (tudo) a .5
  function desenha(x,U,eye,q=1,ms=3){if(!BAIA.pronto)return;const{gl,set}=x;quadro++;
   if(ctx0!=x.gl){ctx0=x.gl;pr=x.prog(VS(x.PROJ),FS(x.comum));mapa=new Map();fila=[];fazendo=null;for(const o of OBRAS)o.g=null;if(!(gl instanceof (window.WebGL2RenderingContext||function(){})))ralo=true;else ralo=false}
-  while(BAIA.novos.length)refaz(BAIA.novos.pop());
+  if(BAIA.novos.length){while(BAIA.novos.length)refaz(BAIA.novos.pop());planeja()}
   const out=[],T=N*CEL[3],a=Math.floor((OFF.x-LONGE)/T),b=Math.floor((OFF.x+LONGE)/T),c=Math.floor((OFF.z-LONGE)/T),d=Math.floor((OFF.z+LONGE)/T);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)escolhe(3,i,j,q,out);
   // chegou de viagem: por menos de um segundo a terra pode gastar mais do quadro, enquanto a tela clareia
   if(Math.hypot(OFF.x-ux,OFF.z-uz)>250)pulo=50;ux=OFF.x;uz=OFF.z;trabalha(gl,pulo>0?(pulo--,Math.max(ms,Math.min(8,ms*2.5))):ms);
@@ -235,4 +236,4 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
  function relevo(a,R){const S=Math.sin(a),C=Math.cos(a);let m=-1;for(let r=5;r<Math.min(R,LONGE);r*=1.09){const x=OFF.x+S*r,z=OFF.z+C*r;if(BAIA.dist(x,z)>0)continue;const k=BAIA.tipo(x,z),h=Math.max(BAIA.topo(x,z),k==BAIA.MANGUE?4.6:k==BAIA.MATA?5:0);m=Math.max(m,(h-(tide.h||0)-1.2)/r)}return m}
  // lig: o jogo só passa para o mapa de verdade quando põe o barco no lugar certo (jogo.js). Antes disso vale o cenário antigo
  let lig=false;
- return{desenha,horizonte,prepara,rascunho,relevo,get longe(){return novo?Math.hypot(OFF.x-px,OFF.z-pz):1e9},liga(){lig=true},get on(){return lig&&S.env==0&&BAIA.pronto},get imagem(){return pan},info,obras:()=>OBRAS,get solidos(){return SOL},solido,empurra,planeja,limpaHorizonte(){novo=false;col=0;px=1e9},refazHorizonte(){velho=true},monta,saco,pe,get livre(){return livre}}})();
+ return{desenha,horizonte,prepara,rascunho,relevo,get longe(){return novo?Math.hypot(OFF.x-px,OFF.z-pz):1e9},liga(){planeja();lig=true},get on(){return lig&&S.env==0&&BAIA.pronto},get imagem(){return pan},info,obras:()=>OBRAS,get solidos(){return SOL},solido,empurra,planeja,limpaHorizonte(){novo=false;col=0;px=1e9},refazHorizonte(){velho=true},monta,saco,pe,get livre(){return livre}}})();

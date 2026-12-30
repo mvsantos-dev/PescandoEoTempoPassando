@@ -49,8 +49,8 @@ const BAIA=(()=>{
 
  // ---------- Terreno ----------
  // distância até a margem em metros do jogo: + na água, - na terra
- function dist(x,z){const X=x/ESCALA,Z=z/ESCALA;q=qual(X,Z);return(q>=0?bilP(Pd,q,X,Z)*.1:L?bil(L.d,LG,X,Z):500)*ESCALA}
- const tipo=(x,z)=>{const X=x/ESCALA,Z=z/ESCALA;q=qual(X,Z);return q>=0?celP(q,X,Z):L?cel(L.t,LG,X,Z):0};
+ function dist(x,z){const X=x/ESCALA,Z=z/ESCALA,q=qual(X,Z);return(q>=0?bilP(Pd,q,X,Z)*.1:L?bil(L.d,LG,X,Z):500)*ESCALA}
+ const tipo=(x,z)=>{const X=x/ESCALA,Z=z/ESCALA,q=qual(X,Z);return q>=0?celP(q,X,Z):L?cel(L.t,LG,X,Z):0};
  const morro=h=>h<20?h:20+(h-20)*MORRO;
  // A linha de costa do OpenStreetMap é a da maré alta. BEIRA: altura dela em relação ao nível médio (estimado)
  // No mangue a árvore da frente nasce perto do nível médio: na cheia a água entra nas raízes, na baixa elas ficam de fora
@@ -60,10 +60,10 @@ const BAIA=(()=>{
  function mangal(i,j){i=lim(i,0,MW-1);j=lim(j,0,MH-1);if(!mgl)mgl=new Int16Array(MW*MH).fill(-1);const o=j*MW+i;if(mgl[o]>=0)return mgl[o]*.001;const X=PT.x+i*MC,Z=PT.z-j*MC;let n=0,m=0,tudo=true;for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++){const x=X+a*20,z=Z+b*20;const g=qual(x,z);if(g<0){if(ha(Math.floor((x-PT.x)/2560),Math.floor((PT.z-z)/2560)))tudo=false;continue}const t=celP(g,x,z);if(t==AGUA||t==LAMA)continue;const q=1/(1+(a*a+b*b)*.18);n+=q;if(t==MANGUE)m+=q}const v=n?sv(.25,.75,m/n):0;if(tudo)mgl[o]=v*1000;return v}
  function beira(X,Z){const u=(X-PT.x)/MC,v=(PT.z-Z)/MC,i=Math.floor(u),j=Math.floor(v),f=u-i,k=v-j,m=(mangal(i,j)*(1-f)+mangal(i+1,j)*f)*(1-k)+(mangal(i,j+1)*(1-f)+mangal(i+1,j+1)*f)*k;return mist(BEIRA,RAIZ,m)}
  // altura do chão em metros, a partir do nível médio do mar. Negativo: fundo. Sem as árvores
- function chao(x,z){const X=x/ESCALA,Z=z/ESCALA;q=qual(X,Z);if(q<0){const d=dist(x,z);return d>0?mist(BEIRA,L?Math.min(.3,bil(L.f,LG,X,Z)):-4,sv(0,16,d)):BEIRA+Math.min(1.2,-d*.05)}
+ function chao(x,z){const X=x/ESCALA,Z=z/ESCALA,q=qual(X,Z);if(q<0){const d=dist(x,z);return d>0?mist(BEIRA,L?Math.min(.3,bil(L.f,LG,X,Z)):-4,sv(0,16,d)):BEIRA+Math.min(1.2,-d*.05)}
   const d=bilP(Pd,q,X,Z)*.1*ESCALA,h=bilP(Ph,q,X,Z)*.01;if(d>14)return Math.min(h,.55);const b=beira(X,Z);if(d<=0)return b+Math.min(1.2,-d*.06);return mist(b,Math.min(h,.55),sv(0,h<-6?5:14,d))}
  // topo do que se vê em terra (copa das árvores, morro, chão da cidade)
- function topo(x,z){const X=x/ESCALA,Z=z/ESCALA;q=qual(X,Z);if(q<0)return L?morro(bil(L.h,LG,X,Z)):0;return morro(Math.max(0,bilP(Ph,q,X,Z)*.01))}
+ function topo(x,z){const X=x/ESCALA,Z=z/ESCALA,q=qual(X,Z);if(q<0)return L?morro(bil(L.h,LG,X,Z)):0;return morro(Math.max(0,bilP(Ph,q,X,Z)*.01))}
  // relevo de longe, para a serra no horizonte. Metros reais de entrada
  const serra=(X,Z)=>L&&X>LG.x&&X<LG.x+LG.W*LG.c&&Z<LG.z&&Z>LG.z-LG.H*LG.c?bil(L.h,LG,X,Z):0;
 
