@@ -53,10 +53,10 @@ const LOOSE={list:[],reset(){const b=B3[S.boat],z=b.eye[2],s=[1,1.15,1.5,1.9,2][
 // ---------- Itens boiando: o vento e a corrente trazem para perto ----------
 const FLOATS={list:[],t:12,kinds:[['caixote',26],['barril',22],['garrafa',24],['boia',10],['bau',7]],
  spawn(){const T=this.kinds.reduce((a,k)=>a+k[1]*(k[0]=='bau'&&has('ima')?2:1),0);let r=rnd(T),k='caixote';for(const[a,w]of this.kinds){r-=w*(a=='bau'&&has('ima')?2:1);if(r<0){k=a;break}}
-  const b=B3[S.boat],sd=pick([-1,1]),a=FP.look.y+FP.st.yaw+rnd(-.35,.35)+sd*.25,d=b.zf+rnd(9,14);this.list.push({k,x:Math.sin(a)*d,z:Math.cos(a)*d,tx:sd*(b.b+rnd(.7,1.3)),tz:b.eye[2]+rnd(.9,1.8),a:rnd(6),w:rnd(-.3,.3),st:0,t:0});if(S.floats===undefined){S.floats=1;toast('Tem algo boiando! Chegue perto com o olhar e aperte E.','hot')}},
+  const b=B3[S.boat],sd=pick([-1,1]),a=FP.look.y+FP.st.yaw+rnd(-.35,.35)+sd*.25,d=b.zf+rnd(9,14);if(!MARGEM.livre(Math.sin(a)*d,Math.cos(a)*d,.4))return;this.list.push({k,x:Math.sin(a)*d,z:Math.cos(a)*d,tx:sd*(b.b+rnd(.7,1.3)),tz:b.eye[2]+rnd(.9,1.8),a:rnd(6),w:rnd(-.3,.3),st:0,t:0});if(S.floats===undefined){S.floats=1;toast('Tem algo boiando! Chegue perto com o olhar e aperte E.','hot')}},
  step(dt){this.t-=dt;if(this.t<0&&this.list.length<2){this.spawn();this.t=rnd(24,44)}const b=B3[S.boat],c=Math.cos(FP.st.yaw),s=Math.sin(FP.st.yaw);for(const o of this.list){o.t+=dt;let dx=o.tx*c+o.tz*s-o.x,dz=o.tz*c-o.tx*s-o.z,d=Math.hypot(dx,dz);const v=(.75+WIND.sp*.05)*(o.st?1:clamp(d/3,.12,1))*(NAV.vel>.35?.2:1);if(!o.st){if(d<.25)o.st=1,o.t=0;o.x+=dx/d*v*dt;o.z+=dz/d*v*dt}else if(o.t>16){o.z-=dt*.8;o.x+=Math.sign(o.x)*dt*.25}o.a+=o.w*dt;
    // a onda leva para a frente na crista e traz de volta no vale
    const ag=FP.agua(o.x,o.z),co=NAV.corrente();o.x+=(ag.vx-co[0])*dt;o.z+=(ag.vz-co[1])*dt;
    // não atravessa o casco
    const lx=o.x*c-o.z*s,lz=o.x*s+o.z*c,m=b.b+.32;if(lz>b.za-.2&&lz<b.zf&&Math.abs(lx)<m){const k=(lx<0?-m:m)-lx;o.x+=k*c;o.z-=k*s}}
-  this.list=this.list.filter(o=>!(o.st&&o.t>30))}};
+  this.list=this.list.filter(o=>!(o.st&&o.t>30)&&MARGEM.livre(o.x,o.z,.1))}};

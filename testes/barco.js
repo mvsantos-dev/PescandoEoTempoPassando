@@ -6,7 +6,7 @@ const rng=le('arte.js').match(/^const rng=(.*?);$/m)[1],MAR=require(D+'mar.js');
 let R=7;const sorte=()=>(R=(R*1103515245+12345)%2147483648)/2147483648;
 const jogo=new Function('MAR','sorte','dt',`
  const rng=${rng},clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),nada=()=>{},S={boat:0,env:0,spot:0},E={id:'baia'},TIDE={},tide={cur:0,h:0},W=300,innerWidth=900,innerHeight=500,keys={},G={st:'idle',t:0,bail:0,D:0,az:0},CEL=undefined,toast=nada,fade=f=>f(),bubble=nada,fpOn=()=>true,tip=()=>({x:0,y:0}),
- SND=new Proxy({},{get:()=>nada}),SIN=new Proxy({},{get:()=>nada}),el=()=>({addEventListener:nada,prepend:nada,style:{}}),document={getElementById:el,createElement:el},addEventListener=nada,CLIMA={ruido:()=>0},PESCA={ativa:false,Q:{x:0,z:0},reboca:()=>null,move:nada},LUGAR={abrigo:0,bate:()=>null,monta:nada};
+ SND=new Proxy({},{get:()=>nada}),SIN=new Proxy({},{get:()=>nada}),el=()=>({addEventListener:nada,prepend:nada,style:{}}),document={getElementById:el,createElement:el},addEventListener=nada,CLIMA={ruido:()=>0},PESCA={ativa:false,Q:{x:0,z:0},reboca:()=>null,move:nada},LUGAR={abrigo:0,bate:()=>null,monta:nada},MARGEM={on:false};
  ${le('oceano.js')};${le('casco.js').replace(/if\(typeof module.*$/m,'')};const WIND={x:0,z:0,sp:0,gust:0},FLOATS={list:[]};
  let oc=null;const FP={st:{y:0,vy:0,p:0,r:0,yaw:0},barco:null,agua:(x,z)=>oc?oc.agua(x,z):CALMA,height:(x,z)=>FP.agua(x,z).y,move:nada,pinga:nada,casco(p){const m=FP.barco.R;return[m[0]*p[0]+m[3]*p[1]+m[6]*p[2],m[1]*p[0]+m[4]*p[1]+m[7]*p[2]+FP.barco.y,m[2]*p[0]+m[5]*p[1]+m[8]*p[2]]}},CALMA={y:0,ix:0,iz:0,vx:0,vy:0,vz:0};
  ${le('remo.js')};

@@ -55,7 +55,7 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  vec4 A=texture2D(M0,uv0),B=texture2D(M1,uv1),na=texture2D(ru,nA),nc=texture2D(ru,nC);float sI=sunI*(1.-.88*M.w),rl=V.w,gp=texture2D(ru,nB).g,man=smoothstep(.5,.72,gp)*smoothstep(1.2,4.5,wind)*(.55+.45*raj);
  vec2 s=((A.xy-.5)*es.x*K.x+(B.xy-.5)*es.y*K.y)*amp*lo.x;s+=ven*dot(s,ven)*lo.y+M.xy;float mi=(.007+wind*.0145)*(.4+1.1*gp+man*.7)+max(rain,rl)*.05;s+=(na.ra-.5)*mi*2.6*K.z+(nc.ra-.5)*mi*1.9*K.y;
  vec3 n=normalize(vec3(-s.x,1.,-s.y)),v=normalize(V.xyz);float nv=max(dot(n,v),.02),fr=.02+.98*pow(1.-nv,5.);fr=mix(fr,min(fr,.62),K.x);vec3 rf=reflect(-v,n);rf.y=abs(rf.y)+.012;rf=normalize(rf);
- vec3 sk=sky(rf,false);float y=asin(clamp(rf.y*.62,0.,1.))/.2332+tdo;if(y<1.){vec4 sc=texture2D(pano,vec2(atan(rf.x,rf.z)*.159155+.5,(1.-y)*.59375));if(sc.a>.5)sk=mix(sk,sc.rgb*mix(lit,vec3(2.4),step(sc.a,.9)*nightK)*.8,(1.-fog)*.85);}
+ vec3 sk=sky(rf,false);float y=asin(clamp(rf.y*.62,0.,1.))/.2332+tdo;if(y<1.){vec4 sc=texture2D(pano,vec2(atan(rf.x,rf.z)*.159155+.5,(1.-y)*.59375));if(sc.a>.4)sk=mix(sk,(abs(sc.a-.95)<.02?vec3(.24,.42,.26):sc.rgb)*mix(lit,vec3(2.4),step(sc.a,.9)*step(.5,sc.a)*nightK)*.8,(1.-fog)*.85);}
  float cr=clamp(Q.z/max(hs,.12)*.75+.42,0.,1.),dl=dot(lit,vec3(.333));vec3 body=mix(w1,w0,cr*.62+.1)*mix(lit,vec3(dl),.3)*(.5+.42*max(dot(n,normalize(sd+vec3(0,.6,0))),0.)*(.35+.65*sI));
  float back=pow(clamp(dot(normalize(-v.xz+1e-3),normalize(sd.xz+1e-3)),0.,1.),3.);body+=w0*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
  fr*=1.-man*.34;body*=(1.-man*.2)*(1.-.2*M.w);vec3 c=mix(body,sk*(1.-.1*M.w),min(fr*(1.+mol*.18*(1.-rain)),1.));

@@ -7,6 +7,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 
 ## Arquivos (scripts comuns, nesta ordem, escopo global compartilhado)
 - `dados.js`: ambientes, pontos da baía, 62 espécies, varas, linhas, iscas, barcos, itens. Balanceamento fica aqui.
+- `baia.js`: o mapa de verdade da Baía de Paranaguá (`BAIA`): costa, fundo, altura, maré, corrente e regiões, lidos de `baia/`. Não usa tela; roda no node.
 - `arte.js`: sprites dos peixes, ícones, panoramas e mapa, tudo desenhado por código.
 - `barcos.js`: barcos da vista lateral.
 - `agua.js`: shader da vista lateral e da câmera submarina.
@@ -17,8 +18,10 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `casco.js`: o barco como corpo rígido (`CASCO`): 24 pontos de empuxo, massa, centro de gravidade, inércia, arrasto, vento e a água de dentro. Não usa tela; roda no node.
 - `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
 - `leve.js`: imagem leve (`LEVE`): shaders, malha do mar e ruído para WebGL 1 com pouca precisão. Só entra se a completa não abrir ou se for escolhida em Ajustes. Mudou algo visual em `primeira.js`? Mude aqui também.
+- `terra.js`: a terra em 3D (`TERRA`): malha por pedaços, mangue, casas, porto, igrejas, navios e a serra no horizonte.
 - `primeira.js`: render em primeira pessoa (`FP`), passo do casco (`motion`, que chama `casco.js`), câmera e foco do E.
 - `remo.js`: barco a remo (`NAV`): remos e âncora como forças no casco, encosto nas pedras, esteira, água no barco e a troca entre remar e pescar.
+- `margem.js`: o que o mapa muda no jogo (`MARGEM`): maré, corrente, fundo, encalhe, abrigo, pontos de pesca, cor da água e onde o barco começa.
 - `pontos.js`: pontos de pesca invisíveis e cenário de perto (`LUGAR`): qualidade por maré e hora, esfriamento, abrigo do vento, colisão.
 - `briga.js`: a briga nova em newtons (`Briga`, `BRIGA`): peixe com massa e planos, linha, freio, desgaste, faixa verde e motivos da perda. Não usa tela; roda no node.
 - `mordida.js`: isca na água, desconfiança, mordida de cada espécie, mordida falsa e o resultado da fisgada (`MORDIDA`). Não usa tela; roda no node.
@@ -35,6 +38,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `testes/`: `node testes/mar.js` mede a altura e o período na água gerada contra o JONSWAP, mais pista, corrente, raso, mudança de vento, interpolação e coerência da água (perto de 1 minuto; rode sempre que mudar `mar.js` ou `oceano.js`); `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
 - `node testes/barco.js`: flutuação, períodos, perda de energia, peso da pessoa e da água, remo, âncora, temporal e custo do casco (cerca de 30 s). Rode sempre que mudar `casco.js`, `remo.js` ou as medidas em `B3`. Também serve de bancada: `require` devolve o barco com o `remo.js` de verdade.
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
+- `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
 ## Pontos de entrada para um controle externo
@@ -118,6 +122,18 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - A onda sente a corrente do jogo multiplicada por `COR` (`mar.js`), porque a do jogo é fraca para dar para remar.
 - Nada de texto avisando clima, ponto de pesca ou peixe: o jogador percebe pela água, pelo céu e pelo som.
 - Vento e onda: `WIND.az` e `CLIMA.e.D` dizem de onde vêm.
+
+## Baía de Paranaguá de verdade
+- Vale do Rocio à Ilha das Cobras, no ponto Rocio (`MARGEM.on`). Antonina, Laranjeiras e Ilha do Mel ainda são o cenário antigo; serão as próximas partes. Se os dados não carregarem, o Rocio também cai no cenário antigo.
+- `BAIA.ESCALA` (1/5) encolhe só a distância. Posição e direção são as reais, com z para o norte e x para o leste. Morro acima de 20 m fica com 60% da altura (`MORRO`), senão vira agulha. Casas, navios e guindastes ficam em tamanho real ou quase.
+- Unidades: as funções de `BAIA` recebem metros do jogo. `serra`, `PARTIDA` e `REG` usam metros reais a partir do Rocio.
+- `MARGEM.fundo(x,z)` é a profundidade a partir do barco, já com a maré. O fundo é estimado pelas médias de cada setor. Não apresente como dado real.
+- Os pedaços de `baia/` e da malha carregam aos poucos (`TERRA.desenha` recebe os ms por quadro). Nada pode travar nem ter tela de carregamento.
+- O mapa só passa a valer em `TERRA.liga()`, chamada junto com o barco indo para o lugar certo (fim de `jogo.js`). Antes disso `TERRA.on` é falso e nada pode ler nem gravar a posição.
+- Obra nova em `obras()` (`terra.js`): ponha o retângulo dela em `limpo`, senão nasce mata em cima, e use `beira()` para achar a margem.
+- Para mudar o barco de lugar por fora do remo, `NAV.poe`. Trocou o save inteiro? `NAV.esquece()` antes do `reset()`.
+- `?lugar=cobras` (ou `rocio`, `porto`, `centro`, `valadares`, `cotinga`, `rasa`) começa ali. O save guarda o lugar em `S.pos`.
+- Créditos obrigatórios: `docs/creditos.md` e o rodapé do mapa. Não use carta náutica da Marinha nem Google Maps. Navios e terminais sem marca nem nome de empresa.
 
 ## Cuidados
 - Não quebrar saves: a chave é `mare-funda-2`; novos campos entram em `NEW()`.

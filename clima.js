@@ -15,7 +15,7 @@ const CLIMA=(()=>{
  // c: canal; T: período em horas do jogo; devolve mais ou menos -1 a 1
  const ruido=(c,T,t=e.t)=>(liso(c,t/T)+.5*liso(c+40,t/T*2.13+7.7))/1.12;
 
- const novo=(s,h)=>({s:s>>>0||1,r:s|0,t:0,h,N:.25,U:.55,I:.2,P:0,V:3,D:-.62,R:0,F:0,T:0,mol:0,seco:0,mau:0,trov:4,ev:[]});
+ const novo=(s,h)=>({s:s>>>0||1,r:s|0,t:0,h,N:.25,U:.55,I:.2,P:0,V:3,D:-.62,R:0,F:0,T:0,mol:0,seco:0,mau:0,trov:4,no:0,ev:[]});
  function inicia(salvo,hora,semente){url=semente;e=semente!==null&&semente!==undefined?novo(semente,7.5):salvo&&salvo.s&&isFinite(salvo.N+salvo.V+salvo.t)?{...novo(salvo.s,hora),...salvo,ev:(salvo.ev||[]).map(v=>({...v}))}:novo((Math.random()*4294967295)>>>0,hora);resto=0;raios=[];
   if(!e.t){for(const k of['N','V','D','U','I','P'])alvo(k);const a=base();e.N=lim(a.N,0,.6);e.V=Math.min(a.V,6);e.D=a.D;e.U=a.U}ant={...e};return e}
  const salva=()=>e&&(url===null||url===undefined)?{...e,ev:e.ev.map(v=>({...v}))}:undefined;const alvo=()=>{};
@@ -28,7 +28,7 @@ const CLIMA=(()=>{
   const N=lim(.36-.44*P+.62*(U-.55)+.2*ruido(7,3.2)+.15*ruido(8,.8)+.22*I*calor,0,1);
   const brisa=1.5*sv(10,15,h)*(1-sv(18,21,h));
   const V=Math.max(.25,3.3+2.5*ruido(9,13)+1.5*ruido(10,2.6)+brisa-1.2*P+2.2*I*N);
-  const D=-.62+1.5*ruido(11,17)+.45*ruido(12,2.2);
+  const D=-.62+(e.no||0)+1.5*ruido(11,17)+.45*ruido(12,2.2);
   // garoa cai de nuvem baixa e úmida; chuva forte pede instabilidade. O ruído curto abre e fecha a chuva
   const R=sv(.74,1,N)*sv(.6,.92,U)*(.28+.75*I)*sv(-.55,.25,ruido(13,1.3));
   const F=sv(.66,.9,U)*(1-sv(2.2,5,V))*manha*.8+.12*sv(.7,1,N)+.22*R;
@@ -43,7 +43,7 @@ const CLIMA=(()=>{
   if(!grande&&cansa){
    if(bat(.55*(.35+b.I+b.N*.4)))cria('pancada',entre(9,22),entre(22,75),entre(.35,1)*(.55+.45*firme()),b.D+entre(-1.4,1.4),sorte()<.32);
    else if(bat(.16*(.5+firme()*.5)))cria('frente',entre(18,40),entre(70,190),entre(.4,1)*(.5+.5*firme()),entre(2.6,3.9),sorte()<.12);
-   else if(h>13.5&&h<18.5&&bat(9*(.12+.88*firme())*sv(.28,.75,b.I)))cria('trovoada',entre(14,38),entre(45,125),entre(.55,1),SERRA+entre(-.5,.5),sorte()<.25)}
+   else if(h>13.5&&h<18.5&&bat(9*(.12+.88*firme())*sv(.28,.75,b.I)))cria('trovoada',entre(14,38),entre(45,125),entre(.55,1),SERRA+(e.no||0)+entre(-.5,.5),sorte()<.25)}
   if(!tem('calmaria')&&!grande&&bat(.42))cria('calmaria',0,entre(35,130),1,0);
   if(!tem('neblina')&&h>3.6&&h<5.6&&bat(4.6*sv(.35,.75,b.U)))cria('neblina',0,entre(38,72),entre(.55,1),0);
   if(!tem('sol')&&h>6.5&&h<17.6&&e.R>.22&&bat(5.5))cria('sol',0,entre(22,48),1,0)}
@@ -78,5 +78,7 @@ const CLIMA=(()=>{
  const ja=k=>{if(!e)return 0;const q=lim(resto/PASSO,0,1),a=ant[k]===undefined?e[k]:ant[k];return k=='D'?a+volta(e.D-a)*q:a+(e[k]-a)*q};
  // nome do tempo, só para o painel e as estatísticas: o jogo nunca mostra
  const tipo=(x=e)=>x.T>.4&&x.R>.4?'tempestade':x.R>.1?'chuva':x.F>.45?'neblina':x.V<1?'calmaria':x.N>.6?'nublado':'sol';
- return{inicia,salva,step,tick,ruido,tipo,ja,get e(){return e},get agora(){return e?e.t+resto*HORA:0},get raios(){return raios},pega(){const r=raios;raios=[];return r},forca,sinc(h){if(e&&Math.abs(volta((h-e.h)*Math.PI/12))>.08)e.h=h},get vel(){return vel},set vel(v){vel=v},HORA,PASSO,sv,evento(k,o={}){e.ev=e.ev.filter(v=>v.k!=k);e.ev.push({k,t:0,s:k=='calmaria'||k=='neblina'||k=='sol'?0:15,d:60,f:1,dir:k=='trovoada'?SERRA:e.D+1,x:false,...o})}}})();
+ // gira a rosa dos ventos: na baía de verdade o norte é o norte. a: quanto somar ao rumo de costume (rad)
+ function gira(a){if(!e||Math.abs((e.no||0)-a)<1e-6)return;const d=a-(e.no||0);e.no=a;e.D=volta(e.D+d);if(ant.D!==undefined)ant.D=volta(ant.D+d);for(const v of e.ev)if(isFinite(v.dir))v.dir+=d}
+ return{inicia,salva,step,gira,tick,ruido,tipo,ja,get e(){return e},get agora(){return e?e.t+resto*HORA:0},get raios(){return raios},pega(){const r=raios;raios=[];return r},forca,sinc(h){if(e&&Math.abs(volta((h-e.h)*Math.PI/12))>.08)e.h=h},get vel(){return vel},set vel(v){vel=v},HORA,PASSO,sv,evento(k,o={}){e.ev=e.ev.filter(v=>v.k!=k);e.ev.push({k,t:0,s:k=='calmaria'||k=='neblina'||k=='sol'?0:15,d:60,f:1,dir:k=='trovoada'?SERRA+(e.no||0):e.D+1,x:false,...o})}}})();
 if(typeof module!='undefined')module.exports=CLIMA;

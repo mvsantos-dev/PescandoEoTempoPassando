@@ -40,7 +40,7 @@ const NAV=(()=>{
 
  // ---------- Física ----------
  // Corrente (m/s): a maré corre ao longo do canal. No rio ela é constante.
- const DIR=1.32;function corrente(){const f=E.id=='rio'?.3:TIDE[E.id]?tide.cur*(E.id=='baia'?.2:.14):0;return[Math.sin(DIR)*f,Math.cos(DIR)*f]}
+ const DIR=1.32;function corrente(){if(MARGEM.on)return MARGEM.corrente();const f=E.id=='rio'?.3:TIDE[E.id]?tide.cur*(E.id=='baia'?.2:.14):0;return[Math.sin(DIR)*f,Math.cos(DIR)*f]}
  function pa(o,i,dt,cmd,u,h){const liga=i?cmd.r:cmd.l,re=cmd.re,freia=cmd.s&&!re,on=liga>.05||re||freia;if(on&&o.act<.12&&!freia)o.f=re?NAGUA+.03:.93;
   o.act+=((on?1:0)-o.act)*Math.min(1,dt*(on?9:6));let az=o.az,agua=0,pena=1.3;
   if(freia){az=1.36;agua=1;pena=0}
@@ -66,6 +66,7 @@ const NAV=(()=>{
   // a água empurra a pá, e a força entra no barco onde a pá está: um remo só faz girar. Com os dois, quem rema iguala as mãos e puxa mais do lado que segura o rumo
   {const m=(R[0].forca+R[1].forca)/2,j=cmd.l&&cmd.l==cmd.r,d=(R[0].forca-R[1].forca)/2*(j?.3:1)-(j?clamp(w*230,-.4*Math.abs(m),.4*Math.abs(m)):0);for(const o of R){const f=o.d<0?m+d:m-d,l=-o.d*f*clamp(Math.cos(o.az)/Math.max(.3,Math.sin(o.az)),-.9,.9)*.5,p=o.pos;if(f)B.forca(p[0],p[1]-FP.st.y,p[2],f*si+l*co,0,f*co-l*si)}}
   if(anc)cabo_(dt,B,si,co);
+  if(MARGEM.on){MARGEM.encosta(B);return}
   const r=Math.hypot(OFF.x,OFF.z);if(r>LIMITE){const k=(r-LIMITE)*12/r;B.forca(0,0,0,-OFF.x*k,0,-OFF.z*k)}}
  // âncora: o cabo puxa a proa como mola quando estica. Se a força passa do que ela segura, solta do fundo e vem arrastando até aliviar
  function cabo_(dt,B,si,co){const a=noMundo([0,.55,2.4]),dx=anc.x-OFF.x-a[0],dz=anc.z-OFF.z-a[2],d=Math.hypot(dx,dz)||.01,nx=dx/d,nz=dz/d,ext=d-CABO;if(ext<=0){T0=0;garra=false;return}
@@ -89,13 +90,17 @@ const NAV=(()=>{
  // bo: respingo acima da água lisa, em metros. Só existe com onda: no mar liso, o bote inclinado pelo peixe não enche. O barco cheio já afunda por conta própria (casco.js), e isso é descontado aqui.
  let cheio=0;function alaga(dt){if(!pode()||G.st=='menu'||G.st=='trip'){cheio=0;return}const b=B3[0],bo=.35*clamp(MAR.total()*(1-.6*LUGAR.abrigo)/.3,0,1)-.1*(G.bail||0);let ex=0;for(const d of[-1,1])for(const z of[-1,.2,1.4]){const p=noMundo([d*b.b,b.s0+.02,z]);ex+=Math.max(0,FP.agua(p[0],p[2]).y+bo-p[1])}
   if(ex>.02){G.bail=Math.min(1,(G.bail||0)+Math.min(ex,.6)*.25*(anc?.42:1)*dt);if(Math.random()<dt*7){const d=Math.random()<.5?-1:1,p=noMundo([d*b.b,b.s0+.1,rnd(-1,1.6)]);FP.pinga(p,[rnd(-1,1),rnd(.8,2),rnd(-1,1)],.6)}}
-  cheio=G.bail>.985?cheio+dt:0;if(cheio>14&&!G.modal){cheio=0;G.st='trip';fade(()=>{G.f=G.o=G.F=null;G.hot=false;G.st='idle';OFF.x=OFF.z=0;casco().zera();anc=null;remo=G.remo=false;e=0;G.hs=null;FLOATS.list=[];SIN.limpa();G.bail=.2;toast('Outro pescador rebocou seu barco. Nada se perdeu.')})}}
+  cheio=G.bail>.985?cheio+dt:0;if(cheio>14&&!G.modal){cheio=0;G.st='trip';fade(()=>{G.f=G.o=G.F=null;G.hot=false;G.st='idle';S.pos=null;comeco();anc=null;remo=G.remo=false;e=0;G.hs=null;FLOATS.list=[];SIN.limpa();G.bail=.2;toast('Outro pescador rebocou seu barco. Nada se perdeu.')})}}
  function step(dt){if(dt<=0)return;if(remo&&!pode()){remo=G.remo=false}e+=((remo?1:0)-e)*Math.min(1,dt*5);if(remo&&e>.985)e=1;if(!remo&&e<.012)e=0;
   const tw=keys.w||keys.a||keys.d;if(G.w0){if(!tw&&!G.modal&&G.st=='idle')G.w0=false}   // a tecla da vara ainda apertada no fim da briga não pega os remos
   else if(!remo&&pode()&&G.st=='idle'&&!G.modal&&tw)modo(true);
   if(pode()&&G.st!='menu'){const c=comando();fisica(dt,c);corpo+=((e>.5?(R[0].az+R[1].az)/2-1.1:0)*.13-corpo)*Math.min(1,dt*9)}else corpo=0
   ui-=dt;if(ui<0){ui=.2;bt.hidden=!pode();const t=remo?'Pescar':'Remar';if(bt.textContent!=t)bt.textContent=t}}
- function reset(){LUGAR.monta();const l=S.env+'/'+S.spot;if(l==lugar)return;lugar=l;OFF.x=OFF.z=0;casco().zera();anc=null;remo=G.remo=false;e=0;SIN.limpa()}
+ // no mapa de verdade o barco volta para onde estava; nos outros lugares começa no meio
+ function comeco(){if(MARGEM.on){const p=MARGEM.inicio();OFF.x=p[0];OFF.z=p[1];casco().zera(p[2]);MARGEM.limpaCor()}else{OFF.x=OFF.z=0;casco().zera()}}
+ function reset(){LUGAR.monta();const l=S.env+'/'+S.spot+(MARGEM.on?'/real'+(S.boat?1:0):'');if(l==lugar)return;lugar=l;comeco();anc=null;remo=G.remo=false;e=0;SIN.limpa()}
+ // o save mudou ou a pessoa pediu para voltar: o próximo reset põe o barco no começo de novo
+ const esquece=()=>{lugar=''};
 
  // ---------- Desenho ----------
  let mR=null,mA=null;
@@ -114,4 +119,4 @@ const NAV=(()=>{
  const dica=()=>!remo||andou>45?null:()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure o botão para remar. Incline ou aponte o celular para virar. Aponte para baixo para frear':G.touch?'Segure no meio para remar. Nos lados, rema com um remo só':'W rema com os dois. A e D remam com um só. S freia';
 
  const bt=document.createElement('button');bt.id='remar';bt.hidden=true;bt.onclick=()=>{troca();bt.blur()};document.getElementById('side').prepend(bt);
- return{step,reset,alaga,desenha,cabo,descanso,alvos,usa,troca,modo,ancora,pode,get dica(){return dica()},get e(){return e},get h(){return casco().h},anda,get movel(){return pode()&&G.st!='menu'},get corpo(){return corpo},get remo(){return remo},get anc(){return anc},get solto(){return pode()&&!anc},corrente,get vel(){const B=casco(),c=corrente();return Math.hypot(B.vx-B.wx+c[0],B.vz-B.wz+c[1])},get giro(){return casco().w},get garra(){return garra},get puxao(){return T0},get remos(){return R},poe(x,z,a=casco().h){move(x-OFF.x,z-OFF.z);const B=casco();B.h=a;B.vx=B.vz=B.w=B.wb=0;B.gira&&B.gira()},get livre(){return!remo&&e<.35}}})();
+ return{esquece,step,reset,alaga,desenha,cabo,descanso,alvos,usa,troca,modo,ancora,pode,get dica(){return dica()},get e(){return e},get h(){return casco().h},anda,get movel(){return pode()&&G.st!='menu'},get corpo(){return corpo},get remo(){return remo},get anc(){return anc},get solto(){return pode()&&!anc},corrente,get vel(){const B=casco(),c=corrente();return Math.hypot(B.vx-B.wx+c[0],B.vz-B.wz+c[1])},get giro(){return casco().w},get garra(){return garra},get puxao(){return T0},get remos(){return R},poe(x,z,a=casco().h){move(x-OFF.x,z-OFF.z);const B=casco();B.h=a;B.vx=B.vz=B.w=B.wb=0;B.gira&&B.gira()},get livre(){return!remo&&e<.35}}})();
