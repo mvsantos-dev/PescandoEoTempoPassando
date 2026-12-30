@@ -343,6 +343,8 @@ Prova: os oito critérios do fim de `docs/reflexos-agua.md`, fotos antes e depoi
 
 Nas duas imagens: espelho planar com terra, porto, navios, boias, bichos e coisas; céu mais borrado onde a água está arrepiada; Sol e Lua sem risco quando a serra os tapa; crista que esconde o céu baixo e o reflexo; lâmpadas do porto, do terminal de Antonina e das boias riscando a água à noite. O reflexo por espaço de tela ficou de fora: o espelho já cobre o que se vê, e ele custaria mais uma leitura por ponto.
 
+Também feito: a linha e a isca parecem quebrar ao entrar na água e somem conforme a fundura e a transparência do lugar; a cunha da esteira dos navios abre os 19,47 graus de Kelvin; cada causa de espuma (crista, proa, remo, queda) tem a sua duração.
+
 Tempo por quadro, mediana e percentil 95 em ms, medido na mesma sessão e alternando, **sem placa de vídeo** (não serve para prever o tempo numa placa ou na TV, só para comparar um passo com o outro):
 
 | Cena | Sem | Com espelho | Com espelho e crista |

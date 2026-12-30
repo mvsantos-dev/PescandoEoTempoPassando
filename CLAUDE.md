@@ -155,6 +155,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Lâmpada que risca o mar à noite: entra na lista `luzes` de `TERRA` ou de `COISAS`. Só as quatro mais fortes aparecem.
 - Espelho (`espelha`, `primeira.js`): antes do mar, terra, bichos e coisas são desenhados de cabeça para baixo numa imagem à parte, e a água a lê no próprio ponto da tela, entortada pela inclinação da onda. `esp` liga o espelho no vértice e diz a altura da água onde a coisa boia; `esl` avisa o fragmento; o alfa guarda a distância, para a água de trás não refletir o que está na frente. Coisa nova que aparece acima da água entra por `COISAS.desenha`, `TERRA.espelho` ou `BICHOS.espelho`.
 - O próprio barco, mãos, vara e linha ficam fora do espelho: de dentro do barco nenhum raio refletido chega neles. Faltou desempenho, cai a resolução do espelho, nunca a frequência. Não há reflexo por espaço de tela.
+- Linha e isca debaixo d'água passam por `dentro` (`primeira.js`): refração, reflexo da superfície e cor da água na ida e na volta da luz. `LIMPIDO` diz a transparência de cada lugar.
 - `oc` em `SEA_F` e em `MAR_F`: a crista vizinha tapa o céu baixo, o Sol, a Lua e o reflexo no vale da onda. `livre` (`primeira.js`) diz quanto do Sol e da Lua passa por cima da serra. `FP.espelho.on` e `FP.espelho.crista` em falso desligam cada parte, para comparar.
 - No fragmento de `leve.js`, nunca repita o nome de um uniform do vértice com outra precisão: a TV não junta o programa.
 
