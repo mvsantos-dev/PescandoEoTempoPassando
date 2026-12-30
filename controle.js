@@ -84,11 +84,12 @@ mostraFreio();
 // ---------- Botões ----------
 // s diz se está segurando; c e p contam os toques, para nenhum se perder.
 // O botão grande faz duas coisas, para dar para jogar sem olhar: segurar age, deslizar mira.
+// Na pesca nova, com a isca na água, o toque age na hora: a vista segue a boia sozinha.
 // Na briga e no remo, deslizar soma com a inclinação. Olhando em volta, o dedo vira a vista e não arremessa.
 let dedo=null,espera=0,ux=0,uy=0;
 function aperta(){if(s)return;s=1;c++;sg.classList.add('on');envia(saida())}
 function solta(){clearTimeout(espera);espera=0;dedo=null;lado=0;if(!s)return;s=0;sg.classList.remove('on');envia()}
-const sg=$('#segurar'),olha=()=>/^(sink|haul)$/.test(tv.e)||tv.e=='idle'&&tv.r!=1,nav=()=>tv.e=='tela'||tv.e=='card';
+const sg=$('#segurar'),olha=()=>/^(sink|haul)$/.test(tv.e)&&!tv.m||tv.e=='idle'&&tv.r!=1,nav=()=>tv.e=='tela'||tv.e=='card';
 sg.addEventListener('pointerdown',e=>{e.preventDefault();if(dedo)return;try{sg.setPointerCapture(e.pointerId)}catch(_){}dedo={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,m:false,nav:nav()};
  if(dedo.nav)return;if(olha())espera=setTimeout(()=>{espera=0;aperta()},130);else aperta()});
 sg.addEventListener('pointermove',e=>{if(!dedo||e.pointerId!=dedo.id)return;const dx=e.clientX-dedo.x,dy=e.clientY-dedo.y;dedo.x=e.clientX;dedo.y=e.clientY;const X=dedo.x-dedo.x0,Yy=dedo.y-dedo.y0,l=sg.clientWidth||320;

@@ -111,7 +111,7 @@ const flee=f=>{if(!f)return;f.st='flee';f.t=0;f.dir=f.x>W/2?1:-1;f.hy=clamp(f.y+
 // ---------- Ação ----------
 function useBait(){const b=BAITS[S.bait];if(!b.pack)return;S.baits[S.bait]=(S.baits[S.bait]||0)-1;if(S.baits[S.bait]<=0){delete S.baits[S.bait];toast('Acabou: '+b.n+'. Voltando para a minhoca.');S.bait='minhoca'}dock()}
 function down(){SND.on();if(G.modal||G.st=='menu'||G.st=='trip')return;G.held=true;
- if(PESCA.ativa)return;
+ if(PESCA.ativa){PESCA.aperta();return}
  if(G.st=='idle'&&!NAV.livre){G.rema=true;return}
  if(G.st=='idle'){G.st='charge';G.pt=0;G.az=FP.look.y}
  else if(G.st=='nibble'&&G.ng<=0){flee(G.f);G.f=null;G.st='sink';toast('Cedo demais! Espere o ponto de exclamação.');SND.lose();S.combo=0}
