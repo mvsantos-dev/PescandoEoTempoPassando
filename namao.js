@@ -46,11 +46,11 @@ const NAMAO=(()=>{
  function escolhe(k){if(!d||fase!='mao'||pronto<.3)return;const o=d,L=opcoes(o)[k];if(!L||L.nao)return;S.mao=null;L.faz();save();hud();dock();SND.click();des2=false;tira2();$('#mao').hidden=true;if(!L.anim){acaba();return}vai(L.anim)}
  // foi interrompido (o barco afundou, a pessoa viajou, a imagem caiu): resolve sozinho, sem perder o peixe
  function larga(guarda){const o=d,f=fase;fase='';baixa=baixa&&0;if($('#mao'))$('#mao').hidden=true;tira2();document.body.classList.remove('namao');d=null;if(!o||f!='sobe'&&f!='mao')return null;if(guarda)return o;if(!o.item&&!o.treino){const de=VIDA.destino(o.sp);S.mao=null;if(de.solta)VIDA.ganha(de.fama);else{if(!BALDE.guarda(S,item(o),CLIMA.agora))S.coins+=o.p;VIDA.guardou(o.sp)}save()}return null}
- function acaba(){fase='';if(volta!=null){const L=FP.look;L.base+=gira(volta-L.base);volta=null}d=null;document.body.classList.remove('namao');$('#mao').hidden=true;if(G.st=='mao')G.st='idle';hud();dock()}
+ function acaba(){fase='';PESCA.Q.x=PESCA.Q.z=0;if(volta!=null){const L=FP.look;L.base+=gira(volta-L.base);volta=null}d=null;document.body.classList.remove('namao');$('#mao').hidden=true;if(G.st=='mao')G.st='idle';hud();dock()}
 
  // ---------- Animações da escolha ----------
  function vai(k){volta=modo=='m'||modo=='b'?FP.look.base:base0;aco={k,t:0,P:null,R:null,foi:0};fase='vai';t=0;const b=B3[S.boat];if(k=='solta'){// do lado mais perto de onde a pessoa olha
-   const y=gira(FP.look.y);aco.s=modo=='a'?ang:y>=0?1:-1;aco.alto=modo!='a'&&(S.boat>1||modo=='c');aco.v=0;aco.y=0}
+   const y=gira(FP.look.y);aco.s=modo=='a'?ang:y>=0?1:-1;aco.alto=modo!='a'&&(S.boat>1||modo=='c');aco.d=1;if(modo=='a'&&ult){const e=eixos();if(ult.R[0]*e[6]+ult.R[2]*e[8]<0)aco.d=-1}aco.v=0;aco.y=0}
   if(k=='guarda'){aco.l=lugarDoBalde();SND.creak&&BALDE.nivel(S)&&SND.creak()}}
  const mundo=p=>FP.casco(p);
  let RB=null;const eixos=()=>{const o=mundo([0,0,0]);return RB=[...V.sub(mundo([1,0,0]),o),...V.sub(mundo([0,1,0]),o),...V.sub(mundo([0,0,1]),o)]};
@@ -63,7 +63,10 @@ const NAMAO=(()=>{
   tampa+=((fase=='vai'&&aco&&aco.k=='guarda'&&aco.t<1.25?1:0)-tampa)*lerp(dt,7);onda=Math.max(0,onda-dt*.7);
   const quer=on()&&fase!='fim'?1:0;baixa+=cl(quer-baixa,-dt*2.6,dt*3);
   if(!on())return;if(G.st!='mao'){larga();return}
-  const L=FP.look,k=lerp(dt,5);dt*=velo;t+=dt;uy+=dt;document.body.classList.add('namao');
+  const L=FP.look,k=lerp(dt,5),Q=PESCA.Q;Q.x*=1-lerp(dt,3.2);Q.z*=1-lerp(dt,3.2);dt*=velo;// quem pescava foi até a borda: volta ao lugar
+ t+=dt;uy+=dt;document.body.classList.add('namao');
+  // no convés, o peixe empurra a caixa e o balde que estavam onde ele deitou
+  if(modo=='c'&&fase!='fim'){const z=lugarGrande()[2];for(const o of LOOSE.list)if(!o.fixo&&Math.abs(o.x)<d.comp*.5+o.r){const v=o.z-z,f=m.pega.h*d.comp+o.r+.04-Math.abs(v);if(f>0)o.z+=(v<0?-1:1)*Math.min(f,1.6*dt)}}
   // debate no começo, em arrancos cada vez mais fracos; depois só respira e mexe a cauda de vez em quando
   if(!d.item&&fase!='vai'){agita=Math.max(0,agita-dt*(modo=='a'?.09:.13));tremeu-=dt;if(tremeu<-.25-rnd(1.1)*(1.4-agita)){if(agita>.06||rnd()<.12){tremeu=.3+rnd(.35);sinal=(.35+agita)*Math.min(1,.55+d.kg/9);if(agita>.1){SND.bate(agita*.8);fila.push('d')}for(let i=0;i<4+agita*8;i++)gota(1.6*agita)}else tremeu=0}}
   sinal*=1-lerp(dt,tremeu>0?.8:5);mol=Math.max(.45,mol-dt*.018);if(!d.item&&rnd()<dt*(6*Math.exp(-uyT()*.5)+.12))gota(.1);
@@ -81,7 +84,8 @@ const NAMAO=(()=>{
  const uyT=()=>fase=='sobe'?t:t+1;
  // onde fica o peixe que a mão não levanta, em metros do barco
  function lugarGrande(){const b=B3[S.boat],z=b.eye[2];if(modo=='a'){if(!ang)ang=gira(FP.look.y)>=0?1:-1;const e=olhoB()[1];return[ang*(Math.max(b.b+.62,b.b*e/Math.max(.3,e-b.s0-.06)+.1)+d.comp*.12),.05,z+.55+S.boat*.25]}
-  const zb=z+[1.35,1.5,1.7,1.75,2.1][S.boat];return[0,(S.boat<2?Math.max(b.fy,b.s0-.04):piso(b,zb))+d.comp*Math.min(m.pega.w,m.pega.h)*.95,zb]}
+  // na lancha, peixe mais comprido que o corredor deita em cima dos bancos
+  const zb=z+[1.35,1.5,1.7,1.75,2.1][S.boat];return[0,(S.boat<2?Math.max(b.fy,b.s0-.04):S.boat==2&&d.comp>1.1?1.05:piso(b,zb))+d.comp*Math.min(m.pega.w,m.pega.h)*.95,zb]}
  function gota(f){if(!ult||des2||modo=='a'&&f<.3)return;const q=(rnd()-.55)*.6*d.comp,P=V.add(ult.P,mv(ult.R,[q,(m.pega.y+rnd(m.pega.h*.8))*d.comp,0]));FP.pinga(P,[rnd(-1,1)*f,rnd(.2,1)*f,rnd(-1,1)*f],.3+rnd(.3))}
 
  // guardar e soltar: o caminho do peixe depois da escolha, em metros do mundo
@@ -90,7 +94,7 @@ const NAMAO=(()=>{
   if(A.k=='guarda'){const l=A.l,q=V.sub(l,e);A.olha=[Math.atan2(q[0],q[2]),Math.atan2(q[1]+.1,Math.hypot(q[0],q[2]))+.1];if(T>1&&!A.foi){A.foi=1;onda=1;SND.agua(.5+Math.min(.5,d.kg*.1));if(BALDE.nivel(S))SND.toc(.8);else SND.plop();for(let i=0;i<14;i++)FP.pinga(mundo([l[0]+rnd(-.08,.08),l[1]+alturaB(),l[2]+rnd(-.08,.08)]),[rnd(-.7,.7),rnd(.6,1.9),rnd(-.7,.7)],.5)}
    if(T>1.75){fase='fim';t=0}return}
   // soltar
-  const s=A.s,z=e[2]+.5+S.boat*.2,x=s*forDaBorda(T);A.olha=[Math.atan2(x-e[0],z+(T>1.8?(T-1.8)*.55:0)-e[2]),-Math.atan2(e[1],Math.abs(x)+.25)+.1];
+  const s=A.s,z=e[2]+.5+S.boat*.2,x=s*forDaBorda(T);A.olha=[Math.atan2(x-e[0],z+(T>1.8?(T-1.8)*.55*A.d:0)-e[2]),-Math.atan2(e[1],Math.abs(x)+.25)+.1];
   // borda alta: o olhar fica nela, porque a água ao lado do casco não aparece dali
   if(A.alto){const k=S.boat>2?0:sv(.7,1.2,T);A.olha[1]=mi(-Math.atan2(e[1]-alturaBorda()-d.comp*.1,b.b+.3)+.08,A.olha[1],k)}
   const w=mundo([x,0,z]),ag=FP.agua(w[0],w[2]).y;
@@ -107,13 +111,13 @@ const NAMAO=(()=>{
  // ---------- Onde está o peixe neste instante ----------
  let ult=null,U0=null;
  function calcula(U){const C=U.C,eye=U.cp,B=[C[0],C[1],C[2],C[3],C[4],C[5],-C[6],-C[7],-C[8]],cam=q=>V.add(eye,mv(C,q)),Rb=eixos(),cx=(m.caixa[0]+m.caixa[1])/2,cy=(m.caixa[2]+m.caixa[3])/2,comp=d.comp,larg=(m.caixa[1]-m.caixa[0])*comp,alt=(m.caixa[3]-m.caixa[2])*comp,pe=U.R[1]>U.R[0];
-  const rapido=G.t*(tremeu>0?27:0),j={amp:.012+.02*Math.max(0,Math.sin(uy*.9)-.55)+sinal*.2,fase:uy*2.2+rapido,curva:m.longo?.25*Math.sin(uy*.4):0,cai:m.longo&&(modo=='m'||modo=='b')?.42:m.mole?.12:0,resp:d.item?0:.1*Math.max(0,Math.sin(uy*(2.6+agita*3)))+.02,pt:Math.sin(uy*1.7)*.35+sinal*Math.sin(uy*31)};if(m.duro){j.amp*=.25;j.resp=0}if(d.item){j.amp=0;j.pt=0}
+  const rapido=G.t*(tremeu>0?27:0),j={amp:.012+.02*Math.max(0,Math.sin(uy*.9)-.55)+sinal*(modo=='a'?.11:.2),fase:uy*2.2+rapido,curva:m.longo?.25*Math.sin(uy*.4):0,cai:m.longo&&(modo=='m'||modo=='b')?.42:m.mole?.12:0,resp:d.item?0:.1*Math.max(0,Math.sin(uy*(2.6+agita*3)))+.02,pt:Math.sin(uy*1.7)*.35+sinal*Math.sin(uy*31)};if(m.duro){j.amp*=.25;j.resp=0}if(d.item){j.amp=0;j.pt=0}
   const o={j,maos:[],ag:null};let P,R=mul(B,rot(g+sinal*.1*Math.sin(uy*23),p+sinal*.06*Math.sin(uy*19),0));
-  if(modo=='m'||modo=='b'){const f0=U.ft,fx=pe?.9:.62;dist=cl(Math.max(larg/(fx*2*f0*U.asp),alt/((pe?.34:.46)*2*f0)),.26,modo=='b'?1.15:.95)/zo;dist=Math.max(dist,m.pega.w*comp+.13);
-   const y=(pe?.24:.17)*f0*dist-(modo=='b'?.05:.02)-cansa*(modo=='b'?.09:.05)*(1-.35*Math.sin(uy*.8))+.004*Math.sin(uy*1.3);P=cam([sinal*.012*Math.sin(uy*29),y,dist])}
+  if(modo=='m'||modo=='b'){const f0=U.ft,fx=pe?.9:.62;dist=cl(Math.max(larg/(fx*2*f0*U.asp),alt/((pe?.34:.46)*2*f0)),.26,pe?1.75:modo=='b'?1.15:.95)/zo;dist=Math.max(dist,m.pega.w*comp+.13);
+   const y=(pe?.24:.17)*f0*dist-(modo=='b'?.05:.02)-cansa*(modo=='b'?.09:.05)*(1-.35*Math.sin(uy*.8))+.004*Math.sin(uy*1.3);P=cam([sinal*.012*Math.sin(uy*29)-(pe?cx*comp*Math.cos(g)*.42:0),y,dist])}
   else if(modo=='c'){P=mundo(lugarGrande());o.ch=1;// apoiado: o ponto mais baixo encosta
-   let lo=0;for(const a of[m.boca[0],m.rabo.x])for(const s of[-1,1])lo=Math.min(lo,mv(R,[a*.8,s*m.pega.h*.6,0])[1]);P[1]+=Math.max(0,-lo*comp-Math.min(m.pega.w,m.pega.h)*comp)*.75}
-  else{const q=mundo(lugarGrande()),w=FP.agua(q[0],q[2]).y,xr=nor([C[0],0,C[2]]),zt=nor([eye[0]-q[0],0,eye[2]-q[2]]),zr=nor(cruz(xr,[0,1,0])),zz=V.dot(zr,zt)<0?zr.map(v=>-v):zr;P=[q[0],w+comp*m.pega.h*.12+.02*Math.sin(uy*1.1)*comp,q[2]];R=mul([...xr,0,1,0,...zz],mul(RY(cl(p*.45,-.6,.6)),RX(g+.45+sinal*.3*Math.sin(uy*9))));o.ag=w}
+   let lo=0;for(const[a,k]of[[m.boca[0]*.8,.45],[0,1],[m.rabo.x*.85,.3]])lo=Math.min(lo,R[1]*a-k*Math.hypot(R[4]*m.pega.h,R[7]*m.pega.w));P[1]+=Math.max(0,-lo-Math.min(m.pega.w,m.pega.h)*.95)*comp}
+  else{const q=mundo(lugarGrande()),w=FP.agua(q[0],q[2]).y,ld=C[0]*Rb[6]+C[2]*Rb[8]<0?-1:1,xr=nor([C[0]*.2+Rb[6]*ld*.8,0,C[2]*.2+Rb[8]*ld*.8]),zt=nor([eye[0]-q[0],0,eye[2]-q[2]]),zr=nor(cruz(xr,[0,1,0])),zz=V.dot(zr,zt)<0?zr.map(v=>-v):zr;P=[q[0],w+comp*m.pega.h*.12+.02*Math.sin(uy*1.1)*comp,q[2]];R=mul([...xr,0,1,0,...zz],mul(RY(cl(p*.45,-.6,.6)),RX(g+.45+sinal*.3*Math.sin(uy*9))));o.ag=w}
   const PM=P,RM=R;
   if(fase=='sobe'){const D=dura(),e=modo=='m'||modo=='b'?.3:0,s=modo=='a'?1:sv(e,D+e,t),s2=s+Math.sin(s*PI)*.05;
    if(modo=='a'){P=[PM[0],mi(PM[1]-.7*comp*.3-.5,PM[1],sv(0,D,t)),PM[2]];agita=1}
@@ -121,7 +125,7 @@ const NAMAO=(()=>{
   if(fase=='vai'){const A=aco,T=A.t;
    if(A.k=='desce')P=V.add(PM,mv(C,[.05,-1.4*sv(0,.5,T)*dist*1.4,0]));
    if(A.k=='guarda'){const l=A.l,topo=mundo([l[0],l[1]+alturaB()+.06+comp*(m.caixa[1])*1,l[2]]),fundo=mundo([l[0],l[1]+alturaB()-comp*(-m.caixa[0])-.02,l[2]]),x=[0,-1,0],y=nor([C[6],0,C[8]]).map(v=>-v),R1=[...x,...y,...cruz(x,y).map(v=>-v)],s=sv(0,.8,T);P=m3(PM,topo,s);P[1]+=Math.sin(s*PI)*.12;R=mixR(RM,R1,sv(.05,.72,T));if(T>.8){const q=(T-.8)/.38;P=m3(topo,fundo,cl(q*q,0,1.15))}o.solto=T>.9;if(T>1.25)o.some=1}
-   if(A.k=='solta'){const b=B3[S.boat],e=olhoB(),z=e[2]+.5+S.boat*.2,xb=A.s*forDaBorda(T),n=A.t1?T-A.t1:0,f=n>0?n*n*.9*Math.max(.7,comp)+n*.25:0,q=mundo([xb,0,z+f]),w=FP.agua(q[0],q[2]).y,frente=nor([Rb[6],0,Rb[8]]),R1=[...frente,0,1,0,...cruz(frente,[0,1,0])],s=sv(0,.9,T);
+   if(A.k=='solta'){const b=B3[S.boat],e=olhoB(),z=e[2]+.5+S.boat*.2,xb=A.s*forDaBorda(T),n=A.t1?T-A.t1:0,f=n>0?n*n*.9*Math.max(.7,comp)+n*.25:0,q=mundo([xb,0,z+f*A.d]),w=FP.agua(q[0],q[2]).y,frente=nor([Rb[6]*A.d,0,Rb[8]*A.d]),R1=[...frente,0,1,0,...cruz(frente,[0,1,0])],s=sv(0,.9,T);
      const Pa=[q[0],A.alto&&!A.t1?Math.max(w-.1,mundo([xb,alturaBorda()+A.y,z])[1]):w-.02-comp*m.pega.h*.35-(n>0?n*n*.42+(A.alto?.12:0):0),q[2]];
      P=m3(PM,Pa,s);if(!A.alto)P[1]+=Math.sin(s*PI)*.1;let R2=R1;if(A.alto&&!A.t1)R2=mul(R1,RZ(-.5*sv(.75,1.2,T)));if(n>0)R2=mul(R1,RZ(-.42*sv(0,.7,n)));R=mixR(RM,R2,s);o.ag=w;o.solto=A.alto?T>.75:T>2;if(!d.item&&!m.duro){const v=T<1?0:T<2?(T-1)*.6:1.2;j.amp=.02+.13*v;j.fase=uy*4+T*T*3.2*v}}}
   if(fase=='fim'){o.some=1;o.solto=1}
@@ -141,7 +145,9 @@ const NAMAO=(()=>{
  let c0=null,c1=null;const arr0=()=>{if(c0!=m){c0=m;c1=corpo(m,0)}return c1};const cor2=new Map();let c2=null;function corpo2(x){if(c2!=m){c2=m;cor2.clear()}const k=Math.round(x*20);let v=cor2.get(k);if(!v)cor2.set(k,v=corpo(m,k/20));return v}
 
  // ---------- Desenho em 3D (as duas imagens) ----------
- let gls=null,vaos={};const vao=(fer,k,f)=>{if(gls!=FP.ctx.gl){gls=FP.ctx.gl;vaos={}}if(!vaos[k]){const a=f();vaos[k]={v:fer.vao(a),n:a.length/12}}return vaos[k]};
+ let gls=null,vaos={},maos=[];const vao=(fer,k,f)=>{const gl=FP.ctx.gl;if(gls!=gl){gls=gl;vaos={};maos=[]}if(!vaos[k]){const a=f();vaos[k]={v:fer.vao(a),n:a.length/12};
+  // cada grossura de peixe tem a sua mão, e cada espécie o seu rabo no balde: guarda só os últimos, para a memória da TV não crescer a cada captura
+  if(k[0]=='m'||k[0]=='r'){vaos[k].b=gl.getParameter(gl.ARRAY_BUFFER_BINDING);maos.push(k);if(maos.length>12){const q=maos.shift(),o=vaos[q];gl.deleteVertexArray(o.v);gl.deleteBuffer(o.b);delete vaos[q]}}}return vaos[k]};
  // antes: 1 na passada que ainda respeita o barco e a água, 0 depois que a frente é limpa
  function desenha(fer,U,antes){U0=U;if(antes){noDeck(fer,U);cacareco(fer,U)}if(!on()||!m){ult=null;caixa2=null;return}
   // cadeia: no convés, na água e nas animações o barco pode tampar o peixe. Na mão, não
@@ -168,7 +174,7 @@ const NAMAO=(()=>{
  function malhaMao(w,h,luva){const k=meshKit(),c=luva?LUVA:PELE,cone=(p,q,r0,r1,cor,n=6,tampa)=>{const e=nor(V.sub(q,p)),a=Math.abs(e[1])<.9?[0,1,0]:[1,0,0],u=nor(cruz(a,e)),v=cruz(e,u),P=(o,s,r)=>[0,1,2].map(j=>o[j]+(u[j]*Math.cos(s)+v[j]*Math.sin(s))*r);for(let i=0;i<n;i++){const s=i/n*2*PI,f=(i+1)/n*2*PI;k.quad(P(p,s,r0),P(q,s,r1),P(q,f,r1),P(p,f,r0),Array.isArray(cor)?cor[i<n/2?0:1]:cor);if(tampa)k.tri(q.map((x,j)=>x+e[j]*r1*.7),P(q,s,r1),P(q,f,r1),k.C(Array.isArray(cor)?cor[0]:cor),0,[[0,0],[0,0],[0,0]])}};
   const gordo=1+(luva?.16:0),
    // peixe miúdo é seguro na ponta dos dedos: a palma fica mais embaixo
-   dy=.036*(1-sv(.018,.045,h)),pt=(a,f)=>{const W=w+.0095*gordo,H=h+.0095*gordo;return[0,h-H*Math.cos(a),f*W*Math.sin(a)]},anda=(x,s0,len,f,n,inc=0)=>{const o=dy>.004?[[x*1.05,-dy*.9,f*.012]]:[];let a=0,s=0,ult=pt(0,f);let prox=s0,i=o.length;while(i<=n&&a<PI*.98){const b=a+.02,q=pt(b,f);s+=Math.hypot(q[1]-ult[1],q[2]-ult[2]);a=b;ult=q;if(s>=prox){o.push([x+inc*i,q[1],q[2]]);i++;prox+=len/n}}while(o.length<=n){const u=o[o.length-1]||[x,0,0];o.push([u[0],u[1]+len/n*.9,u[2]*.96])}return o};
+   dy=.036*(1-sv(.018,.045,h)),pt=(a,f)=>{const W=w+.0095*gordo,H=h+.0095*gordo;return[0,h-H*Math.cos(a),f*W*Math.sin(a)]},anda=(x,s0,len,f,n,inc=0)=>{const o=dy>.004?[[x*1.05,-dy-.008,f*.01]]:[];let a=0,s=0,ult=pt(0,f);let prox=s0,i=o.length;while(i<=n&&a<PI*.98){const b=a+.02,q=pt(b,f);s+=Math.hypot(q[1]-ult[1],q[2]-ult[2]);a=b;ult=q;if(s>=prox){o.push([x+inc*i,q[1],q[2]]);i++;prox+=len/n}}while(o.length<=n){const u=o[o.length-1]||[x,0,0];o.push([u[0],u[1]+len/n*.9,u[2]*.96])}return o};
   const alto=cl(h*(dy>.004?1.5:2.1),.022,.088);
   [-.031,-.0105,.0105,.03].forEach((x,i)=>{const L=alto*[.86,1,.97,.78][i],q=anda(x,.013,L,-1,3);const r=[.0108,.0104,.0096,.0084].map(v=>v*gordo);for(let s=0;s<3;s++)cone(q[s],q[s+1],r[s],r[s+1],i%2?c[0]:c[3],8,s==2)});
   {const L=cl(h*(dy>.004?1.1:1.7),.016,.058),q=anda(.026,.012,L,1,2,-.011),r=[.0118,.0108,.0088].map(v=>v*gordo);for(let s=0;s<2;s++)cone(q[s],q[s+1],r[s],r[s+1],c[0],8,s==1);if(!luva){const a=q[2],b=q[1],e=nor(V.sub(a,b)),z=.0088;if(alto>.03)k.quad([a[0]-.0045,a[1]-.009,a[2]+z],[a[0]+.0045,a[1]-.009,a[2]+z],[a[0]+.004,a[1]+.002,a[2]+z*.9],[a[0]-.004,a[1]+.002,a[2]+z*.9],c[2])}}
@@ -216,16 +222,16 @@ const NAMAO=(()=>{
  // ---------- Faixa com os dados e os botões ----------
  {const s=document.createElement('style');s.textContent=`#mao{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(980px,calc(100vw - 20px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:10px 16px 12px;z-index:3;font-size:19px}#mao[hidden]{display:none}
 #mao h2{margin:0;font-size:30px;line-height:1.05;display:inline}#mao .tag{margin-left:8px;vertical-align:4px}#mao p{margin:2px 0 0}#mao .st{font-size:22px}#mao .cu{font-size:18px;line-height:1.15;color:var(--mute)}#mao .new{background:var(--sun);padding:1px 8px;margin-right:8px;box-shadow:0 0 0 2px var(--k)}
-#mao .bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:430px}#mao .bt button{font-size:20px}#mao .bt .p{font-size:17px;padding-inline:9px}
+#mao .bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:430px}#mao .bt button{font-size:20px}#mao .bt .p{font-size:17px;padding-inline:9px}#mao .bt i{flex-basis:100%;height:0}
 #mao2{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2;background:var(--sea);padding:22px 26px;box-shadow:0 0 0 4px var(--k)}#mao2 canvas{display:block}#flash{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:4;opacity:0}
-body.namao #dock,body.namao #remar,body.namao #hint,body.namao #act,body.namao #gear,body.namao #power{display:none!important}.fres{height:8px;background:#0002;box-shadow:0 0 0 2px var(--k);margin:5px 0 3px;max-width:190px}.fres i{display:block;height:100%}#card .gi{cursor:grab;touch-action:none}
-@media(max-width:760px){#mao{grid-template-columns:1fr;font-size:17px;padding:8px 12px 10px;bottom:8px}#mao h2{font-size:26px}#mao .bt{justify-content:flex-start;max-width:none}#mao .bt button{font-size:18px;padding:7px 10px}#mao .cu{font-size:16px}}@media(max-height:560px){#mao .cu{display:none}#mao h2{font-size:24px}#mao{bottom:6px;padding:6px 12px}#mao .bt{max-width:560px;gap:7px}#mao .bt button{font-size:17px;padding:6px 10px}}`;document.head.append(s);const a=document.createElement('section');a.id='mao';a.className='box';a.hidden=true;const f=document.createElement('div');f.id='flash';document.body.append(a,f)}
+@media(min-width:761px){body.namao #toast{top:10px;gap:6px}}body.namao #dock,body.namao #remar,body.namao #hint,body.namao #act,body.namao #gear,body.namao #power{display:none!important}.fres{height:8px;background:#0002;box-shadow:0 0 0 2px var(--k);margin:5px 0 3px;max-width:190px}.fres i{display:block;height:100%}#card .gi{cursor:grab;touch-action:none}
+@media(max-width:760px),(max-height:560px){#mao .bt i{display:none}}@media(max-width:760px){#mao{grid-template-columns:1fr;font-size:17px;padding:8px 12px 10px;bottom:8px}#mao h2{font-size:26px}#mao .bt{justify-content:flex-start;max-width:none;gap:6px}#mao .bt button,#mao .bt .p{font-size:16px;padding:9px 7px}#mao .cu{font-size:16px}}@media(max-height:560px){#mao .cu{display:none}#mao h2{font-size:24px}#mao{bottom:6px;padding:6px 12px}#mao .bt{max-width:560px;gap:7px}#mao .bt button{font-size:17px;padding:6px 10px}}`;document.head.append(s);const a=document.createElement('section');a.id='mao';a.className='box';a.hidden=true;const f=document.createElement('div');f.id='flash';document.body.append(a,f)}
  const ESTR=n=>n+(n>1?' estrelas':' estrela')+' de 3';
  function linhas(o){const de=VIDA.destino(o.sp),L=[];if(o.fuga)L.push('Você já conhecia este: '+(o.fuga.n?'escapou '+(o.fuga.n>1?o.fuga.n+' vezes':'antes'):'você o soltou')+', com '+kgT(o.fuga.kg)+'.'+(o.fuga.a?' O seu anzol ainda estava na boca.':''));if(o.treino)L.push('Treino: ele volta para a água.');else if(de.txt&&!o.item)L.push(de.txt);
   if(!o.treino&&!o.item&&!de.solta&&!BALDE.cabe(S,o.kg))L.push('Não cabe '+BALDE.tipo(S).de+(BALDE.falta(S,o.kg)=='conta'?': está cheio.':o.kg>BALDE.tipo(S).kg?': aguenta até '+fmt(BALDE.tipo(S).kg)+' kg.':': pesa mais do que o espaço que sobrou.'));return L}
  const medidas=o=>(o.c?VIDA.cmT(o.c)+', ':'')+kgT(o.kg)+', '+ESTR(o.st)+(o.item?', frescor '+Math.round(BALDE.fresco(o.item)*100)+'%':'');
  function monta(){const a=$('#mao'),o=d;a.hidden=true;$('#card').textContent='';a.textContent='';const e=el('div','',(o.neu?'<span class="new">Espécie nova</span>':o.rec?'<span class="new">Novo recorde</span>':'')+'<h2>'+o.sp.n+(o.sh?' dourado':'')+'</h2><span class="tag r'+o.sp.r+'">'+RAR[o.sp.r]+'</span><p class="st">'+medidas(o)+'</p>'+(!o.item&&!o.treino&&S.combo>1&&!VIDA.destino(o.sp).solta?'<p class="cu">Sequência x'+S.combo+': preço '+Math.round(Math.min(10,S.combo-1)*8)+'% maior.</p>':'')+linhas(o).map(l=>'<p class="cu">'+l+'</p>').join('')+'<p class="cu">'+o.sp.f+'</p>'),bt=el('div','bt');
-  opcoes(o).forEach((q,i)=>{const b=el('button',q.go?'go':'',q.t);b.disabled=!!q.nao;if(q.go)b.id='sell';b.onclick=()=>escolhe(i);bt.append(b)});const v=el('button','p','2D');v.setAttribute('aria-label','Trocar entre 3D e o desenho com a régua');v.onclick=e=>{sel(e);des2=!des2;v.textContent=des2?'3D':'2D';SND.click();tira2();if(des2)mostra2()};const f=el('button','p','Foto');f.onclick=e=>{sel(e);foto(o,g,p)};if(!o.treino)bt.append(v,f);else bt.append(v);a.append(e,bt)}
+  const L=opcoes(o);L.forEach((q,i)=>{const b=el('button',q.go?'go':'',q.t);b.disabled=!!q.nao;if(q.go)b.id='sell';b.onclick=()=>escolhe(i);bt.append(b)});if(L.length>1)bt.append(el('i'));const v=el('button','p','2D');v.setAttribute('aria-label','Trocar entre 3D e o desenho com a régua');v.onclick=e=>{sel(e);des2=!des2;v.textContent=des2?'3D':'2D';SND.click();tira2();if(des2)mostra2()};const f=el('button','p','Foto');f.onclick=e=>{sel(e);foto(o,g,p)};if(!o.treino)bt.append(v,f);else bt.append(v);a.append(e,bt)}
  // depois de um clique em 2D ou Foto, o teclado volta para a escolha principal
  const sel=e=>{const s=$('#sell');if(e.detail&&s)s.focus({preventScroll:true})};
  function mostra(){const a=$('#mao');a.hidden=false;const s=$('#sell');if(s)s.focus({preventScroll:true})}
@@ -245,7 +251,7 @@ body.namao #dock,body.namao #remar,body.namao #hint,body.namao #act,body.namao #
  // canvas que continua sendo pintado: o show() da interface copia, este não
  const viva=(c,k)=>{c.style.cssText='width:'+c.width*k+'px;height:'+c.height*k+'px;max-width:100%;image-rendering:pixelated';return c};
  // ---------- Ficha: vista de lado, ou aparelho sem a primeira pessoa ----------
- function ficha(o){completa(o);G.modal='card';$('#veil').hidden=false;$('#sheet').hidden=true;$('#mao').textContent='';const C=$('#card');C.hidden=false;C.textContent='';const pic=el('div','pic');if(o.neu)pic.append(el('span','new','Espécie nova'));else if(o.rec)pic.append(el('span','new','Novo recorde'));if(!o.item&&!o.treino&&!VIDA.destino(o.sp).solta)S.mao=item(o);
+ function ficha(o){completa(o);G.modal='card';$('#veil').hidden=false;$('#sheet').hidden=true;$('#mao').textContent='';const C=$('#card');C.hidden=false;C.textContent='';const pic=el('div','pic');if(o.neu)pic.append(el('span','new','Espécie nova'));else if(o.rec)pic.append(el('span','new','Novo recorde'));if(!o.item&&!o.treino&&!VIDA.destino(o.sp).solta){S.mao=item(o);save()}
   const w=212,h=124,c=mk(w,h),v=viva(c,Math.min(1.7,(Math.min(innerWidth,420)-30)/w));v.classList.add('gi');const rg=show(regua(o),1);{const q=regua(o),k=Math.min(3,170/q.height,(Math.min(innerWidth,420)-50)/q.width);rg.style.width=q.width*k+'px';rg.style.height=q.height*k+'px'}rg.hidden=true;rg.style.display='none';pic.append(v,rg);C.append(pic,el('h2','',o.sp.n+(o.sh?' dourado':'')),el('div','','<span class="tag r'+o.sp.r+'">'+RAR[o.sp.r]+'</span>'),el('p','st',medidas(o)));for(const l of linhas(o))C.append(el('p','',l));C.append(el('p','',o.sp.f));if(S.combo>1&&!o.item&&!o.treino&&!VIDA.destino(o.sp).solta)C.append(el('p','','Sequência x'+S.combo+': preço '+Math.round(Math.min(10,S.combo-1)*8)+'% maior.'));
   const bt=el('div','bt'),t0=performance.now();let a=-.4,b=.1,va=.9,pega=null,duas=false,lento=0,n=0,ant=t0,ul=0,vivo=1;
   opcoes(o).forEach(q=>{const k=el('button',q.go?'go':'',q.t);if(q.go)k.id='sell';k.disabled=!!q.nao;k.onclick=()=>{if(!vivo||performance.now()-t0<450)return;vivo=0;S.mao=null;q.faz();if(q.anim=='guarda')SND.plop();else if(q.anim=='solta')SND.agua(.8);G.modal=null;$('#veil').hidden=true;C.hidden=true;save();hud();dock()};bt.append(k)});
@@ -285,7 +291,7 @@ body.namao #dock,body.namao #remar,body.namao #hint,body.namao #act,body.namao #
  return{pega,ficha,larga,quadro,desenha,ponteiro,teclas,inclina,olha,noConves,pose,jeito,regua,foto,fotoDe,painel,loja,vendas,arruma,peca,malhaItem,lugarDoBalde,opcoes,escolhe,item,
   get on(){return on()},get fase(){return fase},get d(){return d},get baixa(){return baixa},get caixa(){return caixa2},sente(){const l=fila;fila=[];return l},
   // o que a câmera fecha para o peixe pequeno encher a vista
-  get zoom(){if(!on()||fase=='fim')return 1;if(fase=='vai')return aco.k=='desce'?fov:cl(.55+d.comp*.3+S.boat*.03,.6,1);const w=m?(m.caixa[1]-m.caixa[0])*d.comp:.5;fov=modo=='m'?cl(.42+.5*w,.46,1):modo=='b'?1:cl(w/(modo=='c'?2.6:3.4),.5,1);return fov},
+  get zoom(){if(!on()||fase=='fim')return 1;if(fase=='vai')return aco.k=='desce'?fov:cl(.55+d.comp*.3+S.boat*.03,.6,1);const w=m?(m.caixa[1]-m.caixa[0])*d.comp:.5;fov=innerHeight>innerWidth?1:modo=='m'?cl(.42+.5*w,.46,1):modo=='b'?1:cl(w/(modo=='c'?2.6:3.4),.5,1);return fov},
   acao:()=>{const n=S.balde.length;return(['Balde','Cooler','Caixa térmica','Geladeira','Porão'][BALDE.nivel(S)])+(n?' ('+n+')':'')},
   // para as fotos de teste: parado no tempo, andando q segundos por vez
   _dbg:{pula(q){velo=1;for(let i=0;i<8;i++)quadro(q/8);velo=0},ve:()=>({fase,t,modo,g,p,dist,agita}),poe(a,b,z){mexeu=1;vg=vp=0;g=a;p=b;if(z)tz=zo=z}}}})();

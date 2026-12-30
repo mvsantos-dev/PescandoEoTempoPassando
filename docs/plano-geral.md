@@ -8,7 +8,7 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 | 1 | Encontros do mar, três modos, contratos, boletim e cenas prontas | `docs/oceano-mundial.md` | pronto |
 | 2 | 42 gigantes em 3D | `docs/PROMPT-vida-marinha.txt` | pronto |
 | 3 | 13 estilos de briga e a mordida de cada espécie | `docs/PROMPT-vida-marinha.txt` | pronto |
-| 4 | Peixe na mão, inspeção em 3D, balde, cooler e geladeira | pedido direto | em andamento |
+| 4 | Peixe na mão, inspeção em 3D, balde, cooler e geladeira | pedido direto | pronto |
 | 5 | Imersão: som com direção, motor, corpo e conforto | `docs/imersao-sensorial.md` | pronto |
 | 6 | Reflexos da água | `docs/oceano-mundial.md` (etapa D) e `docs/reflexos-agua.md` | pronto, sem SSR |
 | 7 | A espera, a fisgada e a briga | `docs/psicologia-da-pesca.md`, `docs/fisgada-e-briga.md` e o resumo abaixo | na fila |

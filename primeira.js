@@ -370,7 +370,8 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   // gotas no ar
   for(const p of fpP){const q=proj(p.p);if(q)px(q[0],q[1],p.l<.3?sh('#a9ccd8'):sh('#f2fbff'),clamp(q[3]/q[2]*.035,1,4),clamp(q[3]/q[2]*.045,1,5))}
   // brilho da lanterna
-  if(sky.night>.1&&!G.remoto){const q=proj(lp);if(q){g.globalCompositeOperation='lighter';const R=clamp(q[3]/q[2]*.5,6,90);for(const[k,a]of[[1,.08],[.55,.12],[.22,.3]]){g.fillStyle='rgba(255,196,104,'+a*sky.night*(.92+.08*Math.sin(G.t*9))+')';g.beginPath();g.arc(q[0],q[1],R*k,0,7);g.fill()}g.globalCompositeOperation='source-over'}}
+  if(sky.night>.1&&!G.remoto){const q=proj(lp);if(q){g.globalCompositeOperation='lighter';const R=clamp(q[3]/q[2]*.5,6,90),v=nm_?clamp(Math.max(Math.abs(q[0]-nm_[0])-nm_[2],nm_[1]-nm_[3]-q[1])/R,0,1):1;// lampião atrás do peixe ou da mão não brilha na frente deles
+   for(const[k,a]of[[1,.08],[.55,.12],[.22,.3]]){g.fillStyle='rgba(255,196,104,'+a*v*sky.night*(.92+.08*Math.sin(G.t*9))+')';g.beginPath();g.arc(q[0],q[1],R*k,0,7);g.fill()}g.globalCompositeOperation='source-over'}}
   // chuva
   if(sky.r>.03){const n=W*sky.r*.6,sl=clamp((WIND.x*C[0]+WIND.z*C[2])/-9,-1.2,1.2)*-1+st.r*bal*CABECA*hz;g.fillStyle='rgba(205,226,240,.42)';for(let i=0;i<n;i++){const s=(i*.618034)%1,l=5+s*15,y=((s*991+G.t*(420+s*620))%(H+40))-20,x=(((i*41.3-y*sl+look.y*-W*.8)%(W+60))+W+60)%(W+60)-30;for(let k=0;k<l;k+=3)g.fillRect(x-k*sl|0,y+k|0,1,3)}}
   // linha (corda simulada), isca e fita de vento

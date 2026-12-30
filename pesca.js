@@ -199,7 +199,7 @@ const PESCA=(()=>{
   const p=Math.round(price(sp,q,false)*(1+Math.min(10,Math.max(0,S.combo-1))*.08)*(1+BOATS[S.boat].b));SND.win(sp.r);rede=null;
   NAMAO.pega({sp,q,sh:false,kg:c.kg,c:cm,comp:c.comp,p,cb:(1+Math.min(10,Math.max(0,S.combo-1))*.08)*(1+BOATS[S.boat].b),neu,rec,fuga:f,treino:tr&&{outra:()=>treina(c.sp,treino&&treino.kg),para:()=>{para();SND.click()}},de:NAMAO.pose(c)})}
  // o que você solta também cresce por aqui
- function solta(c,quieto){const e=[Math.sin(FP.look.y+FP.st.yaw)*3+OFF.x,Math.cos(FP.look.y+FP.st.yaw)*3+OFF.z];if(!quieto||!FP.ok||!S.view){SIN.anel(e[0],e[1],1.3,1.8,1);SIN.redemoinho(e[0],e[1],.6,1);SND.agua(.9);SND.plop()}addXP(Math.round(E.xp*1.5));S.diario[0]&&(S.diario[0].s=1);
+ function solta(c,quieto){const e=[Math.sin(FP.look.y+FP.st.yaw)*3+OFF.x,Math.cos(FP.look.y+FP.st.yaw)*3+OFF.z];if(!quieto||!FP.ok||!S.view){SIN.anel(e[0],e[1],1.3,1.8,1);SIN.redemoinho(e[0],e[1],.6,1);SND.agua(.9);SND.plop()}addXP(Math.round(E.xp*1.5));{const d=S.diario.find(d=>d.m=='pegou'&&d.sp==c.sp&&Math.abs(d.kg-c.kg)<=c.kg*.001);if(d)d.s=1}
   lembra({sp:c.sp,kg:c.kg,e:S.env,s:S.env?0:S.spot,x:Math.round(e[0]),z:Math.round(e[1]),t:Date.now(),n:0,a:0,m:'solto'})}
 
  // ---------- Treino: direto na briga ----------

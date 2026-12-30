@@ -60,27 +60,28 @@ const PEIXE3D=(()=>{
    for(let i=0;i<NT;i++)for(let j=0;j<NW;j++){const a=b0+i*(NW+1)+j;M.q(a,a+1,a+NW+2,a+NW+1)}}}
 
  // tubarão-martelo: a cabeça é uma asa atravessada, com um olho em cada ponta
- function martelo(M,F,G,P,Lt,x0,y0){const[X,Y,r]=P.olhos[0],[rx,ry]=F.mais(6,6),A=cor(P.c[0]),B=cor(P.c[2]),N=12,NZ=8,t0=M.I.length,i0=M.n(),sp=.135*Lt,X0=P.X(.045),yc=(P.topo(.07)+P.base(.07))/2;let ant=-1;
+ function martelo(M,F,G,P,Lt,x0,y0){const[X,Y,r]=P.olhos[0],[rx,ry]=F.mais(6,6),A=cor(P.c[0]),B=cor(P.c[2]),N=12,NZ=8,t0=M.I.length,i0=M.n(),sp=.15*Lt,X0=P.X(.03),yc=(P.topo(.07)+P.base(.07))/2;let ant=-1;
   for(let j=-4;j<4;j++)for(let i=-4;i<4;i++){const x=Math.floor(X-x0)+i,y=Math.floor(Y-y0)+j,k=((y)*F.w+x)*4,m=(y*F.w+x-7)*4;for(let e=0;e<3;e++)F.D[k+e]=F.D[m+e]}
   for(let j=0;j<6;j++)for(let i=0;i<6;i++){const d=Math.hypot(i-2.5,j-2.5);F.poe(rx+i,ry+j,d<1.5?[16,24,32]:[238,240,232])}
-  for(let k=0;k<=NZ;k++){const q=k/NZ*2-1,e=Math.abs(q),cx=.034*Lt*(1-.25*e),cy=.017*Lt*(1-.3*e),b=M.n();for(let i=0;i<=N;i++){const a=i/N*2*PI,up=Math.sin(a);M.p(G.px(X0+Math.cos(a)*cx-e*e*.03*Lt),G.py(yc-up*cy-e*.01*Lt),q*sp/Lt,X-x0-6+Math.cos(a)*3,up>-.1?P.topo(.12)-y0+2:P.base(.12)-y0-3,.05,3)}if(k)for(let i=0;i<N;i++)M.q(ant+i,ant+i+1,b+i+1,b+i);if(!k||k==NZ){const c=M.p(G.px(X0-.03*Lt),G.py(yc-.01*Lt),(q*sp+Math.sign(q)*.008*Lt)/Lt,X-x0-6,P.topo(.12)-y0+2,.05,3);for(let i=0;i<N;i++)M.t(c,b+i,b+i+1)}ant=b}
+  for(let k=0;k<=NZ;k++){const q=k/NZ*2-1,e=Math.abs(q),cx=.046*Lt*(1-.25*e),cy=.017*Lt*(1-.3*e),b=M.n();for(let i=0;i<=N;i++){const a=i/N*2*PI,up=Math.sin(a);M.p(G.px(X0+Math.cos(a)*cx-e*e*.03*Lt),G.py(yc-up*cy-e*.01*Lt),q*sp/Lt,X-x0-6+Math.cos(a)*3,up>-.1?P.topo(.12)-y0+2:P.base(.12)-y0-3,.05,3)}if(k)for(let i=0;i<N;i++)M.q(ant+i,ant+i+1,b+i+1,b+i);if(!k||k==NZ){const c=M.p(G.px(X0-.03*Lt),G.py(yc-.01*Lt),(q*sp+Math.sign(q)*.008*Lt)/Lt,X-x0-6,P.topo(.12)-y0+2,.05,3);for(let i=0;i<N;i++)M.t(c,b+i,b+i+1)}ant=b}
   alisa(M,i0,M.n(),t0);for(const d of[1,-1])olho(M,[G.px(X0-.022*Lt),G.py(yc-.012*Lt),d*(sp+.006*Lt)/Lt],[0,0,d],[1,0,0],[0,1,0],.011,rx+3,ry+3,2.8,.05)}
 
  // ---------- Bicho que não é peixe: incha pela distância até a borda ----------
  // transformada de distância ao quadrado, exata, linha por linha e coluna por coluna
  function dist2(f,w,h){const n=Math.max(w,h),v=new Int32Array(n),z=new Float64Array(n+1),g=new Float64Array(n),r=(o,p,q)=>{let k=0;for(let i=0;i<q;i++)g[i]=f[o+i*p];v[0]=0;z[0]=-1e20;z[1]=1e20;for(let i=1;i<q;i++){let s;do{const j=v[k];s=((g[i]+i*i)-(g[j]+j*j))/(2*i-2*j)}while(s<=z[k]&&--k>=0);k++;v[k]=i;z[k]=s;z[k+1]=1e20}k=0;for(let i=0;i<q;i++){while(z[k+1]<i)k++;const j=v[k];f[o+i*p]=(i-j)*(i-j)+g[j]}};for(let x=0;x<w;x++)r(x,w,h);for(let y=0;y<h;y++)r(y*w,1,w);return f}
- function casca(M,F,w,h,Lt,cx,cy,x0,y0,o){const D=F.D,W=F.w,ch=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&D[(y*W+x)*4+3]>0,PW=w+2,PH=h+2,f=new Float64Array(PW*PH);for(let y=0;y<PH;y++)for(let x=0;x<PW;x++)f[y*PW+x]=ch(x-1,y-1)?1e9:0;dist2(f,PW,PH);
+ function* casca(M,F,w,h,Lt,cx,cy,x0,y0,o){const D=F.D,W=F.w,ch=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&D[(y*W+x)*4+3]>0,PW=w+2,PH=h+2,f=new Float64Array(PW*PH);for(let y=0;y<PH;y++)for(let x=0;x<PW;x++)f[y*PW+x]=ch(x-1,y-1)?1e9:0;dist2(f,PW,PH);
   // soma das bolas que cabem dentro do desenho: braço vira tubo, corpo vira ovo
-  const e=new Float64Array(PW*PH);for(let i=0;i<e.length;i++)e[i]=f[i]>0?-((Math.sqrt(f[i])-.4)**2):1e9;dist2(e,PW,PH);const Z=new Float32Array(PW*PH),fina=.018*Lt;for(let i=0;i<Z.length;i++){const b=Math.sqrt(Math.max(0,-e[i]));Z[i]=f[i]>0?b*o.r+(1-o.r)*Math.min(b,fina):0;if(o.fina&&f[i]>0&&o.fina[i])Z[i]=Math.min(Z[i],.008*Lt)}
+  const e=new Float64Array(PW*PH);for(let i=0;i<e.length;i++)e[i]=f[i]>0?-((Math.sqrt(f[i])-.4)**2):1e9;dist2(e,PW,PH);yield;const Z=new Float32Array(PW*PH),fina=.018*Lt;for(let i=0;i<Z.length;i++){const b=Math.sqrt(Math.max(0,-e[i]));Z[i]=f[i]>0?b*o.r+(1-o.r)*Math.min(b,fina):0;if(o.fina&&f[i]>0&&o.fina[i])Z[i]=Math.min(Z[i],.008*Lt)}
   const zz=(x,y)=>{x=cl(x+.5,0,PW-1.001);y=cl(y+.5,0,PH-1.001);const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,k=j*PW+i;return(Z[k]*(1-a)+Z[k+1]*a)*(1-b)+(Z[k+PW]*(1-a)+Z[k+PW+1]*a)*b},mx=(x,y,r)=>{let m=0;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const X=Math.round(x+i),Y=Math.round(y+j);if(ch(X,Y))m=Math.max(m,Z[(Y+1)*PW+X+1])}return m};
   // o maior quadrado que cabe no limite de triângulos
   const max=o.leve?220:CEL;let ar=0;for(let i=0;i<f.length;i++)if(f[i]>0)ar++;let st=Math.max(2.5,Math.sqrt(ar/max)),cel=[];for(;;st*=1.08){cel=[];const nx=Math.ceil(w/st),ny=Math.ceil(h/st);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let tem=0;for(let y=Math.floor(j*st);y<(j+1)*st&&!tem;y++)for(let x=Math.floor(i*st);x<(i+1)*st;x++)if(ch(x,y)){tem=1;break}if(tem)cel.push(i,j)}if(cel.length/2<=max)break}
+  yield;
   const nx=Math.ceil(w/st)+1,S=(x,y)=>o.e=='c'?1-x/w:o.e=='p'?x/w:o.e=='y'?y/h:o.e=='g'?cl(Math.hypot(x/w-.5,(y/h-.5)*.8)*1.9,0,1):0;
   for(const d of[1,-1]){const at=new Map(),ve=(i,j)=>{const k=j*nx+i;let v=at.get(k);if(v===undefined){let x=i*st,y=j*st,z;
     // ponto de fora encosta na borda do desenho, com altura zero, e as duas metades se fecham. Perna e antena, finas demais, ficam com um pouco de corpo
     if(!ch(Math.floor(x),Math.floor(y))){let q=1e9,X=x,Y=y;const r=Math.ceil(st*1.5);for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const m=Math.floor(x)+a,n=Math.floor(y)+b;if(ch(m,n)){const e=(m+.5-x)**2+(n+.5-y)**2;if(e<q){q=e;X=m+.5;Y=n+.5}}}const l=Math.sqrt(q)||1;x=X-(X-x)/l*.6;y=Y-(Y-y)/l*.6;const m=mx(X,Y,Math.ceil(st*.6));z=m<fina*1.15?Math.min(m,fina)*.55:0}
     else z=Math.max(zz(x,y),Math.min(mx(x,y,Math.ceil(st*.5)),fina*.7));const q=st*.55,a=(zz(x-q,y)-zz(x+q,y))/(2*q),b=(zz(x,y+q)-zz(x,y-q))/(2*q),l=Math.hypot(a,b,.7);at.set(k,v=M.p((x+x0-cx)/Lt,-(y+y0-cy)/Lt,d*z*(d<0&&o.b?.62:1)/Lt,x,y+(d<0&&o.b?o.desce:0),S(x,y),3,z/Lt,a/l,b/l,d*.7/l))}return v};
-   for(let k=0;k<cel.length;k+=2){const i=cel[k],j=cel[k+1];M.q(ve(i,j),ve(i+1,j),ve(i+1,j+1),ve(i,j+1))}}
+   for(let k=0;k<cel.length;k+=2){const i=cel[k],j=cel[k+1];M.q(ve(i,j),ve(i+1,j),ve(i+1,j+1),ve(i,j+1))}yield}
   // a cor passa um ponto da borda onde o corpo é gordo: visto de lado, a emenda não fura
   {const n=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!ch(x,y))for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]])if(ch(x+a,y+b)&&Z[(y+b+1)*PW+x+a+2-1]>0&&mx(x+a,y+b,3)>fina*1.15){n.push(x,y,a,b);break}for(let i=0;i<n.length;i+=4)for(const d of o.b?[0,o.desce]:[0]){const k=((n[i+1]+d)*W+n[i])*4,q=((n[i+1]+d+n[i+3])*W+n[i]+n[i+2])*4;D[k]=D[q];D[k+1]=D[q+1];D[k+2]=D[q+2];D[k+3]=60}}
   for(const[x,y,r]of o.olhos||[]){const X=x-x0,Y=y-y0,z=zz(X,Y),R=Math.max(r,1.1)*1.12;for(const d of o.b?[1]:[1,-1])olho(M,[(x-cx)/Lt,-(y-cy)/Lt,d*z*.92/Lt],[0,0,d],[1,0,0],[0,1,0],R/Lt,X,Y,R,S(X,Y))}
@@ -96,6 +97,10 @@ const PEIXE3D=(()=>{
  function recorta(B){let x0=1e9,x1=-1,y0=1e9,y1=-1;for(let y=0,i=0;y<B.h;y++)for(let x=0;x<B.w;x++,i++)if(B.p[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return{x0,y0,x1,y1,w:x1-x0+1,h:y1-y0+1}}
  // tira o contorno preto que o desenho antigo põe em volta: no 3D quem separa é a luz
  function semBorda(B){const o=[],t=(x,y)=>x>=0&&y>=0&&x<B.w&&y<B.h&&B.p[y*B.w+x];for(let y=0,i=0;y<B.h;y++)for(let x=0;x<B.w;x++,i++)if(B.p[i]==INK&&!(t(x-1,y)&&t(x+1,y)&&t(x,y-1)&&t(x,y+1)))o.push(i);if(o.length<B.p.length)for(const i of o)B.p[i]=null}
+ // água-viva e polvo antigos: o desenho pequeno já vem com faixas de sombra e brilho. No 3D quem faz a luz é o volume: sobra a cor, mais funda na beirada, e o que a pele tem de seu
+ function pele(B,c,k){const{w,h}=B,o=B.p.slice(),bor=k=='jelly'?mix(c[3],INK,.5):INK,f=new Float64Array(w*h);for(let i=0;i<f.length;i++)f[i]=o[i]?1e9:0;dist2(f,w,h);let y0=h,y1=0;for(let i=0;i<f.length;i++)if(f[i]>9){const y=i/w|0;y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){if(!o[i])continue;if(f[i]<5&&(k=='octo'||y>y1)){if(o[i]==bor)B.p[i]=c[k=='octo'?0:3];else if(y<(y0+y1)/2)B.p[i]=c[1];continue}const v=(y-y0)/(y1-y0),d=Math.min(1,Math.sqrt(f[i])/(w*.12)),q=cl(Math.round((d*.75+(1-v)*.25)*4+(((x+y)&1)-.5)*.6)/4,0,1);
+   B.p[i]=k=='jelly'&&Math.abs(Math.sin((x-w/2)/(w*.5)/Math.max(.2,Math.sqrt(1-Math.min(.95,(1-v)*(1-v))))*9))>.93?mix(c[0],c[3],.25):k=='octo'&&d>.4&&ruim(x>>1,y>>1)>.965?mix(c[0],c[2],.5):mix(c[0],c[1],q)}}
  function* fases(sp,o={}){const L=o.L||128,leve=!!o.leve,a=o.sh?shinyC(sp.a):sp.a,MO=moldeBuf.MO,A=a.m?{...MO[a.m]||MO.pargo,...a}:null,comum=A&&A.f===MO.pargo.f;let B,P=null,K=null,olhos=[],fina=null,vira=0,ny=0,nx=0;
   if(comum){const{T,F}=moldeBuf.um({...A,pt:null,pv:null,on:null,cv:0},L),{ox,oy}=T;B=T.B;nx=T.nx;ny=T.ny;olhos=T.olhos.map(([x,y,r])=>[Math.floor(T.X(x))+.5,Math.floor(T.Y(y))+.5,r*L]);
    P={L,X:u=>ox+(F.xn-F.bl*u)*L,topo:u=>oy+(F.es(u)-F.topo(u))*L,base:u=>oy+(F.es(u)+F.base(u))*L,larg:LARG[a.m]||.5,gp:A.gp||.24,c:A.c,olhos,bl:F.bl*L,longo:/enguia|moreia|fita/.test(a.m)};
@@ -106,13 +111,15 @@ const PEIXE3D=(()=>{
   else if(A){const{T,F}=moldeBuf.um(A,L);B=T.B;nx=T.nx;ny=T.ny;olhos=T.olhos.map(([x,y,r])=>[Math.floor(T.X(x))+.5,Math.floor(T.Y(y))+.5,r*L]);K=a.m;
    // lula: as nadadeiras são folha, não corpo
    if(A.na){const s=moldeBuf.um({...A,na:[A.na[0],.0001,A.na[2]]},L).T.B;fina=(x,y)=>B.p[y*B.w+x]&&!s.p[y*B.w+x]}}
-  else if(a.t){const r=specialBuf(a,L,0);B=r.B;nx=r.nx;ny=r.ny;semBorda(B);K=a.t}
+  else if(a.t){const r=specialBuf(a,L,0);B=r.B;nx=r.nx;ny=r.ny;semBorda(B);K=a.t;if(/octo|jelly/.test(K))pele(B,a.c,K);if(K=='octo')for(const d of[-1,1]){const x=nx-L*.16+d*L*.1,y=ny+L*.01,q=L*.024;B.ell(x,y,q,q,'#f4f1e4');B.ell(x+d*.6,y,q*.55,q*.55,'#101820');olhos.push([Math.floor(x)+.5,Math.floor(y)+.5,q])}}
   else{const r=fishBuf({...a,ex:(a.ex||'').replace('hammer','')},L,1);B=r.B;nx=r.nx;ny=r.ny;semBorda(B);const ex=' '+(a.ex||'')+' ',mart=/ hammer /.test(ex),hh=L*a.h*.5*1.02,bl=L*.78,cy=B.h/2,xn=r.nx,k=a.k||.66,e=a.e||.75,bt=a.bt||1,tp=a.tp||1,prof=u=>Math.max(u>.6?.2*(1-.15*(u-.6)):0,Math.pow(Math.max(0,Math.sin(PI*Math.pow(cl(u,.001,.999),k))),e)),R=Math.round;
    P={L,mart,X:u=>xn-u*bl,topo:u=>cy-hh*prof(u)*tp*(/ hump /.test(ex)&&u<.3?1.12:1),base:u=>cy+hh*prof(u)*bt+.5,larg:a.h>.5?.3:a.h<.27?.8:.55,gp:.265,c:a.c,olhos:[],bl};
    P.par=[{u:.36,v:.25,comp:L*.13,larg:L*.045,ang:.4,cor:3,forma:'comum',abre:.6,torce:.35}];if(!/ bigeye /.test(ex))olhos=P.olhos=[[R(xn-bl*(a.h>.55?.17:.13))+.5,R(cy-hh*(a.h>.6?.16:.24)*(/ hump /.test(ex)?.3:1))+.5,2]]}
   yield;
   const r=recorta(B),F=folha(r.w,r.h),{w,h,x0,y0}=r,Lt=Math.max(w,h);if(!(w>1&&h>1))throw new Error('desenho vazio: '+sp.id);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=B.p[(y+y0)*B.w+x+x0];if(c)F.poe(x,y,cor(c))}
+  // furo de um ponto dentro de nadadeira miúda (as pínulas do atum): no desenho o contorno tampa, aqui apareceria vazado
+  if(P){const n=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(F.D[(y*F.w+x)*4+3])continue;const v=[];for(const[a,b]of[[-1,0],[1,0],[0,-1],[0,1]]){const i=((y+b)*F.w+x+a)*4;if(x+a>=0&&x+a<w&&y+b>=0&&y+b<h&&F.D[i+3])v.push(i)}if(v.length>2)n.push([x,y,[0,1,2].map(j=>v.reduce((s,i)=>s+F.D[i+j],0)/v.length*.8)])}for(const q of n)F.poe(...q)}
   yield;
   const M=malha();let cx,cy,G=null,pega,boca,rabo;
   if(P){const u=(P.X(0)-P.X(.42));cx=P.X(.42);cy=(P.topo(.42)+P.base(.42))/2;P.leve=leve;P.s0=(x0+w-P.X(0))/Lt;
@@ -129,7 +136,7 @@ const PEIXE3D=(()=>{
    // o meio do corpo é a média do desenho, com mais peso onde é mais cheio
    let sx=0,sy=0,sn=0;for(let x=0;x<w;x++){let n=0,m=0;for(let y=0;y<h;y++)if(F.D[(y*F.w+x)*4+3]>60){n++;m+=y}sx+=x*n*n;sy+=m*n;sn+=n*n}cx=x0+sx/sn;cy=y0+sy/sn;
    if(k.b)k.desce=ventre(F,w,h,a.c,k.b,{x0:0,x1:w,h,my:ny-y0});yield;
-   const Zf=casca(M,F,w,h,Lt,cx,cy,x0,y0,k),X=Math.round(cx-x0);let yb=0;for(let y=0;y<h;y++)if(F.D[(y*F.w+X)*4+3]>60)yb=y;let e=0;for(let y=0;y<h;y++)e=Math.max(e,Zf.alt(X,y));pega={y:-(yb+y0-cy)/Lt,h:h/2/Lt,w:Math.max(e/Lt,.012)};boca=[(nx-cx)/Lt,-(ny-cy)/Lt];rabo={x:(x0-cx)/Lt,y:0,r:.02}}
+   const Zf=yield*casca(M,F,w,h,Lt,cx,cy,x0,y0,k),X=Math.round(cx-x0);let yb=0;for(let y=0;y<h;y++)if(F.D[(y*F.w+X)*4+3]>60)yb=y;let e=0;for(let y=0;y<h;y++)e=Math.max(e,Zf.alt(X,y));pega={y:-(yb+y0-cy)/Lt,h:h/2/Lt,w:Math.max(e/Lt,.012)};boca=[(nx-cx)/Lt,-(ny-cy)/Lt];rabo={x:(x0-cx)/Lt,y:0,r:.02}}
   yield;let ca=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(let i=0;i<M.V.length;i+=NF)for(let j=0;j<3;j++){ca[j*2]=Math.min(ca[j*2],M.V[i+j]);ca[j*2+1]=Math.max(ca[j*2+1],M.V[i+j])}
   const V=new Float32Array(M.V);for(let i=0;i<V.length;i+=NF){V[i+6]/=F.w;V[i+7]/=F.h}
   // quanto a pele espelha: peixe prateado mais, peixe de fundo menos
@@ -191,7 +198,7 @@ void main(){vec4 c4=${tx}(pel,uv);if(c4.a<(ex.y>.5&&ex.y<1.5?.7:.2))discard;if(c
   const T=m.D,I=m.I,ve=Math.min(1,(1-(o.fr==null?1:o.fr))*1.6),lx=-.35,ly=.78,lz=.52;
   for(let t=0;t<I.length;t+=3){const a=I[t]*8,b=I[t+1]*8,c=I[t+2]*8,ax=tv[a],ay=tv[a+1],bx=tv[b],by=tv[b+1],cx=tv[c],cy=tv[c+1],ar=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);if(Math.abs(ar)<1e-6)continue;const pa=V[I[t]*NF+9],min=pa==1?178:50,x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(w-1,Math.floor(Math.max(ax,bx,cx)-.5)),y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(h-1,Math.floor(Math.max(ay,by,cy)-.5));
    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const qx=x+.5,qy=y+.5,u=((bx-qx)*(cy-qy)-(by-qy)*(cx-qx))/ar,v=((cx-qx)*(ay-qy)-(cy-qy)*(ax-qx))/ar,q=1-u-v;if(u<-1e-5||v<-1e-5||q<-1e-5)continue;const z=tv[a+2]*u+tv[b+2]*v+tv[c+2]*q,k=y*w+x;if(z<=zb[k])continue;const U=cl(Math.floor(tv[a+6]*u+tv[b+6]*v+tv[c+6]*q),0,m.tw-1),W=cl(Math.floor(tv[a+7]*u+tv[b+7]*v+tv[c+7]*q),0,m.th-1),e=(W*m.tw+U)*4;if(T[e+3]<min)continue;zb[k]=z;
-    let nx=tv[a+3]*u+tv[b+3]*v+tv[c+3]*q,ny=tv[a+4]*u+tv[b+4]*v+tv[c+4]*q,nz=tv[a+5]*u+tv[b+5]*v+tv[c+5]*q;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;if(nz<0){nx=-nx;ny=-ny;nz=-nz}const di=(BA[(x&3)+(y&3)*4]+.5)/16-.5,df=Math.floor(Math.max(0,nx*lx+ny*ly+nz*lz)*5+di*.9+.5)/5;let lu=.58+.16*ny+df*.5;let R=T[e],G=T[e+1],B=T[e+2];if(ve>0){const cz=R*.3+G*.55+B*.15,f=ve*.72;R=mi(R,mi(cz,158*(.4+cz/255),.45)*.86,f);G=mi(G,mi(cz,148*(.4+cz/255),.45)*.86,f);B=mi(B,mi(cz,128*(.4+cz/255),.45)*.86,f);if(pa==4){R=mi(R,184,ve*.8);G=mi(G,194,ve*.8);B=mi(B,194,ve*.8)}}
+    let nx=tv[a+3]*u+tv[b+3]*v+tv[c+3]*q,ny=tv[a+4]*u+tv[b+4]*v+tv[c+4]*q,nz=tv[a+5]*u+tv[b+5]*v+tv[c+5]*q;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;if(nz<0){if(pa==1||pa==2){nx=-nx;ny=-ny;nz=-nz}else nz=0}const di=(BA[(x&3)+(y&3)*4]+.5)/16-.5,df=Math.floor(Math.max(0,nx*lx+ny*ly+nz*lz)*5+di*.9+.5)/5;let lu=.58+.16*ny+df*.5;let R=T[e],G=T[e+1],B=T[e+2];if(ve>0){const cz=R*.3+G*.55+B*.15,f=ve*.72;R=mi(R,mi(cz,158*(.4+cz/255),.45)*.86,f);G=mi(G,mi(cz,148*(.4+cz/255),.45)*.86,f);B=mi(B,mi(cz,128*(.4+cz/255),.45)*.86,f);if(pa==4){R=mi(R,184,ve*.8);G=mi(G,194,ve*.8);B=mi(B,194,ve*.8)}}
     const hy=ly,hz=lz+1,hl=Math.hypot(lx,hy,hz),es=Math.floor(Math.pow(Math.max(0,(nx*lx+ny*hy+nz*hz)/hl),pa==4?60:26)*4+di+.5)/4*(pa==4?150:26+58*m.prata*(R+G+B>420?1:.3)),i=k*4;D[i]=R*lu+es;D[i+1]=G*lu+es;D[i+2]=B*lu+es;D[i+3]=255}}
   return D}
  // o mesmo, num canvas pronto para a ficha e o álbum
