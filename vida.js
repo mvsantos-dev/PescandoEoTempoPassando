@@ -37,6 +37,14 @@ const VIDA=(()=>{
   B.append(el('p','','Sua fama: <b>'+fmt(S.fama)+'</b>. Espécie nova, troféu, peixe devolvido e bicho grande visto de perto aumentam a fama. Fama e barco abrem os lugares, nesta ordem.'));
   REGIOES.forEach((r,n)=>{B.append(el('p','','<b>'+(n+1)+'. '+r.n+'</b>'));r.envs.forEach(um)});B.append(el('p','','<b>Água doce</b>'));[2,3].forEach(um)}
 
+ // ---------- Créditos ----------
+ // textos obrigatórios das fontes: docs/creditos.md e docs/LEIA-vida-marinha.md
+ function creditos(B,ti){ti.textContent='Créditos';const t=(a,b)=>B.append(el('div','info','<b>'+a+'</b>'+b.map(x=>'<p>'+x+'</p>').join('')));
+  t('Peixes e outros bichos',['Froese, R. e D. Pauly (eds.). FishBase, versão 04/2019. www.fishbase.org. Licença CC BY-NC 4.0.','Palomares, M.L.D. e D. Pauly (eds.). SeaLifeBase, versão 04/2019. www.sealifebase.org.','Salto da jubarte: Segre et al., 2020, eLife 9:e51760.','A licença do FishBase não permite uso comercial. Antes de vender o jogo ou pôr anúncio, peça autorização ou troque a fonte dos números.','Estilo de briga, raridade, cor, fome e preço são escolhas do jogo. O que aparece como estimado foi calculado por aproximação.','As regras de captura valem só para o jogo. Não são orientação para pesca de verdade.']);
+  t('Mapa da baía',['Costa, ilhas, rios, porto e boias: © OpenStreetMap contributors, licença ODbL 1.0.','Mangue: Global Mangrove Watch v3, ano 2020 (Bunting e outros, 2022), licença CC BY 4.0, junto com o OpenStreetMap.','Relevo: Copernicus DEM GLO-30. <small>produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved</small>','Mapa do mundo do boletim: Natural Earth, domínio público.','Não serve para navegar: as distâncias são cinco vezes menores e as profundidades são estimadas.']);
+  t('Programas usados',['PeerJS, licença MIT, liga o celular à TV. QR Code Generator for JavaScript, © 2009 Kazuhiko Arase, licença MIT. Os dois estão na pasta lib, sem mudança. QR Code é marca registrada da DENSO WAVE INCORPORATED.','Desenho, som, nomes e textos do jogo são originais.']);
+  const b=el('button','','Voltar aos ajustes');b.onclick=()=>{SND.click();G.modal='ajuste';render()};B.append(b)}
+
  // ---------- Álbum ----------
  const m1=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:v<20?1:0}),cmT=v=>v>=100?(v/100).toLocaleString('pt-BR',{maximumFractionDigits:2})+' m':m1(v)+' cm',est=(sp,k)=>sp.est&&sp.est.includes(k)?' (estimado)':'';
  const hT=h=>String(Math.floor(h)).padStart(2,'0')+'h',dT=d=>new Date(d).toLocaleDateString('pt-BR');
@@ -131,5 +139,5 @@ spheniscus-magellanicus|Pinguim-de-magalhães|Spheniscus magellanicus|c||0.7||4.
  function album(B,ti){const b=ESPECIES.base;ti.textContent='Álbum: '+b.filter(sabe).length+' de '+b.length;if(!(tab.album<=DOCE+2))tab.album=0;const abas=REGIOES.map((r,i)=>[i,r.n]);abas.push([DOCE,'Água doce e extras']);abas.push([DOCE+1,'Gigantes'],[DOCE+2,'Acontecimentos']);
   tabs(abas,tab.album,v=>{tab.album=v;sel=null});if(tab.album>DOCE){(tab.album==DOCE+1?gigantes:acontecimentos)(B);return}
   const list=tab.album==DOCE?ESPECIES.extra.filter(f=>!f.gigante):ESPECIES.da(tab.album);if(!list.includes(sel))sel=list.find(sabe)||list[0];B.append(info(sel),el('p','',list.filter(sabe).length+' de '+list.length+' nesta parte.'));grade(B,list,sabe,f=>sprite(f,Math.min(40,24+f.L*.25))[0].cv,f=>f.n)}
- return{GIG,CARTAO,cartao,ORDEM,pode,falta,grau,herda,conserta,ganha,destino,guardou,cheia,registra,avistou,sabe,lugar,dia,lugares,album,grade,info,cmT,hT,dT,get sel(){return sel},set sel(v){sel=v}};
+ return{GIG,CARTAO,cartao,ORDEM,pode,falta,grau,herda,conserta,ganha,destino,guardou,cheia,registra,avistou,sabe,lugar,dia,lugares,creditos,album,grade,info,cmT,hT,dT,get sel(){return sel},set sel(v){sel=v}};
 })();
