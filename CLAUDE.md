@@ -20,6 +20,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `casco.js`: o barco como corpo rígido (`CASCO`): 24 pontos de empuxo, massa, centro de gravidade, inércia, arrasto, vento e a água de dentro. Não usa tela; roda no node.
 - `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
 - `leve.js`: imagem leve (`LEVE`): shaders, malha do mar e ruído para WebGL 1 com pouca precisão. Só entra se a completa não abrir ou se for escolhida em Ajustes. Mudou algo visual em `primeira.js`? Mude aqui também.
+- `coisas.js`: navio, boias, toras, contêiner, gelo e gente em 3D (`COISAS`) e a névoa de sopro, borrifo e fumaça (`NEVOA`).
 - `terra.js`: a terra em 3D (`TERRA`): malha por pedaços, mangue, casas, porto, igrejas, navios e a serra no horizonte.
 - `primeira.js`: render em primeira pessoa (`FP`), passo do casco (`motion`, que chama `casco.js`), câmera e foco do E.
 - `remo.js`: barco a remo (`NAV`): remos e âncora como forças no casco, encosto nas pedras, esteira, água no barco e a troca entre remar e pescar.
@@ -110,6 +111,11 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - `ONDA` (`oceano.js`) soma ao mar o que caiu ou passou: anel, esteira de navio, pacote (onda gigante) e morro (água estufando). Quem cria é `oc.solta({...})`; cabem 4 ao mesmo tempo e a mais fraca sai.
 - A conta existe duas vezes: `ONDA.soma` (física, dentro de `oc.agua`) e `ONDA.glsl` (as duas imagens). Mudou uma, mude a outra.
 - `ONDA.H.jogo` é exagero de cinema pedido pelo usuário; `ONDA.H.real` é a estimativa do mar de verdade.
+
+## Imagem da água
+- Plano: `docs/oceano-mundial.md`. O Fresnel é o exato da água (n = 1,333) e o que é menor que um pixel vira brilho em vez de piscar (`pg`, `sg`, `lg` em `SEA_F` e em `LEVE`). Mudou uma imagem, mude a outra.
+- Efeitos que os acontecimentos ligam ficam em `FP.EFE`: `bio` e `leite` (0 a 1), `aur` (aurora), `nod` (mancha: x, z, raio, força) e `nco` (cor e espuma da borda).
+- Lâmpada que risca o mar à noite: entra na lista `luzes` de `TERRA` ou de `COISAS`. Só as quatro mais fortes aparecem.
 
 ## Vida marinha
 - Pedido e regras: `docs/PROMPT-vida-marinha.txt`. O que está pronto: `docs/progresso.md`. Escolhas: `docs/decisoes.md`.
