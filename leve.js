@@ -38,14 +38,14 @@ vec4 outc(vec3 c){float N=34.;return vec4(floor(clamp(c,0.,1.)*N+by(gl_FragCoord
  const COSTA_F=COMUM+`uniform sampler2D pano;varying vec2 u;varying vec3 d;void main(){vec4 s=texture2D(pano,u);if(s.a<=.5)discard;vec3 D=normalize(d);float em=step(s.a,.9)*nightK;vec3 c=mix(s.rgb*mix(lit,vec3(1.25),em)*(1.+flash),bot*mix(vec3(1.),lit,.5),clamp((.1+fog*.8+rain*.3)*(1.-em*.6),0.,.95));gl_FragColor=outc(iris(cortina(c,D),D));}`;
  const MAR_V=`precision highp float;attribute vec3 a,d;attribute vec4 e;${PROJ}uniform vec2 v_off,v_wo,v_wv,v_LL,v_vn;uniform float v_mt;uniform vec3 v_swk;uniform float v_tv,v_fog,v_rain,v_som[16];uniform vec4 v_sw0,v_sw1,v_sw2,v_cort;uniform mat3 v_Rb;uniform vec3 v_bp,v_ring,v_lampP;
 varying vec2 uv0,uv1,nA,nB,nC,nD,rg,lo;varying vec4 V,K,Q,M;
-float sombra(vec2 p){float x=clamp(-dot(p,v_vn)/41.6+7.5,0.,14.99);int i=int(x);return mix(v_som[i],v_som[i+1],fract(x));}
+${ONDA.glsl('v_')}float sombra(vec2 p){float x=clamp(-dot(p,v_vn)/41.6+7.5,0.,14.99);int i=int(x);return mix(v_som[i],v_som[i+1],fract(x));}
 // a: lugar e quanto a ondulação avançou no raso. e: a carta do raso naquele ponto (altura e encurtamento da onda, quebra, altura da ondulação)
 void main(){vec2 p=a.xy;float r=distance(p,cp.xz),h2=e.w*2.55;float s0=dot(v_sw0.xy,p)+v_sw0.w-v_swk.x*a.z,s1=dot(v_sw1.xy,p)+v_sw1.w-v_swk.y*a.z,s2=dot(v_sw2.xy,p)+v_sw2.w-v_swk.z*a.z,k1=exp(-r/420.),k2=exp(-r/95.);lo=vec2(e.x*2.55,e.y*2.55-1.);
- vec3 wp=vec3(p.x+d.x,d.y+(v_sw0.z*sin(s0)+v_sw1.z*sin(s1)+v_sw2.z*sin(s2))*h2,p.y+d.z);gl_Position=proj(wp);
+ vec4 ow=onda(p);vec3 wp=vec3(p.x+d.x,ow.x+d.y+(v_sw0.z*sin(s0)+v_sw1.z*sin(s1)+v_sw2.z*sin(s2))*h2,p.y+d.z);gl_Position=proj(wp);
  vec3 vc=cp-wp;V=vec4(vc/max(length(vc),.01),v_cort.w*smoothstep(v_cort.z-25.,v_cort.z+45.,dot(p,v_cort.xy)));
  K=vec4(k1,k2,exp(-r/26.),clamp(1.-exp(-r/(1500./(1.+v_fog*42.+v_rain*7.))),0.,1.));float ld=distance(wp,v_lampP);
- M=vec4((v_sw0.xy*v_sw0.z*cos(s0)+v_sw1.xy*v_sw1.z*cos(s1)+v_sw2.xy*v_sw2.z*cos(s2))*k1*h2,.5/(1.+ld*ld*.22),sombra(p));
- vec3 q=(wp-v_bp)*v_Rb;Q=vec4(clamp(q.xz,-50.,50.),wp.y,e.z);rg=clamp(wp.xz-v_ring.xy,-9.,9.);
+ M=vec4((v_sw0.xy*v_sw0.z*cos(s0)+v_sw1.xy*v_sw1.z*cos(s1)+v_sw2.xy*v_sw2.z*cos(s2))*k1*h2+ow.yz*k1,.5/(1.+ld*ld*.22),sombra(p));
+ vec3 q=(wp-v_bp)*v_Rb;Q=vec4(clamp(q.xz,-50.,50.),wp.y,max(e.z,ow.w));rg=clamp(wp.xz-v_ring.xy,-9.,9.);
  // a corrente leva a água sem parar: o que passa de uma volta inteira da textura sai aqui, antes de chegar ao pixel
  uv0=p/v_LL.x+fract(v_off/v_LL.x+v_mt);uv1=p/v_LL.y+fract(v_off/v_LL.y+v_mt);
  nA=p*.0359+fract(v_off*.0359+(-v_wo*.3+v_tv*.4)*.015625);nB=p*.0011+fract(v_off*.0011-v_wo*.0041);nC=p*.0195+fract(v_off*.0195+v_tv*.0009);

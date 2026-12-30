@@ -38,6 +38,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `painel.js`: painel de teste do clima, só com `?painel` ou Ctrl+Alt+C.
 - `api/turn.js`: função da Vercel que entrega o passe do servidor intermediário (TURN).
 - `testes/`: `node testes/mar.js` mede a altura e o período na água gerada contra o JONSWAP, mais pista, corrente, raso, mudança de vento, interpolação e coerência da água (perto de 1 minuto; rode sempre que mudar `mar.js` ou `oceano.js`); `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
+- `node testes/onda.js`: a onda da queda da baleia a 12, 20 e 50 m (altura, hora, cristas) e quanto cada barco sente; `--grafico x.svg` desenha. Rode sempre que mudar `ONDA`.
 - `node testes/barco.js`: flutuação, períodos, perda de energia, peso da pessoa e da água, remo, âncora, temporal e custo do casco (cerca de 30 s). Rode sempre que mudar `casco.js`, `remo.js` ou as medidas em `B3`. Também serve de bancada: `require` devolve o barco com o `remo.js` de verdade.
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
@@ -104,6 +105,11 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - A corrente leva a malha junto (`oc.leva`, soma em `oc.der`). Quem lê a malha usa `OFF` menos `oc.der`; no desenho isso já vem em `off`.
 - O deslocamento de lado da FFT junta a água na crista: crista pontuda, vale largo, e na crista a água anda a favor da onda. O sinal fica em `ondas` (`oceano.js`) e `testes/mar.js` confere.
 - A mesma conta da água existe em três lugares: `oc.agua`, `SEA_V` (`primeira.js`) e `LEVE.mar`. Mudou uma, mude as três, senão o barco balança numa água que não é a da tela. `mt` é o meio ponto que alinha a textura com a física.
+
+## Ondas soltas
+- `ONDA` (`oceano.js`) soma ao mar o que caiu ou passou: anel, esteira de navio, pacote (onda gigante) e morro (água estufando). Quem cria é `oc.solta({...})`; cabem 4 ao mesmo tempo e a mais fraca sai.
+- A conta existe duas vezes: `ONDA.soma` (física, dentro de `oc.agua`) e `ONDA.glsl` (as duas imagens). Mudou uma, mude a outra.
+- `ONDA.H.jogo` é exagero de cinema pedido pelo usuário; `ONDA.H.real` é a estimativa do mar de verdade.
 
 ## Vida marinha
 - Pedido e regras: `docs/PROMPT-vida-marinha.txt`. O que está pronto: `docs/progresso.md`. Escolhas: `docs/decisoes.md`.

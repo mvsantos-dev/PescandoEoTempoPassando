@@ -14,6 +14,37 @@ const abre=x=>x<.95?2.61*Math.pow(Math.max(x,.56),1.3):x<1.6?2.28*Math.pow(x,-1.
 const ABRE=[0,1].map(j=>Float32Array.from({length:322},(_,i)=>{const b=abre(i/32);return j?Math.sqrt(b/(2*Math.tanh(b*Math.PI))):b}));
 // Carta do raso: RN x RN quadrados de RP metros em volta do barco, presos ao mundo. Vale até RR metros. RM: em quantos metros a onda esquece o fundo que ficou para trás (ajuste do jogo)
 const RN=64,RP=3,RR=84,RM=60;
+// ---------- Ondas soltas ----------
+// O que cai ou passa na água manda ondas que se somam ao mar: anel (baleia, gelo), esteira (navio), pacote (onda gigante) e morro (água estufando ou afundando).
+// A conta é uma só, escrita duas vezes: ONDA.soma (física, em oc.agua) e ONDA.glsl (imagem completa e leve). Mudou uma, mude a outra: testes/onda.js compara.
+// Anel de um bicho de 30 t que cai: exagero de cinema, pedido para o jogo. H: altura da crista ao vale a 12 m. No mar de verdade seria perto de 0,2 m (estimado).
+const ONDA=(()=>{
+ const T=3.5,L=19,V=2.7,N=4,H={jogo:1.2,real:.2};
+ // esteira: num navio, a crista da ponta da cunha de Kelvin faz 35,26 graus com o rumo e a cunha abre 19,47
+ const CD=.81650,SD=.57735,CN=.33333,SN=.94281,U=L/T/CD;
+ const v=new Float64Array(7);
+ // soma as ondas de l no ponto x, z (metros a partir do barco). ex, ez: de onde o barco vê o zero das fontes. Devolve [y, ix, iz, vx, vy, vz]
+ function soma(l,x,z,ex,ez,atr){v.fill(0);for(const o of l){const t=o.t-atr,qx=x-(o.x-ex-o.mx*atr),qz=z-(o.z-ez-o.mz*atr),r=Math.max(Math.sqrt(qx*qx+qz*qz),.01);let A=forca(o,t),s,th,dx,dz,nx,nz,lado=0;
+   if(o.tipo==3){const e=A*Math.exp(-r*r/(o.r0*o.r0)),g=-2*e/(o.r0*o.r0);v[0]+=e;v[1]+=g*qx;v[2]+=g*qz;v[4]+=e/(A||1)*o.va;continue}
+   if(o.tipo==0){dx=nx=qx/r;dz=nz=qz/r;s=r-o.v*t;A*=Math.sqrt(o.r0/Math.max(r,o.r0));th=o.k*r-o.w*t+o.fa}
+   else if(o.tipo==1){const la=qx*o.dz-qz*o.dx,g=la<0?-1:1,lx=o.dz*g,lz=-o.dx*g,a=Math.abs(la),u=Math.min(1,a/o.r0);dx=o.dx*CD+lx*SD;dz=o.dz*CD+lz*SD;nx=o.dx*CN+lx*SN;nz=o.dz*CN+lz*SN;s=qx*nx+qz*nz;A*=Math.cbrt(o.r0/Math.max(a,o.r0))*u*u*(3-2*u);th=o.k*(qx*dx+qz*dz)}
+   else{const la=qx*o.dz-qz*o.dx;dx=nx=o.dx;dz=nz=o.dz;const p=qx*dx+qz*dz;s=p-o.v*t;A*=Math.exp(-la*la/(o.r0*o.r0));lado=-2*la/(o.r0*o.r0);th=o.k*p-o.w*t}
+   const sg=(s>0?.9:2)*6.283185/o.w*o.v,E=A*Math.exp(-s*s/(sg*sg)),dE=-2*s/(sg*sg)*E,c=Math.cos(th),n=Math.sin(th),c2=.5*o.k*E*E,d=-o.k*(E*n+2*c2*2*n*c);
+   v[0]+=E*c+c2*(2*c*c-1);v[1]+=d*dx+dE*c*nx+lado*E*c*o.dz;v[2]+=d*dz+dE*c*nz-lado*E*c*o.dx;v[4]+=-d*o.w/o.k-dE*c*o.v;const h=E*c*o.w;v[3]+=h*dx;v[5]+=h*dz}
+  return v}
+ // amplitude agora: cresce no começo e some no fim
+ const forca=(o,t)=>t<=0?0:o.tipo==3?o.A:o.A*Math.min(1,t/o.sobe)*Math.max(0,Math.min(1,(o.dura-t)/8));
+ // p: prefixo dos nomes, quando o shader de vértice e o de pixel têm precisões diferentes
+ const glsl=(p='')=>`uniform vec4 ${p}oa[4],${p}ob[4],${p}od[4];
+vec4 onda(vec2 p){vec4 S=vec4(0.);for(int i=0;i<4;i++){vec4 a=${p}oa[i],b=${p}ob[i],d=${p}od[i];if(d.x<0.)continue;vec2 q=p-a.xy,di,dn;float r=max(length(q),.01),A=a.w,s,th,fo=0.,ld=0.;
+ if(d.x>2.5){float e=A*exp(-r*r/(b.w*b.w));S+=vec4(e,-2.*e/(b.w*b.w)*q,d.y*smoothstep(1.,.25,r/max(d.w,.01)));continue;}
+ if(d.x<.5){di=q/r;dn=di;s=r-b.z*a.z;A*=sqrt(b.w/max(r,b.w));th=b.x*r-b.y*a.z+d.z;fo=d.y*smoothstep(1.,.25,r/max(d.w,.01));}
+ else if(d.x<1.5){float la=q.x*d.z-q.y*d.y,h=abs(la);vec2 l=vec2(d.z,-d.y)*(la<0.?-1.:1.);di=d.yz*${CD.toFixed(5)}+l*${SD};dn=d.yz*${CN}+l*${SN};s=dot(q,dn);A*=pow(b.w/max(h,b.w),.333333)*smoothstep(0.,b.w,h);th=b.x*dot(q,di);float u=dot(q,d.yz);fo=smoothstep(d.w,d.w*.3,h)*smoothstep(2.,-6.,u)*exp(min(u,0.)/220.)*.9;}
+ else{float la=q.x*d.z-q.y*d.y,u=dot(q,d.yz);di=dn=d.yz;s=u-b.z*a.z;A*=exp(-la*la/(b.w*b.w));ld=-2.*la/(b.w*b.w);th=b.x*u-b.y*a.z;}
+ float g=(s>0.?.9:2.)*6.283185/b.y*b.z,E=A*exp(-s*s/(g*g)),dE=-2.*s/(g*g)*E,c=cos(th),n=sin(th),c2=.5*b.x*E*E;if(d.x>1.5)fo=d.w*smoothstep(.45,.95,E*c/max(a.w,.01));
+ S+=vec4(E*c+c2*(2.*c*c-1.),-b.x*(E*n+4.*c2*n*c)*di+dE*c*dn+ld*E*c*vec2(d.z,-d.y),fo);}return S;}
+`;
+ return{T,L,V,H,N,U,soma,forca,glsl}})();
 class Ocean{
  constructor(N){this.N=N;this.c=[0,1].map(()=>({L:1,h0:new Float32Array(N*N*4),w:new Float32Array(N*N),kx:new Float32Array(N*N),kz:new Float32Array(N*N),ki:new Float32Array(N*N),A:new Float32Array(N*N*2),tx:new Float32Array(N*N*4),sl:new Float32Array(N*N*4),fo:new Float32Array(N*N)}));
   // três estados em rodízio: ea (passou), eb (vem aí) e ec (sendo calculado). tx e sl são a mistura que vai para o desenho
@@ -25,7 +56,7 @@ class Ocean{
   // der: quanto a corrente já levou a água, em metros. A onda viaja na água, então ela vai junto
   this.der={x:0,z:0};
   // carta do raso. ra: altura da onda do vento, quanto ela avançou (m), altura da ondulação, quanto ela avançou (m). rb: quebra, encurtamento da onda, vaivém e encurtamento da ondulação
-  this.ra=new Float32Array(RN*RN*4);this.rb=new Float32Array(RN*RN*4);this.rx=new Int32Array(RN*RN);this.rz=new Int32Array(RN*RN);this.raso=false;this.rp=this.rq=this.rv=0;this.rs=new Float64Array(6);this.ven=[0,-1];this.vel=[0,-1];this.lo=new Float64Array(16);this.lo[0]=this.lo[6]=1}
+  this.ra=new Float32Array(RN*RN*4);this.rb=new Float32Array(RN*RN*4);this.rx=new Int32Array(RN*RN);this.rz=new Int32Array(RN*RN);this.raso=false;this.rp=this.rq=this.rv=0;this.rs=new Float64Array(6);this.on=[];this.atr=0;this.oU={oa:new Float32Array(16),ob:new Float32Array(16),od:new Float32Array(16)};this.ven=[0,-1];this.vel=[0,-1];this.lo=new Float64Array(16);this.lo[0]=this.lo[6]=1}
  // seed: sorteio das fases (fica fixo); h: profundidade (m); L1: tamanho da malha maior (m)
  // As fases nunca mudam. O tempo só mexe na amplitude de cada onda (espectro), então o mar cresce, encurta e vira sem salto.
  build(seed,h,L1){const N=this.N,R=rng(seed),ga=()=>Math.sqrt(-2*Math.log(Math.max(R(),1e-6)))*Math.cos(6.2832*R());this.h=h;for(let i=0;i<6;i++)R();this.nor=0;this.der.x=this.der.z=0;
@@ -94,18 +125,28 @@ class Ocean{
     let F=fo[q]*dec;const nw=(qb-J)*2.4;if(nw>F)F=nw>1?1:nw;fo[q]=F;const p=q*4;tx[p]=A[q*2+1];tx[p+1]=A[q*2];tx[p+2]=B[q*2+ci];tx[p+3]=F;sl[p]=sx;sl[p+1]=sz;sl[p+2]=((1+zz)*sx-xz*sz)*k;sl[p+3]=((1+xx)*sz-xz*sx)*k}}}
  fatiar(i,e,dt){if(i<2)this.ondas(i,e.t);else if(i<8)this.fft([this.c[0].A,this.c[1].A,this.B][(i-2)>>1],i&1);else this.malha(i-8,dt,e.g[i-8])}
 
+ // ---------- Ondas soltas (ONDA) ----------
+ // x, z: lugar no mundo. tipo 0 anel, 1 esteira (dir: rumo do navio), 2 pacote (dir: para onde vai), 3 morro. H: altura a r0 metros. foam: raio da espuma e quanto dela
+ // O objeto devolvido é vivo: quem chamou pode mudar A, espuma ou o lugar enquanto ela durar. mx, mz: a fonte anda, em m/s
+ solta(o){const tipo=o.tipo||0,T=o.T||ONDA.T,L=o.L||ONDA.L,d=o.dir||0,w={tipo,t:0,T,L,k:2*Math.PI/L,w:2*Math.PI/T,v:o.v||(tipo==1?ONDA.U/3*(L/T)/(ONDA.L/ONDA.T):tipo==2?L/T/2:ONDA.V),r0:o.r0||12,H:o.H,A:tipo==3?o.H:o.H*.517,dx:Math.sin(d),dz:Math.cos(d),mx:o.mx||0,mz:o.mz||0,va:0,sobe:o.sobe||1.2,dura:o.dura||90,fr:o.fr||0,fi:o.fi||0,x:o.x-this.der.x,z:o.z-this.der.z};
+  // as cristas andam o dobro do grupo. A fase é escolhida para a maior delas passar pelo barco bem no auge do grupo
+  {const d=Math.hypot(o.x-OFF.x,o.z-OFF.z);w.fa=(w.w*d/w.v-w.k*d)%(2*Math.PI)}
+  if(tipo==1&&!o.mx){const u=3*w.v;w.mx=w.dx*u;w.mz=w.dz*u}if(this.on.length>=ONDA.N){let j=0;this.on.forEach((q,i)=>{if(ONDA.forca(q,q.t)<ONDA.forca(this.on[j],this.on[j].t))j=i});this.on.splice(j,1)}this.on.push(w);return w}
+ // o que vai para a placa: as ondas soltas no instante do desenho
+ ondaU(){const{oa,ob,od}=this.oU,ex=OFF.x-this.der.x,ez=OFF.z-this.der.z,a=this.atr;for(let i=0;i<4;i++){const o=this.on[i],j=i*4;if(!o||o.t-a<=0){od[j]=-1;continue}const t=o.t-a;oa[j]=o.x-ex-o.mx*a;oa[j+1]=o.z-ez-o.mz*a;oa[j+2]=t;oa[j+3]=ONDA.forca(o,t);ob[j]=o.k;ob[j+1]=o.w;ob[j+2]=o.v;ob[j+3]=o.r0;od[j]=o.tipo;const f=o.tipo==0||o.tipo==3;od[j+1]=f?o.fi:o.dx;od[j+2]=o.tipo==0?o.fa:o.dz;od[j+3]=o.fr}return this.oU}
+
  // ---------- Relógio do mar ----------
  // começa do zero com dois estados prontos. antes: segundos simulados para a espuma já existir
  inicia(antes=0){this.t=0;this.f=0;this.des=false;const p=this.pas;for(let t=-Math.round(antes/p);t<2;t++){const e=t==0?this.ea:this.eb;e.t=t*p;for(let i=0;i<10;i++)this.fatiar(i,e,p)}this.ec.t=2*p;this.fatia=0;return this}
  // anda h segundos. Devolve true quando um estado novo vai começar: é a hora de mudar o espectro
- anda(h){this.t+=h;let v=false;if(this.t>=this.eb.t){this.adianta(1);const a=this.ea;this.ea=this.eb;this.eb=this.ec;this.ec=a;a.t=this.eb.t+this.pas;this.fatia=0;v=true}this.f=(this.t-this.ea.t)/(this.eb.t-this.ea.t);return v}
+ anda(h){this.t+=h;let v=false;if(this.on.length){for(const o of this.on){o.t+=h;o.x+=o.mx*h;o.z+=o.mz*h}if(this.on.some(o=>o.t>=o.dura))this.on=this.on.filter(o=>o.t<o.dura)}if(this.t>=this.eb.t){this.adianta(1);const a=this.ea;this.ea=this.eb;this.eb=this.ec;this.ec=a;a.t=this.eb.t+this.pas;this.fatia=0;v=true}this.f=(this.t-this.ea.t)/(this.eb.t-this.ea.t);return v}
  // faz as fatias até a parte q do próximo estado (0 a 1)
  adianta(q){const n=Math.min(10,Math.ceil(q*10)),e=this.ec;while(this.fatia<n)this.fatiar(this.fatia++,e,e.t-this.eb.t)}
  // chamado uma vez por quadro: divide a conta pelo tempo que falta
  trabalha(dt){this.adianta((this.t+dt-this.ea.t)/(this.eb.t-this.ea.t))}
  // desenho: água de um instante atras segundos antes do relógio. fim() devolve a física ao presente
- mistura(atras){const f=this.f=(this.t-atras-this.ea.t)/(this.eb.t-this.ea.t),n=this.N*this.N*4;for(let i=0;i<2;i++){const c=this.c[i],a=this.ea.g[i],b=this.eb.g[i],T=c.tx,S=c.sl,ta=a.tx,tb=b.tx,sa=a.sl,sb=b.sl;for(let q=0;q<n;q++)T[q]=ta[q]+(tb[q]-ta[q])*f;for(let q=0;q<n;q+=4){S[q]=sa[q]+(sb[q]-sa[q])*f;S[q+1]=sa[q+1]+(sb[q+1]-sa[q+1])*f}}this.des=true}
- fim(){this.des=false;this.f=(this.t-this.ea.t)/(this.eb.t-this.ea.t)}
+ mistura(atras){this.atr=atras;const f=this.f=(this.t-atras-this.ea.t)/(this.eb.t-this.ea.t),n=this.N*this.N*4;for(let i=0;i<2;i++){const c=this.c[i],a=this.ea.g[i],b=this.eb.g[i],T=c.tx,S=c.sl,ta=a.tx,tb=b.tx,sa=a.sl,sb=b.sl;for(let q=0;q<n;q++)T[q]=ta[q]+(tb[q]-ta[q])*f;for(let q=0;q<n;q+=4){S[q]=sa[q]+(sb[q]-sa[q])*f;S[q+1]=sa[q+1]+(sb[q+1]-sa[q+1])*f}}this.des=true}
+ fim(){this.des=false;this.atr=0;this.f=(this.t-this.ea.t)/(this.eb.t-this.ea.t)}
 
  // ---------- A água num ponto ----------
  // Única porta para saber da água: barco, remo, boia, linha, itens e marcas perguntam aqui. x, z: metros a partir do barco.
@@ -121,6 +162,7 @@ class Ocean{
   y*=am;ix*=am;iz*=am;vx*=iv*this.lam;vy*=iv;vz*=iv*this.lam;
   if(raso){const s=(ix*ux+iz*uz)*a0;ix=ix*a0+s*l[4]+y*l[2];iz=iz*a0+s*l[5]+y*l[3];y*=a0;vx*=a0;vy*=a0;vz*=a0}
   const b0=l[6],Ws=l[7],cs=l[12];for(let i=0;i<3;i++){const s=this.sw[i],o=this.so[i],F=s[0]*x+s[1]*z+s[3]-o.k*Ws,sn=Math.sin(F),h=s[2]*b0,cs1=Math.cos(F)*h,u=h*sn*cs;y+=h*sn;ix+=cs1*s[0];iz+=cs1*s[1];vy+=cs1*o.w;vx-=u*o.ux;vz-=u*o.uz;if(raso){const p=s[2]*sn,q=cs1*o.k;ix+=p*l[8]-q*l[10];iz+=p*l[9]-q*l[11]}}
+  if(this.on.length){const o=ONDA.soma(this.on,x,z,OFF.x-this.der.x,OFF.z-this.der.z,this.atr);y+=o[0];ix+=o[1];iz+=o[2];vx+=o[3];vy+=o[4];vz+=o[5]}
   r.y=y;r.ix=ix;r.iz=iz;r.vx=vx+this.cor[0];r.vy=vy;r.vz=vz+this.cor[1];return r}
 }
 
