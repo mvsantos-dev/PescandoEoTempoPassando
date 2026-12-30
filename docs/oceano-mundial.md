@@ -338,3 +338,16 @@ Pedido depois do plano acima. Material de apoio: `docs/reflexos-agua.md`. Ele fa
 Ordem: luz e cor, inclinação da água, espelho em água calma, céu em mar aberto, crista que tapa, e só então SSR.
 
 Prova: os oito critérios do fim de `docs/reflexos-agua.md`, fotos antes e depois no porto de dia e de noite, em mar aberto e na onda grande, e o tempo por quadro (mediana e percentil 95) de cada passo. Faltou desempenho: primeiro sai objeto do espelho, depois resolução. O espelho nunca atualiza menos que a tela, senão treme contra o casco.
+
+### O que ficou pronto
+
+Nas duas imagens: espelho planar com terra, porto, navios, boias, bichos e coisas; céu mais borrado onde a água está arrepiada; Sol e Lua sem risco quando a serra os tapa; crista que esconde o céu baixo e o reflexo; lâmpadas do porto, do terminal de Antonina e das boias riscando a água à noite. O reflexo por espaço de tela ficou de fora: o espelho já cobre o que se vê, e ele custaria mais uma leitura por ponto.
+
+Tempo por quadro, mediana e percentil 95 em ms, medido na mesma sessão e alternando, **sem placa de vídeo** (não serve para prever o tempo numa placa ou na TV, só para comparar um passo com o outro):
+
+| Cena | Sem | Com espelho | Com espelho e crista |
+|---|---|---|---|
+| Completa, porto | 126 / 190 | 150 / 217 | 165 / 205 |
+| Completa, mar aberto | 141 / 181 | 142 / 179 | 150 / 198 |
+| Leve, porto | 52 / 68 | 57 / 82 | 57 / 68 |
+| Leve, mar aberto | 40 / 45 | 41 / 56 | 41 / 58 |

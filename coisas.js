@@ -59,7 +59,7 @@ const COISAS=(()=>{
  function desenha(t){for(const c of L){const X=c.x-OFF.x,Z=c.z-OFF.z,D=Math.hypot(X,Z);if(D>(c.longe||1500))continue;let y=c.y,ix=0,iz=0;const T=TAM[c.k]*(c.k=='placa'?c.e*.3:1);
    if(T){const a=FP.agua(X+T/2,Z),a0=a.y,b0=FP.agua(X-T/2,Z).y,d0=FP.agua(X,Z+T/2).y,e0=FP.agua(X,Z-T/2).y;y+=(a0+b0+d0+e0)/4;ix=(a0-b0)/T;iz=(d0-e0)/T}
    let m=t.mul(t.mul(t.rx(iz),t.rz(-Math.atan(ix))),t.ry(c.g));if(c.tomba)m=t.mul(m,t.rz(c.tomba));if(c.pe)m=t.mul(m,t.rx(c.pe));const ey=c.ey||c.e;m=m.map((v,i)=>v*(i>2&&i<6?ey:c.e));
-   if(c.k=='barco'){const s=t.mul(m,[1,0,0,0,1,0,0,0,1]);t.pinta(malha('gente'+(Math.sin(G.t*7)>0?1:0),t.vao),s,[X+m[3]*1+m[6]*2,y+m[4]*1+m[7]*2,Z+m[5]*1+m[8]*2])}
-   t.pinta(malha(c.k,t.vao),m,[X,y,Z])}}
+   if(c.k=='barco'){const s=t.mul(m,[1,0,0,0,1,0,0,0,1]);t.pinta(malha('gente'+(Math.sin(G.t*7)>0?1:0),t.vao),s,[X+m[3]*1+m[6]*2,y+m[4]*1+m[7]*2,Z+m[5]*1+m[8]*2],y-c.y)}
+   t.pinta(malha(c.k,t.vao),m,[X,y,Z],y-c.y)}}
  const campos=()=>{const l=[];for(const c of L)l.push([c,'x'],[c,'z'],[c,'g',1]);return l};
  return{poe,tira,passo,desenha,malha,campos,limpa(){L=[]},get lista(){return L},get luzes(){const o=[];for(const c of L)if(c.luz)for(const l of c.luz){const s=Math.sin(c.g),k=Math.cos(c.g);o.push(Object.assign(l,{x:c.x+l.p[0]*k+l.p[2]*s,y:c.y+l.p[1],z:c.z-l.p[0]*s+l.p[2]*k}))}return o},solta(){M={}}}})();
