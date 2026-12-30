@@ -7,7 +7,7 @@
 // a: quantos arremessos fez com o movimento, f: força do último (0 a 1), h: quantas fisgadas}. São contas, e não avisos soltos,
 // porque um envio pode se perder: o próximo traz a mesma conta e nada fica para trás.
 // O movimento é reconhecido no celular. Assim o arremesso e a fisgada chegam prontos, mesmo com a rede lenta.
-// A TV responde {e: estado do jogo, r: remando (1), pescando (0) ou sem remos (-1), p: o que o Pegar faz agora, l: rede lenta, e na briga k: ordem, q: 1 se é para aliviar, T: tensão, v: fôlego}.
+// A TV responde {e: estado do jogo, r: remando (1), pescando (0) ou sem remos (-1), i: o que a mão deve sentir (conta e letra), p: o que o Pegar faz agora, l: rede lenta, e na briga k: ordem, q: 1 se é para aliviar, T: tensão, v: fôlego}.
 const CEL=(()=>{
  const GUARDA='mare-funda-celular';                       // só o código, fora do save do jogo
  const VARA_CIMA=.75,VARA_BAIXO=.34;                      // quanto a vara sobe e desce na tela, em radianos
@@ -88,9 +88,16 @@ const CEL=(()=>{
   if(G.st=='fly'||rema)dy*=1-lerp(dt,1.5);
   if(briga)G.lean=puxa(x)*k;else{LK.ty=mira(x)*k*(rema?.45:1);LK.tp=clamp(alto(y)*k+dy,-.85,.4)}}
 
+ // ---------- O que a mão sente ----------
+ // Uma letra por acontecimento, com uma conta na frente para o celular saber que é novo. As letras estão em tato.js
+ let ev=0,letra='',eA='',nA=0,cheia=false,pulou=false,pas=[0,0],rT=0;
+ function sente(){const d=k=>{ev++;letra=k},e=G.st;if(e!=eA){if(e=='bite')d('b');else if(e=='fight')d('f');else if(e=='fly')d('l');else if(e=='sink'&&eA=='fly')d('s');else if(eA=='fight')d(G.modal=='card'?'v':'q');eA=e}
+  const n=e=='nibble'?G.nj||0:0;if(n>nA+.01)d('n');nA=n;const c=e=='charge'&&G.pow>.93;if(c&&!cheia)d('p');cheia=c;const j=e=='fight'&&G.F&&G.F.jump>0;if(j&&!pulou)d('x');pulou=j;
+  if(NAV.remo){const p=NAV.remos.map(o=>o.na>.4?1:0);if(p.some((v,i)=>v&&!pas[i])&&G.t-rT>.6){rT=G.t;d('r')}pas=p}}
+
  // ---------- O que o celular precisa saber ----------
  function conta(t){if(est.st!='ligado')return;const a=est.atraso||0;lento=a>(lento?60:90);
-  const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal||menu?'tela':G.st,r:NAV.pode()?NAV.remo?1:0:-1,l:lento?1:0},p=pegar();if(p)o.p=p;if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
+  const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal||menu?'tela':G.st,r:NAV.pode()?NAV.remo?1:0:-1,l:lento?1:0},p=pegar();sente();if(p)o.p=p;if(ev)o.i=ev+letra;if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
   const s=JSON.stringify(o),mudou=s!=dito;if(!mudou&&t-disse<(F?100:600)||t-disse<30)return;if(F){o.T=Math.round(F.T*100)/100;o.v=Math.round(F.stam*100)/100}dito=s;disse=t;lig.envia(o)}
 
  // ---------- Conexão ----------

@@ -24,6 +24,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `tv.js`: celular no lado do jogo (`CEL`): painel em Ajustes, aviso na tela, inclinação aplicada na vara e botões.
 - `compat.js`: aviso na tela inicial quando a primeira pessoa ou o WebRTC não abrem. JavaScript antigo de propósito, para rodar em TV velha.
 - `controle.html` e `controle.js`: página do celular, aberta em `/controle`.
+- `tato.js`: o que a mão sente no celular (`TATO`): vibração e som. Só na página do celular.
 - `painel.js`: painel de teste do clima, só com `?painel` ou Ctrl+Alt+C.
 - `api/turn.js`: função da Vercel que entrega o passe do servidor intermediário (TURN).
 - `testes/`: `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar.
@@ -59,12 +60,12 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Levantar o celular arma a vara (`G.arma`) e trava a mira, para o braço não desviar o arremesso. O alvo na água (`alvo` em `primeira.js`) só aparece com o celular no comando e usa a mesma conta do voo da isca.
 - Botão grande: segurar age, deslizar vira a vista. Na briga e no remo, deslizar soma com a inclinação. Quem joga olha para a TV: nada no celular pode exigir pontaria.
 - Menus: o botão Menu e o deslizar andam pelos botões da tela (`anda` em `tv.js`).
+- Tato: a TV manda uma letra por acontecimento (`sente` em `tv.js`) e o celular vibra e toca um som curto (`tato.js`). No iPhone o Safari não tem `navigator.vibrate`, e o truque do interruptor escondido parou no iOS 26.5: lá, quem faz o papel é o som grave do alto-falante.
 - Arremesso e fisgada são reconhecidos no celular (`gesto` em `controle.js`), pela velocidade com que a ponta desce ou sobe. A TV recebe contas (`a`, `h`), que aguentam envio perdido.
 - A TV manda ao celular o estado, a ordem da briga, a tensão e o fôlego (`conta` em `tv.js`).
 
 ### Ideias para depois, só quando pedirem
 - Recolher com giro.
-- Vibrar na mordida com `navigator.vibrate` (Android; o Safari do iPhone não oferece).
 - Testar o desempenho no navegador da TV. Alternativa segura: notebook no HDMI.
 
 ## Mundo e clima

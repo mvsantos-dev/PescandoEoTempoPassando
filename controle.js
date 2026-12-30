@@ -72,13 +72,15 @@ const envia=x=>{if(lig&&st=='ligado')lig.envia({n:++n,...x,s,c,p,r,a,f,h,o,k})};
 let saidas=[]; // horário dos últimos 30 envios: garante o limite mesmo se o relógio do navegador oscilar
 function inclinou(i){const t=performance.now();if(tv.l&&++meio%2)return; // rede lenta: metade dos envios, para não formar fila
  if(st!='ligado'||saidas.length>29&&t-saidas[0]<1000)return;saidas.push(t);if(saidas.length>30)saidas.shift();envia(i)}
+setInterval(()=>{if(st=='ligado')TATO.segue(tv,s)},16);
 setInterval(()=>inclinou({...saida(),u:Math.round(ux*1000)/1000,v:Math.round(uy*1000)/1000}),INTERVALO);
 
 // ---------- Telas ----------
 // O botão grande diz o que faz agora. Na briga ele repete a ordem da TV, com a barra de tensão e o fôlego do peixe
 const FAZ={idle:['Arremessar','segure e solte, ou jogue o celular como uma vara. Deslize para olhar em volta'],charge:['Solte!','quando o alvo na água estiver no lugar'],fly:['Arremessando',''],sink:['Espere…','quando a boia afundar, puxe o celular ou toque. Segurar sobe a linha'],haul:['Puxar','segure'],card:['Escolher','deslize para mudar, toque para confirmar'],tela:['Escolher','deslize para mudar, toque para confirmar'],menu:['Jogar',''],trip:['Viajando','']};
 FAZ.nibble=['Espere…','está beliscando'];FAZ.bite=['Fisgar!','toque, ou puxe o celular para cima'];
-function dados(m){if(!m.e)return;const de=tv;tv=m;const b=$('#segurar'),F=m.e=='fight',[t,d]=F?[m.k||'Recolha!',/Incline/.test(m.k)?'ou deslize o dedo para lá':/Solte/.test(m.k)?'tire o dedo':/Cuidado/.test(m.k)?'o peixe vai puxar':'segure o botão']:m.r==1&&m.e=='idle'?['Remar','segure. Incline ou deslize para virar']:FAZ[m.e]||FAZ.idle;
+let sentiu=null;
+function dados(m){if(!m.e)return;const de=tv;tv=m;const i=m.i||'';if(i!==sentiu){if(sentiu!==null)TATO.toca(i.slice(-1));sentiu=i}const b=$('#segurar'),F=m.e=='fight',[t,d]=F?[m.k||'Recolha!',/Incline/.test(m.k)?'ou deslize o dedo para lá':/Solte/.test(m.k)?'tire o dedo':/Cuidado/.test(m.k)?'o peixe vai puxar':'segure o botão']:m.r==1&&m.e=='idle'?['Remar','segure. Incline ou deslize para virar']:FAZ[m.e]||FAZ.idle;
  if(m.e!=de.e||m.r!=de.r){
   if(m.e=='charge')desde={x:L,y:Y};
   if(m.e=='fly'){if(!preso)preso=desde?{x:desde.x+(L-desde.x)*.5,y:desde.y}:{x:L,y:Y};if(!zeraEm)zeraEm=performance.now()+450}
@@ -101,7 +103,7 @@ function mudou(e){const antes=st;st=e.st;const porque=(e.motivo?e.motivo+' '+e.d
 async function comecar(){const cod=Remoto.limpa($('#codigo').value);$('#codigo').value=cod;$('#codigo').blur();
  if(cod.length<4){aviso('Digite os 4 caracteres que aparecem na TV.',true);return}
  if(Remoto.falta()){aviso('Este navegador não tem WebRTC. Atualize o celular ou use outro navegador.',true);return}
- const b=$('#comecar');b.disabled=true;const erro=await permite();if(erro){b.disabled=false;aviso(erro,true);return}
+ TATO.abre();const b=$('#comecar');b.disabled=true;const erro=await permite();if(erro){b.disabled=false;aviso(erro,true);return}
  acesa();inicio=performance.now();
  let quem='';try{quem=localStorage.getItem('mare-funda-quem')||'';if(!quem){quem=Math.random().toString(36).slice(2,12);localStorage.setItem('mare-funda-quem',quem)}}catch(e){quem=Math.random().toString(36).slice(2,12)}
  if(lig)lig.fecha();st='';lig=Remoto.celular({codigo:cod,quem,estado:mudou,dados})}
@@ -125,10 +127,13 @@ $('#pegar').addEventListener('pointerdown',e=>{e.preventDefault();if(e.currentTa
 $('#remar').addEventListener('pointerdown',e=>{e.preventDefault();if(e.currentTarget.disabled)return;r++;envia()});
 $('#menu').addEventListener('pointerdown',e=>{e.preventDefault();if(e.currentTarget.disabled)return;k++;envia()});
 $('#centro').addEventListener('pointerdown',e=>{e.preventDefault();zera();if(cru)base=cru.p;o++;envia(saida())});
+const rotulo=()=>{const b=$('#tato');b.textContent=(TATO.vibra?'Vibrar: ':'Som: ')+(TATO.on?'sim':'não');b.setAttribute('aria-pressed',TATO.on)};
+$('#tato').addEventListener('click',()=>{TATO.troca();rotulo()});rotulo();
+addEventListener('pointerdown',()=>TATO.abre(),true);addEventListener('touchend',()=>TATO.abre(),true); // o iPhone às vezes suspende o som: qualquer toque acorda
 $('#comecar').addEventListener('click',comecar);
 $('#codigo').addEventListener('keydown',e=>{if(e.key=='Enter')comecar()});
 addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)solta();else if(lig)acesa()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){solta();TATO.cala()}else if(lig)acesa()});
 
 const doLink=()=>{const h=Remoto.limpa(location.hash.slice(1)||new URLSearchParams(location.search).get('c'));if(h&&!lig){$('#codigo').value=h}};
 addEventListener('hashchange',doLink);doLink();
