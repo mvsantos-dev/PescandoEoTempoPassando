@@ -99,7 +99,7 @@ const PESCA=(()=>{
   // para quem não consegue o puxão rápido: segurar o botão enquanto ele leva também fisga
   I.fs=S.fs&&seg&&r.st=='leva'&&(!S.anz||S.bait=='colher')?I.fs+dt:0;if(I.fs>.35&&M.certa){decide(M.certa,1);if(!I)return}
   acompanha(dt);
-  const st=r.st=='leva'?'bite':r.st=='belisca'?'nibble':'sink';if(st!=G.st)G.st=st;if(r.sinal)sinal(r.sinal);if(r.roubou)S.isca0=1;
+  const st=r.st=='leva'?'bite':r.st=='belisca'?'nibble':'sink';if(st!=G.st)G.st=st;if(st!='sink'&&!I.tocou){I.tocou=1;RITMO.contato(S.saida)}if(r.sinal)sinal(r.sinal);if(r.roubou)S.isca0=1;
   if(pend&&G.t>=pend.t){const f=pend.f;pend=null;decide(f)}}
  // o chumbo lê o fundo. Cada pedaço de chão tem sempre a mesma pedra ou a mesma lama: passar de novo no mesmo rumo repete a leitura
  function chao(dt){I.tq*=Math.exp(-dt*15);if(!I.noFundo||I.solta||!I.lug)return;const pd=I.lug.pedra,X=Math.round((I.x+OFF.x)/1.1),Z=Math.round((I.z+OFF.z)/1.1),k=X+'/'+Z;I.arr[pd>.4?1:0]+=I.vh*dt;if(k==I.gr)return;const ini=!I.gr;I.gr=k;if(ini)return;
@@ -208,7 +208,7 @@ const PESCA=(()=>{
  function acaba(m){const o=ficha,p=B.p.slice();SND.canta(0,true);G.F=null;G.hot=false;G.w0=true;if(m=='pegou'){if(!o.treino){const e=enxame&&enxame.sp==o.sp?enxame.n-1:B.mais;enxame=e>0?{sp:o.sp,n:e,env:S.env,t:G.t,x:p[0]+OFF.x,z:p[2]+OFF.z}:null}
    conves={t:0,sp:o.sp,kg:o.kg,comp:B.comp,o,rot:rnd(6),pul:0,vy:0,y:0,x:.05};G.st='deck';anota({sp:o.sp,kg:o.kg,m,t:B.t,mx:B.mx,f:o.fuga?1:0});B2=B;B=null;fr=.25;dz++;return}
   const arrebentou=LINHA_FOI.test(m);if(arrebentou){SND.snap();sente('o');if(!o.treino)ENCONTROS.perdeu()}else{SND.solta();sente('e')}
-  mostra(m,3.3);anota({sp:o.sp,kg:o.kg,m,t:B.t,mx:B.mx,f:o.fuga?1:0,...(B.causa?{c:B.causa}:{}),...(B.visto||o.treino||o.fuga&&!o.fuga.nv?{}:{nv:1})});
+  RITMO.perdeu(o.treino?null:S.saida,o.sp,o.kg,m,B.causa,B.visto);mostra(m,3.3);anota({sp:o.sp,kg:o.kg,m,t:B.t,mx:B.mx,f:o.fuga?1:0,...(B.causa?{c:B.causa}:{}),...(B.visto||o.treino||o.fuga&&!o.fuga.nv?{}:{nv:1})});
   if(!o.treino){S.combo=0;useBait();if(/roubado|cabeca/.test(m)){if(o.fuga)S.fuga=S.fuga.filter(x=>x!=o.fuga)}else foge(o,m,p)}B2=B;B=null;G.f=null;G.lean=0;G.st='idle';fr=.25;dz++;save();hud();dock();if(o.treino)depois(3400)}
  let B2=null;
  // o que escapou fica onde estava, com o anzol na boca se a linha arrebentou
@@ -223,11 +223,11 @@ const PESCA=(()=>{
   if(c.t>(NAMAO.jeito(c.kg)=='a'?.2:3.8))carta()}
  const qual=(sp,k)=>{if(!sp.cm)return Math.pow(clamp((k-sp.kg[0])/(sp.kg[1]-sp.kg[0]),0,1),1/1.15);let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;ESPECIES.peso(sp,m)<k?a=m:b=m}return(a+b)/2};
  function carta(){const c=conves,sp=SP[c.sp],q=qual(sp,c.kg),o=c.o;G.held=false;conves=null;G.f=G.F=null;G.st='idle';const cm=Math.round(c.comp*100),tr=o.treino,f=o.fuga;let neu=false,rec=false;
-  if(!tr){const g=VIDA.registra(sp,c.kg,q,false);neu=g.neu;rec=g.rec;S.combo++;S.best=Math.max(S.best,S.combo);S.catches++;ENCONTROS.peixe();LUGAR.pescou();useBait();if(f)S.fuga=S.fuga.filter(x=>x!=f);prog('fish',{sp,st:stars(q)});addXP(Math.round(E.xp*[1,1.7,3,6,12][sp.r]*(neu?2:1)*(c.kg>PEIXE[c.sp].portes[2]?2:1)));save()}
+  if(!tr){const g=VIDA.registra(sp,c.kg,q,false);neu=g.neu;rec=g.rec;S.combo++;S.best=Math.max(S.best,S.combo);S.catches++;RITMO.pegou(S.saida,sp.id,c.kg);ENCONTROS.peixe();LUGAR.pescou();useBait();if(f)S.fuga=S.fuga.filter(x=>x!=f);prog('fish',{sp,st:stars(q)});addXP(Math.round(E.xp*[1,1.7,3,6,12][sp.r]*(neu?2:1)*(c.kg>PEIXE[c.sp].portes[2]?2:1)));save()}
   const p=Math.round(price(sp,q,false)*(1+Math.min(10,Math.max(0,S.combo-1))*.08)*(1+BOATS[S.boat].b));SND.win(sp.r);rede=null;
   NAMAO.pega({sp,q,sh:false,kg:c.kg,c:cm,comp:c.comp,p,cb:(1+Math.min(10,Math.max(0,S.combo-1))*.08)*(1+BOATS[S.boat].b),neu,rec,fuga:f,treino:tr&&{outra:()=>treina(c.sp,treino&&treino.kg),para:()=>{para();SND.click()}},de:NAMAO.pose(c)})}
  // o que você solta também cresce por aqui
- function solta(c,quieto){const e=[Math.sin(FP.look.y+FP.st.yaw)*3+OFF.x,Math.cos(FP.look.y+FP.st.yaw)*3+OFF.z];if(!quieto||!FP.ok||!S.view){SIN.anel(e[0],e[1],1.3,1.8,1);SIN.redemoinho(e[0],e[1],.6,1);SND.agua(.9);SND.plop()}addXP(Math.round(E.xp*1.5));{const d=S.diario.find(d=>d.m=='pegou'&&d.sp==c.sp&&Math.abs(d.kg-c.kg)<=c.kg*.001);if(d)d.s=1}
+ function solta(c,quieto){RITMO.soltou(S.saida,c.sp);const e=[Math.sin(FP.look.y+FP.st.yaw)*3+OFF.x,Math.cos(FP.look.y+FP.st.yaw)*3+OFF.z];if(!quieto||!FP.ok||!S.view){SIN.anel(e[0],e[1],1.3,1.8,1);SIN.redemoinho(e[0],e[1],.6,1);SND.agua(.9);SND.plop()}addXP(Math.round(E.xp*1.5));{const d=S.diario.find(d=>d.m=='pegou'&&d.sp==c.sp&&Math.abs(d.kg-c.kg)<=c.kg*.001);if(d)d.s=1}
   lembra({sp:c.sp,kg:c.kg,e:S.env,s:S.env?0:S.spot,x:Math.round(e[0]),z:Math.round(e[1]),t:Date.now(),n:0,a:0,m:'solto'})}
 
  // ---------- Treino: direto na briga ----------

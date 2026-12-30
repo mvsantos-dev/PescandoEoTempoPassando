@@ -63,7 +63,7 @@ const TEMPORAL=(()=>{
  function sopro(i,h,o={}){const q={...r0},[la,lo]=ONDE[i],nor=la<0?-1:1,dentro=i==2||i==3;let qual=0;
   for(const t of e?e.l:[]){const b=POR[t.b],f=vida(t,h);if(f<.02)continue;t.k2=b.k;const er=o.er?o.er*(t.er+t.e2*.4):0,p=rota(t,h+er),[x,y]=km(ate(la,lo,p),o.km),r=Math.hypot(x,y),vm=t.vm*f;
    if(b.k=='frente'){// uma linha comprida: conta a distância até ela, de frente. Antes esquenta e venta de norte; depois vira para o sul, esfria e a ondulação chega
-    const s=-(x*Math.sin(p[2])+y*Math.cos(p[2])),lado=Math.abs(-x*Math.cos(p[2])+y*Math.sin(p[2])),L=(1-sv(900,1500,lado))*f;if(L<.02||s<-700||s>900)continue;
+    const s=x*Math.sin(p[2])+y*Math.cos(p[2]),lado=Math.abs(-x*Math.cos(p[2])+y*Math.sin(p[2])),L=(1-sv(900,1500,lado))*f;if(L<.02||s<-700||s>900)continue;
     // s negativo: ainda vem vindo
     const pre=sv(-420,-60,s)*(1-sv(-30,10,s)),em=sv(-55,5,s)*(1-sv(t.rm*.8,t.rm*2.1,s)),pos=sv(-10,40,s)*(1-sv(260,760,s)),k=L*Math.max(pre*.6,em,pos*.85),sp=vm*Math.max(pre*.55,em,pos*.8),de=pre>Math.max(em,pos)*.9?p[2]+nor*.35:p[2]+PI+nor*.45;// antes, o vento vem de onde a frente vai; depois, de onde ela vem
     junta(q,de,sp*L,k);q.R=Math.max(q.R,.72*em*L);q.N=Math.max(q.N,L*Math.max(pre*.45,em,pos*.5));q.T=Math.max(q.T,.45*L*sv(-50,-5,s)*(1-sv(10,60,s)));q.P=Math.min(q.P,-.9*L*Math.max(pre,em));q.I=Math.max(q.I,.7*L*Math.max(em,pre*.5));q.raj=Math.max(q.raj,.45*em*L);

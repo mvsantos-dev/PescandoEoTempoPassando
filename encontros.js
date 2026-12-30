@@ -145,21 +145,22 @@ const ENCONTROS=(()=>{
  function le(s){const o=s&&typeof s=='object'?s:{};A={...novo(),n:{}};for(const k of['l','f','a','m','p'])if(isFinite(o[k]))A[k]=+o[k];if(typeof o.u=='string')A.u=o.u;if(o.n&&typeof o.n=='object')for(const k in o.n)if(POR[k])A.n[k]=o.n[k]|0}
  const salva=()=>({l:Math.round(A.l),f:Math.round(A.f),a:Math.round(Math.min(A.a,99999)),m:Math.round(Math.min(A.m,99999)),p:A.p,u:A.u,n:A.n});
  const pode=(id,c)=>{const e=POR[id];return!!e&&e.onde.includes(c.env)&&!!e.quando(c)};
- function chama(id,q={}){const e=POR[id];if(!e||!FP.ok)return null;if(!montou){montou=true;monta()}const o=CENAS.encontro(e,q);if(!o)return null;A.u=id;A.n[id]=(A.n[id]||0)+1;if(id=='onda-anomala'||id=='cena-onda')A.a=0;if(e.tam=='g'||id=='trovoada-noturna')A.f=600+e.s.reduce((a,b)=>a+b);return o}
+ function chama(id,q={}){const e=POR[id];if(!e||!FP.ok)return null;if(!montou){montou=true;monta()}const o=CENAS.encontro(e,q);if(!o)return null;A.u=id;A.n[id]=(A.n[id]||0)+1;if(id=='onda-anomala'||id=='cena-onda')A.a=0;if(e.tam=='g'||id=='trovoada-noturna')A.f=600+(typeof RITMO=='undefined'?e.s.reduce((a,b)=>a+b):0);   // com o ritmo ligado, a folga só anda depois que ele acaba
+ return o}
  // exposição por vontade própria: contrato de mar severo ou ter ficado em mar aberto acima de 3 m
  const exposto=c=>!!(C&&SEVERO.includes(C.t))||c.mar>3;
  function passo(dt){if(G.st=='menu'||!FP.ok)return;if((acc+=dt)<.5)return;const h=acc;acc=0;const c=CENAS.contexto(),D=CENAS.diretor;if(!D)return;contrato(h,c);
   // o que a tempestade do mundo deixa: ondulação por mais de meio dia, onde ela passou
   const t=TEMPORAL.agora;if(t.k>.35&&t.V>15&&!G.prova){forte=Math.max(forte,Math.hypot(t.h,MAR.m.H));mor={e:S.env,d:t.d}}else if(forte&&t.V<9){S.res={e:mor.e,a:ja()+rd(20,34),h:+clamp(forte*.55,1.6,3.4).toFixed(2),d:+mor.d.toFixed(2)};forte=0}
   if(S.res&&ja()>S.res.a)S.res=null;
-  if(c.ocupado)return;A.f=Math.max(0,A.f-h);A.a+=h;A.m+=h;A.l-=h;c.anom=A.a>14400&&exposto(c);
-  const livre=!D.ativos.some(e=>e.d.tam!='p')&&!CENAS.visita&&!c.briga;if(!livre)return;
+  if(c.ocupado)return;if(c.folga!==false){A.f=Math.max(0,A.f-h);A.l-=h*(c.vezes||1)}A.a+=h;A.m+=h;c.anom=A.a>14400&&exposto(c);
+  const livre=!D.ativos.some(e=>e.d.tam!='p')&&!CENAS.visita&&!c.briga&&(!c.cabe||c.cabe('p'));if(!livre)return;
   if(C&&C.e==S.env&&C.enc&&!C.foi&&(C.esp-=h)<0&&pode(C.enc,c)){C.foi=1;chama(C.enc);return}
   if(S.res&&S.res.e==S.env&&!S.res.v&&pode('ressaca',c)){S.res.v=1;chama('ressaca');return}
   if(S.marca&&S.marca.e==S.env&&ja()-S.marca.h>14&&A.f<=0&&pode('busca-da-carga',c)){chama('busca-da-carga');return}
   if(A.f<=0&&t.fase=='faixa'&&t.k>.3&&t.quem&&A.v!=t.quem.i&&FURA.includes(S.env)){A.v=t.quem.i;chama('banda-externa',{sem:1});return}
   if(A.f<=0&&c.anom&&FRIO.includes(S.env)&&c.prof>60&&Math.random()<h/900){chama('onda-anomala');return}
-  if(A.l>0||A.f>0)return;
+  if(A.l>0||A.f>0||c.cabe&&!c.cabe('g'))return;
   // a primeira passa ao longe, para se ver de fora. As outras podem pegar o barco
   const l=LISTA.filter(e=>e.tipo=='l'&&e.id!=A.u&&pode(e.id,c));if(!l.length){A.l=rd(40,90);return}const e=A.p?l.sort((a,b)=>(A.n[a.id]||0)-(A.n[b.id]||0)||sorte()-.5)[sorte()<.6?0:Math.floor(sorte()*l.length)]:pick(l.filter(e=>e.id=='rajada-na-baia'||e.id=='cortina-de-chuva').concat(l).slice(0,2));
   const o=chama(e.id,{longe:!A.p||sorte()<.3});A.l=o?rd(900,1500)*(S.modo?1:1.6):60;if(o)A.p=1}

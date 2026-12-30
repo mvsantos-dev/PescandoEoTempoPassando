@@ -77,10 +77,10 @@ const EVENTOS=(()=>{
   // um passo de dt segundos. Devolve o evento que começou agora, se houver
   D.passo=(dt,c)=>{D.t+=dt;if(c.env!=D.env)D.chegou(c);for(const e of D.ativos){e.t+=dt;if(!e.presa)e.tf+=dt;while(e.tf>=e.s[e.i]){e.tf-=e.s[e.i];if(++e.i>4){e.fim=true;e.i=4;break}}}
    for(const e of D.ativos)if(e.fim)D.livre[e.d.tam]=FOLGA[e.d.tam]*(.7+sorte()*.6);D.ativos=D.ativos.filter(e=>!e.fim);
-   const tem=k=>D.ativos.some(e=>e.d.tam==k);for(const k in D.livre)if(!tem(k))D.livre[k]-=dt;
-   if(tem('g')||c.ocupado)return null;
-   if(D.marcado>0){D.marcado-=dt;if(D.marcado<=0){D.marcado=5;if(!tem('m')&&pode(POR['jubarte-salta'],c)){D.marcado=-1;return nasce('jubarte-salta',c)}}}
-   for(const d of LISTA){if(!d.h||D.livre[d.tam]>0||tem(d.tam)||d.tam=='g'&&(tem('m')||tem('p'))||d.tam=='m'&&c.briga||d.tam=='g'&&c.briga||D.ult[d.tam]==d.id||D.ult.t==d.id)continue;if(sorte()<dt/(d.h*PRESSA[d.tam]*3600)&&pode(d,c))return nasce(d.id,c)}
+   const tem=k=>D.ativos.some(e=>e.d.tam==k);for(const k in D.livre)if(!tem(k)&&c.folga!==false)D.livre[k]-=dt;
+   if(tem('g')||c.ocupado||c.cabe&&!c.cabe('p'))return null;   // cabe: ritmo.js. Convite novo espera a pessoa acabar o que está fazendo
+   if(D.marcado>0){D.marcado-=dt;if(D.marcado<=0){D.marcado=5;if(!tem('m')&&(!c.cabe||c.cabe('g'))&&pode(POR['jubarte-salta'],c)){D.marcado=-1;return nasce('jubarte-salta',c)}}}
+   for(const d of LISTA){if(!d.h||D.livre[d.tam]>0||tem(d.tam)||d.tam=='g'&&(tem('m')||tem('p'))||d.tam=='m'&&c.briga||d.tam=='g'&&c.briga||D.ult[d.tam]==d.id||D.ult.t==d.id||c.cabe&&!c.cabe(d.tam))continue;if(sorte()<dt*(c.vezes||1)/(d.h*PRESSA[d.tam]*3600)&&pode(d,c))return nasce(d.id,c)}
    return null};
   // tubarão ladrão: sorteado uma vez por briga, quando o peixe já está cansado
   D.ladrao=(c,kg)=>{if(tem2('g')||D.ult.m=='tubarao-rouba-peixe-fisgado'||kg<1.2)return null;const d=POR['tubarao-rouba-peixe-fisgado'];return pode(d,{...c,briga:true})&&sorte()<.035+Math.min(.03,kg*.002)?nasce(d.id,c):null};const tem2=k=>D.ativos.some(e=>e.d.tam==k);

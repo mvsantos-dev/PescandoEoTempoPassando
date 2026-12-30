@@ -15,7 +15,7 @@ const VIDA=(()=>{
 
  // ---------- Fama ----------
  const NOVA=[8,11,16,26,40];                                      // ajuste do jogo: fama por espécie nova, da comum à lendária
- function ganha(n){if(!(n>0))return 0;n=Math.round(n);const a=S.fama;S.fama+=n;const l=ORDEM.filter(i=>ENVS[i].fama>a&&ENVS[i].fama<=S.fama);if(l.length)toast('Sua fama chegou longe: '+l.map(i=>ENVS[i].n).join(' e ')+(S.boat<ENVS[l[0]].boat?', quando você tiver o barco '+BOATS[ENVS[l[0]].boat].n:'')+'.','hot');return n}
+ function ganha(n){if(!(n>0))return 0;n=Math.round(n);const a=S.fama;S.fama+=n;const l=ORDEM.filter(i=>ENVS[i].fama>a&&ENVS[i].fama<=S.fama);if(l.length&&!(typeof G!='undefined'&&G.prova))(typeof avisa=='undefined'?toast:avisa)('Sua fama chegou longe: '+l.map(i=>ENVS[i].n).join(' e ')+(S.boat<ENVS[l[0]].boat?', quando você tiver o barco '+BOATS[ENVS[l[0]].boat].n:'')+'.','hot');return n}
  const dia=()=>Math.floor((CLIMA.agora||0)/24);
  const cheia=sp=>!!(sp.cota&&S.cota&&S.cota.d==dia()&&S.cota.l[sp.id]);
  // o que acontece com quem subiu ao barco. solta: só mede e devolve

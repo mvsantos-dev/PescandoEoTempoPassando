@@ -32,12 +32,25 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Nada de mordida falsa para quebrar o silêncio. Se há peixe em outra altura, ele se mostra na água.
 - Balançar a vara às cegas ainda ganha perto de 40% dos peixes pequenos de cabeçada e de peso morto. Aceito: nos fortes não funciona.
 
+## O ritmo da pescaria
+- Com peixe na linha ou na mão, ou numa emergência (água alta no barco, vento acima de 18 m/s, encontro forte em cima), nada novo começa. O que já estava acontecendo segue. O tubarão ladrão continua valendo, porque faz parte da briga.
+- Depois disso há um respiro: 4 s de um peixe, 12 s de uma fuga, 25 s de uma emergência. E só conta quando a pessoa volta a fazer algo.
+- Mais de 100 s parado de verdade: só bicho pequeno, luz e maré. Esperar com a linha na água não é estar parado.
+- O plano da saída (Boletim, Modo) muda só a frequência: Tranquila 35%, Atrás de um peixe 60%, Aventura 160%. Ninguém é obrigado a escolher.
+- Nível, missão pronta, fama e aquário esperam o peixe sair da mão para avisar.
+- O aviso escrito das gaivotas saiu. Agora elas gritam no lugar do cardume.
+- Três saídas prontas, que não mexem no save: 12, 30 e 60 minutos. O robalo da segunda é um peixe que "escapou" e volta por outro caminho já existente: não é sorteio nem roteiro.
+- Barco que enche e é rebocado perde um em cada três peixes do balde. Antes não perdia nada, e insistir no temporal não custava nada. Álbum, aquário, dinheiro e equipamento nunca se perdem.
+- "Parar por hoje", em Ajustes, mostra a pescaria e uma pista para a próxima. Só diz o que aconteceu mesmo. O jogo já salva sozinho: parar nunca custa nada.
+- A baleia ganhou cena pronta no Boletim, para ninguém depender de sorte.
+
 ## Acontecimentos e gigantes
 - Um acontecimento enorme por vez, e nunca dois ao mesmo tempo. Sempre vem um sinal antes. Sem texto, sem corte de cena e sem tomar a câmera.
 - A onda da queda da baleia tem 1,2 m a 12 m do barco. A conta de verdade dá perto de 0,2 m. É exagero de cinema, como pedido.
 - Os 14 encontros com o tempo são outra lista e não entram nos 48.
 - Encontro severo só com contrato ou mar escolhido pela pessoa. Depois de uma emergência, 10 minutos de folga. Contrato de mar severo só volta depois de uma hora jogada.
 - Furacão na baía é cenário de aventura, e a tela diz isso. No mundo, os ciclones passam a mais de 260 km.
+- A frente fria passava ao contrário: vento sul antes e norte depois. Corrigido, e o teste agora confere a ordem.
 - Rajada nunca passa de 40% acima do vento médio.
 - Nas sessões à parte (cena pronta, tempestade livre, expedição) nada é gravado e o sol anda a 5% da velocidade.
 - A lancha tem bomba de porão, fraca.

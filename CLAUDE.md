@@ -27,6 +27,8 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
 - `leve.js`: imagem leve (`LEVE`): shaders, malha do mar e ruído para WebGL 1 com pouca precisão. Só entra se a completa não abrir ou se for escolhida em Ajustes. Mudou algo visual em `primeira.js`? Mude aqui também.
 - `bichos.js`: os 42 gigantes em 3D (`BICHOS`): corpo, nado, sopro, salto e sombra.
+- `ritmo.js`: diz se cabe coisa nova agora e conta a história da saída (`RITMO`). Não usa tela; roda no node.
+- `saidas.js`: saídas prontas, plano da saída e o resumo de quem para (`SAIDAS`).
 - `eventos.js`: os 48 acontecimentos e o diretor que escolhe a hora (`EVENTOS`). Não usa tela; roda no node.
 - `cenas.js`: mostra os acontecimentos e as visitas (`CENAS`). Cada cena tem cinco fases.
 - `encontros.js`: os 14 encontros com o tempo, a agenda deles e os contratos (`ENCONTROS`). Não entram na conta dos 48.
@@ -60,6 +62,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
 - `node testes/encontros.js`: de quanto em quanto tempo o mar muda, folga depois de uma emergência, onda anômala e contratos, em 5 processos (cerca de 1 minuto). Rode sempre que mudar `encontros.js`. `node testes/temporal.js` confere as tempestades e `node testes/eventos.js 400` o diretor.
+- `node testes/ritmo.js`: três saídas com gente de mentira, com e sem espera dos convites (cerca de 20 s). Rode sempre que mudar `ritmo.js`, `eventos.js` ou `encontros.js`. Roteiro para gente: `docs/teste-ritmo.md`.
 - `node testes/som.js`: atraso, perda por distância, lado, motor, camadas e fontes vivas, com áudio de mentira; `--picos` grava os quatro sons mais fortes no navegador. Rode sempre que mudar `som.js`, `ambiente.js` ou `hidrofone.js`. Roteiro para ouvir de verdade: `docs/teste-imersao.md`.
 - `node testes/coleta.js`: quem se alcança com covo, mão e visor, quanto entra e quanto rende, e o conserto do save. Rode sempre que mudar `coleta.js` ou `especies.js`.
 - `node testes/progresso.js`: conta pelo código quantos bichos, gigantes e acontecimentos o jogo entrega (300, 42 e 48) e reescreve `docs/progresso.md`. Rode sempre que mudar espécies, gigantes, cenas ou `coleta.js`.
@@ -175,10 +178,17 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 
 ## Encontros, boletim e sessões à parte
 - Sessão à parte (cena pronta, tempestade livre, expedição): `BOLETIM.sai({...})` troca o `S` por uma cópia, liga `G.prova` (nada é gravado) e `BOLETIM.volta()` devolve o save como estava. Nela `G.relogio` manda na hora das tempestades, `G.lento` freia o sol e `G.remoto` põe a câmera no veículo sem gente.
-- Ver um: `?encontro=rajada-na-baia`, `?cena=susto` (ou `onda`, `furacao`), com `&regiao= &barco= &hora= &semente=`.
+- Ver um: `?encontro=rajada-na-baia`, `?cena=susto` (ou `onda`, `baleia`, `furacao`), com `&regiao= &barco= &hora= &semente=`.
 - A agenda (`S.enc`) conta segundos jogados, não relógio de verdade. Encontro severo só com contrato ou mar escolhido pela pessoa. Depois de uma emergência, 10 minutos de folga contados do fim dela.
 - Dentro de um encontro guarde barcos e coisas em `o.ba`, `o.bc`: `o.b` e `o.c` são listas do `cenas.js`.
 - Furacão na baía é cenário de aventura, e a tela diz isso.
+
+## Ritmo
+- `RITMO.livre(tam)` antes de começar qualquer coisa que chame a atenção ('p', 'm' ou 'g'). O diretor e a agenda recebem isso em `cx.cabe`, `cx.folga` e `cx.vezes` (`cenas.js`); sem esses campos, como nos testes antigos, tudo corre como antes.
+- Quem alimenta é `ritmo(h)` em `cenas.js`. Ação nova da pessoa: chame `RITMO.agiu()`. Estado novo que ocupa as mãos: ponha em `OCUPADO`, ali mesmo.
+- Aviso que não tem a ver com o que se faz agora usa `avisa(m)`, não `toast(m)`: ele espera o peixe.
+- `S.saida` é a pescaria de agora; recomeça ao viajar ou depois de 4 horas. `S.plano` é a intenção (0 a 3).
+- Saída pronta nova: uma entrada em `L` (`saidas.js`) com `c` (o que `BOLETIM.sai` recebe), `pronta`, `passo` e `nota`. Dentro dela a hora das tempestades precisa de `G.relogio`: o sol anda a `lento`, o clima não. Testar: `?saida=cafe`, `pedras` ou `frente`, com `&versao=1`.
 
 ## Vida marinha
 - Pedido e regras: `docs/PROMPT-vida-marinha.txt`. O que está pronto: `docs/progresso.md`. Escolhas: `docs/decisoes.md`.

@@ -86,11 +86,11 @@ const NAV=(()=>{
   if(na&&G.D){const tp=tip(),q=clamp((G.hx-tp.x)/Math.max(10,(G.fx1||W)-tp.x),0,1.35);if(q>.12){const x=Math.sin(G.az)*G.D-dx+bx,z=Math.cos(G.az)*G.D-dz+bz;G.az=Math.atan2(x,z);G.D0=clamp((G.D0||12)+(Math.hypot(x,z)-G.D)/q,1.5,Dc)}}}
 
  // Temporal no barco a remo: a onda passa da borda e enche. Dá para tirar água com o balde, ancorar (a proa encara a onda)
- // ou remar para trás do mangue ou das pedras. Se encher de vez, alguém reboca: perde-se o lugar, nunca o progresso.
+ // ou remar para trás do mangue ou das pedras. Se encher de vez, alguém reboca: perde-se o lugar e um em cada três peixes do balde, que a água levou. Voltar antes, com menos, rende parecido (ajuste do jogo).
  // bo: respingo acima da água lisa, em metros. Só existe com onda: no mar liso, o bote inclinado pelo peixe não enche. O barco cheio já afunda por conta própria (casco.js), e isso é descontado aqui.
  let cheio=0;function alaga(dt){if(!pode()||G.st=='menu'||G.st=='trip'){cheio=0;return}const b=B3[0],bo=.35*clamp(MAR.total()*(1-.6*LUGAR.abrigo)/.3,0,1)-.1*(G.bail||0);let ex=0;for(const d of[-1,1])for(const z of[-1,.2,1.4]){const p=noMundo([d*b.b,b.s0+.02,z]);ex+=Math.max(0,FP.agua(p[0],p[2]).y+bo-p[1])}
   if(ex>.02){G.bail=Math.min(1,(G.bail||0)+Math.min(ex,.6)*.25*(anc?.42:1)*dt);if(Math.random()<dt*7){const d=Math.random()<.5?-1:1,p=noMundo([d*b.b,b.s0+.1,rnd(-1,1.6)]);FP.pinga(p,[rnd(-1,1),rnd(.8,2),rnd(-1,1)],.6)}}
-  cheio=G.bail>.985?cheio+dt:0;if(cheio>14&&!G.modal){cheio=0;G.st='trip';fade(()=>{G.f=G.o=G.F=null;G.hot=false;G.st='idle';S.pos=null;comeco();anc=null;remo=G.remo=false;e=0;G.hs=null;FLOATS.list=[];SIN.limpa();G.bail=.2;toast('Outro pescador rebocou seu barco. Nada se perdeu.')},MARGEM.on&&BAIA.chama(...MARGEM.comeco(S.spot)))}}
+  cheio=G.bail>.985?cheio+dt:0;if(cheio>14&&!G.modal){cheio=0;G.st='trip';fade(()=>{G.f=G.o=G.F=null;G.hot=false;G.st='idle';S.pos=null;comeco();anc=null;remo=G.remo=false;e=0;G.hs=null;FLOATS.list=[];SIN.limpa();G.bail=.2;const n=S.balde.length/3|0;for(let i=0;i<n;i++)S.balde.splice(Math.random()*S.balde.length|0,1);save();toast('Outro pescador rebocou seu barco.'+(n?n>1?' '+n+' peixes foram com a água.':' Um peixe foi com a água.':' Nada se perdeu.'))},MARGEM.on&&BAIA.chama(...MARGEM.comeco(S.spot)))}}
  function step(dt){if(dt<=0)return;if(remo&&!pode()){remo=G.remo=false}e+=((remo?1:0)-e)*Math.min(1,dt*5);if(remo&&e>.985)e=1;if(!remo&&e<.012)e=0;
   const tw=keys.w||keys.a||keys.d;if(G.w0){if(!tw&&!G.modal&&G.st=='idle')G.w0=false}   // a tecla da vara ainda apertada no fim da briga não pega os remos
   else if(!remo&&pode()&&G.st=='idle'&&!G.modal&&tw)modo(true);

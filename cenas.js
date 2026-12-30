@@ -262,7 +262,10 @@ const CENAS=(()=>{
   for(const b of visto.keys())if(b.fim)visto.delete(b)}
 
  // ---------- O passo ----------
- function contexto(){const e=CLIMA.e,M=MARGEM.on,b=S.boat==0;cx.env=S.env;cx.mes=EVENTOS.mes(CLIMA.agora);cx.hora=S.hour;cx.vento=WIND.sp;cx.nuvem=e.N;cx.chuva=sky.r||0;cx.instavel=e.I;cx.trovoada=e.T;cx.neblina=e.F;cx.lua=.5-.5*Math.cos(S.moon/29.53*2*PI);cx.mar=MAR.total();cx.prof=M?MARGEM.fundo(0,0):PROF[S.env];cx.corrente=Math.abs(M?MARGEM.ritmo():tide.cur);cx.vaza=(M?MARGEM.ritmo():tide.cur)<0;cx.briga=G.st=='fight';
+ // o que a pessoa está fazendo, para o ritmo (ritmo.js) saber se cabe coisa nova
+ const OCUPADO=/^(nibble|bite|fight|haul|deck|mao|covo)$/;
+ function ritmo(h){RITMO.int=S.plano;const T=!!G.modal||G.st=='trip';RITMO.passo(h,{tela:T,peixe:OCUPADO.test(G.st),linha:G.st=='fly'||G.st=='sink',anda:NAV.pode()&&NAV.vel>.5&&!NAV.anc,emerg:(G.bail||0)>.6||WIND.sp>18||V.some(o=>o.e.d.tipo&&o.e.d.tam=='g'&&o.i>0&&o.i<4)});if(!T&&S.saida){S.saida.t+=h;S.saida.d=Date.now()}}
+ function contexto(){const e=CLIMA.e,M=MARGEM.on,b=S.boat==0;cx.env=S.env;cx.mes=EVENTOS.mes(CLIMA.agora);cx.hora=S.hour;cx.vento=WIND.sp;cx.nuvem=e.N;cx.chuva=sky.r||0;cx.instavel=e.I;cx.trovoada=e.T;cx.neblina=e.F;cx.lua=.5-.5*Math.cos(S.moon/29.53*2*PI);cx.mar=MAR.total();cx.prof=M?MARGEM.fundo(0,0):PROF[S.env];cx.corrente=Math.abs(M?MARGEM.ritmo():tide.cur);cx.vaza=(M?MARGEM.ritmo():tide.cur)<0;cx.briga=G.st=='fight';cx.folga=RITMO.folga;cx.vezes=RITMO.vezes;cx.cabe=RITMO.livre;
   if(M){const c=MARGEM.corrente(),km=BAIA.doMar(OFF.x,OFF.z);cx.aberto=cx.prof>3&&BAIA.dist(OFF.x,OFF.z)>60;cx.estreito=Math.hypot(c[0],c[1])>.22;cx.canal=cx.prof>7.5;cx.barra=km<7}else cx.aberto=cx.estreito=cx.canal=cx.barra=true;
   cx.ocupado=!!(G.modal||G.st=='menu'||G.st=='trip'||G.st=='mao'||G.st=='covo'||!pedido&&(PESCA.on&&PESCA.treinando||S.catches<2)||espera>0);return cx}
  const nova=e=>{const q=C[e.id],o={e,id:e.id,q,i:-1,ti:0,u:0,t:0,b:[],c:[],pede:[]};if(pede.d){o.dist=pede.d;pede.d=0}return o};
@@ -276,13 +279,13 @@ const CENAS=(()=>{
   const v=NAV.pode()?NAV.vel:0;remada+=((v>.35?1:0)-remada)*dt*.8;quieto=clamp(quieto+(v>.35?-dt/14:dt/22),0,1);
   for(const s of sons)s.t-=dt;if(sons.some(s=>s.t<=0)){const l=sons.filter(s=>s.t<=0);sons=sons.filter(s=>s.t>0);for(const s of l)s.f()}
   vento.k=Math.max(0,vento.k-dt*.5);if(!vento.k){vento.a=0;vento.az=null}
-  acc+=dt;if(acc>=.25){const h=acc;acc=0;contexto();
+  acc+=dt;if(acc>=.25){const h=acc;acc=0;ritmo(h);contexto();
    if(pedido&&espera<=0&&EVENTOS.POR[pedido]){const e=D.forca(pedido,{...cx});pedido=null;const o=comeca(e);if(pede.auge&&o)o.pula=1;pede.auge=0}
    else{const n=D.passo(h,cx);if(n)comeca(n)}
    if(cx.briga&&G.F){G.lT=(G.lT||0)+h;if(!G.lS&&G.lT>7&&(G.F.stam||1)<.75){G.lS=1;const kg=PESCA.on&&PESCA.B?PESCA.B.kg:G.f?G.f.kg||4:4,n=D.ladrao(cx,kg);if(n)comeca(n)}}else{G.lT=0;G.lS=0}
-   if(!cx.ocupado&&!visita&&!V.some(o=>o.e.d.tam!='p')&&(vT-=h)<0){const l=Object.keys(VIS).filter(id=>vive(id,cx)&&(!VIS[id].raro||rnd()<1/VIS[id].raro));if(l.length){const nv=l.filter(id=>!S.visto[id]),id=C._prox&&vive(C._prox,cx)?C._prox:pick(nv.length&&rnd()<.6?nv:l),o=chega(id);if(o){visita=o;C._prox=null;vT=rnd(260,520)}else{C._prox=id;vT=rnd(2,5)}}else vT=60}
+   if(!cx.ocupado&&!visita&&RITMO.livre('m')&&!V.some(o=>o.e.d.tam!='p')&&(vT-=h*RITMO.vezes)<0){const l=Object.keys(VIS).filter(id=>vive(id,cx)&&(!VIS[id].raro||rnd()<1/VIS[id].raro));if(l.length){const nv=l.filter(id=>!S.visto[id]),id=C._prox&&vive(C._prox,cx)?C._prox:pick(nv.length&&rnd()<.6?nv:l),o=chega(id);if(o){visita=o;C._prox=null;vT=rnd(260,520)}else{C._prox=id;vT=rnd(2,5)}}else vT=60}
    for(const r of resto){r.t+=h;const c=r.c,d=dist(c.x,c.z),a=Math.abs(Math.atan2(Math.sin(rumo(c.x,c.z)-olhar()),Math.cos(rumo(c.x,c.z)-olhar())));if(c.vai==2||d>420||d>25&&a>1.25&&r.t>4||r.t>400&&d>120){COISAS.tira(c);r.f=1}}resto=resto.filter(r=>!r.f)}
-  for(const o of V){if(o.pede.length&&(o.pede=o.pede.filter(id=>!BICHOS.pronto(id))).length){o.e.tf=0;continue}o.t+=dt;o.e.presa=!!o.segura;while(o.i<o.e.i&&!o.nao){o.i++;o.ti=0;const f=o.q.f&&o.q.f[o.i];f&&f(o)}if(o.nao){D.acaba(o.e);o.e.fim=true;D.livre[o.e.d.tam]=Math.min(D.livre[o.e.d.tam],12);continue}o.ti+=dt;o.u=clamp(o.e.tf/o.e.s[o.i],0,1);o.q.p&&o.q.p(o,dt,o.i,o.u);if(o.i==2&&!o.conta){o.conta=1;const v=S.viu[o.id];S.viu[o.id]={n:(v?v.n:0)+1,d:v?v.d:Date.now(),l:v?v.l:VIDA.lugar()};if(!v)VIDA.ganha({p:3,m:6,g:15}[o.e.d.tam])}
+  for(const o of V){if(o.pede.length&&(o.pede=o.pede.filter(id=>!BICHOS.pronto(id))).length){o.e.tf=0;continue}o.t+=dt;o.e.presa=!!o.segura;while(o.i<o.e.i&&!o.nao){o.i++;o.ti=0;const f=o.q.f&&o.q.f[o.i];f&&f(o)}if(o.nao){D.acaba(o.e);o.e.fim=true;D.livre[o.e.d.tam]=Math.min(D.livre[o.e.d.tam],12);continue}o.ti+=dt;o.u=clamp(o.e.tf/o.e.s[o.i],0,1);o.q.p&&o.q.p(o,dt,o.i,o.u);if(o.i==2&&!o.conta){o.conta=1;RITMO.viu(S.saida,o.id);const v=S.viu[o.id];S.viu[o.id]={n:(v?v.n:0)+1,d:v?v.d:Date.now(),l:v?v.l:VIDA.lugar()};if(!v)VIDA.ganha({p:3,m:6,g:15}[o.e.d.tam])}
    if(o.pula&&o.i<2){o.pula=0;D.pula(o.e,1);o.i=0;if(o.id=='jubarte-salta')o.e.tf=o.e.s[1]*.15}}
   const f=V.filter(o=>o.e.fim||!D.ativos.includes(o.e));if(f.length){for(const o of f)acaba(o);V=V.filter(o=>!f.includes(o))}
   if(visita&&acompanha(visita,dt))visita=null;voa(dt)}
