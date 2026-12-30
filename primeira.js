@@ -136,7 +136,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   // o braço segura a vara: a direção segue o olhar com atraso curto e sem oscilar (amortecimento crítico)
   const un0=['sink','nibble','bite','haul','fight'].includes(G.st);lean_s+=((G.lean||0)-lean_s)*Math.min(1,dt*6);
   const rate=clamp((look.y-lastY)/Math.max(dt,.004),-3,3);lastY=look.y;const tgtX=-rate*.008,wn=10;look_s.v+=(wn*wn*(tgtX-look_s.x)-2*wn*look_s.v)*Math.min(dt,.03);look_s.x+=look_s.v*Math.min(dt,.03);
-  const el=G.ang*.6+.06-st.p*.1+(G.vy||0),ln=lean_s+(G.vx||0),k=[.25+ln*.1,-.33,.6],hd=-.15+ln*.55+look_s.x,d=[Math.sin(hd)*Math.cos(el),Math.sin(el),Math.cos(hd)*Math.cos(el)];
+  const vy=G.vy||0,br=clamp(vy/1.2,0,1),el=Math.min(1.95,G.ang*.6+.06-st.p*.1+vy),ln=lean_s+(G.vx||0),k=[.25+ln*.1,-.33+br*.2,.6-br*.12],hd=-.15+ln*.55+look_s.x,d=[Math.sin(hd)*Math.cos(el),Math.sin(el),Math.cos(hd)*Math.cos(el)];
   hand={P:V.add(eye,mv(C,k)),D:mv(C,d)};
   // remando, a vara fica apoiada nos bancos
   if(NAV.e>0&&S.boat==0){const[p,r]=NAV.descanso(),n=V.len(r),u=NAV.e*NAV.e*(3-2*NAV.e),P=casco(p),D=mv(Rb,r.map(a=>a/n)),Dm=V.add(hand.D.map(a=>a*(1-u)),D,u),l=V.len(Dm);hand={P:V.add(hand.P.map(a=>a*(1-u)),P,u),D:Dm.map(a=>a/l)}}
@@ -164,11 +164,10 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
  const voa=(q,dt)=>{const r=[q.v[0]-WIND.x,q.v[1],q.v[2]-WIND.z],s=V.len(r),cd=.021;for(let i=0;i<3;i++){q.v[i]+=(-r[i]*s*cd+(i==1?-9.8:0))*dt;q.p[i]+=q.v[i]*dt}};
  function cai(pw){const q=tiro(ROD.tip(),look.y+st.yaw,pw);for(let i=0;i<90&&q.p[1]>0;i++)voa(q,.04);return[q.p[0],height(q.p[0],q.p[2])+.04,q.p[2]]}
  // Com o celular não há ponteiro na tela: o alvo mostra onde a isca vai cair
- function alvo(){if(!G.cel||!ROD.ok)return;const c=G.st=='charge'&&G.pow>.93?'#7fe06a':'#ffd23f',ponto=(p,k)=>{const q=proj(p);if(q)px(q[0]-k/2,q[1]-1,c,k,2)};
+ function alvo(){if(!G.cel||!ROD.ok)return;const pw=G.arma?G.forca:G.pow,c=pw>.93?'#7fe06a':'#ffd23f',ponto=(p,k)=>{const q=proj(p);if(q)px(q[0]-k/2,q[1]-1,c,k,2)};
   // seta que aponta para o lugar, grande o bastante para ver do sofá
   const seta=p=>{const q=proj(p);if(!q)return;const n=Math.max(5,Math.round(H/42)),x=Math.round(q[0]),y=Math.round(q[1]-n*.8-Math.abs(Math.sin(G.t*4))*n*.5);for(let i=-1;i<=n;i++)px(x-(n-i)-1,y-n+i-1,INK,(n-i)*2+3,3);for(let i=0;i<n;i++)px(x-(n-i)+1,y-n+i,c,(n-i)*2-1,1)};
-  if(G.st=='charge'){const p=cai(G.pow),r=Math.max(.8,Math.hypot(p[0],p[2])*.07);for(let i=0;i<20;i++){const a=i/20*6.283+G.t*.6,x=p[0]+Math.sin(a)*r,z=p[2]+Math.cos(a)*r;ponto([x,height(x,z)+.04,z],i%2?3:2)}seta(p)}
-  else if(G.arma&&G.st=='idle'&&!NAV.remo){for(const f of[.12,.24,.36,.48,.6])ponto(cai(f),5);seta(cai(.75))}}
+  if(G.st=='charge'||G.arma&&G.st=='idle'&&!NAV.remo){const p=cai(pw),r=Math.max(.8,Math.hypot(p[0],p[2])*.07);for(let i=0;i<20;i++){const a=i/20*6.283+G.t*.6,x=p[0]+Math.sin(a)*r,z=p[2]+Math.cos(a)*r;ponto([x,height(x,z)+.04,z],i%2?3:2)}seta(p)}}
  // ponto do barco para o desenho
  const gira=a=>Math.atan2(Math.sin(a),Math.cos(a)),casco=p=>{const w=mv(Rb,p);w[1]+=st.y*(S.sway===undefined?1:S.sway);return w};
  function proj(p){const v=mt(C,[p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]]);if(v[2]<.12)return null;const f=H/2/ft;return[W/2+v[0]/v[2]*f,H/2-v[1]/v[2]*f,v[2],f]}

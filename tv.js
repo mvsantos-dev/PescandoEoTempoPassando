@@ -1,7 +1,7 @@
 // Celular como vara, lado do jogo: painel em Ajustes, aviso na tela e a inclinação aplicada na vara.
 // Não sabe como a conexão funciona (isso é do remoto.js). No jogo, só usa down, up, act, G.lean, G.vx, G.vy e FP.look.
 //
-// O celular manda {n: número do envio, x: graus para o lado, y: graus para cima, w: quanto a vara subiu em graus, g: 1 com a vara armada para arremessar,
+// O celular manda {n: número do envio, x: graus para o lado, y: graus para cima, w e W: quanto a vara subiu, em graus, e a velocidade dela, g: 1 com a vara armada para arremessar, q: a força guardada, de 0 a 100,
 // z: quantas vezes o centro mudou, u e v: quanto o dedo já deslizou, em larguras do botão (estes faltam no envio só de botão),
 // s: segurando (0 ou 1), c: quantas vezes apertou Segurar, p: Pegar, r: Remar ou Pescar, o: Olhar à frente, k: Menu,
 // a: quantos arremessos fez com o movimento, f: força do último (0 a 1), h: quantas fisgadas}. São contas, e não avisos soltos,
@@ -10,7 +10,6 @@
 // A TV responde {e: estado do jogo, r: remando (1), pescando (0) ou sem remos (-1), i: o que a mão deve sentir (conta e letra), p: o que o Pegar faz agora, l: rede lenta, e na briga k: ordem, q: 1 se é para aliviar, T: tensão, v: fôlego}.
 const CEL=(()=>{
  const GUARDA='mare-funda-celular';                       // só o código, fora do save do jogo
- const VARA_CIMA=.75,VARA_BAIXO=.34;                      // quanto a vara sobe e desce na tela, em radianos
  const DEDO_X=1.3,DEDO_Y=.7;                              // quanto a vista vira se o dedo cruza o botão inteiro, em radianos
  const GRAU=Math.PI/180;
  // Olhar: fino perto do centro, largo na ponta. 10 graus na mão viram 10 na tela; 30 viram 45
@@ -19,7 +18,7 @@ const CEL=(()=>{
  const puxa=x=>clamp(Math.sign(x)*Math.max(0,Math.abs(x)-1.5)/9,-1,1);  // briga: 4 graus já contam, 10 é o máximo
  const VEZ=1500;                                          // ms de prioridade para mouse, teclado ou toque
  const lerp=(dt,v)=>1-Math.exp(-dt*v);
- let lig=null,est={st:'desligado',codigo:''},ax=0,ay=0,aw=0,x=0,y=0,va=0,w=0,fx=1,fy=1,ant=0,zs=0,du=0,dv=0,dy=0,brigou=false,remou=false,nx=0,ny=0;
+ let lig=null,est={st:'desligado',codigo:''},ax=0,ay=0,aw=0,av=0,veio=0,x=0,y=0,va=0,w=0,fx=1,fy=1,ant=0,zs=0,du=0,dv=0,dy=0,brigou=false,remou=false,mao=false,nx=0,ny=0;
  let ult=-1,novo=true,c0=0,p0=0,r0=0,a0=0,h0=0,o0=0,k0=0,u0=0,v0=0,lento=false,dito='',disse=0,seg=false,local=0,preso=false,mx=-1,my=-1;
 
  // ---------- Quem está no comando ----------
@@ -35,7 +34,7 @@ const CEL=(()=>{
   if(G.modal||menu){const f=atual();if(f)f.click();if(!G.modal)fecha();return}
   down()}
  // Soltar o arremesso: a pessoa solta pelo que vê, e o que ela vê já está atrasado
- function solta(){seg=false;if(preso)return;if(G.st=='charge'&&G.cel){const q=Math.max(0,G.pt-1.15*((G.folga||0)/2+.03))%2;G.pow=q<1?q:2-q}up()}
+ function solta(){seg=false;if(preso)return;if(G.st=='charge'&&G.cel&&!G.arma){const q=Math.max(0,G.pt-1.15*((G.folga||0)/2+.03))%2;G.pow=q<1?q:2-q}up()}
  function pega(){if(G.modal)return;act(balde()?{k:'balde'}:0)}
  // entrando muita água, o balde fica à mão sem precisar olhar para ele
  const balde=()=>(G.bail||0)>.3&&fpOn()&&!G.modal&&['idle','sink'].includes(G.st);
@@ -53,11 +52,11 @@ const CEL=(()=>{
  function anda(x,y){const a=atual();if(!a)return;const m=b=>{const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},[X,Y]=m(a);let me=null,q=1e9;for(const b of botoes()){if(b==a)continue;const[p,t]=m(b),d=(p-X)*x+(t-Y)*y,l=Math.abs((p-X)*y)+Math.abs((t-Y)*x);if(d<6)continue;const c=d+l*(x?2.5:.6);if(c<q){q=c;me=b}}if(me){SND.click();marca(me)}else if(y)for(const q of['#body','#sheet'])$(q).scrollTop+=y*170}
  function desliza(u,v){nx+=u;ny+=v;const P=.13;if(Math.abs(nx)>P||Math.abs(ny)>P){if(Math.abs(nx)>Math.abs(ny))anda(Math.sign(nx),0);else anda(0,Math.sign(ny));nx=ny=0}}
  // o arremesso já vem com a força. Se o botão estava seguro, vale a força do movimento
- function arremessa(f){if(preso||G.modal||!NAV.livre)return;fecha();if(G.st=='idle')down();if(G.st!='charge')return;G.pow=clamp(+f||0,.12,1);up()}
+ function arremessa(f){if(preso||G.modal||!NAV.livre)return;fecha();if(G.st=='idle')down();if(G.st!='charge')return;G.pow=clamp(+f||0,.12,1);mao=true;up()}
  function fisga(){if(preso||G.modal||G.st!='nibble'&&G.st!='bite')return;down();if(!seg)up()}
  // Olhar à frente: a vista volta para a proa
  function proa(){LK.base=Math.round(LK.base/6.28319)*6.28319;LK.ty=0;x=ax=0;dy=0}
- function dados(m){if(!(m.n>ult))return;ult=m.n;if('x'in m){ax=clamp(+m.x||0,-60,60);ay=clamp(+m.y||0,-60,60);aw=clamp(+m.w||0,-60,60);G.arma=m.g?1:0;
+ function dados(m){if(!(m.n>ult))return;ult=m.n;if('x'in m){ax=clamp(+m.x||0,-60,60);ay=clamp(+m.y||0,-60,60);aw=clamp(+m.w||0,-60,120);av=clamp(+m.W||0,-900,900);veio=performance.now();G.arma=m.g?1:0;G.forca=clamp((+m.q||0)/100,.12,1);
    // o celular refez o centro: a vista fica onde está e passa a contar dali
    if(!novo&&m.z!=zs){if(G.st!='fight'){if(performance.now()>local&&!NAV.remo)LK.base+=mira(x);LK.ty=0}x=ax}zs=m.z}
   if(novo){novo=false;c0=m.c;p0=m.p;r0=m.r;a0=m.a;h0=m.h;o0=m.o;k0=m.k;u0=+m.u||0;v0=+m.v||0}
@@ -73,16 +72,18 @@ const CEL=(()=>{
   conta(t);G.cel=on;G.folga=on?Math.min(.35,(est.atraso||0)/1000):0;if(!on)G.arma=0;
   if(menu&&(!on||G.modal||!['idle','sink'].includes(G.st)))menu=false;if(on&&(G.modal||menu))marca(atual());else if(sel)marca(null);
   // rede lenta chega aos trancos: suaviza mais
-  const m=lento?11:22;w+=((on?1:0)-w)*lerp(dt,7);x+=(ax-x)*lerp(dt,m);y+=(ay-y)*lerp(dt,m);va+=(aw-va)*lerp(dt,m);G.giro=rema&&on?clamp(x/22,-1,1):0;G.freia=rema&&on&&y<-20;
+  const m=lento?11:22;w+=((on?1:0)-w)*lerp(dt,7);x+=(ax-x)*lerp(dt,m);y+=(ay-y)*lerp(dt,m);
+  // a vara segue a mão 1 para 1. O envio chega atrasado: a velocidade diz onde a mão já está
+  va+=(aw+clamp(av*Math.min(60,performance.now()-veio+Math.min(40,(est.atraso||0)/2))/1000,-30,30)-va)*lerp(dt,lento?14:40);G.giro=rema&&on?clamp(x/22,-1,1):0;G.freia=rema&&on&&y<-20;
   // o dedo vira a vista aos poucos, sem trancos
   {const k=lerp(dt,16),a=du*k,b=dv*k;du-=a;dv-=b;if(on&&!briga){LK.base+=a;dy=clamp(dy+b,-.8,.35)}}
   if(rema!=remou){remou=rema;if(on)proa()}
   // depois da briga a vista já virou para o peixe: continua dali
   if(brigou&&!briga&&on)LK.base+=LK.ty-mira(x);brigou=briga;
   // na briga a vara obedece só ao G.lean, como no mouse; no arremesso ela já sobe sozinha
-  fx+=((briga?0:1)-fx)*lerp(dt,8);fy+=((briga?0:G.st=='charge'||G.st=='fly'?.3:1)-fy)*lerp(dt,8);
+  fx+=((briga?0:1)-fx)*lerp(dt,8);fy+=((briga?0:!G.arma&&(G.st=='charge'||G.st=='fly'&&!mao)?.3:1)-fy)*lerp(dt,8);if(G.st!='fly'&&G.st!='idle')mao=false;
   if(w<.002){G.vx=G.vy=0;return}
-  G.vx=clamp(x/25,-1,1)*w*fx;G.vy=clamp(va/45,-1,1)*w*fy*(va>0?VARA_CIMA:VARA_BAIXO);
+  G.vx=clamp(x/25,-1,1)*w*fx;G.vy=clamp(va,-35,112)*GRAU*w*fy*(va>0?1:.6);
   if(!livre||G.st=='menu')return;const k=on?1:w;      // sem sinal, a vara volta ao centro aos poucos
   if(on)G.touch=true;                                  // o alvo do Pegar passa a ser o centro da tela
   if(G.st=='fly'||rema)dy*=1-lerp(dt,1.5);
@@ -92,7 +93,7 @@ const CEL=(()=>{
  // Uma letra por acontecimento, com uma conta na frente para o celular saber que é novo. As letras estão em tato.js
  let ev=0,letra='',eA='',nA=0,cheia=false,pulou=false,pas=[0,0],rT=0;
  function sente(){const d=k=>{ev++;letra=k},e=G.st;if(e!=eA){if(e=='bite')d('b');else if(e=='fight')d('f');else if(e=='fly')d('l');else if(e=='sink'&&eA=='fly')d('s');else if(eA=='fight')d(G.modal=='card'?'v':'q');eA=e}
-  const n=e=='nibble'?G.nj||0:0;if(n>nA+.01)d('n');nA=n;const c=e=='charge'&&G.pow>.93;if(c&&!cheia)d('p');cheia=c;const j=e=='fight'&&G.F&&G.F.jump>0;if(j&&!pulou)d('x');pulou=j;
+  const n=e=='nibble'?G.nj||0:0;if(n>nA+.01)d('n');nA=n;const c=(e=='charge'||e=='idle'&&G.arma&&!NAV.remo)&&(G.arma?G.forca:G.pow)>.93;if(c&&!cheia)d('p');cheia=c;const j=e=='fight'&&G.F&&G.F.jump>0;if(j&&!pulou)d('x');pulou=j;
   if(NAV.remo){const p=NAV.remos.map(o=>o.na>.4?1:0);if(p.some((v,i)=>v&&!pas[i])&&G.t-rT>.6){rT=G.t;d('r')}pas=p}}
 
  // ---------- O que o celular precisa saber ----------
