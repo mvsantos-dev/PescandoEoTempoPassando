@@ -22,14 +22,14 @@ const PERFIL=(()=>{
  // cabF, cabA: ritmo e tamanho da cabeçada. casa: fundura de que gosta (0 cima, 1 fundo). para: chance de descansar depois de cada arrancada.
  // f, T: vezes a força e o fôlego do peso dele. O resto (toca, cola, gira, dente, roda, afunda, pulsa, solta, serie, cardume) liga uma mecânica: veja o alto de briga.js
  const JEITO={
-  foguete:{f:1,T:1,v:7.4,giro:2.6,boca:.95,furo:.42,cabF:5.5,cabA:.06,desc:[1.4,2.8],casa:.2,ini:['dispara'],planos:{dispara:6,corre:1.2,lado:1.2,fundo:.5}},
-  acrobata:{f:1,T:1,v:5.4,giro:4,boca:1.4,furo:.4,cabF:6,cabA:.14,desc:[.9,2],casa:.2,serie:.45,ini:['salta'],planos:{salta:6,corre:2.4,lado:2,vem:.8}},
+  foguete:{f:1,T:1,v:7.4,giro:2.6,boca:.95,furo:.42,cabF:5.5,cabA:.06,desc:[1.4,2.8],casa:.2,ini:['dispara'],planos:{dispara:6,corre:1.2,lado:1.2,fundo:.5,vem:.9}},
+  acrobata:{f:1,T:1,v:5.4,giro:4,boca:1.4,furo:.4,cabF:6,cabA:.14,desc:[.9,2],casa:.2,serie:.45,ini:['salta'],planos:{salta:6,corre:2.4,lado:2,vem:1.2}},
   pedra:{f:1.05,T:.9,v:3.8,giro:2.4,boca:1.1,furo:.4,cabF:3.2,cabA:.2,desc:[1,2.2],casa:.95,toca:6,ini:['toca'],planos:{toca:5,fundo:3,cabeca:1.6,corre:.8}},
   cabecada:{f:1,T:1,v:2.6,giro:2.4,boca:.75,furo:.32,cabF:3.6,cabA:.34,desc:[1,2.4],casa:.92,ini:['fundo','cabeca'],planos:{cabeca:6,fundo:2.6,corre:1,lado:1}},
   circulo:{f:1.05,T:1.1,v:4.4,giro:2.6,boca:1.2,furo:.5,cabF:4,cabA:.07,desc:[.8,1.6],casa:.55,raio:4.2,para:.08,ini:['lado','roda'],planos:{roda:8,lado:1.2,fundo:.6}},
   colado:{f:1.2,T:.85,v:2,giro:1.3,boca:1.15,furo:.42,cabF:1.4,cabA:.07,desc:[1,2],casa:1,cola:9,para:.35,ini:['gruda'],planos:{gruda:7,plana:2}},
   enrola:{f:1,T:.95,v:2.4,giro:3.4,boca:1.3,furo:.44,cabF:1.6,cabA:.2,gira:.17,desc:[1,2],casa:.9,para:.6,ini:['gira'],planos:{gira:6,vem:1.4,fundo:1.6}},
-  serrador:{f:1.15,T:1,v:5,giro:2.4,boca:1.7,furo:.42,cabF:3.4,cabA:.24,dente:1,desc:[1,2.2],casa:.4,ini:['corre','cabeca'],planos:{cabeca:4.5,corre:3.5,lado:1.5,fundo:1}},
+  serrador:{f:1.15,T:1,v:5,giro:2.4,boca:1.7,furo:.42,cabF:3.4,cabA:.24,dente:1,desc:[1,2.2],casa:.4,ini:['corre','cabeca'],planos:{cabeca:4.5,corre:3.5,lado:1.5,fundo:1,vem:.8}},
   cardume:{f:.75,T:.6,v:2.2,giro:5,boca:.55,furo:.45,cabF:10,cabA:.05,desc:[.5,1.2],casa:.2,cardume:3.4,para:.6,ini:['pica'],planos:{pica:3,corre:2,lado:2}},
   beliscador:{f:1.05,T:.8,v:2.4,giro:5,boca:1.2,furo:.34,cabF:8,cabA:.05,desc:[.5,1.1],casa:.8,para:.16,ini:['pica','fundo'],planos:{pica:7,fundo:2}},
   peso_morto:{f:1.4,T:1,v:1,giro:.9,boca:.95,furo:.55,cabF:.9,cabA:.04,afunda:.5,desc:[1.5,3],casa:.95,para:.5,ini:['pesa'],planos:{pesa:7,fundo:1}},
@@ -138,7 +138,7 @@ const PERFIL=(()=>{
   const isca={camarao:grande?.3:.5,minhoca:grande?.1:.42,sardinha:.35,lula:.35,lume:sp.fundo?.6:.25,colher:.15,massa:grande?.03:.12,ouro:1};sp.b.forEach((b,i)=>{isca[b]=NOTA[Math.min(i,3)]});
   const l={mangue:0,pedra:0,canal:0,...M.lugar},t=sp.tags||'';if(!M.lugar||!('mangue'in M.lugar)&&/m/.test(t))l.mangue=/m/.test(t)?.4:.05;const medo=M.medo||1,fundo=M.fundo??(p.casa>=.8?1:0);
   return{auto:1,estilo:e,cena:M.cena,fundo,fx:M.fx||(fundo?null:[lim(Math.min(x[0],p.casa-.12),0,.7),lim(Math.max(x[1],p.casa+.12),.2,1)]),mov:{parada:0,toques:0,arrasto:0,lento:0,rapido:0,...M.mov},isca,casa:.78,lugar:l,escuro:sp.c=='n'?.4:M.escuro||.08,grande:c.M,
-   linha:.65*medo*(grande?.6:1),ouvido:.85*medo,repara:M.repara||.042,pega:.24,janela:JAN[M.cena],boca:[M.forca[0],M.forca[1]],rasga:M.forca[2],belisca:M.belisca||1}}
+   linha:.65*medo*(grande?.6:1),ouvido:.85*medo,repara:M.repara||.053,pega:.24,janela:JAN[M.cena],boca:[M.forca[0],M.forca[1]],rasga:M.forca[2],belisca:M.belisca||1}}
  // segundos bons para fisgar depois que ele leva a isca, por cena
  const JAN={corvina:[.08,1.1],robalo:[.03,.55],miraguaia:[0,1.8],succao:[.06,.95],corrida:[.05,1.4],tranco:[.04,1],tremida:[.04,.9],belisca:[.03,.65],abraco:[.1,2.2]};
  const morde=(id,env)=>{if(!SP[id]||antiga(id))return null;const k=id+'/'+(env??'');return feitoM[k]||(feitoM[k]=mordida(id,env))};

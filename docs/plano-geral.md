@@ -11,7 +11,7 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 | 4 | Peixe na mão, inspeção em 3D, balde, cooler e geladeira | pedido direto | pronto |
 | 5 | Imersão: som com direção, motor, corpo e conforto | `docs/imersao-sensorial.md` | pronto |
 | 6 | Reflexos da água | `docs/oceano-mundial.md` (etapa D) e `docs/reflexos-agua.md` | pronto, sem SSR |
-| 7 | A espera, a fisgada e a briga | `docs/psicologia-da-pesca.md`, `docs/fisgada-e-briga.md` e o resumo abaixo | na fila |
+| 7 | A espera, a fisgada e a briga | `docs/psicologia-da-pesca.md`, `docs/fisgada-e-briga.md` e o resumo abaixo | pronto |
 | 8 | Progressão e economia | `docs/progressao-economia.md` e o resumo abaixo | na fila |
 | 9 | Ritmo da pescaria | `docs/ritmo-emocional.md` e o resumo abaixo | na fila |
 | 10 | Restos da parte 1: covo, coleta, visor, cenário próprio dos 11 lugares e créditos na tela | `docs/PROMPT-vida-marinha.txt` | na fila |

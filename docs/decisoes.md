@@ -20,6 +20,18 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Catação: só com a maré baixa, três por pedra a cada dia do jogo. As ostras ficam em pedras fora da margem porque, na maré baixa, o barco encalha antes da raiz do mangue.
 - Visor: cerca de um terço do que passa é bicho de só olhar, bem mais que na natureza. Senão quase ninguém os veria.
 
+## A espera, a fisgada e a briga
+- Peixe que só segue a isca não põe força na linha nem vibra o celular. A sombra vem atrás da isca, vira e some. Só se vê o que a água de cada lugar deixa ver: na baía, quase nada; no recife, bem.
+- São quatro mordidas. Belisco: esperar. Isca de metal tomada andando: continuar recolhendo já prende, um pouco menos firme. Peixe que toma e vem ao barco: a boia deita, recolher a sobra. Anzol circular: recolher devagar prende e o tranco arranca.
+- Anzol circular e fisgada segurando o botão são opções em Tralha. As duas dão mais tempo para fisgar.
+- O freio aperta mais quando sobra pouca linha no carretel (torque dividido pelo raio). Vale 1 com 18 m para fora. O som do freio segue as voltas do carretel.
+- Linha frouxa não pesa: a manivela corre.
+- A última corrida depende de como a pessoa puxou a vara de lado ao longo da briga. Quem conduz bem tem mais chance de embarcar de primeira.
+- Mergulho sob o casco: um em cada cinco peixes grandes, com mais de 2,6 m de fundo.
+- O nome do peixe só aparece se ele foi visto. No diário, peixe que ninguém viu fica como vulto, com o peso que a mão sentiu, e a causa pode ficar incerta.
+- Nada de mordida falsa para quebrar o silêncio. Se há peixe em outra altura, ele se mostra na água.
+- Balançar a vara às cegas ainda ganha perto de 40% dos peixes pequenos de cabeçada e de peso morto. Aceito: nos fortes não funciona.
+
 ## Acontecimentos e gigantes
 - Um acontecimento enorme por vez, e nunca dois ao mesmo tempo. Sempre vem um sinal antes. Sem texto, sem corte de cena e sem tomar a câmera.
 - A onda da queda da baleia tem 1,2 m a 12 m do barco. A conta de verdade dá perto de 0,2 m. É exagero de cinema, como pedido.

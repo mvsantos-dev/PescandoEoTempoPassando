@@ -92,6 +92,10 @@ Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca
 - Barco grande: a isca e a linha ficam do lado de fora do casco (`borda`), e a pessoa vai para a beirada quando o peixe está fundo e quase embaixo. A vista segue o peixe a partir dos olhos quando ele está perto, nunca a partir da ponta da vara.
 - Toque: o segundo dedo não gera `click` no navegador. Botão que se usa com um dedo na vara (passaguá, recolher, freio) responde a `pointerdown`. O puxão da fisgada lê os movimentos juntados (`getCoalescedEvents`), senão aparelho lento não fisga.
 - Contra atalho: vara parada deixa o peixe se apoiar na linha e descansar (`apoio`), e manivela forçada gasta a linha (`pat`). `testes/briga.js` também joga com o freio posto uma vez e a vara parada: não pode voltar a ganhar.
+- Isca na água (`mordida.js`): `r.segue` é o peixe que acompanha sem tocar (sem força, sem vibração). `r.fisgou` vem quando a mordida prende sem puxão (metal tomado andando, anzol circular recolhido devagar). `S.anz` (0 comum, 1 circular) e `S.fs` (0 puxão, 1 segurar o botão) são opções de Tralha.
+- Freio pelo raio: `B.rv` multiplica o freio conforme a linha que falta no carretel (`MIOLO` em `briga.js`). `B.jei` guarda para que lado a mão veio puxando e decide a última corrida (evento `calmo` quando não há).
+- `B.visto` é verdadeiro só depois que o peixe apareceu na tela (`ve` em `pesca.js`). Nenhum texto dá o nome antes disso. `B.causa` vai para o diário.
+- O que está debaixo d'água passa por `FP.dentro(p)`: devolve o ponto já desviado e o quanto se vê (0 atrás do casco).
 - Nada de texto de comando na briga. Corrida, salto e cansaço se leem na vara, na linha, na água, no som e no celular.
 - Números marcados como "ajuste do jogo" em `dados.js` não vieram de fonte. Não apresente como dado real.
 - Save: `pesca`, `pn`, `cl` (conjunto mais leve, pode faltar), `eq` (linha, vara, chumbo), `nivel`, `fuga` (peixes que escaparam) e `diario`. `fix()` conserta o que vier estragado.
