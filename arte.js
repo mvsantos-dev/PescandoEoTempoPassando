@@ -193,6 +193,7 @@ covo:'..kkkkkk..|.khhhhhhk.|khkhkhkhkk|knnnnnnnnk|khkhkhkhkk|kNkkkkkkNk|khkkkkkk
 aco:'.......kk.|......kSk.|.....ksk..|....kSk...|...ksk....|..kSk.....|.kskkk....|.kSk..k...|.kssskk...|..kkkk....',
 visor:'..kkkkkk..|.kSSSSSSk.|kSccccccSk|ksccwwccsk|kscwccccsk|.kscccrsk.|.kSccccSk.|..ksccsk..|..kSSSSk..|...kkkk...',
 fundo:'..kkkkk...|.kSssSSk..|kSskkksSk.|kskccckskk|kskcwckskS|kskccckskk|kSskkksSk.|.kSssSSk..|..kkkkyk..|......kyk.',
+hidrofone:'..kkkkkk..|.kyyyyyyk.|.kykkkkyk.|.kykcckyk.|.kyyyyyyk.|..kkkkkk..|.....k....|..kk..k...|.kSSk..k..|.kkkk.kk..',
 chamariz:'..kkkkkk..|.kSsssSSk.|.kkkkkkkk.|.koyoyook.|..kooyok..|.kSssssSk.|.kSsrrsSk.|.kSsrrsSk.|.kSssssSk.|..kkkkkk..',
 cafe:'..s..s....|...s..s...|..s..s....|.kkkkkkk..|.kNNNNNkkk|.kwwwwwk.k|.kwwwwwkkk|.kwwwwsk..|.kswwssk..|..kkkkk...',
 reserva:'.kkkkkkkk.|.kSSSSSSk.|..kccbck..|..kcbcck..|..kbccbk..|..kccbck..|..kcbcck..|..kbccbk..|.kSSSSSSk.|.kkkkkkkk.',

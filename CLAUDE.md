@@ -32,6 +32,8 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `encontros.js`: os 14 encontros com o tempo, a agenda deles e os contratos (`ENCONTROS`). Não entram na conta dos 48.
 - `boletim.js`: tempo do mundo, contratos, cenas prontas, tempestade livre, modos e as sessões à parte (`BOLETIM`).
 - `som.js`: todo o som do jogo (`SND`), feito por código.
+- `ambiente.js`: motor dos barcos 1 a 4, camadas de som de cada lugar (`AMBIENTE`) e legendas com seta (`LEGENDA`).
+- `hidrofone.js`: o fone que desce na água (`HIDRO`), item da loja.
 - `atalho.js`: `?evento=nome` e `?gigante=nome` para ver sem esperar.
 - `coisas.js`: navio, boias, toras, contêiner, gelo e gente em 3D (`COISAS`) e a névoa de sopro, borrifo e fumaça (`NEVOA`).
 - `terra.js`: a terra em 3D (`TERRA`): malha por pedaços, mangue, casas, porto, igrejas, navios e a serra no horizonte.
@@ -58,6 +60,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
 - `node testes/encontros.js`: de quanto em quanto tempo o mar muda, folga depois de uma emergência, onda anômala e contratos, em 5 processos (cerca de 1 minuto). Rode sempre que mudar `encontros.js`. `node testes/temporal.js` confere as tempestades e `node testes/eventos.js 400` o diretor.
+- `node testes/som.js`: atraso, perda por distância, lado, motor, camadas e fontes vivas, com áudio de mentira; `--picos` grava os quatro sons mais fortes no navegador. Rode sempre que mudar `som.js`, `ambiente.js` ou `hidrofone.js`. Roteiro para ouvir de verdade: `docs/teste-imersao.md`.
 - `node testes/coleta.js`: quem se alcança com covo, mão e visor, quanto entra e quanto rende, e o conserto do save. Rode sempre que mudar `coleta.js` ou `especies.js`.
 - `node testes/progresso.js`: conta pelo código quantos bichos, gigantes e acontecimentos o jogo entrega (300, 42 e 48) e reescreve `docs/progresso.md`. Rode sempre que mudar espécies, gigantes, cenas ou `coleta.js`.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
@@ -158,6 +161,12 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Linha e isca debaixo d'água passam por `dentro` (`primeira.js`): refração, reflexo da superfície e cor da água na ida e na volta da luz. `LIMPIDO` diz a transparência de cada lugar.
 - `oc` em `SEA_F` e em `MAR_F`: a crista vizinha tapa o céu baixo, o Sol, a Lua e o reflexo no vale da onda. `livre` (`primeira.js`) diz quanto do Sol e da Lua passa por cima da serra. `FP.espelho.on` e `FP.espelho.crista` em falso desligam cada parte, para comparar.
 - No fragmento de `leve.js`, nunca repita o nome de um uniform do vértice com outra precisão: a TV não junta o programa.
+
+## Som e conforto
+- Três caminhos: ar (`SND.em`, 343 m/s), casco (`SND.oco`, tudo que bate no barco) e água (`SND.dentro`, 1.500 m/s, só com o hidrofone baixado). Som com lugar perde 6,02 dB por dobro (`SND.perda`); nos sons de `cenas.js` a conta é mais branda.
+- Som contínuo é `SND.laco(nome,k,x,z,q)`, chamado a cada quadro; sem chamada ele some sozinho. Com menu aberto o quadro chama `SND.segue`.
+- Legenda: `LEGENDA.diz(texto,x,z,raro)`, só para som que importa. Vêm desligadas (`S.leg`).
+- Conforto: `S.sway` (balanço), `S.hor` (horizonte firme) e `S.trem` (tremor da vara) mexem só no desenho. `S.susto` limita o volume dos sustos.
 
 ## Encontros, boletim e sessões à parte
 - Sessão à parte (cena pronta, tempestade livre, expedição): `BOLETIM.sai({...})` troca o `S` por uma cópia, liga `G.prova` (nada é gravado) e `BOLETIM.volta()` devolve o save como estava. Nela `G.relogio` manda na hora das tempestades, `G.lento` freia o sol e `G.remoto` põe a câmera no veículo sem gente.

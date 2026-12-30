@@ -31,7 +31,7 @@ const NAV=(()=>{
  // ---------- Remar ou pescar ----------
  function modo(x){if(x&&!pode()||x==remo||G.modal||G.st!='idle')return;remo=G.remo=x;G.rema=false;dedos.clear();SND.toc(1.2);if(x){R=[novo(-1),novo(1)];if(anc&&!avisou){avisou=true;toast('A âncora está na água. Olhe para ela na proa e aperte E para puxar.')}}}
  const troca=()=>{if(G.st!='idle'&&pode()&&G.st!='menu')toast('Recolha a linha antes de pegar os remos.');modo(!remo)};
- function ancora(){garra=false;T0=0;const b=noMundo([0,0,2.4]);if(anc){anc=null;SND.toc(2);SND.plop();SIN.anel(b[0]+OFF.x,b[2]+OFF.z,1.2,1.6)}else{anc={x:b[0]+OFF.x,z:b[2]+OFF.z};SND.plop();SND.agua(1);SIN.anel(anc.x,anc.z,1.8,2,1);SIN.espuma(anc.x,anc.z,.5,1.6);for(let i=0;i<12;i++)FP.pinga([b[0],.05,b[2]],[rnd(-1,1),rnd(1,2.8),rnd(-1,1)],.6)}}
+ function ancora(){garra=false;T0=0;const b=noMundo([0,0,2.4]);if(anc){anc=null;SND.toc(2,2.3);SND.plop();SIN.anel(b[0]+OFF.x,b[2]+OFF.z,1.2,1.6)}else{anc={x:b[0]+OFF.x,z:b[2]+OFF.z};SND.plop();SND.agua(1);SIN.anel(anc.x,anc.z,1.8,2,1);SIN.espuma(anc.x,anc.z,.5,1.6);for(let i=0;i<12;i++)FP.pinga([b[0],.05,b[2]],[rnd(-1,1),rnd(1,2.8),rnd(-1,1)],.6)}}
  // devolve true se o alvo era do barco
  function usa(k){if(k=='remos')modo(true);else if(k=='vara')modo(false);else if(k=='ancora')ancora();else return false;return true}
  const alvos=()=>pode()?[remo?['vara',[-.17,.52,.3]]:['remos',[.36,.46,.35]],...(remo?[]:[['remos',[-.31,.46,.35]]]),['ancora',[.02,.42,1.95]]]:[];
