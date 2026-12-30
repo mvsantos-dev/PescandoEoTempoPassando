@@ -33,7 +33,9 @@ const BRIGA=(()=>{
    this.p=o.pos.slice();this.v=[0,0,0];this.fundo=o.fundo||8;this.coisas=o.coisas||[];this.cena=0;
    this.stam=1;this.w={...s.planos};this.t=0;this.T=0;this.sai=0;this.folga=0;this.al=0;this.lo=0;this.hi=0;this.fase=this.rnd()*9;this.ond=this.rnd()*9;this.ar=0;this.arT=1;this.fora=0;this.gir=0;this.vistas=0;this.fingiu=0;this.tV=0;
    this.ev=[];this.fim=null;this.sac=0;this.raspa=0;this.fila=s.ini.slice();this.plano='descansa';this.tp=0;this.psi=Math.atan2(this.p[0],this.p[2]);this.pit=0;this.side=this.rnd()<.5?-1:1;this.alvo=this.psi;this.med={d:0,v:0,f:0};this.b=this.psi;this.ang=1;this.ht=0;this.cor='b';
-   const d=Math.hypot(this.p[0]-o.R[0],this.p[1]-o.R[1],this.p[2]-o.R[2]);this.L=d-.25;this.d=d;this.dh=Math.hypot(this.p[0],this.p[2])}
+   const d=Math.hypot(this.p[0]-o.R[0],this.p[1]-o.R[1],this.p[2]-o.R[2]);this.L=d-.25;this.d=d;this.dh=this.longe()}
+  // distância até quem segura a vara. C: [x, z, quanto o casco afasta], só nos barcos maiores
+  longe(){const c=this.C;return c?Math.max(0,Math.hypot(this.p[0]-c[0],this.p[2]-c[1])-c[2]):Math.hypot(this.p[0],this.p[2])}
 
   // ---------- A cabeça do peixe ----------
   perto(){let m=null,q=1e9;for(const c of this.coisas){const d=Math.hypot(c.x-this.p[0],c.z-this.p[2])-c.r;if(d<q){q=d;m=c}}return m&&q<26?m:null}
@@ -99,7 +101,7 @@ const BRIGA=(()=>{
    // sem linha puxando para cima, ele volta para a fundura de que gosta
    if(!this.ar&&ativo&&pi!='salta')v[1]+=(-this.fundo*.7-p[1])*.12*h;for(let k=0;k<3;k++)p[k]+=v[k]*h;
    if(p[1]<-this.fundo){p[1]=-this.fundo;if(v[1]<0)v[1]=0}if(!this.ar&&p[1]>-.1){p[1]=-.1;if(v[1]>0)v[1]=0}
-   this.dh=Math.hypot(p[0],p[2]);if(this.dh<1.7&&p[1]>-1.2){const e=1.7/this.dh;p[0]*=e;p[2]*=e;this.dh=1.7}
+   this.dh=this.longe();if(this.dh<1.7&&p[1]>-1.2){const c=this.C||[0,0,0],n=Math.hypot(p[0]-c[0],p[2]-c[1])||.01,e=(1.7+c[2])/n;p[0]=c[0]+(p[0]-c[0])*e;p[2]=c[1]+(p[2]-c[1])*e;this.dh=1.7}
    // --- perto do barco: viu o casco, última corrida
    if(this.dh<5.6&&p[1]>-4&&this.vistas<(this.g<1?1:this.g<2?2:3)&&this.t-(this.tv||-9)>5&&pi!='ultima'&&this.stam<.8&&!this.ar){this.vistas++;this.tv=this.t;this.stam=Math.max(this.stam,.1+.05*this.g);this.ev.push('viu');this.vai('ultima')}
    const tonto=this.stam<.16,el=D[1];this.gir+=h*(1.5+.5*Math.sin(this.ond*1.7));this.fora=clamp(this.fora+h*(tonto&&this.dh<3.3&&el>.55&&T>1.5?1.5:-1.8),0,1);if(this.fora>.05)p[1]+=(-.12-p[1])*h*3*this.fora;

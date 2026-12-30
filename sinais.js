@@ -15,13 +15,13 @@ const SIN=(()=>{
  const lado=f=>f.lt===undefined?(f.lt=rnd(-3.2,3.2)):f.lt;
  function onde(f){const tp=tip(),b=B3[S.boat],esc=Math.max(10,(G.fx1||W)-tp.x),D=b.zf*.55+2+(G.D0||12)*clamp((f.x-tp.x)/esc,-.1,1.5),k=clamp((Math.abs(f.x-G.hx)-6)/50,0,1),l=lado(f)*k,s=Math.sin(G.az||0),c=Math.cos(G.az||0);return[s*D+c*l,c*D-s*l]}
  let bT=0;
- function peixes(dt){if(!['sink','nibble','bite'].includes(G.st))return;bT-=dt;const tp=tip(),raso=S.boat<4?86:120;
+ function peixes(dt){if(PESCA.on||!['sink','nibble','bite'].includes(G.st))return;bT-=dt;const tp=tip(),raso=S.boat<4?86:120;
   for(const f of fish){if(f.x<tp.x-20||f.st=='hook')continue;const d=Math.hypot(f.x-G.hx,f.y-G.hy),perto=f.st=='look'||f.st=='come'||f.st=='nib';
    if(bT<0&&d<120&&f.y>=raso*.7&&Math.random()<(perto?.6:.08)){const p=onde(f);bolhas(p[0]+rnd(-.4,.4)+OFF.x,p[1]+rnd(-.4,.4)+OFF.z,rnd(.18,.4),perto?1:.7)}
    // rente à superfície, o peixe empurra uma marola
    if(f.y<30&&Math.random()<dt*(perto?3:1)){const p=onde(f);anel(p[0]+OFF.x,p[1]+OFF.z,rnd(.7,1.4),1.8,.75)}}
   if(bT<0)bT=.45}
- function sombras(){if(!['sink','nibble','bite','fight'].includes(G.st))return[];const o=[],tp=tip(),raso=86;for(const f of fish){if(f.y>raso||f.x<tp.x-20||f.st=='hook'&&f.y<4)continue;const p=onde(f),m=clamp(f.L/26,.5,3.4);o.push({k:SOMBRA,x:p[0]+OFF.x,z:p[1]+OFF.z,r:.8*m,along:.5,giro:-(G.az||0)+Math.PI/2+(f.dir<0?Math.PI:0)+Math.sin(f.ph)*.12,a:1.15*(1-f.y/raso),t:f.ph*.12,d:1e9,c:0})}return o}
+ function sombras(){if(PESCA.on)return PESCA.sombras();if(!['sink','nibble','bite','fight'].includes(G.st))return[];const o=[],tp=tip(),raso=86;for(const f of fish){if(f.y>raso||f.x<tp.x-20||f.st=='hook'&&f.y<4)continue;const p=onde(f),m=clamp(f.L/26,.5,3.4);o.push({k:SOMBRA,x:p[0]+OFF.x,z:p[1]+OFF.z,r:.8*m,along:.5,giro:-(G.az||0)+Math.PI/2+(f.dir<0?Math.PI:0)+Math.sin(f.ph)*.12,a:1.15*(1-f.y/raso),t:f.ph*.12,d:1e9,c:0})}return o}
 
  // peixe que salta ao longe
  let J=[];const salto=(x,z)=>{const c=FISH.filter(f=>f.e==S.env&&f.r==0);if(!c.length)return;const sp=pick(c);J.push({x,z,t:0,T:rnd(.65,.95),sp,L:sp.L*rnd(.9,1.2),dir:Math.random()<.5?1:-1,h:rnd(.5,1)});anel(x,z,1,1.6,.9);gotas(x,z)};

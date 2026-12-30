@@ -63,7 +63,7 @@ const NAV=(()=>{
   pa(R[0],0,dt,cmd,u+w*2);pa(R[1],1,dt,cmd,u-w*2);
   const F=(R[0].forca+R[1].forca)*pe,T=(R[0].forca-R[1].forca)*pe*ALAVANCA*(cmd.l&&cmd.l==cmd.r?.3:1);
   let au=F-(.1*u+.17*u*Math.abs(u)),as=-(.9*s+1.3*s*Math.abs(s)),aw=T-(.75*w+1.5*w*Math.abs(w));
-  let ax=au*si+as*co+WIND.x*Math.abs(WIND.x)*ve,az=au*co-as*si+WIND.z*Math.abs(WIND.z)*ve;
+  let ax=au*si+as*co+WIND.x*Math.abs(WIND.x)*ve,az=au*co-as*si+WIND.z*Math.abs(WIND.z)*ve;const rb=PESCA.reboca();if(rb){ax+=rb[0];az+=rb[1]}
   if(anc){const bx=OFF.x+si*2.4,bz=OFF.z+co*2.4,dx=anc.x-bx,dz=anc.z-bz,d=Math.hypot(dx,dz);if(d>CABO){const t=Math.min(4,(d-CABO)*1.6),nx=dx/d,nz=dz/d;ax+=nx*t-v.x*.8;az+=nz*t-v.z*.8;aw+=(nx*co-nz*si)*t*.45-w*.5}}
   const r=Math.hypot(OFF.x,OFF.z);if(r>LIMITE){const k=(r-LIMITE)*.06/r;ax-=OFF.x*k;az-=OFF.z*k}
   ac+=(au-ac)*Math.min(1,dt*8);tq+=(T-tq)*Math.min(1,dt*8);
@@ -73,8 +73,8 @@ const NAV=(()=>{
   // esteira: espuma que abre para os lados atrás do barco
   const sp=Math.hypot(rx,rz);andou+=remo?sp*dt:0;rastro+=sp*dt;if(rastro>.42&&sp>.3){rastro=0;const a=clamp((sp-.25)*.8,.15,.9);for(const d of[-1,1]){const p=noMundo([d*.45,0,-1.75]);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,.2,3+sp*1.8,a*.8,{c:.16,vx:d*co*.2,vz:-d*si*.2});const q=noMundo([d*.5,0,1.7]);SIN.poe(SIN.ANEL,q[0]+OFF.x,q[2]+OFF.z,{r:.2,c:.55,d:2.2,a:a*.4,along:.8,vx:d*co*.18,vz:-d*si*.18})}}}
  // desloca o que está solto no mundo quando o barco anda; bx,bz: quanto a boia foi levada pela corrente
- function move(dx,dz,bx=0,bz=0){OFF.x+=dx;OFF.z+=dz;for(const o of FLOATS.list){o.x-=dx;o.z-=dz}FP.move(dx,dz);const g=G.hs;if(g){const x=Math.sin(g.az)*g.d-dx,z=Math.cos(g.az)*g.d-dz;g.az=Math.atan2(x,z);g.d=Math.hypot(x,z)}
-  const na=['sink','nibble','bite','haul','fight'].includes(G.st);if(na&&antes=='fly')Dc=G.D0+1.2;antes=G.st;
+ function move(dx,dz,bx=0,bz=0){OFF.x+=dx;OFF.z+=dz;for(const o of FLOATS.list){o.x-=dx;o.z-=dz}FP.move(dx,dz);PESCA.move(dx,dz);const g=G.hs;if(g){const x=Math.sin(g.az)*g.d-dx,z=Math.cos(g.az)*g.d-dz;g.az=Math.atan2(x,z);g.d=Math.hypot(x,z)}
+  const na=!PESCA.ativa&&['sink','nibble','bite','haul','fight'].includes(G.st);if(na&&antes=='fly')Dc=G.D0+1.2;antes=G.st;
   if(na&&G.D){const tp=tip(),q=clamp((G.hx-tp.x)/Math.max(10,(G.fx1||W)-tp.x),0,1.35);if(q>.12){const x=Math.sin(G.az)*G.D-dx+bx,z=Math.cos(G.az)*G.D-dz+bz;G.az=Math.atan2(x,z);G.D0=clamp((G.D0||12)+(Math.hypot(x,z)-G.D)/q,1.5,Dc)}}}
 
  // Temporal no barco a remo: a onda passa da borda e enche. Dá para tirar água com o balde, ancorar (a proa encara a onda)
