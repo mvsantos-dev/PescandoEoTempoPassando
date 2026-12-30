@@ -226,7 +226,7 @@ function farScene(ev,W,H){
  else if(ev.id=='rio'){ridge(44,10,'#5fa07c','#7dba8a',.04,2);for(let x=-4;x<W+10;x+=15+R()*8)tree(x,H-4,32+R()*22,'mata');for(let x=4;x<W+10;x+=19+R()*10)tree(x,H,18+R()*12,'mata');ridge(6,2,'#1a5a36','#3f9450',.13,1);for(let i=0;i<W/20;i++){const x=R()*W;for(let q=0;q<10+R()*14;q++)P(x+Math.sin(q*.4),H-44+q,1,1,'#2f7a40')}}
  else if(ev.id=='recife'){ridge(7,3,'#8fd0d8','#b8e4e4',.03,1);const x0=W*.5,w=W*.46;for(let x=0;x<w;x++){const h=Math.pow(Math.sin(x/w*Math.PI),.7)*11;P(x0+x,H-h,1,h,'#f2dfa8');P(x0+x,H-h,1,1,'#fff4cc');if(x>w*.2&&x<w*.8){const j=h+4+Math.sin(x*.4)*3+Math.sin(x*.13)*3;P(x0+x,H-j,1,j-8,'#3f9e56');P(x0+x,H-j,1,1,'#8fd15a')}}for(const[t,h]of[[.22,26],[.4,34],[.55,28],[.76,24]])tree(x0+w*t,H-7,h,'palm');P(x0+w*.62,H-19,14,9,'#d89a5a');P(x0+w*.62-2,H-23,18,5,'#b8783c');P(x0+w*.62+5,H-15,4,5,'#5c3a22')}
  else if(ev.id=='mar'){const x=W*.72,y=H;P(x,y-7,34,5,'#4c5a70');P(x+3,y-2,28,2,'#8a3a3a');P(x+22,y-15,8,8,'#dfe6ea');P(x+24,y-13,2,2,'#4a7a9c');P(x+26,y-19,3,4,'#c8503c');for(let i=0;i<3;i++)P(x+4+i*6,y-11,5,4,['#c8703c','#4a8a9c','#d0b050'][i])}
- else{const st=(x,w,h)=>{for(let i=0;i<w;i++){const k=h*(.55+.45*Math.sin(i/w*Math.PI))+R()*4;P(x+i,H-k,1,k,i<w*.35?'#59607c':'#3f4560');P(x+i,H-k,1,1,'#8a90ac')}};st(W*.55,20,20);st(W*.88,26,34);st(W*.585,26,24);const x=W*.6;P(x,H-50,8,34,'#eef0ea');P(x,H-42,8,6,'#d8443c');P(x,H-28,8,6,'#d8443c');P(x+5,H-50,3,34,'rgba(20,44,54,.25)');P(x-2,H-52,12,3,'#3f4560');P(x+1,H-58,6,6,'#ffe98a');P(x,H-61,8,3,'#b8322a')}
+ else if(typeof CENARIO!='undefined')CENARIO.painel(g,ev.id,W,H);
  return c;
 }
 // Coluna d'água com fundo e objetos fixos

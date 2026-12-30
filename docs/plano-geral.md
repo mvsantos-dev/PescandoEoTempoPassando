@@ -14,7 +14,7 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 | 7 | A espera, a fisgada e a briga | `docs/psicologia-da-pesca.md`, `docs/fisgada-e-briga.md` e o resumo abaixo | pronto |
 | 8 | Progressão e economia | `docs/progressao-economia.md` e o resumo abaixo | na fila |
 | 9 | Ritmo da pescaria | `docs/ritmo-emocional.md` e o resumo abaixo | pronto; falta gente jogar o roteiro de `docs/teste-ritmo.md` |
-| 10 | Restos da parte 1: covo, coleta, visor, cenário próprio dos 11 lugares e créditos na tela | `docs/PROMPT-vida-marinha.txt` | na fila |
+| 10 | Restos da parte 1: covo, coleta, visor, cenário próprio dos 11 lugares e créditos na tela | `docs/PROMPT-vida-marinha.txt` | pronto; falta ligar as pedras novas na catação, junto com os barcos a motor |
 | 11 | Peixes lendários e reencontros | `docs/peixes-lendarios.md` e o resumo abaixo | na fila |
 | 12 | Exploração, sonar, naufrágios e mistério | `docs/exploracao-e-misterio.md` e o resumo abaixo | na fila |
 | 13 | Vida a bordo | `docs/vida-a-bordo.md` e o resumo abaixo | na fila |

@@ -404,7 +404,14 @@ const BICHOS=(()=>{
   if(L>4.4&&vis&&T>b.psg){const d=Math.min(doCasco(n[0],n[2]),doCasco(n[9],n[11]),doCasco(n[18],n[20]));if(d<L*.16+1){b.psg=T+14;avisa('aoPassar',null,{b,dist:d,fundo:-n[10],t:T})}}}
  // ninguém nada por dentro do casco: passa por baixo se der, senão desvia
  function desvia(b){const c=b.c,E=b.E;if(b.modo!='nado'||b.preso)return;let d=1e9;for(const i of[0,3,6])d=Math.min(d,doCasco(b.nx[i*3],b.nx[i*3+2]));const m=b.wn[3]+1.2+b.L*.06,f=-(oCasco().s0*.6+b.rn[3]*1.15+.9);if(d>m+4||E[Y]<f){b.fug=0;return}const O=barco(),ax=E[X]-O.x,az=E[Z]-O.z;if(d<m+1.5&&(c.y==null||c.y>f)&&!b.e.superf){c.pit=null;c.y=Math.min(c.y==null?0:c.y,f)}const a=Math.atan2(ax,az),l=Math.sign(gira(E[H]-a))||1;if(Math.abs(gira(E[H]-a))>1.2)c.rumo=a+l*1.15}
- function um(b,dt){b.A.set(b.E);b.T+=dt;b.corta=0;if(b.rot){const r=b.rot,x=r.next();if(x.done&&b.rot==r){b.rot=null;b.livre=true;if(b.morre)b.fim=1}}ritmo(b);desvia(b);NADA[b.modo](b,dt);membros(b,dt);molha(b,dt);if(b.corta||b.novo){b.A.set(b.E);b.novo=0}for(let i=0;i<NE;i++)if(!isFinite(b.E[i])){b.fim=1;b.E.set(b.bom);b.A.set(b.bom);return}b.bom.set(b.E)}
+ // fora da baía ilha, pedra e gelo também estão no caminho (cenarios.js): olha à frente e vira para o lado que tem mais água. Se não der tempo, passa por baixo e só sobe depois de sair
+ const limpo=(x,z,m=2)=>typeof CENARIO=='undefined'||MARGEM.on||CENARIO.livre(x,z,m),VIRA=[0,.4,-.4,.8,-.8,1.2,-1.2,1.7,-1.7,2.3,-2.3,PI];
+ function contorna(b,dt){const c=b.c,E=b.E;if(b.modo!='nado'||b.preso)return;if(c.rumo!==b.des)b.quis=c.rumo;
+  if((b.vr=(b.vr||0)-dt)<0){b.vr=.25;const l=b.L*1.4+10,vai=h=>{for(let k=1;k<6;k++)if(!limpo(E[X]+Math.sin(h)*l*k/5,E[Z]+Math.cos(h)*l*k/5))return k;return 6};b.baixo=!limpo(E[X],E[Z],.5)||!limpo(b.nx[24],b.nx[26],.5)||vai(E[H])<4;
+   let a=0,m=vai(b.quis);if(m<6){const s=b.ldo||(rd()<.5?1:-1);for(const q of VIRA){const n=vai(b.quis+q*s);if(n>m){m=n;a=q*s}if(n>5)break}if(a)b.ldo=Math.sign(a)}else b.ldo=0;b.dv0=a}
+  if(b.dv0)c.rumo=b.des=b.quis+b.dv0;else if(c.rumo===b.des){c.rumo=b.quis;b.des=undefined}
+  if(b.baixo){c.pit=null;const y=-(b.rn[3]*2+5);if(c.y==null||c.y>y)c.y=y}}
+ function um(b,dt){b.A.set(b.E);b.T+=dt;b.corta=0;if(b.rot){const r=b.rot,x=r.next();if(x.done&&b.rot==r){b.rot=null;b.livre=true;if(b.morre)b.fim=1}}ritmo(b);desvia(b);contorna(b,dt);NADA[b.modo](b,dt);membros(b,dt);molha(b,dt);if(b.corta||b.novo){b.A.set(b.E);b.novo=0}for(let i=0;i<NE;i++)if(!isFinite(b.E[i])){b.fim=1;b.E.set(b.bom);b.A.set(b.bom);return}b.bom.set(b.E)}
 
  // ---------- Cenas ----------
  // Cada cena é uma receita que anda um passo da física por vez (yield). Ela só diz o que quer; NADA e membros fazem o corpo obedecer
@@ -514,7 +521,7 @@ const BICHOS=(()=>{
  const VB={v:0,x:0,z:0,h:0};
 
  // ---------- Nascer e mandar ----------
- const metodos={faz(n,o={}){if(!CENA[n])return false;if(n=='salta'){if(!this.e.salto)return false;o={...o};o.plano=plano(this,o);if(!o.plano)return false}this.livre=false;this.morre=0;this.rot=CENA[n](this,o);this.nome=n;return true},
+ const metodos={faz(n,o={}){if(!CENA[n])return false;if(n=='salta'){if(!this.e.salto)return false;o={...o};o.plano=plano(this,o);if(!o.plano||o.x!==undefined&&!limpo(o.x,o.z,4)||!limpo(this.E[X],this.E[Z],4))return false}this.livre=false;this.morre=0;this.rot=CENA[n](this,o);this.nome=n;return true},
   nada(r,v,f){const o=typeof r=='object'?r:{rumo:r,vel:v,fundo:f};return this.faz(this.e.tipo=='manta'?'asas':this.e.tipo=='lula'?'jato':'nada',o)},respira(o){return this.faz(this.e.tipo=='tart'?'sobe':this.e.tipo=='foca'?'flutua':'respira',o)},salta(o){return this.faz('salta',o)},
   some(){if(this.ar){this.faz('plana',{raio:900,alto:14});this.morre=0;this.vai=T+30;return}const b=this;this.livre=false;this.morre=1;this.rot=(function*(){while(b.voando||b.modo=='voo')yield;solta(b);nadando(b);b.c.y=alem(b,b.L);b.c.pit=-.6;b.c.vel=b.e.v*1.4;let t=0;while(t<25&&(b.vis||t<1)){t+=DT;yield}})()},
   tira(){this.fim=1},lugar(s,x,y){return lugar(this,s,x,y)},get x(){return this.E[X]},get y(){return this.E[Y]},get z(){return this.E[Z]},get rumo(){return this.E[H]}};
@@ -523,7 +530,9 @@ const BICHOS=(()=>{
   const f=e.f||(e.f=curva(e.T));b.rn=[];b.wn=[];for(let i=0;i<NP;i++){const s=cl(i/8,.03,.97);b.rn.push((f(s,2)+f(s,3))/2*L);b.wn.push(f(s,1)*L)}b.mn=massas(e,L).m;
   let x=o.x===undefined?barco().x+30:o.x,z=o.z===undefined?barco().z+30:o.z;
   // nunca dentro do barco
-  const ave=e.tipo=='albatroz'||e.tipo=='atoba';if(!ave){const O=barco();for(let k=0;k<60&&doCasco(x,z)<L*.5+1.5&&!(o.fundo>4+L*.12);k++){const a=Math.atan2(x-O.x,z-O.z)||.3;x+=Math.sin(a);z+=Math.cos(a)}}
+  const ave=e.tipo=='albatroz'||e.tipo=='atoba';if(!ave){const O=barco();for(let k=0;k<60&&doCasco(x,z)<L*.5+1.5&&!(o.fundo>4+L*.12);k++){const a=Math.atan2(x-O.x,z-O.z)||.3;x+=Math.sin(a);z+=Math.cos(a)}
+   // nem dentro de ilha ou gelo
+   for(let k=1,x0=x,z0=z;k<90&&!limpo(x,z,3);k++){const a=k*2.4,r=k*.7+L*.3;x=x0+Math.sin(a)*r;z=z0+Math.cos(a)*r}}
   E[X]=x;E[Z]=z;E[H]=o.rumo===undefined?rd(6.283):o.rumo;E[Y]=ave?8:-(o.fundo===undefined?some()+L*.3:o.fundo);E[SR]=1;E[ML]=ave?0:1;solta(b);b.c.rumo=E[H];b.c.y=E[Y];E[DF]=E[EF]=e.pose[0];E[DS]=E[ES]=e.pose[1];E[PT]=e.pose[2];E[TF]=(e.trasP||[-.35])[0];zeraRastro(b);ossos(E,e,L,b.o,b.a);giro(E[H],E[P],E[R],b.M);b.A.set(E);b.bom.set(E);b.sf.fill(0);b.py.fill(E[Y]);for(let i=0;i<NP;i++)b.es[i]=rd();L0.push(b);b.rot=CENA.vive(b,{});return b}
  // o grupo faz junto, com um atraso pequeno entre um e outro: é o que parece combinado sem parecer máquina
  function grupo(id,n,o={}){const g=[],r=o.raio||(Q[id].eixo||Q[id].L)*1.15,h=o.rumo===undefined?rd(6.283):o.rumo,S=Math.sin(h),C=Math.cos(h);for(let i=0;i<n;i++){const l=((i+1)>>1)*(i&1?1:-1)*r*rd(.85,1.2),f=-Math.abs(i%5)*r*.55*rd(.6,1.3);const b=nasce(id,{...o,rumo:h,x:(o.x||0)+C*l+S*f,z:(o.z||0)-S*l+C*f,escala:(o.escala||1)*rd(.86,1.04),macho:i==0||i%4==3});b.dx=l;b.dz=f;g.push(b)}

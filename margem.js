@@ -17,8 +17,8 @@ const MARGEM=(()=>{
  // ---------- Fundo e encalhe ----------
  // metros de água num ponto, a partir do barco
  const fundo=(x,z)=>Math.max(.05,-seco(x+OFF.x,z+OFF.z)-(TERRA.solido(x+OFF.x,z+OFF.z)?9:0));
- // há água para o que boia ou nada neste ponto? Fora do mapa de verdade, sempre
- const livre=(x,z,m=1)=>!vale()||fundo(x,z)>m;
+ // há água para o que boia ou nada neste ponto? Fora do mapa de verdade, quem diz é o cenário do lugar
+ const livre=(x,z,m=1)=>vale()?fundo(x,z)>m:typeof CENARIO=='undefined'||CENARIO.livre(x+OFF.x,z+OFF.z,m);
  // a isca pode cair neste ponto? Não em seco, nem dentro do mato, nem em cima de um navio
  const isca=(x,z)=>!vale()||fundo(x,z)>.35&&BAIA.dist(x+OFF.x,z+OFF.z)>.5;
  // o casco encosta no fundo: ele segura o peso e a lama freia. Quem encalha espera a maré ou rema de volta

@@ -2,7 +2,7 @@
 // E tudo que é névoa (NEVOA): fumaça, sopro, borrifo, coluna de vapor, luz de sinalizador. As posições são do mundo, como em sinais.js.
 const NEVOA=(()=>{
  let L=[],pr=null,va,vb,ctx0=null,buf=new Float32Array(0);const MAX=620;
- // p: lugar no mundo [x,y,z]; v: velocidade; r: raio (m); dr: cresce por segundo; d: duração; a: força (0 a 1); c: cor; em: luz própria; g: gravidade; ar: quanto o vento leva (0 a 1); fixo: não se move sozinho nem some, quem pôs manda
+ // p: lugar no mundo [x,y,z]; v: velocidade; r: raio (m); dr: cresce por segundo; d: duração; a: força (0 a 1); c: cor; em: luz própria; g: gravidade; ar: quanto o vento leva (0 a 1); ach: achata (menor que 1 fica deitada, como banco de neblina); fixo: não se move sozinho nem some, quem pôs manda
  const sopra=(x,y,z,o)=>{if(L.length>=MAX)L.shift();const n={x,y,z,vx:0,vy:0,vz:0,r:.5,dr:.4,d:2,a:.6,c:[1,1,1],em:0,g:0,ar:.5,t:0,s:Math.random()*9,...o};L.push(n);return n};
  function quadro(dt){for(const n of L){n.t+=dt;if(n.fixo)continue;n.r+=n.dr*dt;const k=Math.min(1,n.ar*dt);n.vx+=(WIND.x-n.vx)*k;n.vz+=(WIND.z-n.vz)*k;n.vy-=n.g*dt;if(n.g<=0)n.vy*=1-k*.6;n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt}L=L.filter(n=>n.t<n.d&&(n.y>-3||n.fixo))}
  const VS=P=>`#version 300 es
@@ -12,7 +12,7 @@ precision highp float;in vec3 p;in vec2 q;in vec3 c;in vec3 i;${P}out vec2 uv;ou
  const Q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
  function desenha(x,U){if(ctx0!=x)prepara(x);if(!L.length)return;const n=L.length*66;if(buf.length<n)buf=new Float32Array(n*2);const C=U.C,b=U.bot;let k=0;
   for(const m of L){const X=m.x-OFF.x,Y=m.y,Z=m.z-OFF.z,D=Math.hypot(X,Z),w=m.t/m.d,a=m.fixo?m.a:m.a*Math.min(1,w*(m.d>1?9:16))*(1-w*w),nev=1-Math.exp(-D/(1500/(1+U.fog*42+U.rain*7)));
-   for(const[u,v]of Q){const e=u*m.r,f=v*m.r;buf[k++]=X+C[0]*e+C[3]*f;buf[k++]=Y+C[1]*e+C[4]*f;buf[k++]=Z+C[2]*e+C[5]*f;buf[k++]=u;buf[k++]=v;for(let j=0;j<3;j++)buf[k++]=m.c[j]+(b[j]-m.c[j])*nev*(1-m.em);buf[k++]=a;buf[k++]=m.em;buf[k++]=m.s}}
+   for(const[u,v]of Q){const e=u*m.r,f=v*m.r*(m.ach||1);buf[k++]=X+C[0]*e+C[3]*f;buf[k++]=Y+C[1]*e+C[4]*f;buf[k++]=Z+C[2]*e+C[5]*f;buf[k++]=u;buf[k++]=v;for(let j=0;j<3;j++)buf[k++]=m.c[j]+(b[j]-m.c[j])*nev*(1-m.em);buf[k++]=a;buf[k++]=m.em;buf[k++]=m.s}}
   const{gl,set}=x;set(pr,U);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,k),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,k/11);gl.bindVertexArray(null)}
  return{sopra,quadro,desenha,limpa(){L=[]},get lista(){return L}}})();
 

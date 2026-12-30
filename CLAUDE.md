@@ -38,6 +38,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `hidrofone.js`: o fone que desce na água (`HIDRO`), item da loja.
 - `atalho.js`: `?evento=nome` e `?gigante=nome` para ver sem esperar.
 - `coisas.js`: navio, boias, toras, contêiner, gelo e gente em 3D (`COISAS`) e a névoa de sopro, borrifo e fumaça (`NEVOA`).
+- `cenarios.js`: a paisagem dos 11 lugares fora da baía (`CENARIO`): marcos em 3D, horizonte, barcos e aves de lá, luzes, fundo e pedras. As contas rodam no node.
 - `terra.js`: a terra em 3D (`TERRA`): malha por pedaços, mangue, casas, porto, igrejas, navios e a serra no horizonte.
 - `primeira.js`: render em primeira pessoa (`FP`), passo do casco (`motion`, que chama `casco.js`), câmera e foco do E.
 - `remo.js`: barco a remo (`NAV`): remos e âncora como forças no casco, encosto nas pedras, esteira, água no barco e a troca entre remar e pescar.
@@ -60,6 +61,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/onda.js`: a onda da queda da baleia a 12, 20 e 50 m (altura, hora, cristas) e quanto cada barco sente; `--grafico x.svg` desenha. Rode sempre que mudar `ONDA`.
 - `node testes/barco.js`: flutuação, períodos, perda de energia, peso da pessoa e da água, remo, âncora, temporal e custo do casco (cerca de 30 s). Rode sempre que mudar `casco.js`, `remo.js` ou as medidas em `B3`. Também serve de bancada: `require` devolve o barco com o `remo.js` de verdade.
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
+- `node testes/cenarios.js`: marcos próprios de cada lugar, distância do barco, degrau do fundo, pedras, espaço para os acontecimentos e triângulos (cerca de 30 s). Rode sempre que mudar `cenarios.js`.
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
 - `node testes/encontros.js`: de quanto em quanto tempo o mar muda, folga depois de uma emergência, onda anômala e contratos, em 5 processos (cerca de 1 minuto). Rode sempre que mudar `encontros.js`. `node testes/temporal.js` confere as tempestades e `node testes/eventos.js 400` o diretor.
 - `node testes/ritmo.js`: três saídas com gente de mentira, com e sem espera dos convites (cerca de 20 s). Rode sempre que mudar `ritmo.js`, `eventos.js` ou `encontros.js`. Roteiro para gente: `docs/teste-ritmo.md`.
@@ -238,6 +240,15 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Para mudar o barco de lugar por fora do remo, `NAV.poe`. Trocou o save inteiro? `NAV.esquece()` antes do `reset()`.
 - `?lugar=cobras` (ou `rocio`, `porto`, `centro`, `valadares`, `cotinga`, `rasa`) começa ali. O save guarda o lugar em `S.pos`.
 - Créditos obrigatórios: `docs/creditos.md` e o rodapé do mapa. Não use carta náutica da Marinha nem Google Maps. Navios e terminais sem marca nem nome de empresa.
+
+## Paisagem fora da baía
+- Cada lugar é uma função em `FAZ` (`cenarios.js`). A ilha é uma `peca` com uma conta de altura só: dela saem a malha, `CENARIO.fundo`, `terra` e `batidas`. Mudou o relevo, os quatro mudam juntos; nunca acerte um à mão.
+- `CENARIO.fundo(X,Z)` é a profundidade em metros no mundo (negativa em terra, `null` em lugar que não é dele), `terra(X,Z)` diz se é seco ou gelo e `batidas` lista `{x,z,r}`. Todas recebem posição no mundo (barco mais `OFF`). Números estimados, ajuste do jogo.
+- Acontecimento que precisa de espaço pergunta a `MARGEM.livre(x,z,m)`, que fora da baía consulta o cenário. A onda só sente o fundo daqui abaixo de 90 m (`CENARIO.onda`).
+- Gigante, golfinho e tartaruga desviam sozinhos de ilha e gelo (`contorna`, `bichos.js`): olham à frente, viram para o lado com mais água e, sem tempo, passam por baixo. Navio e barco de cena conferem o caminho inteiro antes de nascer.
+- A malha entra na profundidade um pouco mais perto do que está (`k` em `VS`), por causa da TV. Não aumente: com 40% a ilha de trás tapava o navio da frente. Fumaça e neblina coladas na pedra precisam do mesmo desconto.
+- Espuma no pé da pedra é a `renda`: o vermelho do vértice diz quanto ele sobe ou desce com o mar (`v_mar`), para a fita sempre cruzar a água.
+- A malha nasce em fatias ao chegar e é jogada fora ao sair. Movimento em `moveis` usa períodos de 10, 20 ou 40 s, porque o relógio da imagem leve volta a zero a cada 80 s.
 
 ## Cuidados
 - Não quebrar saves: a chave é `mare-funda-2`; novos campos entram em `NEW()`.
