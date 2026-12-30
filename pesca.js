@@ -192,26 +192,14 @@ const PESCA=(()=>{
  const perto=()=>G.st=='fight'&&B&&!B.fim&&B.dh<3.7&&B.p[1]>-1.6;
  function passagua(){if(G.st!='fight'||!B||rede)return;rede={t:0,foi:0}}
  function bate(dt){const c=conves;c.t+=dt;c.pul-=dt;c.vy-=9.8*dt;c.y+=c.vy*dt;const f=Math.exp(-c.t*.42);if(c.y<=0){c.y=0;if(c.vy<-.5)c.vy*=-.2;else c.vy=0;if(c.pul<0){c.pul=rnd(.16,.6)/(.35+f);c.vy=rnd(.6,1.7)*f*Math.min(1.1,1.5/Math.cbrt(c.kg));c.vr=rnd(-7,7)*f;c.lado=-(c.lado||1);SND.toc(.5+f);SND.bate(f);sente('d')}}c.rot+=(c.vr||0)*dt*(c.y>0?1:0);c.x=clamp(c.x+(c.y>0?(c.lado||1)*.25*dt:0),-.18,.22);
-  if(c.t>4.6)carta()}
+  if(c.t>(NAMAO.jeito(c.kg)=='a'?.2:3.8))carta()}
  const qual=(sp,k)=>{if(!sp.cm)return Math.pow(clamp((k-sp.kg[0])/(sp.kg[1]-sp.kg[0]),0,1),1/1.15);let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;ESPECIES.peso(sp,m)<k?a=m:b=m}return(a+b)/2};
  function carta(){const c=conves,sp=SP[c.sp],q=qual(sp,c.kg),o=c.o;G.held=false;conves=null;G.f=G.F=null;G.st='idle';const cm=Math.round(c.comp*100),tr=o.treino,f=o.fuga;let neu=false,rec=false;
   if(!tr){const g=VIDA.registra(sp,c.kg,q,false);neu=g.neu;rec=g.rec;S.combo++;S.best=Math.max(S.best,S.combo);S.catches++;ENCONTROS.peixe();LUGAR.pescou();useBait();if(f)S.fuga=S.fuga.filter(x=>x!=f);prog('fish',{sp,st:stars(q)});addXP(Math.round(E.xp*[1,1.7,3,6,12][sp.r]*(neu?2:1)*(c.kg>PEIXE[c.sp].portes[2]?2:1)));save()}
-  const p=Math.round(price(sp,q,false)*(1+Math.min(10,Math.max(0,S.combo-1))*.08)*(1+BOATS[S.boat].b));SND.win(sp.r);ficar(sp,c,{cm,q,p,neu,rec,tr,f})}
- // medir, pesar, guardar ou soltar
- function ficar(sp,c,o){G.modal='card';$('#veil').hidden=false;$('#sheet').hidden=true;const C=$('#card');C.hidden=false;C.textContent='';const pic=el('div','pic');if(o.neu)pic.append(el('span','new','Espécie nova'));else if(o.rec)pic.append(el('span','new','Novo recorde'));
-  const L=clamp(34+c.comp*30,40,86),s=sprite(sp,L,false)[0].cv,k=mk(s.width+8,s.height+15),x=k.getContext('2d');x.drawImage(s,4,0);// a régua começa no focinho e termina na cauda: um risco a cada 10 cm
-  const D=x.getImageData(0,0,k.width,s.height).data,cheio=i=>{for(let j=0;j<s.height;j++)if(D[(j*k.width+i)*4+3])return j;return-1};let a=0,b0=k.width-1;while(a<b0&&cheio(a)<0)a++;while(b0>a&&cheio(b0)<0)b0--;
-  const y=s.height+4,n=Math.max(4,Math.round(o.cm/10));x.fillStyle='#f4d48a';x.fillRect(a-2,y,b0-a+5,9);x.fillStyle='#7a5a2c';x.fillRect(a-2,y+8,b0-a+5,1);for(let i=0;i<=n;i++)x.fillRect(a+Math.round(i/n*(b0-a)),y,1,i%5?3:6);
-  if(o.f&&o.f.a){x.fillStyle='#dfe8ea';const m=cheio(b0)+2;x.fillRect(b0+1,m,1,5);x.fillRect(b0-2,m+5,3,1);x.fillRect(b0-2,m+3,1,2);x.fillRect(b0+1,m-4,1,3)}
-  const kk=Math.min(3,190/k.height,(Math.min(innerWidth,420)-50)/k.width);pic.append(show(k,kk));C.append(pic,el('h2','',sp.n),el('p','st',o.cm+' cm, '+kgT(c.kg)));
-  if(o.f)C.append(el('p','','Você já conhecia este: '+(o.f.n?'escapou '+(o.f.n>1?o.f.n+' vezes':'antes'):'você o soltou')+', com '+kgT(o.f.kg)+'.'+(o.f.a?' O seu anzol ainda estava na boca.':'')));
-  const de=VIDA.destino(sp),bt=el('div','bt'),t0=performance.now(),fim=fn=>()=>{if(performance.now()-t0<450)return;fn();G.modal=null;$('#veil').hidden=true;C.hidden=true;save();hud();dock()},b=(t,cl,fn)=>{const e=el('button',cl,t);e.onclick=fim(fn);bt.append(e);return e};let v;
-  if(o.tr){v=b('Outra briga','go',()=>treina(c.sp,treino&&treino.kg));b('Parar o treino','',()=>{para();SND.click()});C.append(el('p','','Treino: ele volta para a água.'))}
-  else if(de.solta){v=b('Soltar, +'+de.fama+' de fama','go',()=>{VIDA.ganha(de.fama);SND.coin();solta(c,o)});C.append(el('p','',de.txt))}
-  else{if(de.txt)C.append(el('p','',de.txt));v=b('Guardar e vender por '+fmt(o.p),'go',()=>{S.coins+=o.p;VIDA.guardou(sp);SND.coin()});const a=b(S.tank.length<S.cap?'Aquário':'Aquário cheio','',()=>{const g0=tankGot();S.coins+=g0;S.tt=Date.now();S.tank.push({id:sp.id,q:o.q,sh:false});VIDA.guardou(sp);SND.coin()});a.disabled=S.tank.length>=S.cap;b('Soltar','',()=>solta(c,o))}
-  v.id='sell';C.append(bt);v.focus({preventScroll:true})}
+  const p=Math.round(price(sp,q,false)*(1+Math.min(10,Math.max(0,S.combo-1))*.08)*(1+BOATS[S.boat].b));SND.win(sp.r);rede=null;
+  NAMAO.pega({sp,q,sh:false,kg:c.kg,c:cm,comp:c.comp,p,cb:(1+Math.min(10,Math.max(0,S.combo-1))*.08)*(1+BOATS[S.boat].b),neu,rec,fuga:f,treino:tr&&{outra:()=>treina(c.sp,treino&&treino.kg),para:()=>{para();SND.click()}},de:NAMAO.pose(c)})}
  // o que você solta também cresce por aqui
- function solta(c){const e=[Math.sin(FP.look.y+FP.st.yaw)*3+OFF.x,Math.cos(FP.look.y+FP.st.yaw)*3+OFF.z];SIN.anel(e[0],e[1],1.3,1.8,1);SIN.redemoinho(e[0],e[1],.6,1);SND.agua(.9);SND.plop();addXP(Math.round(E.xp*1.5));S.diario[0]&&(S.diario[0].s=1);
+ function solta(c,quieto){const e=[Math.sin(FP.look.y+FP.st.yaw)*3+OFF.x,Math.cos(FP.look.y+FP.st.yaw)*3+OFF.z];if(!quieto||!FP.ok||!S.view){SIN.anel(e[0],e[1],1.3,1.8,1);SIN.redemoinho(e[0],e[1],.6,1);SND.agua(.9);SND.plop()}addXP(Math.round(E.xp*1.5));S.diario[0]&&(S.diario[0].s=1);
   lembra({sp:c.sp,kg:c.kg,e:S.env,s:S.env?0:S.spot,x:Math.round(e[0]),z:Math.round(e[1]),t:Date.now(),n:0,a:0,m:'solto'})}
 
  // ---------- Treino: direto na briga ----------
@@ -267,7 +255,7 @@ const PESCA=(()=>{
    else if(B.fora>.03&&W0){// cansado, do lado do barco: vira de lado e a cabeça sobe e desce. Boca para fora é a hora
     const c=Math.cos(B.gir),s=clamp(B.fora,0,1),q=proj([p[0],FP.height(p[0],p[2])+(-.16+.2*s*(c*.5+.5))*Math.min(1.4,B.comp),p[2]]);if(q){const a=-.25-.45*s*(c*.5+.5),l=lado(proj,p,1);g.globalAlpha=.42*Math.min(1,s*2);peixe(q,B.comp,a,l);g.globalAlpha=1;peixe(q,B.comp,a,l,W0[1]+Math.max(1,q[3]/q[2]*.03))}}}
   if(rede){const p=B?B.p:B2?B2.p:[0,0,2],a=proj([p[0],0,p[2]])||[W/2,H*.7,2,100],t=clamp(rede.t/.17,0,1),v=rede.t>.17?clamp((rede.t-.17)/.5,0,1):0,s=redeSpr(),k=Math.max(1,Math.round(H/110)),x=W*.86+(a[0]-W*.86)*t,y=H*1.15+(a[1]-H*1.15)*t-v*H*.12+v*v*H*.5;g.drawImage(s,Math.round(x-13*k),Math.round(y-12*k),s.width*k,s.height*k)}
-  if(conves){const c=conves,b=B3[S.boat],w=casco([c.x,b.fy+.1+c.y,b.eye[2]+.95]),q=proj(w);if(q)peixe(q,Math.min(c.comp,.95),c.y>0?Math.sin(c.rot)*.7:Math.sin(c.rot)*.18,(c.lado||1)>0?1:-1)}
+  if(conves&&!NAMAO.noConves()){const c=conves,b=B3[S.boat],w=casco([c.x,b.fy+.1+c.y,b.eye[2]+.95]),q=proj(w);if(q)peixe(q,Math.min(c.comp,.95),c.y>0?Math.sin(c.rot)*.7:Math.sin(c.rot)*.18,(c.lado||1)>0?1:-1)}
   if(B&&S.nivel<2)barra(u,proj);else bx=null;if(perda)imagem(u)}
  // para que lado da tela o peixe está virado
  const lado=(proj,p,barco)=>{if(barco)return p[0]*Math.cos(FP.look.y+FP.st.yaw)-p[2]*Math.sin(FP.look.y+FP.st.yaw)>0?-1:1;const a=proj(p),b=proj([p[0]+B.v[0]*.1,p[1],p[2]+B.v[2]*.1]);return a&&b&&b[0]<a[0]?-1:1};
@@ -371,7 +359,7 @@ const PESCA=(()=>{
  // o que o olhar pode marcar enquanto se pesca
  const marca=k=>!ativa()||G.st=='sink'&&(k=='cena'||k=='item'||k=='balde'&&(G.bail||0)>.04);
  function abre(a){aba=a;G.modal='pesca';$('#veil').hidden=false;$('#sheet').hidden=false;$('#card').hidden=true;render()}
- return{rouba,get treinando(){return!!treino},get on(){return on()},get ativa(){return ativa()},get vale(){return arma||on()&&LINHA.includes(G.st)},get alvo(){return B?B.p:I?[I.x,0,I.z]:null},campos,botao,marca,abre,vara,punho,aperta,freio,fisga,forte,passagua,passo,quadro,caiu,limpa,move,forca,reboca,folga,sombras,desenha,boia,painel,linha,inicia,aponta,arrasta,teclas,acao,soltaLinha,podeSoltar,treina,prende,fecha,get volta(){return volta()},mostra,fundo,perto,sente,guarda(a){if(!B)return false;fila.push(a);return true},
+ return{rouba,solta,get treinando(){return!!treino},get on(){return on()},get ativa(){return ativa()},get vale(){return arma||on()&&LINHA.includes(G.st)},get alvo(){return B?B.p:I?[I.x,0,I.z]:null},campos,botao,marca,abre,vara,punho,aperta,freio,fisga,forte,passagua,passo,quadro,caiu,limpa,move,forca,reboca,folga,sombras,desenha,boia,painel,linha,inicia,aponta,arrasta,teclas,acao,soltaLinha,podeSoltar,treina,prende,fecha,get volta(){return volta()},mostra,fundo,perto,sente,guarda(a){if(!B)return false;fila.push(a);return true},
   olhou(){olha=3},get mx(){return V},get fr(){return fr},get dz(){return dz},get ev(){return ev},pega(){const e=ev;ev=[];return e},get B(){return B},get M(){return M},casa,quem,get enxame(){return enxame},get I(){return I},get r(){return r},get P(){return P},get perda(){return perda},Q,get conves(){return conves},get noAr(){return B&&B.ar>0?B.p:null},get el(){return V.el},get l(){return V.l*LADO},
   // o arremesso com o peso do chumbo: leve carrega pouco a vara e o ar segura; pesado sai mais devagar e o vento quase não mexe
   tiro(){const g=eq().c.g;return on()?{v:Math.sqrt(g/(g+10)/(g+40)/(18/28/58)),cd:.021*Math.pow(18/g,.8)}:null}}})();

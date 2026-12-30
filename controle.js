@@ -34,7 +34,7 @@ setInterval(()=>inclinou({...saida(),u:Math.round(ux*1000)/1000,v:Math.round(uy*
 // O botão grande diz o que faz agora. Na briga ele repete a ordem da TV, com a barra de tensão e o fôlego do peixe
 const FAZ={idle:['Arremessar','puxe o celular para trás e jogue, como uma vara. Ou segure e solte. Deslize para olhar em volta'],charge:['Solte!','quando o alvo na água estiver no lugar'],fly:['Arremessando',''],sink:['Espere…','quando a boia afundar, puxe o celular ou toque. Segurar sobe a linha'],haul:['Puxar','segure'],card:['Escolher','deslize para mudar, toque para confirmar'],tela:['Escolher','deslize para mudar, toque para confirmar'],menu:['Jogar',''],trip:['Viajando','']};
 FAZ.nibble=['Espere…','está beliscando'];FAZ.bite=['Fisgar!','toque, ou puxe o celular para cima'];
-FAZ.deck=['No barco',''];
+FAZ.deck=['No barco',''];FAZ.mao=['Escolher','incline para girar o peixe. Deslize para mudar, toque para confirmar'];
 // Pesca nova (m:1): sem ordens. O botão diz o que faz e só; o resto se lê na vara, na linha, na água, no som e na mão
 const PESCA=/^(sink|nibble|bite|fight)$/,NOVO=['Recolher','segure'];
 let sentiu=null;
@@ -89,7 +89,7 @@ mostraFreio();
 let dedo=null,espera=0,ux=0,uy=0;
 function aperta(){if(s)return;s=1;c++;sg.classList.add('on');envia(saida())}
 function solta(){clearTimeout(espera);espera=0;dedo=null;lado=0;if(!s)return;s=0;sg.classList.remove('on');envia()}
-const sg=$('#segurar'),olha=()=>/^(sink|haul)$/.test(tv.e)&&!tv.m||tv.e=='idle'&&tv.r!=1,nav=()=>tv.e=='tela'||tv.e=='card';
+const sg=$('#segurar'),olha=()=>/^(sink|haul)$/.test(tv.e)&&!tv.m||tv.e=='idle'&&tv.r!=1,nav=()=>/^(tela|card|mao)$/.test(tv.e);
 sg.addEventListener('pointerdown',e=>{e.preventDefault();if(dedo)return;try{sg.setPointerCapture(e.pointerId)}catch(_){}dedo={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,m:false,nav:nav()};
  if(dedo.nav)return;if(olha())espera=setTimeout(()=>{espera=0;aperta()},130);else aperta()});
 sg.addEventListener('pointermove',e=>{if(!dedo||e.pointerId!=dedo.id)return;const dx=e.clientX-dedo.x,dy=e.clientY-dedo.y;dedo.x=e.clientX;dedo.y=e.clientY;const X=dedo.x-dedo.x0,Yy=dedo.y-dedo.y0,l=sg.clientWidth||320;

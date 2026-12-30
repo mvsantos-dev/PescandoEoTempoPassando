@@ -50,8 +50,8 @@ const MAO=avisa=>{
  function estado(E,R,nova){N=!!nova;if(E==e&&R==r)return;const de=e,dr=r;e=E;r=R;desdeE=agora;tr=0;
   if(e=='charge')desde={x:L,y:Y};
   if(e=='fly'){if(!preso)preso=desde?{x:desde.x+(L-desde.x)*.5,y:desde.y}:{x:L,y:Y};if(!zeraEm)zeraEm=agora+450}
-  else if(e=='fight')zeraEm=agora+500;                                       // depois do puxão da fisgada a mão para em outro lugar
-  else if(de=='fight'||r!=dr)zera();
+  else if(e=='fight'||e=='mao')zeraEm=agora+500;                                       // depois do puxão da fisgada a mão para em outro lugar
+  else if(de=='fight'||de=='mao'||r!=dr)zera();
   if(e!='charge')desde=null;
   if(N){if(e=='sink'&&de=='fly')pousa=agora+700;                             // a mão ainda está voltando do arremesso
    if(e=='fight'){fixa=armado=0;vaiA=null;antesF=base;t0F=agora-tF<1500?tF:agora}
@@ -68,7 +68,9 @@ const MAO=avisa=>{
   if(zeraEm&&t>zeraEm){zeraEm=0;if(e!='fight'||Math.abs(L)<12)return zera()}  // já entrou na briga inclinando de propósito: não mexe
   // O centro acompanha a mão quando a direção não importa. Na fisgada e na briga ele fica quieto
   const segue=(q,T)=>{const v=junto(dt,T);if(q!='y'){if(q!='h')zero.x+=(c.x-zero.x)*v;zero.h+=(c.h-zero.h)*v}if(q=='y'||!q)zero.y+=(c.y-zero.y)*v};
-  if(ESPERA.test(e))segue('',3);
+  // com o peixe na mão, a inclinação é o giro dele: o centro só se acerta quando a mão está perto do meio
+  if(e=='mao'||e=='card'){if(Math.abs(L)<7)segue('',6)}
+  else if(ESPERA.test(e))segue('',3);
   else if(remando()){segue('h',9);if(Math.abs(Y)<12)segue('y',6)}
   else if(!LUTA.test(e)&&!armado&&parado>.3){if(Y>0)segue('y',2.5);else if(Y>-10)segue('y',7);else if(parado>M.colo/1000)segue('y',1.5);if(Math.abs(L)>42&&parado>1.2)return zera()}
   passado.push([t,L,Y]);while(passado[0][0]<t-600)passado.shift()}

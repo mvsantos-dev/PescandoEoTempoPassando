@@ -8,6 +8,9 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 ## Arquivos (scripts comuns, nesta ordem, escopo global compartilhado)
 - `dados.js`: ambientes, pontos da baía, as 62 espécies do começo, varas, linhas, iscas, barcos, itens. Balanceamento fica aqui.
 - `especies.js`: as 300 espécies (`ESPECIES`), as 12 regiões (`REGIOES`) e quem mora onde (`ESPECIES.naAgua`). Junta com as antigas de `dados.js`: mesma espécie fica com o id antigo. A tabela é feita por `node testes/especies.js --gera` a partir de `docs/especies.json`; não edite à mão. Não usa tela; roda no node.
+- `peixe3d.js`: o corpo 3D de qualquer espécie (`PEIXE3D`), feito na hora a partir do desenho dela, para as duas imagens e para um canvas comum. Roda no node.
+- `balde.js`: onde o peixe fica guardado (`BALDE`): balde, cooler, caixa térmica, geladeira e porão; peso, frescor e preço. Não usa tela; roda no node.
+- `namao.js`: o peixe na mão (`NAMAO`): levantar, girar, guardar, soltar, foto, ficha da vista de lado, lista do balde e a parte da loja.
 - `vida.js`: fama, cota por saída, pegar e soltar, álbum por região e lista de lugares (`VIDA`).
 - `baia.js`: o mapa de verdade da Baía de Paranaguá (`BAIA`): costa, fundo, altura, maré, corrente e regiões, lidos de `baia/`. Não usa tela; roda no node.
 - `moldes.js` e `especies-arte.js`: 96 moldes de corpo e a cor, o desenho e a curiosidade de cada um dos 300 bichos e 42 gigantes. Rodam no node.
@@ -65,7 +68,7 @@ Toda a ação passa por poucas funções e variáveis. O controle do celular dev
 - `FP.look.base`, `FP.look.ty`, `FP.look.tp`: direção do olhar.
 - `G.giro` de -1 a 1 e `G.freia`: virar e frear enquanto rema. `NAV.troca()` alterna remar e pescar.
 - `G.cel` (celular no comando, muda os textos) e `G.folga` (atraso da rede em segundos, descontado na fisgada e na linha).
-- `G.st`: estado atual (`idle`, `charge`, `fly`, `sink`, `nibble`, `bite`, `fight`, `haul`), útil para vibrar o celular.
+- `G.st`: estado atual (`idle`, `charge`, `fly`, `sink`, `nibble`, `bite`, `fight`, `haul`, `deck`, `mao`), útil para vibrar o celular.
 
 ## Pesca nova
 Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca` ou `solta`. Já vem ligada, também para quem tinha partida (`S.pn` marca que isso foi feito uma vez); em Ajustes dá para voltar à antiga, que fica igual.
@@ -116,6 +119,18 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 ### Ideias para depois, só quando pedirem
 - Recolher com giro.
 - Testar o desempenho no navegador da TV. Alternativa segura: notebook no HDMI.
+
+## Peixe na mão e balde
+- Toda captura, da pesca nova e da antiga, termina em `NAMAO.pega(d)`. Em primeira pessoa vira `G.st='mao'` (o mar e o barco continuam); de lado, a ficha (`G.modal='card'`). Contas, recorde e missão são feitos antes, em `carta()` e `landed()`: `NAMAO` só guarda, solta ou vende.
+- As escolhas saem de `opcoes(d)` e valem no clique; a animação vem depois. O botão principal tem sempre o id `sell`. Enquanto a pessoa não escolhe, o peixe fica em `S.mao`, e ao reabrir o jogo ele vai para o balde.
+- Jeito de segurar pelo peso (`jeito`): uma mão, dois braços (12 kg), apoiado no convés (40 kg), na água com o líder (150 kg; na traineira e no navio o guincho põe no convés).
+- `PEIXE3D.apronta(sp)` monta em pedaços, um por quadro: chame antes de precisar. `PEIXE3D.de(sp)` monta na hora. No máximo 1.500 triângulos e 4 peixes na memória. Molde novo em `moldes.js`: ponha a grossura em `LARG` ou, se não for peixe, em `CASCA`.
+- O movimento do corpo existe duas vezes: no shader e em `risca` (sem WebGL). Mudou um, mude o outro.
+- Item do balde: `{id,q,sh,kg,c,p,cb,h,g,u}`. `p` é o preço da captura e nunca muda; vende-se por `BALDE.vale` (frescor de 100% a 40%). Números de `TIPOS` são ajuste do jogo. `S.bcap` é o que foi comprado; `BALDE.nivel(S)` é o que cabe no barco de agora.
+- O item 'balde' do convés (`LOOSE`) vira o recipiente comprado (`NAMAO.peca`), com o balde vermelho de tirar água ao lado. E no balde tira água se houver; senão abre a lista.
+- Foto: `S.foto[id]` guarda ângulo, peso, tamanho e lugar, nunca a imagem. O álbum desenha de novo.
+- Celular: em `mao` e `card`, inclinar gira o peixe (`NAMAO.inclina`), deslizar troca a escolha e o botão grande confirma. `gesto.js` segura o centro nesses dois estados.
+- Rode `node testes/peixe3d.js` sempre que mudar `peixe3d.js`, `moldes.js`, `especies-arte.js` ou `balde.js`.
 
 ## Física: passo fixo e água
 - `update(dt)` (`jogo.js`) roda uma vez por quadro e divide o tempo em passos iguais de `TIQUE` (1/120 s). O que mexe no jogo ou se move entra em `passo` (`jogo.js`) ou `FP.passo`. O que é só aparência entra em `update` ou `FP.quadro`. Sorteio por tempo dentro do passo: multiplique por `dt`.

@@ -33,7 +33,7 @@ const CEL=(()=>{
  // ---------- Botões do celular ----------
  function aperta(){seg=true;if(preso)return;
   if(G.st=='menu'){$('#play').click();return}
-  if(G.modal||menu){const f=atual();if(f)f.click();if(!G.modal)fecha();return}
+  if(NAMAO.on&&NAMAO.fase!='mao'){NAMAO.ponteiro({},'down');return}if(G.modal||menu||NAMAO.on){const f=atual();if(f)f.click();if(!G.modal)fecha();return}
   down()}
  // Soltar o arremesso: a pessoa solta pelo que vê, e o que ela vê já está atrasado
  function solta(){seg=false;if(preso)return;if(G.st=='charge'&&G.cel&&!G.arma){const q=Math.max(0,G.pt-1.15*((G.folga||0)/2+.03))%2;G.pow=q<1?q:2-q}up()}
@@ -45,8 +45,8 @@ const CEL=(()=>{
  // ---------- Menus pelo celular ----------
  // Deslizar o dedo anda pelos botões da tela e tocar escolhe. O botão Menu abre a barra de baixo ou fecha a janela.
  let menu=false,sel=null;
- const botoes=()=>[...document.querySelectorAll(G.modal=='card'?'#card button':G.modal?'#sheet button':'#dock button,#gear')].filter(b=>!b.disabled&&b.offsetWidth);
- function atual(){const L=botoes();if(sel&&L.includes(sel))return sel;return G.modal=='card'&&L.includes($('#sell'))?$('#sell'):G.modal?L.find(b=>b.closest('#body')&&b.className=='go')||L.find(b=>b.closest('#body'))||L[0]:L.find(b=>b.closest('#dock'))||L[0]}
+ const botoes=()=>[...document.querySelectorAll(NAMAO.on?'#mao button':G.modal=='card'?'#card button':G.modal?'#sheet button':'#dock button,#gear')].filter(b=>!b.disabled&&b.offsetWidth);
+ function atual(){const L=botoes();if(sel&&L.includes(sel))return sel;return(G.modal=='card'||NAMAO.on)&&L.includes($('#sell'))?$('#sell'):G.modal?L.find(b=>b.closest('#body')&&b.className=='go')||L.find(b=>b.closest('#body'))||L[0]:L.find(b=>b.closest('#dock'))||L[0]}
  function marca(b){if(sel==b&&(!b||b.classList.contains('cf')))return;for(const q of document.querySelectorAll('.cf'))q.classList.remove('cf');sel=b;if(b){b.classList.add('cf');b.scrollIntoView({block:'nearest'})}}
  function fecha(){menu=false;marca(null)}
  function abreMenu(){if(G.modal){if(G.modal!='card')close_();fecha();return}if(menu){fecha();return}if(!['idle','sink'].includes(G.st))return;menu=true;SND.click();marca(atual())}
@@ -60,10 +60,10 @@ const CEL=(()=>{
  function proa(){if(PESCA.ativa){x=ax=0;return}LK.base=Math.round(LK.base/6.28319)*6.28319;LK.ty=0;x=ax=0;dy=0}
  function dados(m){if(!(m.n>ult))return;ult=m.n;if('x'in m){ax=clamp(+m.x||0,-60,60);ay=clamp(+m.y||0,-60,60);aw=clamp(+m.w||0,-60,120);av=clamp(+m.W||0,-900,900);veio=performance.now();G.arma=m.g?1:0;G.forca=clamp((+m.q||0)/100,.12,1);
    // o celular refez o centro: a vista fica onde está e passa a contar dali
-   if(!novo&&m.z!=zs){if(G.st!='fight'&&!PESCA.ativa){if(performance.now()>local&&!NAV.remo)LK.base+=mira(x);LK.ty=0}x=ax}zs=m.z}
+   if(!novo&&m.z!=zs){if(G.st!='fight'&&!PESCA.ativa&&!NAMAO.on){if(performance.now()>local&&!NAV.remo)LK.base+=mira(x);LK.ty=0}x=ax}zs=m.z}
   if(novo){novo=false;c0=m.c;p0=m.p;r0=m.r;a0=m.a;h0=m.h;o0=m.o;k0=m.k;u0=+m.u||0;v0=+m.v||0;dn0=+m.dn||0}
   if(PESCA.on){if(m.dn>dn0){dn0=m.dn;PESCA.freio(clamp(+m.d||0,0,100)/100,false)}if(m.h==h0)PESCA.forte(clamp(+m.j||0,0,1.8))}
-  if('u'in m){const u=+m.u-u0||0,v=+m.v-v0||0;u0=+m.u||0;v0=+m.v||0;if(u||v){if(G.modal||menu)desliza(u,v);else{du+=u*DEDO_X;dv-=v*DEDO_Y}}}
+  if('u'in m){const u=+m.u-u0||0,v=+m.v-v0||0;u0=+m.u||0;v0=+m.v||0;if(u||v){if(G.modal||menu||NAMAO.on)desliza(u,v);else{du+=u*DEDO_X;dv-=v*DEDO_Y}}}
   if(m.o>o0){o0=m.o;proa()}if(m.k>k0){k0=m.k;abreMenu()}
   if(m.c>c0){c0=m.c;if(seg)solta();aperta();if(!m.s)solta()}else if(m.s&&!seg)aperta();else if(!m.s&&seg)solta();
   if(m.a>a0){a0=m.a;arremessa(m.f)}if(m.h>h0){h0=m.h;fisga(m.j)}if(m.r>r0){r0=m.r;NAV.troca()}
@@ -71,9 +71,9 @@ const CEL=(()=>{
 
  // ---------- Inclinação ----------
  function quadro(t){requestAnimationFrame(quadro);const dt=clamp((t-ant)/1000,0,.1);ant=t;
-  const livre=performance.now()>local,on=est.st=='ligado'&&livre,rema=NAV.remo,nova=PESCA.ativa,briga=G.st=='fight'||nova;
+  const livre=performance.now()>local,on=est.st=='ligado'&&livre,rema=NAV.remo,nova=PESCA.ativa,naMao=NAMAO.on,briga=G.st=='fight'||nova||naMao;
   conta(t);G.cel=on;G.folga=on?Math.min(.35,(est.atraso||0)/1000):0;if(!on)G.arma=0;
-  if(menu&&(!on||G.modal||!['idle','sink'].includes(G.st)))menu=false;if(on&&(G.modal||menu))marca(atual());else if(sel)marca(null);
+  if(menu&&(!on||G.modal||!['idle','sink'].includes(G.st)))menu=false;if(on&&(G.modal||menu||naMao))marca(atual());else if(sel)marca(null);
   // rede lenta chega aos trancos: suaviza mais
   const m=lento?11:22;w+=((on?1:0)-w)*lerp(dt,7);x+=(ax-x)*lerp(dt,m);y+=(ay-y)*lerp(dt,m);
   // a vara segue a mão 1 para 1. O envio chega atrasado: a velocidade diz onde a mão já está.
@@ -92,6 +92,8 @@ const CEL=(()=>{
   if(on)G.touch=true;                                  // o alvo do Pegar passa a ser o centro da tela
   if(G.st=='fly'||rema)dy*=1-lerp(dt,1.5);
   // pesca nova: a altura da mão é a altura da vara, grau por grau; inclinar 20 graus abre a vara toda para o lado
+  // com o peixe na mão, ou na ficha, inclinar gira o peixe
+  if(naMao||G.modal=='card'){if(on)NAMAO.inclina(x,y);if(naMao){dy=0;return}}
   if(nova){if(on)PESCA.punho(clamp(Math.sign(x)*Math.max(0,Math.abs(x)-2)/18,-1,1),va*GRAU)}
   else if(briga)G.lean=puxa(x)*k;else{LK.ty=mira(x)*k*(rema?.45:1);LK.tp=clamp(alto(y)*k+dy,-.85,.4)}}
 
@@ -99,11 +101,11 @@ const CEL=(()=>{
  // Uma letra por acontecimento, com uma conta na frente para o celular saber que é novo. As letras estão em tato.js
  let ev=0,letra='',eA='',nA=0,cheia=false,pulou=false,pas=[0,0],rT=0;
  let fila=[],tL=0;
- function sente(){const d=k=>{ev++;letra=k},e=G.st;if(PESCA.on){fila=fila.concat(PESCA.pega()).slice(-4);if(e!=eA){if(e=='fight')d('f');else if(e=='fly')d('l');else if(eA=='deck'&&G.modal=='card')d('v');eA=e;nA=0;tL=performance.now()}else if(fila.length&&performance.now()-tL>50){tL=performance.now();d(fila.shift())}comum();return}
-  if(e!=eA){if(e=='bite')d('b');else if(e=='fight')d('f');else if(e=='fly')d('l');else if(e=='sink'&&eA=='fly')d('s');else if(eA=='fight')d(G.modal=='card'?'v':'q');eA=e}
+ function sente(){const d=k=>{ev++;letra=k},e=G.st;if(PESCA.on){fila=fila.concat(PESCA.pega()).slice(-4);if(e!=eA){if(e=='fight')d('f');else if(e=='fly')d('l');else if(eA=='deck'&&(G.modal=='card'||e=='mao'))d('v');eA=e;nA=0;tL=performance.now()}else if(fila.length&&performance.now()-tL>50){tL=performance.now();d(fila.shift())}comum();return}
+  if(e!=eA){if(e=='bite')d('b');else if(e=='fight')d('f');else if(e=='fly')d('l');else if(e=='sink'&&eA=='fly')d('s');else if(eA=='fight')d(G.modal=='card'||e=='mao'?'v':'q');eA=e}
   const n=e=='nibble'?G.nj||0:0;if(n>nA+.01)d('n');nA=n;comum();const j=e=='fight'&&G.F&&G.F.jump>0;if(j&&!pulou)d('x');pulou=j;
   if(NAV.remo){const p=NAV.remos.map(o=>o.na>.4?1:0);if(p.some((v,i)=>v&&!pas[i])&&G.t-rT>.6){rT=G.t;d('r')}pas=p}}
- function comum(){const d=k=>{ev++;letra=k},e=G.st;for(const k of CENAS.pega())d(k);const c=(e=='charge'||e=='idle'&&G.arma&&!NAV.remo)&&(G.arma?G.forca:G.pow)>.93;if(c&&!cheia)d('p');cheia=c;if(PESCA.on&&NAV.remo){const p=NAV.remos.map(o=>o.na>.4?1:0);if(p.some((v,i)=>v&&!pas[i])&&G.t-rT>.6){rT=G.t;d('r')}pas=p}}
+ function comum(){const d=k=>{ev++;letra=k},e=G.st;for(const k of CENAS.pega())d(k);for(const k of NAMAO.sente())d(k);const c=(e=='charge'||e=='idle'&&G.arma&&!NAV.remo)&&(G.arma?G.forca:G.pow)>.93;if(c&&!cheia)d('p');cheia=c;if(PESCA.on&&NAV.remo){const p=NAV.remos.map(o=>o.na>.4?1:0);if(p.some((v,i)=>v&&!pas[i])&&G.t-rT>.6){rT=G.t;d('r')}pas=p}}
 
  // ---------- O que o celular precisa saber ----------
  function conta(t){if(est.st!='ligado')return;const a=est.atraso||0;lento=a>(lento?60:90);

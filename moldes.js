@@ -441,4 +441,6 @@ const moldeBuf=(()=>{
   let x0=1e9,x1=0,y0=1e9,y1=0;for(const{B}of TT)for(let y=0,i=0;y<B.h;y++)for(let x=0;x<B.w;x++,i++)if(B.p[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(!x1||x0<1||y0<1||x1>TT[0].B.w-2||y1>TT[0].B.h-2)f.cortes++;x0--;y0--;const w=x1-x0+2,h=y1-y0+2;return TT.map(T=>{const B=new Buf(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)B.p[y*w+x]=T.B.get(x+x0,y+y0);return{B,gl:T.gl&&[T.gl[0]-x0,T.gl[1]-y0],nx:clamp(T.nx-x0,1,w-2),ny:clamp(T.ny-y0,1,h-2)}})}
  const feito=new WeakMap(),f=(a,L,q)=>{L=Math.max(8,Math.round(L));let m=feito.get(a);if(!m||m.L!=L)feito.set(a,m={L,Q:quadros(a,L)});return m.Q[q&3]};
- f.moldes=Object.keys(MO);f.cortes=0;return f})();
+ f.moldes=Object.keys(MO);f.cortes=0;
+ // para o peixe em 3D (peixe3d.js): as medidas do molde e um quadro só, reto, sem corte nem contorno. T.olhos guarda [x,y,raio] de cada olho
+ f.MO=MO;f.um=(A,L)=>{const T=new Tela(L,0),o=T.olho;T.olhos=[];T.olho=function(x,y,r,...k){T.olhos.push([x,y,r]);return o.call(T,x,y,r,...k)};const F=A.f(T,A);T.pos.forEach(p=>p());return{T,F}};return f})();

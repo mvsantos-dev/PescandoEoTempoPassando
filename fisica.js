@@ -48,17 +48,17 @@ const ROD={L:1.95,n:20,p:[],F:[0,0,0],vF:[0,0,0],P:[0,0,0],D:[0,0,1],ok:false,Rv
  at(q){const u=clamp(q,0,1)*this.n,i=Math.min(this.n-1,Math.floor(u));return V.add(this.p[i],V.sub(this.p[i+1],this.p[i]),u-i)},tip(){return this.p[this.n]}};
 
 // ---------- Objetos soltos no convés: escorregam conforme o barco inclina ----------
-const LOOSE={list:[],reset(){const b=B3[S.boat],z=b.eye[2],s=[1,1.15,1.5,1.9,2][S.boat];this.list=[{k:'caixa',x:-.2,z:z+1.15*s,vx:0,vz:0,r:.17,a:.3},{k:'balde',x:.24,z:z+1.3*s,vx:0,vz:0,r:.14,a:0}]},
+const LOOSE={list:[],reset(){const b=B3[S.boat],z=b.eye[2],s=[1,1.15,1.5,1.9,2][S.boat];this.list=[{k:'caixa',x:-.2,z:z+1.15*s,vx:0,vz:0,r:.17,a:.3},{k:'balde',x:.24,z:z+1.3*s,vx:0,vz:0,r:.14,a:0}];if(typeof NAMAO!='undefined')NAMAO.arruma(this.list)},
  step(dt,roll,pitch){const b=B3[S.boat];for(const o of this.list){const ax=9.8*Math.sin(roll),az=-9.8*Math.sin(pitch),mu=o.k=='balde'?1.15:1.5,sp=Math.hypot(o.vx,o.vz),drv=Math.hypot(ax,az);
-   if(sp<.02&&drv<mu*.62){o.vx=o.vz=0;continue}o.vx+=ax*dt;o.vz+=az*dt;const s2=Math.hypot(o.vx,o.vz)||1,fr=Math.min(s2,mu*dt);o.vx-=o.vx/s2*fr;o.vz-=o.vz/s2*fr;o.x+=o.vx*dt;o.z+=o.vz*dt;o.a+=o.vx*dt*1.5;
+   if(o.fixo||sp<.02&&drv<mu*.62){o.vx=o.vz=0;continue}o.vx+=ax*dt;o.vz+=az*dt;const s2=Math.hypot(o.vx,o.vz)||1,fr=Math.min(s2,mu*dt);o.vx-=o.vx/s2*fr;o.vz-=o.vz/s2*fr;o.x+=o.vx*dt;o.z+=o.vz*dt;o.a+=o.vx*dt*1.5;
    const zm=b.eye[2]+.75,zx=b.eye[2]+[1.75,2.2,2.6,3.2,3.4][S.boat];const lim=Math.max(.05,Math.min(hbf(b,o.z)*.84,1.5)-o.r);if(Math.abs(o.x)>lim){o.x=Math.sign(o.x)*lim;if(Math.abs(o.vx)>.35)SND.toc(Math.abs(o.vx));o.vx*=-.25}if(o.z<zm){o.z=zm;o.vz*=-.25}if(o.z>zx){o.z=zx;o.vz*=-.25}}
-  const[a,c]=this.list,dx=c.x-a.x,dz=c.z-a.z,d=Math.hypot(dx,dz)||.01,m=a.r+c.r+.03;if(d<m){const k=(m-d)/2/d;a.x-=dx*k;a.z-=dz*k;c.x+=dx*k;c.z+=dz*k}}};
+  const[a,c]=this.list,dx=c.x-a.x,dz=c.z-a.z,d=Math.hypot(dx,dz)||.01,m=a.r+c.r+.03;if(d<m&&c.fixo){a.x-=dx*(m-d)/d;a.z-=dz*(m-d)/d}else if(d<m){const k=(m-d)/2/d;a.x-=dx*k;a.z-=dz*k;c.x+=dx*k;c.z+=dz*k}}};
 
 // ---------- Itens boiando: o vento e a corrente trazem para perto ----------
 const FLOATS={list:[],t:12,kinds:[['caixote',26],['barril',22],['garrafa',24],['boia',10],['bau',7]],
  spawn(){const T=this.kinds.reduce((a,k)=>a+k[1]*(k[0]=='bau'&&has('ima')?2:1),0);let r=rnd(T),k='caixote';for(const[a,w]of this.kinds){r-=w*(a=='bau'&&has('ima')?2:1);if(r<0){k=a;break}}
   const b=B3[S.boat],sd=pick([-1,1]),a=FP.look.y+FP.st.yaw+rnd(-.35,.35)+sd*.25,d=b.zf+rnd(9,14);if(!MARGEM.livre(Math.sin(a)*d,Math.cos(a)*d,.4))return;this.list.push({k,x:Math.sin(a)*d,z:Math.cos(a)*d,tx:sd*(b.b+rnd(.7,1.3)),tz:b.eye[2]+rnd(.9,1.8),a:rnd(6),w:rnd(-.3,.3),st:0,t:0});if(S.floats===undefined&&!G.prova){S.floats=1;toast('Tem algo boiando! Chegue perto com o olhar e aperte E.','hot')}},
- step(dt){this.t-=dt;if(this.t<0&&this.list.length<2){this.spawn();this.t=rnd(24,44)}const b=B3[S.boat],c=Math.cos(FP.st.yaw),s=Math.sin(FP.st.yaw);for(const o of this.list){o.t+=dt;let dx=o.tx*c+o.tz*s-o.x,dz=o.tz*c-o.tx*s-o.z,d=Math.hypot(dx,dz);const v=(.75+WIND.sp*.05)*(o.st?1:clamp(d/3,.12,1))*(NAV.vel>.35?.2:1);if(!o.st){if(d<.25)o.st=1,o.t=0;o.x+=dx/d*v*dt;o.z+=dz/d*v*dt}else if(o.t>16){o.z-=dt*.8;o.x+=Math.sign(o.x)*dt*.25}o.a+=o.w*dt;
+ step(dt){this.t-=dt;if(this.t<0&&this.list.length<2&&G.st!='mao'){this.spawn();this.t=rnd(24,44)}const b=B3[S.boat],c=Math.cos(FP.st.yaw),s=Math.sin(FP.st.yaw);for(const o of this.list){o.t+=dt;let dx=o.tx*c+o.tz*s-o.x,dz=o.tz*c-o.tx*s-o.z,d=Math.hypot(dx,dz);const v=(.75+WIND.sp*.05)*(o.st?1:clamp(d/3,.12,1))*(NAV.vel>.35?.2:1);if(!o.st){if(d<.25)o.st=1,o.t=0;o.x+=dx/d*v*dt;o.z+=dz/d*v*dt}else if(o.t>16){o.z-=dt*.8;o.x+=Math.sign(o.x)*dt*.25}o.a+=o.w*dt;
    // a onda leva para a frente na crista e traz de volta no vale
    const ag=FP.agua(o.x,o.z),co=NAV.corrente();o.x+=(ag.vx-co[0])*dt;o.z+=(ag.vz-co[1])*dt;
    // não atravessa o casco

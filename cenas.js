@@ -263,7 +263,7 @@ const CENAS=(()=>{
  // ---------- O passo ----------
  function contexto(){const e=CLIMA.e,M=MARGEM.on,b=S.boat==0;cx.env=S.env;cx.mes=EVENTOS.mes(CLIMA.agora);cx.hora=S.hour;cx.vento=WIND.sp;cx.nuvem=e.N;cx.chuva=sky.r||0;cx.instavel=e.I;cx.trovoada=e.T;cx.neblina=e.F;cx.lua=.5-.5*Math.cos(S.moon/29.53*2*PI);cx.mar=MAR.total();cx.prof=M?MARGEM.fundo(0,0):PROF[S.env];cx.corrente=Math.abs(M?MARGEM.ritmo():tide.cur);cx.vaza=(M?MARGEM.ritmo():tide.cur)<0;cx.briga=G.st=='fight';
   if(M){const c=MARGEM.corrente(),km=BAIA.doMar(OFF.x,OFF.z);cx.aberto=cx.prof>3&&BAIA.dist(OFF.x,OFF.z)>60;cx.estreito=Math.hypot(c[0],c[1])>.22;cx.canal=cx.prof>7.5;cx.barra=km<7}else cx.aberto=cx.estreito=cx.canal=cx.barra=true;
-  cx.ocupado=!!(G.modal||G.st=='menu'||G.st=='trip'||!pedido&&(PESCA.on&&PESCA.treinando||S.catches<2)||espera>0);return cx}
+  cx.ocupado=!!(G.modal||G.st=='menu'||G.st=='trip'||G.st=='mao'||!pedido&&(PESCA.on&&PESCA.treinando||S.catches<2)||espera>0);return cx}
  const nova=e=>{const q=C[e.id],o={e,id:e.id,q,i:-1,ti:0,u:0,t:0,b:[],c:[],pede:[]};if(pede.d){o.dist=pede.d;pede.d=0}return o};
  function comeca(e){if(!C[e.id]){FALTA[e.id]=1;return}const o=nova(e);V.push(o);o.q.ini&&o.q.ini(o);return o}
  function acaba(o,ja){o.q&&o.q.fim&&o.q.fim(o);for(const b of o.b)ja?b.tira():b.some();for(const c of o.c)resto.push({c,t:0});for(const g of passaros)if(g.o==o)solta(g);if(manchaDe==o){manchaDe=null;FP.EFE.nod=[0,0,0,0]}}
