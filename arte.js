@@ -157,7 +157,7 @@ const SPR={};
 function sprite(sp,L,shiny){
  L=Math.round(L);const key=sp.id+L+(shiny?'*':'');if(SPR[key])return SPR[key];
  const a=shiny?shinyC(sp.a):sp.a,out=[];
- for(let i=0;i<4;i++){const o=a.t?specialBuf(a,L,i):fishBuf(a,L,[1,.8,.55,.8][i]);out.push({cv:o.B.canvas(),nx:o.nx,ny:o.ny,gl:o.gl,glow:a.glow||(a.pat=='glow'?a.c[4]:'#b8ffe8')})}
+ for(let i=0;i<4;i++){const o=a.m?moldeBuf(a,L,i):a.t?specialBuf(a,L,i):fishBuf(a,L,[1,.8,.55,.8][i]);out.push({cv:o.B.canvas(),nx:o.nx,ny:o.ny,gl:o.gl,glow:a.glow||(a.pat=='glow'?a.c[4]:'#b8ffe8')})}
  return SPR[key]=out;
 }
 function silhouette(cv,c){const o=mk(cv.width,cv.height),g=o.getContext('2d');g.drawImage(cv,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,o.width,o.height);return o}
