@@ -172,10 +172,20 @@ const canGo=i=>S.lv>=ENVS[i].lv&&S.boat>=ENVS[i].boat;
 // ---------- Laço principal ----------
 function splash(x,n){for(let i=0;i<n;i++)parts.push({x:x+rnd(-4,4),y:-1,vx:rnd(-26,26),vy:rnd(-58,-18),l:.8,c:pick(['#ffffff','#cfeef4','#9fd4e2']),g:130})}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=rnd(6.3);parts.push({x,y,vx:Math.cos(a)*rnd(16,44),vy:Math.sin(a)*rnd(16,44),l:.4,c})}}
+// Um quadro: o tempo que passou vira passos iguais de física (TIQUE). O que sobra fica para o próximo quadro e serve para interpolar o desenho
+let resto=0;
 function update(dt){
- G.t+=dt;updSky(dt);SW+=(swell()-SW)*Math.min(1,dt*.5);G.cham=Math.max(0,G.cham-dt);stepFish(dt);
- if(FP.ok)FP.update(dt);const wetR=S.boat<3?sky.r:0;NAV.alaga(dt);G.bail=clamp((G.bail||0)+(wetR>.25?wetR*.0075:-.004)*dt,0,1);if(G.bail>.4&&!G.bw1){G.bw1=1;toast('Está entrando água! Olhe para o balde e aperte E.')}if(G.bail<.1)G.bw1=0;
+ updSky(dt);SW+=(swell()-SW)*Math.min(1,dt*.5);G.cham=Math.max(0,G.cham-dt);stepFish(dt);if(FP.ok)FP.quadro(dt);
+ resto+=dt;let n=Math.floor(resto/TIQUE+1e-6);resto=Math.max(0,resto-n*TIQUE);while(n-->0){if(!n)FP.foto();passo(TIQUE);if(G.modal){FP.foto();break}}
+ const wetR=S.boat<3?sky.r:0;G.bail=clamp((G.bail||0)+(wetR>.25?wetR*.0075:-.004)*dt,0,1);if(G.bail>.4&&!G.bw1){G.bw1=1;toast('Está entrando água! Olhe para o balde e aperte E.')}if(G.bail<.1)G.bw1=0;
  if(E.sw>.5&&fpOn()){G.hsT-=dt;if(G.hs){G.hs.t-=dt;if(G.hs.t<0&&!G.hot){G.hs=null;G.hsT=rnd(14,30)}}else if(G.hsT<0){const z=B3[S.boat].zf*.55+2,l=NAV.pode()&&!novato();G.hs={az:FP.look.y+FP.st.yaw+rnd(-.75,.75)*(l?2:1),d:z+(l?rnd(18,52):rnd(7,17)),t:l?rnd(80,130):rnd(40,70)};if(novato())toast('Gaivotas! Tem cardume embaixo delas.')}}
+ for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g)p.vy+=p.g*dt;if(p.b&&p.y<2)p.l=0}parts=parts.filter(p=>p.l>0);
+ for(const s of shoal){s.x+=s.v*dt;if(s.x>W+60)s.x=-60;if(s.x<-60)s.x=W+60}
+ let cy=baseCam();if(['sink','nibble','bite','haul','fight'].includes(G.st)){const y=G.hy;cy=clamp(y-H*.52,baseCam(),E.dp+EXT-14-H)}else if(G.st=='fly')cy=Math.min(cy,G.hy-20);camY+=(cy-camY)*Math.min(1,dt*3.2);
+ SND.tick(dt,sky.r,G.t,camY>0)}
+// Um passo da física: barco, água, vara, linha e a briga
+function passo(dt){
+ G.t+=dt;if(FP.ok)FP.passo(dt);NAV.alaga(dt);
  if(G.st=='sink'&&!G.held&&!NAV.solto)G.hx=clamp(G.hx+tide.cur*5*dt,tip().x+8,W-8);
  const tp=tip();let ta=1.05,bend=0;
  if(G.st=='charge'){G.pt+=dt*1.15;const q=G.pt%2;G.pow=G.arma?G.forca:q<1?q:2-q;ta=G.arma?1.05:1.2+G.pow*1.25}
@@ -188,11 +198,7 @@ function update(dt){
  else if(G.st=='nibble'){ta=.55;G.nt-=dt;G.ng-=dt;G.nk-=dt;bend=.12;if(G.nk<=0){SND.nib();FP.nib();G.nk=rnd(.18,.4);bend=.4;burst(G.hx,G.hy,'#ffffff',2)}if(G.nt<=0){G.st='bite';G.bw=G.nt=(1.15-G.f.sp.r*.1)*(has('boia')?1.4:1);SND.bite();SND.plop();FP.morde();useBait()}}
  else if(G.st=='bite'){ta=.5;bend=.7;G.nt-=dt;if(G.nt<=-(G.folga||0)){flee(G.f);G.f=null;G.st='sink';toast('Demorou! O peixe levou a isca.');SND.lose();S.combo=0;hud()}}
  else if(G.st=='fight'){ta=.95;bend=.3+G.F.T*1.1;stepFight(dt)}
- G.ang+=(ta-G.ang)*Math.min(1,dt*(G.st=='fly'?18:7));G.bend+=(bend-G.bend)*Math.min(1,dt*9);
- for(const p of parts){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.g)p.vy+=p.g*dt;if(p.b&&p.y<2)p.l=0}parts=parts.filter(p=>p.l>0);
- for(const s of shoal){s.x+=s.v*dt;if(s.x>W+60)s.x=-60;if(s.x<-60)s.x=W+60}
- let cy=baseCam();if(['sink','nibble','bite','haul','fight'].includes(G.st)){const y=G.hy;cy=clamp(y-H*.52,baseCam(),E.dp+EXT-14-H)}else if(G.st=='fly')cy=Math.min(cy,G.hy-20);camY+=(cy-camY)*Math.min(1,dt*3.2);
- SND.tick(dt,sky.r,G.t,camY>0)}
+ G.ang+=(ta-G.ang)*Math.min(1,dt*(G.st=='fly'?18:7));G.bend+=(bend-G.bend)*Math.min(1,dt*9)}
 
 // ---------- Desenho ----------
 function tinted(c,l){const o=mk(c.width,c.height),x=o.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='multiply';x.fillStyle='rgb('+l.map(v=>Math.round(clamp(v,0,1)*255))+')';x.fillRect(0,0,o.width,o.height);x.globalCompositeOperation='destination-in';x.drawImage(c,0,0);return o}
@@ -203,7 +209,7 @@ function drawSlices(c,x,y,slope){for(let i=0;i<c.width;i+=6)g.drawImage(c,i,0,6,
 const EXC=['111','111','111','010','000','010'];
 function bubble(x,y,ex){x=Math.round(x);y=Math.round(y);if(ex){px(x-4,y-11,INK,9,11);px(x-3,y-10,'#ffd23f',7,9);EXC.forEach((r,j)=>[...r].forEach((b,i)=>b=='1'&&px(x-1+i,y-9+j,'#c93a30')))}else{px(x-6,y-7,INK,13,7);px(x-5,y-6,'#fff',11,5);for(let i=0;i<3;i++)px(x-4+i*4,y-4-(Math.floor(G.t*5)%3==i?1:0),INK)}}
 function draw(){
- if(fpOn()){FP.draw();return}
+ if(fpOn()){FP.draw(resto/TIQUE);return}
  g=cg;const c=Math.round(camY),l=lit();g.globalAlpha=1;
  WATER.draw(g,W,H,{cam:c,t:G.t,dp:E.dp,sw:SW,nightK:sky.night,cover:sky.c,rain:sky.r,fog:sky.f*(1-sky.night*.45),flash:sky.fl,sunI:sky.sunI,moonI:sky.moonI,turb:E.id=='rio'?.85:E.id=='mangue'?.6:E.id=='lago'?.3:0,top:sky.top,bot:sky.bot,lit:sky.lit,sunC:sky.sunC,w0:v3(E.w[0]),w1:v3(E.w[1]),sun:sky.sun,moon:sky.moon},far);
  g.drawImage(bed,0,-c);

@@ -12,7 +12,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `agua.js`: shader da vista lateral e da câmera submarina.
 - `clima.js`: clima contínuo (`CLIMA`): pressão, umidade, instabilidade, nuvem, vento, chuva e neblina por ruído com semente, mais eventos raros. Não usa tela; roda no node.
 - `mar.js`: estado do mar (`MAR`): altura, período e direção da onda do vento e da ondulação de longe. Não usa tela.
-- `oceano.js`: oceano FFT na CPU (classe `Ocean`), malhas 3D dos barcos e dos itens.
+- `oceano.js`: oceano FFT na CPU (classe `Ocean`), a água num ponto (`oc.agua`), malhas 3D dos barcos e dos itens.
 - `fisica.js`: vento (`WIND`), linha Verlet (`Rope`), vara como viga elástica (`ROD`, ajustes em `ROD_FIS`), objetos do convés (`LOOSE`), itens boiando (`FLOATS`).
 - `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
 - `leve.js`: imagem leve (`LEVE`): shaders, malha do mar e ruído para WebGL 1 com pouca precisão. Só entra se a completa não abrir ou se for escolhida em Ajustes. Mudou algo visual em `primeira.js`? Mude aqui também.
@@ -28,7 +28,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `tato.js`: o que a mão sente no celular (`TATO`): vibração e som. Só na página do celular.
 - `painel.js`: painel de teste do clima, só com `?painel` ou Ctrl+Alt+C.
 - `api/turn.js`: função da Vercel que entrega o passe do servidor intermediário (TURN).
-- `testes/`: `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
+- `testes/`: `node testes/mar.js` confere dispersão, altura e período da onda, interpolação e coerência da água (rode sempre que mudar `oceano.js`); `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
 ## Pontos de entrada para um controle externo
@@ -71,11 +71,17 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Recolher com giro.
 - Testar o desempenho no navegador da TV. Alternativa segura: notebook no HDMI.
 
+## Física: passo fixo e água
+- `update(dt)` (`jogo.js`) roda uma vez por quadro e divide o tempo em passos iguais de `TIQUE` (1/120 s). O que mexe no jogo ou se move entra em `passo` (`jogo.js`) ou `FP.passo`. O que é só aparência entra em `update` ou `FP.quadro`. Sorteio por tempo dentro do passo: multiplique por `dt`.
+- A tela mostra um instante entre os dois últimos passos: `FP.foto()` guarda o penúltimo, `FP.draw(k)` mistura, desenha e devolve o presente. Criou algo que se move e aparece na tela? Ponha em `NUM`, `campos`, `fios` ou `tresV` (`primeira.js`), senão treme. Desenhar nunca pode mudar a física.
+- A FFT não roda a cada passo. O mar tem estados prontos a cada `oc.pas` (de 1/20 a 1/7 s, conforme a qualidade), calculados um à frente em 10 fatias (`oc.trabalha`). `oc.anda(dt)` avisa quando um estado novo começa: só aí se muda o espectro.
+- `oc.agua(x,z)` (ou `FP.agua`) é a única porta da física para a água: `y` altura, `ix` e `iz` inclinação, `vx`, `vy` e `vz` velocidade da superfície com a corrente. O objeto devolvido é reaproveitado: guarde os números. `FP.height` é só o `y` dela.
+
 ## Mundo e clima
-- O barco fica sempre na origem. Andar muda `OFF` (`oceano.js`); o que está no mundo é desenhado menos `OFF`. `oc.at(x,z)` recebe posição a partir do barco.
+- O barco fica sempre na origem. Andar muda `OFF` (`oceano.js`); o que está no mundo é desenhado menos `OFF`. `oc.agua(x,z)` recebe posição a partir do barco.
 - Só o barco inicial (`S.boat==0`) tem remos. Nos outros, nada disso muda o jogo.
 - `?semente=123` repete a mesma partida. Sem ela, cada save tem a sua, guardada em `S.clima`.
-- As fases das ondas não mudam depois do `oc.build()`. Para mudar o mar, use `oc.espectro()` e `oc.longe()`, que não dão salto.
+- As fases das ondas não mudam depois do `oc.build()`. Para mudar o mar, use `oc.espectro()` e `oc.longe()`, que não dão salto. Quem chama são `mar` e `ondula` (`primeira.js`).
 - Nada de texto avisando clima, ponto de pesca ou peixe: o jogador percebe pela água, pelo céu e pelo som.
 - Vento e onda: `WIND.az` e `CLIMA.e.D` dizem de onde vêm.
 

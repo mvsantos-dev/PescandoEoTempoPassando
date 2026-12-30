@@ -73,8 +73,9 @@ const CEL=(()=>{
   if(menu&&(!on||G.modal||!['idle','sink'].includes(G.st)))menu=false;if(on&&(G.modal||menu))marca(atual());else if(sel)marca(null);
   // rede lenta chega aos trancos: suaviza mais
   const m=lento?11:22;w+=((on?1:0)-w)*lerp(dt,7);x+=(ax-x)*lerp(dt,m);y+=(ay-y)*lerp(dt,m);
-  // a vara segue a mão 1 para 1. O envio chega atrasado: a velocidade diz onde a mão já está
-  va+=(aw+clamp(av*Math.min(60,performance.now()-veio+Math.min(40,(est.atraso||0)/2))/1000,-30,30)-va)*lerp(dt,lento?14:40);G.giro=rema&&on?clamp(x/22,-1,1):0;G.freia=rema&&on&&y<-20;
+  // a vara segue a mão 1 para 1. O envio chega atrasado: a velocidade diz onde a mão já está.
+  // O TIQUE a mais compensa o desenho, que mostra um instante entre os dois últimos passos da física
+  va+=(aw+clamp(av*Math.min(60,performance.now()-veio+Math.min(40,(est.atraso||0)/2)+1000*TIQUE)/1000,-30,30)-va)*lerp(dt,lento?14:40);G.giro=rema&&on?clamp(x/22,-1,1):0;G.freia=rema&&on&&y<-20;
   // o dedo vira a vista aos poucos, sem trancos
   {const k=lerp(dt,16),a=du*k,b=dv*k;du-=a;dv-=b;if(on&&!briga){LK.base+=a;dy=clamp(dy+b,-.8,.35)}}
   if(rema!=remou){remou=rema;if(on)proa()}

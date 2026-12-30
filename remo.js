@@ -45,7 +45,7 @@ const NAV=(()=>{
   if(freia){az=1.36;agua=1;pena=0}
   else if(on||o.act>.15){o.f+=dt/CICLO*(re?-.85:1)*(on?1:.6);o.f=(o.f%1+1)%1;const q=o.f/NAGUA;if(o.f<NAGUA){az=AZ0+(AZ1-AZ0)*(.5-.5*Math.cos(q*Math.PI));agua=sv(0,.12,q)*(1-sv(.88,1,q));pena=0}else{const r=(o.f-NAGUA)/(1-NAGUA);az=AZ1+(AZ0-AZ1)*sv(0,1,r);pena=1.3*sv(.02,.25,r)*(1-sv(.78,.98,r))}}
   const a0=o.az;o.az+=(az-o.az)*Math.min(1,dt*16);o.va=(o.az-a0)/dt;o.el+=(EL_AR+(EL_AGUA+o.aj-EL_AR)*agua*o.act-o.el)*Math.min(1,dt*20);o.rl+=(pena*(freia?0:1)+(on?0:(1.3-pena)*(1-o.act))-o.rl)*Math.min(1,dt*16);
-  const x=o.d*(APOIO[0]+Math.sin(o.az)*Math.cos(o.el)*PA),z=APOIO[2]+Math.cos(o.az)*Math.cos(o.el)*PA,y=APOIO[1]+Math.sin(o.el)*PA,p=o.pos=noMundo([x,y,z]),ag=FP.height(p[0],p[2]),na=e>.9?clamp((ag+.09-p[1])/.13,0,1):0;
+  const x=o.d*(APOIO[0]+Math.sin(o.az)*Math.cos(o.el)*PA),z=APOIO[2]+Math.cos(o.az)*Math.cos(o.el)*PA,y=APOIO[1]+Math.sin(o.el)*PA,p=o.pos=noMundo([x,y,z]),ag=FP.agua(p[0],p[2]).y,na=e>.9?clamp((ag+.09-p[1])/.13,0,1):0;
   // o remador procura a superfície: a pá sobe e desce com a onda
   o.aj=clamp(o.aj+(agua>.5?(ag-.05-p[1])*dt*9:-o.aj*dt*2),-.4,.25);
   // velocidade da pá em relação à água; só há força com ela molhada
@@ -79,7 +79,7 @@ const NAV=(()=>{
 
  // Temporal no barco a remo: a onda passa da borda e enche. Dá para tirar água com o balde, ancorar (a proa encara a onda)
  // ou remar para trás do mangue ou das pedras. Se encher de vez, alguém reboca: perde-se o lugar, nunca o progresso.
- let cheio=0;function alaga(dt){if(!pode()||G.st=='menu'||G.st=='trip'){cheio=0;return}const b=B3[0],y=FP.st.y;let ex=0;for(const d of[-1,1])for(const z of[-1,.2,1.4]){const p=noMundo([d*b.b,b.s0+.02,z]);ex+=Math.max(0,FP.height(p[0],p[2])+.3-p[1])}
+ let cheio=0;function alaga(dt){if(!pode()||G.st=='menu'||G.st=='trip'){cheio=0;return}const b=B3[0],y=FP.st.y;let ex=0;for(const d of[-1,1])for(const z of[-1,.2,1.4]){const p=noMundo([d*b.b,b.s0+.02,z]);ex+=Math.max(0,FP.agua(p[0],p[2]).y+.3-p[1])}
   if(ex>.02){G.bail=Math.min(1,(G.bail||0)+Math.min(ex,.6)*.19*(anc?.5:1)*dt);if(Math.random()<dt*7){const d=Math.random()<.5?-1:1,p=noMundo([d*b.b,b.s0+.1,rnd(-1,1.6)]);FP.pinga(p,[rnd(-1,1),rnd(.8,2),rnd(-1,1)],.6)}}
   cheio=G.bail>.985?cheio+dt:0;if(cheio>14&&!G.modal){cheio=0;G.st='trip';fade(()=>{G.f=G.o=G.F=null;G.hot=false;G.st='idle';OFF.x=OFF.z=0;v={x:0,z:0};w=0;h=0;anc=null;remo=G.remo=false;e=0;G.hs=null;FLOATS.list=[];SIN.limpa();G.bail=.2;toast('Outro pescador rebocou seu barco. Nada se perdeu.')})}}
  function step(dt){if(dt<=0)return;if(remo&&!pode()){remo=G.remo=false}e+=((remo?1:0)-e)*Math.min(1,dt*5);if(remo&&e>.985)e=1;if(!remo&&e<.012)e=0;
@@ -99,7 +99,7 @@ const NAV=(()=>{
   for(const o of R){const g=o.d<0?[-.345,.415,-.62,.04,.045]:[.385,.415,-.55,-.016,.044],p=[mist(g[0],o.d*APOIO[0],k),mist(g[1],APOIO[1],k)+sobe,mist(g[2],APOIO[2],k)],az=mist(g[3],o.d*o.az,k),el=mist(g[4],o.el,k),rl=mist(1.5,o.rl,k)*o.d;t.pinta(mR,t.mul(t.Rb,t.mul(t.ry(az),t.mul(t.rx(el),t.rz(rl)))),noMundo(p))}
   if(!anc)t.pinta(mA,t.mul(t.Rb,t.mul(t.ry(.5),t.rx(-1.25))),noMundo([.03,.42,1.72]))}
  // cabo da âncora, da proa até entrar na água
- function cabo(){if(!anc||S.boat!=0)return null;const a=noMundo([0,.8,2.42]),x=anc.x-OFF.x,z=anc.z-OFF.z,dx=x-a[0],dz=z-a[2],d=Math.hypot(dx,dz)||.01,k=Math.min(d,1.5)/d,b=[a[0]+dx*k,0,a[2]+dz*k];b[1]=FP.height(b[0],b[2]);return[a,b]}
+ function cabo(){if(!anc||S.boat!=0)return null;const a=noMundo([0,.8,2.42]),x=anc.x-OFF.x,z=anc.z-OFF.z,dx=x-a[0],dz=z-a[2],d=Math.hypot(dx,dz)||.01,k=Math.min(d,1.5)/d,b=[a[0]+dx*k,0,a[2]+dz*k];b[1]=FP.agua(b[0],b[2]).y;return[a,b]}
  // onde a vara descansa enquanto se rema: apoiada nos bancos, com a ponta para a proa
  const descanso=()=>[[-.16,.35,-.6],[-.02,.19,1]];
  const dica=()=>!remo||andou>45?null:()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure o botão para remar. Incline ou aponte o celular para virar. Aponte para baixo para frear':G.touch?'Segure no meio para remar. Nos lados, rema com um remo só':'W rema com os dois. A e D remam com um só. S freia';

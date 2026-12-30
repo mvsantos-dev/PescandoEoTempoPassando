@@ -1,3 +1,6 @@
+// Passo da física, em segundos. Tudo que é movimento anda sempre de um em um, não importa quantos quadros a tela faz (update em jogo.js).
+const TIQUE=1/120;
+
 // ---------- Vento ----------
 // Sopra da mesma direção de onde vêm as ondas, gira devagar e tem rajadas. Empurra a isca no ar, a linha, a chuva, o barco e a fita.
 const WIND={x:0,z:0,sp:3,gust:0,az:-.62};
@@ -11,10 +14,14 @@ const V={add:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub:(a,b)=>[a[0]-b
 // ---------- Corda (Verlet): linha de pesca e fita de vento ----------
 class Rope{constructor(n){this.n=n;this.p=[];this.o=[];for(let i=0;i<n;i++){this.p.push([0,0,0]);this.o.push([0,0,0])}}
  put(a,b){for(let i=0;i<this.n;i++){const q=i/(this.n-1);this.p[i]=[0,1,2].map(k=>a[k]+(b[k]-a[k])*q);this.o[i]=this.p[i].slice()}}
- // o: {a: ponta fixa, b: outra ponta fixa ou null, L: comprimento, w: peso relativo da ponta, cd: arrasto do ar, sea: função de altura da água}
- step(dt,o){const n=this.n,p=this.p,q=this.o,seg=o.L/(n-1),h=clamp(dt,.004,.033);if(!isFinite(p[n-1][0]+p[1][1]))this.put(o.a,V.add(o.a,[0,-o.L*.9,0]));for(let i=1;i<n;i++){const c=p[i],e=q[i],last=i==n-1,cd=last?o.cdEnd??o.cd:o.cd;const v=[(c[0]-e[0])/h,(c[1]-e[1])/h,(c[2]-e[2])/h],a=[(WIND.x-v[0])*cd,-9.8-v[1]*cd,(WIND.z-v[2])*cd];const nx=[0,1,2].map(k=>c[k]+(c[k]-e[k])*(o.da||.995)+a[k]*h*h);q[i]=c;p[i]=nx}
-  for(let it=0;it<(o.it||14);it++){p[0]=o.a.slice();if(o.b)p[n-1]=o.b.slice();for(let i=0;i<n-1;i++){const a=p[i],b=p[i+1],d=V.sub(b,a),l=V.len(d)||1e-6;if(l<=seg&&!o.rigid)continue;const wa=i==0?0:1,wb=i==n-2?(o.b?0:o.w):1,s=(l-seg)/l/(wa+wb||1);p[i]=V.add(a,d,s*wa);p[i+1]=V.add(b,d,-s*wb)}
-   if(o.sea&&it%5==4)for(let i=1;i<n-1;i++){const y=o.sea(p[i][0],p[i][2]);if(p[i][1]<y+.01){p[i][1]=y+.01;q[i][0]=p[i][0];q[i][2]=p[i][2]}}}}}
+ // o: {a: ponta fixa, b: outra ponta fixa ou null, L: comprimento, w: peso relativo da ponta, cd: arrasto do ar, da: quanto da velocidade sobra a cada 1/60 s, sea: a água (oc.agua)}
+ step(dt,o){const n=this.n,p=this.p,q=this.o,seg=o.L/(n-1),h=clamp(dt,.004,.033),da=Math.pow(o.da||.995,h*60),S=this.S||(this.S=new Float32Array(n*3)),hh=h*h;if(!isFinite(p[n-1][0]+p[1][1]))this.put(o.a,V.add(o.a,[0,-o.L*.9,0]));
+  for(let i=1;i<n;i++){const c=p[i],e=q[i],cd=i==n-1?o.cdEnd??o.cd:o.cd,dx=c[0]-e[0],dy=c[1]-e[1],dz=c[2]-e[2];e[0]=c[0];e[1]=c[1];e[2]=c[2];c[0]+=dx*da+(WIND.x-dx/h)*cd*hh;c[1]+=dy*da+(-9.8-dy/h*cd)*hh;c[2]+=dz*da+(WIND.z-dz/h)*cd*hh}
+  // cada ponto pergunta pela água uma vez por passo. Quem boia vai junto com ela
+  if(o.sea)for(let i=1;i<n-1;i++){const w=o.sea(p[i][0],p[i][2]);S[i*3]=w.y+.01;S[i*3+1]=w.vx*h;S[i*3+2]=w.vz*h}
+  const A=p[0],B=p[n-1];for(let it=0;it<(o.it||14);it++){A[0]=o.a[0];A[1]=o.a[1];A[2]=o.a[2];if(o.b){B[0]=o.b[0];B[1]=o.b[1];B[2]=o.b[2]}
+   for(let i=0;i<n-1;i++){const a=p[i],b=p[i+1],x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],l=Math.sqrt(x*x+y*y+z*z)||1e-6;if(l<=seg&&!o.rigid)continue;const wa=i==0?0:1,wb=i==n-2?(o.b?0:o.w):1,s=(l-seg)/l/(wa+wb||1),u=s*wa,v=s*wb;a[0]+=x*u;a[1]+=y*u;a[2]+=z*u;b[0]-=x*v;b[1]-=y*v;b[2]-=z*v}
+   if(o.sea&&it%5==4)for(let i=1;i<n-1;i++){const c=p[i];if(c[1]<S[i*3]){c[1]=S[i*3];q[i][0]=c[0]-S[i*3+1];q[i][2]=c[2]-S[i*3+2]}}}}}
 
 // ---------- Vara ----------
 // Curva elástica de uma viga cônica (Euler-Bernoulli com grandes deformações). Em cada trecho a curvatura é M/EI:
@@ -48,6 +55,8 @@ const FLOATS={list:[],t:12,kinds:[['caixote',26],['barril',22],['garrafa',24],['
  spawn(){const T=this.kinds.reduce((a,k)=>a+k[1]*(k[0]=='bau'&&has('ima')?2:1),0);let r=rnd(T),k='caixote';for(const[a,w]of this.kinds){r-=w*(a=='bau'&&has('ima')?2:1);if(r<0){k=a;break}}
   const b=B3[S.boat],sd=pick([-1,1]),a=FP.look.y+FP.st.yaw+rnd(-.35,.35)+sd*.25,d=b.zf+rnd(9,14);this.list.push({k,x:Math.sin(a)*d,z:Math.cos(a)*d,tx:sd*(b.b+rnd(.7,1.3)),tz:b.eye[2]+rnd(.9,1.8),a:rnd(6),w:rnd(-.3,.3),st:0,t:0});if(S.floats===undefined){S.floats=1;toast('Tem algo boiando! Chegue perto com o olhar e aperte E.','hot')}},
  step(dt){this.t-=dt;if(this.t<0&&this.list.length<2){this.spawn();this.t=rnd(24,44)}const b=B3[S.boat],c=Math.cos(FP.st.yaw),s=Math.sin(FP.st.yaw);for(const o of this.list){o.t+=dt;let dx=o.tx*c+o.tz*s-o.x,dz=o.tz*c-o.tx*s-o.z,d=Math.hypot(dx,dz);const v=(.75+WIND.sp*.05)*(o.st?1:clamp(d/3,.12,1))*(NAV.vel>.35?.2:1);if(!o.st){if(d<.25)o.st=1,o.t=0;o.x+=dx/d*v*dt;o.z+=dz/d*v*dt}else if(o.t>16){o.z-=dt*.8;o.x+=Math.sign(o.x)*dt*.25}o.a+=o.w*dt;
+   // a onda leva para a frente na crista e traz de volta no vale
+   const ag=FP.agua(o.x,o.z),co=NAV.corrente();o.x+=(ag.vx-co[0])*dt;o.z+=(ag.vz-co[1])*dt;
    // não atravessa o casco
    const lx=o.x*c-o.z*s,lz=o.x*s+o.z*c,m=b.b+.32;if(lz>b.za-.2&&lz<b.zf&&Math.abs(lx)<m){const k=(lx<0?-m:m)-lx;o.x+=k*c;o.z-=k*s}}
   this.list=this.list.filter(o=>!(o.st&&o.t>30))}};
