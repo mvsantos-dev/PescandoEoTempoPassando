@@ -72,17 +72,20 @@ Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca
 - Testar: `?briga=foguete` (qualquer estilo de `PERFIL.EXEMPLO`) ou `?briga=mahi` (qualquer espécie, pelo id do jogo ou do JSON), com `&kg=10` e `&nivel=raiz`, abre direto na briga. No jogo: Ajustes, Pesca nova, Treino.
 - Quem está na água: `PESCA.quem(x,z,y)`, com os mesmos fatores de `weights()` (`jogo.js`). Mudou um, mude o outro. Fora da baía a fundura é a do jogo (`E.pf`) e `ESPECIES.real` a transforma em metros de verdade.
 - Estilo novo ou espécie que briga errado: mexa em `perfis.js`. `JEITO` tem os números de cada estilo e `FICHA` as exceções de cada espécie; a mecânica fica em `ESTILOS` (`briga.js`) e só roda com `sp.auto`. As três primeiras (corvina, robalo, miraguaia) têm ficha própria em `PEIXE` (`dados.js`) e não passam por ali.
-- Equipamento: `S.line` e `S.rod` escolhem a classe (`PERFIL.CLASSE`), que multiplica o limite da linha e a dureza da vara. Peixe acima da classe toma a linha toda. Serrador corta quem não tem `aco`.
+- Equipamento: `S.line` e `S.rod` escolhem a classe (`PERFIL.CLASSE`), que multiplica o limite da linha e a dureza da vara. Peixe acima da classe toma a linha toda. Serrador corta quem não tem `aco`. Linha e vara de mar aberto rasgam a boca de peixe de poucos quilos: em Tralha, "Conjunto" deixa usar um mais leve (`S.cl`, teto da classe; sem ele vale o melhor). Leia sempre por `usa(S.line)` e `usa(S.rod)` (`pesca.js`).
 - Contra atalho, por estilo: `node testes/briga.js --estilos 100` confere que segurar parado, balançar às cegas e recolher sem parar não ganham dos fortes, e que dá para adivinhar o estilo só pela tensão. `--varre 3` briga com todas as espécies. As duas aceitam `parte/partes` para dividir o tempo.
 - Cardume: pegou um, os irmãos disputam a isca se ela voltar ao mesmo lugar em até 4 minutos (`enxame`).
 - `PESCA.on` diz se está ligada e `PESCA.ativa` se está em uso agora. Todo desvio em outro arquivo começa por um dos dois.
 - Entrada, para qualquer controle: `PESCA.vara(lado, altura)` de -1 a 1 (mouse), `PESCA.punho(lado, radianos)` direto da mão (celular), `PESCA.freio(q)` em fração da linha, `PESCA.fisga(força)`, `down()` e `up()` para recolher, `act()` para o passaguá ou soltar a linha.
 - A tensão nunca é medidor: sai do comprimento esticado da linha, da vara e do freio em `Briga.step`. Dificuldade se muda na mecânica; confira depois com `testes/briga.js`.
 - Recolher com a isca na água (`isca` em `pesca.js`): segurar começa em `DEVAGAR`, pega ritmo até `CHEIO` e sempre traz a isca ao barco, mesmo com vento; a manivela só gira se a linha entra (`manivela`). Galho estica linha e vara como mola (`MOLA`) e larga em cerca de 2 s. A força na ponta (`forca`) cresce com a velocidade da isca: é ela que verga a vara. O olhar sobe para a ponta caber na tela (`ponta`).
+- Na briga a manivela gira pela linha que entrou de verdade (`B.ent`, m/s) e, se o peixe pesa demais, para e a vara range. Dentro da toca o peixe fica no máximo 14 s. `--estilos` confere as duas coisas.
+- Barco grande: a isca e a linha ficam do lado de fora do casco (`borda`), e a pessoa vai para a beirada quando o peixe está fundo e quase embaixo. A vista segue o peixe a partir dos olhos quando ele está perto, nunca a partir da ponta da vara.
+- Toque: o segundo dedo não gera `click` no navegador. Botão que se usa com um dedo na vara (passaguá, recolher, freio) responde a `pointerdown`. O puxão da fisgada lê os movimentos juntados (`getCoalescedEvents`), senão aparelho lento não fisga.
 - Contra atalho: vara parada deixa o peixe se apoiar na linha e descansar (`apoio`), e manivela forçada gasta a linha (`pat`). `testes/briga.js` também joga com o freio posto uma vez e a vara parada: não pode voltar a ganhar.
 - Nada de texto de comando na briga. Corrida, salto e cansaço se leem na vara, na linha, na água, no som e no celular.
 - Números marcados como "ajuste do jogo" em `dados.js` não vieram de fonte. Não apresente como dado real.
-- Save: `pesca`, `pn`, `eq` (linha, vara, chumbo), `nivel`, `fuga` (peixes que escaparam) e `diario`. `fix()` conserta o que vier estragado.
+- Save: `pesca`, `pn`, `cl` (conjunto mais leve, pode faltar), `eq` (linha, vara, chumbo), `nivel`, `fuga` (peixes que escaparam) e `diario`. `fix()` conserta o que vier estragado.
 
 ## Celular como vara
 Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.

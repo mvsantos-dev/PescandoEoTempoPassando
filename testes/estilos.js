@@ -15,7 +15,7 @@ module.exports=({Briga,BRIGA,PERFIL,ESPECIES,ESTILOS,ENVS,FISH,SP,BITOLAS,ACOES,
   B=new Briga({sp,kg,firme:J.fis[0]+(1-J.fis[0])*r(),rasgo:J.fis[1]*r(),linha:{...PERFIL.linha(BITOLAS[bit],MATERIA[mat],cl,bit),aco},vara:PERFIL.vara(ACOES[acao],cl),nivel,pos,R:mao().R,fundo,coisas,rnd:r});if(J.fixo)B.freio=B.lim0*J.fixo;
   const man=B.man/B.lim0,hist=[];let n=0,fase='sobe',tF=0,tFr=r(),erro=1+(r()*2-1)*(J.mira||0)*1.6,ladoOk=r()<J.lado,ladoAnt=0,arc=0,vejo=0,corr=false,sab=r()<J.corre,tRede=0,lt=0,par=0,faz=null,tz=0,limA=1;
   // medidas: o que dá para sentir na mão e ver na água
-  const m={out:0,corrida:0,mc:0,salto:0,chao:0,parado:0,giro:0,cruza:0,vel:0,s1:0,s2:0,n:0,limMin:1,volta:0,frouxa:0,y:0,calmo:0,hp:0,desce:0};let Tm=0,Tq=0,yq=pos[1],lado=0,bAnt=B.b,lp=1;
+  const m={out:0,corrida:0,mc:0,salto:0,chao:0,parado:0,giro:0,cruza:0,vel:0,s1:0,s2:0,n:0,limMin:1,volta:0,rec:0,mudo:0,preso:0,frouxa:0,y:0,calmo:0,hp:0,desce:0};let Tm=0,Tq=0,yq=pos[1],lado=0,bAnt=B.b,lp=1;
   while(!B.fim&&B.t<max){n++;
    if(n%4==0){const N=B.lim0,o={T:B.T/N,lim:B.lim/N,lo:B.lo/N,hi:B.hi/N,fr:B.freio/N,sai:B.sai,lat:B.v[0]*Math.cos(B.b)-B.v[2]*Math.sin(B.b),ar:B.ar>0||B.v[1]>1.1&&B.p[1]>-1.3,dh:B.dh,fu:-B.p[1],fora:B.fora,pega:B.fora>.55&&Math.cos(B.gir)>-.05,calmo:B.stam<B.mole+.01,v:Math.hypot(...B.v),raspa:B.raspa==1};hist.push(o);if(hist.length>60)hist.shift();const v=hist[Math.max(0,hist.length-1-Math.round(J.ver*30))],dt=4*H;
     if(J.tipo=='segura')rec=true;else if(J.tipo=='balanca'){rec=true;elA=.75+.5*Math.sin(B.t*2.1)}else if(J.tipo=='solta')rec=!(v.sai>.25||v.lat*v.lat>1.4||v.T>v.fr*.98);
@@ -40,7 +40,7 @@ module.exports=({Briga,BRIGA,PERFIL,ESPECIES,ESTILOS,ENVS,FISH,SP,BITOLAS,ACOES,
     // medidas
     m.n++;m.vel+=o.v;m.y+=-B.p[1]/fundo;if(-B.p[1]>fundo-.6)m.chao++;if(o.v<.07&&o.T>.01)m.parado++;if(o.sai>.12){m.mc+=o.sai*dt;m.out+=o.sai*dt}else if((m.gap=(m.gap||0)+dt)>.5||o.sai<.02&&m.gap>.3){m.corrida=Math.max(m.corrida,m.mc);m.mc=0;m.gap=0}
     m.giro+=Math.abs(gira(Math.atan2(B.p[0],B.p[2])-bAnt));bAnt=Math.atan2(B.p[0],B.p[2]);Tm+=(o.T-Tm)*dt*1.5;const c=o.T>Tm*1.06?1:o.T<Tm*.94?-1:lado;if(c!=lado){m.cruza++;lado=c}m.s1+=o.T;m.s2+=o.T*o.T;if(o.T<.01)m.frouxa++;if(o.v<.4)m.calmo++;{const x=o.T-Tq;Tq+=x*dt*9;m.hp+=(o.T-Tq)**2;if(Math.abs(B.p[1]-yq)>1.2)m.desce++;yq+=(B.p[1]-yq)*dt*1.2}m.limMin=Math.min(m.limMin,o.lim);if(o.lim>lp)m.volta+=o.lim-lp;lp=o.lim}
-   const q=1-Math.exp(-H*11);el+=(elA-el)*q;l+=(lA-l)*q;yaw+=gira(B.b-yaw)*(1-Math.exp(-H*1.6));B.step(H,{...mao(),el,l,rec});for(const e of B.ev)if(e=='salto')m.salto++;B.ev.length=0;m.mx=Math.max(m.mx||0,B.T)}
+   const q=1-Math.exp(-H*11);el+=(elA-el)*q;l+=(lA-l)*q;yaw+=gira(B.b-yaw)*(1-Math.exp(-H*1.6));B.step(H,{...mao(),el,l,rec});for(const e of B.ev)if(e=='salto')m.salto++;B.ev.length=0;m.mx=Math.max(m.mx||0,B.T);m.preso=Math.max(m.preso,B.preso);if(rec&&B.L>1){m.rec+=H;if(B.ent<.03&&B.T<Math.min(6,B.Fc*.3))m.mudo+=H}}
   m.corrida=Math.max(m.corrida,m.mc);return{fim:B.fim||'tempo',t:B.t,B,m,N:B.lim0,ruim:!isFinite(B.t+B.T+B.L+B.p[0]+B.p[1]+B.p[2]+B.lim+B.stam)}}
 
  // ---------- Partes (processo filho) ----------
@@ -48,10 +48,10 @@ module.exports=({Briga,BRIGA,PERFIL,ESPECIES,ESTILOS,ENVS,FISH,SP,BITOLAS,ACOES,
  const nomes=Object.keys(PERFIL.JEITO),sorte=(L,r,min=0)=>{for(let k=0;k<400;k++){const s=L[Math.floor(r()*L.length)],kg=kgq(s,ESPECIES.sorteia(r));if(kg>=min)return[s,kg]}return null};
  const MED=['corrida','saltos','chao','parado','giro','cruza','vel','var','limite','fundura','frouxa','calmo','tranco','mergulho'];
  const sinais=o=>{const m=o.m,min=o.t/60,md=m.s1/m.n;return[Math.log(1+m.corrida),Math.log(1+m.salto/min),m.chao/m.n,Math.log(.02+m.parado/m.n),Math.log(1+m.giro/min),Math.log(1+m.cruza/min),Math.log(.05+m.vel/m.n),Math.sqrt(Math.max(0,m.s2/m.n-md*md))/md,m.volta,m.y/m.n,m.frouxa/m.n,m.calmo/m.n,Math.log(.01+Math.sqrt(m.hp/m.n)/md),m.desce/m.n]};
- function estilo(e,n){const L=pega.filter(s=>PERFIL.estilo(s.id)==e),k0=nomes.indexOf(e)*1009,o={e,especies:L.length,b:[],at:{},ruim:0};
-  for(let i=0;i<n;i++){const r=mk(i*7919+k0),[s,kg]=sorte(L,r),x=luta({sp:s.id,kg,jog:'mediano',rnd:r});if(x.ruim)o.ruim++;o.b.push({id:s.id,kg:+kg.toPrecision(3),fim:x.fim,t:+x.t.toFixed(1),pico:+x.m.mx.toFixed(1),pl:+(x.m.mx/x.N).toFixed(2),out:+x.m.out.toFixed(1),corrida:+x.m.corrida.toFixed(1),salto:x.m.salto,chao:+(x.m.chao/x.m.n*x.t).toFixed(1),x:sinais(x).map(v=>+v.toFixed(3))})}
+ function estilo(e,n){const L=pega.filter(s=>PERFIL.estilo(s.id)==e),k0=nomes.indexOf(e)*1009,o={e,especies:L.length,b:[],at:{},ruim:0,rec:0,mudo:0,preso:0},soma=x=>{o.rec+=x.m.rec;o.mudo+=x.m.mudo;o.preso=Math.max(o.preso,x.m.preso)};
+  for(let i=0;i<n;i++){const r=mk(i*7919+k0),[s,kg]=sorte(L,r),x=luta({sp:s.id,kg,jog:'mediano',rnd:r});if(x.ruim)o.ruim++;soma(x);o.b.push({id:s.id,kg:+kg.toPrecision(3),fim:x.fim,t:+x.t.toFixed(1),pico:+x.m.mx.toFixed(1),pl:+(x.m.mx/x.N).toFixed(2),out:+x.m.out.toFixed(1),corrida:+x.m.corrida.toFixed(1),salto:x.m.salto,chao:+(x.m.chao/x.m.n*x.t).toFixed(1),x:sinais(x).map(v=>+v.toFixed(3))})}
   // atalhos: freio posto uma vez, vara parada (ou balançando sem olhar), peixe de 1 kg para cima
-  for(const j in JOG)if(JOG[j].fixo){let g=0,k=0;for(let i=0;i<Math.ceil(n/(j.startsWith("balanca")?2:5));i++){const r=mk(i*7919+k0+77),q=sorte(L,r,1);if(!q)break;k++;if(luta({sp:q[0].id,kg:q[1],jog:j,rnd:r,max:400}).fim=='pegou')g++}if(k)o.at[j]=[g,k]}
+  for(const j in JOG)if(JOG[j].fixo){let g=0,k=0;for(let i=0;i<Math.ceil(n/(j.startsWith("balanca")?2:5));i++){const r=mk(i*7919+k0+77),q=sorte(L,r,1);if(!q)break;k++;const x=luta({sp:q[0].id,kg:q[1],jog:j,rnd:r,max:400});soma(x);if(x.fim=='pegou')g++}if(k)o.at[j]=[g,k]}
   // o bom jogador com o equipamento do começo e com o certo, em peixe que pede linha de mar aberto; e quem tem dente, sem o aço
   const mede=(min,op)=>{let g=0,k=0;for(let i=0;i<Math.ceil(n/6);i++){const r=mk(i*7919+k0+501),q=sorte(L,r,min);if(!q)break;k++;if(luta({sp:q[0].id,kg:q[1],jog:'bom',rnd:r,max:720,...op}).fim=='pegou')g++}return[g,k]};
   if(L.some(s=>s.cm&&s.kgs[1]>60)){o.comeco=mede(60,{cl:0});o.certo=mede(60,{})}if(PERFIL.JEITO[e].dente){o.semAco=mede(1,{aco:0});o.comAco=mede(1,{aco:1})}return o}
@@ -71,6 +71,7 @@ module.exports=({Briga,BRIGA,PERFIL,ESPECIES,ESTILOS,ENVS,FISH,SP,BITOLAS,ACOES,
     const p=o.b.filter(x=>x.kg<.4&&x.fim=='pegou'),fundo=/colado|pedra|peso_morto|cabecada/.test(o.e);if(p.length>4)ok(o.e+': peixe de menos de 400 g sai rápido',med(p,x=>x.t)<=(fundo?35:16),med(p,x=>x.t).toFixed(0)+' s'+(fundo?' (mora no fundo)':''));
     const pior=k=>Object.entries(o.at).filter(x=>k.test(x[0])).map(([j,[g,k]])=>[g/k,j]).sort((a,b)=>b[0]-a[0])[0],leve=/beliscador|jato|cardume/.test(o.e),a=pior(/segura|solta/),b=pior(/balanca/);
     if(a){ok(o.e+': freio posto uma vez e vara parada (1 kg para cima, até '+(leve?'85% nos leves':'10%')+')',a[0]<=(leve?.85:.101),'o melhor pega '+pc(a[0])+' ('+a[1]+')');ok(o.e+': balançar a vara sem olhar (até '+(leve?'85% nos leves':'35%')+')',b[0]<=(leve?.85:.35),pc(b[0])+' ('+b[1]+')')}
+    ok(o.e+': segurar para recolher sempre responde (a linha entra ou a vara pesa)',o.mudo<=o.rec*.03,(o.mudo/o.rec*100).toFixed(1)+'% do tempo sem resposta');if(o.preso)ok(o.e+': a toca larga sozinha em até 15 s',o.preso<=15,o.preso.toFixed(1)+' s');
     if(o.comeco&&o.comeco[1])ok(o.e+' de 60 kg para cima: quase impossível com o equipamento do começo, possível com o certo',o.comeco[0]/o.comeco[1]<=.1&&o.certo[0]/o.certo[1]>=.5,pc(o.comeco[0]/o.comeco[1])+' e '+pc(o.certo[0]/o.certo[1]));
     if(o.semAco)ok(o.e+' sem líder de aço corta a linha',o.semAco[0]/o.semAco[1]<=.45&&o.comAco[0]/o.comAco[1]>=.75,'sem '+pc(o.semAco[0]/o.semAco[1])+', com '+pc(o.comAco[0]/o.comAco[1]))}
    if(R.length>2)separa();fecha()}

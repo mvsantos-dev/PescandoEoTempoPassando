@@ -52,7 +52,7 @@ const BRIGA=(()=>{
    this.ev=[];this.fim=null;this.sac=0;this.raspa=0;this.fila=s.ini.slice();this.plano='descansa';this.tp=0;this.psi=Math.atan2(this.p[0],this.p[2]);this.pit=0;this.side=this.rnd()<.5?-1:1;this.alvo=this.psi;this.med={d:0,v:0,f:0};this.b=this.psi;this.ang=1;this.ht=0;this.cor='b';
    const d=Math.hypot(this.p[0]-o.R[0],this.p[1]-o.R[1],this.p[2]-o.R[2]);this.L=d-.25;this.d=d;this.dh=this.longe();
    // preso: segundos dentro da toca. cola: segundos grudado. torc: 0 a 1. corte: quanto o dente já comeu da linha. mais: quantos do cardume vêm atrás deste
-   this.preso=this.cola=this.torc=this.corte=this.pz=this.sl=this.ic=this.nt=this.pf=this.mais=0;this.casa=A?s.casa*this.fundo:this.fundo*.7;this.toca=null;this.mi=1;this.arr=s.arranque||1;this.tin=s.tinta?1+this.rnd():1e9;
+   this.ent=this.preso=this.cola=this.torc=this.corte=this.pz=this.sl=this.ic=this.nt=this.pf=this.mais=0;this.casa=A?s.casa*this.fundo:this.fundo*.7;this.toca=null;this.mi=1;this.arr=s.arranque||1;this.tin=s.tinta?1+this.rnd():1e9;
    if(A){if(s.cardume)this.mais=Math.round(s.cardume*(.6+.8*this.rnd()));if(s.toca)this.buraco(s.toca)}}
   // a toca: a pedra ou raiz que estiver perto; sem nenhuma, um buraco no fundo do lado de fora
   buraco(m){const p=this.p,c=this.perto();if(c&&Math.hypot(c.x-p[0],c.z-p[2])<14){this.toca=[c.x,-this.fundo+.15,c.z];return}const a=Math.atan2(p[0],p[2])+(this.rnd()-.5)*1.7,d=m*(.75+.5*this.rnd());this.toca=[p[0]+Math.sin(a)*d,-this.fundo+.15,p[2]+Math.cos(a)*d]}
@@ -101,7 +101,7 @@ const BRIGA=(()=>{
    const Fd=this.freio*Math.exp(ATRITO*an);this.Fd=Fd;let sai=0;if(this.T>Fd){sai=Math.min(14,(this.T-Fd)*C*30);this.L+=sai*h}this.sai+=(sai-this.sai)*Math.min(1,h*18);
    // manivela forçada com o peixe pesado do outro lado não ganha nada e torce a linha
    this.pat=clamp(this.pat+(i.rec&&this.T>this.man*.9?h:-h*1.5),0,3);if(i.rec&&this.pat>1.2)this.desg+=h*.022*this.gasta;
-   if(i.rec){if(this.sai>.12)this.desg+=h*.02*this.gasta*Math.min(1,this.sai*1.5);else this.L=Math.max(.9,this.L-this.rec*Math.max(0,1-this.T/this.man)*(1-.45*this.torc)*h)}
+   const L0=this.L;if(i.rec){if(this.sai>.12)this.desg+=h*.02*this.gasta*Math.min(1,this.sai*1.5);else this.L=Math.max(.9,L0-this.rec*Math.max(0,1-this.T/this.man)*(1-.45*this.torc)*h)}this.ent+=((L0-this.L)/h-this.ent)*Math.min(1,h*14);   // ent: m/s de linha entrando, o que a manivela mostra
    const T=this.T,ativo=!PASSIVO.test(this.plano);
    // --- lado: de onde a vara puxa em relação ao rumo do peixe. al>0 é o lado contrário (certo), al<0 ajuda ele
    const b=Math.atan2(dx,dz),ht=Math.sin(this.psi-b),pl=(D[0]*Math.cos(b)-D[2]*Math.sin(b));this.b=b;this.ht=ht;this.al+=(clamp(-pl*ht*2.1,-1,1)*(T>2?1:0)-this.al)*Math.min(1,h*8);const al=this.al,mais=Math.max(0,al),menos=Math.max(0,-al);
@@ -162,10 +162,10 @@ const BRIGA=(()=>{
    if(T>this.lim)return this.acaba(this.preso?'raiz':this.torc>.3?'torceu':this.corte>.12?'cortou':this.desg>.2?'puida':'estourou');if(this.abre>1)return this.acaba('abriu');if(this.ras>1)return this.acaba('rasgou');if(this.sol>1)return this.acaba('soltou');if(this.enr>5)return this.acaba('raiz');if(this.L>this.car)return this.acaba('acabou');return null}
   // o que só acontece com os perfis de perfis.js. D é a direção da vara, u a da linha
   manias(h,T,D,u){const s=this.sp,Fc=this.Fc,st=this.stam,sai=(e,n)=>{this.preso=this.cola=0;this.ev.push(e);this.vai(n)};
-   // dentro da toca: linha frouxa e ele sai sozinho; puxão de lado arrasta; puxar reto só rala na pedra. D contra u: o quanto a vara está de lado
+   // dentro da toca: linha frouxa e ele sai sozinho; puxão de lado arrasta; puxar reto só rala na pedra, e uma hora ele se cansa de lá. D contra u: o quanto a vara está de lado
    if(this.preso){this.preso+=h;this.raspa=1;this.desg+=h*.03*this.gasta/this.lin.abr*clamp(T/this.lim0,0,1);const n=Math.hypot(D[0],D[2])||1,m=Math.hypot(u[0],u[2])||1,l=Math.abs(D[0]*u[2]-D[2]*u[0])/n/m;
     this.pz+=T<Math.max(1,Fc*.2)?h:-h*.4;this.sl+=l>.42&&T>Fc*.5?h*(l>.7?1.3:1):T>Fc*1.25?h*.35:-h*.4;if(this.pz<0)this.pz=0;if(this.sl<0)this.sl=0;
-    if(this.pz>2.6+st||this.sl>1.5+st*.7){if(this.w.toca)this.w.toca*=.4;sai('saiu',st<.3?'descansa':'lado')}}
+    if(this.pz>2.6+st||this.sl>1.5+st*.7||this.preso>14){if(this.w.toca)this.w.toca*=.4;sai('saiu',st<.3?'descansa':'lado')}}
    // grudado: o puxão firme por um instante descola; na pausa ele relaxa e levanta. Uma hora ele mesmo muda de lugar
    if(this.cola){this.cola+=h;const f=Fc*(.95+.4*st);this.pz=T<Fc*.35?this.pz+h:Math.max(0,this.pz-h*.6);this.sl=T>f?this.sl+h:Math.max(0,this.sl-h*.5);if(this.sl>.45||this.pz>2.4||this.cola>s.cola*(this.g<.7?.4:1))sai('descolou','plana')}
    // rolando com a linha esticada torce; com pouca força ela destorce sozinha, e um pouco também quando corre no freio

@@ -80,7 +80,7 @@ const PERFIL=(()=>{
   'coryphaena-hippurus':{casa:.08,giro:4.6,serie:.35,dd:.85,ini:['dispara','salta'],planos:{dispara:5,salta:2.4,lado:2.4}},
   'makaira-nigricans':{v:7.6,arranque:1.2,serie:.55,ini:['dispara','salta'],planos:{salta:5,dispara:2.4,fundo:1.2}},
   'istiophorus-platypterus':{v:8,giro:4.8,serie:.6,ini:['salta','dispara'],planos:{salta:6,dispara:1.8,lado:2}},
-  'xiphias-gladius':{boca:.8,casa:.8,desce:.8,serie:.3,ini:['fundo','salta'],planos:{salta:3.2,fundo:3.4,trem:1.6},m:{fx:[.1,.95]}},
+  'xiphias-gladius':{boca:1.05,casa:.8,desce:.8,serie:.3,ini:['fundo','salta'],planos:{salta:3.2,fundo:3.4,trem:1.6},m:{fx:[.1,.95]}},
   'acanthocybium-solandri':{v:11,arranque:1.35,dente:.6,planos:{dispara:7,corre:1,cabeca:.8},m:{cena:'tranco',mov:{lento:1,toques:.5,parada:.2,arrasto:.1,rapido:1}}},
   'scomberomorus-cavalla':{dente:.5,dd:.8,planos:{dispara:5,lado:2.6,pica:1.4},m:{cena:'tranco'}},
   'megalops-atlanticus':{boca:2,furo:.32,cabA:.24,serie:.7,ini:['salta','salta'],planos:{salta:6,cabeca:2.4,corre:2},m:{forca:[.8,1.5,1.8]}},
