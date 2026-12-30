@@ -11,12 +11,33 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 | 4 | Peixe na mão, inspeção em 3D, balde, cooler e geladeira | pedido direto | em andamento |
 | 5 | Imersão: som com direção, motor, corpo e conforto | `docs/imersao-sensorial.md` | em andamento |
 | 6 | Reflexos da água | `docs/oceano-mundial.md` (etapa D) e `docs/reflexos-agua.md` | na fila |
-| 7 | Progressão e economia | `docs/progressao-economia.md` e o resumo abaixo | na fila |
-| 8 | Ritmo da pescaria | `docs/ritmo-emocional.md` e o resumo abaixo | na fila |
-| 9 | Restos da parte 1: covo, coleta, visor, cenário próprio dos 11 lugares e créditos na tela | `docs/PROMPT-vida-marinha.txt` | na fila |
-| 10 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | no fim |
+| 7 | A espera, a fisgada e a briga | `docs/psicologia-da-pesca.md`, `docs/fisgada-e-briga.md` e o resumo abaixo | na fila |
+| 8 | Progressão e economia | `docs/progressao-economia.md` e o resumo abaixo | na fila |
+| 9 | Ritmo da pescaria | `docs/ritmo-emocional.md` e o resumo abaixo | na fila |
+| 10 | Restos da parte 1: covo, coleta, visor, cenário próprio dos 11 lugares e créditos na tela | `docs/PROMPT-vida-marinha.txt` | na fila |
+| 11 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | no fim |
 
-## Etapa 7: progressão e economia
+## Etapa 7: a espera, a fisgada e a briga
+
+O que o jogo já tem e fica: linha, vara e freio em newtons, peixe com massa, 13 estilos, mordida de cada espécie, tudo lido na vara, na linha, na água, no som e no celular, sem texto de comando.
+
+O que entra:
+
+1. **Uma ideia para o próximo arremesso.** Cada resultado deixa pista que se pode testar: a isca passou acima do peixe, a corrente a levou para fora do canal, a linha roçou na pedra. A pista está na água e na linha, nunca em aviso.
+2. **Seguir sem tocar.** Sombra ou clarão atrás da isca, que acompanha e desiste. Sem vibração: a linha só transmite contato quando há força.
+3. **Quatro mordidas que pedem respostas diferentes:** belisco na isca natural (esperar), isca artificial tomada no recolhimento (a mão já puxa), peixe que toma e vem ao barco (recolher a sobra) e montagem que firma com tração crescente (tensionar devagar, sem tranco).
+4. **Fundo de verdade.** O chumbo batendo no fundo depende da profundidade e da deriva e repete no mesmo trecho.
+5. **Peixe que nada para o barco.** O freio cala, a vara endireita, parece que acabou. Quem recolhe a folga reencontra o peso. É tão importante quanto o salto.
+6. **Mergulho sob o casco.** A linha fecha na vertical e some na borda: mudar a vara de lado e usar a deriva.
+7. **Freio de carretel.** Com menos linha no carretel o raio cai e a força do freio sobe (torque dividido pelo raio). O som segue as voltas do carretel, não a vara envergada.
+8. **Última corrida não é obrigatória.** Aproximação bem feita pode terminar de primeira.
+9. **Descobrir o peixe aos poucos.** Ângulo da linha, jeito da corrida, clarão, forma. O nome só aparece quando dá para ver. Peixe à vista aparece à vista.
+10. **Perda explicada depois.** O diário guarda a causa e a pista. Sem informação, a causa fica incerta, sem inventar.
+11. **Seca injusta.** Medir quantos arremessos seguidos ficam sem contato em cada lugar. Se a isca passa acima do peixe, a água mostra. Nada de mordida falsa só para quebrar o silêncio.
+12. **Acessibilidade.** Fisgada com comando mantido e janela maior, como opção.
+13. **Conferir com conta:** `testes/briga.js` e `testes/mordida.js` ganham estes casos: folga reconhecida, casco, freio pelo raio, sequência sem contato e tempo segurando o botão sem decisão nova. Tempos de campo do documento são régua de escala, não meta.
+
+## Etapa 8: progressão e economia
 
 O que o jogo já tem e fica: moedas, nível, fama, cinco barcos, loja, venda do balde, contratos do boletim e o prêmio por registro mesmo pela metade.
 
@@ -34,7 +55,7 @@ O que entra, sem quebrar o save e sem tirar nada de quem já comprou:
 
 Preços e tempos são ajuste do jogo. Os números do documento em "cr" são exemplos, não meta. O jogo vende peixe de várias regiões do mundo e não ensina a lei de nenhuma.
 
-## Etapa 8: ritmo da pescaria
+## Etapa 9: ritmo da pescaria
 
 O que o jogo já tem e fica: um sinal antes de cada acontecimento, nunca dois enormes juntos, folga depois de uma emergência, nada de texto nem câmera tomada na briga.
 
