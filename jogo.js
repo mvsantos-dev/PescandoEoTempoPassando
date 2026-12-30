@@ -369,8 +369,8 @@ FP.lost=()=>{if(S.view){S.view=0;resize()}};
 cv.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();down()});addEventListener('pointercancel',up);addEventListener('blur',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key=='Escape'){close_();return}if(e.code!='Space')return;if(G.modal){if(G.modal!='card')return;if(e.repeat)e.preventDefault();return}if(G.st=='menu')return;e.preventDefault();if(!e.repeat)down()});addEventListener('keyup',e=>{if(e.code=='Space'&&!G.modal){e.preventDefault();up()}});
 $('#play').onclick=()=>{SND.on();SND.click();$('#start').hidden=true;$('#hud').hidden=false;$('#dock').hidden=false;$('#side').hidden=false;reset();hud();dock();const t=tankGot();if(t>5)toast('Seu aquário rendeu '+fmt(t)+' moedas. Colete lá!','hot');document.activeElement&&document.activeElement.blur()};
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G.st!='menu'&&G.st!='idle')reset();resize();if(G.modal&&G.modal!='card')render()},120)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){up();save()}});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G.st!='menu'&&G.st!='idle'&&!PESCA.ativa)reset();resize();if(G.modal&&G.modal!='card')render()},120)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){up();save();SND.canta(0,true)}});
 fillMiss();WATER.init();FP.init(fv);if(CALM&&S.catches==0){S.sway=.18;S.clarao=.12}resize();updSky(0);
 let last=performance.now(),lastR=last,acc=0;function frame(n){const dt=clamp((n-last)/1000,0,.05);last=n;lookKeys(dt);if(fpOn()&&!G.modal)FP.perf((n-lastR)/1000);lastR=n;if(!G.modal)update(dt);else{G.t+=dt;if(G.modal=='aquario')drawTank(dt)}if(!G.modal||n%3<1)draw();ui();hudT-=dt;if(hudT<0){hudT=.5;if(G.st!='menu')hud()}acc+=dt;if(acc>8){acc=0;if(G.st!='menu')save()}requestAnimationFrame(frame)}
 PESCA.inicia();requestAnimationFrame(frame);
