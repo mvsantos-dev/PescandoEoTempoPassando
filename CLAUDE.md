@@ -10,16 +10,25 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `especies.js`: as 300 espécies (`ESPECIES`), as 12 regiões (`REGIOES`) e quem mora onde (`ESPECIES.naAgua`). Junta com as antigas de `dados.js`: mesma espécie fica com o id antigo. A tabela é feita por `node testes/especies.js --gera` a partir de `docs/especies.json`; não edite à mão. Não usa tela; roda no node.
 - `vida.js`: fama, cota por saída, pegar e soltar, álbum por região e lista de lugares (`VIDA`).
 - `baia.js`: o mapa de verdade da Baía de Paranaguá (`BAIA`): costa, fundo, altura, maré, corrente e regiões, lidos de `baia/`. Não usa tela; roda no node.
+- `moldes.js` e `especies-arte.js`: 96 moldes de corpo e a cor, o desenho e a curiosidade de cada um dos 300 bichos e 42 gigantes. Rodam no node.
 - `arte.js`: sprites dos peixes, ícones, panoramas e mapa, tudo desenhado por código.
 - `barcos.js`: barcos da vista lateral.
 - `agua.js`: shader da vista lateral e da câmera submarina.
 - `clima.js`: clima contínuo (`CLIMA`): pressão, umidade, instabilidade, nuvem, vento, chuva e neblina por ruído com semente, mais eventos raros. Não usa tela; roda no node.
+- `temporal.js`: tempestades que existem no mundo e andam com o relógio (`TEMPORAL`): frentes, ciclones, pancadas. `campo(regiao,hora)` diz o vento e o mar que elas fazem em cada lugar. Não usa tela; roda no node.
 - `mar.js`: estado do mar (`MAR`): altura, período e direção da onda do vento e da ondulação de longe, pista por direção, corrente, raso e limites de quebra. Não usa tela.
 - `oceano.js`: oceano FFT na CPU (classe `Ocean`) com espectro JONSWAP, carta do raso, a água num ponto (`oc.agua`), malhas 3D dos barcos e dos itens.
 - `fisica.js`: vento (`WIND`), linha Verlet (`Rope`), vara como viga elástica (`ROD`, ajustes em `ROD_FIS`), objetos do convés (`LOOSE`), itens boiando (`FLOATS`).
 - `casco.js`: o barco como corpo rígido (`CASCO`): 24 pontos de empuxo, massa, centro de gravidade, inércia, arrasto, vento e a água de dentro. Não usa tela; roda no node.
 - `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
 - `leve.js`: imagem leve (`LEVE`): shaders, malha do mar e ruído para WebGL 1 com pouca precisão. Só entra se a completa não abrir ou se for escolhida em Ajustes. Mudou algo visual em `primeira.js`? Mude aqui também.
+- `bichos.js`: os 42 gigantes em 3D (`BICHOS`): corpo, nado, sopro, salto e sombra.
+- `eventos.js`: os 48 acontecimentos e o diretor que escolhe a hora (`EVENTOS`). Não usa tela; roda no node.
+- `cenas.js`: mostra os acontecimentos e as visitas (`CENAS`). Cada cena tem cinco fases.
+- `encontros.js`: os 14 encontros com o tempo, a agenda deles e os contratos (`ENCONTROS`). Não entram na conta dos 48.
+- `boletim.js`: tempo do mundo, contratos, cenas prontas, tempestade livre, modos e as sessões à parte (`BOLETIM`).
+- `som.js`: todo o som do jogo (`SND`), feito por código.
+- `atalho.js`: `?evento=nome` e `?gigante=nome` para ver sem esperar.
 - `coisas.js`: navio, boias, toras, contêiner, gelo e gente em 3D (`COISAS`) e a névoa de sopro, borrifo e fumaça (`NEVOA`).
 - `terra.js`: a terra em 3D (`TERRA`): malha por pedaços, mangue, casas, porto, igrejas, navios e a serra no horizonte.
 - `primeira.js`: render em primeira pessoa (`FP`), passo do casco (`motion`, que chama `casco.js`), câmera e foco do E.
@@ -44,6 +53,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/barco.js`: flutuação, períodos, perda de energia, peso da pessoa e da água, remo, âncora, temporal e custo do casco (cerca de 30 s). Rode sempre que mudar `casco.js`, `remo.js` ou as medidas em `B3`. Também serve de bancada: `require` devolve o barco com o `remo.js` de verdade.
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
+- `node testes/encontros.js`: de quanto em quanto tempo o mar muda, folga depois de uma emergência, onda anômala e contratos, em 5 processos (cerca de 1 minuto). Rode sempre que mudar `encontros.js`. `node testes/temporal.js` confere as tempestades e `node testes/eventos.js 400` o diretor.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
 ## Pontos de entrada para um controle externo
@@ -122,6 +132,13 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Plano: `docs/oceano-mundial.md`. O Fresnel é o exato da água (n = 1,333) e o que é menor que um pixel vira brilho em vez de piscar (`pg`, `sg`, `lg` em `SEA_F` e em `LEVE`). Mudou uma imagem, mude a outra.
 - Efeitos que os acontecimentos ligam ficam em `FP.EFE`: `bio` e `leite` (0 a 1), `aur` (aurora), `nod` (mancha: x, z, raio, força) e `nco` (cor e espuma da borda).
 - Lâmpada que risca o mar à noite: entra na lista `luzes` de `TERRA` ou de `COISAS`. Só as quatro mais fortes aparecem.
+
+## Encontros, boletim e sessões à parte
+- Sessão à parte (cena pronta, tempestade livre, expedição): `BOLETIM.sai({...})` troca o `S` por uma cópia, liga `G.prova` (nada é gravado) e `BOLETIM.volta()` devolve o save como estava. Nela `G.relogio` manda na hora das tempestades, `G.lento` freia o sol e `G.remoto` põe a câmera no veículo sem gente.
+- Ver um: `?encontro=rajada-na-baia`, `?cena=susto` (ou `onda`, `furacao`), com `&regiao= &barco= &hora= &semente=`.
+- A agenda (`S.enc`) conta segundos jogados, não relógio de verdade. Encontro severo só com contrato ou mar escolhido pela pessoa. Depois de uma emergência, 10 minutos de folga contados do fim dela.
+- Dentro de um encontro guarde barcos e coisas em `o.ba`, `o.bc`: `o.b` e `o.c` são listas do `cenas.js`.
+- Furacão na baía é cenário de aventura, e a tela diz isso.
 
 ## Vida marinha
 - Pedido e regras: `docs/PROMPT-vida-marinha.txt`. O que está pronto: `docs/progresso.md`. Escolhas: `docs/decisoes.md`.

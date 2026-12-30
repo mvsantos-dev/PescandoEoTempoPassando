@@ -5,7 +5,7 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 
 | Ordem | Etapa | Documento | Situação |
 |---|---|---|---|
-| 1 | Encontros do mar, três modos, contratos, boletim e cenas prontas | `docs/oceano-mundial.md` | em andamento |
+| 1 | Encontros do mar, três modos, contratos, boletim e cenas prontas | `docs/oceano-mundial.md` | pronto |
 | 2 | 42 gigantes em 3D | `docs/PROMPT-vida-marinha.txt` | em andamento |
 | 3 | 13 estilos de briga e a mordida de cada espécie | `docs/PROMPT-vida-marinha.txt` | em revisão |
 | 4 | Peixe na mão, inspeção em 3D, balde, cooler e geladeira | pedido direto | em andamento |

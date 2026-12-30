@@ -56,6 +56,7 @@ const CLIMA=(()=>{
   for(const v of e.ev){v.t+=PASSO;const a=v.s?lim(v.t/v.s,0,1):1,c=v.t-v.s,eng=v.x?1-sv(.55,1,a):1;
    if(v.k=='calmaria'){V*=1-.97*sobe(v.t,v.d,14,20);continue}
    if(v.k=='neblina'){const k=sobe(v.t,v.d,18,22);F=Math.max(F,v.f*k);V*=1-.6*k;N=Math.max(N,.45*k);continue}
+   if(v.k=='limpo'){const k=sobe(v.t,v.d,14,20);N*=1-.72*k;R*=1-k;F*=1-k;V=V>6?V+(6-V)*k*.7:V;continue}   // céu aberto por um tempo (encontros.js)
    if(v.k=='sol'){const k=sobe(v.t,v.d,6,10);N*=1-.62*k;R=Math.max(R,.34*k);continue}
    // sinal: o vento vira, a luz cai e a cortina de chuva avança. No alarme falso ela para no meio e volta
    const vira=sv(.1,.8,a)*eng,corpo=v.x?0:c>0?sobe(c,v.d,v.k=='frente'?16:7,v.k=='frente'?40:16):0,m=Math.max(vira*.75,corpo);

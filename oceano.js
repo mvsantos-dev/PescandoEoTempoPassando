@@ -32,6 +32,7 @@ const ONDA=(()=>{
    const sg=(s>0?.9:2)*6.283185/o.w*o.v,E=A*Math.exp(-s*s/(sg*sg)),dE=-2*s/(sg*sg)*E,c=Math.cos(th),n=Math.sin(th),c2=.5*o.k*E*E,d=-o.k*(E*n+2*c2*2*n*c);
    v[0]+=E*c+c2*(2*c*c-1);v[1]+=d*dx+dE*c*nx+lado*E*c*o.dz;v[2]+=d*dz+dE*c*nz-lado*E*c*o.dx;v[4]+=-d*o.w/o.k-dE*c*o.v;const h=E*c*o.w;v[3]+=h*dx;v[5]+=h*dz}
   return v}
+ // espuma do pacote: faixa de uns 10 m na frente da crista, onde ela quebra, e renda atrás. Crista larga não vira lençol branco
  // amplitude agora: cresce no começo e some no fim
  const forca=(o,t)=>t<=0?0:o.tipo==3?o.A:o.A*Math.min(1,t/o.sobe)*Math.max(0,Math.min(1,(o.dura-t)/8));
  // p: prefixo dos nomes, quando o shader de vértice e o de pixel têm precisões diferentes
@@ -41,7 +42,7 @@ vec4 onda(vec2 p){vec4 S=vec4(0.);for(int i=0;i<4;i++){vec4 a=${p}oa[i],b=${p}ob
  if(d.x<.5){di=q/r;dn=di;s=r-b.z*a.z;A*=sqrt(b.w/max(r,b.w));th=b.x*r-b.y*a.z+d.z;fo=d.y*smoothstep(1.,.25,r/max(d.w,.01));}
  else if(d.x<1.5){float la=q.x*d.z-q.y*d.y,h=abs(la);vec2 l=vec2(d.z,-d.y)*(la<0.?-1.:1.);di=d.yz*${CD.toFixed(5)}+l*${SD};dn=d.yz*${CN}+l*${SN};s=dot(q,dn);A*=pow(b.w/max(h,b.w),.333333)*smoothstep(0.,b.w,h);th=b.x*dot(q,di);float u=dot(q,d.yz);fo=smoothstep(d.w,d.w*.3,h)*smoothstep(2.,-6.,u)*exp(min(u,0.)/220.)*.9;}
  else{float la=q.x*d.z-q.y*d.y,u=dot(q,d.yz);di=dn=d.yz;s=u-b.z*a.z;A*=exp(-la*la/(b.w*b.w));ld=-2.*la/(b.w*b.w);th=b.x*u-b.y*a.z;}
- float g=(s>0.?.9:2.)*6.283185/b.y*b.z,E=A*exp(-s*s/(g*g)),dE=-2.*s/(g*g)*E,c=cos(th),n=sin(th),c2=.5*b.x*E*E;if(d.x>1.5)fo=d.w*smoothstep(.45,.95,E*c/max(a.w,.01));
+ float g=(s>0.?.9:2.)*6.283185/b.y*b.z,E=A*exp(-s*s/(g*g)),dE=-2.*s/(g*g)*E,c=cos(th),n=sin(th),c2=.5*b.x*E*E;if(d.x>1.5){float f=atan(n,c)/b.x,l=min(10.,.4/b.x);fo=d.w*smoothstep(.35,.85,E/max(a.w,.01))*max(smoothstep(l,0.,abs(f-l*.3)),.42*smoothstep(-l*4.5,0.,f)*step(f,0.));}
  S+=vec4(E*c+c2*(2.*c*c-1.),-b.x*(E*n+4.*c2*n*c)*di+dE*c*dn+ld*E*c*vec2(d.z,-d.y),fo);}return S;}
 `;
  return{T,L,V,H,N,U,soma,forca,glsl}})();

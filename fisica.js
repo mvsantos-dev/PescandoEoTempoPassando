@@ -7,7 +7,8 @@ const WIND={x:0,z:0,sp:3,gust:0,az:-.62};
 // força e direção vêm do clima; as rajadas têm segundos de duração e ficam mais bravas com o tempo instável
 const ventoLugar=()=>({lago:.6,rio:.55,mangue:.65,baia:.9,costa:.95,caribe:.95,medit:.9,indico:.95,artico:.9,pacifico:1.05,africa:1.25,norte:1.25,antartida:1.3}[E.id]||1.15);
 function stepWind(dt){const r=CLIMA.ruido,h=CLIMA.agora,q=(CLIMA.e.raj||0)+CLIMA.ja('I')*.35;
- WIND.gust=r(31,.42,h)*1.1+r(32,.15,h)*.6*(1+q);const tgt=Math.max(.12,CLIMA.ja('V')*ventoLugar()*(1+WIND.gust*(.24+.2*q)));WIND.sp+=(tgt-WIND.sp)*Math.min(1,dt*1.3);
+ WIND.gust=r(31,.42,h)*1.1+r(32,.15,h)*.6*(1+q);const V=CLIMA.ja('V'),k=CLIMA.sv(11,20,V),g=WIND.gust*(.24+.2*q),tgt=Math.max(.12,V*ventoLugar()*(1+g+(Math.max(-.3,Math.min(.4,g))-g)*k));   // em vento forte a rajada passa no máximo uns 40% do médio, como no furacão Sam (40,5 e 56,5 m/s)
+ WIND.sp+=(tgt-WIND.sp)*Math.min(1,dt*1.3);
  WIND.az=CLIMA.ja('D')+r(33,.5,h)*.16+r(34,.17,h)*.07*(1+q);
  // rajada de um acontecimento (tromba-d'água): soma e puxa a direção
  if(typeof CENAS!='undefined'&&CENAS.vento.a>0){const c=CENAS.vento;WIND.sp+=(Math.max(WIND.sp,c.a+tgt*.6)-WIND.sp)*Math.min(1,dt*1.8);if(c.az!==null)WIND.az+=Math.atan2(Math.sin(c.az-WIND.az),Math.cos(c.az-WIND.az))*c.k}
@@ -56,7 +57,7 @@ const LOOSE={list:[],reset(){const b=B3[S.boat],z=b.eye[2],s=[1,1.15,1.5,1.9,2][
 // ---------- Itens boiando: o vento e a corrente trazem para perto ----------
 const FLOATS={list:[],t:12,kinds:[['caixote',26],['barril',22],['garrafa',24],['boia',10],['bau',7]],
  spawn(){const T=this.kinds.reduce((a,k)=>a+k[1]*(k[0]=='bau'&&has('ima')?2:1),0);let r=rnd(T),k='caixote';for(const[a,w]of this.kinds){r-=w*(a=='bau'&&has('ima')?2:1);if(r<0){k=a;break}}
-  const b=B3[S.boat],sd=pick([-1,1]),a=FP.look.y+FP.st.yaw+rnd(-.35,.35)+sd*.25,d=b.zf+rnd(9,14);if(!MARGEM.livre(Math.sin(a)*d,Math.cos(a)*d,.4))return;this.list.push({k,x:Math.sin(a)*d,z:Math.cos(a)*d,tx:sd*(b.b+rnd(.7,1.3)),tz:b.eye[2]+rnd(.9,1.8),a:rnd(6),w:rnd(-.3,.3),st:0,t:0});if(S.floats===undefined){S.floats=1;toast('Tem algo boiando! Chegue perto com o olhar e aperte E.','hot')}},
+  const b=B3[S.boat],sd=pick([-1,1]),a=FP.look.y+FP.st.yaw+rnd(-.35,.35)+sd*.25,d=b.zf+rnd(9,14);if(!MARGEM.livre(Math.sin(a)*d,Math.cos(a)*d,.4))return;this.list.push({k,x:Math.sin(a)*d,z:Math.cos(a)*d,tx:sd*(b.b+rnd(.7,1.3)),tz:b.eye[2]+rnd(.9,1.8),a:rnd(6),w:rnd(-.3,.3),st:0,t:0});if(S.floats===undefined&&!G.prova){S.floats=1;toast('Tem algo boiando! Chegue perto com o olhar e aperte E.','hot')}},
  step(dt){this.t-=dt;if(this.t<0&&this.list.length<2){this.spawn();this.t=rnd(24,44)}const b=B3[S.boat],c=Math.cos(FP.st.yaw),s=Math.sin(FP.st.yaw);for(const o of this.list){o.t+=dt;let dx=o.tx*c+o.tz*s-o.x,dz=o.tz*c-o.tx*s-o.z,d=Math.hypot(dx,dz);const v=(.75+WIND.sp*.05)*(o.st?1:clamp(d/3,.12,1))*(NAV.vel>.35?.2:1);if(!o.st){if(d<.25)o.st=1,o.t=0;o.x+=dx/d*v*dt;o.z+=dz/d*v*dt}else if(o.t>16){o.z-=dt*.8;o.x+=Math.sign(o.x)*dt*.25}o.a+=o.w*dt;
    // a onda leva para a frente na crista e traz de volta no vale
    const ag=FP.agua(o.x,o.z),co=NAV.corrente();o.x+=(ag.vx-co[0])*dt;o.z+=(ag.vz-co[1])*dt;

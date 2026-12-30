@@ -198,10 +198,11 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
  const CABECA=.74;let bal=1;const balanco=()=>S.sway===undefined?1:S.sway;
  function pose(q=1){bal=q;const b=B3[S.boat],Rf=mul(ry(st.yaw),mul(rx(st.p*q),rz(st.r*q)));for(let i=0;i<9;i++)Rb[i]=Rf[i];
   // de pé para pescar, sentado para remar: em pé se vê melhor a água
-  const pe=S.boat==0?.46*(1-NAV.e):0,e=mv(Rb,V.add(b.eye,[PESCA.Q.x,pe,NAV.corpo+PESCA.Q.z]));eye=[e[0],e[1]+st.y*q+Math.sin(G.t*1.4)*.006,e[2]];mira3()}
+  const pe=S.boat==0?.46*(1-NAV.e):0,e=mv(Rb,G.remoto?[0,2.35,-1.1]:V.add(b.eye,[PESCA.Q.x,pe,NAV.corpo+PESCA.Q.z]));   // veículo sem gente: a câmera fica no mastro
+  eye=[e[0],e[1]+st.y*q+Math.sin(G.t*1.4)*.006,e[2]];mira3()}
  function mira3(){const k=bal*CABECA;C=mul(mul(ry(st.yaw),mul(rx(st.p*k),rz(st.r*k))),mul(ry(look.y),rx(look.p-(H>W?.02:.11))));ft=Math.tan([.5,.62,.78][S.fov]*(H>W?1.12:1)*zoom)}
  // Física, sempre de 1/120 em 1/120 de segundo, não importa quantos quadros a tela faz
- function passo(dt){if(!ok)return;NAV.step(dt);if(oc.anda(dt))mar();ondula(dt);stepWind(dt);motion(dt);BICHOS.passo(dt);CENAS.passo(dt);COISAS.passo(dt);
+ function passo(dt){if(!ok)return;NAV.step(dt);if(oc.anda(dt))mar();ondula(dt);stepWind(dt);motion(dt);BICHOS.passo(dt);CENAS.passo(dt);ENCONTROS.passo(dt);G.relogio===undefined||BOLETIM.passo(dt);COISAS.passo(dt);
   look.y+=(look.base+look.ty-look.y)*Math.min(1,dt*7);look.p+=(look.tp-look.p)*Math.min(1,dt*7);pose();const b=B3[S.boat];
   LOOSE.step(dt,st.r,st.p);FLOATS.step(dt);
   // mão, vara e linha
@@ -272,7 +273,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
  // k: de 0 (penúltimo passo) a 1 (último)
  function draw(k=1){if(!ok)return;if(!ROD.ok)ROD.reset(hand.P,hand.D);const t=G.t,atras=(1-k)*TIQUE;G.t-=atras;mistura(k);oc.mistura(atras);pinta();oc.fim();G.t=t;volta()}
  function pinta(){gl.viewport(0,0,W,H);const nm=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)};
-  const hull=B3[S.boat],bp=[0,st.y*bal,0],lp=mv(Rb,hull.lamp);lp[1]+=bp[1];const lpG=S.lampOff?[0,-999,0]:lp;const un=['sink','nibble','bite','fight','haul'].includes(G.st),lu=un?lure():[0,0,0];
+  const hull=B3[S.boat],bp=[0,st.y*bal,0],lp=mv(Rb,hull.lamp);lp[1]+=bp[1];const lpG=S.lampOff||G.remoto?[0,-999,0]:lp;const un=['sink','nibble','bite','fight','haul'].includes(G.st),lu=un?lure():[0,0,0];
   const U={R:[W,H],C,ft,asp:W/H,cp:eye,t:G.t%600,top:sky.top,bot:sky.bot,w0:cinza(MARGEM.on?MARGEM.cor.c0:v3(E.w[0])),w1:cinza(MARGEM.on?MARGEM.cor.c1:v3(E.w[1])),lit:sky.lit.map(v=>v*(1-.13*sol0)),sunC:sky.sunC,sd:sky.sd,md:sky.md,lampP:lpG,wv:[WIND.x*.25,WIND.z*.25],tdo:!TERRA.on&&TIDE[E.id]&&(E.id=='baia'||E.id=='mangue')?clamp(.5+tide.h/2.7,0,1)*4/76:0,nightK:sky.night,cover:sky.c,...luz(),rain:sky.r,fog:sky.f*(1-sky.night*.4),flash:sky.fl,sunI:sky.sunI*(1-.88*sol0),moonI:sky.moonI,mph:sky.mph,wind:WIND.sp,hs:MAR.total(),raj:clamp(.5+WIND.gust*.4,0,1),wo,sw0:oc.sw[0],sw1:oc.sw[1],sw2:oc.sw[2],swk:oc.so.slice(0,3).map(s=>s.k),sw3:oc.sw[3],sw4:oc.sw[4],sw5:oc.sw[5],swq:oc.so.slice(3).map(s=>s.k),...oc.ondaU(),...efe(),pix:2*ft/H,turb:MARGEM.on?MARGEM.cor.turb:E.id=='rio'?.9:E.id=='mangue'?.6:.1,pano:0,T0:1,T1:2,S0:3,S1:4,RA:5,RB:6,LL:[oc.c[0].L,oc.c[1].L],amp:oc.amp,lam:oc.lam,yaw:look.y+st.yaw,off:[OFF.x-oc.der.x,OFF.z-oc.der.z],mun:[OFF.x,OFF.z,oc.raso?1:0],ven:oc.ven,mt:.5/N,hf:Math.min(3.1,Math.atan(ft*W/H)*1.35+Math.abs(look.p)*.8+.25),Rb,bp,hull:[hull.za,hull.zf,hull.b,hull.zm],ring:[lu[0],lu[2],un?1:0],bail:(G.bail||0)};
   let mar3=grid;if(leve){mar3=LEVE.mar(gl,oc,U);for(let i=0;i<16;i+=4){const v=[lz[i]-eye[0],lz[i+1]-eye[1],lz[i+2]-eye[2]],l=Math.hypot(...v)||1;for(let j=0;j<3;j++)lz[i+j]=v[j]/l;lz[i+3]/=1+l*.012}Object.assign(U,{M0:1,M1:2,ru:5,es:LEVE.es,tv:U.t,t:G.t%80,nu:U.nu.map(v=>v-Math.round(v/64)*64)})}
   else for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,gl.RGBA,gl.FLOAT,i<2?oc.c[i].tx:oc.c[i-2].sl)}
@@ -282,12 +283,12 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   gl.disable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);set(P.sky,U);gl.bindVertexArray(P.q);gl.drawArrays(gl.TRIANGLES,0,3);if(leve){set(P.costa,U);gl.bindVertexArray(costa.v);gl.drawArrays(gl.TRIANGLES,0,costa.n)}
   gl.enable(gl.DEPTH_TEST);set(P.sea,{...U,sunI:sky.sunI,lit:sky.lit});gl.bindVertexArray(mar3);gl.drawElements(gl.TRIANGLES,gridN,gridT,0);
   if(TERRA.on)TERRA.desenha(FP.ctx,U,eye,(leve?.6:1)*[1,.85,.7,.6,.5][Math.min(low,4)],G.st=='menu'?10:leve||low>2?1.5:3);
-  BICHOS.desenha(FP.ctx,U,eye);SIN.desenha(FP.ctx,U,eye);if(cur!=S.boat)setBoat();set(P.boat,U);gl.bindVertexArray(boat[cur].v);gl.drawArrays(gl.TRIANGLES,0,boat[cur].n);
+  BICHOS.desenha(FP.ctx,U,eye);SIN.desenha(FP.ctx,U,eye);if(cur!=S.boat)setBoat();set(P.boat,U);{const v=G.remoto?COISAS.malha('veiculo',d=>FP._vao(P.boat,d,[['p',3],['n',3],['c',3],['m',3]],12)):boat[cur];gl.bindVertexArray(v.v);gl.drawArrays(gl.TRIANGLES,0,v.n)}
   const dm=(k,m,o)=>{const i=itemV(k);set(P.boat,{...U,Rb:m,bp:o});gl.bindVertexArray(i.v);gl.drawArrays(gl.TRIANGLES,0,i.n)},bz=B3[S.boat];
-  for(const o of LOOSE.list){const w=mv(Rb,[o.x,bz.fy+(o.z>bz.zm?Math.pow((o.z-bz.zm)/(bz.zf-bz.zm),3)*(bz.s1-bz.fy)*.55:0)+.01,o.z]);w[1]+=bp[1];dm(o.k,mul(Rb,ry(o.a)),w)}
-  for(const o of FLOATS.list){const w=agua(o.x,o.z),h=w.y,sx=w.ix,sz=w.iz;let m=mul(mul(rx(sz),rz(sx>0?-Math.atan(sx):Math.atan(-sx))),ry(o.a));if(o.k=='barril'||o.k=='garrafa')m=mul(m,rz(1.45+Math.sin(G.t*1.1+o.a)*.12));o.y=h;dm(o.k,m,[o.x,h+(o.k=='garrafa'?.01:.04),o.z])}
+  if(!G.remoto)for(const o of LOOSE.list){const w=mv(Rb,[o.x,bz.fy+(o.z>bz.zm?Math.pow((o.z-bz.zm)/(bz.zf-bz.zm),3)*(bz.s1-bz.fy)*.55:0)+.01,o.z]);w[1]+=bp[1];dm(o.k,mul(Rb,ry(o.a)),w)}
+  if(!G.remoto)for(const o of FLOATS.list){const w=agua(o.x,o.z),h=w.y,sx=w.ix,sz=w.iz;let m=mul(mul(rx(sz),rz(sx>0?-Math.atan(sx):Math.atan(-sx))),ry(o.a));if(o.k=='barril'||o.k=='garrafa')m=mul(m,rz(1.45+Math.sin(G.t*1.1+o.a)*.12));o.y=h;dm(o.k,m,[o.x,h+(o.k=='garrafa'?.01:.04),o.z])}
   const fer={vao:d=>FP._vao(P.boat,d,[['p',3],['n',3],['c',3],['m',3]],12),pinta:(i,m,o)=>{set(P.boat,{...U,Rb:m,bp:o});gl.bindVertexArray(i.v);gl.drawArrays(gl.TRIANGLES,0,i.n)},mul,ry,rx,rz,Rb};LUGAR.desenha(fer);NAV.desenha(fer);COISAS.desenha(fer);BICHOS.ar(FP.ctx,U);NEVOA.desenha(FP.ctx,U);
-  rodMesh();if(NAV.e<.5)gl.clear(gl.DEPTH_BUFFER_BIT);set(P.boat,{...U,Rb:[1,0,0,0,1,0,0,0,1],bp:[0,0,0]});gl.bindVertexArray(rodV.v);gl.drawArrays(gl.TRIANGLES,0,rodN);gl.bindVertexArray(null);
+  rodMesh();if(!G.remoto){if(NAV.e<.5)gl.clear(gl.DEPTH_BUFFER_BIT);set(P.boat,{...U,Rb:[1,0,0,0,1,0,0,0,1],bp:[0,0,0]});gl.bindVertexArray(rodV.v);gl.drawArrays(gl.TRIANGLES,0,rodN)}gl.bindVertexArray(null);
   fg.drawImage(cv,0,0);const og=g;g=fg;overlay(lu,un,lp);g=og}
  function overlay(lu,un,lp){
   const lt=sky.lit.map(v=>clamp(v+sky.fl*.5,0,1)),sh=c=>{const h=hex(c);return 'rgb('+h.map((v,i)=>Math.round(v*lt[i]))+')'};
@@ -307,13 +308,13 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   // gotas no ar
   for(const p of fpP){const q=proj(p.p);if(q)px(q[0],q[1],p.l<.3?sh('#a9ccd8'):sh('#f2fbff'),clamp(q[3]/q[2]*.035,1,4),clamp(q[3]/q[2]*.045,1,5))}
   // brilho da lanterna
-  if(sky.night>.1){const q=proj(lp);if(q){g.globalCompositeOperation='lighter';const R=clamp(q[3]/q[2]*.5,6,90);for(const[k,a]of[[1,.08],[.55,.12],[.22,.3]]){g.fillStyle='rgba(255,196,104,'+a*sky.night*(.92+.08*Math.sin(G.t*9))+')';g.beginPath();g.arc(q[0],q[1],R*k,0,7);g.fill()}g.globalCompositeOperation='source-over'}}
+  if(sky.night>.1&&!G.remoto){const q=proj(lp);if(q){g.globalCompositeOperation='lighter';const R=clamp(q[3]/q[2]*.5,6,90);for(const[k,a]of[[1,.08],[.55,.12],[.22,.3]]){g.fillStyle='rgba(255,196,104,'+a*sky.night*(.92+.08*Math.sin(G.t*9))+')';g.beginPath();g.arc(q[0],q[1],R*k,0,7);g.fill()}g.globalCompositeOperation='source-over'}}
   // chuva
   if(sky.r>.03){const n=W*sky.r*.6,sl=clamp((WIND.x*C[0]+WIND.z*C[2])/-9,-1.2,1.2)*-1+st.r;g.fillStyle='rgba(205,226,240,.42)';for(let i=0;i<n;i++){const s=(i*.618034)%1,l=5+s*15,y=((s*991+G.t*(420+s*620))%(H+40))-20,x=(((i*41.3-y*sl+look.y*-W*.8)%(W+60))+W+60)%(W+60)-30;for(let k=0;k<l;k+=3)g.fillRect(x-k*sl|0,y+k|0,1,3)}}
   // linha (corda simulada), isca e fita de vento
-  if(G.held&&['sink','haul','fight'].includes(G.st)&&!(PESCA.ativa&&G.st!='fight'))G.reelA=(G.reelA||0)+.42*(G.st=='fight'&&G.F.mode=='pull'?PESCA.on?0:.35:1);const rp=rope.p.map(proj),lc=LINES[S.line].c;for(let i=0;i<rp.length-1;i++)if(rp[i]&&rp[i+1])pline(rp[i][0],rp[i][1],rp[i+1][0],rp[i+1][1],sh(G.st=='fight'&&(G.F.q||G.F.T)>.85&&Math.sin(G.t*40)>0?'#ff8a78':lc));
+  if(G.held&&['sink','haul','fight'].includes(G.st)&&!(PESCA.ativa&&G.st!='fight'))G.reelA=(G.reelA||0)+.42*(G.st=='fight'&&G.F.mode=='pull'?PESCA.on?0:.35:1);const rp=G.remoto?[]:rope.p.map(proj),lc=LINES[S.line].c;for(let i=0;i<rp.length-1;i++)if(rp[i]&&rp[i+1])pline(rp[i][0],rp[i][1],rp[i+1][0],rp[i+1][1],sh(G.st=='fight'&&(G.F.q||G.F.T)>.85&&Math.sin(G.t*40)>0?'#ff8a78':lc));
   if(!un){const e=rp[rp.length-1];if(e){const b=clamp(Math.round(e[3]/e[2]*.03),2,7);px(e[0]-b,e[1]-b,sh('#ff5d4a'),b*2,b);px(e[0]-b,e[1],sh('#ffffff'),b*2,b);px(e[0],e[1]+b,sh('#c8d3d6'),1,b);const bc={minhoca:'#f7a1b0',massa:'#ffd23f',camarao:'#ff7a5a',sardinha:'#6fa8e0',colher:'#ffffff',lula:'#f0a0b0',lume:'#aefcff',ouro:'#ffd23f'}[S.bait];px(e[0]-b*.5,e[1]+b*2,sh(bc),b,b+1)}}
-  const fp=fita.p.map(proj);for(let i=0;i<fp.length-1;i++)if(fp[i]&&fp[i+1])pline(fp[i][0],fp[i][1],fp[i+1][0],fp[i+1][1],sh(i%2?'#ff7a3a':'#ffd23f'),0,clamp(Math.round(fp[i][3]/fp[i][2]*.028),1,5));
+  const fp=G.remoto?[]:fita.p.map(proj);for(let i=0;i<fp.length-1;i++)if(fp[i]&&fp[i+1])pline(fp[i][0],fp[i][1],fp[i+1][0],fp[i+1][1],sh(i%2?'#ff7a3a':'#ffd23f'),0,clamp(Math.round(fp[i][3]/fp[i][2]*.028),1,5));
   const cb=NAV.cabo();if(cb){const a=proj(cb[0]),c=proj(cb[1]);if(a&&c)pline(a[0],a[1],c[0],c[1],sh('#d8cfb0'))}
   // guarás
   if(fauna){const F=fauna;for(let i=0;i<9;i++){const r=(i+1>>1)*(i%2?1:-1),u=F.t/16,x=Math.sin(F.a)*F.d+Math.cos(F.a)*F.s*(u*2-1)*70-F.s*Math.abs(r)*1.7*Math.cos(F.a),z=Math.cos(F.a)*F.d-Math.sin(F.a)*F.s*(u*2-1)*70+r*1.1,q=proj([x,F.h+r*.25+Math.sin(G.t*2+i)*.2,z]);if(!q)continue;const w=Math.max(2,q[3]/q[2]*.75),f=Math.sin(G.t*9+i*1.3);for(let k=0;k<=w;k++){px(q[0]-k*.8,q[1]-k*f*.75,sh(k>w*.75?'#2a1418':'#f0402c'),1,w>5?2:1);px(q[0]+k*.8,q[1]-k*f*.75,sh(k>w*.75?'#2a1418':'#d8301f'),1,w>5?2:1)}px(q[0]-(F.s>0?w*.3:w*.9),q[1],sh('#ff5a3c'),w*1.2,w>6?2:1);px(q[0]+F.s*w*.9,q[1],sh('#3a2a2a'),Math.max(1,w*.4),1)}}
@@ -325,8 +326,8 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
   for(const d of drops){g.fillStyle='rgba(225,240,248,'+Math.min(.42,d.l*.4)+')';g.beginPath();g.ellipse(d.x,d.y,d.r*.8,d.r*1.2,0,0,7);g.fill();px(d.x-d.r*.3,d.y-d.r*.5,'rgba(255,255,255,.7)')}}
  // o que está sob o olhar: item do convés, lanterna ou algo boiando
  let foc=null;function focus(){foc=null;if(G.st=='menu'||G.modal)return;const b=B3[S.boat],tch=G.touch,cx=tch?W/2:clamp(G.mx??W/2,0,W),cy=tch?H*.5:clamp(G.my??H/2,0,H);let best=(tch?.3:.15)*Math.min(W,H)+6;const sy=bal,cand=(w,o)=>{const q=PESCA.marca(o.k)&&proj(w);if(!q)return;const d=Math.min(Math.hypot(q[0]-cx,q[1]-cy),o.k=='item'?Math.hypot(q[0]-W/2,q[1]-H/2)*1.15:1e9);if(d<best){best=d;foc={...o,x:q[0],y:q[1]}}};
-  for(const o of LOOSE.list){const w=mv(Rb,[o.x,b.fy+.16,o.z]);w[1]+=st.y*sy;cand(w,{k:o.k})}for(const[k,p]of NAV.alvos())cand(casco(p),{k});for(const a of CENAS.alvos())cand(a.p,{k:'cena',o:a});const l=mv(Rb,b.lamp);l[1]+=st.y*sy;{const bb=best;best=Math.min(best,tch?12:11);const f0=foc;cand(l,{k:'lampiao'});if(foc==f0)best=bb}
-  for(const o of FLOATS.list){const d=Math.hypot(o.x-eye[0],o.z-eye[2]);if(d<b.b+4.2+S.boat*.4)cand([o.x,(o.y||0)+.15,o.z],{k:'item',o});else if(d<16){const q=proj([o.x,(o.y||0)+.7,o.z]);if(q&&Math.sin(G.t*5)>-.3){px(q[0]-2,q[1]-6,INK,5,7);px(q[0]-1,q[1]-5,'#ffd23f',3,3);px(q[0],q[1]-2,'#ffd23f',1,2)}}}
+  if(!G.remoto){for(const o of LOOSE.list){const w=mv(Rb,[o.x,b.fy+.16,o.z]);w[1]+=st.y*sy;cand(w,{k:o.k})}for(const[k,p]of NAV.alvos())cand(casco(p),{k})}for(const a of CENAS.alvos())cand(a.p,{k:'cena',o:a});const l=mv(Rb,b.lamp);l[1]+=st.y*sy;{const bb=best;best=Math.min(best,tch?12:11);const f0=foc;cand(l,{k:'lampiao'});if(foc==f0)best=bb}
+  if(!G.remoto)for(const o of FLOATS.list){const d=Math.hypot(o.x-eye[0],o.z-eye[2]);if(d<b.b+4.2+S.boat*.4)cand([o.x,(o.y||0)+.15,o.z],{k:'item',o});else if(d<16){const q=proj([o.x,(o.y||0)+.7,o.z]);if(q&&Math.sin(G.t*5)>-.3){px(q[0]-2,q[1]-6,INK,5,7);px(q[0]-1,q[1]-5,'#ffd23f',3,3);px(q[0],q[1]-2,'#ffd23f',1,2)}}}
   if(foc){const x=foc.x,y=foc.y,r=9+Math.sin(G.t*6),c='#ffd23f';for(const[a,e]of[[-1,-1],[1,-1],[-1,1],[1,1]]){px(x+a*r-(a>0?3:0),y+e*r,c,4,1);px(x+a*r,y+e*r-(e>0?3:0),c,1,4)}}}
  // aves pequenas e peixes-voadores dos acontecimentos: poucos pontos, sem malha
  function aves(sh){for(const b of CENAS.aves()){const q=proj([b.x,b.y,b.z]);if(!q||q[2]<1)continue;const w=clamp(q[3]/q[2]*b.asa,1.6,60),e=Math.max(1,Math.round(w*.16)),c=sh(b.cor),d=sh(b.ponta);if(b.fe){px(q[0]-e/2,q[1]-w*.7,c,e,Math.ceil(w*1.2));px(q[0]-e,q[1]-w*.6,d,e*2,e);continue}

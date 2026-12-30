@@ -35,7 +35,7 @@ const EVENTOS=(()=>{
   ['mar-leitoso','Mar leitoso','g',7,0,[11,12,13],c=>noite(c)&&c.lua<.3&&c.nuvem<.6&&c.vento<6,{k:1}],
   ['floracao-nociva-de-algas','Maré vermelha','m',6,[45,60,110,45,35],[0,7,8,9,13,14],c=>verao(c)&&c.vento<5&&dia(c),{k:[.9,.6,.35,.5,.8]}],
   ['tromba-d-agua','Tromba-d\'água','g',.9,0,[0,4,5,7,8,10,11,12,13,17],c=>quente(c)&&dia(c)&&c.instavel>.42&&c.nuvem>.5&&(c.env||c.aberto),{k:[.9,.6,.2,.4,.8]}],
-  ['onda-excepcional-rogue','Onda gigante','g',4,[9,6,6,7,6],[5,6,9,13,14,16],c=>c.mar>1.6&&c.prof>60,{k:[1,.8,.2,.5,.9]}],
+  ['onda-excepcional-rogue','Onda gigante','g',4,[9,6,6,7,6],[5,6,9,13,14,16],c=>c.mar>1.6&&c.prof>60&&c.anom!==false,{k:[1,.8,.2,.5,.9]}],
   ['redemoinho-de-mare','Redemoinho de maré','m',1.5,[20,25,45,20,20],[0,13,14,17],c=>c.corrente>.75&&(c.env||c.estreito),{k:[1,1,.8,1,1.1],so:pred,x:1.5}],
   ['encontro-de-correntes-e-frente','Encontro de águas','m',.9,[20,30,70,30,25],[0,1,5,7,8,9,13,14],c=>c.vento<10,{k:[1.2,1.5,1.7,1.4,1.1],so:pred,x:1.5}],
   ['ressurgencia','Ressurgência','m',4,[45,60,110,45,35],[7,9,12],c=>c.vento>4&&(c.env==7?c.mes>=10||c.mes<=3:1),{k:[1,1.2,1.5,1.4,1.2],so:nome('sardinha','anchov','bonito','cavalinha','merluza','lula'),x:2}],
@@ -68,6 +68,8 @@ const EVENTOS=(()=>{
  // PRESSA acerta o conjunto: pequeno com frequência, médio às vezes, enorme raro. Ajuste do jogo, conferido em testes/eventos.js
  const PRESSA={p:.42,m:.62,g:.8},FOLGA={p:35,m:120,g:540};
  function diretor(sorte=Math.random,salvo){const s=salvo&&typeof salvo=='object'?salvo:{},D={ativos:[],t:0,livre:{p:50,m:90,g:200},ult:{...(s.ult||{})},jub:{s:0,v:0,...(s.jub||{})},marcado:-1,env:-1};
+  // encontros com o tempo (encontros.js) entram na mesma fila, para nunca se juntarem a um acontecimento grande
+  D.nova=(d,c)=>{const ev={id:d.id,d,t:0,i:0,tf:0,s:d.s.slice(),c,fim:false};D.ativos.push(ev);return ev};
   const nasce=(id,c)=>{const d=POR[id],ev={id,d,t:0,i:0,tf:0,s:d.s.map(x=>x*(.88+sorte()*.24)),c,fim:false};D.ativos.push(ev);D.ult[d.tam]=id;D.ult.t=id;if(id=='jubarte-salta'){D.jub.v=1;D.marcado=-1}return ev};
   const pode=(d,c)=>d.onde.includes(c.env)&&!!d.quando(c);
   // chegou num lugar novo. A primeira baleia perto acontece até a segunda saída ao mar aberto na época dela

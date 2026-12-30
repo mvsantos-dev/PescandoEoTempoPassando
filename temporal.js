@@ -41,6 +41,8 @@ const TEMPORAL=(()=>{
   x+=Math.cos(r)*t.d;y-=Math.sin(r)*t.d;const la=t.la+y/111.2,q=Math.max(.2,Math.cos(lim((la+t.la)/2,-85,85)*RAD));return[la,t.lo+x/(111.2*q),r+c*s]}
  // força de 0 a 1: nasce fraca, cresce, e murcha no fim
  const vida=(t,h)=>sv(t.tc-t.a,t.tc-t.a*.45,h)*(1-sv(t.tc+t.p*.4,t.tc+t.p,h));
+ // quem olha pode estar fora do ponto da região: k são quilômetros a leste e ao norte dele (boletim.js)
+ const km=(p,k)=>k?[p[0]-k[0],p[1]-k[1]]:p;let desl=null;
  // km a leste e a norte, da região até a tempestade
  const ate=(la,lo,p)=>{const y=(p[0]-la)*111.2,dl=((p[1]-lo+540)%360+360)%360-180;return[dl*111.2*Math.cos((p[0]+la)/2*RAD),y]};
 
@@ -59,7 +61,7 @@ const TEMPORAL=(()=>{
  const onda=(t,r)=>t.k2=='baixa'?.28*t.vm*Math.pow(420/(420+r),.8):.25*t.vm*Math.pow(130/(130+r),.72);
  const r0={vx:0,vz:0,vm:0,k:0,V:0,D:0,R:0,N:0,T:0,F:0,P:0,I:0,raj:0,h:0,t:12,d:0,fase:'',quem:null,dist:1e9,cort:null,ban:null};
  function sopro(i,h,o={}){const q={...r0},[la,lo]=ONDE[i],nor=la<0?-1:1,dentro=i==2||i==3;let qual=0;
-  for(const t of e?e.l:[]){const b=POR[t.b],f=vida(t,h);if(f<.02)continue;t.k2=b.k;const er=o.er?o.er*(t.er+t.e2*.4):0,p=rota(t,h+er),[x,y]=ate(la,lo,p),r=Math.hypot(x,y),vm=t.vm*f;
+  for(const t of e?e.l:[]){const b=POR[t.b],f=vida(t,h);if(f<.02)continue;t.k2=b.k;const er=o.er?o.er*(t.er+t.e2*.4):0,p=rota(t,h+er),[x,y]=km(ate(la,lo,p),o.km),r=Math.hypot(x,y),vm=t.vm*f;
    if(b.k=='frente'){// uma linha comprida: conta a distância até ela, de frente. Antes esquenta e venta de norte; depois vira para o sul, esfria e a ondulação chega
     const s=-(x*Math.sin(p[2])+y*Math.cos(p[2])),lado=Math.abs(-x*Math.cos(p[2])+y*Math.sin(p[2])),L=(1-sv(900,1500,lado))*f;if(L<.02||s<-700||s>900)continue;
     // s negativo: ainda vem vindo
@@ -78,7 +80,7 @@ const TEMPORAL=(()=>{
     if(olho>.4)q.ban={x:0,z:0,alt:.5,f:olho};else pinta(q,a,.07+.4*(1-sv(1.5,ci?12:4,u)),f*(1-sv(ci?13:3.4,ci?24:6.5,u))*sv(.8,1.4,u));
     if(k>qual||r<q.dist&&ci){qual=Math.max(k,qual);q.fase=ci?(olho>.5?'olho':u<1.6?'parede':u<9?'faixa':'longe'):u<1.4?'em cima':u<4?'perto':'longe';q.quem=t;q.dist=r}
     // a ondulação que chega agora saiu de lá faz tempo: anda metade da velocidade da crista. Duas voltas acham a hora da partida
-    let te=h,T=12,rr=r,aa=a,ff=f;for(let n=0;n<3;n++){const p2=rota(t,te+er),[x2,y2]=ate(la,lo,p2);rr=Math.hypot(x2,y2);aa=Math.atan2(x2,y2);ff=vida(t,te);T=lim(4.1*Math.sqrt(.25*t.vm*Math.max(ff,.2)),9,17.5);te=h-rr/(1.5613*T/2*3.6)}
+    let te=h,T=12,rr=r,aa=a,ff=f;for(let n=0;n<3;n++){const p2=rota(t,te+er),[x2,y2]=km(ate(la,lo,p2),o.km);rr=Math.hypot(x2,y2);aa=Math.atan2(x2,y2);ff=vida(t,te);T=lim(4.1*Math.sqrt(.25*t.vm*Math.max(ff,.2)),9,17.5);te=h-rr/(1.5613*T/2*3.6)}
     const H=onda({...t,vm:t.vm*ff},rr);if(H>q.h){q.h=H;q.t=T;q.d=aa}}}
   q.V=Math.min(Math.hypot(q.vx,q.vz),q.vm*1.1);if(q.V>.01)q.D=Math.atan2(q.vx,q.vz);q.h*=sv(.05,.5,q.h);return q}
  // soma ventos como flechas. de: de onde vem; k: quanto ele manda no vento de costume do lugar
@@ -99,11 +101,11 @@ const TEMPORAL=(()=>{
 
  // ---------- No tempo do jogo ----------
  // Chamado pelo clima a cada passo dele. a: {N,V,D,R,F,I,T,P} que o clima ia usar. Devolve se tem tempestade grande por cima (o clima para de sortear a dele)
- let mapaXZ=()=>[0,0],hora=null;const usa=(a,dt)=>{if(hora)passo(hora());anda(dt);const m=mudo?{...r0}:sopro(aqui,h0),p=mapaXZ(),c=perto(p[0],p[1]);agora=m;local=c.ban;
+ let mapaXZ=()=>[0,0],hora=null;const usa=(a,dt)=>{if(hora)passo(hora());anda(dt);const m=mudo?{...r0}:sopro(aqui,h0,{km:desl}),p=mapaXZ(),c=perto(p[0],p[1]);agora=m;local=c.ban;
   if(m.k>.01||m.N>.02){const k=m.k,vx=Math.sin(a.D)*a.V*(1-k)+Math.sin(m.D)*m.V,vz=Math.cos(a.D)*a.V*(1-k)+Math.cos(m.D)*m.V;a.V=Math.hypot(vx,vz);a.D=Math.atan2(vx,vz);a.R=Math.max(a.R*(1-k*.6),m.R);a.N=Math.max(a.N*(m.fase=='olho'?.2:1),m.N);if(m.cort)a.cort=m.cort;a.T=Math.max(a.T*(1-k*.5),m.T);a.P=Math.min(a.P,m.P);a.I=Math.max(a.I,m.I);a.F=Math.max(a.F*(1-k),m.R*.35);a.raj=m.raj}
   if(c.k>.01){const k=c.k,vx=Math.sin(a.D)*a.V*(1-k*.7)+Math.sin(c.D)*c.V,vz=Math.cos(a.D)*a.V*(1-k*.7)+Math.cos(c.D)*c.V;a.V=Math.hypot(vx,vz);a.D=Math.atan2(vx,vz)}
   a.R=Math.max(a.R,c.R);a.T=Math.max(a.T,c.T);a.F=Math.max(a.F,c.F);a.N=Math.max(a.N,c.N);if(c.cort)a.cort=c.cort;return m.k>.35};
  let agora={...r0},local=null,mudo=false;const nada={x:0,z:0,alt:.2,f:0},banco=()=>local&&(!agora.ban||local.f>agora.ban.f)?local:agora.ban||nada;
- return{ONDE,BACIA,POR,CAT,inicia,salva,passo,campo,previsao,rota,vida,nasce:(id,q)=>e&&nasce(POR[id],h0,q),tira(t){if(e)e.l=e.l.filter(x=>x!=t)},celula,perto,limpa(){cel=[]},usa,mes,ate,
-  poe(o){if(o.modo!==undefined)modo=o.modo;if(o.mudo!==undefined)mudo=o.mudo;if(o.aqui!==undefined&&o.aqui!=aqui){aqui=o.aqui;cel=[];local=null;agora=e&&!mudo?sopro(aqui,h0):{...r0}}if(o.xz)mapaXZ=o.xz;if(o.hora)hora=o.hora},get lista(){return e?e.l:[]},get celulas(){return cel},banco,get agora(){return agora},get hora(){return h0},get modo(){return modo}}})();
+ return{ONDE,BACIA,POR,CAT,inicia,salva,passo,campo,previsao,rota,vida,nasce:(id,q)=>e&&nasce(POR[id],h0,q),olha:h=>sopro(aqui,h),tira(t){if(e)e.l=e.l.filter(x=>x!=t)},celula,perto,limpa(){cel=[]},usa,mes,ate,
+  poe(o){if(o.modo!==undefined)modo=o.modo;if(o.mudo!==undefined)mudo=o.mudo;if(o.aqui!==undefined&&o.aqui!=aqui){aqui=o.aqui;cel=[];local=null;agora=e&&!mudo?sopro(aqui,h0,{km:desl}):{...r0}}if(o.km!==undefined)desl=o.km;if(o.xz)mapaXZ=o.xz;if(o.hora)hora=o.hora},get lista(){return e?e.l:[]},get celulas(){return cel},banco,get agora(){return agora},get hora(){return h0},get modo(){return modo}}})();
 if(typeof module!='undefined')module.exports=TEMPORAL;

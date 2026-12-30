@@ -1,0 +1,43 @@
+// Confere a agenda dos encontros com o tempo (encontros.js) e os contratos, com o clima e as tempestades de verdade: node testes/encontros.js
+// Não desenha nada: as cenas são vistas com ?encontro=nome no navegador. Divide em 5 processos, cerca de 40 s.
+const T0=Date.now(),QUAL=process.argv[2],fs=require('fs'),vm=require('vm'),D=__dirname+'/../',PI=Math.PI;let ruim=0;
+if(!QUAL){const cp=require('child_process');Promise.all(['primeira','aventura','expedicao','severo','resto'].map(k=>new Promise(r=>{const p=cp.spawn(process.execPath,[__filename,k]);let s='';p.stdout.on('data',d=>s+=d);p.stderr.on('data',d=>s+=d);p.on('close',e=>{process.stdout.write(s);r(e)})}))).then(l=>{const n=l.filter(x=>x).length;console.log(n?n+' PARTE(S) COM ERRO':'Tudo certo.',((Date.now()-T0)/1000).toFixed(0)+' s');process.exit(n?1:0)});return}
+const ok=(n,c,x='')=>{console.log((c?'ok    ':'ERRO  ')+n,x);if(!c)ruim++};
+let R=20261;const sorte=()=>{R=(R+0x6D2B79F5)|0;let t=Math.imul(R^R>>>15,1|R);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const M=Object.create(Math);for(const k of Object.getOwnPropertyNames(Math))M[k]=Math[k];M.random=sorte;
+const c=vm.createContext({console,Math:M,window:{}});c.globalThis=c;for(const f of['dados.js','clima.js','temporal.js','mar.js'])vm.runInContext(fs.readFileSync(D+f,'utf8').replace(/if\(typeof module[^\n]*/,''),c,{filename:f});
+vm.runInContext(`let S={},G={st:'idle',t:0},ganho=0;const AT=[];const pick=l=>l[Math.floor(Math.random()*l.length)],toast=()=>{},save=()=>{},hud=()=>{},fmt=v=>v,SND=new Proxy({},{get:()=>()=>{}}),FP={ok:true,st:{yaw:0}},NAV={remo:0},PESCA={on:0},OFF={x:0,z:0},WIND={sp:3};
+const VIDA={ORDEM:[0,1,2,3,7,4,5,8,9,10,11,12,13,17,14,6,15,16],pode:i=>S.vai.includes(i),ganha:v=>ganho+=v};
+let cx={};const CENAS={C:{},visita:null,ativas:AT,diretor:{ativos:[]},contexto:()=>cx,kit:{cena:()=>{}},encontro(e,q){const o={id:e.id,e:{d:e,s:e.s},i:0,u:0,t:0,q};AT.push(o);return o}};`,c);
+vm.runInContext(fs.readFileSync(D+'encontros.js','utf8').replace(/if\(typeof module[^\n]*/,''),c,{filename:'encontros.js'});
+const v=k=>vm.runInContext(k,c),E=v('ENCONTROS'),CL=v('CLIMA'),TE=v('TEMPORAL'),AT=v('AT'),ENVS=v('ENVS'),SP=v('SPOTS');
+if(QUAL=='resto')ok('14 encontros, 3 cenas e a busca da carga',E.OS14.length==14&&E.LISTA.length==18,E.LISTA.length+'');
+if(QUAL=='resto')ok('cinco fases em todos, com sinal de pelo menos 6 s',E.LISTA.every(e=>e.s.length==5&&e.s.every(x=>x>0)&&(e.tipo=='c'||e.s[0]>=6)),'o mais curto: '+Math.min(...E.LISTA.filter(e=>e.tipo!='c').map(e=>e.s[0]))+' s');
+const PROF={0:9,1:4,2:14,3:8,4:26,5:400,6:4000,7:30,8:22,9:420,10:240,11:28,12:190,13:450,14:300,15:200,16:900,17:40};
+// uma partida: h horas jogadas, passo de meio segundo, relógio do jogo de 330 s por dia
+function partida(seed,q){const S=v('S');for(const k in S)delete S[k];Object.assign(S,{env:0,spot:0,boat:0,lv:1,modo:1,hour:9,coins:0,catches:5,vai:[0,1]},q.S);AT.length=0;CL.inicia(null,9,seed);TE.inicia(null,0,seed);E.le(null);E.semente(seed);
+ const L=[],fim=q.h*3600;let t=0,hora=9;while(t<fim){t++;hora+=24/330;CL.step(1);S.hour=hora%24;if(q.troca&&Math.floor(t/1800)!=Math.floor((t-1)/1800)){const de=S.env;S.env=S.vai[Math.floor(sorte()*S.vai.length)];if(de!=S.env)AT.length=0}
+  const a=TE.agora&&TE.agora.V>0?TE.agora:{V:0,k:0,h:0};if(TE.passo)TE.passo(1,{env:S.env});const V=Math.max(CL.e.V,a.V||0),mar=q.mar?q.mar:S.env>3?Math.max(.14*V,a.h||0):.35;
+  Object.assign(v('cx'),{env:S.env,hora:S.hour,vento:V,chuva:CL.e.R,nuvem:CL.e.N,mar,prof:PROF[S.env],corrente:Math.sin(hora/12.4*2*PI)*.8,vaza:Math.sin(hora/12.4*2*PI)>0,canal:sorte()<.3,barra:sorte()<.2,aberto:true,estreito:false,briga:t%150<28,ocupado:false});
+  for(let i=AT.length;i--;){const o=AT[i];o.t++;let s=0,k=0;while(k<5&&s+o.e.s[k]<=o.t)s+=o.e.s[k++];o.i=k;o.u=k<5?(o.t-s)/o.e.s[k]:0;if(k>4)AT.splice(i,1)}v('CENAS').diretor.ativos=AT.map(o=>({d:o.e.d}));
+  const n=AT.length;E.passo(1);if(AT.length>n){const o=AT[AT.length-1];L.push({t,id:o.id,tipo:o.e.d.tipo,tam:o.e.d.tam,longe:o.q&&o.q.longe,mar,env:S.env,hora:S.hour})}if(q.cada)q.cada(t,S)}
+ return{L,S}}
+const med=l=>l.sort((a,b)=>a-b)[l.length>>1];
+if(QUAL=='primeira'){const P=[];for(let s=1;s<=16;s++)P.push(partida(s,{h:.5}).L[0]);const t=P.map(x=>x?x.t/60:99);ok('primeira saída: uma mudança de tempo, ao longe, antes de 15 min',t.every(x=>x<15)&&P.every(x=>x.longe),'de '+Math.min(...t).toFixed(0)+' a '+Math.max(...t).toFixed(0)+' min; '+[...new Set(P.map(x=>x&&x.id))].join(', '))}
+for(const[n,modo,a,b]of QUAL=='aventura'?[['Aventura',1,15,27]]:QUAL=='expedicao'?[['Expedição',0,24,44]]:[]){const G=[],id={};for(let s=1;s<=5;s++){const{L}=partida(100+s,{h:6,troca:1,S:{modo,lv:12,boat:3,vai:[0,1,2,3,4,5,7,8]}}),l=L.filter(x=>x.tipo=='l');for(const x of l)id[x.id]=(id[x.id]||0)+1;for(let i=1;i<l.length;i++)G.push((l[i].t-l[i-1].t)/60)}ok('modo '+n+': mudança local de tempos em tempos',med(G)>a&&med(G)<b,'mediana '+med(G).toFixed(0)+' min; '+Object.entries(id).map(x=>x.join(' ')).join(', '))}
+if(QUAL=='severo'){let pior=1e9,an=0,anr=0,ju=1e9,ex=0,n=0;for(let s=1;s<=5;s++){const{L}=partida(300+s,{h:s>3?8.5:5,mar:s>3?4.2:0,troca:1,S:{lv:20,boat:4,vai:[5,13,14,16,9,8]}});n+=L.length;const g=L.filter(x=>x.tam=='g'||x.id=='trovoada-noturna');for(let i=1;i<L.length;i++){const u=L.slice(0,i).filter(x=>x.tam=='g'||x.id=='trovoada-noturna').pop();if(u&&(L[i].tam=='g'||L[i].tipo=='l'))pior=Math.min(pior,L[i].t-u.t)}
+  const A=L.filter(x=>x.id=='onda-anomala');an+=A.length;for(let i=1;i<A.length;i++)ju=Math.min(ju,A[i].t-A[i-1].t);ex+=A.filter(x=>x.mar<=3).length}
+ ok('depois de uma emergência, 10 min sem outra',pior>=600,'a menor folga: '+(pior/60).toFixed(1)+' min em '+n+' encontros');ok('onda anômala: no máximo uma a cada 4 h de jogo e só com exposição escolhida',an>1&&ju>=14400&&!ex,an+' em 32 h, 17 delas com mar de 4 m; menor intervalo '+(ju/3600).toFixed(1)+' h')}
+// onde dá para ver cada um
+if(QUAL=='resto'){const falta=[];const V={};for(const e of E.LISTA.filter(e=>E.OS14.includes(e.id)||e.tipo=='l')){let n=0;for(const env of e.onde)for(let h=0;h<24;h+=1.5)for(const V0 of[2,5,8,14])for(const mar of[.5,2,4])for(const b of[0,1])if(E.pode(e.id,{env,hora:h,vento:V0,chuva:0,nuvem:.5,mar,prof:PROF[env],corrente:.8,vaza:!b,canal:true,barra:true,aberto:true}))n++;V[e.id]=n;if(!n&&e.tipo=='l')falta.push(e.id)}ok('todo encontro local pode acontecer em algum lugar',!falta.length,falta.join())}
+// ---------- contratos ----------
+if(QUAL=='resto'){const S=v('S');partida(7,{h:.02,S:{lv:12,boat:3,vai:[0,1,2,3,4,5,7,8]}});const l=E.oferta(),t=l.map(x=>x.t);ok('o boletim oferece de 4 a 5 contratos',l.length>=4&&l.length<=5,t.join(', '));ok('todo contrato tem texto com lugar, e o da entrega manda para outro lugar',l.every(x=>E.texto(x).length>30)&&l.find(x=>x.t=='entrega').sp!=S.spot);
+ // a mesma missão com o aviso visto cedo e visto tarde
+ const volta=(espera)=>{const{S}=partida(7,{h:.02,S:{lv:12,boat:3,env:7,vai:[0,1,2,3,4,5,7,8]}}),x=E.oferta().find(x=>x.t=='volta');E.aceita(x);const m=S.coins;let foi=null;for(let i=0;i<2400&&S.contr;i++){CL.step(.5);TE.passo&&TE.passo(.5,{env:S.env});if(i==60||i==120)E.peixe();if(i==espera*2){const de=S.env;S.env=0;S.spot=0;E.chegou(de)}E.passo(.5)}return S.coins-m};
+ const cedo=volta(150),tarde=volta(900);ok('volta antes da tempestade: quem sai cedo recebe, quem espera perde',cedo>0&&!tarde,'cedo '+cedo+', tarde '+tarde);
+ // na baía: pescar longe do Rocio e voltar remando
+ {const{S}=partida(8,{h:.02,S:{lv:SP[1].lv+1,boat:0,env:0,spot:1,vai:[0,1]}}),x=E.oferta().find(x=>x.t=='volta');E.aceita(x);const m=S.coins;E.peixe();E.peixe();E.passo(.5);const antes=S.coins-m;S.spot=0;E.passo(.5);E.passo(.5);ok('na baía, chegar remando paga sozinho',!antes&&S.coins>m,'+'+(S.coins-m))}
+ {const{S}=partida(9,{h:.02,S:{lv:1,boat:0,env:0,spot:0,vai:[0]}});ok('quem ainda não pode sair do Rocio não recebe contrato de volta',!E.oferta().some(x=>x.t=='volta'));const x=E.oferta().find(x=>x.t=='entrega');E.aceita(x);const m=S.coins;for(let i=0;i<x.m;i++)E.peixe();E.passo(.5);E.passo(.5);ok('entrega no próprio lugar paga quando completa',S.coins>m,'+'+(S.coins-m))}
+ {const{S}=partida(10,{h:.02,S:{lv:20,boat:4,env:14,vai:[0,5,7,13,14]}});let x,k=0;while(!(x=E.oferta().find(x=>x.t=='mar'))&&k++<9)S.ofe=null;E.aceita(x);E.larga();S.ofe=null;ok('mar severo: depois de um, a próxima oferta só em 1 h de jogo',!!x&&!E.oferta().some(x=>x.t=='mar'))}
+ {const a=E.salva();E.le(JSON.parse(JSON.stringify(a)));const b=E.salva();E.le({l:'x',n:[1],a:null});ok('agenda vai e volta do save, e aguenta save estragado',JSON.stringify(a)==JSON.stringify(b)&&isFinite(E.salva().l))}}
+process.exit(ruim?1:0);
