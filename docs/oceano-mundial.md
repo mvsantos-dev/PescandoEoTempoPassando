@@ -317,3 +317,24 @@ https://oceantoday.noaa.gov/waterspouts/welcome.html
 
 **[22]** National Weather Service Portland. Escala Beaufort e sinais visuais do vento no mar.  
 https://www.weather.gov/pqr/beaufort
+
+---
+
+## Etapa D: reflexos da água
+
+Pedido depois do plano acima. Material de apoio: `docs/reflexos-agua.md`. Ele fala de Three.js, que o jogo não usa: as técnicas entram no desenho da água que já existe (`SEA_F` em `primeira.js` e `LEVE` em `leve.js`), sem trocar o oceano.
+
+| Técnica | O que já existe | O que falta | Imagem |
+|---|---|---|---|
+| Fresnel | Fórmula exata (n = 1,333), com a média das rugas | Conferir que entra uma vez só e que a isca some aos poucos, sem linha | as duas |
+| Reflexo planar | Só a serra e a beira distantes, por uma faixa pintada | Câmera espelhada no nível da água: casco, boias, cais, casas, navios, ilhas, bichos no ar. Sem mãos, vara, linha nem interior do barco | completa; na leve, menor e só perto de terra ou de barco |
+| SSR | Nada | Só detalhe próximo que o espelho plano erra na onda grande; some aos poucos na borda da tela e nunca fica preto | completa, por último e só se valer a pena |
+| Céu no reflexo | A água já calcula o céu na direção refletida | Conferir nuvem de tempestade, arco do furacão e clarão no mesmo quadro | as duas |
+| Rugosidade (papel do PMREM) | O brilho abre com a distância e o vento | Céu mais borrado onde a água está arrepiada; o espelho segue a mesma regra | as duas |
+| Normais dinâmicas | Ondas da FFT e rugas pequenas | Conferir a inclinação com o deslocamento de lado e o reflexo que quebra em pedaços | as duas |
+| Sol e Lua | Faixa de luz por inclinação | Sol atrás de ilha, nuvem ou crista não risca a água; noite sem Lua não tem faixa | as duas |
+| Oclusão | Nada | No vale, a crista tapa o céu baixo e a luz direta; o reflexo do barco não passa por cima da crista | as duas |
+
+Ordem: luz e cor, inclinação da água, espelho em água calma, céu em mar aberto, crista que tapa, e só então SSR.
+
+Prova: os oito critérios do fim de `docs/reflexos-agua.md`, fotos antes e depois no porto de dia e de noite, em mar aberto e na onda grande, e o tempo por quadro (mediana e percentil 95) de cada passo. Faltou desempenho: primeiro sai objeto do espelho, depois resolução. O espelho nunca atualiza menos que a tela, senão treme contra o casco.
