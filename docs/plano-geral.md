@@ -12,8 +12,9 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 | 5 | Imersão: som com direção, motor, corpo e conforto | `docs/imersao-sensorial.md` | em andamento |
 | 6 | Reflexos da água | `docs/oceano-mundial.md` (etapa D) e `docs/reflexos-agua.md` | na fila |
 | 7 | Progressão e economia | `docs/progressao-economia.md` e o resumo abaixo | na fila |
-| 8 | Restos da parte 1: covo, coleta, visor, cenário próprio dos 11 lugares e créditos na tela | `docs/PROMPT-vida-marinha.txt` | na fila |
-| 9 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | no fim |
+| 8 | Ritmo da pescaria | `docs/ritmo-emocional.md` e o resumo abaixo | na fila |
+| 9 | Restos da parte 1: covo, coleta, visor, cenário próprio dos 11 lugares e créditos na tela | `docs/PROMPT-vida-marinha.txt` | na fila |
+| 10 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | no fim |
 
 ## Etapa 7: progressão e economia
 
@@ -32,3 +33,21 @@ O que entra, sem quebrar o save e sem tirar nada de quem já comprou:
 9. **Conferir com conta:** `testes/economia.js` simula os quatro caminhos com gente de habilidade diferente e mede a mediana e o percentil 90 do tempo até a próxima compra, moedas por minuto de cada caminho, falta de dinheiro sem saída e quanto a rota mais lucrativa domina.
 
 Preços e tempos são ajuste do jogo. Os números do documento em "cr" são exemplos, não meta. O jogo vende peixe de várias regiões do mundo e não ensina a lei de nenhuma.
+
+## Etapa 8: ritmo da pescaria
+
+O que o jogo já tem e fica: um sinal antes de cada acontecimento, nunca dois enormes juntos, folga depois de uma emergência, nada de texto nem câmera tomada na briga.
+
+O que entra:
+
+1. **Nada novo por cima do peixe.** Enquanto há peixe na linha, na mão ou debaixo do casco, convite independente espera: gigante, acontecimento, resgate, aviso de loja, conquista. O que já começou segue: a tempestade não para nem se esconde até o embarque.
+2. **Fim natural da ação.** A folga só começa a contar quando a pessoa volta sozinha a fazer algo: arremessar, remar, mexer no equipamento. Depois de uma fuga difícil, há um respiro para olhar a linha.
+3. **Calma respeitada.** Quem escolhe ficar parado não leva crise de presente. Calmaria muda só a luz, as aves e a maré.
+4. **Intenção da saída, se a pessoa quiser:** tranquila, um alvo ou aventura. Muda a frequência dos convites, nunca a força deles. Sem escolha, vale o ritmo de hoje.
+5. **Três saídas prontas para testar:** Café no mangue (12 min), O peixe perto das pedras (30 min) e A última janela antes da frente (60 min). O alvo no primeiro arremesso vale: nada escapa para cumprir horário.
+6. **Voltar cedo é tão bom quanto arriscar.** Recuar com a carga paga parecido com insistir e perder parte dela.
+7. **Encerrar é uma saída boa.** Progresso salvo a qualquer hora, resumo curto da saída com a próxima pista, e nenhuma oferta some por a pessoa ter parado.
+8. **Raridade sem loteria:** o sorteio é por tempo de jogo, nunca por quadro. O encontro que todos deviam conhecer também existe como cena pronta no boletim.
+9. **Conferir com conta:** `testes/ritmo.js` simula as três saídas em duas versões (convite em hora fixa e convite que espera a ação acabar) e mede tarefas urgentes ao mesmo tempo, tempo de recuperação e folga entre emergências. Calma, tensão, diversão e cansaço só gente jogando diz: fica um roteiro em `docs/teste-ritmo.md`.
+
+As proporções e os minutos do documento são hipóteses do próprio autor, sem medida. Aqui são ajuste do jogo.
