@@ -85,8 +85,8 @@ class Ocean{
  // fft por linhas (0) ou por colunas (1)
  fft(a,col){const N=this.N,{rev,co,si}=this,s=col?N:1,p0=col?1:N;for(let l=0;l<N;l++){const o=l*p0;for(let i=0;i<N;i++){const j=rev[i];if(j>i){const p=(o+i*s)*2,q=(o+j*s)*2;let t=a[p];a[p]=a[q];a[q]=t;t=a[p+1];a[p+1]=a[q+1];a[q+1]=t}}
    for(let z=2;z<=N;z<<=1){const hf=z>>1,st=N/z;for(let i=0;i<N;i+=z)for(let j=0,k=0;j<hf;j++,k+=st){const p=(o+(i+j)*s)*2,q=(o+(i+j+hf)*s)*2,c=co[k],d=si[k],x=a[q]*c-a[q+1]*d,y=a[q]*d+a[q+1]*c;a[q]=a[p]-x;a[q+1]=a[p+1]-y;a[p]+=x;a[p+1]+=y}}}}
- // cada onda no instante t. A = altura + i·Dx, uma por malha. B = Dz da malha maior + i·Dz da menor: as duas na mesma conta
- ondas(ci,t){const n=this.N*this.N,B=this.B,c=this.c[ci],{A,h0,w,kx,kz,ki}=c;for(let q=0;q<n;q++){const co=Math.cos(w[q]*t),s=Math.sin(w[q]*t),a=h0[q*4],b=h0[q*4+1],e=h0[q*4+2],f=h0[q*4+3],hr=a*co-b*s+e*co+f*s,hi=a*s+b*co-e*s+f*co,ux=kx[q]*ki[q],uz=kz[q]*ki[q];A[q*2]=hr+hr*ux;A[q*2+1]=hi+hi*ux;if(ci){B[q*2]+=hr*uz;B[q*2+1]+=hi*uz}else{B[q*2]=hi*uz;B[q*2+1]=-hr*uz}}}
+ // cada onda no instante t. O lado (Dx, Dz) junta a água na crista: ela fica pontuda, o vale largo, e a crista anda a favor da onda. A = altura + i·Dx, uma por malha. B = Dz da malha maior + i·Dz da menor: as duas na mesma conta
+ ondas(ci,t){const n=this.N*this.N,B=this.B,c=this.c[ci],{A,h0,w,kx,kz,ki}=c;for(let q=0;q<n;q++){const co=Math.cos(w[q]*t),s=Math.sin(w[q]*t),a=h0[q*4],b=h0[q*4+1],e=h0[q*4+2],f=h0[q*4+3],hr=a*co-b*s+e*co+f*s,hi=a*s+b*co-e*s+f*co,ux=-kx[q]*ki[q],uz=-kz[q]*ki[q];A[q*2]=hr+hr*ux;A[q*2+1]=hi+hi*ux;if(ci){B[q*2]+=hr*uz;B[q*2+1]+=hi*uz}else{B[q*2]=hi*uz;B[q*2+1]=-hr*uz}}}
  // tx: Dx, altura, Dz, espuma. sl: inclinação para o desenho (0, 1) e a da superfície já deslocada, para a física (2, 3)
  malha(ci,dt,g0){const N=this.N,c=this.c[ci],{A,fo}=c,B=this.B,{tx,sl}=g0,g=N/(2*c.L),lm=this.lam*this.amp,am=this.amp,dec=Math.exp(-dt*(ci?1.1:.5)),qb=.74+this.que*.1,m=N-1; // que: vento forte quebra a crista mais cedo
   for(let j=0;j<N;j++){const jp=((j+1)&m)*N,jm=((j-1)&m)*N,jj=j*N;for(let i=0;i<N;i++){const q=jj+i,ip=jj+((i+1)&m),im=jj+((i-1)&m),up=jp+i,dn=jm+i;

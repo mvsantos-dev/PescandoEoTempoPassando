@@ -95,6 +95,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - A FFT não roda a cada passo. O mar tem estados prontos a cada `oc.pas` (de 1/20 a 1/7 s, conforme a qualidade), calculados um à frente em 10 fatias (`oc.trabalha`). `oc.anda(dt)` avisa quando um estado novo começa: só aí se muda o espectro.
 - `oc.agua(x,z)` (ou `FP.agua`) é a única porta da física para a água: `y` altura, `ix` e `iz` inclinação, `vx`, `vy` e `vz` velocidade da superfície com a corrente. O objeto devolvido é reaproveitado: guarde os números. `FP.height` é só o `y` dela.
 - A corrente leva a malha junto (`oc.leva`, soma em `oc.der`). Quem lê a malha usa `OFF` menos `oc.der`; no desenho isso já vem em `off`.
+- O deslocamento de lado da FFT junta a água na crista: crista pontuda, vale largo, e na crista a água anda a favor da onda. O sinal fica em `ondas` (`oceano.js`) e `testes/mar.js` confere.
 - A mesma conta da água existe em três lugares: `oc.agua`, `SEA_V` (`primeira.js`) e `LEVE.mar`. Mudou uma, mude as três, senão o barco balança numa água que não é a da tela. `mt` é o meio ponto que alinha a textura com a física.
 
 ## Barco: corpo rígido
