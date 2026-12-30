@@ -1,6 +1,8 @@
 # Cores a conferir
 
-Os desenhos de `especies-arte.js` usam a cor do bicho vivo. Ninguém comparou todos, um por um, com fotografia: a cor veio de conhecimento geral e de descrições escritas. Aqui estão os que merecem uma olhada de quem conhece o peixe, com o que está em dúvida.
+Os desenhos de `especies-arte.js` usam a cor do bicho vivo. Nenhum foi comparado com fotografia. Dos 342, só 32 tiveram a descrição da cor procurada na internet. Os outros 310 foram desenhados de conhecimento geral, sem conferir em fonte.
+
+Estar fora das tabelas não quer dizer que a cor foi conferida: quer dizer só que não há uma dúvida conhecida. As tabelas trazem os casos em que a dúvida é conhecida.
 
 Para ver: `testes/folha.html` (uma região por vez com `?r=1` a `?r=12`, gigantes em `?r=13`).
 
@@ -17,8 +19,8 @@ Busquei e não achei texto que descrevesse a cor destes. O desenho segue o nome 
 | Lula-de-São-Paulo | *Doryteuthis sanpaulensis* | Igual à de cima, e o tamanho das pintas. |
 | Lula-do-Ártico | *Gonatus fabricii* | Cor viva. |
 
-## Não pesquisei a fundo
-Desenhei de memória e sei que há dúvida.
+## Sem pesquisa e com dúvida conhecida
+Desenhados de conhecimento geral. A cor destes varia ou é pouco descrita.
 
 | Nome | Científico | O que está em dúvida |
 |---|---|---|
@@ -38,11 +40,11 @@ Desenhei de memória e sei que há dúvida.
 | Peixe-sete-listras | *Pachymetopon blochii* | As fontes dizem bronze-acinzentado com nadadeiras escuras e não falam em sete listras. As linhas douradas finas vieram do nome. |
 | Corvina-de-pedra | *Argyrosomus inodorus* | Prateada com costas esverdeadas e brilho de bronze. Não confirmei se há mancha na base da peitoral. |
 | Corvina-da-África-ocidental | *Pseudotolithus senegalensis* | Cinza-prateada com linhas escuras inclinadas. Uma fonte diz ventrais e anal amarelo-escuras, e pintei a dorsal no mesmo tom. |
-| Camarão-vermelho | *Aristeus antennatus* | Vermelho-claro com carapaça azulada em uma fonte, rosado com violeta em outra. Fiquei no meio. |
+| Camarão-vermelho | *Aristeus antennatus* | Vermelho-claro com carapaça azulada em uma fonte, rosado com violeta em outra. O desenho fica no meio. |
 | Abalone-do-Cabo | *Haliotis midae* | A concha é amarelo-acinzentada com coral nas dobras. O vermelho pode estar forte demais. |
 | Bagre-amarelo | *Cathorops spixii* | A fonte diz costas pardo-escuras e barriga amarelo-clara. O nome popular sugere mais amarelo. Pode haver mais de uma espécie com esse nome. |
 | Peixe-dragão | *Stomias boa* | Uma fonte diz prateado com brilho, outra diz preto a pardo-escuro. Desenhei escuro com brilho azul. O barbilhão tem haste clara e ponta com filamentos; o vermelho da ponta é exagero. |
-| Enguia-pelicano | *Eurypharynx pelecanoides* | O órgão da cauda é rosado. A cor da luz que ele faz eu não confirmei. |
+| Enguia-pelicano | *Eurypharynx pelecanoides* | O órgão da cauda é rosado. A cor da luz que ele faz não foi confirmada. |
 | Dourada-do-Cabo | *Sparodon durbanensis* | Prateada, com nadadeiras escuras. Pode ter faixas fracas, que não desenhei. |
 | Peixe-porco-picasso | *Rhinecanthus aculeatus* | As faixas estão simplificadas. |
 
