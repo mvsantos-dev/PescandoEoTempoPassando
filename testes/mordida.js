@@ -1,0 +1,109 @@
+// Isca na água, espera, mordidas e fisgada, sem navegador. Uso: node testes/mordida.js [vezes por caso]
+// Confere o que o jogador sente: quanto espera, se dá para ler cada mordida só pela força na linha e quem prende o peixe.
+const MORDIDA=require('../mordida.js'),N=+process.argv[2]||130,H=1/120,ESP=MORDIDA.ESP,ruim=[];
+const sorte=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const f=(x,c=1)=>x.toFixed(c).replace('.',','),pc=x=>f(x*100,0)+'%',col=(s,n)=>String(s).padEnd(n),dir=(s,n)=>String(s).padStart(n),quantil=(a,p)=>[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]??NaN;
+const confere=(ok,txt)=>{if(!ok){ruim.push(txt);console.log('   FALHOU: '+txt)}};
+
+// ---------- O lugar e a isca ----------
+const LUG={corvina:{fundo:5,luz:.7,lugar:{mangue:0,pedra:.3,canal:.5},kg:[.4,4.5]},robalo:{fundo:3.2,luz:.6,lugar:{mangue:1,pedra:0,canal:0},kg:[1,14]},miraguaia:{fundo:8,luz:.25,lugar:{mangue:0,pedra:.2,canal:1},kg:[5,45]}};
+const CERTO={corvina:'arrasto',robalo:'toques',miraguaia:'parada'},ERRADO={corvina:'toques',robalo:'parada',miraguaia:'arrasto'};
+// a isca afunda a 0,7 m/s até a altura certa e então faz o movimento pedido
+function agua(sp,mov,o,R){const L=LUG[sp],q={prof:0,fundo:L.fundo,vy:0,vh:0,barulho:0,isca:'camarao',vis:.15,mare:.5,luz:L.luz,lugar:L.lugar,onda:.12,ondaT:3.2,apetite:1,...o},alvo=ESP[sp].fundo?L.fundo:L.fundo/2;let chegou=0,c=0,t=0,p=2;
+ return()=>{t+=H;if(!chegou){q.vy=-.7;q.vh=.05;q.prof+=.7*H;if(q.prof>=alvo){q.prof=alvo;chegou=1}return q}
+  if(mov=='parada'){q.vy=0;q.vh=.02}else if(mov=='arrasto'){q.vy=0;q.vh=.2+.05*Math.sin(t)}else if(mov=='lento'){q.vy=.05*Math.sin(t*1.3);q.vh=.35+.05*Math.sin(t*.7)}
+  else{c+=H;if(c<.32){q.vy=.55;q.vh=.1}else if(q.prof<alvo){q.vy=-.3;q.vh=.03}else{q.vy=0;q.vh=.02;if(c>p){c=0;p=1.5+R()*1.4}}q.prof=Math.min(alvo,q.prof-q.vy*H)}return q}}
+const cardume=(sp,R,n=4,fuga=null,grande)=>Array.from({length:n},()=>({sp,kg:LUG[sp].kg[0]+(LUG[sp].kg[1]-LUG[sp].kg[0])*(grande?.9+.1*R():R()**1.6),fuga}));
+const comeco=(sp,mov,s,o={})=>{const R=sorte(s),M=MORDIDA(R);M.povoa(cardume(sp,R,o.n,o.fuga,o.grande));
+ for(let i=0;i<(o.antes||0);i++){M.caiu({forca:.3,prof:LUG[sp].fundo});for(let k=0;k<360;k++)M.passo(H)}M.caiu({forca:.3,prof:LUG[sp].fundo});return{M,R,a:agua(sp,mov,o,R)}};
+
+// ---------- 1. Espera ----------
+let mudo=0,estranho=0;const TETO=140;
+function espera(sp,mov,o){const T=[];let falsas=0;for(let i=0;i<N;i++){const{M,a}=comeco(sp,mov,7919+i*104729,o);let t=0,ult=0,ant=null;for(;t<TETO;t+=H){const r=M.passo(H,a());if(!(r.puxa>=0&&r.puxa<=14&&Math.abs(r.lado)<=1))estranho++;if(r.sinal){mudo=Math.max(mudo,t-ult);ult=t}if(r.falso&&!ant)falsas++;ant=r.falso;if(M.isca<=0)M.caiu({forca:.3,prof:3});if(r.st=='leva'||r.st=='belisca'&&!r.falso)break}mudo=Math.max(mudo,t-ult);T.push(t)}
+ return{m:quantil(T,.5),a:quantil(T,.1),b:quantil(T,.9),q1:quantil(T,.25),q3:quantil(T,.75),falsas:falsas/(falsas+T.filter(t=>t<TETO).length)}}
+console.log('ESPERA até a mordida de verdade, em segundos desde que a isca caiu ('+N+' vezes, 4 peixes por perto)');
+console.log('  '+col('',10)+col('',30)+dir('10%',6)+dir('metade',8)+dir('90%',7)+dir('contra o certo',16)+dir('falsas',9));
+const base={};
+for(const sp in LUG){const linha=(n,mov,o)=>{const e=espera(sp,mov,o),b=base[sp]||e;console.log('  '+col(sp,10)+col(n,30)+dir(f(e.a,0),6)+dir(f(e.m,0),8)+dir(e.b>=TETO?TETO+'+':f(e.b,0),7)+dir(f(e.m/b.m)+'x',16)+dir(pc(e.falsas),9));return e};
+ const c=base[sp]=linha('tudo certo ('+CERTO[sp]+')',CERTO[sp],{});confere(c.m>=14&&c.m<=35,sp+': espera certa entre 14 e 35 s');confere((c.q3-c.q1)/c.m>.35&&c.b/c.a>1.9,sp+': espera variável');
+ const m=linha('movimento errado ('+ERRADO[sp]+')',ERRADO[sp],{}).m/c.m;confere(m>=2&&m<=4,sp+': movimento errado demora 2 a 4 vezes mais');
+ confere(linha('isca errada (massa)',CERTO[sp],{isca:'massa'}).m/c.m>1.4,sp+': isca errada piora');confere(linha('linha grossa',CERTO[sp],{vis:1}).m/c.m>1.15,sp+': linha grossa piora');
+ confere(linha('barulho no barco',CERTO[sp],{barulho:.5}).m/c.m>1.15,sp+': barulho piora');confere(linha('peixes que já escaparam',CERTO[sp],{fuga:{eu:1}}).m/c.m>1.05,sp+': quem já escapou desconfia mais');
+ confere(linha('só peixe grande',CERTO[sp],{grande:1}).m/c.m>1.05,sp+': peixe grande é mais esperto');confere(linha('8 arremessos seguidos ali',CERTO[sp],{antes:8}).m/c.m>1.05,sp+': insistir no mesmo lugar piora')}
+console.log('  maior tempo sem nenhum sinal: '+f(mudo)+' s');confere(mudo<=12,'nunca mais de 12 s sem sinal');confere(!estranho,'força sempre entre 0 e 14 N')
+
+// ---------- 2. Falsas ----------
+console.log('MORDIDAS FALSAS por 10 minutos de isca na água, sem peixe nenhum');
+{const CASOS=[['fundo, parada, no mangue','corvina','parada',{lugar:{mangue:1}}],['fundo, arrastando no mangue','corvina','arrasto',{lugar:{mangue:1}}],['fundo, arrastando no canal','corvina','arrasto',{lugar:{canal:1}}],['meia-água, mar de 0,6 m','robalo','parada',{onda:.6}],['meia-água, mar liso','robalo','parada',{onda:.02}]],S={};
+ for(const[n,sp,mov,o]of CASOS){const c={siri:0,galho:0,onda:0};let comida=0;for(let i=0;i<20;i++){const{M,a}=comeco(sp,mov,31+i*977,{...o,n:0});let ant=null;for(let t=0;t<120;t+=H){const r=M.passo(H,a());if(r.falso&&r.falso!=ant)c[r.falso]++;ant=r.falso;if(r.roubou){comida++;M.caiu({forca:.2,prof:3})}}}S[n]=c;console.log('  '+col(n,32)+['siri','galho','onda'].map(k=>k+' '+dir(f(c[k]/4),4)).join('   ')+'   isca comida '+f(comida/4))}
+ const v=Object.values(S);confere(v[0].siri>v[1].siri&&v[0].galho==0,'siri gosta de isca parada e galho só pega isca andando');confere(v[1].galho>2.5*v[2].galho,'galho é pior no mangue');confere(v[3].onda>8*Math.max(1,v[4].onda)&&!v[3].siri,'onda só puxa com mar')}
+
+// ---------- 3. Forma da força ----------
+// mede só o que chega na linha, sem olhar o nome do que mordeu
+console.log('FORMA DA FORÇA na linha, sem fisgar');
+function gravacao(sp,mov,o,quer,n){const G=[];for(let s=0;G.length<n&&s<n*6;s++){const{M,a}=comeco(sp,mov,500+s*313,o);let g=null;for(let t=0;t<150;t+=H){const r=M.passo(H,a()),e=quer(r);if(e&&!g)g=[];if(g){if(!e)break;g.push({p:r.puxa,l:r.lado,st:r.st,k:r.sinal&&r.sinal.k})}}if(g&&g.length>30)G.push(g)}return G}
+const pulsos=(g,min)=>{const o=[];let u=null;g.forEach((x,i)=>{if(x.p>min){if(!u)u={i,f:0};u.f=Math.max(u.f,x.p);u.n=i-u.i+1}else if(u){o.push(u);u=null}});if(u)o.push(u);return o},med=a=>quantil(a,.5),ate=(g,v)=>g.findIndex(x=>x.p>=v)*H,faixa=(a,c=1)=>f(Math.min(...a),c)+' a '+f(Math.max(...a),c);
+{const nG=Math.min(60,N),real=r=>r.st=='leva'||r.st=='belisca'&&!r.falso;
+ const c=gravacao('corvina','arrasto',{},real,nG).map(g=>{const i=g.findIndex(x=>x.st=='leva'),a=pulsos(g.slice(0,i),.12),p=g.slice(i);return{n:a.length,d:a.map(x=>x.n*H*1e3),f:a.map(x=>x.f),e:a.slice(1).map((x,k)=>(x.i-a[k].i-a[k].n)*H),pausa:(i-a[a.length-1].i-a[a.length-1].n)*H,F:med(p.slice(20).map(x=>x.p)),l:Math.abs(p[p.length-1].l),T:p.length*H}}),pl=k=>c.flatMap(x=>x[k]);
+ console.log('  corvina    '+[1,2,3].map(n=>n+' batida'+(n>1?'s':'')+' '+pc(c.filter(x=>x.n==n).length/c.length)).join(', ')+' | cada uma '+faixa(pl('d'),0)+' ms, '+faixa(pl('f'))+' N, a cada '+faixa(pl('e'),2)+' s | pausa '+faixa(pl('pausa'),2)+' s | puxada '+faixa(pl('F'))+' N por '+f(med(pl('T')))+' s, de lado');
+ confere(c.length==nG&&c.filter(x=>x.n==2).length/c.length>.5&&c.every(x=>x.n>=1&&x.n<=3),'corvina dá 2 batidinhas, às vezes 1 ou 3');confere(pl('d').every(x=>x>=33&&x<=84)&&pl('f').every(x=>x>1.2&&x<3.1),'batidinhas secas de 1,5 a 3 N');confere(pl('F').every(x=>x>3.8&&x<7.2)&&pl('l').every(x=>x>.7),'puxada de 4 a 7 N para um lado');
+ const r=gravacao('robalo','toques',{},x=>x.st=='leva',nG).map(g=>{const F=Math.max(...g.map(x=>x.p));return{F,s:(ate(g,F*.98)-ate(g,.3))*1e3,T:g.length*H,n:pulsos(g,2).length}});
+ console.log('  robalo     1 pancada '+faixa(r.map(x=>x.F))+' N, sobe em '+faixa(r.map(x=>x.s),0)+' ms, dura '+f(med(r.map(x=>x.T)),2)+' s');confere(r.length==nG&&r.every(x=>x.n==1&&x.F>=7.9&&x.F<=14.1&&x.s<60),'robalo é uma pancada só, de 8 a 14 N');
+ const m=gravacao('miraguaia','parada',{},real,nG).map(g=>{const F=Math.max(...g.map(x=>x.p));let j=0;for(let i=12;i<g.length;i++)j=Math.max(j,g[i].p-g[i-12].p);return{F,s:ate(g,F*.95)-ate(g,.05),j,T:(g.length-g.findIndex(x=>x.st=='leva'))*H}});
+ console.log('  miraguaia  peso até '+faixa(m.map(x=>x.F))+' N, cresce por '+faixa(m.map(x=>x.s))+' s, maior salto em 0,1 s '+f(Math.max(...m.map(x=>x.j)),2)+' N, janela '+faixa(m.map(x=>x.T))+' s');confere(m.length==nG&&m.every(x=>x.F>4.8&&x.F<7.3&&x.s>1.7&&x.j<.6),'miraguaia cresce devagar, sem tranco');
+ const falso=k=>x=>x.falso==k,si=gravacao('corvina','parada',{n:0,lugar:{mangue:1}},falso('siri'),nG).map(g=>({p:pulsos(g,.03),T:g.length*H}));
+ console.log('  siri       '+faixa(si.map(x=>x.p.length),0)+' beliscadinhas em '+faixa(si.map(x=>x.T))+' s, até '+f(Math.max(...si.flatMap(x=>x.p.map(y=>y.f))))+' N');confere(si.every(x=>x.T<8.1&&x.p.every(y=>y.f<=.61)),'siri belisca de 0,2 a 0,6 N por 3 a 8 s');
+ const ga=gravacao('corvina','arrasto',{n:0,lugar:{mangue:1}},falso('galho'),nG).map(g=>{const F=Math.max(...g.map(x=>x.p));return{F,s:ate(g,F*.95),v:Math.max(...g.map(x=>Math.abs(x.l)))}});
+ console.log('  galho      peso de '+faixa(ga.map(x=>x.F))+' N que chega em '+faixa(ga.map(x=>x.s),2)+' s e não se mexe mais');confere(ga.every(x=>x.s<.2&&x.v<.2),'galho chega de uma vez e não anda');
+ const on=gravacao('robalo','parada',{n:0,onda:.5,ondaT:4},falso('onda'),20).map(g=>{const p=pulsos(g,.4);return{n:p.length,F:Math.max(...g.map(x=>x.p)),e:p.slice(1).map((x,k)=>(x.i-p[k].i)*H)}}),oe=on.flatMap(x=>x.e);
+ console.log('  onda       puxadinhas de até '+f(Math.max(...on.map(x=>x.F)))+' N (mar de 0,5 m), sempre a cada '+faixa(oe,2)+' s');confere(oe.length>5&&oe.every(x=>Math.abs(x-4)<.1),'onda puxa no compasso do mar')}
+
+// ---------- 4. Quem fisga ----------
+// cada pescador recebe r a cada passo e devolve a força quando puxa. O último só enxerga a força na linha, como quem joga
+const alvo=(sp,R)=>{const[a,b]=ESP[sp].boca;return(a+b)/2*(1+(R()-.5)*.24)};
+const depois=(s,forca)=>(sp,R)=>{let t=0;return r=>{if(r.st=='leva'&&!t)t=H;else if(t&&(t+=H)>=s){t=r.st=='leva'?-9:0;return forca(sp,R)}else if(t<0&&r.st!='leva')t=0;return 0}};
+const PESCA={
+ 'puxa em qualquer toque':()=>{let t=0,d=9;return r=>{d+=H;if(!t&&d>.8&&r.puxa>.15)t=H;else if(t&&(t+=H)>=.25){t=0;d=0;return .9}return 0}},
+ 'puxa tarde (1,5 s)':depois(1.5,alvo),'puxa forte demais':depois(.25,()=>1.7),'bom':depois(.25,alvo),
+ // regra de quem lê a ponta da vara: tranco enorme é robalo; peso que levou tempo para chegar é miraguaia; peso súbito só vale se antes bateu ou se anda para o lado
+ 'bom, lendo só a força':()=>{let t=0,ini=-1,vista=0,bateu=-9,p0=0,pico=0,fila=[];return r=>{t+=H;const p=r.puxa;if(p<.3){if(pico>1.2&&t-ini<.15)bateu=t;ini=-1;pico=0;vista=0}else{if(ini<0)ini=t;pico=Math.max(pico,p)}
+   let F=0;if(!vista&&p>7.4)F=.88;else if(!vista&&p>3.1&&ini>0){const s=t-ini;if(s>1)F=1.15;else if(s>.1&&(t-bateu<2.2||Math.abs(r.lado)>.2))F=.7}
+   if(F){vista=1;fila.push([t+.2,F])}if(fila.length&&t>=fila[0][0])return fila.shift()[1];return 0}}};
+console.log('QUATRO PESCADORES (e um que só vê a força): de cada 100 mordidas de verdade, quantas prendem');
+console.log('  '+col('',26)+Object.keys(LUG).map(s=>dir(s,11)).join('')+'   puxou à toa   o que deu errado');
+for(const n in PESCA){const linha=[],mot={};let toa=0,horas=0;for(const sp in LUG){let mord=0,ok=0,firme=0,rasgo=0;for(let i=0;mord<N&&i<N*3;i++){const{M,R,a}=comeco(sp,CERTO[sp],99+i*7907,{}),puxa=PESCA[n](sp,R);let em=false,vazio=0;
+   for(let t=0;t<120;t+=H){const r=M.passo(H,a()),e=r.st=='leva'||r.st=='belisca'&&!r.falso;if(e&&!em)mord++;em=e;horas+=H/3600;const F=puxa(r);if(F){const x=M.fisga(F);if(x.ok){ok++;firme+=x.firme;rasgo+=x.rasgo;break}mot[x.motivo]=(mot[x.motivo]||0)+1;if(/nada|siri|galho/.test(x.motivo))toa++;em=false}if(M.isca<=0&&(vazio+=H)>1.6)break}}
+  linha.push({sp,v:ok/mord,firme:firme/(ok||1),rasgo:rasgo/(ok||1)})}
+ console.log('  '+col(n,26)+linha.map(x=>dir(pc(x.v),11)).join('')+dir(f(toa/horas/6),9)+'/10min   '+Object.entries(mot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')+(linha.some(x=>x.rasgo>.05)?' | boca rasgada '+linha.filter(x=>x.v).map(x=>x.sp+' '+f(x.rasgo,2)).join(', '):''));
+ const v=Object.fromEntries(linha.map(x=>[x.sp,x]));
+ if(n=='bom')for(const sp in v)confere(v[sp].v>=.85&&v[sp].firme>.85,sp+': o bom prende 85% ou mais, e firme');
+ if(n=='bom, lendo só a força')for(const sp in v)confere(v[sp].v>=.75,sp+': dá para acertar lendo só a força');
+ if(/qualquer/.test(n)){confere(v.corvina.v<=.25,'corvina: puxar em qualquer toque prende no máximo 25%')}
+ if(/tarde/.test(n))confere(v.corvina.v<=.05&&v.robalo.v<=.05,'puxar 1,5 s depois perde corvina e robalo');
+ if(/forte/.test(n))confere(v.corvina.v<=.05&&v.miraguaia.rasgo>.2,'forte demais rasga a boca')}
+
+// ---------- 5. Julgamento, força a força ----------
+{console.log('FORÇA DA FISGADA na hora certa: firme / rasgo');const Fs=[.2,.4,.7,.9,1.1,1.3,1.6,1.8];console.log('  '+col('',11)+Fs.map(x=>dir(f(x),11)).join(''));
+ for(const sp in LUG){const o=Fs.map(F=>{for(let s=0;;s++){const{M,a}=comeco(sp,CERTO[sp],4242+s,{});for(let t=0,d=0;t<100;t+=H){if(M.passo(H,a()).st=='leva'&&(d+=H)>=.25)return M.fisga(F)}}});console.log('  '+col(sp,11)+o.map(x=>dir(x.ok?f(x.firme,2)+'/'+f(x.rasgo,2):x.motivo,11)).join(''));confere(o[0].ok&&o[0].motivo=='fraca'&&o[0].firme<.6,sp+': fraca prende mal');confere(o.filter(x=>x.ok).every(x=>x.firme>=.3&&x.firme<=1&&x.rasgo>=0&&x.rasgo<=.7),sp+': firme e rasgo dentro da faixa')}}
+
+// ---------- 6. Regras soltas ----------
+{const roda=s=>{const{M,R,a}=comeco('corvina','arrasto',s,{onda:.4,lugar:{mangue:.6}});let h=0;for(let i=0;i<120*150;i++){const r=M.passo(H,a());h=(h*31+Math.round(r.puxa*1e6)+Math.round(r.lado*1e6)*7+(r.sinal?r.sinal.k.charCodeAt(0)+Math.round(r.sinal.d*1e4):0)+r.st.length)|0;if(i%997==0)h=(h*31+M.fisga(R()).motivo.length)|0;if(i%1500==0)M.susto(R());if(M.isca<=0)M.caiu({forca:.5,prof:4})}return h};
+ confere(roda(5)===roda(5)&&roda(5)!==roda(6),'mesmo sorteio, mesma história');
+ // fuga volta intacta e o peixe fisgado sai da lista
+ for(let s=0;;s++){const F={anzol:1},{M,a}=comeco('miraguaia','parada',s,{fuga:F});let x=null;for(let t=0;t<120&&!x;t+=H)if(M.passo(H,a()).st=='leva')x=M.fisga(1.1);if(!x)continue;confere(x.ok&&x.fuga===F&&x.sp=='miraguaia'&&x.kg>0&&M.peixes.length==3,'fuga volta igual e o peixe sai da lista');break}
+ // passou da hora: cospe, 1 s de tarde, depois nada. Com o atraso da rede descontado, ainda vale
+ for(const[espera,folga,quer]of[[.4,0,'tarde'],[1.3,0,'nada'],[.1,.2,'boa']])for(let s=0;;s++){const{M,a}=comeco('robalo','toques',s,{});let d=-1,x=null;for(let t=0;t<120&&!x;t+=H){const r=M.passo(H,a());if(r.sinal&&r.sinal.k=='cospe')d=0;if(d>=0&&(d+=H)>=espera)x=M.fisga(.9,folga)}if(!x)continue;confere(x.motivo==quer,'robalo cuspiu, '+espera+' s depois: '+quer+' (deu '+x.motivo+')');break}
+ // o siri come a isca inteira e avisa uma vez só
+ {let r1=0,z=0;for(let s=0;s<30;s++){const{M,a}=comeco('corvina','parada',s,{n:0,lugar:{mangue:1}});for(let t=0;t<200;t+=H){const r=M.passo(H,a());if(r.roubou){r1++;if(M.isca!==0)z++}}}confere(r1>3&&r1<=30&&!z,'isca acaba uma vez só e fica em zero ('+r1+' de 30)')}
+ {const{M,a}=comeco('robalo','parada',1,{n:0,isca:'colher'});for(let t=0;t<120;t+=H)M.passo(H,a());confere(M.isca===1,'colher não acaba')}}
+
+// ---------- 7. Valores extremos e custo ----------
+{const R=sorte(77),X=[NaN,Infinity,-Infinity,undefined,null,-1,0,1e9,'x',{},.5,3],x=()=>X[Math.floor(R()*X.length)],ST=['nada','ronda','belisca','leva'],FA=[null,'siri','galho','onda'],K=['toque','pancada','peso','siri','galho','onda','roca','bolha','anel','sombra','cospe','foge'];let mal=0,n=0;
+ for(let s=0;s<60;s++){const M=MORDIDA(sorte(s));for(let i=0;i<4000;i++){if(i%400==0)M.povoa(R()<.2?x():[{sp:'corvina',kg:x()},{sp:x(),kg:2},null,{sp:'robalo',kg:3,fuga:x()},{sp:'miraguaia',kg:20}]);if(R()<.002)M.caiu(R()<.5?x():{forca:x(),prof:x()});if(R()<.004)M.susto(x());
+   const lou=R()<.5,r=M.passo(R()<.01?x():H,R()<.01?x():{prof:lou?x():4,fundo:lou?x():4,vy:lou?x():0,vh:lou?x():.2,barulho:R()<.1?x():0,isca:R()<.1?x():'camarao',vis:x(),mare:x(),luz:x(),lugar:R()<.2?x():{mangue:x(),pedra:x(),canal:1},onda:x(),ondaT:x(),apetite:R()<.3?x():1});n++;
+   if(![r.puxa,r.lado,r.peso,M.isca].every(isFinite)||r.puxa<0||r.puxa>14.01||Math.abs(r.lado)>1||r.peso<0||r.peso>1||!ST.includes(r.st)||!FA.includes(r.falso)||typeof r.roubou!='boolean'||r.sinal&&(!K.includes(r.sinal.k)||![r.sinal.d,r.sinal.a,r.sinal.f].every(isFinite)))mal++;
+   if(R()<.004){const u=M.fisga(x(),x());if(!isFinite(u.firme+u.rasgo+u.kg)||typeof u.ok!='boolean')mal++}}}
+ confere(!mal,'nenhum valor quebrado com entrada maluca ('+mal+' de '+n+')');
+ const{M,a}=comeco('corvina','arrasto',3,{n:8}),q=a();q.prof=5;q.vh=.2;for(let i=0;i<2e5;i++)M.passo(H,q);const t0=process.hrtime.bigint();for(let i=0;i<1e6;i++){if(M.isca<=0)M.caiu({forca:.3,prof:5});M.passo(H,q)}const us=Number(process.hrtime.bigint()-t0)/1e9;
+ console.log('CUSTO: '+f(us,2)+' microssegundo por passo com 8 peixes | entrada maluca: '+n+' passos, '+mal+' quebrados');confere(us<5,'custo abaixo de 5 microssegundos')}
+console.log(ruim.length?'FALHOU: '+ruim.join('; '):'tudo certo');process.exitCode=ruim.length?1:0;
