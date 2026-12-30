@@ -1,0 +1,71 @@
+Leia docs/LEIA-vida-marinha.md, docs/especies.json, docs/gigantes.json e docs/eventos.json. Traga tudo para o Maré Funda: 300 espécies, 42 gigantes e 48 eventos, com a baleia saltando perto do barco como o grande momento. Quero a sensação de Assassin's Creed 4 Black Flag: tamanho, susto e o mar respondendo. Não copie arte, cena nem som de outro jogo.
+
+ANTES DE CODAR
+- Confira o que já existe: pesca nova, mar novo com clima, água entrando no barco e mapa. Me diga o que falta.
+- Partes 1 e 2 não dependem de nada além da pesca. Partes 3 a 5 precisam do mar novo. Se ele não existir, faça 1 e 2 e pare.
+- Não troque o oceano, não refaça a pesca e não quebre os saves.
+
+PARTE 1. PEIXES
+- Junte as 300 com as que já existem no jogo. Mesma espécie vira uma só e mantém o id antigo, para o álbum dos saves continuar valendo.
+- Os números vêm do JSON. O que está em "estimado" é aproximação. Campo vazio não vira zero. Não invente dado nem espécie.
+- Tamanho de cada peixe: sorteie em torno do comum. Perto do máximo é troféu raríssimo. Peso acompanha o tamanho ao cubo.
+- Respeite "modo": pesca, solta (mede, fotografa e devolve, rende fama e não dinheiro), armadilha, coleta e observar (nunca captura). "cota" é 1 por saída.
+- Cada peixe aparece só na região, no ambiente e na profundidade dele. "fundo" exige equipamento de mar profundo.
+- 12 regiões liberadas pelo barco e pela fama, nesta ordem: baía e mangue, costa do Brasil, Nordeste e recifes, alto-mar do Atlântico, Caribe, África, Mediterrâneo, Índico, Pacífico, Japão e Austrália, Atlântico Norte frio, mar profundo e polar.
+
+PARTE 2. BRIGA E VISUAL
+- Doze estilos de briga, no campo "briga". A espécie muda força, fôlego e manias:
+  foguete: corrida longa e reta. acrobata: salta e sacode o anzol. pedra: mergulha para a toca nos primeiros segundos. cabecada: trancos curtos no fundo. circulo: roda embaixo do barco sem parar. colado: gruda no fundo e pesa. enrola: torce a linha. serrador: corta linha sem aço. cardume: leve, vários seguidos. beliscador: rouba a isca. peso_morto: pesado e lento. trem: não para nunca. jato (lulas): solta tinta e escapa se a linha afrouxa.
+- As 60 com "ficha" têm comportamento próprio.
+- Sprites gerados por código: uns 25 moldes de corpo, mais cor, padrão e proporção por espécie. Cada peixe precisa ser reconhecível. Confira a cor real e liste em docs/cores-a-conferir.md as que você não tem certeza.
+- Álbum por região: silhueta até pegar, recorde, lugar, hora e curiosidade verdadeira. Observados entram por foto ou por ver de perto.
+
+PARTE 3. DIRETOR DE EVENTOS
+- Um diretor escolhe o que acontece por região, hora, época, clima, maré e profundidade. Nada fora do lugar: iceberg só no gelo, jubarte só no mar aberto e nunca dentro da baía.
+- Todo evento tem cinco fases: sinal, aproximação, auge, consequência e calma. Use os tempos de "cenas" e "cena_s".
+- Sempre há um sinal que o jogador atento percebe antes. Sem texto na tela, sem cutscene e sem tomar a câmera.
+- Pequenos com frequência, médios às vezes, enormes raros. Nunca dois enormes juntos. Não repita o último.
+- Os eventos mudam a pesca: ave mergulhando mostra cardume, tubarão rouba o peixe do anzol, golfinhos espantam tudo, navio manda onda, rede enrosca, encontro de correntes junta peixe.
+- Comece por 12 bem feitos: baleia salta, sopro ao longe, golfinhos, bola de sardinha com aves, cardume fervendo, tubarão ladrão, raia saltando, tartaruga, bioluminescência, navio e a onda dele, tromba-d'água e onda gigante. Os outros entram depois, na mesma estrutura.
+
+PARTE 4. A BALEIA
+- Jubarte de 13 a 16 m, corpo articulado, nadadeiras longas e pregas na barriga. Faça bonita de perto.
+- Sequência: sopro ao longe com som atrasado; silêncio; sombra enorme passando embaixo do barco; bolhas e a água estufando; ruptura; queda; onda.
+- Sai a 7 a 8,5 m/s, de 40 a 80 graus, girando no próprio eixo. Do focinho aparecer até sumir na queda, 3 a 4 s. Ela não flutua: sobe rápido, freia no alto e cai pesada, de costas ou de lado.
+- Às vezes sai só meio corpo, bate a cauda ou a nadadeira, ou repete o salto. Nunca duas iguais.
+- Distância de 12 a 60 m do barco. Nunca em cima.
+- Queda em três impactos: cabeça, corpo e cauda. Coluna de água, lençol dos lados, espuma que fica e água caindo como chuva. A menos de 25 m molha a tela e joga água no barco.
+- Som: a pancada grave chega antes da onda.
+- A ONDA é um anel somado ao mar, com a mesma função na imagem e no movimento do casco:
+  altura H(r) = 1,2 m x raiz(12 / r), com r em metros e nunca menor que 12; período 3,5 s; comprimento 19 m; o anel anda a 2,7 m/s; 4 a 5 cristas, a segunda mais alta.
+  Resultado: 1,2 m a 12 m, chegando 4,4 s depois. 0,9 m a 20 m, 7,3 s depois. 0,6 m a 50 m, 18 s depois.
+  Esse atraso é o segredo da cena: ela cai, o jogador respira, e aí o barco sobe.
+- Isso é exagero de cinema. A estimativa real fica perto de 0,2 m. Guarde os dois em constantes separadas.
+- Barco a remo sobe, inclina forte, range e embarca água. Barco grande quase não sente. O tranco vem do casco, não de câmera tremendo.
+- A mesma função serve para a onda do navio e para qualquer coisa grande que caia na água.
+- A primeira baleia perto acontece até a segunda saída ao mar aberto na época dela. Depois, em média uma a cada 2 ou 3 horas de mar aberto.
+- Desligar o motor e ficar quieto traz ela mais perto. Perseguir faz ela ir embora.
+
+PARTE 5. OS OUTROS GIGANTES
+- Cachalote com sopro inclinado para a frente e para a esquerda, orcas em grupo, baleia-franca com sopro em V, tubarão-baleia lento ao lado do barco, manta saltando, golfinhos na proa.
+- Golfinho não salta sempre: às vezes só passa e respira. Isso deixa o resto especial.
+
+CONFORTO E DESEMPENHO
+- Opção para reduzir balanço, água na tela e sustos.
+- Vibração no celular na sombra, na queda e na chegada da onda.
+- 60 quadros por segundo no computador. Carregue sprites por região. Gigantes com menos detalhe ao longe.
+
+TESTES
+- Atalho de teste: escolher evento, distância e região, e pular para o auge.
+- Baleia: gráfico da altura da água e da inclinação do barco a 12, 20 e 50 m, com o tempo de chegada. Erro máximo de 10%.
+- 1.000 horas simuladas: quantas vezes cada evento aparece, nada em lugar errado, nenhum enorme repetido em seguida.
+- 100 capturas por estilo de briga, mostrando que são diferentes entre si.
+- 300 peixes sem id repetido, sem sprite faltando e com save antigo abrindo.
+- Uma folha com os 300 sprites por região para eu olhar.
+
+CRÉDITOS
+- Copie os créditos do LEIA para a tela de créditos. A licença do FishBase não permite uso comercial.
+
+COMO ENTREGAR
+- Plano curto primeiro. Um commit por parte.
+- PARE no fim da parte 2 e me mostre a folha de peixes. PARE de novo quando a baleia estiver pronta e me ensine o atalho para ver ela caindo a 12 m.

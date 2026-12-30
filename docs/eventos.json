@@ -1,0 +1,1089 @@
+{
+ "eventos": [
+  {
+   "id": "cardume-fervendo",
+   "categoria": "Animais/ecologia",
+   "nome": "Cardume fervendo",
+   "onde": "estuários e mar aberto",
+   "quando": "dependente da presa, luz e maré",
+   "sinal": "sardinhas saltam, círculos de ataque",
+   "som": "crepitação e golpes de superfície",
+   "perigo": "baixo a moderado; não atravessar",
+   "efeito_pesca": "predadores e iscas concentrados",
+   "cena_s": [
+    30,
+    120
+   ],
+   "fonte": "https://oceanexplorer.noaa.gov/"
+  },
+  {
+   "id": "bola-de-sardinhas",
+   "categoria": "Animais/ecologia",
+   "nome": "Bola de sardinhas",
+   "onde": "África do Sul, Pacífico e Atlântico onde ocorre forragem",
+   "quando": "local e sazonal",
+   "sinal": "cardume comprimido por predadores",
+   "som": "respiração, aves, respingos",
+   "perigo": "moderado; não aproximar",
+   "efeito_pesca": "janela de alimentação; evitar capturar fauna protegida",
+   "cena_s": [
+    60,
+    180
+   ],
+   "fonte": "https://speciesstatus.sanbi.org/taxa/detail/2006/"
+  },
+  {
+   "id": "aves-mergulhando",
+   "categoria": "Animais/ecologia",
+   "nome": "Aves mergulhando",
+   "onde": "plataforma e ilhas",
+   "quando": "durante janela de alimentação",
+   "sinal": "aves circulam e convergem",
+   "som": "asas, chamadas, splash seco",
+   "perigo": "baixo a moderado, colisão",
+   "efeito_pesca": "sinal de presas superficiais",
+   "cena_s": [
+    30,
+    90
+   ],
+   "fonte": "https://www.birdlife.org/"
+  },
+  {
+   "id": "peixes-voadores",
+   "categoria": "Animais/ecologia",
+   "nome": "Peixes-voadores",
+   "onde": "pelágico tropical",
+   "quando": "fuga de predador ou deslocamento",
+   "sinal": "arranques na superfície",
+   "som": "salpicos e batidas leves",
+   "perigo": "baixo",
+   "efeito_pesca": "indício de atividade pelágica, sem garantir predador",
+   "cena_s": [
+    8,
+    20
+   ],
+   "fonte": "https://www.fishbase.se/summary/Cheilopogon-melanurus.html"
+  },
+  {
+   "id": "tubarao-rouba-peixe-fisgado",
+   "categoria": "Animais/ecologia",
+   "nome": "Tubarão rouba peixe fisgado",
+   "onde": "costa e alto-mar",
+   "quando": "na recuperação de uma captura",
+   "sinal": "puxão muda, silhueta abaixo",
+   "som": "linha estala e água bate",
+   "perigo": "alto; não tocar ou atrair",
+   "efeito_pesca": "possível perda de captura e mudança de local",
+   "cena_s": [
+    5,
+    15
+   ],
+   "fonte": "https://www.fisheries.noaa.gov/national/resources-fishing/shark-depredation"
+  },
+  {
+   "id": "orcas-cacando-cardume",
+   "categoria": "Animais/ecologia",
+   "nome": "Orcas caçando cardume",
+   "onde": "regiões de ecótipos piscívoros",
+   "quando": "quando encontram presa",
+   "sinal": "dorsais convergem, respirações",
+   "som": "borrifos, golpes e vocalização subaquática",
+   "perigo": "alto; evitar interação",
+   "efeito_pesca": "cardume se desloca e pesca cessa perto do grupo",
+   "cena_s": [
+    60,
+    180
+   ],
+   "fonte": "https://www.fisheries.noaa.gov/species/killer-whale"
+  },
+  {
+   "id": "orcas-criam-ondas-contra-gelo",
+   "categoria": "Animais/ecologia",
+   "nome": "Orcas criam ondas contra gelo",
+   "onde": "Península Antártica, ecótipos específicos",
+   "quando": "verão austral, estudo de janeiro de 2009",
+   "sinal": "animais observam placa e coordenam nado",
+   "som": "sopro, onda e gelo",
+   "perigo": "alto, manter distância",
+   "efeito_pesca": "evento observacional, pesca suspensa",
+   "cena_s": [
+    90,
+    180
+   ],
+   "fonte": "https://digitalcommons.unl.edu/usdeptcommercepub/306/",
+   "medido": {
+    "duracao_real_min": [
+     15,
+     62
+    ],
+    "media_min": 30.4,
+    "ondas_media_por_ataque_bem_sucedido": 4.1,
+    "status": "M; estudo observacional em janeiro de 2009, Península Antártica"
+   }
+  },
+  {
+   "id": "jubarte-salta",
+   "categoria": "Animais/ecologia",
+   "nome": "Jubarte salta",
+   "onde": "águas de migração e reprodução, inclusive litoral brasileiro",
+   "quando": "depende da população e estação",
+   "sinal": "borrifo anterior, perturbação na água; não obrigatório",
+   "som": "sopro, impacto de água, espuma",
+   "perigo": "alto perto do animal, distância e não perseguir",
+   "efeito_pesca": "pausa e observação",
+   "cena_s": [
+    35,
+    85
+   ],
+   "fonte": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7065846/"
+  },
+  {
+   "id": "jubarte-bate-cauda",
+   "categoria": "Animais/ecologia",
+   "nome": "Jubarte bate cauda",
+   "onde": "áreas de presença da jubarte",
+   "quando": "variável",
+   "sinal": "corpo inclina, fluke aparece",
+   "som": "impacto grave",
+   "perigo": "alto perto",
+   "efeito_pesca": "interromper pesca e afastar",
+   "cena_s": [
+    20,
+    60
+   ],
+   "fonte": "https://www.fisheries.noaa.gov/species/humpback-whale"
+  },
+  {
+   "id": "borrifo-de-cachalote",
+   "categoria": "Animais/ecologia",
+   "nome": "Borrifo de cachalote",
+   "onde": "talude e mar profundo",
+   "quando": "variável",
+   "sinal": "borrifo oblíquo e dorso",
+   "som": "expiração forte",
+   "perigo": "moderado, observação remota",
+   "efeito_pesca": "não perseguir",
+   "cena_s": [
+    30,
+    90
+   ],
+   "fonte": "https://www.fisheries.noaa.gov/species/sperm-whale"
+  },
+  {
+   "id": "golfinhos-rotadores",
+   "categoria": "Animais/ecologia",
+   "nome": "Golfinhos rotadores",
+   "onde": "ilhas tropicais",
+   "quando": "presença de grupo",
+   "sinal": "ondas pequenas e dorsais",
+   "som": "sopro e splash",
+   "perigo": "moderado; não atrair",
+   "efeito_pesca": "pesca pausa pelo bem-estar dos animais",
+   "cena_s": [
+    20,
+    60
+   ],
+   "fonte": "https://www.fisheries.noaa.gov/species/spinner-dolphin"
+  },
+  {
+   "id": "tartaruga-respira",
+   "categoria": "Animais/ecologia",
+   "nome": "Tartaruga respira",
+   "onde": "costas e oceano",
+   "quando": "ciclo respiratório",
+   "sinal": "cabeça emerge",
+   "som": "respiração discreta",
+   "perigo": "moderado; colisão/anzol",
+   "efeito_pesca": "evitar linha na trajetória",
+   "cena_s": [
+    10,
+    25
+   ],
+   "fonte": "https://www.fisheries.noaa.gov/species/green-turtle"
+  },
+  {
+   "id": "peixe-lua-na-superficie",
+   "categoria": "Animais/ecologia",
+   "nome": "Peixe-lua na superfície",
+   "onde": "águas temperadas e tropicais",
+   "quando": "variável",
+   "sinal": "dorsal assimétrica e disco",
+   "som": "batidas leves",
+   "perigo": "moderado; não tocar",
+   "efeito_pesca": "observação, evitar contato",
+   "cena_s": [
+    20,
+    60
+   ],
+   "fonte": "https://ocean.si.edu/ocean-life/fish/mola-mola-oceans-gentle-giant"
+  },
+  {
+   "id": "manta-em-voo-e-salto",
+   "categoria": "Animais/ecologia",
+   "nome": "Manta em voo e salto",
+   "onde": "trópicos e subtropicais",
+   "quando": "eventos raros e variáveis",
+   "sinal": "sombra em losango",
+   "som": "pancada na água",
+   "perigo": "moderado; não perseguir",
+   "efeito_pesca": "suspender pesca próxima",
+   "cena_s": [
+    10,
+    35
+   ],
+   "fonte": "https://www.fisheries.noaa.gov/species/giant-manta-ray"
+  },
+  {
+   "id": "tubarao-baleia-filtrando",
+   "categoria": "Animais/ecologia",
+   "nome": "Tubarão-baleia filtrando",
+   "onde": "trópicos, agregações alimentares",
+   "quando": "sazonal por local",
+   "sinal": "manchas, boca na superfície",
+   "som": "fluxo e ruído leve",
+   "perigo": "moderado; não aproximar",
+   "efeito_pesca": "observação exclusiva",
+   "cena_s": [
+    30,
+    100
+   ],
+   "fonte": "https://oceanservice.noaa.gov/facts/bigfish.html"
+  },
+  {
+   "id": "focas-e-leoes-marinhos",
+   "categoria": "Animais/ecologia",
+   "nome": "Focas e leões-marinhos",
+   "onde": "costas frias, ilhas",
+   "quando": "época local de concentração",
+   "sinal": "cabeças, vocalização",
+   "som": "latidos ou grunhidos conforme espécie",
+   "perigo": "moderado",
+   "efeito_pesca": "observar de longe, possível interação com pescaria sem alimentar",
+   "cena_s": [
+    25,
+    75
+   ],
+   "fonte": "https://www.fisheries.noaa.gov/species/harbor-seal"
+  },
+  {
+   "id": "migracao-de-peixes",
+   "categoria": "Animais/ecologia",
+   "nome": "Migração de peixes",
+   "onde": "estuário e costa",
+   "quando": "estação, temperatura e ciclo reprodutivo",
+   "sinal": "mudança de densidade do cardume",
+   "som": "água e cardumes",
+   "perigo": "baixo",
+   "efeito_pesca": "muda espécies elegíveis e disponibilidade",
+   "cena_s": [
+    120,
+    300
+   ],
+   "fonte": "https://www.fishbase.se/summary/Mugil-liza.html"
+  },
+  {
+   "id": "migracao-de-baleias",
+   "categoria": "Animais/ecologia",
+   "nome": "Migração de baleias",
+   "onde": "costas e corredores oceânicos",
+   "quando": "estações por população",
+   "sinal": "borrifos distantes em sequência",
+   "som": "sopros espaçados",
+   "perigo": "moderado",
+   "efeito_pesca": "sem pesca perto, observação",
+   "cena_s": [
+    60,
+    150
+   ],
+   "fonte": "https://www.fisheries.noaa.gov/whales"
+  },
+  {
+   "id": "agua-viva-em-massa",
+   "categoria": "Animais/ecologia",
+   "nome": "Água-viva em massa",
+   "onde": "litoral e oceano",
+   "quando": "correntes, alimento, estação",
+   "sinal": "formas translúcidas numerosas",
+   "som": "sons do mar ambiente apenas",
+   "perigo": "moderado, risco de contato",
+   "efeito_pesca": "menos acesso a zonas e risco de enrrosco",
+   "cena_s": [
+    60,
+    180
+   ],
+   "fonte": "https://www.sealifebase.se/"
+  },
+  {
+   "id": "lulas-subindo-a-noite",
+   "categoria": "Animais/ecologia",
+   "nome": "Lulas subindo à noite",
+   "onde": "talude, oceano aberto",
+   "quando": "anoitecer, depende da espécie",
+   "sinal": "alvos no sonar, movimentos sob superfície",
+   "som": "pequenos jatos e água",
+   "perigo": "baixo a moderado",
+   "efeito_pesca": "muda profundidade de pesca",
+   "cena_s": [
+    90,
+    240
+   ],
+   "fonte": "https://www.sealifebase.se/summary/Ommastrephes-bartramii.html"
+  },
+  {
+   "id": "habitat-de-sargaco-flutuante",
+   "categoria": "Animais/ecologia",
+   "nome": "Habitat de sargaço flutuante",
+   "onde": "Atlântico tropical",
+   "quando": "ventos e correntes",
+   "sinal": "linha de alga na frente",
+   "som": "ondas abafadas localmente",
+   "perigo": "moderado, risco de enrosco",
+   "efeito_pesca": "pode agregar espécies, evitar contato com fauna",
+   "cena_s": [
+    60,
+    180
+   ],
+   "fonte": "https://oceanexplorer.noaa.gov/ocean-fact/sargassum/"
+  },
+  {
+   "id": "plancton-bioluminescente",
+   "categoria": "Animais/ecologia",
+   "nome": "Plancton bioluminescente",
+   "onde": "baías e mares quentes ou frios",
+   "quando": "noite, organismos presentes",
+   "sinal": "brilho estimulado pela água",
+   "som": "som de água; luz não tem som",
+   "perigo": "baixo, florações podem ter outros riscos",
+   "efeito_pesca": "visual, não garante peixe",
+   "cena_s": [
+    60,
+    180
+   ],
+   "fonte": "https://oceanexplorer.noaa.gov/"
+  },
+  {
+   "id": "mar-leitoso",
+   "categoria": "Animais/ecologia",
+   "nome": "Mar leitoso",
+   "onde": "Índico e mares tropicais oceânicos",
+   "quando": "noite, evento raro",
+   "sinal": "luminosidade extensa e persistente",
+   "som": "ambiente normal",
+   "perigo": "incerteza ecológica",
+   "efeito_pesca": "visibilidade diferente; não alterar fisgadas automaticamente",
+   "cena_s": [
+    180,
+    360
+   ],
+   "fonte": "https://science.nasa.gov/earth/earth-observatory/hunting-milky-seas-by-satellite-149017/",
+   "medido": {
+    "area_km2_approx": 100000,
+    "duracao_real": "semanas",
+    "status": "M/estimativa por satélite, 2019; não universal"
+   }
+  },
+  {
+   "id": "floracao-nociva-de-algas",
+   "categoria": "Animais/ecologia",
+   "nome": "Floração nociva de algas",
+   "onde": "costa e estuário",
+   "quando": "condição ambiental local",
+   "sinal": "água descolorida eventualmente",
+   "som": "som ambiente",
+   "perigo": "alto se toxinas presentes",
+   "efeito_pesca": "fechamento da pesca/coleta quando determinado localmente",
+   "cena_s": [
+    180,
+    360
+   ],
+   "fonte": "https://www.noaa.gov/what-is-harmful-algal-bloom"
+  },
+  {
+   "id": "tromba-d-agua",
+   "categoria": "Mar e céu",
+   "nome": "Tromba-d'água",
+   "onde": "mar quente e zonas convectivas",
+   "quando": "nuvens convectivas, tempo variável",
+   "sinal": "ponto escuro, spray circular, funil",
+   "som": "vento e ruído de spray",
+   "perigo": "alto, evitar",
+   "efeito_pesca": "pesca suspensa",
+   "cena_s": [
+    90,
+    180
+   ],
+   "fonte": "https://www.aoml.noaa.gov/outreach/bubbles/C_waterspouts.pdf",
+   "medido": {
+    "duracao_real_min": [
+     8,
+     12
+    ],
+    "status": "M/compilado de divulgação NOAA, muitos eventos típicos; variabilidade alta"
+   }
+  },
+  {
+   "id": "onda-excepcional-rogue",
+   "categoria": "Mar e céu",
+   "nome": "Onda excepcional rogue",
+   "onde": "mar aberto e sistemas de ondas",
+   "quando": "condições específicas e imprevisíveis",
+   "sinal": "crista isolada; sem aviso garantido",
+   "som": "rebentação grave",
+   "perigo": "extremo",
+   "efeito_pesca": "suspensão e recuperação",
+   "cena_s": [
+    12,
+    35
+   ],
+   "fonte": "https://oceanservice.noaa.gov/facts/roguewaves.html",
+   "medido": {
+    "limiar_relativo_altura_aprox": 2,
+    "status": "definição relativa NOAA, não dimensão absoluta"
+   }
+  },
+  {
+   "id": "redemoinho-de-mare",
+   "categoria": "Mar e céu",
+   "nome": "Redemoinho de maré",
+   "onde": "canais estreitos e estreitos marítimos",
+   "quando": "fase de maré, correntes",
+   "sinal": "água circulando, rugas e espuma",
+   "som": "água turbulenta",
+   "perigo": "alto para barco pequeno",
+   "efeito_pesca": "difícil manter posição e linha",
+   "cena_s": [
+    45,
+    150
+   ],
+   "fonte": "https://oceanservice.noaa.gov/facts/current.html"
+  },
+  {
+   "id": "encontro-de-correntes-e-frente",
+   "categoria": "Mar e céu",
+   "nome": "Encontro de correntes e frente",
+   "onde": "costa, rio e oceano",
+   "quando": "vento, descarga e corrente",
+   "sinal": "mudança de cor e textura, detritos",
+   "som": "diferença de ruído de ondas",
+   "perigo": "moderado",
+   "efeito_pesca": "pode reunir presas, validar condições",
+   "cena_s": [
+    60,
+    180
+   ],
+   "fonte": "https://oceanservice.noaa.gov/facts/current.html"
+  },
+  {
+   "id": "ressurgencia",
+   "categoria": "Mar e céu",
+   "nome": "Ressurgência",
+   "onde": "costa e oceano",
+   "quando": "vento favorável, sazonal",
+   "sinal": "temperatura superficial diminui",
+   "som": "sem som próprio",
+   "perigo": "baixo a moderado, variável",
+   "efeito_pesca": "pode elevar produtividade com defasagem",
+   "cena_s": [
+    180,
+    360
+   ],
+   "fonte": "https://oceanservice.noaa.gov/facts/upwelling.html"
+  },
+  {
+   "id": "eddy-oceanico",
+   "categoria": "Mar e céu",
+   "nome": "Eddy oceânico",
+   "onde": "oceano aberto",
+   "quando": "dinâmica de correntes",
+   "sinal": "frente térmica, não um ralo gigante",
+   "som": "sem som próprio",
+   "perigo": "moderado para navegação",
+   "efeito_pesca": "altera distribuição de presas",
+   "cena_s": [
+    180,
+    360
+   ],
+   "fonte": "https://www.gfdl.noaa.gov/ocean-mesoscale-eddies/",
+   "medido": {
+    "escala_horizontal_tipica_m": 100000,
+    "escala_texto": "menor que este valor; ordem de um mês",
+    "status": "compilado NOAA GFDL, não redemoinho de sucção"
+   }
+  },
+  {
+   "id": "neblina-maritima",
+   "categoria": "Mar e céu",
+   "nome": "Neblina marítima",
+   "onde": "águas frias e úmidas, costa",
+   "quando": "advecção, vento e umidade",
+   "sinal": "horizonte some gradualmente",
+   "som": "buzinas e ondas próximas",
+   "perigo": "alto para colisão",
+   "efeito_pesca": "reduz navegação; pesca condicionada",
+   "cena_s": [
+    120,
+    300
+   ],
+   "fonte": "https://www.weather.gov/safety/fog-boating"
+  },
+  {
+   "id": "raio-perto",
+   "categoria": "Mar e céu",
+   "nome": "Raio perto",
+   "onde": "tempestade convectiva",
+   "quando": "relâmpago em região de trovoada",
+   "sinal": "céu escuro, trovão, vento",
+   "som": "estalo e trovão atrasado",
+   "perigo": "extremo",
+   "efeito_pesca": "interromper pesca",
+   "cena_s": [
+    15,
+    40
+   ],
+   "fonte": "https://www.weather.gov/safety/lightning"
+  },
+  {
+   "id": "fogo-de-santelmo",
+   "categoria": "Mar e céu",
+   "nome": "Fogo de Santelmo",
+   "onde": "mar em tempestade",
+   "quando": "campo elétrico forte",
+   "sinal": "brilho em extremidades",
+   "som": "chiado possível",
+   "perigo": "alto, indicador elétrico",
+   "efeito_pesca": "cessar pesca",
+   "cena_s": [
+    15,
+    60
+   ],
+   "fonte": "https://oceanservice.noaa.gov/ocean/weird-ocean-weather.html"
+  },
+  {
+   "id": "aurora",
+   "categoria": "Mar e céu",
+   "nome": "Aurora",
+   "onde": "altas latitudes",
+   "quando": "atividade geomagnética, noite escura",
+   "sinal": "faixas luminosas no céu",
+   "som": "sem som físico típico no barco",
+   "perigo": "baixo imediato; clima espacial pode afetar sistemas",
+   "efeito_pesca": "visual apenas, sem bônus garantido",
+   "cena_s": [
+    120,
+    360
+   ],
+   "fonte": "https://www.swpc.noaa.gov/phenomena/aurora"
+  },
+  {
+   "id": "iceberg",
+   "categoria": "Mar e céu",
+   "nome": "Iceberg",
+   "onde": "Atlântico Norte e mares polares",
+   "quando": "deriva e concentração sazonal",
+   "sinal": "silhueta, gelo fragmentado",
+   "som": "estalos e ondas",
+   "perigo": "extremo para colisão",
+   "efeito_pesca": "evitar área",
+   "cena_s": [
+    120,
+    300
+   ],
+   "fonte": "https://www.noaa.gov/"
+  },
+  {
+   "id": "erupcao-submarina",
+   "categoria": "Mar e céu",
+   "nome": "Erupção submarina",
+   "onde": "arcos vulcânicos, Tonga etc.",
+   "quando": "rara, atividade geológica",
+   "sinal": "água descolorida, bolhas, pumice",
+   "som": "explosões e água",
+   "perigo": "extremo; nenhum acesso",
+   "efeito_pesca": "pesca suspensa",
+   "cena_s": [
+    120,
+    300
+   ],
+   "fonte": "https://www.usgs.gov/news/volcano-watch-metis-shoal-tonga"
+  },
+  {
+   "id": "mar-de-tempestade-distante",
+   "categoria": "Mar e céu",
+   "nome": "Mar de tempestade distante",
+   "onde": "oceano e litoral",
+   "quando": "tempestade gera swell",
+   "sinal": "séries de ondas longas",
+   "som": "vento e cristas",
+   "perigo": "alto em barco pequeno",
+   "efeito_pesca": "mar altera posição e segurança",
+   "cena_s": [
+    120,
+    360
+   ],
+   "fonte": "https://www.noaa.gov/jetstream/ocean/waves"
+  },
+  {
+   "id": "mare-vazante-forte",
+   "categoria": "Mar e céu",
+   "nome": "Maré vazante forte",
+   "onde": "baías, canais",
+   "quando": "vazante local",
+   "sinal": "boias inclinam, espuma escorre",
+   "som": "turbulência",
+   "perigo": "moderado a alto",
+   "efeito_pesca": "muda direção de deriva e apresentação de isca",
+   "cena_s": [
+    120,
+    300
+   ],
+   "fonte": "https://oceanservice.noaa.gov/facts/tidescurrents.html"
+  },
+  {
+   "id": "arrebentacao-em-barra",
+   "categoria": "Mar e céu",
+   "nome": "Arrebentação em barra",
+   "onde": "entrada de baía",
+   "quando": "onda, maré e profundidade",
+   "sinal": "cristas quebram no banco",
+   "som": "rebentação",
+   "perigo": "alto",
+   "efeito_pesca": "impede saída de barco menor",
+   "cena_s": [
+    90,
+    240
+   ],
+   "fonte": "https://oceanexplorer.noaa.gov/ocean-fact/waves/"
+  },
+  {
+   "id": "chuva-forte-e-rajada",
+   "categoria": "Mar e céu",
+   "nome": "Chuva forte e rajada",
+   "onde": "costa e mar",
+   "quando": "frente ou célula convectiva",
+   "sinal": "cortina de chuva, rugas na água",
+   "som": "chuva no casco e vento",
+   "perigo": "alto",
+   "efeito_pesca": "reduz visibilidade, interrompe em trovoada",
+   "cena_s": [
+    90,
+    240
+   ],
+   "fonte": "https://marinenavigation.noaa.gov/weather-warnings.html"
+  },
+  {
+   "id": "navio-mercante-e-esteira",
+   "categoria": "Gente e objetos",
+   "nome": "Navio mercante e esteira",
+   "onde": "canais comerciais e costa",
+   "quando": "passagem de tráfego",
+   "sinal": "motor distante, ondas oblíquas",
+   "som": "motor grave e marola",
+   "perigo": "alto perto, manter distância e não cruzar canal",
+   "efeito_pesca": "muda linha e estabilidade",
+   "cena_s": [
+    30,
+    90
+   ],
+   "fonte": "https://www.imo.org/"
+  },
+  {
+   "id": "rede-a-deriva",
+   "categoria": "Gente e objetos",
+   "nome": "Rede à deriva",
+   "onde": "costas e alto-mar",
+   "quando": "correntes e perda de equipamento",
+   "sinal": "boias e linhas",
+   "som": "água, corda contra casco se contato",
+   "perigo": "alto, enrosco e fauna presa",
+   "efeito_pesca": "evitar; missão de reporte",
+   "cena_s": [
+    30,
+    120
+   ],
+   "fonte": "https://marinedebris.noaa.gov/what-marine-debris/derelict-fishing-gear"
+  },
+  {
+   "id": "destroco-flutuante",
+   "categoria": "Gente e objetos",
+   "nome": "Destroço flutuante",
+   "onde": "zonas de tráfego ou após tempestades",
+   "quando": "ventos e correntes",
+   "sinal": "mancha, madeira ou plástico",
+   "som": "impacto eventual",
+   "perigo": "moderado a alto, colisão",
+   "efeito_pesca": "pode agregar peixe mas não incentivar aproximação",
+   "cena_s": [
+    30,
+    100
+   ],
+   "fonte": "https://marinedebris.noaa.gov/"
+  },
+  {
+   "id": "conteiner-a-deriva",
+   "categoria": "Gente e objetos",
+   "nome": "Contêiner à deriva",
+   "onde": "rotas mercantes",
+   "quando": "perda de carga, condições variadas",
+   "sinal": "silhueta parcialmente submersa",
+   "som": "som ambiente",
+   "perigo": "alto; risco de colisão",
+   "efeito_pesca": "desvio, reporte",
+   "cena_s": [
+    25,
+    80
+   ],
+   "fonte": "https://www.imo.org/"
+  },
+  {
+   "id": "naufragio-submerso",
+   "categoria": "Gente e objetos",
+   "nome": "Naufrágio submerso",
+   "onde": "plataforma, recifes artificiais autorizados",
+   "quando": "permanente até degradação",
+   "sinal": "sonar e mudança de fundo",
+   "som": "não tem som próprio",
+   "perigo": "alto para navegação/linha; não invadir sítio protegido",
+   "efeito_pesca": "habitat potencial, restrições locais",
+   "cena_s": [
+    90,
+    240
+   ],
+   "fonte": "https://oceanexplorer.noaa.gov/"
+  },
+  {
+   "id": "boia-de-navegacao",
+   "categoria": "Gente e objetos",
+   "nome": "Boia de navegação",
+   "onde": "portos e canais",
+   "quando": "posição oficial; deriva se avariada",
+   "sinal": "cor, luz ou sinal",
+   "som": "sino ou ruído de corrente se equipado",
+   "perigo": "alto se aproximação excessiva",
+   "efeito_pesca": "referência de navegação, não ancorar",
+   "cena_s": [
+    20,
+    60
+   ],
+   "fonte": "https://www.iala.int/"
+  },
+  {
+   "id": "boia-de-pesquisa",
+   "categoria": "Gente e objetos",
+   "nome": "Boia de pesquisa",
+   "onde": "alto-mar",
+   "quando": "fixa ou derivante",
+   "sinal": "refletor, antena",
+   "som": "ambiente",
+   "perigo": "moderado; não tocar",
+   "efeito_pesca": "observação, possível indicação de medições",
+   "cena_s": [
+    20,
+    60
+   ],
+   "fonte": "https://www.ndbc.noaa.gov/"
+  },
+  {
+   "id": "embarcacao-pedindo-socorro",
+   "categoria": "Gente e objetos",
+   "nome": "Embarcação pedindo socorro",
+   "onde": "rotas costeiras ou oceânicas",
+   "quando": "episódio imprevisto",
+   "sinal": "rádio, sinal, ausência de propulsão",
+   "som": "chamada de rádio",
+   "perigo": "alto, ajuda dentro da capacidade segura",
+   "efeito_pesca": "evento prioritário, pesca suspensa, reporte",
+   "cena_s": [
+    60,
+    180
+   ],
+   "fonte": "https://www.uscg.mil/"
+  }
+ ],
+ "cenas": [
+  {
+   "id": "jubarte-brecha",
+   "nome": "Jubarte — brecha",
+   "segundos": {
+    "sinal": 8,
+    "aproximacao": 12,
+    "auge": 2,
+    "consequencia": 12,
+    "calma": 28
+   },
+   "frequencia": "muito raro, 6–12 h de navegação elegível",
+   "passos": {
+    "sinal": "borrifo longe",
+    "aproximacao": "som e perturbação",
+    "auge": "ruptura, giro, impacto",
+    "consequencia": "onda espalha e espuma",
+    "calma": "horizonte recupera"
+   }
+  },
+  {
+   "id": "bola-de-sardinhas",
+   "nome": "Bola de sardinhas",
+   "segundos": {
+    "sinal": 12,
+    "aproximacao": 15,
+    "auge": 35,
+    "consequencia": 15,
+    "calma": 25
+   },
+   "frequencia": "raro, 3–5 h elegíveis",
+   "passos": {
+    "sinal": "aves",
+    "aproximacao": "cardume comprime",
+    "auge": "ataques múltiplos",
+    "consequencia": "mancha se dispersa",
+    "calma": "aves afastam"
+   }
+  },
+  {
+   "id": "orcas-no-gelo",
+   "nome": "Orcas no gelo",
+   "segundos": {
+    "sinal": 15,
+    "aproximacao": 24,
+    "auge": 35,
+    "consequencia": 20,
+    "calma": 30
+   },
+   "frequencia": "excepcional, 12–20 h elegíveis",
+   "passos": {
+    "sinal": "dorsais e floe",
+    "aproximacao": "grupo se coordena",
+    "auge": "ondas sucessivas",
+    "consequencia": "gelo oscila",
+    "calma": "sai do local"
+   }
+  },
+  {
+   "id": "mar-leitoso",
+   "nome": "Mar leitoso",
+   "segundos": {
+    "sinal": 20,
+    "aproximacao": 30,
+    "auge": 80,
+    "consequencia": 25,
+    "calma": 45
+   },
+   "frequencia": "excepcional, 20–40 h elegíveis",
+   "passos": {
+    "sinal": "luminosidade tênue",
+    "aproximacao": "horizonte muda",
+    "auge": "mar luminoso",
+    "consequencia": "rastro do barco",
+    "calma": "luz persiste"
+   }
+  },
+  {
+   "id": "manta-oceanica",
+   "nome": "Manta oceânica",
+   "segundos": {
+    "sinal": 6,
+    "aproximacao": 12,
+    "auge": 2,
+    "consequencia": 8,
+    "calma": 20
+   },
+   "frequencia": "raro, 4–8 h elegíveis",
+   "passos": {
+    "sinal": "sombra",
+    "aproximacao": "sobe à superfície",
+    "auge": "salto se elegível",
+    "consequencia": "anel de água",
+    "calma": "mergulha"
+   }
+  },
+  {
+   "id": "golfinhos-rotadores",
+   "nome": "Golfinhos rotadores",
+   "segundos": {
+    "sinal": 5,
+    "aproximacao": 10,
+    "auge": 15,
+    "consequencia": 8,
+    "calma": 15
+   },
+   "frequencia": "ocasional, 1–3 h elegíveis",
+   "passos": {
+    "sinal": "dorsais",
+    "aproximacao": "grupo se move",
+    "auge": "saltos e giros",
+    "consequencia": "espuma curta",
+    "calma": "grupo segue viagem"
+   }
+  },
+  {
+   "id": "navio-mercante",
+   "nome": "Navio mercante",
+   "segundos": {
+    "sinal": 15,
+    "aproximacao": 18,
+    "auge": 5,
+    "consequencia": 25,
+    "calma": 20
+   },
+   "frequencia": "frequente em canais, sem cooldown artificial",
+   "passos": {
+    "sinal": "motor grave",
+    "aproximacao": "navio cruza à distância",
+    "auge": "esteira chega depois",
+    "consequencia": "casco oscila",
+    "calma": "mar estabiliza"
+   }
+  },
+  {
+   "id": "tromba-d-agua",
+   "nome": "Tromba-d'água",
+   "segundos": {
+    "sinal": 15,
+    "aproximacao": 30,
+    "auge": 35,
+    "consequencia": 35,
+    "calma": 35
+   },
+   "frequencia": "raro, só com meteorologia compatível",
+   "passos": {
+    "sinal": "cúmulo e ponto escuro",
+    "aproximacao": "rotação e spray",
+    "auge": "funil",
+    "consequencia": "desvio e dissipação",
+    "calma": "céu abre"
+   }
+  },
+  {
+   "id": "raio-e-trovao",
+   "nome": "Raio e trovão",
+   "segundos": {
+    "sinal": 10,
+    "aproximacao": 15,
+    "auge": 1,
+    "consequencia": 10,
+    "calma": 25
+   },
+   "frequencia": "contextual, só tempestade",
+   "passos": {
+    "sinal": "nuvem",
+    "aproximacao": "rajadas",
+    "auge": "flash",
+    "consequencia": "trovão atrasado e chuva",
+    "calma": "reduz atividade"
+   }
+  },
+  {
+   "id": "lula-noturna",
+   "nome": "Lula noturna",
+   "segundos": {
+    "sinal": 10,
+    "aproximacao": 20,
+    "auge": 30,
+    "consequencia": 15,
+    "calma": 25
+   },
+   "frequencia": "ocasional, noite e região elegível",
+   "passos": {
+    "sinal": "sonar",
+    "aproximacao": "alvos sobem",
+    "auge": "lulas cruzam",
+    "consequencia": "dispersão",
+    "calma": "água escura"
+   }
+  },
+  {
+   "id": "tubarao-depreda-presa",
+   "nome": "Tubarão depreda presa",
+   "segundos": {
+    "sinal": 3,
+    "aproximacao": 5,
+    "auge": 3,
+    "consequencia": 10,
+    "calma": 15
+   },
+   "frequencia": "raro por captura, calibrar local",
+   "passos": {
+    "sinal": "tensão muda",
+    "aproximacao": "sombra",
+    "auge": "arrancada e perda",
+    "consequencia": "linha alivia",
+    "calma": "recolher equipamento"
+   }
+  },
+  {
+   "id": "iceberg",
+   "nome": "Iceberg",
+   "segundos": {
+    "sinal": 20,
+    "aproximacao": 30,
+    "auge": 40,
+    "consequencia": 30,
+    "calma": 30
+   },
+   "frequencia": "contextual em rota polar",
+   "passos": {
+    "sinal": "silhueta",
+    "aproximacao": "desvio seguro",
+    "auge": "escala do gelo",
+    "consequencia": "estalos distantes",
+    "calma": "passagem encerra"
+   }
+  },
+  {
+   "id": "neblina",
+   "nome": "Neblina",
+   "segundos": {
+    "sinal": 18,
+    "aproximacao": 25,
+    "auge": 40,
+    "consequencia": 25,
+    "calma": 45
+   },
+   "frequencia": "contextual por clima",
+   "passos": {
+    "sinal": "horizonte apaga",
+    "aproximacao": "visibilidade cai",
+    "auge": "buzina distante",
+    "consequencia": "redução da navegação",
+    "calma": "neblina clareia"
+   }
+  },
+  {
+   "id": "erupcao-submarina-distante",
+   "nome": "Erupção submarina distante",
+   "segundos": {
+    "sinal": 20,
+    "aproximacao": 25,
+    "auge": 20,
+    "consequencia": 30,
+    "calma": 40
+   },
+   "frequencia": "excepcional, evento fixo raro",
+   "passos": {
+    "sinal": "água alterada",
+    "aproximacao": "pluma longe",
+    "auge": "vapor e superfície agitada",
+    "consequencia": "rota muda",
+    "calma": "observação distante"
+   }
+  },
+  {
+   "id": "aurora-polar",
+   "nome": "Aurora polar",
+   "segundos": {
+    "sinal": 20,
+    "aproximacao": 30,
+    "auge": 60,
+    "consequencia": 30,
+    "calma": 40
+   },
+   "frequencia": "raro, céu escuro e atividade solar",
+   "passos": {
+    "sinal": "brilho leve no horizonte",
+    "aproximacao": "cortinas crescem",
+    "auge": "arcos no céu",
+    "consequencia": "desaceleração",
+    "calma": "brilho diminui"
+   }
+  }
+ ]
+}
