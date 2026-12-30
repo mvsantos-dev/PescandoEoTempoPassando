@@ -29,10 +29,10 @@ class Rope{constructor(n){this.n=n;this.p=[];this.o=[];for(let i=0;i<n;i++){this
 // A carga chega à vara por um sistema de 2ª ordem amortecido (f = frequência natural em Hz, z = amortecimento da vara mais o da mão).
 // acao: 0 lenta e parabólica, 1 rápida, que verga só na ponta. ei: rigidez.
 const ROD_FIS=[{f:2.4,z:.72,acao:0,ei:1.55},{f:2.6,z:.72,acao:.25,ei:1.65},{f:2.9,z:.74,acao:.55,ei:1.8},{f:3.2,z:.76,acao:.8,ei:2.0},{f:3.4,z:.78,acao:.9,ei:2.1},{f:3.6,z:.8,acao:1,ei:2.2}];
-const ROD={L:1.95,n:20,p:[],F:[0,0,0],vF:[0,0,0],P:[0,0,0],D:[0,0,1],ok:false,Rv:[0,0,0],
+const ROD={L:1.95,n:20,p:[],F:[0,0,0],vF:[0,0,0],P:[0,0,0],D:[0,0,1],ok:false,Rv:[0,0,0],viga:null,N:60,
  reset(P,D){this.p=[];for(let i=0;i<=this.n;i++)this.p.push(V.add(P,D,this.L*i/this.n));this.F=[0,0,0];this.vF=[0,0,0];this.R=V.add(P,D,this.L);this.Rv=[0,0,0];this.Ra=[0,0,0];this.ok=true},
- // load: força na ponta, 1 = limite da linha
- step(dt,P,D,load){const R=V.add(P,D,this.L);if(!this.ok||!(V.len(V.sub(this.R,R))<1.6)||!isFinite(this.p[this.n][0]))this.reset(P,D);const c=ROD_FIS[S.rod],h=Math.max(dt,.004);
+ // load: força na ponta, 1 = limite da linha. Na pesca nova viga vem de ACOES e load é a força em newtons dividida por ROD.N
+ step(dt,P,D,load){const R=V.add(P,D,this.L);if(!this.ok||!(V.len(V.sub(this.R,R))<1.6)||!isFinite(this.p[this.n][0]))this.reset(P,D);const c=this.viga||ROD_FIS[S.rod],h=Math.max(dt,.004);
   // inércia da própria vara e da isca: aceleração da mão, filtrada, empurra a ponta para trás (é o que carrega a vara no arremesso)
   const k=Math.min(1,h*14),v=V.sub(R,this.R).map(q=>clamp(q/h,-12,12));for(let i=0;i<3;i++){const nv=this.Rv[i]+(v[i]-this.Rv[i])*k,a=(nv-this.Rv[i])/h;this.Ra[i]+=(a-this.Ra[i])*k;this.Rv[i]=nv}
   let ine=this.Ra.map(a=>-a*.0016);const il=V.len(ine);if(il>.16)ine=ine.map(q=>q*.16/il);

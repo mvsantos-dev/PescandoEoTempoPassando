@@ -141,3 +141,34 @@ const FISH=[
 ].map(a=>({id:a[0],n:a[1],e:a[2],r:a[3],d:a[4],L:a[5],kg:a[6],b:a[7],c:a[8],a:a[9],f:a[10],prot:a[11]||0}));
 const SP=Object.fromEntries(FISH.map(f=>[f.id,f]));
 const TRASH=[['garrafa','Garrafa plástica'],['bota','Bota velha'],['lata','Lata enferrujada'],['pneu','Pneu']];
+
+// ---------- Pesca nova (protótipo) ----------
+// Forças em newtons (10 N é mais ou menos o peso de 1 kg), distâncias em metros. São ajuste do jogo, pensados para a briga caber em segundos ou minutos.
+// Equipamento é escolha, não poder: cada opção ganha de um lado e perde do outro.
+const BITOLAS=[
+ {n:'Fina',N:46,mm:.25,vis:.08,txt:'Quase invisível: atrai mais e o peixe desconfia menos. Arrebenta antes.'},
+ {n:'Média',N:60,mm:.35,vis:.4,txt:'Meio-termo entre atrair e aguentar.'},
+ {n:'Grossa',N:80,mm:.5,vis:.85,txt:'Aguenta mais e raspa sem medo. O peixe vê e espera.'}
+];
+// k: rigidez em N por metro. fis: quanto do puxão da mão chega ao anzol. viga: a mesma vara para o desenho (ROD), acertada para a ponta descer força/k (node testes/briga.js confere)
+const ACOES=[
+ {n:'Macia',k:21,fis:.78,viga:{f:2.5,z:.72,acao:.1,ei:1.6},txt:'Engole tranco e perdoa erro. Fisga fraco: puxe com vontade.'},
+ {n:'Média',k:31,fis:1,viga:{f:2.8,z:.74,acao:.45,ei:2.869},txt:'Equilíbrio entre fisgar e perdoar.'},
+ {n:'Dura',k:50,fis:1.3,viga:{f:3.4,z:.78,acao:.9,ei:5.673},txt:'Fisga na hora, até boca dura. Passa todo tranco para a linha.'}
+];
+const CHUMBOS=[
+ {n:'Leve',g:8,txt:'Cai devagar e sem barulho. Vai mais perto e o vento leva.'},
+ {n:'Médio',g:18,txt:'Bom alcance e chega bem ao fundo.'},
+ {n:'Pesado',g:34,txt:'Voa longe e gruda no fundo na correnteza. O baque espanta.'}
+];
+// material de cada linha da loja (mesma ordem de LINES). el: quanto estica até arrebentar, vis: quanto aparece, abr: resistência a raspar
+const MATERIA=[{el:.1,vis:1,abr:.85},{el:.22,vis:.8,abr:1},{el:.035,vis:1.25,abr:.7},{el:.15,vis:.45,abr:1.35},{el:.012,vis:1.5,abr:2.4},{el:.05,vis:.6,abr:1.6}];
+// portes: kg em que começa [o menor, o médio, o troféu] e o maior. f: força, v: arrancada em m/s, giro: rad/s para virar,
+// boca: resistência a rasgar, furo: quanto o anzol aguenta linha frouxa, comp: metros por raiz cúbica do kg, cabF e cabA: ritmo (Hz) e tamanho (m) da cabeçada,
+// planos: o que ele gosta de fazer; o peso muda durante a briga conforme dá certo ou não. ini: o que faz primeiro
+const PEIXE={
+ corvina:{portes:[.4,1.4,3.2,4.5],f:.98,v:2.7,giro:2.6,boca:.5,furo:.28,comp:.46,cabF:4.6,cabA:.2,desc:[1,2.4],ini:['fundo','cabeca'],planos:{cabeca:5,fundo:3.4,corre:1.8,lado:1.8,vem:.7}},
+ robalo:{portes:[1,2.4,8,14],f:.96,v:5,giro:4.4,boca:1.45,furo:.47,comp:.5,cabF:6,cabA:.15,desc:[.8,2],ini:['raiz','salta'],planos:{corre:3.6,raiz:1.6,salta:3,lado:3,vem:1.3,cabeca:1}},
+ miraguaia:{portes:[5,9,24,45],f:1.27,v:2.1,giro:1.1,boca:.95,furo:.22,comp:.395,cabF:1.7,cabA:.3,desc:[.9,2],ini:['firme'],planos:{firme:6,fundo:1.8,lado:1.6,corre:1.2,cabeca:1}}
+};
+const NIVEIS=[{n:'Tranquilo',lar:1.6,gasta:.6,txt:'Verde largo e linha que gasta menos.'},{n:'Pescador',lar:1,gasta:1,txt:'O padrão.'},{n:'Raiz',lar:1,gasta:1,txt:'Sem barra. Só a vara, a linha, a água e o som.'}];
