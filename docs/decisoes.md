@@ -1,0 +1,41 @@
+# Decisões
+
+Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido deixava dúvida. A regra foi escolher o mais simples que respeitasse o pedido. Números sem fonte são ajuste do jogo.
+
+## Lugares, fama e barcos
+- A Baía de Paranaguá continua com o mapa e o tamanho reais. O pedido da vida marinha não a trocou por um lugar inventado.
+- Os 11 lugares novos abrem por fama e barco, não por nível: Costa 40 e voadeira; Recife 110 e lancha; Alto-mar 220 e traineira; Caribe 330; África 450; Mediterrâneo 580; Índico 710; Pacífico 850; Japão e Austrália 1000; Norte 1150; Fossa e Ártico 1300 e navio; Antártida 1400 e navio.
+- Fama por bicho novo: 8, 11, 16, 26 ou 40, conforme a raridade. Repetido vale 1. Recorde soma 2 e três estrelas somam 4 vezes a raridade. Bicho de pegar e soltar rende 5 vezes a raridade. Gigante visto pela primeira vez rende 30. Acontecimento rende 3, 6 ou 15.
+- Quem já tinha partida ganha a fama que os peixes do álbum dariam.
+- Espécie vulnerável: uma por saída. A seguinte volta para a água e rende 3 de fama.
+- Tamanho de lugar, corrente e fundura fora da baía são estimados.
+
+## Peixes
+- Peixe que já existia e também está na lista dos 300 continua com o nome interno antigo, para o álbum guardado não perder nada. Os que não estão na lista continuam no jogo, fora da conta.
+- O desenho sai de 96 moldes de corpo com cor e marcas próprias. As cores a conferir estão em `cores-a-conferir.md`.
+- A pesca nova vale para todas as espécies de anzol e já vem ligada, também em partida antiga. Dá para voltar em Ajustes.
+- O equipamento da loja decide o que se aguenta. Peixe acima da classe toma a linha toda. Quem tem equipamento pesado pode escolher um conjunto mais leve.
+- Os 40 bichos que não mordem anzol: 25 entram no covo, 4 se catam na mão e 11 só se veem pelo visor.
+- Covo: um por vez, até cinco bichos, mais à noite. O que entra já está decidido quando ele cai, para ninguém abrir e fechar até sair o que quer. Vale menos que peixe de vara.
+- Catação: só com a maré baixa, três por pedra a cada dia do jogo. As ostras ficam em pedras fora da margem porque, na maré baixa, o barco encalha antes da raiz do mangue.
+- Visor: cerca de um terço do que passa é bicho de só olhar, bem mais que na natureza. Senão quase ninguém os veria.
+
+## Acontecimentos e gigantes
+- Um acontecimento enorme por vez, e nunca dois ao mesmo tempo. Sempre vem um sinal antes. Sem texto, sem corte de cena e sem tomar a câmera.
+- A onda da queda da baleia tem 1,2 m a 12 m do barco. A conta de verdade dá perto de 0,2 m. É exagero de cinema, como pedido.
+- Os 14 encontros com o tempo são outra lista e não entram nos 48.
+- Encontro severo só com contrato ou mar escolhido pela pessoa. Depois de uma emergência, 10 minutos de folga. Contrato de mar severo só volta depois de uma hora jogada.
+- Furacão na baía é cenário de aventura, e a tela diz isso. No mundo, os ciclones passam a mais de 260 km.
+- Rajada nunca passa de 40% acima do vento médio.
+- Nas sessões à parte (cena pronta, tempestade livre, expedição) nada é gravado e o sol anda a 5% da velocidade.
+- A lancha tem bomba de porão, fraca.
+
+## Imagem e conforto
+- A câmera nunca treme por conta própria.
+- O espelho da água não desenha o próprio barco, as mãos, a vara e a linha. De dentro do barco nenhum raio refletido chega neles.
+- Faltou desempenho: cai a resolução do espelho, nunca a frequência. Não há reflexo por espaço de tela.
+- A crista que tapa o reflexo do vale só roda na qualidade boa.
+
+## Dados
+- FishBase e SeaLifeBase não permitem uso comercial. Antes de vender o jogo ou pôr anúncio, é preciso pedir autorização ou trocar a fonte dos números.
+- O mapa usa OpenStreetMap, Global Mangrove Watch e Copernicus, com crédito na tela e em `creditos.md`. O fundo é estimado.
