@@ -32,7 +32,21 @@ label{color:#fff;text-align:center;font-size:24px}
 #briga{padding:22px 6px 12px;color:#fff}#tens{position:relative;height:40px;box-shadow:0 0 0 3px var(--k);background:linear-gradient(90deg,#5fa8c4 0 32%,#4fbf67 32% 78%,#ffb03a 78% 90%,#ff5d4a 90%)}#tens b{position:absolute;top:-8px;bottom:-8px;width:10px;margin-left:-5px;background:#fff;box-shadow:0 0 0 3px var(--k)}
 #folego{height:14px;margin:22px 0 6px;background:#0f2a33;box-shadow:0 0 0 3px var(--k)}#folego i{display:block;height:100%;background:#ff8fa0}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:12px}.par button{min-height:72px;padding:6px 8px;font-size:26px;line-height:1.05}
-@media(orientation:landscape) and (max-height:520px){#jogar{max-width:none;display:grid;grid-template:auto 1fr auto/1fr 1fr;gap:10px}#jogar #sit{grid-column:1/-1}#briga{align-self:center}#segurar{grid-row:2/4;grid-column:2}.par{align-self:end}h1{font-size:36px}#entrar{gap:8px}}
+@media(max-height:620px) and (orientation:portrait){#briga{padding:10px 6px 0}#tens{height:26px}#folego{margin:16px 0 4px}#segurar{font-size:min(46px,13vw)}#segurar small{font-size:20px;margin-top:4px}.par{gap:8px}.par button{min-height:60px}#jogar{gap:10px}}
+/* Pesca nova: o freio fica logo abaixo do botão grande, onde o polegar alcança. Nada muda de lugar entre a isca na água e a briga */
+#linha{position:relative;flex:none;height:12px;margin:3px;background:#0f2a33;box-shadow:0 0 0 3px var(--k)}#linha b{position:absolute;top:-5px;bottom:-5px;width:8px;margin-left:-4px;background:#93a9ad;box-shadow:0 0 0 3px var(--k)}
+#linha[data-z=a] b{background:#5fb4d8}#linha[data-z=v] b{background:#5fd07a}#linha[data-z=c] b{background:#ffb03a}#linha[data-z=r] b{background:#ff5d4a}#linha.fora{visibility:hidden}
+#freio{flex:none;height:96px;padding:10px 16px 0;touch-action:none;cursor:grab}#freio.on{background:var(--soft)}#freio:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+#freio .nomes{display:flex;justify-content:space-between;align-items:baseline;font-size:21px;line-height:1;color:#46656c}#freio .nomes b{font-weight:400;font-size:27px;color:var(--k)}
+#freio .trilho{position:relative;height:14px;margin:18px 13px 0;box-shadow:0 0 0 3px var(--k);background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(23,50,58,.3) calc(10% - 2px) 10%),#fff}
+#freio .trilho i{position:absolute;inset:0 auto 0 0;background:var(--sea)}#freio .trilho b{position:absolute;top:-12px;bottom:-12px;width:26px;margin-left:-13px;background:var(--coral);box-shadow:0 0 0 3px var(--k),inset 0 -5px 0 var(--coral2)}#freio.on .trilho b{background:var(--sun);box-shadow:0 0 0 3px var(--k),inset 0 -5px 0 #d9a51e}
+#jogar.nova{gap:12px}.nova #sit{padding:4px 14px}.nova .par{gap:10px}.nova .par button{min-height:60px}.nova #pegar{grid-column:1/-1;min-height:68px;font-size:30px}.nova #pegar:not(:disabled){background:var(--sun)}
+@media(max-height:620px){#jogar.nova{gap:9px;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.nova .par{gap:8px}.nova .par button{min-height:52px;font-size:24px}.nova #pegar{min-height:60px}}
+/* com as barras do Safari, um iPhone pequeno fica com uns 450 px de altura */
+@media(max-height:520px) and (orientation:portrait){#jogar.nova{gap:7px}.nova #sit{padding:0 12px;min-height:46px}.nova #tato{min-height:36px;font-size:20px;padding:2px 10px}.nova #ms{display:none}.nova #segurar{min-height:84px}.nova #freio{height:84px;padding-top:7px}.nova #freio .trilho{margin-top:14px}.nova #pegar{min-height:54px;font-size:27px}.nova .par button:not(#pegar){min-height:44px;font-size:20px;padding:2px 6px}}
+@media(orientation:landscape) and (max-height:520px){#jogar{max-width:none;display:grid;grid-template:auto 1fr auto/1fr 1fr;gap:10px}#jogar #sit{grid-column:1/-1}#briga{align-self:center}#segurar{grid-row:2/4;grid-column:2}.par{align-self:end}h1{font-size:36px}#entrar{gap:8px}
+#jogar.nova{grid-template:auto auto 1fr auto/1fr 1fr;gap:8px 12px}.nova #linha{grid-row:2;grid-column:1/-1}.nova #segurar{grid-row:3/5;grid-column:2}.nova #freio{grid-row:3;grid-column:1;align-self:center}.nova .par{grid-row:4;grid-column:1}}
+@media(orientation:landscape) and (max-height:350px){.nova #sit{padding:0 14px}.nova #tato{min-height:40px}.nova #freio{height:80px;padding-top:6px}.nova #freio .trilho{margin-top:14px}.nova #pegar,.nova .par button{min-height:44px;font-size:21px}}
 </style>
 </head>
 <body>
@@ -46,7 +60,9 @@ label{color:#fff;text-align:center;font-size:24px}
 <main id="jogar" hidden>
   <div class="box" id="sit"><div role="status"><span id="st"></span><span id="ms"></span></div><button id="tato"></button></div>
   <div id="briga" aria-hidden="true" hidden><div id="tens"><b></b></div><div id="folego"><i></i></div>Fôlego do peixe</div>
+  <div id="linha" aria-hidden="true" hidden><b></b></div>
   <button class="go" id="segurar">Segurar<small></small></button>
+  <div class="box" id="freio" role="slider" tabindex="0" aria-label="Freio" aria-valuemin="0" aria-valuemax="100" hidden><div class="nomes"><span>solto</span><b>Freio</b><span>preso</span></div><div class="trilho"><i></i><b></b></div></div>
   <div class="par"><button id="pegar" disabled>Pegar</button><button id="remar" hidden>Remar</button><button id="centro">Olhar à frente</button><button id="menu">Menu</button></div>
 </main>
 <noscript>Ative o JavaScript para usar o controle.</noscript>
