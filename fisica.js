@@ -5,7 +5,7 @@ const TIQUE=1/120;
 // Sopra da mesma direção de onde vêm as ondas, gira devagar e tem rajadas. Empurra a isca no ar, a linha, a chuva, o barco e a fita.
 const WIND={x:0,z:0,sp:3,gust:0,az:-.62};
 // força e direção vêm do clima; as rajadas têm segundos de duração e ficam mais bravas com o tempo instável
-const ventoLugar=()=>({lago:.6,rio:.55,mangue:.65,baia:.9}[E.id]||1.15);
+const ventoLugar=()=>({lago:.6,rio:.55,mangue:.65,baia:.9,costa:.95,caribe:.95,medit:.9,indico:.95,artico:.9,pacifico:1.05,africa:1.25,norte:1.25,antartida:1.3}[E.id]||1.15);
 function stepWind(dt){const r=CLIMA.ruido,h=CLIMA.agora,q=(CLIMA.e.raj||0)+CLIMA.ja('I')*.35;
  WIND.gust=r(31,.42,h)*1.1+r(32,.15,h)*.6*(1+q);const tgt=Math.max(.12,CLIMA.ja('V')*ventoLugar()*(1+WIND.gust*(.24+.2*q)));WIND.sp+=(tgt-WIND.sp)*Math.min(1,dt*1.3);
  WIND.az=CLIMA.ja('D')+r(33,.5,h)*.16+r(34,.17,h)*.07*(1+q);WIND.x=-Math.sin(WIND.az)*WIND.sp;WIND.z=-Math.cos(WIND.az)*WIND.sp}

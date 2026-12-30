@@ -5,7 +5,8 @@
 const MAR=(()=>{
  const g=9.81,PI2=2*Math.PI,lim=(x,a,b)=>x<a?a:x>b?b:x,sv=(a,b,x)=>{const t=lim((x-a)/(b-a),0,1);return t*t*(3-2*t)},volta=a=>Math.atan2(Math.sin(a),Math.cos(a));
  // pista média: água aberta que o vento tem para trabalhar (m). ond: quanto da ondulação de fora chega aqui. teto: maior onda de vento (m)
- const LUG={baia:[7000,.05,.75],mangue:[1400,.02,.4],lago:[2200,0,.5],rio:[900,0,.35],recife:[30000,.45,1.6],mar:[350000,1,4],abismo:[600000,1.15,4.6]};
+ const LUG={baia:[7000,.05,.75],mangue:[1400,.02,.4],lago:[2200,0,.5],rio:[900,0,.35],recife:[30000,.45,1.6],mar:[350000,1,4],abismo:[600000,1.15,4.6],
+  costa:[60000,.7,2.2],caribe:[40000,.45,1.8],africa:[200000,1,3.6],medit:[120000,.15,2.2],indico:[80000,.5,2],pacifico:[250000,.9,3],japao:[150000,.7,3],australia:[150000,.8,2.8],norte:[400000,1,4.4],artico:[30000,.3,1.4],antartida:[300000,1,4.2]};
  // Pista por direção: metros de água até a margem, olhando para onde o vento nasce. Oito setores de 45°, a partir do rumo 0 do jogo e girando para a direita.
  // Ajuste do jogo, até o contorno de costa chegar. Na baía o rumo 0 fica perto do sudeste e o vento de costume vem do leste.
  const SETOR={rocio:[5000,1500,1000,6000,5000,4000,6500,9000],antonina:[2500,1800,1500,1500,1500,2000,3500,6000],laranjeiras:[4000,5000,3000,2500,3000,3500,3000,3000],mel:[14000,6000,5000,9000,8000,5000,4000,12000],

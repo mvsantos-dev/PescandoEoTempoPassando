@@ -151,9 +151,9 @@ const PESCA=(()=>{
  function passagua(){if(G.st!='fight'||!B||rede)return;rede={t:0,foi:0}}
  function bate(dt){const c=conves;c.t+=dt;c.pul-=dt;c.vy-=9.8*dt;c.y+=c.vy*dt;const f=Math.exp(-c.t*.42);if(c.y<=0){c.y=0;if(c.vy<-.5)c.vy*=-.2;else c.vy=0;if(c.pul<0){c.pul=rnd(.16,.6)/(.35+f);c.vy=rnd(.6,1.7)*f*Math.min(1.1,1.5/Math.cbrt(c.kg));c.vr=rnd(-7,7)*f;c.lado=-(c.lado||1);SND.toc(.5+f);SND.bate(f);sente('d')}}c.rot+=(c.vr||0)*dt*(c.y>0?1:0);c.x=clamp(c.x+(c.y>0?(c.lado||1)*.25*dt:0),-.18,.22);
   if(c.t>4.6)carta()}
- const qual=(sp,k)=>Math.pow(clamp((k-sp.kg[0])/(sp.kg[1]-sp.kg[0]),0,1),1/1.15);
+ const qual=(sp,k)=>{if(!sp.cm)return Math.pow(clamp((k-sp.kg[0])/(sp.kg[1]-sp.kg[0]),0,1),1/1.15);let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;ESPECIES.peso(sp,m)<k?a=m:b=m}return(a+b)/2};
  function carta(){const c=conves,sp=SP[c.sp],q=qual(sp,c.kg),o=c.o;G.held=false;conves=null;G.f=G.F=null;G.st='idle';const cm=Math.round(c.comp*100),tr=o.treino,f=o.fuga;let neu=false,rec=false;
-  if(!tr){const A=S.album[sp.id];neu=!A;rec=A&&c.kg>A.k;S.combo++;S.best=Math.max(S.best,S.combo);S.catches++;LUGAR.pescou();useBait();if(f)S.fuga=S.fuga.filter(x=>x!=f);S.album[sp.id]={n:(A?A.n:0)+1,k:Math.max(c.kg,A?A.k:0),s:Math.max(stars(q),A?A.s:0),g:(A&&A.g)||false};prog('fish',{sp,st:stars(q)});addXP(Math.round(E.xp*[1,1.7,3,6,12][sp.r]*(neu?2:1)*(c.kg>PEIXE[c.sp].portes[2]?2:1)));save()}
+  if(!tr){const g=VIDA.registra(sp,c.kg,q,false);neu=g.neu;rec=g.rec;S.combo++;S.best=Math.max(S.best,S.combo);S.catches++;LUGAR.pescou();useBait();if(f)S.fuga=S.fuga.filter(x=>x!=f);prog('fish',{sp,st:stars(q)});addXP(Math.round(E.xp*[1,1.7,3,6,12][sp.r]*(neu?2:1)*(c.kg>PEIXE[c.sp].portes[2]?2:1)));save()}
   const p=Math.round(price(sp,q,false)*(1+Math.min(10,Math.max(0,S.combo-1))*.08)*(1+BOATS[S.boat].b));SND.win(sp.r);ficar(sp,c,{cm,q,p,neu,rec,tr,f})}
  // medir, pesar, guardar ou soltar
  function ficar(sp,c,o){G.modal='card';$('#veil').hidden=false;$('#sheet').hidden=true;const C=$('#card');C.hidden=false;C.textContent='';const pic=el('div','pic');if(o.neu)pic.append(el('span','new','Espécie nova'));else if(o.rec)pic.append(el('span','new','Novo recorde'));
@@ -163,10 +163,10 @@ const PESCA=(()=>{
   if(o.f&&o.f.a){x.fillStyle='#dfe8ea';const m=cheio(b0)+2;x.fillRect(b0+1,m,1,5);x.fillRect(b0-2,m+5,3,1);x.fillRect(b0-2,m+3,1,2);x.fillRect(b0+1,m-4,1,3)}
   const kk=Math.min(3,190/k.height,(Math.min(innerWidth,420)-50)/k.width);pic.append(show(k,kk));C.append(pic,el('h2','',sp.n),el('p','st',o.cm+' cm, '+kgT(c.kg)));
   if(o.f)C.append(el('p','','Você já conhecia este: '+(o.f.n?'escapou '+(o.f.n>1?o.f.n+' vezes':'antes'):'você o soltou')+', com '+kgT(o.f.kg)+'.'+(o.f.a?' O seu anzol ainda estava na boca.':'')));
-  const bt=el('div','bt'),t0=performance.now(),fim=fn=>()=>{if(performance.now()-t0<450)return;fn();G.modal=null;$('#veil').hidden=true;C.hidden=true;save();hud();dock()},b=(t,cl,fn)=>{const e=el('button',cl,t);e.onclick=fim(fn);bt.append(e);return e};let v;
+  const de=VIDA.destino(sp),bt=el('div','bt'),t0=performance.now(),fim=fn=>()=>{if(performance.now()-t0<450)return;fn();G.modal=null;$('#veil').hidden=true;C.hidden=true;save();hud();dock()},b=(t,cl,fn)=>{const e=el('button',cl,t);e.onclick=fim(fn);bt.append(e);return e};let v;
   if(o.tr){v=b('Outra briga','go',()=>treina(c.sp,treino&&treino.kg));b('Parar o treino','',()=>{para();SND.click()});C.append(el('p','','Treino: ele volta para a água.'))}
-  else if(sp.prot){v=b('Soltar, prêmio de '+fmt(o.p),'go',()=>{S.coins+=o.p;SND.coin();solta(c,o)});C.append(el('p','','Espécie ameaçada: ela volta para a água e você recebe um prêmio de conservação.'))}
-  else{v=b('Guardar e vender por '+fmt(o.p),'go',()=>{S.coins+=o.p;SND.coin()});const a=b(S.tank.length<S.cap?'Aquário':'Aquário cheio','',()=>{const g0=tankGot();S.coins+=g0;S.tt=Date.now();S.tank.push({id:sp.id,q:o.q,sh:false});SND.coin()});a.disabled=S.tank.length>=S.cap;b('Soltar','',()=>solta(c,o))}
+  else if(de.solta){v=b('Soltar, +'+de.fama+' de fama','go',()=>{VIDA.ganha(de.fama);SND.coin();solta(c,o)});C.append(el('p','',de.txt))}
+  else{if(de.txt)C.append(el('p','',de.txt));v=b('Guardar e vender por '+fmt(o.p),'go',()=>{S.coins+=o.p;VIDA.guardou(sp);SND.coin()});const a=b(S.tank.length<S.cap?'Aquário':'Aquário cheio','',()=>{const g0=tankGot();S.coins+=g0;S.tt=Date.now();S.tank.push({id:sp.id,q:o.q,sh:false});VIDA.guardou(sp);SND.coin()});a.disabled=S.tank.length>=S.cap;b('Soltar','',()=>solta(c,o))}
   v.id='sell';C.append(bt);v.focus({preventScroll:true})}
  // o que você solta também cresce por aqui
  function solta(c){const e=[Math.sin(FP.look.y+FP.st.yaw)*3+OFF.x,Math.cos(FP.look.y+FP.st.yaw)*3+OFF.z];SIN.anel(e[0],e[1],1.3,1.8,1);SIN.redemoinho(e[0],e[1],.6,1);SND.agua(.9);SND.plop();addXP(Math.round(E.xp*1.5));S.diario[0]&&(S.diario[0].s=1);

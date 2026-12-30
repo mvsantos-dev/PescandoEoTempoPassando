@@ -10,8 +10,22 @@ const ENVS=[
  {id:'rio',sw:0.9,n:'Rio da Mata',lv:5,boat:1,dp:320,m:35,v:64,xp:19,pw:2.1,w:['#b08a48','#4a3420'],bed:['#5d4630','#3c2d22'],weed:['#4f8a3c','#35652f'],txt:'Água barrenta e peixe grande. Cuidado com o poraquê.'},
  {id:'recife',sw:1.5,n:'Recife de Coral',lv:7,boat:2,dp:400,m:45,v:150,xp:28,pw:3.2,w:['#4fd6d6','#12609c'],bed:['#efd9a4','#c9a974'],weed:['#f2689a','#8a5bd6'],txt:'O lugar mais colorido do mapa, cheio de espécies.'},
  {id:'mar',sw:3.2,n:'Alto-mar',lv:10,boat:3,dp:560,m:400,v:380,xp:42,pw:5,w:['#2f9bd8','#0b2a66'],bed:['#4c5a78','#333f5c'],weed:['#2f6f78','#24525f'],txt:'Saindo pelo Canal da Galheta: onda grande, peixe forte e um naufrágio lá embaixo.'},
- {id:'abismo',sw:3.8,n:'Fossa Abissal',lv:13,boat:4,dp:760,m:4000,v:950,xp:60,pw:7.5,w:['#1d6a9a','#04060f'],bed:['#2a2440','#191528'],weed:['#c4413a','#7d2436'],txt:'Onde a luz não chega. Leve isca luminosa.'}
+ {id:'abismo',sw:3.8,n:'Fossa Abissal',lv:13,boat:4,dp:760,m:4000,v:950,xp:60,pw:7.5,w:['#1d6a9a','#04060f'],bed:['#2a2440','#191528'],weed:['#c4413a','#7d2436'],txt:'Onde a luz não chega. Leve isca luminosa.'},
+ {id:'costa',sw:2,n:'Costa do Brasil',dp:300,m:60,v:45,xp:15,pw:1.6,w:['#5cb8b4','#1a586c'],bed:['#cdb98a','#9c8a62'],weed:['#5f8f4a','#4a6f3c'],txt:'Praia, costão e ilha fora da barra. A primeira saída ao mar aberto.'},
+ {id:'caribe',sw:1.7,n:'Caribe',dp:410,m:50,v:410,xp:43,pw:5.2,w:['#5fe0dc','#1478a8'],bed:['#f4e6bc','#d6bf8c'],weed:['#e08a5a','#7a5ad6'],txt:'Água clara, areia branca e baixio. O tarpão mora aqui.'},
+ {id:'africa',sw:3.2,n:'Costa da África',dp:430,m:420,v:470,xp:45,pw:5.5,w:['#4f9fb4','#123c58'],bed:['#a8946c','#6f6048'],weed:['#7a7a34','#55562a'],txt:'Cabo ventoso, floresta de algas e água fria subindo do fundo.'},
+ {id:'medit',sw:1.6,n:'Mediterrâneo',dp:440,m:200,v:530,xp:47,pw:5.8,w:['#3f9fd0','#123f7a'],bed:['#d8c496','#a08c64'],weed:['#4f8a4a','#386b3c'],txt:'Costa de pedra clara e mar azul-escuro.'},
+ {id:'indico',sw:2,n:'Oceano Índico',dp:420,m:60,v:590,xp:49,pw:6,w:['#54dcd4','#0f6a98'],bed:['#f0deb0','#cbb07c'],weed:['#f2789a','#6a5ad6'],txt:'Atóis baixos, canais fundos e peixe que quebra vara.'},
+ {id:'pacifico',sw:2.6,n:'Pacífico tropical',dp:450,m:120,v:650,xp:51,pw:6.3,w:['#3fc4dc','#0b4a90'],bed:['#e6d4a4','#a89468'],weed:['#ff9a5a','#5ab0d6'],txt:'Ilha de vulcão no meio do nada.'},
+ {id:'japao',sw:2.4,n:'Mar do Japão',dp:480,m:450,v:710,xp:53,pw:6.6,w:['#4a94b0','#153a5c'],bed:['#8a8272','#5c564a'],weed:['#6a7a3a','#8a4a34'],txt:'Costa de pedra e pinheiro, lula à noite e atum-azul ao longe.'},
+ {id:'norte',sw:3.6,n:'Atlântico Norte',dp:520,m:300,v:780,xp:56,pw:6.9,w:['#4f8a94','#14323c'],bed:['#77766a','#4f4e46'],weed:['#5a6a34','#3f4a2a'],txt:'Falésia, neblina e bacalhau. Vista casaco.'},
+ {id:'artico',sw:1.8,n:'Ártico',dp:600,m:500,v:990,xp:62,pw:7.6,w:['#7fb8c4','#1c4a60'],bed:['#6f7476','#484e52'],weed:['#7a6a4a','#5a5038'],txt:'Placas de gelo do norte. Beluga, narval e morsa moram por ali.'},
+ {id:'antartida',sw:3,n:'Antártida',dp:660,m:1200,v:1040,xp:64,pw:7.8,w:['#6fb0c8','#123c5c'],bed:['#6a7078','#40464e'],weed:['#8a5a4a','#5c3c38'],txt:'Gelo do sul, vento e baleia. O fim do mapa.'},
+ {id:'australia',sw:2.4,n:'Costa da Austrália',dp:470,m:120,v:710,xp:53,pw:6.6,w:['#4fc0c4','#125a80'],bed:['#e8cc94','#b8965c'],weed:['#7a8a3a','#a85a4a'],txt:'Praia comprida, estuário e tubarão que mora no fundo.'}
 ];
+// O que libera cada lugar (ajuste do jogo). Quem tem `fama` no lugar de nível segue a ordem das 12 regiões: baía, costa, Nordeste, alto-mar, Caribe, África, Mediterrâneo, Índico, Pacífico, Japão e Austrália, Atlântico Norte e, por fim, o fundo e o gelo.
+// pf: metros de linha no jogo que valem os `m` metros de fundo de verdade (ver ESPECIES.real)
+[['costa',1,40,16],['recife',2,110,14],['mar',3,220,26],['caribe',3,330,14],['africa',3,450,18],['medit',3,580,20],['indico',3,710,16],['pacifico',3,850,18],['japao',3,1000,22],['australia',3,1000,18],['norte',3,1150,24],['abismo',4,1300,40],['artico',4,1300,28],['antartida',4,1400,34]].forEach(([id,boat,fama,pf])=>Object.assign(ENVS.find(e=>e.id==id),{boat,fama,pf}));
 // Pontos de pesca dentro da baía (lon, lat aproximados). boost: espécies mais comuns ali.
 const SPOTS=[
  {id:'rocio',n:'Rocio, Paranaguá',g:[-48.545,-25.488],lv:1,txt:'De frente para o porto e o santuário.',boost:{betara:1.6,corvina:1.4,parati:1.3}},
@@ -60,7 +74,11 @@ const GEAR={
  sonar:{n:'Sonar',cost:1200,txt:'Apita quando tem peixe perto da isca e diz o nome de quem você fisgou.'},
  luvas:{n:'Luvas de couro',cost:1900,txt:'A tensão da linha sobe 15% mais devagar.'},
  lanterna:{n:'Lanterna submarina',cost:3200,txt:'Ilumina bem mais longe à noite e no abismo.'},
- amuleto:{n:'Amuleto da maré',cost:5500,txt:'Peixes raros aparecem 50% mais.'}
+ amuleto:{n:'Amuleto da maré',cost:5500,txt:'Peixes raros aparecem 50% mais.'},
+ covo:{n:'Covo',cost:180,txt:'Armadilha para siri, caranguejo, lagosta e polvo. Largue pela caixa de iscas, espere e puxe.'},
+ aco:{n:'Líder de aço',cost:420,txt:'Ponta de linha que dente não corta. Para tubarão, barracuda e peixe-serra.'},
+ visor:{n:'Visor de fundo',cost:700,txt:'Balde com fundo de vidro. Mostra o que nada embaixo do barco, para olhar e fotografar.'},
+ fundo:{n:'Equipamento de mar profundo',cost:9000,txt:'Carretilha elétrica e cabo comprido. Sem ele, os peixes do fundo não chegam ao anzol.'}
 };
 const CONS={
  chamariz:{n:'Chamariz',cost:50,txt:'Por 90 segundos: mais peixes e mais fome.'},

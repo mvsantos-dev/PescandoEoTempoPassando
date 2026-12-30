@@ -6,7 +6,9 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 `npx serve .` (ou `python3 -m http.server`) e abrir no navegador. A primeira pessoa tem duas imagens: completa (WebGL 2) e leve (WebGL 1, para TV simples). Sem nenhuma das duas, cai na vista lateral.
 
 ## Arquivos (scripts comuns, nesta ordem, escopo global compartilhado)
-- `dados.js`: ambientes, pontos da baía, 62 espécies, varas, linhas, iscas, barcos, itens. Balanceamento fica aqui.
+- `dados.js`: ambientes, pontos da baía, as 62 espécies do começo, varas, linhas, iscas, barcos, itens. Balanceamento fica aqui.
+- `especies.js`: as 300 espécies (`ESPECIES`), as 12 regiões (`REGIOES`) e quem mora onde (`ESPECIES.naAgua`). Junta com as antigas de `dados.js`: mesma espécie fica com o id antigo. A tabela é feita por `node testes/especies.js --gera` a partir de `docs/especies.json`; não edite à mão. Não usa tela; roda no node.
+- `vida.js`: fama, cota por saída, pegar e soltar, álbum por região e lista de lugares (`VIDA`).
 - `baia.js`: o mapa de verdade da Baía de Paranaguá (`BAIA`): costa, fundo, altura, maré, corrente e regiões, lidos de `baia/`. Não usa tela; roda no node.
 - `arte.js`: sprites dos peixes, ícones, panoramas e mapa, tudo desenhado por código.
 - `barcos.js`: barcos da vista lateral.
@@ -102,6 +104,15 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - A corrente leva a malha junto (`oc.leva`, soma em `oc.der`). Quem lê a malha usa `OFF` menos `oc.der`; no desenho isso já vem em `off`.
 - O deslocamento de lado da FFT junta a água na crista: crista pontuda, vale largo, e na crista a água anda a favor da onda. O sinal fica em `ondas` (`oceano.js`) e `testes/mar.js` confere.
 - A mesma conta da água existe em três lugares: `oc.agua`, `SEA_V` (`primeira.js`) e `LEVE.mar`. Mudou uma, mude as três, senão o barco balança numa água que não é a da tela. `mt` é o meio ponto que alinha a textura com a física.
+
+## Vida marinha
+- Pedido e regras: `docs/PROMPT-vida-marinha.txt`. O que está pronto: `docs/progresso.md`. Escolhas: `docs/decisoes.md`.
+- `ENVS` ganhou 11 lugares no fim da lista. O índice vai no save (`S.env`): nunca mude a ordem. A ordem de chegada é `VIDA.ORDEM`.
+- `f.e` é o ambiente principal e `f.es` todos. Para saber quem está na água use `ESPECIES.naAgua`, nunca filtre `FISH` por `e`.
+- `q` (0 a 1) é o sorteio de tamanho e é o que o save guarda. Tamanho e peso saem de `ESPECIES.cm(sp,q)` e `ESPECIES.peso(sp,q)`.
+- Modos: `pesca` vende; `solta` só rende fama; `armadilha` e `coleta` nunca mordem anzol; `observar` nunca se pega. `cota` é uma por saída.
+- Rode `node testes/especies.js` sempre que mudar `especies.js` ou `ENVS`.
+- FishBase não permite uso comercial: antes de vender o jogo ou pôr anúncio, pedir autorização ou trocar a fonte dos números.
 
 ## Barco: corpo rígido
 - Quem quer mexer o barco soma força com `FP.barco.forca(x,y,z,fx,fy,fz)`: ponto a partir da origem do barco, eixos do mundo, newtons, vale só para o próximo passo. Nunca escreva em `FP.st`: ele é cópia de `FP.barco` para o desenho e para o resto do jogo.
