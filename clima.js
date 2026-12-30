@@ -5,6 +5,8 @@ const CLIMA=(()=>{
  const HORA=24/330,PASSO=.25,DIA=330;                             // horas do jogo por segundo, passo da simulação (s), segundos por dia
  const lim=(x,a,b)=>x<a?a:x>b?b:x,sv=(a,b,x)=>{const t=lim((x-a)/(b-a),0,1);return t*t*(3-2*t)},volta=a=>Math.atan2(Math.sin(a),Math.cos(a));
  let e=null,resto=0,url=null,forca={},vel=1,raios=[],ant={};
+ // por fora: tempestades que andam no mundo (temporal.js). por(a, dt) mexe em a e devolve true se tem uma por cima; aí a sorte daqui descansa. Lugar com frente fria de lá não sorteia a daqui
+ let por=null,dono=false,semFrente=false;
 
  // ---------- Sorte ----------
  // sorteio com estado salvo (eventos) e ruído que depende só da semente e do instante (tempo)
@@ -38,11 +40,11 @@ const CLIMA=(()=>{
  // chance por dia do jogo; s: segundos de sinal antes; d: duração (s); f: força; dir: de onde vem; x: alarme falso
  const SERRA=2.35;                                                // a trovoada de fim de tarde desce da Serra do Mar
  const firme=()=>sv(14,56,e.t);                                   // 0 na estreia, 1 depois de dois dias de jogo: temporal é raro no começo
- function tenta(b){const tem=k=>e.ev.some(v=>v.k==k),grande=e.ev.some(v=>v.k=='pancada'||v.k=='frente'||v.k=='trovoada'),q=PASSO/DIA,h=e.h,cansa=e.mau>60?0:1;const cria=(k,s,d,f,dir,x)=>e.ev.push({k,t:0,s,d,f,dir,x:!!x});
+ function tenta(b){const tem=k=>e.ev.some(v=>v.k==k),grande=e.ev.some(v=>v.k=='pancada'||v.k=='frente'||v.k=='trovoada'),q=PASSO/DIA,h=e.h,cansa=e.mau>60||dono?0:1;const cria=(k,s,d,f,dir,x)=>e.ev.push({k,t:0,s,d,f,dir,x:!!x});
   const bat=p=>sorte()<p*q;
   if(!grande&&cansa){
    if(bat(.55*(.35+b.I+b.N*.4)))cria('pancada',entre(9,22),entre(22,75),entre(.35,1)*(.55+.45*firme()),b.D+entre(-1.4,1.4),sorte()<.32);
-   else if(bat(.16*(.5+firme()*.5)))cria('frente',entre(18,40),entre(70,190),entre(.4,1)*(.5+.5*firme()),entre(2.6,3.9),sorte()<.12);
+   else if(!semFrente&&bat(.16*(.5+firme()*.5)))cria('frente',entre(18,40),entre(70,190),entre(.4,1)*(.5+.5*firme()),entre(2.6,3.9),sorte()<.12);
    else if(h>13.5&&h<18.5&&bat(9*(.12+.88*firme())*sv(.28,.75,b.I)))cria('trovoada',entre(14,38),entre(45,125),entre(.55,1),SERRA+(e.no||0)+entre(-.5,.5),sorte()<.25)}
   if(!tem('calmaria')&&!grande&&bat(.42))cria('calmaria',0,entre(35,130),1,0);
   if(!tem('neblina')&&h>3.6&&h<5.6&&bat(4.6*sv(.35,.75,b.U)))cria('neblina',0,entre(38,72),entre(.55,1),0);
@@ -66,12 +68,13 @@ const CLIMA=(()=>{
   // clima ruim cansa: depois de uns dois minutos seguidos ele cede sozinho
   const ruim=e.R>.4||e.V>9.5||e.F>.6;e.mau=lim(e.mau+(ruim?PASSO:-PASSO*.7),0,200);const alivio=1-.8*sv(110,165,e.mau);R*=alivio;F*=.3+.7*alivio;if(V>7)V=7+(V-7)*alivio;
   T=Math.max(T,sv(.5,.85,R)*sv(.5,.85,I)*.8)*alivio;
+  dono=false;if(por){const a={N,V,D,R,F,I,T,P,cort:null,raj:0};dono=!!por(a,PASSO);({N,V,D,R,F,I,T,P}=a);if(a.cort)cort=a.cort;rajada+=a.raj}
   for(const k in forca){const x=forca[k];if(k=='N')N=x;if(k=='V')V=x;if(k=='R')R=x;if(k=='F')F=x;if(k=='I')I=x;if(k=='D')D=x;if(k=='T')T=x;if(k=='U')U=x}
   const vai=(k,x,s)=>{e[k]+=(x-e[k])*(1-Math.exp(-PASSO/s))};
   vai('P',P,8);vai('U',U,14);vai('I',I,7);vai('N',lim(N,0,1),N>e.N?6:13);vai('V',V,V>e.V?5:9);vai('R',lim(R,0,1),R>e.R?3.5:7);vai('F',lim(F,0,1),12);vai('T',lim(T,0,1),4);e.D+=volta(D-e.D)*(1-Math.exp(-PASSO/7));e.D=volta(e.D);
   e.mol=lim(e.mol+(e.R*.05-.011*(1-e.R))*PASSO,0,1);e.raj=(e.raj||0)+(rajada-(e.raj||0))*.05;e.cort=cort;
   // raios: distância em km. Perto do temporal caem mais e mais perto
-  if((e.trov-=PASSO)<=0){const t=e.T;if(t>.012){const km=t<.12?entre(7,14):Math.max(.6,entre(1,11)*(1.25-t*.75));raios.push({km,a:(e.ev.find(v=>v.k=='trovoada')||{dir:e.D}).dir+entre(-.8,.8)*(1+t*2),x:sorte()});e.trov=t<.12?entre(5,11):entre(2.2,12)/(.35+t)}else e.trov=entre(2,5)}}
+  if((e.trov-=PASSO)<=0){const t=e.T;if(t>.012){const km=t<.12?entre(7,14):Math.max(.6,entre(1,11)*(1.25-t*.75));raios.push({km,a:(e.ev.find(v=>v.k=='trovoada')||{dir:e.cort?e.cort.dir:e.D}).dir+entre(-.8,.8)*(1+t*2),x:sorte()});e.trov=t<.12?entre(5,11):entre(2.2,12)/(.35+t)}else e.trov=entre(2,5)}}
 
  // ---------- Uso ----------
  function step(dt){if(!e)return;resto+=dt*vel;let n=0;while(resto>=PASSO&&n++<400){ant={N:e.N,R:e.R,F:e.F,V:e.V,D:e.D,T:e.T};tick();resto-=PASSO}}
@@ -80,5 +83,5 @@ const CLIMA=(()=>{
  const tipo=(x=e)=>x.T>.4&&x.R>.4?'tempestade':x.R>.1?'chuva':x.F>.45?'neblina':x.V<1?'calmaria':x.N>.6?'nublado':'sol';
  // gira a rosa dos ventos: na baía de verdade o norte é o norte. a: quanto somar ao rumo de costume (rad)
  function gira(a){if(!e||Math.abs((e.no||0)-a)<1e-6)return;const d=a-(e.no||0);e.no=a;e.D=volta(e.D+d);if(ant.D!==undefined)ant.D=volta(ant.D+d);for(const v of e.ev)if(isFinite(v.dir))v.dir+=d}
- return{inicia,salva,step,gira,tick,ruido,tipo,ja,get e(){return e},get agora(){return e?e.t+resto*HORA:0},get raios(){return raios},pega(){const r=raios;raios=[];return r},forca,sinc(h){if(e&&Math.abs(volta((h-e.h)*Math.PI/12))>.08)e.h=h},get vel(){return vel},set vel(v){vel=v},HORA,PASSO,sv,evento(k,o={}){e.ev=e.ev.filter(v=>v.k!=k);e.ev.push({k,t:0,s:k=='calmaria'||k=='neblina'||k=='sol'?0:15,d:60,f:1,dir:k=='trovoada'?SERRA+(e.no||0):e.D+1,x:false,...o})}}})();
+ return{inicia,salva,step,gira,tick,ruido,tipo,ja,get e(){return e},get agora(){return e?e.t+resto*HORA:0},get raios(){return raios},pega(){const r=raios;raios=[];return r},forca,sinc(h){if(e&&Math.abs(volta((h-e.h)*Math.PI/12))>.08)e.h=h},get vel(){return vel},set vel(v){vel=v},fora(f,sem){if(f!==undefined)por=f;semFrente=!!sem},HORA,PASSO,sv,evento(k,o={}){e.ev=e.ev.filter(v=>v.k!=k);e.ev.push({k,t:0,s:k=='calmaria'||k=='neblina'||k=='sol'?0:15,d:60,f:1,dir:k=='trovoada'?SERRA+(e.no||0):e.D+1,x:false,...o})}}})();
 if(typeof module!='undefined')module.exports=CLIMA;

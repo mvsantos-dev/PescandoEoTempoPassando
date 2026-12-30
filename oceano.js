@@ -51,8 +51,8 @@ class Ocean{
   const est=()=>({t:0,g:[0,1].map(()=>({tx:new Float32Array(N*N*4),sl:new Float32Array(N*N*4)}))});this.ea=est();this.eb=est();this.ec=est();this.B=new Float32Array(N*N*2);this.t=0;this.f=0;this.pas=1/20;this.fatia=0;this.des=false;this.cor=[0,0];
   this.rev=new Uint16Array(N);const b=Math.log2(N);for(let i=0;i<N;i++){let r=0;for(let j=0;j<b;j++)if(i>>j&1)r|=1<<(b-1-j);this.rev[i]=r}
   this.co=new Float32Array(N/2);this.si=new Float32Array(N/2);for(let i=0;i<N/2;i++){this.co[i]=Math.cos(2*Math.PI*i/N);this.si[i]=Math.sin(2*Math.PI*i/N)}this.amp=1;this.lam=1.1;this.que=0;
-  // ondulação de longe: três ondas [kx, kz, altura, fase]; so guarda frequência, k e as velocidades da água de cada uma
-  this.sw=[[0,.01,0,0],[0,.01,0,2.1],[0,.01,0,4.4]];this.so=this.sw.map(()=>({w:0,k:.01,ux:0,uz:0}));
+  // ondulação de longe: três ondas [kx, kz, altura, fase] e mais três de outra tempestade, que cruzam as primeiras. so guarda frequência, k e as velocidades da água de cada uma
+  this.sw=[[0,.01,0,0],[0,.01,0,2.1],[0,.01,0,4.4],[0,.01,0,1],[0,.01,0,3.3],[0,.01,0,5.2]];this.duas=false;this.so=this.sw.map(()=>({w:0,k:.01,ux:0,uz:0}));
   // der: quanto a corrente já levou a água, em metros. A onda viaja na água, então ela vai junto
   this.der={x:0,z:0};
   // carta do raso. ra: altura da onda do vento, quanto ela avançou (m), altura da ondulação, quanto ela avançou (m). rb: quebra, encurtamento da onda, vaivém e encurtamento da ondulação
@@ -86,7 +86,8 @@ class Ocean{
    // energia que a malha conseguiu representar contra a pedida: o que faltar por arredondamento volta aqui, aos poucos
    const E=this.c[0].E+this.c[1].E;if(E>0&&fim){const a=Math.max(.8,Math.min(1.3,1/Math.sqrt(64*E)));this.nor+=(a-this.nor)*(novo?1:.3)}}}
  // ondulação de longe: três ondas compridas somadas à malha. Vivem em coordenadas do barco; andar só soma fase
- longe(H,T,d,dt,dx,dz){const S=this.sw;for(let i=0;i<3;i++){const o=S[i],s=this.so[i],t=T*[1,1.11,.9][i],a=d+[0,.2,-.25][i],w=6.2832/t;let k=w*w/GRAV;for(let j=0;j<4;j++)k=w*w/(GRAV*Math.tanh(Math.max(.02,k*this.h)));k=Math.min(k,1);s.w=w;s.k=k;s.ux=w*Math.sin(a);s.uz=w*Math.cos(a);o[0]=Math.sin(a)*k;o[1]=Math.cos(a)*k;o[2]=H*.204;o[3]=(o[3]+w*dt+o[0]*dx+o[1]*dz)%6.28318530718}if(!this.raso)this.lo[12]=1/Math.tanh(Math.max(.05,this.so[0].k*this.h))}
+ // n=3 mexe no segundo conjunto. Sem altura, ele não custa nada
+ longe(H,T,d,dt,dx,dz,n=0){const S=this.sw;if(n)this.duas=H>.01;for(let i=0;i<3;i++){const o=S[i+n],s=this.so[i+n],t=T*[1,1.11,.9][i],a=d+[0,.2,-.25][i],w=6.2832/t;let k=w*w/GRAV;for(let j=0;j<4;j++)k=w*w/(GRAV*Math.tanh(Math.max(.02,k*this.h)));k=Math.min(k,1);s.w=w;s.k=k;s.ux=w*Math.sin(a);s.uz=w*Math.cos(a);o[0]=Math.sin(a)*k;o[1]=Math.cos(a)*k;o[2]=H*.204;o[3]=(o[3]+w*dt+o[0]*dx+o[1]*dz)%6.28318530718}if(!n&&!this.raso)this.lo[12]=1/Math.tanh(Math.max(.05,this.so[0].k*this.h))}
  // a corrente (m/s) leva a água, e a onda com ela
  leva(h,x,z){this.cor[0]=x;this.cor[1]=z;this.der.x+=x*h;this.der.z+=z*h}
 
@@ -162,7 +163,7 @@ class Ocean{
    if(!ult){qx=X-dx*la*a0;qz=Z-dz*la*a0;if(raso){a0=l[0]+l[2]*(qx-X)+l[3]*(qz-Z);W=l[1]+l[4]*(qx-X)+l[5]*(qz-Z)}sx=qx-this.der.x+ux*W;sz=qz-this.der.z+uz*W}}
   y*=am;ix*=am;iz*=am;vx*=iv*this.lam;vy*=iv;vz*=iv*this.lam;
   if(raso){const s=(ix*ux+iz*uz)*a0;ix=ix*a0+s*l[4]+y*l[2];iz=iz*a0+s*l[5]+y*l[3];y*=a0;vx*=a0;vy*=a0;vz*=a0}
-  const b0=l[6],Ws=l[7],cs=l[12];for(let i=0;i<3;i++){const s=this.sw[i],o=this.so[i],F=s[0]*x+s[1]*z+s[3]-o.k*Ws,sn=Math.sin(F),h=s[2]*b0,cs1=Math.cos(F)*h,u=h*sn*cs;y+=h*sn;ix+=cs1*s[0];iz+=cs1*s[1];vy+=cs1*o.w;vx-=u*o.ux;vz-=u*o.uz;if(raso){const p=s[2]*sn,q=cs1*o.k;ix+=p*l[8]-q*l[10];iz+=p*l[9]-q*l[11]}}
+  const b0=l[6],Ws=l[7],cs=l[12];for(let i=0,nl=this.duas?6:3;i<nl;i++){const s=this.sw[i],o=this.so[i],F=s[0]*x+s[1]*z+s[3]-o.k*Ws,sn=Math.sin(F),h=s[2]*b0,cs1=Math.cos(F)*h,u=h*sn*cs;y+=h*sn;ix+=cs1*s[0];iz+=cs1*s[1];vy+=cs1*o.w;vx-=u*o.ux;vz-=u*o.uz;if(raso){const p=s[2]*sn,q=cs1*o.k;ix+=p*l[8]-q*l[10];iz+=p*l[9]-q*l[11]}}
   if(this.on.length){const o=ONDA.soma(this.on,x,z,OFF.x-this.der.x,OFF.z-this.der.z,this.atr);y+=o[0];ix+=o[1];iz+=o[2];vx+=o[3];vy+=o[4];vz+=o[5]}
   r.y=y;r.ix=ix;r.iz=iz;r.vx=vx+this.cor[0];r.vy=vy;r.vz=vz+this.cor[1];return r}
 }

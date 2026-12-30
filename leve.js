@@ -7,7 +7,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec3 top,bot,w0,w1,lit,sunC,sd,md;uniform vec2 nu;uniform vec4 cort;uniform float arco,mol,tdo,aur,t,nightK,cover,rain,fog,flash,sunI,moonI,mph,wind,hs,turb;uniform sampler2D ru;
+uniform vec3 top,bot,w0,w1,lit,sunC,sd,md;uniform vec2 nu;uniform vec4 cort,ban;uniform float arco,mol,tdo,aur,t,nightK,cover,rain,fog,flash,sunI,moonI,mph,wind,hs,turb;uniform sampler2D ru;
 // t volta ao zero a cada 80 s e nu a cada 64: no pixel, número grande perde a precisão. Por isso as contas com t e nu fecham ciclo nesses valores
 // ru: ruído pronto. r e a: suave, g: em camadas, b: estrelas. São 64 células por lado
 float ns(vec2 p){return texture2D(ru,p*.015625).r;}
@@ -18,6 +18,9 @@ float by(vec2 p){return b2(p*.5)*.25+b2(p);}
 float brilho(vec3 d,vec3 l){vec3 q=d-l;return dot(q,q);}
 vec3 cortina(vec3 c,vec3 d){if(cort.w<=.01)return c;vec2 h=normalize(d.xz+1e-3);float a=acos(clamp(dot(h,cort.xy),-1.,1.)),l=atan(620./max(cort.z,60.))*.95+.12,g=smoothstep(l*1.3,l*.62,a)*cort.w;if(g<=0.)return c;
  float ri=fb(vec2(atan(h.x,h.y)*26.+d.y*5.,d.y*2.5+t*.8));vec3 k=mix(bot,vec3(.36,.41,.47)*mix(vec3(1.),lit,.6),.7)*(.62+ri*.42);return mix(c,mix(k,k*.7,smoothstep(.1,.45,d.y)),g*(.5+.42*smoothstep(.75,.0,d.y)));}
+// banco de nuvem de tempestade no horizonte: ban = direção (x,z), altura do topo e força. Direção zero: em volta toda, como no olho do furacão
+vec3 banco(vec3 c,vec3 d){if(ban.w<=.01||d.y<-.05)return c;vec2 h=normalize(d.xz+1e-3);float l=length(ban.xy),a=mix(1.,smoothstep(-.3,.85,dot(h,ban.xy)),step(.5,l)),n=fb(h*3.1+vec2(d.y*3.,t*.0125)),T=max(ban.z*a*(.66+.6*n),.001),g=smoothstep(T,T*.6,d.y)*ban.w*smoothstep(0.,.3,a);if(g<=0.)return c;
+ float y=clamp(d.y/T,0.,1.),m=fb(h*8.+vec2(d.y*11.,3.));vec3 k=mix(vec3(.13,.16,.2),vec3(.5,.55,.6),clamp((m-.3)*1.1*y+y*y*.22,0.,1.))*mix(vec3(1.),lit,.92);k=mix(k,bot*.72*mix(vec3(1.),lit,.5),(1.-smoothstep(0.,.32,y))*.55);return mix(c,k+flash*.3*m,g*.95);}
 vec3 iris(vec3 c,vec3 d){if(arco<=.01)return c;float x=(acos(clamp(dot(d,-sd),-1.,1.))-.7)/.052;if(x<0.||x>1.)return c;vec3 k=clamp(vec3(1.6-abs(x-.95)*3.6,1.35-abs(x-.52)*3.6,1.3-abs(x-.12)*3.4),0.,1.);return c+k*arco*.42*smoothstep(0.,.25,x)*smoothstep(1.,.8,x)*smoothstep(-.03,.05,d.y);}
 vec3 polar(vec3 c,vec3 d){if(aur<=.01||d.y<.02)return c;float a=atan(d.x,d.z),e=0.;vec3 k=vec3(0.);for(int i=0;i<2;i++){float f=float(i),b=.17+f*.15+.07*sin(a*2.3+f*2.+t*.1125)+.035*sin(a*5.7-t*.15+f),y=d.y-b,r=.35+.9*fb(vec2(a*2.6+f*1.3+y*.4,t*.0125+f*.3));float g=smoothstep(-.035,.0,y)*exp(-max(y,0.)*(7.-f*2.))*r;e=clamp(y*5.,0.,1.);k+=g*mix(vec3(.16,.95,.5),vec3(.5,.22,.8),e)*(1.-f*.35);}
  return c+k*aur*(1.-cover*.85)*smoothstep(-.55,.35,cos(a));}
@@ -26,7 +29,7 @@ vec3 ceu(vec3 d){float e=max(d.y,0.),s=brilho(d,sd);vec3 c=mix(bot,top,pow(clamp
  if(d.y>.015){vec2 p=d.xz/(d.y+.16)*1.15+nu;float n=fb(p)+fb(p*3.)*.22,th=.84-cover*.52,m=smoothstep(th,th+.2,n),sh=fb(p+sd.xz*.16);
   vec3 cl=mix(vec3(1.),mix(top,vec3(.34,.38,.45),.65),clamp(cover*.6+(sh-.42)*1.5,0.,1.));cl=cl*mix(vec3(1.),lit,.85)+sunC*sunI*exp(-s*5.)*.35;c=mix(c,cl,m*.94*smoothstep(.015,.12,d.y));}
  return mix(c,bot*mix(vec3(1.),lit,.35),clamp(fog*1.1-e*1.2,0.,.96));}
-vec3 sky(vec3 d,bool full){return cortina(ceu(d),d)+flash*.5;}
+vec3 sky(vec3 d,bool full){return cortina(banco(ceu(d),d),d)+flash*.5;}
 vec4 outc(vec3 c){float N=34.;return vec4(floor(clamp(c,0.,1.)*N+by(gl_FragCoord.xy)*.92)/N,1.);}
 `;
  const PROJ=`uniform mat3 C;uniform vec3 cp;uniform float ft,asp;vec4 proj(vec3 w){vec3 v=(w-cp)*C;const float n=.08,f=6000.;return vec4(v.x/(ft*asp),v.y/ft,(v.z*(f+n)-2.*f*n)/(f-n),v.z);}`;
@@ -35,21 +38,22 @@ vec4 outc(vec3 c){float N=34.;return vec4(floor(clamp(c,0.,1.)*N+by(gl_FragCoord
  if(nightK>.02&&D.y>.03){vec2 q=vec2(atan(D.x,D.z),asin(D.y))*.75;c+=smoothstep(.35,.8,texture2D(ru,q).b)*nightK*(1.-cover)*(.6+.4*sin(t*1.9635+q.x*90.));}
  float m=brilho(D,md);c+=vec3(.55,.66,1.)*moonI*(exp(-m*20.)*.22+exp(-m*200.)*.3);
  if(m<.0024&&nightK>.02&&md.y>-.05){vec3 r=normalize(cross(vec3(0,1,0),md)),u=cross(md,r);vec2 p=vec2(dot(D,r),dot(D,u))/.049;float l=dot(p,p);if(l<1.){vec3 n=vec3(p,sqrt(1.-l));float li=smoothstep(-.08,.16,dot(n,vec3(sin(mph),0.,-cos(mph))));float cr=ns(p*4.+3.);c=mix(c,vec3(.95,.95,.87)-smoothstep(.55,.7,cr)*.17,(li*.95+.05)*nightK*(1.-cover*.8));}}
- c=iris(cortina(c,D),D)+flash*(.35+.4*fb(D.xz*3.));gl_FragColor=outc(c);}`;
+ c=iris(cortina(banco(c,D),D),D)+flash*(.35+.4*fb(D.xz*3.));gl_FragColor=outc(c);}`;
  // costa e serra: um cilindro com a imagem já no lugar, em vez de procurar o ângulo em cada pixel
  const COSTA_V=`precision highp float;attribute vec2 a;${PROJ}uniform float v_tdo;varying vec2 u;varying vec3 d;void main(){float h=mix(v_tdo,1.,a.y),g=(a.x-.5)*6.28318;d=vec3(sin(g),tan((h-v_tdo)*.2332),cos(g));u=vec2(a.x,(1.-h)*.59375);gl_Position=proj(cp+d*900.);}`;
  const COSTA_F=COMUM+`uniform sampler2D pano;varying vec2 u;varying vec3 d;void main(){vec4 s=texture2D(pano,u);if(s.a<=.5)discard;vec3 D=normalize(d);float em=step(s.a,.9)*nightK;vec3 c=mix(s.rgb*mix(lit,vec3(1.25),em)*(1.+flash),bot*mix(vec3(1.),lit,.5),clamp((.1+fog*.8+rain*.3)*(1.-em*.6),0.,.95));gl_FragColor=outc(iris(cortina(c,D),D));}`;
- const MAR_V=`precision highp float;attribute vec3 a,d;attribute vec4 e;${PROJ}uniform vec2 v_off,v_wo,v_wv,v_LL,v_vn;uniform float v_mt;uniform vec3 v_swk;uniform float v_tv,v_fog,v_rain,v_som[16];uniform vec4 v_sw0,v_sw1,v_sw2,v_cort,v_nod;uniform float v_pix,v_wind;uniform mat3 v_Rb;uniform vec3 v_bp,v_ring,v_lampP;
+ const MAR_V=`precision highp float;attribute vec3 a,d;attribute vec4 e;${PROJ}uniform vec2 v_off,v_wo,v_wv,v_LL,v_vn;uniform float v_mt;uniform vec3 v_swk,v_swq;uniform float v_tv,v_fog,v_rain,v_som[16];uniform vec4 v_sw0,v_sw1,v_sw2,v_sw3,v_sw4,v_sw5,v_cort,v_nod;uniform float v_pix,v_wind;uniform mat3 v_Rb;uniform vec3 v_bp,v_ring,v_lampP;
 varying vec2 uv0,uv1,nA,nB,nC,nD,rg,lo;varying vec4 V,K,Q,M,E;
 ${ONDA.glsl('v_')}float sombra(vec2 p){float x=clamp(-dot(p,v_vn)/41.6+7.5,0.,14.99);int i=int(x);return mix(v_som[i],v_som[i+1],fract(x));}
 // a: lugar e quanto a ondulação avançou no raso. e: a carta do raso naquele ponto (altura e encurtamento da onda, quebra, altura da ondulação)
 void main(){vec2 p=a.xy;float r=distance(p,cp.xz),h2=e.w*2.55;float s0=dot(v_sw0.xy,p)+v_sw0.w-v_swk.x*a.z,s1=dot(v_sw1.xy,p)+v_sw1.w-v_swk.y*a.z,s2=dot(v_sw2.xy,p)+v_sw2.w-v_swk.z*a.z,k1=exp(-r/420.),k2=exp(-r/95.);lo=vec2(e.x*2.55,e.y*2.55-1.);
- vec4 ow=onda(p);vec3 wp=vec3(p.x+d.x,ow.x+d.y+(v_sw0.z*sin(s0)+v_sw1.z*sin(s1)+v_sw2.z*sin(s2))*h2,p.y+d.z);gl_Position=proj(wp);
+ vec4 ow=onda(p);vec3 l2=vec3(0.);if(v_sw3.z>0.){float s3=dot(v_sw3.xy,p)+v_sw3.w-v_swq.x*a.z,s4=dot(v_sw4.xy,p)+v_sw4.w-v_swq.y*a.z,s5=dot(v_sw5.xy,p)+v_sw5.w-v_swq.z*a.z;l2=vec3(v_sw3.xy*v_sw3.z*cos(s3)+v_sw4.xy*v_sw4.z*cos(s4)+v_sw5.xy*v_sw5.z*cos(s5),v_sw3.z*sin(s3)+v_sw4.z*sin(s4)+v_sw5.z*sin(s5));}
+ vec3 wp=vec3(p.x+d.x,ow.x+d.y+(v_sw0.z*sin(s0)+v_sw1.z*sin(s1)+v_sw2.z*sin(s2)+l2.z)*h2,p.y+d.z);gl_Position=proj(wp);
  vec3 vc=cp-wp;V=vec4(vc/max(length(vc),.01),v_cort.w*smoothstep(v_cort.z-25.,v_cort.z+45.,dot(p,v_cort.xy)));
  // o que é menor que um pixel vira brilho (ver a conta em primeira.js). E: borda da mancha, quanto disso, inclinação das rugas e espuma ao longe
  float pg=r*r*v_pix/max(cp.y-wp.y+.4,.7),c0=.12+.88/sqrt(1.+pg*pg/(v_LL.x*v_LL.x*.016)),c1=.1+.9/sqrt(1.+pg*pg/(v_LL.y*v_LL.y*.05));E=vec4(v_nod.w>.01?clamp(length(p-v_nod.xy)-v_nod.z,-60.,60.):60.,1.-exp(-pg*.22),sqrt((.003+.00512*min(v_wind,30.))*(1.-.5*k1*c0-.42*k2*c1)),k1);
  K=vec4(k1*c0,k2*c1,exp(-r/26.),clamp(1.-exp(-r/(1500./(1.+v_fog*42.+v_rain*7.))),0.,1.));float ld=distance(wp,v_lampP);
- M=vec4((v_sw0.xy*v_sw0.z*cos(s0)+v_sw1.xy*v_sw1.z*cos(s1)+v_sw2.xy*v_sw2.z*cos(s2))*k1*h2+ow.yz*k1,.5/(1.+ld*ld*.22),sombra(p));
+ M=vec4((v_sw0.xy*v_sw0.z*cos(s0)+v_sw1.xy*v_sw1.z*cos(s1)+v_sw2.xy*v_sw2.z*cos(s2)+l2.xy)*k1*h2+ow.yz*k1,.5/(1.+ld*ld*.22),sombra(p));
  vec3 q=(wp-v_bp)*v_Rb;Q=vec4(clamp(q.xz,-50.,50.),wp.y,max(e.z,ow.w));rg=clamp(wp.xz-v_ring.xy,-9.,9.);
  // a corrente leva a água sem parar: o que passa de uma volta inteira da textura sai aqui, antes de chegar ao pixel
  uv0=p/v_LL.x+fract(v_off/v_LL.x+v_mt);uv1=p/v_LL.y+fract(v_off/v_LL.y+v_mt);
