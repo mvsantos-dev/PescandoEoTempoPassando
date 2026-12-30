@@ -98,12 +98,14 @@ const PESCA=(()=>{
  function entrada(){const T=ROD.tip(),p=B.p;if(p[1]>-.08)return p;const t=clamp(T[1]/(T[1]-p[1]),.02,1);return[T[0]+(p[0]-T[0])*t,0,T[2]+(p[2]-T[2])*t]}
  // metros do ponto e até a beirada do casco, na direção de p
  const Q={x:0,z:0};
+ // posição no mundo (a partir do barco) vista nos eixos do barco: a proa quase nunca aponta para z
+ const noBarco=p=>{const h=NAV.h,s=Math.sin(h),c=Math.cos(h);return[p[0]*c-p[2]*s,p[1],p[0]*s+p[2]*c]};
  function borda(b,e,p){const n=Math.hypot(p[0]-e[0],p[2]-e[2])||1,s=(p[0]-e[0])/n,c=(p[2]-e[2])/n;let a=0,f=40;for(let i=0;i<9;i++){const m=(a+f)/2,x=e[0]+s*m,z=e[2]+c*m;if(z>b.za&&z<b.zf&&Math.abs(x)<hbf(b,z))a=m;else f=m}return a}
- function luta(dt){const h=FP.mao,R=[h.P[0]+h.D[0]*ROD.L,h.P[1]+h.D[1]*ROD.L,h.P[2]+h.D[2]*ROD.L],b=B3[S.boat],c=NAV.corrente(),p=B.p;pedras();
+ function luta(dt){const h=FP.mao,R=[h.P[0]+h.D[0]*ROD.L,h.P[1]+h.D[1]*ROD.L,h.P[2]+h.D[2]*ROD.L],b=B3[S.boat],c=NAV.corrente(),p=B.p,pb=noBarco(p);pedras();
   // barco maior: conta a distância a partir de quem segura a vara
-  const e0=S.boat?b.eye:[0,0,0],q0=borda(b,e0,p);B.C=[e0[0],e0[2],Math.max(0,q0-.7)];
+  const e0=S.boat?b.eye:[0,0,0],q0=borda(b,e0,pb),s=Math.sin(NAV.h),k=Math.cos(NAV.h);B.C=[e0[0]*k+e0[2]*s,e0[2]*k-e0[0]*s,Math.max(0,q0-.7)];
   // com o peixe perto, a pessoa anda até a beirada para enxergar a água. No bote, só se inclina para a frente
-  {const w=sv(9,4.5,B.dh),n=Math.hypot(p[0]-e0[0],p[2]-e0[2])||1,a=(q0-.1)*(S.boat?1:.65)*w/n,k=Math.min(1,dt*1.6);Q.x+=((p[0]-e0[0])*a-Q.x)*k;Q.z+=((p[2]-e0[2])*a-Q.z)*k}
+  {const w=sv(9,4.5,B.dh),n=Math.hypot(pb[0]-e0[0],pb[2]-e0[2])||1,a=(q0-.1)*(S.boat?1:.65)*w/n,k=Math.min(1,dt*1.6);Q.x+=((pb[0]-e0[0])*a-Q.x)*k;Q.z+=((pb[2]-e0[2])*a-Q.z)*k}
   if((B.tf=(B.tf||0)-dt)<0){B.tf=.2;B.fundo+=(fundo(p[0],p[2])-B.fundo)*.5}
   const fim=B.step(dt,{R,D:h.D,el:V.el,l:V.l*LADO,rec:G.held&&!rede,vx:c[0],vz:c[1]});B.mx=Math.max(B.mx,B.T);
   G.F.T=B.T/60;G.F.q=B.T/B.lim;G.F.stam=B.stam;G.F.mode=B.sai>.12?'pull':'rest';G.F.jump=B.ar>0?1:0;const e=entrada();G.az=Math.atan2(e[0],e[2]);G.D=Math.hypot(e[0],e[2]);
@@ -177,14 +179,14 @@ const PESCA=(()=>{
   if(G.st=='deck'){L.tp+=(-.62-L.tp)*Math.min(1,dt*3);L.base+=gira(-L.base-L.ty)*Math.min(1,dt*4);L.ty*=1-Math.min(1,dt*4);return}if(olha)return;
   const a=B?B.b:G.az;L.base+=gira(a-FP.st.yaw-L.base-L.ty)*k;L.ty*=1-k;
   // de barco alto se olha mais para baixo
-  const n=B?B.dh:G.D||10,b=B3[S.boat],al=B?clamp(Math.atan2(b.eye[1]+(S.boat?0:.46),Math.hypot(B.p[0]-b.eye[0]-Q.x,B.p[2]-b.eye[2]-Q.z)),.36,1.1):.42;L.tp+=(-al*(1-sv(2.5,10,n))+.36*sv(.45,1.2,V.el)*sv(2.5,7,n)-L.tp)*Math.min(1,dt*3.2)}
+  const n=B?B.dh:G.D||10,b=B3[S.boat],p=B&&noBarco(B.p),al=B?clamp(Math.atan2(b.eye[1]+(S.boat?0:.46),Math.hypot(p[0]-b.eye[0]-Q.x,p[2]-b.eye[2]-Q.z)),.36,1.1):.42;L.tp+=(-al*(1-sv(2.5,10,n))+.36*sv(.45,1.2,V.el)*sv(2.5,7,n)-L.tp)*Math.min(1,dt*3.2)}
  // a briga parou no meio (o barco afundou, a imagem caiu, a pessoa viajou): o peixe vai embora, mas continua por ali
  function limpa(){if(B&&!B.fim&&ficha&&!ficha.treino){const o=ficha;anota({sp:o.sp,kg:o.kg,m:'parou',t:B.t,mx:B.mx,f:o.fuga?1:0});foge(o,'parou',B.p)}if(ativa())G.st='idle';Q.x=Q.z=0;B=I=r=rede=conves=pend=null;arma=false;SND.canta(0,true)}
  // o barco andou: o que está na água fica para trás
  function move(dx,dz){if(I){I.x-=dx;I.z-=dz}if(B){B.p[0]-=dx;B.p[2]-=dz}}
- // força na ponta da vara, em newtons, e o quanto a linha puxa o barco (aceleração, com 330 kg de barco e gente)
+ // força na ponta da vara, em newtons, e a mesma força como vetor: é ela que puxa o barco, na direção do peixe (t: ponta da vara)
  const forca=()=>{if(B)return B.T;if(I)return(r?r.puxa:0)+(I.tenso?.12+(seg?.5:0):.03)+(puxou>.12?5:0);return 0};
- function reboca(){if(!B||B.T<4)return null;const u=[B.p[0],B.p[2]],n=Math.hypot(...u)||1,f=B.T/330;return[u[0]/n*f,u[1]/n*f]}
+ function reboca(t){if(!B||!(B.T>0))return null;const u=[0,1,2].map(i=>B.p[i]-t[i]),f=B.T/(Math.hypot(...u)||1);return u.map(v=>v*f)}
  const folga=()=>B?B.folga:I&&!I.tenso&&!(r&&r.puxa>.3)?.5:0;
 
  // ---------- Desenho ----------

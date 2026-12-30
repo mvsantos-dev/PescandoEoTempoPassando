@@ -14,10 +14,11 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `mar.js`: estado do mar (`MAR`): altura, período e direção da onda do vento e da ondulação de longe, pista por direção, corrente, raso e limites de quebra. Não usa tela.
 - `oceano.js`: oceano FFT na CPU (classe `Ocean`) com espectro JONSWAP, carta do raso, a água num ponto (`oc.agua`), malhas 3D dos barcos e dos itens.
 - `fisica.js`: vento (`WIND`), linha Verlet (`Rope`), vara como viga elástica (`ROD`, ajustes em `ROD_FIS`), objetos do convés (`LOOSE`), itens boiando (`FLOATS`).
+- `casco.js`: o barco como corpo rígido (`CASCO`): 24 pontos de empuxo, massa, centro de gravidade, inércia, arrasto, vento e a água de dentro. Não usa tela; roda no node.
 - `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
 - `leve.js`: imagem leve (`LEVE`): shaders, malha do mar e ruído para WebGL 1 com pouca precisão. Só entra se a completa não abrir ou se for escolhida em Ajustes. Mudou algo visual em `primeira.js`? Mude aqui também.
-- `primeira.js`: render em primeira pessoa (`FP`), movimento do casco, câmera e foco do E.
-- `remo.js`: barco a remo (`NAV`): remos, física do casco, deriva, âncora, água no barco e a troca entre remar e pescar.
+- `primeira.js`: render em primeira pessoa (`FP`), passo do casco (`motion`, que chama `casco.js`), câmera e foco do E.
+- `remo.js`: barco a remo (`NAV`): remos e âncora como forças no casco, encosto nas pedras, esteira, água no barco e a troca entre remar e pescar.
 - `pontos.js`: pontos de pesca invisíveis e cenário de perto (`LUGAR`): qualidade por maré e hora, esfriamento, abrigo do vento, colisão.
 - `briga.js`: a briga nova em newtons (`Briga`, `BRIGA`): peixe com massa e planos, linha, freio, desgaste, faixa verde e motivos da perda. Não usa tela; roda no node.
 - `mordida.js`: isca na água, desconfiança, mordida de cada espécie, mordida falsa e o resultado da fisgada (`MORDIDA`). Não usa tela; roda no node.
@@ -32,6 +33,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `painel.js`: painel de teste do clima, só com `?painel` ou Ctrl+Alt+C.
 - `api/turn.js`: função da Vercel que entrega o passe do servidor intermediário (TURN).
 - `testes/`: `node testes/mar.js` mede a altura e o período na água gerada contra o JONSWAP, mais pista, corrente, raso, mudança de vento, interpolação e coerência da água (perto de 1 minuto; rode sempre que mudar `mar.js` ou `oceano.js`); `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
+- `node testes/barco.js`: flutuação, períodos, perda de energia, peso da pessoa e da água, remo, âncora, temporal e custo do casco (cerca de 30 s). Rode sempre que mudar `casco.js`, `remo.js` ou as medidas em `B3`. Também serve de bancada: `require` devolve o barco com o `remo.js` de verdade.
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
@@ -94,6 +96,16 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - `oc.agua(x,z)` (ou `FP.agua`) é a única porta da física para a água: `y` altura, `ix` e `iz` inclinação, `vx`, `vy` e `vz` velocidade da superfície com a corrente. O objeto devolvido é reaproveitado: guarde os números. `FP.height` é só o `y` dela.
 - A corrente leva a malha junto (`oc.leva`, soma em `oc.der`). Quem lê a malha usa `OFF` menos `oc.der`; no desenho isso já vem em `off`.
 - A mesma conta da água existe em três lugares: `oc.agua`, `SEA_V` (`primeira.js`) e `LEVE.mar`. Mudou uma, mude as três, senão o barco balança numa água que não é a da tela. `mt` é o meio ponto que alinha a textura com a física.
+
+## Barco: corpo rígido
+- Quem quer mexer o barco soma força com `FP.barco.forca(x,y,z,fx,fy,fz)`: ponto a partir da origem do barco, eixos do mundo, newtons, vale só para o próximo passo. Nunca escreva em `FP.st`: ele é cópia de `FP.barco` para o desenho e para o resto do jogo.
+- `y=0` é a linha d'água do desenho com o barco carregado. O calado sai do peso. O período natural de cada barco é `per` (`B3`, em `oceano.js`): dele sai a massa de água que o casco leva junto.
+- `G.bail` (0 a 1) é água de verdade: pesa, afunda o bote e corre para o lado baixo.
+- A âncora aguenta até `SEGURA` newtons e depois garra (`NAV.garra`), sem texto: percebe-se pelo rangido e pelo barco andando.
+- Só o bote anda e gira. Os outros barcos ficam no lugar e balançam pela mesma física.
+- `S.sway` (Balanço do barco) só entra no desenho, em `suave` (`primeira.js`). A física sempre usa o balanço inteiro. `CABECA` é a parte do balanço que a câmera segue.
+- `PESCA.Q` está nos eixos do barco; peixe e isca estão nos eixos do mundo. Para passar de um para o outro, `noBarco` (`pesca.js`).
+- Números marcados como "ajuste do jogo" em `casco.js` e `remo.js` não vieram de fonte.
 
 ## Mundo e clima
 - O barco fica sempre na origem. Andar muda `OFF` (`oceano.js`); o que está no mundo é desenhado menos `OFF`. `oc.agua(x,z)` recebe posição a partir do barco.
