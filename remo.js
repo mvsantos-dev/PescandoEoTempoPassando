@@ -90,7 +90,7 @@ const NAV=(()=>{
  // bo: respingo acima da água lisa, em metros. Só existe com onda: no mar liso, o bote inclinado pelo peixe não enche. O barco cheio já afunda por conta própria (casco.js), e isso é descontado aqui.
  let cheio=0;function alaga(dt){if(!pode()||G.st=='menu'||G.st=='trip'){cheio=0;return}const b=B3[0],bo=.35*clamp(MAR.total()*(1-.6*LUGAR.abrigo)/.3,0,1)-.1*(G.bail||0);let ex=0;for(const d of[-1,1])for(const z of[-1,.2,1.4]){const p=noMundo([d*b.b,b.s0+.02,z]);ex+=Math.max(0,FP.agua(p[0],p[2]).y+bo-p[1])}
   if(ex>.02){G.bail=Math.min(1,(G.bail||0)+Math.min(ex,.6)*.25*(anc?.42:1)*dt);if(Math.random()<dt*7){const d=Math.random()<.5?-1:1,p=noMundo([d*b.b,b.s0+.1,rnd(-1,1.6)]);FP.pinga(p,[rnd(-1,1),rnd(.8,2),rnd(-1,1)],.6)}}
-  cheio=G.bail>.985?cheio+dt:0;if(cheio>14&&!G.modal){cheio=0;G.st='trip';fade(()=>{G.f=G.o=G.F=null;G.hot=false;G.st='idle';S.pos=null;comeco();anc=null;remo=G.remo=false;e=0;G.hs=null;FLOATS.list=[];SIN.limpa();G.bail=.2;toast('Outro pescador rebocou seu barco. Nada se perdeu.')})}}
+  cheio=G.bail>.985?cheio+dt:0;if(cheio>14&&!G.modal){cheio=0;G.st='trip';fade(()=>{G.f=G.o=G.F=null;G.hot=false;G.st='idle';S.pos=null;comeco();anc=null;remo=G.remo=false;e=0;G.hs=null;FLOATS.list=[];SIN.limpa();G.bail=.2;toast('Outro pescador rebocou seu barco. Nada se perdeu.')},MARGEM.on&&BAIA.chama(...MARGEM.comeco(S.spot)))}}
  function step(dt){if(dt<=0)return;if(remo&&!pode()){remo=G.remo=false}e+=((remo?1:0)-e)*Math.min(1,dt*5);if(remo&&e>.985)e=1;if(!remo&&e<.012)e=0;
   const tw=keys.w||keys.a||keys.d;if(G.w0){if(!tw&&!G.modal&&G.st=='idle')G.w0=false}   // a tecla da vara ainda apertada no fim da briga não pega os remos
   else if(!remo&&pode()&&G.st=='idle'&&!G.modal&&tw)modo(true);
@@ -98,7 +98,7 @@ const NAV=(()=>{
   ui-=dt;if(ui<0){ui=.2;bt.hidden=!pode();const t=remo?'Pescar':'Remar';if(bt.textContent!=t)bt.textContent=t}}
  // no mapa de verdade o barco volta para onde estava; nos outros lugares começa no meio
  function comeco(){if(MARGEM.on){const p=MARGEM.inicio();OFF.x=p[0];OFF.z=p[1];casco().zera(p[2]);MARGEM.limpaCor()}else{OFF.x=OFF.z=0;casco().zera()}}
- function reset(){LUGAR.monta();const l=S.env+'/'+S.spot+(MARGEM.on?'/real'+(S.boat?1:0):'');if(l==lugar)return;lugar=l;comeco();anc=null;remo=G.remo=false;e=0;SIN.limpa()}
+ function reset(){LUGAR.monta();const l=MARGEM.on?'real'+(S.boat?1:0):S.env+'/'+S.spot;if(l==lugar)return;lugar=l;comeco();anc=null;remo=G.remo=false;e=0;SIN.limpa()}
  // o save mudou ou a pessoa pediu para voltar: o próximo reset põe o barco no começo de novo
  const esquece=()=>{lugar=''};
 
