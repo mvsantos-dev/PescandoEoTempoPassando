@@ -1,6 +1,137 @@
-# Oceano gráfico | Da água turva de Paranaguá à arrebentação e ao alto-mar
+# Oceano mundial | Ondas gigantes, furacões e pesca em primeira pessoa
 
 **Como ler** — M indica observação ou ensaio publicado. E indica estimativa ou inferência, com hipóteses. T indica teoria, método ou referência técnica. D indica proposta de design. NF indica dado não encontrado nas fontes consultadas. Os números entre colchetes remetem às fontes no fim deste arquivo.
+
+## Direção principal · aventura em um oceano mundial
+
+**D · Decisão de projeto.** O jogo começa numa baía fictícia inspirada no sul do Brasil. A identidade vem do mangue, das serras, das comunidades pesqueiras, dos rebocadores e dos grandes navios que atravessam o horizonte. O clima segue uma campanha de aventura. Desde a primeira saída pode haver uma tempestade no horizonte, ondas quebrando na barra e a escolha de atravessar ou continuar pescando em águas interiores. O jogador vê cedo o oceano que vai conquistar.
+
+A geografia funciona por áreas navegáveis. Dentro da baía o vento ganha força por trechos, atrás da ilha há abrigo parcial e na passagem já entram séries maiores. Do outro lado uma ondulação longa pode esconder o barco de um amigo. Uma tempestade avança pelo mapa e continua se movendo mesmo que o jogador permaneça no porto. A campanha pode antecipar a visita a águas tropicais. No modo livre, qualquer região pode receber um evento escolhido, inclusive um furacão na baía fictícia. Identificar essa liberdade como cenário de aventura.
+
+### Três maneiras de jogar o mesmo mundo
+
+|D · Modo|O que muda|O que permanece|
+|---|---|---|
+|Expedição|Região e estação restringem o conjunto de eventos. Previsão disponível antes de sair. Mais intervalos de pesca tranquila.|A água pode continuar agitada quando para de chover.|
+|Aventura, padrão recomendado|Frentes mais frequentes, deslocamentos encurtados no mapa, áreas alternativas e contratos opcionais de mar severo.|O casco, a espuma e a linha encontram a mesma crista no mesmo lugar.|
+|Tempestade livre|Escolher o barco, a visibilidade, o evento e o ponto de início. Permitir repetir a mesma sequência sem perder progresso.|O painel identifica assistência de estabilidade e exageros cinematográficos.|
+
+**D** Acelerar a chegada de um sistema meteorológico no mapa é uma concessão de tempo. Acelerar as ondas na mesma proporção faria o casco e a câmera reagirem como brinquedos. Conservar os segundos físicos durante a manobra. Uma transição de viagem pode adiantar a previsão e a posição da tempestade, com aviso antes da confirmação.
+
+## As referências extremas que definem a escala
+
+|Estado e origem|Dado físico|Leitura para o jogo|
+|---|---|---|
+|M · Ucluelet, Pacífico canadense, novembro de 2020 [15–16]|Uma boia registrou uma onda individual de 17,6 m.|É a altura vertical de vale a crista. Não elevar toda a superfície em 17,6 m nem colocar todas as cristas nessa altura.|
+|M · Furacão Sam, Atlântico, 30 de setembro de 2021 [17]|O veículo de superfície sem tripulação mediu vento sustentado de até 40,5 m/s em média de 1 min, rajadas de até 56,5 m/s e ondas acima de 14,2 m. Permaneceu em vento de força de furacão por cerca de 2 h.|A medição é local. Não equivale à velocidade máxima de todo o ciclone. O veículo científico não demonstra que uma lancha sobreviveria.|
+|T · Olho de ciclone tropical [18]|Diâmetro típico de 32–64 km segundo a NOAA. A parede concentra condições violentas. Dentro do olho o vento pode diminuir muito.|Uma breve abertura de céu entre bandas funciona melhor para um encontro curto. Reservar a travessia do olho para uma sequência especial.|
+|T · Categoria de furacão [19]|A escala Saffir–Simpson classifica pelo vento máximo sustentado. Categoria 1 começa em 119 km/h e categoria 5 em 252 km/h.|A categoria não determina altura de onda, chuva, visibilidade ou inundação. Avaliar esses efeitos separadamente.|
+|T · Trovoadas sobre água [20]|Podem produzir rajadas, giro de vento, chuva torrencial, raios, trombas e mudança rápida do mar.|Uma ameaça local pode afetar uma metade da baía enquanto ainda há sol na outra.|
+
+**E · Por que comprimir a travessia.** Um olho hipotético de 40 km passando por um ponto fixo a 20 km/h, com travessia pelo centro e movimento uniforme, levaria 2 h para passar. O diâmetro cabe na faixa de [18]. A velocidade de translação é hipótese de teste, independente do vento. **D** Mostrar essa passagem em 2 min comprime o tempo em 60 vezes. Indicar a passagem de tempo no relógio da viagem ou assumir explicitamente o modo cinematográfico. O período das ondas continua em segundos reais durante o controle do barco.
+
+## O mar que o jogador vai enfrentar
+
+**D · Valores iniciais para teste de diversão.** Todos os intervalos da próxima tabela são propostas autorais, em águas suficientemente profundas. Hs é a altura significativa do conjunto, Tp é o período do pico espectral. Não são previsões, garantias de segurança, climatologia brasileira ou uma conversão entre vento e onda. Os limites servem para criar contrastes. Ver dispersão e variância em [5–8].
+
+|Cenário|Hs (m)|Tp (s)|Decisão oferecida|
+|---|---:|---:|---|
+|Enseada e mangue|0,10–0,35|2–4|Observar o deslocamento da isca, aproveitar o abrigo ou sair atrás do cardume.|
+|Boca da baía|0,6–1,2|5–8|Esperar o intervalo entre séries ou pescar por dentro.|
+|Costa exposta|1,2–2,5|7–11|Escolher deriva, deslocamento e duração da parada.|
+|Mar grosso em rota oceânica|3–5|9–13|Proteger a carga ou abandonar parte da operação de pesca.|
+|Tempestade oceânica|6–9|11–16|Desviar, retornar ou aceitar resgate. Priorizar controle da embarcação.|
+|Missão extrema opcional|9–12|13–18|Pilotar embarcação especializada em sequência assistida ou acompanhar um veículo remoto.|
+
+**E · Como fazer duas ondas de mesma altura parecerem diferentes.** Para testes com ondas regulares independentes de 2 m, em água profunda, a fórmula L = gT²/(2π) de [5] fornece 39,0 m de comprimento para 5 s e 224,8 m para 12 s. A razão altura/comprimento fica em 0,051 e 0,0089. A primeira é mais de cinco vezes mais íngreme. A segunda pode levantar a embarcação devagar e revelar um horizonte novo. Alterar somente a altura perde essa diferença.
+
+**D · O que evitar.** Nenhuma dessas faixas é uma regra automática de naufrágio por comprimento do barco. Uma lancha pequena pode ser apresentada à parede de uma tempestade da segurança relativa de um porto. Em mar extremo, oferecer câmera de boia, embarcação de pesquisa ou missão com assistência identificada. Não vender a travessia de furacões por barcos pequenos como navegação realista.
+
+## Encontros que mudam a pescaria
+
+As combinações abaixo são **D**, apoiadas nas referências de ondas [5–11], ciclone [17–19], tempestades [20], trombas [21] e aparência do mar sob vento [22]. São alternativas de jogo, sem valor de instrução para navegação real.
+
+|Evento e região sugerida|O que o jogador percebe primeiro|Auge e escolha|O que fica depois|
+|---|---|---|---|
+|Rajada na baía inicial|Uma faixa escura enruga a água e avança lateralmente.|A deriva muda durante o recolhimento. Terminar a briga ou recolher o equipamento.|Folhas e espuma continuam cruzando o antigo ponto de pesca.|
+|Cortina de chuva tropical|Uma ilha desaparece por partes.|A costa some. Usar instrumentos ou esperar a passagem em abrigo.|O horizonte reaparece antes de o balanço cessar.|
+|Trovoada noturna|O clarão recorta o perfil das ondas antes do trovão.|A pescaria é interrompida. O mapa oferece um retorno antecipado.|A iluminação do porto volta a ser referência.|
+|Tromba-d’água em arquipélago|Spray giratório sobre o mar. O funil pode ser pouco visível [21].|A rota curta fica comprometida. Escolher um desvio ou perder a janela do contrato.|A trilha de chuva ainda reduz a visibilidade.|
+|Ondulação de tempestade distante|Séries longas chegam sob céu limpo.|O banco antes tranquilo começa a quebrar. Reavaliar a saída.|A ondulação chega a costas diferentes em horários diferentes.|
+|Mar cruzado no Atlântico|O brilho revela duas direções de crista.|Balanço lateral se soma ao movimento de proa. Mudar de área para recuperar precisão de pesca.|A ondulação anterior persiste sob o vento novo.|
+|Mar contra corrente na barra|As cristas se aproximam numa faixa da passagem.|A travessia perde regularidade. Aguardar ou escolher o canal alternativo do mapa.|A janela muda com a corrente.|
+|Onda anômala no Pacífico Norte|Uma crista se destaca tardiamente. Nenhum sinal precursor infalível.|A proa do barco à frente some. Interromper a atividade e assumir controle.|Equipamento solto muda de lugar. O mar de fundo continua.|
+|Banda externa de furacão no Caribe|Boletim, pressão em queda e arco de nuvens.|A chuva bloqueia uma das rotas. Antecipar a volta ou trocar de porto.|Uma abertura de céu oferece visibilidade temporária.|
+|Parede do olho em missão científica|O ruído do vento encobre a chuva e as cristas perdem contorno no spray.|Escolher a próxima leitura do veículo remoto antes de perder o enlace.|O registro pode ser parcial e ainda render progresso.|
+|Olho e segunda parede|O vento cai, a luz muda e as ondas continuam atravessando o quadro.|Avaliar o tempo restante de transmissão e salvar dados.|O vento volta com direção diferente conforme a trajetória.|
+|Ressaca após a passagem|Céu claro sobre arrebentação muito maior que na ida.|O porto de origem está indisponível no cenário. Desembarcar em outro porto ou aguardar.|Uma rota comercial temporária dá valor à autonomia.|
+|Nevoeiro com tráfego|O navio desaparece antes de seu som.|Escolher entre cancelar a operação e depender de instrumentos disponíveis.|A esteira alcança o barco quando a silhueta já sumiu.|
+|Temporal com carga à deriva|Objetos aparecem e somem entre cristas.|Marcar a posição de destroços ou seguir viagem.|A próxima saída inclui uma busca opcional na área.|
+
+## Três cenas prontas para testar
+
+**D · Todos os tempos, recompensas e frequências a seguir são de jogo.** Não são durações meteorológicas medidas. As etapas podem terminar antes se o jogador tomar outra rota. O tempo de cada cena soma apenas os trechos em que o jogador mantém controle ou observa a ação.
+
+### Primeiro susto na baía · 90 s
+
+|Tempo de cena|Acontecimento e controle|
+|---|---|
+|0–15 s|O jogador está fisgando um peixe. Uma faixa de vento se aproxima e o áudio de folhas chega pelo lado da ilha.|
+|15–35 s|Uma embarcação menor retorna. A chuva apaga a metade distante da costa. Um caminho por trás da ilha continua aberto.|
+|35–55 s|A corrente leva a linha para perto do casco e a rajada acelera a deriva. O jogador decide se larga a captura para assumir o leme.|
+|55–75 s|Se buscou abrigo, a chuva continua batendo forte, mas a agitação local diminui. Se ficou exposto, a perda possível se limita à captura nessa apresentação.|
+|75–90 s|O motor de outro barco reaparece no áudio. Espuma presa à margem mostra o novo sentido da deriva.|
+
+### A onda que esconde o horizonte · 45 s
+
+|Tempo de cena|Acontecimento e controle|
+|---|---|
+|0–12 s|O mar já está alto. Um barco distante serve de referência, com o tamanho aparente variando entre cristas.|
+|12–18 s|A referência desaparece atrás da frente maior. A câmera permanece livre. O modo acessível indica a direção do perigo.|
+|18–25 s|O vale escurece a visão, a crista corta o céu e o som do casco acompanha o contato. Uma tomada remota pode usar os 17,6 m de [15].|
+|25–35 s|Objetos se deslocam conforme o movimento do convés. O jogador recupera instrumentos e pode solicitar resgate.|
+|35–45 s|A outra embarcação reaparece. O vento permanece igual. A perturbação passou sem encerrar o estado de mar.|
+
+**D** No barco inicial, enquadrar esse evento à distância. Se a campanha permitir impacto direto com sobrevivência garantida, registrar a assistência. Nunca disparar a perda irreversível de todo o progresso por uma surpresa sem decisão prévia. **NF** As fontes não oferecem uma antecipação visual universal de 6 s. É uma janela de acessibilidade proposta para a cena.
+
+### Furacão em expedição · 8 min de jogo
+
+|Tempo|Etapa|Decisão|
+|---|---|---|
+|0–90 s|No porto o boletim desloca a área crítica sobre a rota de volta.|Sair para o lado protegido, remarcar ou operar o veículo científico.|
+|90–210 s|A primeira banda cobre o campo de visão por setores.|Escolher o ponto de recuperação e guardar os primeiros dados.|
+|210–300 s|A câmera remota alcança a parede. Água cobre a lente e o horizonte desaparece por trechos.|Priorizar transmissão imediata ou manter a observação.|
+|300–420 s|Travessia do olho com relógio de viagem acelerado.|Ler o mar residual e avaliar se os dados já justificam a volta.|
+|420–480 s|O vento volta e a equipe encerra o enlace.|O resultado depende do material enviado. A ressaca continua na próxima saída.|
+
+**D · Alternativa para quem quer pilotar.** Na mesma missão, permitir assumir o barco de apoio na periferia da tempestade durante todo o trecho remoto. A tela do drone fica no painel. As duas posições têm vento e ondas próprios. Controlar o barco exige decidir quando deixar de olhar a tela e observar a próxima série. O jogador também pode escolher uma travessia extrema assistida em modo livre.
+
+## Frequência, progresso e dificuldade
+
+|D · Ponto de partida para teste|Regra de experiência|
+|---|---|
+|Primeira saída|Oferecer 1 mudança de tempo visível e reversível, com a possibilidade de observá-la do abrigo.|
+|Cada 15–25 min de navegação ativa|Sortear uma oportunidade de mudança local quando o clima permitir. Pode cruzar ao longe.|
+|Cada 60–90 min de campanha|Oferecer uma rota opcional de mar severo. Se o jogador recusou, manter a alternativa de pesca normal.|
+|Após uma emergência|Reservar pelo menos 10 min sem outra emergência forçada, salvo escolha explícita de continuar na tempestade.|
+|Onda anômala extrema|Na campanha, limitar a 1 encontro direto por 4 h de navegação e exigir exposição voluntária. É um teto de repetição, sem garantia de ocorrência.|
+|Furacão completo|Vincular a uma expedição anunciada. Permitir repetição imediata fora da economia da campanha.|
+
+**D · Progressão.** No barco pequeno a habilidade valiosa é reconhecer rotas e escolher abrigo. Na lancha costeira, autonomia e espaço permitem trocar de porto. No pesqueiro de convés protegido, drenagem, arrumação da carga, instrumentos e redundância ampliam as opções. Na expedição oceânica a tripulação pode recolher aparelhos e operar sensores. Manter as vantagens do barco leve nos canais rasos. O barco grande não ganha imunidade.
+
+**D · Recompensas.** Valorizar previsão acertada, captura entregue, registro de um evento, retorno antecipado e equipamento preservado. Um contrato pode pagar pelo registro parcial da tempestade. Evitar bônus universal de peixes raros durante furacões. O risco altera acesso, custo, visibilidade e oportunidade. A resposta biológica depende da espécie.
+
+### O que testar antes de aumentar as ondas
+
+- Comparar a mesma missão com previsão cedo e tarde. Registrar se o jogador consegue explicar o que poderia ter feito diferente.
+- Medir tempo real de pesca, interrupções por clima, frequência de abandono e rotas escolhidas. Se a maioria só espera no porto, oferecer áreas de pesca protegidas antes de reduzir a tempestade inteira.
+- Repetir uma travessia com horizonte estabilizado e vibração reduzida. O jogador ainda deve reconhecer uma crista perigosa pelo casco, som e instrumentos.
+- Cortar para a vista da boia e voltar. Confirmar que a onda não renasce, a tempestade mantém posição e o nível de dificuldade não depende da direção da câmera.
+- Separar em cada revisão o que mudou na altura física, no spray, no áudio, no tempo de previsão e na assistência. Para aumentar o medo, testar primeiro a ocultação do horizonte e a falta temporária de referências. Assim é possível preservar a física.
+
+## Base técnica para todos os mares
+
+A seção local a seguir é uma comparação de campo para o início da campanha. Não limita clima, cor, altura máxima ou regiões do restante do jogo. As equações posteriores servem para testar o comportamento da água em diferentes cenários. Em mar extremo, a teoria linear perde precisão perto de cristas íngremes e da quebra. Não extrapolar seus exemplos para calcular sobrevivência ou danos.
 
 ## A pergunta que a imagem precisa responder
 
@@ -51,7 +182,7 @@ Em primeira pessoa, a água é o instrumento que o jogador usa para perceber rum
 |Ondas intermediárias|T · Deslocamento horizontal e vertical de Gerstner [9]|D · Cristas mais agudas, vales arredondados. Se a superfície dobrar sobre si mesma em mar normal, revisar a declividade.|
 |Rugas pequenas|T · Separação entre geometria e normais de iluminação [9]|D · O brilho responde ao vento perto do barco. Rugas menores que um pixel alteram a distribuição dos reflexos ao longe.|
 |Quebra localizada|T · Frente com volume e projeção para a frente, como na apresentação de Malan [14]|D · Reservar o tratamento de superfície dobrada para a região da quebra. Conferir o interior visível da onda a partir da altura dos olhos.|
-|Impactos e esteira|D · Perturbações locais sobre o mesmo estado de mar|A bóia, a linha, o reflexo e o casco usam a mesma elevação relevante no mesmo instante.|
+|Impactos e esteira|D · Perturbações locais sobre o mesmo estado de mar|A boia, a linha, o reflexo e o casco usam a mesma elevação relevante no mesmo instante.|
 
 **T** Na convenção de [9], a soma das contribuições Qᵢ kᵢ Aᵢ, com Qᵢ controlando a horizontalidade, Aᵢ a amplitude em metros e kᵢ o número de onda em rad/m, deve permanecer no máximo em 1 para evitar laços no conjunto de Gerstner. Não transportar esse limite para fórmulas com outra normalização. Uma superfície que atribui uma única altura a cada posição horizontal não representa o teto de uma onda tubular [9,14].
 
@@ -162,3 +293,27 @@ https://farside.ph.utexas.edu/teaching/315/Waves/node86.html
 
 **[14]** Malan, Advances in Real-Time Rendering, SIGGRAPH 2022. Água e arrebentação em Horizon Forbidden West.  
 https://advances.realtimerendering.com/s2022/SIGGRAPH2022-Advances-Water-Malan.pdf#page=2
+
+**[15]** MarineLabs. Medição por boia em Ucluelet, Colúmbia Britânica.  
+https://marinelabs.io/marinelabs-coastaware-measures-a-record-breaking-rogue-wave/
+
+**[16]** Gemmrich e Cicon, Scientific Reports. Mecanismo e previsão probabilística do evento extremo. Referência do estudo associado, com o valor numérico consultado em [15].  
+https://www.nature.com/articles/s41598-022-05671-4
+
+**[17]** NOAA Pacific Marine Environmental Laboratory. Observações do Saildrone no furacão Sam.  
+https://www.pmel.noaa.gov/news-and-media/highlights/when-saildrone-met-hurricane-sam
+
+**[18]** NOAA JetStream. Estrutura do ciclone tropical, bandas de chuva, olho e parede.  
+https://www.noaa.gov/jetstream/tropical/tropical-cyclone-introduction/tropical-cyclone-structure
+
+**[19]** National Hurricane Center. Escala Saffir–Simpson e seus limites.  
+https://www.nhc.noaa.gov/aboutsshws.php
+
+**[20]** National Weather Service. Tempestades e embarcações de recreio.  
+https://www.weather.gov/safety/safeboating-thunderstorms
+
+**[21]** NOAA Ocean Today. Aparência e diversidade das trombas-d’água.  
+https://oceantoday.noaa.gov/waterspouts/welcome.html
+
+**[22]** National Weather Service Portland. Escala Beaufort e sinais visuais do vento no mar.  
+https://www.weather.gov/pqr/beaufort
