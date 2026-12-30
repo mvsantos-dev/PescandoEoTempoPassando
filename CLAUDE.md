@@ -12,6 +12,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `balde.js`: onde o peixe fica guardado (`BALDE`): balde, cooler, caixa térmica, geladeira e porão; peso, frescor e preço. Não usa tela; roda no node.
 - `namao.js`: o peixe na mão (`NAMAO`): levantar, girar, guardar, soltar, foto, ficha da vista de lado, lista do balde e a parte da loja.
 - `vida.js`: fama, cota por saída, pegar e soltar, álbum por região e lista de lugares (`VIDA`).
+- `coleta.js`: bicho que não morde anzol (`COLETA`): covo, catação na maré baixa e visor de fundo. As contas rodam no node; a tela fica na segunda metade.
 - `baia.js`: o mapa de verdade da Baía de Paranaguá (`BAIA`): costa, fundo, altura, maré, corrente e regiões, lidos de `baia/`. Não usa tela; roda no node.
 - `moldes.js` e `especies-arte.js`: 96 moldes de corpo e a cor, o desenho e a curiosidade de cada um dos 300 bichos e 42 gigantes. Rodam no node.
 - `arte.js`: sprites dos peixes, ícones, panoramas e mapa, tudo desenhado por código.
@@ -57,6 +58,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
 - `node testes/encontros.js`: de quanto em quanto tempo o mar muda, folga depois de uma emergência, onda anômala e contratos, em 5 processos (cerca de 1 minuto). Rode sempre que mudar `encontros.js`. `node testes/temporal.js` confere as tempestades e `node testes/eventos.js 400` o diretor.
+- `node testes/coleta.js`: quem se alcança com covo, mão e visor, quanto entra e quanto rende, e o conserto do save. Rode sempre que mudar `coleta.js` ou `especies.js`.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
 ## Pontos de entrada para um controle externo
@@ -170,6 +172,13 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Modos: `pesca` vende; `solta` só rende fama; `armadilha` e `coleta` nunca mordem anzol; `observar` nunca se pega. `cota` é uma por saída.
 - Rode `node testes/especies.js` sempre que mudar `especies.js` ou `ENVS`.
 - FishBase não permite uso comercial: antes de vender o jogo ou pôr anúncio, pedir autorização ou trocar a fonte dos números.
+
+## Covo, catação e visor
+- `S.covo` é um só. O que entra sai de `COLETA.conteudo(covo, agora)`, que depende só da semente e do tempo: abrir duas vezes dá o mesmo bicho. `S.pote` guarda o que já subiu e ainda não foi escolhido; se o jogo fechar ali, vai para o balde.
+- O bicho do covo vale menos que o de vara e nunca mais do que se paga no lugar (`COLETA.valor`): ele trabalha sozinho.
+- Enquanto puxa ou cata, `G.st` é `covo`. `reset()` interrompe e o covo continua na água.
+- Cacho de ostra: fica numa pedra fora da margem, porque com a maré baixa o barco encalha antes da raiz. `S.cata` guarda quanto já se tirou de cada um em 24 h do jogo.
+- Bicho de `observar` só se conhece pelo visor (ou pela câmera no cabo, com o anzol profundo). Olhar por 1 segundo já vale; a foto não exige pontaria.
 
 ## Barco: corpo rígido
 - Quem quer mexer o barco soma força com `FP.barco.forca(x,y,z,fx,fy,fz)`: ponto a partir da origem do barco, eixos do mundo, newtons, vale só para o próximo passo. Nunca escreva em `FP.st`: ele é cópia de `FP.barco` para o desenho e para o resto do jogo.

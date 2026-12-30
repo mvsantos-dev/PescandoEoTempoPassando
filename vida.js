@@ -27,7 +27,7 @@ const VIDA=(()=>{
   return{neu,rec,st,fama:ganha((neu?NOVA[sp.r]:1)+(st==3?4*(sp.r+1):0)+(rec?2:0))}}
  const lugar=()=>S.env?ENVS[S.env].n:MARGEM.on?MARGEM.nome():SPOTS[S.spot].n;
  // viu de perto ou fotografou: entra no álbum sem encostar no bicho
- function avistou(id,foto){const v=S.visto[id],nova=!v;S.visto[id]={n:(v?v.n:0)+1,l:v&&v.l||lugar(),h:v&&v.h!=null?v.h:+S.hour.toFixed(1),d:v&&v.d||Date.now(),f:v&&v.f||foto?1:0};if(nova)ganha(30);return nova}
+ function avistou(id,foto,fama=30){const v=S.visto[id],nova=!v;S.visto[id]={n:(v?v.n:0)+1,l:v&&v.l||lugar(),h:v&&v.h!=null?v.h:+S.hour.toFixed(1),d:v&&v.d||Date.now(),f:v&&v.f||foto?1:0};if(nova)ganha(fama);return nova}
  const sabe=sp=>!!(S.album[sp.id]||S.visto[sp.id]);
 
  // ---------- Lista de lugares ----------
@@ -139,5 +139,5 @@ spheniscus-magellanicus|Pinguim-de-magalhães|Spheniscus magellanicus|c||0.7||4.
  function album(B,ti){const b=ESPECIES.base;ti.textContent='Álbum: '+b.filter(sabe).length+' de '+b.length;if(!(tab.album<=DOCE+2))tab.album=0;const abas=REGIOES.map((r,i)=>[i,r.n]);abas.push([DOCE,'Água doce e extras']);abas.push([DOCE+1,'Gigantes'],[DOCE+2,'Acontecimentos']);
   tabs(abas,tab.album,v=>{tab.album=v;sel=null});if(tab.album>DOCE){(tab.album==DOCE+1?gigantes:acontecimentos)(B);return}
   const list=tab.album==DOCE?ESPECIES.extra.filter(f=>!f.gigante):ESPECIES.da(tab.album);if(!list.includes(sel))sel=list.find(sabe)||list[0];B.append(info(sel),el('p','',list.filter(sabe).length+' de '+list.length+' nesta parte.'));grade(B,list,sabe,f=>sprite(f,Math.min(40,24+f.L*.25))[0].cv,f=>f.n)}
- return{GIG,CARTAO,cartao,ORDEM,pode,falta,grau,herda,conserta,ganha,destino,guardou,cheia,registra,avistou,sabe,lugar,dia,lugares,creditos,album,grade,info,cmT,hT,dT,get sel(){return sel},set sel(v){sel=v}};
+ return{GIG,NOVA,CARTAO,cartao,ORDEM,pode,falta,grau,herda,conserta,ganha,destino,guardou,cheia,registra,avistou,sabe,lugar,dia,lugares,creditos,album,grade,info,cmT,hT,dT,get sel(){return sel},set sel(v){sel=v}};
 })();
