@@ -73,7 +73,7 @@ const EVENTOS=(()=>{
   // chegou num lugar novo. A primeira baleia perto acontece até a segunda saída ao mar aberto na época dela
   D.chegou=c=>{D.env=c.env;D.marcado=-1;if(!D.jub.v&&c.env>3&&jub(c)){D.jub.s++;if(D.jub.s>=2)D.marcado=60+sorte()*90;else if(sorte()<.5)D.marcado=150+sorte()*200}};
   // um passo de dt segundos. Devolve o evento que começou agora, se houver
-  D.passo=(dt,c)=>{D.t+=dt;if(c.env!=D.env)D.chegou(c);for(const e of D.ativos){e.t+=dt;e.tf+=dt;while(e.tf>=e.s[e.i]){e.tf-=e.s[e.i];if(++e.i>4){e.fim=true;e.i=4;break}}}
+  D.passo=(dt,c)=>{D.t+=dt;if(c.env!=D.env)D.chegou(c);for(const e of D.ativos){e.t+=dt;if(!e.presa)e.tf+=dt;while(e.tf>=e.s[e.i]){e.tf-=e.s[e.i];if(++e.i>4){e.fim=true;e.i=4;break}}}
    for(const e of D.ativos)if(e.fim)D.livre[e.d.tam]=FOLGA[e.d.tam]*(.7+sorte()*.6);D.ativos=D.ativos.filter(e=>!e.fim);
    const tem=k=>D.ativos.some(e=>e.d.tam==k);for(const k in D.livre)if(!tem(k))D.livre[k]-=dt;
    if(tem('g')||c.ocupado)return null;

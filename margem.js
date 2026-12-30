@@ -12,7 +12,7 @@ const MARGEM=(()=>{
  // dh: horas a partir de agora
  const mare=(dh=0)=>BAIA.mare(S.hour+dh,S.moon+dh/24,km()),ritmo=()=>clamp(BAIA.sobe(S.hour,S.moon,km())/.46,-1,1);
  const cs=[0,0,-1];                                               // a corrente é pedida várias vezes por passo: guarda por instante
- function corrente(){if(cs[2]!=G.t){const c=BAIA.corrente(OFF.x,OFF.z,BAIA.sobe(S.hour,S.moon,km()));cs[0]=c[0];cs[1]=c[1];cs[2]=G.t}return[cs[0],cs[1]]}
+ function corrente(){if(cs[2]!=G.t){const c=BAIA.corrente(OFF.x,OFF.z,BAIA.sobe(S.hour,S.moon,km()));const f=typeof CENAS=='undefined'?1:CENAS.corrente;cs[0]=c[0]*f;cs[1]=c[1]*f;cs[2]=G.t}return[cs[0],cs[1]]}
 
  // ---------- Fundo e encalhe ----------
  // metros de água num ponto, a partir do barco

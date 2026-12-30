@@ -84,7 +84,7 @@ const MORDIDA=(()=>{
    ronda=perto;if(quem)comeca(quem.tipo,quem);
    // mordidas falsas
    else if(!cena&&calma<=0){const l=q.lugar,siri=isca>.02?.02*N.chao*(.25+.75*N.parada)*(COME[q.isca]===undefined?.5:COME[q.isca])*(1+.5*l.mangue):0,
-    galho=.075*N.chao*sv(.04,.2,mh)*(.1+.8*l.mangue+.6*l.pedra),onda=.05*sv(.03,.5,q.onda),u=rnd();
+    galho=.075*N.chao*sv(.04,.2,mh)*(.1+.8*l.mangue+.6*l.pedra)+.8*(q.enrosca||0),onda=.05*sv(.03,.5,q.onda),u=rnd();
     if(u<siri*dt)comeca('siri');else if(u<(siri+galho)*dt)comeca('galho');else if(u<(siri+galho+onda)*dt)comeca('onda')}}
   function foge(f,k){emite('foge',f.d,f.a,k);f.d=lim(f.d+en(4,8)*k,.25,14);f.m=lim(f.m+.6*k,0,1.3);f.g*=.35;f.vem=0}
 

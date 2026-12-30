@@ -27,6 +27,10 @@ const TATO=(()=>{
   p(){treme([14]);estalo(2600,.6);estalo(3400,.5,.03)},                                               // carga cheia: solte
   x(){treme([40,30,60]);sopro(900,2200,.3,.5);soco(240,90,.1,.8)},                                    // o peixe saltou
   r(){treme([24]);soco(150,85,.09,.5);sopro(800,350,.2,.22)},                                         // a pá entrou na água
+  // ---------- O mar (cenas.js) ----------
+  S(){treme([60,180,90,220,120]);soco(58,40,1.5,.5*som,0,'triangle',.7)},                                // sombra enorme por baixo do barco
+  Q(){treme([320,40,160]);soco(120,34,.7,1);sopro(700,160,.9,.6,.02,.8,.03)},                          // a pancada na água: chega antes da onda
+  O(){treme([90,50,130,50,170,60,130]);soco(70,52,1.2,.7*som,0,'triangle',.4);sopro(420,180,1.2,.4,.1,.8,.5)}, // a onda levanta o barco
   q(){treme([260]);estalo(3200,1);soco(320,50,.28,.9,.02)},                                           // perdeu o peixe
   v(){treme([50,60,50,60,180]);[392,523,659].forEach((f,i)=>soco(f,f,.16,.5,i*.11))},                // pegou
   // ---------- Pesca nova: cada bicho bate de um jeito ----------

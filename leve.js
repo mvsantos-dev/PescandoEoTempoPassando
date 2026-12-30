@@ -77,7 +77,7 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  float hd=max(abs(Q.x)-hb,max(hull.x-Q.y,Q.y-hull.y)),hm=(Q.y<hull.y+.5&&Q.y>hull.x-.5)?smoothstep(.34,.0,hd)*step(.42,ns(Q.xy*6.+t*.8)):0.;
  float ft2=fract(t*.7),an=ring.z>0.?smoothstep(.13,.0,abs(length(rg)-ft2*1.6))*(1.-ft2)*.7:0.;
  vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12)+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*1.5);c=mix(c,fc,clamp(fm*.88+hm*.6+an,0.,1.));
-  if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.62,1.,cr)*smoothstep(.45,.8,nc.r)*.5*K.y+hm*.6+an*.7+smoothstep(.02,.5,fo)*.5);
+  if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*smoothstep(.4,.75,nc.r)*1.6*K.y+.2*smoothstep(.45,.85,nc.r)+hm*1.1+an*.9+smoothstep(.02,.5,fo)*.9);
   if(leite>.01)c=mix(c,vec3(.45,.66,.68)*(.8+.22*gp+.1*cr),leite*nightK*.82*(.35+.65*nv+.3*lg));
  c+=vec3(1.,.72,.36)*nightK*M.z*(.35+fr*1.6+fm);c=mix(c,bot*mix(vec3(1.),lit,.35),K.w);if(fur>.01)c=mix(c,mix(bot,vec3(.72,.76,.79),.55)*mix(vec3(1.),lit,.6),fur*(1.-K.x)*.6);gl_FragColor=outc(c+flash*.22);}`;
  const BARCO_V=`precision highp float;attribute vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp,v_lit,v_sunC,v_sd,v_md,v_lampP;uniform float v_bail,v_sunI,v_moonI,v_nightK,v_rain,v_fog,v_mol;varying vec3 cc,uv,L;varying vec4 X;
@@ -99,7 +99,7 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
 
  // O WebGL 1 pode não ter "vertex array": guarda aqui quais dados cada malha usa
  function prepara(gl){let at=null,buf=null;const on=new Set,P=gl.vertexAttribPointer.bind(gl),E=gl.enableVertexAttribArray.bind(gl),B=gl.bindBuffer.bind(gl);
-  gl.createVertexArray=()=>({a:new Map,e:null});
+  gl.createVertexArray=()=>({a:new Map,e:null});gl.deleteVertexArray=v=>{if(v)v.a.clear()};
   gl.bindBuffer=(t,b)=>{if(t==gl.ARRAY_BUFFER)buf=b;else if(at)at.e=b;B(t,b)};
   gl.enableVertexAttribArray=l=>{on.add(l);E(l)};
   gl.vertexAttribPointer=(l,...r)=>{if(at)at.a.set(l,[buf,r]);P(l,...r)};

@@ -46,6 +46,7 @@ const MAR=(()=>{
 
  // A corrente do jogo é fraca, para dar para remar (0,2 m/s; a de verdade passa de 1 m/s). A onda sente COR vezes mais, e mais ainda na boca da baía. Ajuste do jogo
  const COR=2,BOCA=1.6;
+ // fora: {h, t, d, k} ondulação que uma tempestade distante manda; k de 0 a 1
  // o: {lug, ponto, U, D (de onde vem), mare [vx,vz] em m/s, boca: na saída da baía, abre: quanto da ondulação de fora entra até aqui (0 a 1), no: quanto o norte do mapa gira em relação ao rumo 0 de costume, ruido}
  function step(dt,o){const[,ond,teto]=LUG[o.lug]||LUG.baia,U=Math.max(o.U,.3);
   // na água em que a onda passaria do teto do lugar, vale a pista que dá esse teto: altura e período continuam combinando
@@ -55,7 +56,8 @@ const MAR=(()=>{
   const cor=o.mare||[0,0],c=-(Math.sin(m.D)*cor[0]+Math.cos(m.D)*cor[1])*COR*(o.boca?BOCA:1);m.c+=(c-m.c)*Math.min(1,dt/12);
   const r=corre(m.H0,m.T0,m.c);m.H=r[0];m.T=Math.max(.9,r[1]);m.qb=sv(.75,1.2,r[2]);
   // ondulação: nasce em tempestades longe daqui, muda em dias e não liga para o vento local
-  const n=o.ruido,alt=(o.abre===undefined?ond*(o.boca?4:1):.6*o.abre)*lim(1.15+.9*n(21,52)+.35*n(22,15),.15,2.6);m.h=k(m.h,alt,20,20);m.t=k(m.t,9+2.6*n(23,47),30,30);m.d+=volta(-.3+(o.no||0)+1*n(24,60)-m.d)*(1-Math.exp(-dt/40));
+  const n=o.ruido,alt=(o.abre===undefined?ond*(o.boca?4:1):.6*o.abre)*lim(1.15+.9*n(21,52)+.35*n(22,15),.15,2.6);const F2=o.fora&&o.fora.k>.01?o.fora:null,q=F2?F2.k:0,hf=F2?F2.h*F2.k*(o.abre===undefined?1:o.abre):0,pt=9+2.6*n(23,47),pd=-.3+(o.no||0)+1*n(24,60);
+  m.h=k(m.h,Math.hypot(alt,hf),20,20);m.t=k(m.t,F2?pt+(F2.t-pt)*q:pt,30,30);m.d+=volta((F2?pd+volta(F2.d-pd)*q:pd)-m.d)*(1-Math.exp(-dt/40));
   // séries: às vezes vem um grupo de ondas maiores
   m.ser=.84+.55*Math.pow(sv(-.1,.95,n(25,3.4)),2)+.14*n(26,1.4);return m}
  // altura significativa total; a maior onda de uma série passa disso

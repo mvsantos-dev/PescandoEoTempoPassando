@@ -1,0 +1,86 @@
+// Som do jogo (SND): efeitos, vento, chuva e o que vem de um lugar do mundo. Tudo é feito na hora por código; não há gravação.
+// Três caminhos (docs/imersao-sensorial.md): pelo ar até o ouvido, pelo casco até o convés e pela água até o hidrofone.
+//
+// SND.em(x,z,f)        tudo o que tocar dentro de f sai do ponto x,z do mundo. Virar a cabeça muda o lado; a fonte fica onde está
+// SND.laco(n,k,x,z,q)  som que dura (ferve, ronco, motor, chiado, corre...). Quem quer que ele continue chama a cada passo; parou de chamar, ele some
+// SND.cala             0 a 1: o silêncio antes de algo grande
+// A perda pela distância entra uma vez só: ou quem chama já manda o volume certo, ou nada. O atraso (340 m/s) é de quem chama.
+const SND=(()=>{let A,out,amb,rainG,tamb,asso,fio=null,casT=1,mus=0,step=0,alvo=null,ruido=null,modo=1,cala=0,yaw=0,LL={},vivos=[];const para=()=>alvo||out,W=window;
+ const N=(f,d,ty='square',v=.08,to,del=0,sobe=0)=>{if(!A||S.mute)return;const t=A.currentTime+del,o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);if(sobe){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+sobe)}else g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(para());o.start(t);o.stop(t+d+.02)};
+ const branco=()=>{if(ruido)return ruido;const b=A.createBuffer(1,A.sampleRate*3,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return ruido=b};
+ const noise=(cut,q)=>{const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=branco();s.loop=true;f.type=q;f.frequency.value=cut;g.gain.value=0;s.connect(f).connect(g).connect(out);s.start(0,Math.random()*2);g.fc=f;return g};
+ // sopro de ruído: o corte vai de f0 a f1 em d segundos. sobe: tempo até o ponto mais forte
+ const R=(ty,f0,f1,d,v,sobe=.008,del=0,Q=.9)=>{if(!A||S.mute||v<.0015)return;const t=A.currentTime+del,s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=branco();s.loop=true;f.type=ty;f.Q.value=Q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+sobe);g.gain.exponentialRampToValueAtTime(.0006,t+d);s.connect(f).connect(g).connect(para());s.start(t,Math.random()*2.5);s.stop(t+d+.03)};
+ // nota que se sustenta: buzina, sirene
+ const T=(fs,d,v,ty='sawtooth',corte=900,sobe=.12)=>{if(!A||S.mute||v<.0015)return;const t=A.currentTime,g=A.createGain(),f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=corte;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+sobe);g.gain.setValueAtTime(v,t+d-.25);g.gain.linearRampToValueAtTime(.0001,t+d);f.connect(g).connect(para());for(const h of fs){const o=A.createOscillator();o.type=ty;o.frequency.setValueAtTime(h*.97,t);o.frequency.linearRampToValueAtTime(h,t+.2);o.connect(f);o.start(t);o.stop(t+d+.02)}};
+
+ // ---------- Som com lugar ----------
+ // O ouvido fica na origem do barco e olha para onde a pessoa olha. No WebAudio o z cresce para trás: por isso o sinal trocado.
+ // Atrás da cabeça e longe, o agudo se perde: é o que ajuda a separar frente de trás quando não há fone
+ const FONE=1,CAIXA=2,MONO=3;
+ const qual=()=>S.som?S.som:typeof FP!='undefined'&&FP.leve?CAIXA:FONE;
+ function corte(x,z){const dx=x-OFF.x,dz=z-OFF.z,d=Math.hypot(dx,dz)||1,c=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/d;return Math.min(17000,Math.max(700,17000*Math.exp(-d/230)*(1-.5*Math.max(0,-c))))}
+ function ponto(x,z){const f=A.createBiquadFilter();f.type='lowpass';f.Q.value=.3;f.frequency.value=corte(x,z);if(modo==MONO){f.connect(out);return{ent:f,f,x,z}}const p=A.createPanner();p.panningModel=modo==FONE?'HRTF':'equalpower';p.distanceModel='linear';p.rolloffFactor=0;p.refDistance=1;const o={ent:f,f,p,x,z};lugar(o);f.connect(p);p.connect(out);return o}
+ function lugar(o){if(!o.p)return;const dx=o.x-OFF.x,dz=o.z-OFF.z,d=Math.hypot(dx,dz)||1,k=Math.min(1,d/.8)/d*2;if(o.p.positionX){o.p.positionX.value=dx*k;o.p.positionY.value=0;o.p.positionZ.value=-dz*k}else o.p.setPosition(dx*k,0,-dz*k)}
+ function vira(){const l=A.listener,s=Math.sin(yaw),c=-Math.cos(yaw);if(l.forwardX){l.forwardX.value=s;l.forwardY.value=0;l.forwardZ.value=c;l.upX.value=0;l.upY.value=1;l.upZ.value=0}else l.setOrientation(s,0,c,0,1,0)}
+ function em(x,z,f){if(!A||S.mute||!isFinite(x)||!isFinite(z)){f();return}const o=ponto(x,z),a=alvo;alvo=o.ent;try{f()}finally{alvo=a}o.ate=A.currentTime+7;vivos.push(o);if(vivos.length>40)solta(vivos.shift())}
+ const solta=o=>{try{(o.p||o.f).disconnect()}catch(e){}};
+
+ // ---------- Sons que duram ----------
+ // Cada laço nasce na primeira vez em que é pedido. k é o volume pedido neste quadro; o maior pedido vence
+ const osc=(ty,f,g)=>{const o=A.createOscillator(),v=A.createGain();o.type=ty;o.frequency.value=f;v.gain.value=g;o.connect(v);o.start();v.o=o;return v},rui=(ty,f,Q=.8)=>{const s=A.createBufferSource(),b=A.createBiquadFilter();s.buffer=branco();s.loop=true;b.type=ty;b.frequency.value=f;b.Q.value=Q;s.connect(b);s.start(0,Math.random()*2.5);return b};
+ const FAZ={
+  // peixe miúdo batendo na superfície: chiado picotado
+  ferve:g=>{rui('bandpass',2900,.7).connect(g);return(k,t,o)=>k*.13*(.35+.65*Math.abs(Math.sin(t*23)*Math.sin(t*37.7)))},
+  ronco:g=>{const a=rui('lowpass',120,.4);a.connect(g);return(k,t)=>k*.85*(.75+.25*Math.sin(t*1.7)*Math.sin(t*.61))},
+  chiado:g=>{rui('highpass',5200,.5).connect(g);osc('sawtooth',118,.12).connect(g);return(k,t)=>k*.05*(.4+.6*Math.abs(Math.sin(t*61)*Math.sin(t*17)))},
+  // água que corre no casco e o vento de deslocamento
+  corre:g=>{rui('bandpass',620,.6).connect(g);return k=>k*.16},
+  fole:g=>{rui('lowpass',520,.5).connect(g);return k=>k*.2},
+  // motor: rotação, explosões e passagem das pás (rpm/60, redução e número de pás). q: {rpm, cil, red, pas, ar}
+  motor:g=>{const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=420;f.connect(g);const a=osc('sawtooth',60,.5),b=osc('triangle',25,.7),c=osc('square',30,.16),r=rui('bandpass',260,.5),rg=A.createGain();rg.gain.value=.5;r.connect(rg);for(const n of[a,b,c,rg])n.connect(f);return(k,t,o)=>{const q=o.q||{},v=(q.rpm||1100)/60,n=A.currentTime;a.o.frequency.setTargetAtTime(v*(q.cil||3)/2,n,.08);b.o.frequency.setTargetAtTime(Math.max(22,v/(q.red||2)*(q.pas||3)),n,.08);c.o.frequency.setTargetAtTime(v,n,.08);f.frequency.setTargetAtTime(q.corte||300+v*7,n,.1);rg.gain.setTargetAtTime(.3+(q.ar||0)*1.4,n,.1);return k*.2}}};
+ function laco(n,k,x,z,q){if(!A||S.mute||!(k>.004))return;let o=LL[n];if(!o){const g=A.createGain();g.gain.value=0;o=LL[n]={g,k:0,v:0,f:FAZ[n](g),fora:true}}if(k>o.k){o.k=k;o.q=q;if(x!==undefined){if(!o.pt){o.g.disconnect();o.pt=ponto(x,z);o.g.connect(o.pt.ent)}o.pt.x=x;o.pt.z=z;o.fora=false}else if(o.fora){o.g.connect(out);o.fora=false}}}
+ function quadro(dt){if(!A)return;const m=qual();if(m!=modo){modo=m;for(const o of Object.values(LL))if(o.pt){solta(o.pt);o.pt=ponto(o.pt.x,o.pt.z);o.g.disconnect();o.g.connect(o.pt.ent)}}
+  if(typeof FP!='undefined'&&FP.ok){const y=FP.look.y+FP.st.yaw;if(isFinite(y)){yaw=y;vira()}}const t=A.currentTime;for(const o of vivos){lugar(o);o.f.frequency.value=corte(o.x,o.z)}if(vivos.length&&vivos[0].ate<t){for(const o of vivos)if(o.ate<t)solta(o);vivos=vivos.filter(o=>o.ate>=t)}
+  for(const n in LL){const o=LL[n];o.v+=(o.k-o.v)*Math.min(1,dt*(o.k>o.v?5:2.2));o.k=0;const v=o.v<.003?0:o.f(o.v,t,o)*(1-cala*.8);o.g.gain.setTargetAtTime(v,t,.03);if(o.pt){lugar(o.pt);o.pt.f.frequency.value=corte(o.pt.x,o.pt.z)}}}
+
+ return{on(){if(A){A.resume&&A.resume();return}try{A=new(W.AudioContext||W.webkitAudioContext)();out=A.createGain();out.gain.value=S.mute?0:.9;
+   // ninguém leva susto por volume: o que passa do ponto é segurado
+   const l=A.createDynamicsCompressor();l.threshold.value=-13;l.ratio.value=7;l.attack.value=.004;l.release.value=.22;out.connect(l).connect(A.destination);modo=qual();amb=noise(420,'lowpass');rainG=noise(3400,'highpass');tamb=noise(700,'lowpass');asso=noise(900,'bandpass');asso.fc.Q.value=5}catch(e){A=null}},
+ mute(){if(out)out.gain.value=S.mute?0:.9},em,laco,get cala(){return cala},set cala(v){cala=v},get ac(){return A},get saida(){return out},get vozes(){return{vivos:vivos.length,modo,yaw,lacos:Object.fromEntries(Object.entries(LL).map(([n,o])=>[n,+o.v.toFixed(3)]))}},
+ // vento: grave na brisa, assobio na ventania. Chuva: chiado na garoa, tambor no aguaceiro. Casco: marola que lambe a madeira
+ tick(dt,rain,t,under){if(!A||S.mute)return;quadro(dt);const v=WIND.sp,q=(under?.4:1)*(1-cala),g=1+.3*WIND.gust,ga=(n,x)=>n.gain.value+=(x-n.gain.value)*Math.min(1,dt*4);ga(amb,(.016+v*.0052*g)*q);amb.fc.frequency.value=260+v*42*(1+.25*WIND.gust);ga(asso,clamp((v-7.5)*.0042*g,0,.05)*q);asso.fc.frequency.value=620+v*38+WIND.gust*170;
+  ga(rainG,Math.min(rain,.5)*.05*q);ga(tamb,Math.pow(rain,1.6)*.085*q);tamb.fc.frequency.value=520+rain*300;const H=MAR.total();casT-=dt;if(casT<0){casT=rnd(.7,1.7)/(.7+Math.min(H,1.2));this.lambe(clamp(.12+H*.8,.1,1)*(1-cala*.7))}mus-=dt;if(mus<=0){mus=.62;step++;if(cala>.2)return;const sc=[0,3,5,7,10,12,15],ro=[196,174.6,155.6,174.6][(step>>4)%4];if(step%16==0)N(ro/2,2.4,'triangle',.05);if(Math.random()<.42)N(ro*Math.pow(2,pick(sc)/12),1.1,'triangle',.028)}},
+ // água do remo e da âncora: chiado curto que cai de tom
+ agua:v=>R('bandpass',rnd(1100,1500),340,.45,.07+.17*clamp(v,0,1)),
+ slap:f=>{N(95,.35,'triangle',.1+.1*f,38);N(1800,.22,'sawtooth',.012+.02*f,300)},creak:()=>N(rnd(150,210),.3,'sawtooth',.012,rnd(110,140)),toc:v=>N(120,.09,'triangle',Math.min(.12,.04+v*.05),70),grab:()=>{N(380,.08,'triangle',.1,560);N(760,.12,'triangle',.07,0,.07)},cast:()=>N(300,.25,'sawtooth',.04,900),plop:()=>{N(420,.16,'sine',.16,110);N(900,.08,'sine',.05,300,.05)},nib:()=>{N(700,.05,'square',.04);N(240,.09,'sine',.07,120)},ping:()=>N(1240,.16,'sine',.05,1160),bite:()=>{N(880,.09,'square',.09);N(1320,.14,'square',.09,0,.09)},reel:v=>N(150+v*260,.025,'square',.025),warn:()=>N(1500,.05,'square',.04),
+ // pesca nova: cada som é um pedaço da briga. Linha esticada canta fino, freio estala por palmo de linha
+ canta(q,z){if(!A)return;const t=A.currentTime;if(!fio){const o=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();o.type='sawtooth';f.type='bandpass';f.Q.value=9;g.gain.value=0;o.connect(f).connect(g).connect(out);o.start();fio={o,f,g,t:0}}if(z!==true&&t-fio.t<.04)return;fio.t=t;const v=S.mute||z?0:clamp((q-.4)*.075,0,.045),h=170+clamp(q,0,1)*560;fio.g.gain.setTargetAtTime(v,t,z?.02:.06);fio.o.frequency.setTargetAtTime(h,t,.05);fio.f.frequency.setTargetAtTime(h*2.1,t,.05)},
+ freio:v=>{N(1500+Math.min(v,8)*130,.022,'square',.035+Math.min(v,6)*.004);N(420,.02,'triangle',.03)},dente:q=>N(700+q*900,.02,'square',.04),fundo:()=>N(105,.12,'sine',.09,62),batida:f=>{N(230,.07,'sine',.05+.07*f,120);N(760,.03,'square',.012+.014*f)},pancada:()=>{N(130,.24,'triangle',.17,48);N(420,.12,'sawtooth',.03,140)},
+ puxao:f=>N(240,.15,'sawtooth',.018+.02*f,760),raspa:()=>N(rnd(480,900),.05,'sawtooth',.02,300),solta:()=>{N(520,.12,'triangle',.08,230);N(180,.2,'sine',.06,90,.06)},bate:f=>{N(rnd(95,130),.09,'triangle',.05+.09*f,55)},
+ snap:()=>{N(1200,.3,'sawtooth',.12,60)},lose:()=>{N(330,.18,'triangle',.12);N(247,.3,'triangle',.12,0,.17)},coin:()=>{N(988,.07,'square',.06);N(1319,.22,'square',.06,0,.07)},click:()=>N(520,.04,'square',.03),
+ win:r=>{[523,659,784,1047,1319,1568].slice(0,3+r).forEach((f,i)=>N(f,.2,'square',.07,0,i*.09))},level:()=>[392,523,659,784,1047].forEach((f,i)=>N(f,.25,'triangle',.13,0,i*.1)),
+ // ---------- Bichos, água e coisas do mar (cenas.js) ----------
+ // v é o volume que chega ao ouvido, de 0 a 1, já com a distância
+ // sopro: ar saindo com força e, logo depois, o ar entrando. Quanto maior o bicho, mais grave e comprido
+ sopro(L,v){const g=clamp(L/16,.08,1.6),d=.22+g*1.15;R('bandpass',2300-g*1150,900-g*430,d,.62*v,.03+g*.05,0,.7);if(L>4.5)R('lowpass',260,110,d*1.2,.5*v,.05);R('bandpass',700,1500-g*500,d*.55,.11*v,d*.2,d+.12,1.4)},
+ // corpo caindo: golpe grave no peito, tapa da água e a chuva que sobra
+ queda(f,v){const g=clamp(f,.05,1);N(66-20*g,1.1+g*.7,'sine',.62*v*Math.sqrt(g),25);R('lowpass',1300,110,1+g*1.2,.75*v*Math.sqrt(g),.006);R('bandpass',2600,900,1.5+g*1.6,.2*v*g,.16,.05,.5)},
+ rompe(v){R('bandpass',380,1700,1.15,.42*v,.5,0,.6);R('lowpass',180,320,1.2,.4*v,.4)},
+ chuvisco:v=>R('highpass',2600,3600,1.3,.13*v,.3),
+ borbulha(v){for(let i=0;i<16;i++)N(rnd(150,360),rnd(.09,.2),'sine',.09*v,rnd(380,720),i*.13+rnd(.1))},
+ tapa(v){R('bandpass',1700,420,.2,.5*v,.004,0,.6);N(150,.16,'sine',.3*v,58)},
+ mergulho(v){R('bandpass',2200,520,.17,.26*v,.004,0,.8);N(340,.12,'sine',.09*v,110)},
+ rebenta(v){R('lowpass',1500,260,2.8,.5*v,.7);R('bandpass',2400,1100,2.2,.12*v,1)},ronca:v=>R('lowpass',95,60,5,.8*v,2),
+ ave(v){const n=1+(rnd(3)|0),f=rnd(1500,2100);for(let i=0;i<n;i++){N(f*rnd(.95,1.08),.17,'triangle',.05*v,f*.66,i*.21,.03);N(f*2.02,.13,'sine',.014*v,f*1.3,i*.21,.03)}},
+ foca(v,g){const n=g?1:2+(rnd(3)|0),f=g?rnd(75,105):rnd(210,300);for(let i=0;i<n;i++){N(f,g?.9:.24,'sawtooth',.09*v,f*.72,i*.33,.04);R('bandpass',g?420:900,g?260:600,g?.9:.22,.1*v,.03,i*.33,2)}},
+ // coisas
+ gelo(v){for(let i=0;i<4;i++)R('highpass',3400,900,.07,.42*v,.002,i*rnd(.04,.12));N(170,.5,'sawtooth',.07*v,48,.05);R('lowpass',420,70,3,.7*v,.5,.1)},
+ metal(v){const f=rnd(92,120);[1,2.32,4.25,6.63].forEach((k,i)=>N(f*k,1.5-i*.28,'sine',.13*v/(i+1)));R('lowpass',500,140,.25,.3*v)},
+ madeira:v=>N(rnd(86,110),.7,'sawtooth',.045*v,rnd(118,140),0,.12),sino(v){[1,1.19,1.5,2,2.74,3.76].forEach((k,i)=>N(526*k,2.8-i*.34,'sine',.12*v/(1+i*.6)))},
+ buzina(v,grande){if(grande)T([87,110,131],3.6,.3*v,'sawtooth',520,.3);else T([311,392],1.2,.12*v,'sawtooth',1500,.05)},
+ radio(v){for(let i=0;i<7;i++){const q=i*.19+rnd(.05);R('bandpass',1700,1500,.17,.1*v,.01,q,1.4);if(rnd()<.8)N(rnd(300,640),.13,'square',.02*v,rnd(260,560),q)}},
+ estalo(v){R('highpass',1400,500,.24,1.05*v,.002);R('lowpass',2400,120,1.7,1.1*v,.01,.03);this.boom(.55)},
+ // trovão: estalo seco de perto, ronco comprido e abafado de longe
+ boom:(km=2)=>{if(!A||S.mute)return;const D=1.6+Math.min(km,12)*.28,b=A.createBuffer(1,A.sampleRate*D|0,A.sampleRate),d=b.getChannelData(0),n=d.length;let l=0,e=1;for(let i=0;i<n;i++){if(i%2400==0)e=.35+Math.random()*.9;l+=((Math.random()*2-1)*e-l)*.35;d[i]=l*Math.pow(1-i/n,1.7)*Math.min(1,i/(400+km*900))}const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain(),t=A.currentTime;s.buffer=b;f.type='lowpass';f.frequency.setValueAtTime(clamp(2600/km,150,2600),t);f.frequency.exponentialRampToValueAtTime(clamp(420/km,70,400),t+D*.7);g.gain.value=clamp(1.5/(km*.55+.7),.12,1.1);s.connect(f).connect(g).connect(para());s.start(t)},
+ lambe:v=>{if(!A||S.mute)return;const D=.5+v*.3,b=A.createBuffer(1,A.sampleRate*D|0,A.sampleRate),d=b.getChannelData(0),n=d.length;for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(i/n*Math.PI)**2;const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain(),t=A.currentTime;s.buffer=b;f.type='bandpass';f.Q.value=1.6;f.frequency.setValueAtTime(rnd(260,420),t);f.frequency.exponentialRampToValueAtTime(rnd(500,800),t+D*.5);g.gain.value=.035+.13*v;s.connect(f).connect(g).connect(para());s.start(t)}}})();

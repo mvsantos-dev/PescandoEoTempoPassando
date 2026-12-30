@@ -40,7 +40,7 @@ const NAV=(()=>{
 
  // ---------- Física ----------
  // Corrente (m/s): a maré corre ao longo do canal. No rio ela é constante.
- const DIR=1.32;function corrente(){if(MARGEM.on)return MARGEM.corrente();const f=E.id=='rio'?.3:TIDE[E.id]?tide.cur*(E.id=='baia'?.2:.14):0;return[Math.sin(DIR)*f,Math.cos(DIR)*f]}
+ const DIR=1.32;function corrente(){if(MARGEM.on)return MARGEM.corrente();const f=E.id=='rio'?.3:TIDE[E.id]?tide.cur*(E.id=='baia'?.2:.14)*(typeof CENAS=='undefined'?1:CENAS.corrente):0;return[Math.sin(DIR)*f,Math.cos(DIR)*f]}
  function pa(o,i,dt,cmd,u,h){const liga=i?cmd.r:cmd.l,re=cmd.re,freia=cmd.s&&!re,on=liga>.05||re||freia;if(on&&o.act<.12&&!freia)o.f=re?NAGUA+.03:.93;
   o.act+=((on?1:0)-o.act)*Math.min(1,dt*(on?9:6));let az=o.az,agua=0,pena=1.3;
   if(freia){az=1.36;agua=1;pena=0}

@@ -8,7 +8,10 @@ const WIND={x:0,z:0,sp:3,gust:0,az:-.62};
 const ventoLugar=()=>({lago:.6,rio:.55,mangue:.65,baia:.9,costa:.95,caribe:.95,medit:.9,indico:.95,artico:.9,pacifico:1.05,africa:1.25,norte:1.25,antartida:1.3}[E.id]||1.15);
 function stepWind(dt){const r=CLIMA.ruido,h=CLIMA.agora,q=(CLIMA.e.raj||0)+CLIMA.ja('I')*.35;
  WIND.gust=r(31,.42,h)*1.1+r(32,.15,h)*.6*(1+q);const tgt=Math.max(.12,CLIMA.ja('V')*ventoLugar()*(1+WIND.gust*(.24+.2*q)));WIND.sp+=(tgt-WIND.sp)*Math.min(1,dt*1.3);
- WIND.az=CLIMA.ja('D')+r(33,.5,h)*.16+r(34,.17,h)*.07*(1+q);WIND.x=-Math.sin(WIND.az)*WIND.sp;WIND.z=-Math.cos(WIND.az)*WIND.sp}
+ WIND.az=CLIMA.ja('D')+r(33,.5,h)*.16+r(34,.17,h)*.07*(1+q);
+ // rajada de um acontecimento (tromba-d'água): soma e puxa a direção
+ if(typeof CENAS!='undefined'&&CENAS.vento.a>0){const c=CENAS.vento;WIND.sp+=(Math.max(WIND.sp,c.a+tgt*.6)-WIND.sp)*Math.min(1,dt*1.8);if(c.az!==null)WIND.az+=Math.atan2(Math.sin(c.az-WIND.az),Math.cos(c.az-WIND.az))*c.k}
+ WIND.x=-Math.sin(WIND.az)*WIND.sp;WIND.z=-Math.cos(WIND.az)*WIND.sp}
 const V={add:(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],len:a=>Math.hypot(a[0],a[1],a[2]),dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]};
 
 // ---------- Corda (Verlet): linha de pesca e fita de vento ----------

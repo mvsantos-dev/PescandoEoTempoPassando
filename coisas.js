@@ -2,16 +2,16 @@
 // E tudo que é névoa (NEVOA): fumaça, sopro, borrifo, coluna de vapor, luz de sinalizador. As posições são do mundo, como em sinais.js.
 const NEVOA=(()=>{
  let L=[],pr=null,va,vb,ctx0=null,buf=new Float32Array(0);const MAX=620;
- // p: lugar no mundo [x,y,z]; v: velocidade; r: raio (m); dr: cresce por segundo; d: duração; a: força (0 a 1); c: cor; em: luz própria; g: gravidade; ar: quanto o vento leva (0 a 1)
+ // p: lugar no mundo [x,y,z]; v: velocidade; r: raio (m); dr: cresce por segundo; d: duração; a: força (0 a 1); c: cor; em: luz própria; g: gravidade; ar: quanto o vento leva (0 a 1); fixo: não se move sozinho nem some, quem pôs manda
  const sopra=(x,y,z,o)=>{if(L.length>=MAX)L.shift();const n={x,y,z,vx:0,vy:0,vz:0,r:.5,dr:.4,d:2,a:.6,c:[1,1,1],em:0,g:0,ar:.5,t:0,s:Math.random()*9,...o};L.push(n);return n};
- function quadro(dt){for(const n of L){n.t+=dt;n.r+=n.dr*dt;const k=Math.min(1,n.ar*dt);n.vx+=(WIND.x-n.vx)*k;n.vz+=(WIND.z-n.vz)*k;n.vy-=n.g*dt;if(n.g<=0)n.vy*=1-k*.6;n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt}L=L.filter(n=>n.t<n.d&&n.y>-3)}
+ function quadro(dt){for(const n of L){n.t+=dt;if(n.fixo)continue;n.r+=n.dr*dt;const k=Math.min(1,n.ar*dt);n.vx+=(WIND.x-n.vx)*k;n.vz+=(WIND.z-n.vz)*k;n.vy-=n.g*dt;if(n.g<=0)n.vy*=1-k*.6;n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt}L=L.filter(n=>n.t<n.d&&(n.y>-3||n.fixo))}
  const VS=P=>`#version 300 es
 precision highp float;in vec3 p;in vec2 q;in vec3 c;in vec3 i;${P}out vec2 uv;out vec3 cc,f;void main(){uv=q;cc=c;f=i;gl_Position=proj(p);}`;
  const FS=C=>C+`in vec2 uv;in vec3 cc,f;out vec4 o;void main(){float r=length(uv);if(r>1.)discard;float m=f.x*smoothstep(1.,.15,r+(ns(uv*2.6+f.z)-.5)*.7);if(m<by(gl_FragCoord.xy)*.92+.04)discard;vec3 k=mix(cc*(lit*.86+sunC*sunI*(.12+.1*uv.y)),cc,clamp(f.y,0.,1.));o=vec4(outc(k+flash*.2).rgb,1.);}`;
  function prepara(x){ctx0=x;const{gl,prog,PROJ}=x;pr=prog(VS(PROJ),FS(x.comum));va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);let o=0;for(const[n,s]of[['p',3],['q',2],['c',3],['i',3]]){const l=gl.getAttribLocation(pr.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,44,o)}o+=s*4}gl.bindVertexArray(null)}
  const Q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
  function desenha(x,U){if(ctx0!=x)prepara(x);if(!L.length)return;const n=L.length*66;if(buf.length<n)buf=new Float32Array(n*2);const C=U.C,b=U.bot;let k=0;
-  for(const m of L){const X=m.x-OFF.x,Y=m.y,Z=m.z-OFF.z,D=Math.hypot(X,Z),w=m.t/m.d,a=m.a*Math.min(1,w*(m.d>1?9:16))*(1-w*w),nev=1-Math.exp(-D/(1500/(1+U.fog*42+U.rain*7)));
+  for(const m of L){const X=m.x-OFF.x,Y=m.y,Z=m.z-OFF.z,D=Math.hypot(X,Z),w=m.t/m.d,a=m.fixo?m.a:m.a*Math.min(1,w*(m.d>1?9:16))*(1-w*w),nev=1-Math.exp(-D/(1500/(1+U.fog*42+U.rain*7)));
    for(const[u,v]of Q){const e=u*m.r,f=v*m.r;buf[k++]=X+C[0]*e+C[3]*f;buf[k++]=Y+C[1]*e+C[4]*f;buf[k++]=Z+C[2]*e+C[5]*f;buf[k++]=u;buf[k++]=v;for(let j=0;j<3;j++)buf[k++]=m.c[j]+(b[j]-m.c[j])*nev*(1-m.em);buf[k++]=a;buf[k++]=m.em;buf[k++]=m.s}}
   const{gl,set}=x;set(pr,U);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,k),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,k/11);gl.bindVertexArray(null)}
  return{sopra,quadro,desenha,limpa(){L=[]},get lista(){return L}}})();
@@ -35,6 +35,9 @@ const COISAS=(()=>{
   barco(k){const est=[[-3.6,1.15],[-2,1.45],[1,1.45],[2.8,1],[3.9,.4],[4.4,.05]];casco(k,est,-.5,.25,'#7a2a24','#7a2a24');casco(k,est,.25,.95,'#e9e4d2','#a87848',z=>z>1?(z-1)*.16:0);k.box(-.95,.9,-1.6,.95,2.6,.6,'#f2efe2');k.box(-1.1,2.6,-1.8,1.1,2.72,.9,'#3f7f9f');k.quad([-.8,1.7,.62],[.8,1.7,.62],[.8,2.35,.62],[-.8,2.35,.62],'#7fb8cc',6);for(const s of[-.96,.96])k.quad([s,1.7,-1.2],[s,1.7,.2],[s,2.35,.2],[s,2.35,-1.2],'#7fb8cc',6);k.tube([0,2.7,-.6],[0,4.6,-.6],.05,'#8a6238',1);k.tube([0,4.3,-.6],[0,2.9,-3.1],.02,'#c3ced2')},
   gente0(k){k.box(-.16,0,-.1,.16,.75,.1,'#2f4a6a');k.box(-.22,.75,-.13,.22,1.35,.13,'#ff7a2a');k.box(-.1,1.38,-.1,.1,1.62,.1,'#a86a48');k.tube([.22,1.3,0],[.5,1.85,0],.06,'#ff7a2a');k.tube([-.22,1.3,0],[-.5,1.8,0],.06,'#ff7a2a');k.box(.45,1.85,-.02,.95,2.2,.02,'#f2f2e8')},
   gente1(k){k.box(-.16,0,-.1,.16,.75,.1,'#2f4a6a');k.box(-.22,.75,-.13,.22,1.35,.13,'#ff7a2a');k.box(-.1,1.38,-.1,.1,1.62,.1,'#a86a48');k.tube([.22,1.3,0],[.12,1.95,0],.06,'#ff7a2a');k.tube([-.22,1.3,0],[-.15,1.95,0],.06,'#ff7a2a');k.box(-.35,1.95,-.02,.15,2.3,.02,'#f2f2e8')},
+  // baliza de rede: haste com bandeira, para se ver de longe
+  baliza(k){k.tube([0,-.7,0],[0,1.9,0],.035,'#e8e4d0');k.tube([0,-.12,0],[0,.16,0],.2,'#f2efe2',0,8);k.quad([.02,1.85,0],[.02,1.35,0],[.62,1.45,.05],[.62,1.8,.05],'#ff5a2a');k.quad([.62,1.8,.05],[.62,1.45,.05],[.02,1.35,0],[.02,1.85,0],'#ff5a2a')},
+  bolinha(k){k.tube([0,-.09,0],[0,.13,0],.12,'#ff7a2a',0,7);k.tube([0,.02,0],[0,.06,0],.125,'#f2efe2',0,7)},
   mastro(k){k.tube([0,-1.5,0],[.7,3.6,.4],.13,'#7a4a30',1,7);k.tube([.45,1.7,.25],[1.9,2.2,.6],.07,'#8a5a3a',1);k.tube([.7,3.5,.4],[2.6,-.4,1.6],.02,'#5a4a3a');k.box(2.2,-.6,-1.4,4.6,.35,-1.1,'#6a4028',1);k.box(2.5,-.6,-1.1,2.7,.5,.9,'#6a4028',1);k.box(3.4,-.6,-1.1,3.6,.28,.7,'#7a4a30',1)},
   // gelo: raio 1 e altura 1; quem põe diz o tamanho. O pé perto da água é azul
   gelo0(k,R){bloco(k,R,11,6,(v,a)=>(1-v*.55)*(1+.25*Math.sin(a*2+1)),(v,a)=>-.12+v*(1+.0*a),(y,r)=>y<.06?H('#5fb0c8'):y<.2?H('#a4d8e4'):r()<.25?H('#cfe6ee'):H('#f4fafc'))},
@@ -42,7 +45,7 @@ const COISAS=(()=>{
   gelo2(k,R){for(let j=0;j<16;j++){const a=j/16*6.2832,e=(j+1)/16*6.2832,r=t=>1+.1*Math.sin(t*3+1)+.07*Math.cos(t*5),P=(t,y)=>[Math.cos(t)*r(t),y,Math.sin(t)*r(t)];k.quad(P(a,-.12),P(e,-.12),P(e,.07),P(a,.07),'#5fb0c8');k.quad(P(a,.07),P(e,.07),P(e,1),P(a,1),j%3?'#dcedf4':'#bcdce8');k.tri([0,1.02,0],P(a,1),P(e,1),H(j%4?'#f8fcfe':'#eef5f8'),0,[[0,0],[1,0],[1,1]])}},
   placa(k,R){for(let j=0;j<12;j++){const a=j/12*6.2832,e=(j+1)/12*6.2832,r=t=>1+.13*Math.sin(t*3+2)+.09*Math.cos(t*4),P=(t,y,q=1)=>[Math.cos(t)*r(t)*q,y,Math.sin(t)*r(t)*q];k.quad(P(a,-.6),P(e,-.6),P(e,.38),P(a,.38),j%3?'#a8d6e4':'#8cc6da');k.tri([0,.44,0],P(a,.38),P(e,.38),H(j%4?'#f6fbfd':'#e6f1f6'),0,[[0,0],[1,0],[1,1]])}}};
  // t: tamanho sobre o qual a onda é medida (m). Grande boia na média; pequeno segue a crista
- const TAM={navio:0,conteiner:9,boiaN:2,boiaP:2,toras:3,barco:6,mastro:0,gelo0:0,gelo1:0,gelo2:0,placa:5};
+ const TAM={navio:0,conteiner:9,boiaN:2,boiaP:2,toras:3,bolinha:.3,baliza:.6,barco:6,mastro:0,gelo0:0,gelo1:0,gelo2:0,placa:5};
  const poe=(k,x,z,o)=>{const c={k,x,z,g:0,vx:0,vz:0,vg:0,e:1,ey:0,y:0,tomba:0,raio:({conteiner:3.4,boiaN:1.5,boiaP:1.6,toras:1.4,barco:3.2,mastro:2.4,placa:.95,gelo0:1,gelo1:.85,gelo2:1.05,navio:22})[k],...o};L.push(c);return c};
  const tira=c=>{const i=L.indexOf(c);if(i>=0)L.splice(i,1)};
  function malha(k,vao){if(!M[k]){const m=meshKit();let h=7;for(const c of k)h=h*31+c.charCodeAt(0)|0;MALHA[k](m,rng(Math.abs(h)));const d=new Float32Array(m.V);M[k]={v:vao(d),n:d.length/12}}return M[k]}
