@@ -234,7 +234,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
  function alvo(){if(!G.cel||!ROD.ok)return;const pw=G.arma?G.forca:G.pow,c=pw>.93?'#7fe06a':'#ffd23f',ponto=(p,k)=>{const q=proj(p);if(q)px(q[0]-k/2,q[1]-1,c,k,2)};
   // seta que aponta para o lugar, grande o bastante para ver do sofá
   const seta=p=>{const q=proj(p);if(!q)return;const n=Math.max(5,Math.round(H/42)),x=Math.round(q[0]),y=Math.round(q[1]-n*.8-Math.abs(Math.sin(G.t*4))*n*.5);for(let i=-1;i<=n;i++)px(x-(n-i)-1,y-n+i-1,INK,(n-i)*2+3,3);for(let i=0;i<n;i++)px(x-(n-i)+1,y-n+i,c,(n-i)*2-1,1)};
-  if(G.st=='charge'||G.arma&&G.st=='idle'&&!NAV.remo){const p=cai(ate(pw)),r=Math.max(.8,Math.hypot(p[0],p[2])*.07);for(let i=0;i<20;i++){const a=i/20*6.283+G.t*.6,x=p[0]+Math.sin(a)*r,z=p[2]+Math.cos(a)*r;ponto([x,height(x,z)+.04,z],i%2?3:2)}seta(p)}}
+  if(G.st=='charge'||G.arma&&G.st=='idle'&&!NAV.remo){const az=MARGEM.on?MARGEM.rumo(look.y+st.yaw):look.y+st.yaw,p=cai(ate(pw,az),az),r=Math.max(.8,Math.hypot(p[0],p[2])*.07);for(let i=0;i<20;i++){const a=i/20*6.283+G.t*.6,x=p[0]+Math.sin(a)*r,z=p[2]+Math.cos(a)*r;ponto([x,height(x,z)+.04,z],i%2?3:2)}seta(p)}}
  // ponto do barco para o desenho
  const gira=a=>Math.atan2(Math.sin(a),Math.cos(a)),casco=p=>{const w=mv(Rb,p);w[1]+=st.y*bal;return w};
  function proj(p){const v=mt(C,[p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]]);if(v[2]<.12)return null;const f=H/2/ft;return[W/2+v[0]/v[2]*f,H/2-v[1]/v[2]*f,v[2],f]}

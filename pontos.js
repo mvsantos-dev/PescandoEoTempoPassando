@@ -8,7 +8,7 @@ const LUGAR=(()=>{
 
  // ---------- Onde ficam ----------
  // O desenho é sorteado por ambiente e ponto da baía, sempre igual: quem descobre um lugar pode voltar nele.
- function monta(){const k=S.env+'/'+S.spot+(MARGEM.on?'/real':'');if(k==chave)return;if(chave)guarda[chave]=P.map(p=>p.frio);chave=k;P=[];C=[];if(MARGEM.on){tv=0;return}if(!TEM.includes(E.id))return;
+ function monta(){const k=MARGEM.on?'real':S.env+'/'+S.spot;if(k==chave)return;if(chave)guarda[chave]=P.map(p=>p.frio);chave=k;P=[];C=[];if(MARGEM.on){tv=0;return}if(!TEM.includes(E.id))return;
   const R=rng(1009*(S.env+1)+331*(S.env?0:S.spot)+17);for(let i=0;i<5;i++)R();const r=(a,b)=>a+R()*(b-a),pt=(tipo,x,z,b,r=8)=>P.push({tipo,x,z,b,r,frio:0,s:rnd(2),f:R()*9}),em=(a,d)=>[Math.sin(a)*d,Math.cos(a)*d];
   pt('largada',...em(r(-.5,.5),10),.5,9);
   const ilha=(a,d,n,b1,b2)=>{const[cx,cz]=em(a,d),raio=n*1.7;for(let i=0;i<n;i++){const t=a+Math.PI+(i/(n-1)-.5)*2.5,x=cx+Math.sin(t)*raio+r(-1,1),z=cz+Math.cos(t)*raio+r(-1,1);C.push({k:E.id=='lago'?'junco':'mangue',i:i%2,x,z,g:r(0,6),e:r(.85,1.25),rc:E.id=='lago'?.9:1.9})}

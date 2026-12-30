@@ -180,7 +180,7 @@ const PESCA=(()=>{
  // o que escapou fica onde estava, com o anzol na boca se a linha arrebentou
  function foge(o,m,p){const f=o.fuga;if(f)S.fuga=S.fuga.filter(x=>x!=f);lembra({sp:o.sp,kg:o.kg,e:S.env,s:S.env?0:S.spot,x:Math.round(p[0]+OFF.x),z:Math.round(p[2]+OFF.z),t:Date.now(),n:(f?f.n:0)+1,a:LINHA_FOI.test(m)||m=='acabou'?1:f?f.a:0,m});
   SIN.redemoinho(p[0]+OFF.x,p[2]+OFF.z,.7,1)}
- const anota=x=>{if(ficha&&ficha.treino&&x.m!='arrancou')x.tr=1;S.diario.unshift({...x,q:Date.now(),l:S.env?ENVS[S.env].n:SPOTS[S.spot].n});S.diario.length=Math.min(S.diario.length,40)};
+ const anota=x=>{if(ficha&&ficha.treino&&x.m!='arrancou')x.tr=1;S.diario.unshift({...x,q:Date.now(),l:S.env?ENVS[S.env].n:MARGEM.on?MARGEM.nome():SPOTS[S.spot].n});S.diario.length=Math.min(S.diario.length,40)};
 
  // ---------- Embarcar ----------
  const perto=()=>G.st=='fight'&&B&&!B.fim&&B.dh<3.7&&B.p[1]>-1.6;
