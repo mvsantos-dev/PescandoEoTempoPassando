@@ -25,6 +25,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `remo.js`: barco a remo (`NAV`): remos e âncora como forças no casco, encosto nas pedras, esteira, água no barco e a troca entre remar e pescar.
 - `margem.js`: o que o mapa muda no jogo (`MARGEM`): maré, corrente, fundo, encalhe, abrigo, pontos de pesca, cor da água e onde o barco começa.
 - `pontos.js`: pontos de pesca invisíveis e cenário de perto (`LUGAR`): qualidade por maré e hora, esfriamento, abrigo do vento, colisão.
+- `perfis.js`: como cada espécie morde e briga (`PERFIL`): 13 estilos, fichas feitas à mão e o que o equipamento da loja aguenta. Não usa tela; roda no node.
 - `briga.js`: a briga nova em newtons (`Briga`, `BRIGA`): peixe com massa e planos, linha, freio, desgaste, faixa verde e motivos da perda. Não usa tela; roda no node.
 - `mordida.js`: isca na água, desconfiança, mordida de cada espécie, mordida falsa e o resultado da fisgada (`MORDIDA`). Não usa tela; roda no node.
 - `pesca.js`: junta as duas ao jogo (`PESCA`): vara, isca, barra, passaguá, convés, fugas, diário, treino e o painel "Pesca nova". Carrega antes de `jogo.js` e só começa em `PESCA.inicia()`.
@@ -54,9 +55,14 @@ Toda a ação passa por poucas funções e variáveis. O controle do celular dev
 - `G.cel` (celular no comando, muda os textos) e `G.folga` (atraso da rede em segundos, descontado na fisgada e na linha).
 - `G.st`: estado atual (`idle`, `charge`, `fly`, `sink`, `nibble`, `bite`, `fight`, `haul`), útil para vibrar o celular.
 
-## Pesca nova (protótipo)
-Só corvina, robalo e miraguaia, em primeira pessoa e na água do mar. `S.pesca` liga e desliga; desligada, a pesca antiga fica igual.
-- Testar: `?briga=robalo` (ou `corvina`, `miraguaia`; `&kg=10` escolhe o peso, `&nivel=raiz` o nível) abre direto na briga. `?pesca` abre com ela ligada. No jogo: Ajustes, Pesca nova.
+## Pesca nova
+Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca` ou `solta`. Já vem ligada, também para quem tinha partida (`S.pn` marca que isso foi feito uma vez); em Ajustes dá para voltar à antiga, que fica igual.
+- Testar: `?briga=foguete` (qualquer estilo de `PERFIL.EXEMPLO`) ou `?briga=mahi` (qualquer espécie, pelo id do jogo ou do JSON), com `&kg=10` e `&nivel=raiz`, abre direto na briga. No jogo: Ajustes, Pesca nova, Treino.
+- Quem está na água: `PESCA.quem(x,z,y)`, com os mesmos fatores de `weights()` (`jogo.js`). Mudou um, mude o outro. Fora da baía a fundura é a do jogo (`E.pf`) e `ESPECIES.real` a transforma em metros de verdade.
+- Estilo novo ou espécie que briga errado: mexa em `perfis.js`. `JEITO` tem os números de cada estilo e `FICHA` as exceções de cada espécie; a mecânica fica em `ESTILOS` (`briga.js`) e só roda com `sp.auto`. As três primeiras (corvina, robalo, miraguaia) têm ficha própria em `PEIXE` (`dados.js`) e não passam por ali.
+- Equipamento: `S.line` e `S.rod` escolhem a classe (`PERFIL.CLASSE`), que multiplica o limite da linha e a dureza da vara. Peixe acima da classe toma a linha toda. Serrador corta quem não tem `aco`.
+- Contra atalho, por estilo: `node testes/briga.js --estilos 100` confere que segurar parado, balançar às cegas e recolher sem parar não ganham dos fortes, e que dá para adivinhar o estilo só pela tensão. `--varre 3` briga com todas as espécies. As duas aceitam `parte/partes` para dividir o tempo.
+- Cardume: pegou um, os irmãos disputam a isca se ela voltar ao mesmo lugar em até 4 minutos (`enxame`).
 - `PESCA.on` diz se está ligada e `PESCA.ativa` se está em uso agora. Todo desvio em outro arquivo começa por um dos dois.
 - Entrada, para qualquer controle: `PESCA.vara(lado, altura)` de -1 a 1 (mouse), `PESCA.punho(lado, radianos)` direto da mão (celular), `PESCA.freio(q)` em fração da linha, `PESCA.fisga(força)`, `down()` e `up()` para recolher, `act()` para o passaguá ou soltar a linha.
 - A tensão nunca é medidor: sai do comprimento esticado da linha, da vara e do freio em `Briga.step`. Dificuldade se muda na mecânica; confira depois com `testes/briga.js`.
@@ -64,7 +70,7 @@ Só corvina, robalo e miraguaia, em primeira pessoa e na água do mar. `S.pesca`
 - Contra atalho: vara parada deixa o peixe se apoiar na linha e descansar (`apoio`), e manivela forçada gasta a linha (`pat`). `testes/briga.js` também joga com o freio posto uma vez e a vara parada: não pode voltar a ganhar.
 - Nada de texto de comando na briga. Corrida, salto e cansaço se leem na vara, na linha, na água, no som e no celular.
 - Números marcados como "ajuste do jogo" em `dados.js` não vieram de fonte. Não apresente como dado real.
-- Save: `pesca`, `eq` (linha, vara, chumbo), `nivel`, `fuga` (peixes que escaparam) e `diario`. `fix()` conserta o que vier estragado.
+- Save: `pesca`, `pn`, `eq` (linha, vara, chumbo), `nivel`, `fuga` (peixes que escaparam) e `diario`. `fix()` conserta o que vier estragado.
 
 ## Celular como vara
 Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.

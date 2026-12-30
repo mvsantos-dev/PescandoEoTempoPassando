@@ -1,8 +1,9 @@
 // Simula brigas com jogadores de habilidade diferente e confere a física da linha, da vara e do freio.
 // node testes/briga.js [brigas por caso, padrão 200] [arquivo para salvar os números]
+// node testes/briga.js --estilos [100] e --varre [3]: os treze estilos e todas as espécies (estilos.js)
 // Os jogadores só enxergam o que está na tela (barra, linha na água, salto), com o atraso de uma pessoa. Nenhum lê o estado do peixe.
 const fs=require('fs'),D=__dirname+'/../';
-const{BRIGA,PEIXE,BITOLAS,ACOES,MATERIA}=new Function('const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));'+fs.readFileSync(D+'dados.js','utf8')+fs.readFileSync(D+'briga.js','utf8').replace(/^if\(typeof module.*$/m,'')+';return{BRIGA,PEIXE,BITOLAS,ACOES,MATERIA}')();
+const{BRIGA,PEIXE,BITOLAS,ACOES,MATERIA,PERFIL,ESPECIES,ESTILOS,ENVS,FISH,SP}=new Function('const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));'+['dados.js','especies.js','perfis.js','briga.js'].map(f=>fs.readFileSync(D+f,'utf8').replace(/^if\(typeof module.*$/m,'')).join('\n')+';return{BRIGA,PEIXE,BITOLAS,ACOES,MATERIA,PERFIL,ESPECIES,ESTILOS,ENVS,FISH,SP}')();
 const{Briga,gira}=BRIGA,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),H=1/120;
 const mk=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
@@ -51,8 +52,10 @@ function luta({sp,kg,jog,rnd,bit=1,acao=1,mat=0,nivel=1,firme,rasgo,grava,max=48
   if(grava&&n%6==0)G.push({t:+B.t.toFixed(2),T:B.T,lo:B.lo,hi:B.hi,lim:B.lim,fr:B.freio,st:B.stam,dh:B.dh,pl:B.plano,el:+el.toFixed(2),fg:+B.folga.toFixed(2)})}
  return{fim:B.fim||'tempo',t:B.t,verde:B.tV/B.t,B,G}}
 const kgDe=(sp,cl,r)=>{const c=PEIXE[sp].portes,a=[c[0]*1.15,c[1],c[2]][cl],b=[c[1],c[2],c[3]][cl];return a+(b-a)*Math.pow(r(),1.2)};
-module.exports={luta,kgDe,JOG,mk,Briga};
+const EST=require('./estilos.js')({Briga,BRIGA,PERFIL,ESPECIES,ESTILOS,ENVS,FISH,SP,BITOLAS,ACOES,MATERIA,mk,gira,clamp});
+module.exports={luta,kgDe,JOG,mk,Briga,EST,PERFIL,ESPECIES,ESTILOS,FISH,SP,PEIXE};
 if(require.main!==module)return;
+if(/^--/.test(process.argv[2]||''))return EST.roda(__filename);
 
 const cp=require('child_process'),N=+process.argv[2]||200,CL=['pequeno','médio','troféu'];
 // ---------- Um caso (processo filho) ----------
