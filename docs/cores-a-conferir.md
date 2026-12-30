@@ -1,6 +1,6 @@
 # Cores a conferir
 
-Os desenhos de `especies-arte.js` usam a cor do bicho vivo. Nenhum foi comparado com fotografia. Dos 342, só 32 tiveram a descrição da cor procurada na internet. Os outros 310 foram desenhados de conhecimento geral, sem conferir em fonte.
+Os desenhos de `especies-arte.js` usam a cor do bicho vivo. Nenhum foi comparado com fotografia. Dos 342, só 42 tiveram a descrição da cor procurada na internet. Os outros 300 foram desenhados de conhecimento geral, sem conferir em fonte.
 
 Estar fora das tabelas não quer dizer que a cor foi conferida: quer dizer só que não há uma dúvida conhecida. As tabelas trazem os casos em que a dúvida é conhecida.
 
@@ -12,28 +12,31 @@ Busquei e não achei texto que descrevesse a cor destes. O desenho segue o nome 
 | Nome | Científico | O que está em dúvida |
 |---|---|---|
 | Bagre-guri | *Genidens genidens* | Tom escuro do corpo e das nadadeiras. |
-| Namorado | *Pseudopercis numida* | O tom arroxeado e as pintas claras. O texto que achei só diz que o macho tem cabeça, costas, peitorais e cauda escuras e que na fêmea são pardo-amareladas. |
-| Pescada-branca | *Cynoscion leiarchus* | Tom do corpo e das nadadeiras. |
+| Namorado | *Pseudopercis numida* | O tom arroxeado e as pintas claras. O resumo do artigo sobre a cor da espécie só diz que o macho tem cabeça, costas, peitorais e cauda quase pretas e que na fêmea são pardo-amareladas. Desenhei o macho. |
 | Peixe-rei | *Odontesthes argentinensis* | Tom das costas. A descrição que achei é de um parente. |
 | Lula-costeira | *Doryteuthis pleii* | Vermelho da pele. Muda na hora, viva ou morta. |
 | Lula-de-São-Paulo | *Doryteuthis sanpaulensis* | Igual à de cima, e o tamanho das pintas. |
 | Lula-do-Ártico | *Gonatus fabricii* | Cor viva. |
+| Merluza-profunda-do-Cabo | *Merluccius paradoxus* | O quanto é mais escura que a merluza-do-Cabo. |
 
 ## Sem pesquisa e com dúvida conhecida
 Desenhados de conhecimento geral. A cor destes varia ou é pouco descrita.
 
 | Nome | Científico | O que está em dúvida |
 |---|---|---|
-| Lula-do-Cabo | *Loligo reynaudii* | Vermelho da pele e linhas do manto. |
 | Peixe-machado | *Argyropelecus hemigymnus* | Cor da luz das fileiras. O azul-claro foi escolha do desenho. |
 | Lula-joia | *Histioteuthis bonnellii* | Cor dos pontos de luz. |
-| Merluza-profunda-do-Cabo | *Merluccius paradoxus* | O quanto é mais escura que a merluza-do-Cabo. |
 | Peixe-escorpião-japonês | *Sebastiscus marmoratus* | Varia de pardo a vermelho com a profundidade. |
 | Lagosta-espinhosa-australiana | *Jasus edwardsii* | Vai de vermelho-escuro a claro com a profundidade. |
 
 ## Uma fonte só, ou fontes que não batem
 | Nome | Científico | O que está em dúvida |
 |---|---|---|
+| Marlim-branco | *Kajikia albida* | Uma ficha da FAO diz dorsal azul-escura sem pintas; o museu da Flórida, o FishBase e a ICCAT falam em pintas pretas. Desenhei com pintas. |
+| Xaréu-azul-do-Indo-Pacífico | *Caranx melampygus* | A peitoral é bem amarela no jovem e quase branca no adulto. Desenhei o adulto, com um resto de amarelo. |
+| Pescada-branca | *Cynoscion leiarchus* | Por uma fonte: costas azuladas, dorsal mole e cauda com borda preta, ventrais e anal amareladas. |
+| Raia-viola | *Pseudobatos horkelii* | Parda lisa com mancha escura no focinho. O focinho mais claro em volta da mancha é escolha do desenho. |
+| Badejo-mira | *Mycteroperca acutirostris* | Por uma fonte: pardo-cinza, manchas claras, riscos escuros saindo do olho e ondas na parte de baixo. |
 | Bacalhau-ártico | *Arctogadus glacialis* | Quase preto, com nadadeiras pretas, por uma única descrição. |
 | Budião-banana | *Sparisoma axillare* | Desenhei a fase final: corpo cinza-claro, mancha amarela na base da peitoral, dorsal e anal amareladas, borda da cauda escura. A fase inicial é cinza-parda com mancha amarela no lado. O nome popular também merece conferência. |
 | Budião-azul | *Scarus trispinosus* | Uma fonte diz cinza-azulado. O desenho é mais azul, para combinar com o nome. |
@@ -73,6 +76,7 @@ O desenho mostra só uma das aparências.
 | Salmão-do-Atlântico | *Salmo salar* | Prateado, no mar. No rio fica pardo. |
 | Vieira | *Nodipecten nodosus* | Laranja; também há roxa, vermelha e amarela. |
 | Cavalo-marinho-listrado | *Hippocampus erectus* | Pardo; também há amarelo, cinza e quase preto. |
+| Lula-do-Cabo | *Loligo reynaudii* | Avermelhada; viva, vai do vermelho-escuro a quase transparente. |
 | Peixe-gelo-antártico | *Chaenocephalus aceratus* | Cinza com barras; a nitidez delas varia. |
 | Peixe-bolha-australiano | *Psychrolutes marcidus* | Rosado, como nas fotos fora da água. No fundo deve ser outro. |
 
@@ -87,4 +91,7 @@ Para ler em 24 pontos de largura, alguns sinais ficaram maiores ou mais fortes d
 - Mancha amarela do golfinho-comum (*Delphinus delphis*).
 
 ## Já corrigidas depois de ler descrições
-*Sparisoma axillare*, *Scarus trispinosus*, *Arctogadus glacialis*, *Chrysoblephus gibbiceps*, *Pseudotolithus senegalensis*, *Haliotis midae*, *Isopisthus parvipinnis*, *Cathorops spixii* e *Anchoa marinii*. As descrições vieram do FishBase, das fichas da FAO, do SANBI (África do Sul) e do Reef Life Survey, lidas em resumo de busca, não no texto inteiro.
+*Sparisoma axillare*, *Scarus trispinosus*, *Arctogadus glacialis*, *Chrysoblephus gibbiceps*, *Pseudotolithus senegalensis*, *Haliotis midae*, *Isopisthus parvipinnis*, *Cathorops spixii*, *Anchoa marinii*, *Eucinostomus gula* (a ponta da dorsal era preta, sinal de outra espécie), *Menticirrhus littoralis* (ponta preta só no lobo de cima da cauda), *Cynoscion leiarchus*, *Pseudopercis numida*, *Pseudobatos horkelii* e *Caranx melampygus*. As descrições vieram do FishBase, das fichas da FAO, do SANBI (África do Sul), do Reef Life Survey, dos museus da Flórida e do Texas e da Revista Brasileira de Zoologia, quase todas lidas em resumo de busca, não no texto inteiro.
+
+## Lado dos linguados
+*Paralichthys* e *Scophthalmus* têm os olhos do lado esquerdo; *Solea*, *Pleuronectes*, *Hippoglossus* e *Reinhardtius*, do direito. Por isso os primeiros aparecem com as costas para baixo quando a cabeça aponta para a direita. De vez em quando nasce um ao contrário.
