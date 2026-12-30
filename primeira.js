@@ -135,7 +135,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
  // olho, casco e câmera a partir do movimento do barco e do olhar
  function pose(){const q=S.sway===undefined?1:S.sway,b=B3[S.boat],Rf=mul(ry(st.yaw),mul(rx(st.p*q),rz(st.r*q)));for(let i=0;i<9;i++)Rb[i]=Rf[i];
   // de pé para pescar, sentado para remar: em pé se vê melhor a água
-  const pe=S.boat==0?.46*(1-NAV.e):0,e=mv(Rb,V.add(b.eye,[0,pe,NAV.corpo]));eye=[e[0],e[1]+st.y*q+Math.sin(G.t*1.4)*.006,e[2]];mira3()}
+  const pe=S.boat==0?.46*(1-NAV.e):0,e=mv(Rb,V.add(b.eye,[PESCA.Q.x,pe,NAV.corpo+PESCA.Q.z]));eye=[e[0],e[1]+st.y*q+Math.sin(G.t*1.4)*.006,e[2]];mira3()}
  function mira3(){const q=S.sway===undefined?1:S.sway,hs=.78;C=mul(mul(ry(st.yaw),mul(rx(st.p*q*hs),rz(st.r*q*hs))),mul(ry(look.y),rx(look.p-(H>W?.02:.11))));ft=Math.tan([.5,.62,.78][S.fov]*(H>W?1.12:1)*zoom)}
  // Física, sempre de 1/120 em 1/120 de segundo, não importa quantos quadros a tela faz
  function passo(dt){if(!ok)return;NAV.step(dt);if(oc.anda(dt))mar();ondula(dt);stepWind(dt);motion(dt);
@@ -258,7 +258,7 @@ precision highp float;in vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp;uni
  let boS,tb={};function botoSpr(){if(boS)return boS;const B=new Buf(44,20);for(let i=0;i<=34;i++){const u=i/34,w=(u<.12?u*18:Math.pow(Math.sin(Math.min(1,u*.86+.14)*Math.PI),.6)*5)+.6,x=39-i,y=10+Math.sin(u*2.6)*-2.4;for(let q=-w;q<=w;q++)B.set(x,y+q,q>w*.35?'#d9c9c6':q<-w*.4?'#5b6a78':'#7f8f9c')}B.line(39,10,43,11,'#7f8f9c',2);B.line(4,9,0,5,'#5b6a78',2);B.line(4,9,1,14,'#5b6a78',2);for(let i=0;i<7;i++)B.line(22-i*.5,5,20-i,5-i*.62,'#4f5e6b');B.line(28,13,25,17,'#5b6a78',2);B.set(35,9,'#101820');return boS=B.outline('#2a3844').canvas()}
  function tintB(s,l){const k=l.map(v=>Math.round(v*10))+'';if(tb.k!=k)tb={k,c:tinted(s,l)};return tb.c}
  // o que está sob o olhar: item do convés, lanterna ou algo boiando
- let foc=null;function focus(){foc=null;if(G.st=='menu'||G.modal)return;const b=B3[S.boat],tch=G.touch,cx=tch?W/2:clamp(G.mx??W/2,0,W),cy=tch?H*.5:clamp(G.my??H/2,0,H);let best=(tch?.3:.15)*Math.min(W,H)+6;const sy=S.sway===undefined?1:S.sway,cand=(w,o)=>{const q=proj(w);if(!q)return;const d=Math.min(Math.hypot(q[0]-cx,q[1]-cy),o.k=='item'?Math.hypot(q[0]-W/2,q[1]-H/2)*1.15:1e9);if(d<best){best=d;foc={...o,x:q[0],y:q[1]}}};
+ let foc=null;function focus(){foc=null;if(G.st=='menu'||G.modal)return;const b=B3[S.boat],tch=G.touch,cx=tch?W/2:clamp(G.mx??W/2,0,W),cy=tch?H*.5:clamp(G.my??H/2,0,H);let best=(tch?.3:.15)*Math.min(W,H)+6;const sy=S.sway===undefined?1:S.sway,cand=(w,o)=>{const q=PESCA.marca(o.k)&&proj(w);if(!q)return;const d=Math.min(Math.hypot(q[0]-cx,q[1]-cy),o.k=='item'?Math.hypot(q[0]-W/2,q[1]-H/2)*1.15:1e9);if(d<best){best=d;foc={...o,x:q[0],y:q[1]}}};
   for(const o of LOOSE.list){const w=mv(Rb,[o.x,b.fy+.16,o.z]);w[1]+=st.y*sy;cand(w,{k:o.k})}for(const[k,p]of NAV.alvos())cand(casco(p),{k});const l=mv(Rb,b.lamp);l[1]+=st.y*sy;{const bb=best;best=Math.min(best,tch?12:11);const f0=foc;cand(l,{k:'lampiao'});if(foc==f0)best=bb}
   for(const o of FLOATS.list){const d=Math.hypot(o.x-eye[0],o.z-eye[2]);if(d<b.b+4.2+S.boat*.4)cand([o.x,(o.y||0)+.15,o.z],{k:'item',o});else if(d<16){const q=proj([o.x,(o.y||0)+.7,o.z]);if(q&&Math.sin(G.t*5)>-.3){px(q[0]-2,q[1]-6,INK,5,7);px(q[0]-1,q[1]-5,'#ffd23f',3,3);px(q[0],q[1]-2,'#ffd23f',1,2)}}}
   if(foc){const x=foc.x,y=foc.y,r=9+Math.sin(G.t*6),c='#ffd23f';for(const[a,e]of[[-1,-1],[1,-1],[-1,1],[1,1]]){px(x+a*r-(a>0?3:0),y+e*r,c,4,1);px(x+a*r,y+e*r-(e>0?3:0),c,1,4)}}}

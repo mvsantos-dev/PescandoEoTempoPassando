@@ -83,7 +83,8 @@ const NAV=(()=>{
   if(ex>.02){G.bail=Math.min(1,(G.bail||0)+Math.min(ex,.6)*.19*(anc?.5:1)*dt);if(Math.random()<dt*7){const d=Math.random()<.5?-1:1,p=noMundo([d*b.b,b.s0+.1,rnd(-1,1.6)]);FP.pinga(p,[rnd(-1,1),rnd(.8,2),rnd(-1,1)],.6)}}
   cheio=G.bail>.985?cheio+dt:0;if(cheio>14&&!G.modal){cheio=0;G.st='trip';fade(()=>{G.f=G.o=G.F=null;G.hot=false;G.st='idle';OFF.x=OFF.z=0;v={x:0,z:0};w=0;h=0;anc=null;remo=G.remo=false;e=0;G.hs=null;FLOATS.list=[];SIN.limpa();G.bail=.2;toast('Outro pescador rebocou seu barco. Nada se perdeu.')})}}
  function step(dt){if(dt<=0)return;if(remo&&!pode()){remo=G.remo=false}e+=((remo?1:0)-e)*Math.min(1,dt*5);if(remo&&e>.985)e=1;if(!remo&&e<.012)e=0;
-  if(!remo&&pode()&&G.st=='idle'&&!G.modal&&(keys.w||keys.a||keys.d))modo(true);
+  const tw=keys.w||keys.a||keys.d;if(G.w0){if(!tw&&!G.modal&&G.st=='idle')G.w0=false}   // a tecla da vara ainda apertada no fim da briga não pega os remos
+  else if(!remo&&pode()&&G.st=='idle'&&!G.modal&&tw)modo(true);
   if(pode()&&G.st!='menu'){const c=comando();fisica(dt,c);corpo+=((e>.5?(R[0].az+R[1].az)/2-1.1:0)*.13-corpo)*Math.min(1,dt*9)}else{v.x=v.z=w=ac=tq=corpo=0}
   ui-=dt;if(ui<0){ui=.2;bt.hidden=!pode();const t=remo?'Pescar':'Remar';if(bt.textContent!=t)bt.textContent=t}}
  function reset(){LUGAR.monta();const l=S.env+'/'+S.spot;if(l==lugar)return;lugar=l;OFF.x=OFF.z=0;v={x:0,z:0};h=w=ac=tq=0;anc=null;remo=G.remo=false;e=0;SIN.limpa()}

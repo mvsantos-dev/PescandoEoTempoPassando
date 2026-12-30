@@ -37,10 +37,10 @@ const CEL=(()=>{
   down()}
  // Soltar o arremesso: a pessoa solta pelo que vê, e o que ela vê já está atrasado
  function solta(){seg=false;if(preso)return;if(G.st=='charge'&&G.cel&&!G.arma){const q=Math.max(0,G.pt-1.15*((G.folga||0)/2+.03))%2;G.pow=q<1?q:2-q}up()}
- function pega(){if(G.modal)return;if(PESCA.ativa){act();return}act(balde()?{k:'balde'}:0)}
+ function pega(){if(G.modal)return;act(balde()?{k:'balde'}:0)}
  // entrando muita água, o balde fica à mão sem precisar olhar para ele
  const balde=()=>(G.bail||0)>.3&&fpOn()&&!G.modal&&['idle','sink'].includes(G.st);
- const pegar=()=>{if(PESCA.ativa){const b=PESCA.botao();return b?ACT[b.k]():''}if(balde())return ACT.balde();const f=fpOn()&&!G.modal&&!['menu','fight','bite','charge','fly'].includes(G.st)&&FP.foc;return f?ACT[f.k](f):''};
+ const pegar=()=>{if(balde())return ACT.balde();if(PESCA.ativa){const b=PESCA.botao();return b?ACT[b.k](b):''}const f=fpOn()&&!G.modal&&!['menu','fight','bite','charge','fly'].includes(G.st)&&FP.foc;return f?ACT[f.k](f):''};
 
  // ---------- Menus pelo celular ----------
  // Deslizar o dedo anda pelos botões da tela e tocar escolhe. O botão Menu abre a barra de baixo ou fecha a janela.

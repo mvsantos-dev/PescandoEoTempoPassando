@@ -15,16 +15,20 @@ const JOG={
  'sem freio':{tipo:'joga',fis:[.5,.16],alvo:.66,ver:.24,freio:0,mira:0,lado:.9,salto:.9,corre:.97,rede:.85,dose:.9},
  'mediano':{tipo:'joga',fis:[.55,.2],alvo:.5,ver:.36,freio:2.4,passo:.09,mira:.18,lado:.68,salto:.62,corre:.78,rede:.6,dose:.52},
  'bom':{tipo:'joga',fis:[.5,.16],alvo:.66,ver:.24,freio:.8,passo:.16,mira:.07,lado:.93,salto:.92,corre:.97,rede:.85,dose:.95}};
+// atalhos: vara parada no alto (ou balançando sem olhar) e o freio posto uma vez só, no valor que mais ajuda
+const ATALHO=[];for(const tipo of['segura','solta','pulsa','balanca'])for(const f of[.32,.4,.48,.57]){const n=tipo+' '+f;ATALHO.push(n);JOG[n]={tipo,fixo:f,vara:1.2,fis:[.6,.2],ver:.3,rede:.7,atalho:1}}
 function luta({sp,kg,jog,rnd,bit=1,acao=1,mat=0,nivel=1,firme,rasgo,grava,max=480}){const J=JOG[jog],r=rnd;
  const dist=11+r()*9,az=(r()-.5)*.8,fundo=sp=='robalo'?5.5:9.5,prof=sp=='robalo'?1.8:fundo-.4,pos=[Math.sin(az)*dist,-prof,Math.cos(az)*dist];
  // robalo morde perto da raiz; os outros, em fundo limpo
  const ra=az+(r()<.5?-1:1)*(.35+r()*.5),coisas=sp=='robalo'?[{x:Math.sin(ra)*(dist+5+r()*3),z:Math.cos(ra)*(dist+5+r()*3),r:1.8}]:[];
- let el=.7,l=0,yaw=az,elA=.7,lA=0,rec=false,rec1=false;const mao=()=>{const a=yaw-.15+l,c=Math.cos(el),D=[Math.sin(a)*c,Math.sin(el),Math.cos(a)*c],e=.6+BRIGA.braco(el),P=[.25*Math.cos(yaw)+e*Math.sin(yaw),1.35+Math.sin(B?B.t*2.6:0)*.05,e*Math.cos(yaw)-.25*Math.sin(yaw)];return{D,R:[P[0]+D[0]*1.95,P[1]+D[1]*1.95,P[2]+D[2]*1.95]}};let B=null;
- const m0=mao(),M=MATERIA[mat],b=BITOLAS[bit];B=new Briga({sp,kg,firme:firme??J.fis[0]+(1-J.fis[0])*r(),rasgo:rasgo??J.fis[1]*r(),linha:{N:b.N,mm:b.mm,el:M.el,abr:M.abr*(.7+.3*bit)},vara:ACOES[acao],nivel,pos,R:m0.R,fundo,coisas,rnd:r});
+ let el=.7,l=0,yaw=az,elA=J.vara||.7,lA=0,rec=false,rec1=false;const mao=()=>{const a=yaw-.15+l,c=Math.cos(el),D=[Math.sin(a)*c,Math.sin(el),Math.cos(a)*c],e=.6+BRIGA.braco(el),P=[.25*Math.cos(yaw)+e*Math.sin(yaw),1.35+Math.sin(B?B.t*2.6:0)*.05,e*Math.cos(yaw)-.25*Math.sin(yaw)];return{D,R:[P[0]+D[0]*1.95,P[1]+D[1]*1.95,P[2]+D[2]*1.95]}};let B=null;
+ const m0=mao(),M=MATERIA[mat],b=BITOLAS[bit];B=new Briga({sp,kg,firme:firme??J.fis[0]+(1-J.fis[0])*r(),rasgo:rasgo??J.fis[1]*r(),linha:{N:b.N,mm:b.mm,el:M.el,abr:M.abr*(.7+.3*bit)},vara:ACOES[acao],nivel,pos,R:m0.R,fundo,coisas,rnd:r});if(J.fixo)B.freio=B.lim0*J.fixo;
  const hist=[],G=[];let fase='sobe',tF=0,tFr=r(),erro=1+(r()*2-1)*(J.mira||0)*1.6,ladoOk=r()<J.lado,ladoAnt=0,arc=0,vejo=0,corr=false,sab=r()<J.corre,tRede=0,n=0,parou=0,lt=0;
  while(!B.fim&&B.t<max){n++;
   if(n%4==0){const o={T:B.T/B.lim0,lim:B.lim/B.lim0,lo:B.lo/B.lim0,hi:B.hi/B.lim0,fr:B.freio/B.lim0,sai:B.sai,lat:(B.v[0]*Math.cos(B.b)-B.v[2]*Math.sin(B.b)),ar:B.ar>0||B.v[1]>1.1&&B.p[1]>-1.3,dh:B.dh,b:B.b,fora:B.fora,pega:B.fora>.55&&Math.cos(B.gir)>-.05,calmo:B.stam<.17,bolha:Math.hypot(...B.v)};hist.push(o);const k=Math.max(0,hist.length-1-Math.round((J.ver)*30)),v=hist[k];if(hist.length>60)hist.shift();const dt=4*H;
    if(J.tipo=='segura')rec=true;
+   else if(J.tipo=='pulsa')rec=B.t%1<.5;
+   else if(J.tipo=='balanca'){rec=true;elA=.75+.5*Math.sin(B.t*2.1)}
    else if(J.tipo=='solta'){rec=!(v.sai>.25||v.lat*v.lat>1.4||v.T>v.fr*.98)}
    else{// salto: baixa a vara e para de recolher
     if(v.ar&&!vejo){vejo=1;arc=r()<J.salto?1.1:0}if(!v.ar){vejo=0;if(r()<J.dose)arc=0}arc-=dt;
@@ -42,7 +46,7 @@ function luta({sp,kg,jog,rnd,bit=1,acao=1,mat=0,nivel=1,firme,rasgo,grava,max=48
    // passaguá: todos tentam quando o peixe está do lado do barco
    tRede-=dt;if(tRede<=0&&v.dh<3.2&&v.fora>.5){if(r()<J.rede?v.pega:r()<.3){tRede=1.2;B.passagua()}else tRede=.12}}
   if(rec!=rec1&&parou++>=0)rec1=rec;
-  const q=1-Math.exp(-H*11);el+=(elA-el)*q;l+=(lA-l)*q;yaw+=gira(B.b-yaw)*(1-Math.exp(-H*1.2));B.step(H,{...mao(),rec});
+  const q=1-Math.exp(-H*11);el+=(elA-el)*q;l+=(lA-l)*q;yaw+=gira(B.b-yaw)*(1-Math.exp(-H*1.2));B.step(H,{...mao(),el,l,rec});
   if(B.ev.length){if(grava)for(const e of B.ev)G.push({t:B.t,ev:e});B.ev.length=0}
   if(grava&&n%6==0)G.push({t:+B.t.toFixed(2),T:B.T,lo:B.lo,hi:B.hi,lim:B.lim,fr:B.freio,st:B.stam,dh:B.dh,pl:B.plano,el:+el.toFixed(2),fg:+B.folga.toFixed(2)})}
  return{fim:B.fim||'tempo',t:B.t,verde:B.tV/B.t,B,G}}
@@ -52,9 +56,9 @@ if(require.main!==module)return;
 
 const cp=require('child_process'),N=+process.argv[2]||200,CL=['pequeno','médio','troféu'];
 // ---------- Um caso (processo filho) ----------
-if(process.argv[2]=='caso'){const[,,,sp,cl,n]=process.argv,o={};for(const j in JOG){const rs=[];for(let i=0;i<+n;i++){const r=mk(i*7919+cl*101+sp.length*13);rs.push(luta({sp,kg:kgDe(sp,+cl,r),jog:j,rnd:r}))}
+if(process.argv[2]=='caso'){const[,,,sp,cl]=process.argv,o={};for(const j in JOG){const rs=[],A=JOG[j].atalho;if(A&&cl==0)continue;const n=A?Math.ceil(process.argv[5]/10):+process.argv[5];for(let i=0;i<n;i++){const r=mk(i*7919+cl*101+sp.length*13);rs.push(luta({sp,kg:kgDe(sp,+cl,r),jog:j,rnd:r}))}
   const q=rs.filter(x=>x.fim=='pegou').map(x=>x.t).sort((a,b)=>a-b),mot={};for(const x of rs)if(x.fim!='pegou')mot[x.fim]=(mot[x.fim]||0)+1/n;const med=f=>rs.reduce((a,x)=>a+f(x),0)/n;
-  o[j]={p:q.length/n,q:[.1,.5,.9].map(k=>q[Math.floor(q.length*k)]||0),v:med(x=>x.verde),mot,ruim:rs.some(x=>!isFinite(x.t+x.B.T+x.B.L+x.B.p[0]+x.B.p[1]+x.B.p[2]))}}
+  if(!rs.length)throw Error('caso vazio');o[j]={p:q.length/n,q:[.1,.5,.9].map(k=>q[Math.floor(q.length*k)]||0),v:med(x=>x.verde),mot,ruim:rs.some(x=>!isFinite(x.t+x.B.T+x.B.L+x.B.p[0]+x.B.p[1]+x.B.p[2]))}}
  process.stdout.write(JSON.stringify(o));return}
 
 let ruim=0;const ok=(n,c,x='')=>{console.log((c?'ok    ':'ERRO  ')+n,x);if(!c)ruim++},pc=x=>Math.round(x*100)+'%';
@@ -73,12 +77,13 @@ let ruim=0;const ok=(n,c,x='')=>{console.log((c?'ok    ':'ERRO  ')+n,x);if(!c)ru
 const casos=[];for(const sp in PEIXE)for(const cl of[2,1,0])casos.push([sp,cl]);const R={};let viv=0;
 const vai=()=>{if(!casos.length){if(!viv)fecha();return}const[sp,cl]=casos.sort((a,b)=>b[1]-a[1]).shift();viv++;cp.execFile(process.execPath,[__filename,'caso',sp,cl,N],{maxBuffer:1e7},(e,o)=>{viv--;if(e){console.log(e.message);process.exit(1)}R[sp+cl]=JSON.parse(o);vai()})};
 for(let i=0;i<Math.min(4,require('os').cpus().length);i++)vai();
-function fecha(){for(const sp in PEIXE)for(const cl of[0,1,2])for(const j in JOG){const o=R[sp+cl][j];if(o.ruim)ok('número quebrado em '+sp+' '+j,false);
+function fecha(){for(const sp in PEIXE)for(const cl of[0,1,2])for(const j in JOG){if(JOG[j].atalho)continue;const o=R[sp+cl][j];if(o.ruim)ok('número quebrado em '+sp+' '+j,false);
   console.log((sp+' '+CL[cl]).padEnd(18),j.padEnd(15),'pega '+pc(o.p).padStart(4),' verde '+pc(o.v).padStart(4),' ganha em '+(o.p?o.q.map(x=>x.toFixed(0)).join('/')+' s':'-').padEnd(14),Object.entries(o.mot).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+' '+pc(n)).join(', '))}
  const S=Object.keys(PEIXE),p=(s,c,j)=>R[s+c][j].p,med=(c,j)=>S.reduce((a,s)=>a+p(s,c,j),0)/3;
  for(const s of S){ok(s+': só segura (até 10% dos médios, nenhum troféu)',p(s,1,'só segura')<=.1&&p(s,2,'só segura')==0,pc(p(s,1,'só segura'))+' e '+pc(p(s,2,'só segura')));ok(s+': segura e solta (até 35% e 5%)',p(s,1,'segura e solta')<=.35&&p(s,2,'segura e solta')<=.05,pc(p(s,1,'segura e solta'))+' e '+pc(p(s,2,'segura e solta')));
   ok(s+' médio: até 25% do tempo no verde sem mexer no freio',R[s+1]['sem freio'].v<=.25&&R[s+1]['só segura'].v<=.25,pc(R[s+1]['sem freio'].v)+', e só segurando '+pc(R[s+1]['só segura'].v));
   ok(s+': mediano perto de 65% e 25%',Math.abs(p(s,1,'mediano')-.65)<=.12&&Math.abs(p(s,2,'mediano')-.25)<=.14,pc(p(s,1,'mediano'))+' e '+pc(p(s,2,'mediano')));ok(s+': bom perto de 90% e 65%',Math.abs(p(s,1,'bom')-.9)<=.1&&Math.abs(p(s,2,'bom')-.65)<=.16,pc(p(s,1,'bom'))+' e '+pc(p(s,2,'bom')));
+  const pior=(c,k)=>ATALHO.filter(a=>k.test(a)).reduce((a,j)=>p(s,c,j)>a[0]?[p(s,c,j),j]:a,[0,'nenhum']),seg=pior(1,/segura/),out=pior(1,/./),tro=pior(2,/./);ok(s+': freio posto uma vez e vara parada também não ganha',seg[0]<=.1&&out[0]<=.35&&tro[0]<=.05,'segurando '+pc(seg[0])+', o melhor atalho '+pc(out[0])+' ('+out[1]+'), troféu '+pc(tro[0]));
   const q=c=>R[s+c].bom.q[1];ok(s+': duração (médio 40 a 90 s, troféu 2 a 6 min)',q(1)>=40&&q(1)<=90&&q(2)>=120&&q(2)<=360,'pequeno '+q(0).toFixed(0)+' s, médio '+q(1).toFixed(0)+' s, troféu '+(q(2)/60).toFixed(1)+' min')}
  ok('média das três: mediano',Math.abs(med(1,'mediano')-.65)<=.08&&Math.abs(med(2,'mediano')-.25)<=.08,pc(med(1,'mediano'))+' e '+pc(med(2,'mediano')));ok('média das três: bom',Math.abs(med(1,'bom')-.9)<=.1&&Math.abs(med(2,'bom')-.65)<=.1,pc(med(1,'bom'))+' e '+pc(med(2,'bom')));
  if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(R));console.log(ruim?ruim+' com erro':'tudo certo');process.exitCode=ruim?1:0}
