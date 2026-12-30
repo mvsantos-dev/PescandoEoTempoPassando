@@ -14,5 +14,5 @@ const ATALHO=(()=>{
   for(const k in CLIMA.forca)delete CLIMA.forca[k];if(o.clima=='limpo'||V)Object.assign(CLIMA.forca,{N:.25,R:0,F:0,T:0});if(o.evento=='raio-perto'||o.evento=='fogo-de-santelmo')Object.assign(CLIMA.forca,{N:1,T:.7,V:9});if(o.evento=='tromba-d-agua')Object.assign(CLIMA.forca,{N:.85,V:4,R:0});
   if(env!=S.env){S.env=env;S.spot=0}reset();buildEnv();hud();CENAS.limpa();if(E)CENAS.chama(o.evento,{d:+o.d||0,auge:!!o.auge});if(V)CENAS.visite(o.gigante,{d:+o.d||0});return true}
  const q=new URLSearchParams(location.search);
- if(q.has('evento')||q.has('gigante')||q.has('regiao'))addEventListener('load',()=>{const o={auge:q.has('auge')};for(const k of['evento','gigante','regiao','hora','mes','barco','clima','d'])if(q.has(k))o[k]=q.get(k);setTimeout(()=>{if(!vai(o))console.warn('não achei. Acontecimentos:',EVENTOS.LISTA.map(e=>e.id).join(' '),'Gigantes:',Object.keys(CENAS.VIS).join(' '))},FP.ok?600:1500)});
+ if(q.has('evento')||q.has('gigante')||q.has('regiao')){const o={auge:q.has('auge')};for(const k of['evento','gigante','regiao','hora','mes','barco','clima','d'])if(q.has(k))o[k]=q.get(k);setTimeout(()=>{if(!vai(o))console.warn('não achei. Acontecimentos:',EVENTOS.LISTA.map(e=>e.id).join(' '),'Gigantes:',Object.keys(CENAS.VIS).join(' '))},FP.ok?600:1500)}
  return{vai}})();

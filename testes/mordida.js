@@ -3,7 +3,7 @@
 const MORDIDA=require('../mordida.js'),N=+process.argv[2]||130,H=1/120,ESP=MORDIDA.ESP,ruim=[];
 const sorte=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const f=(x,c=1)=>x.toFixed(c).replace('.',','),pc=x=>f(x*100,0)+'%',col=(s,n)=>String(s).padEnd(n),dir=(s,n)=>String(s).padStart(n),quantil=(a,p)=>[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]??NaN;
-const confere=(ok,txt)=>{if(!ok){ruim.push(txt);console.log('   FALHOU: '+txt)}};
+const lim=(x,a,b)=>Math.max(a,Math.min(b,x)),confere=(ok,txt)=>{if(!ok){ruim.push(txt);console.log('   FALHOU: '+txt)}};
 
 // ---------- O lugar e a isca ----------
 const LUG={corvina:{fundo:5,luz:.7,lugar:{mangue:0,pedra:.3,canal:.5},kg:[.4,4.5]},robalo:{fundo:3.2,luz:.6,lugar:{mangue:1,pedra:0,canal:0},kg:[1,14]},miraguaia:{fundo:8,luz:.25,lugar:{mangue:0,pedra:.2,canal:1},kg:[5,45]}};
@@ -99,7 +99,34 @@ for(const n in PESCA){const linha=[],mot={};let toa=0,horas=0;for(const sp in LU
  {let r1=0,z=0;for(let s=0;s<30;s++){const{M,a}=comeco('corvina','parada',s,{n:0,lugar:{mangue:1}});for(let t=0;t<200;t+=H){const r=M.passo(H,a());if(r.roubou){r1++;if(M.isca!==0)z++}}}confere(r1>3&&r1<=30&&!z,'isca acaba uma vez só e fica em zero ('+r1+' de 30)')}
  {const{M,a}=comeco('robalo','parada',1,{n:0,isca:'colher'});for(let t=0;t<120;t+=H)M.passo(H,a());confere(M.isca===1,'colher não acaba')}}
 
-// ---------- 7. Valores extremos e custo ----------
+// ---------- 7. Todas as outras espécies ----------
+// perfis.js dá a isca, o movimento, a fundura e a cena de cada uma. O bom pescador usa o que ela gosta e puxa 0,25 s depois de sentir
+{const fs=require('fs'),o=new Function('const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));'+['dados.js','especies.js','perfis.js'].map(a=>fs.readFileSync(__dirname+'/../'+a,'utf8').replace(/^if\(typeof module.*$/m,'')).join('\n')+';return{PERFIL,FISH,ESPECIES,SP,ENVS}')();global.PERFIL=o.PERFIL;
+ const L=o.FISH.filter(s=>(s.modo=='pesca'||s.modo=='solta')&&o.PERFIL.morde(s.id)),J={};let mal=0,nunca=[];
+ for(const[i,sp]of L.entries()){const e=o.PERFIL.morde(sp.id),c=J[e.cena]=J[e.cena]||{sp:0,t:[],n:0,ok:0,mot:{},F:[],roubo:0};c.sp++;let veio=0;const mov=Object.entries(e.mov).filter(x=>x[0]!='rapido').sort((a,b)=>b[1]-a[1])[0][0],F=(e.boca[0]+e.boca[1])/2;
+  for(let k=0;k<4;k++){const R=sorte(i*977+k*31),M=MORDIDA(R),kg=sp.kg[0]+(sp.kg[1]-sp.kg[0])*R()**1.6,fundo=8,alvo=e.fundo?fundo:fundo*lim((e.fx[0]+e.fx[1])/2,.12,.9),q={prof:alvo,fundo,vy:0,vh:0,barulho:0,isca:sp.b[0],vis:.15,mare:.5,luz:.45,lugar:{mangue:.2,pedra:.3,canal:.3},onda:.1,ondaT:3,apetite:1};
+   M.povoa([{sp:sp.id,kg},{sp:sp.id,kg:kg*.8},{sp:sp.id,kg:kg*.6}]);M.caiu({forca:.2,prof:fundo});let t=0,d=0,pico=0,viu=0,c0=0,p=2;
+   for(;t<160;t+=H){if(mov=='arrasto')q.vh=.2;else if(mov=='lento')q.vh=.35;else if(mov=='toques'){c0+=H;if(c0<.32){q.vy=.55;q.vh=.1}else if(q.prof<alvo){q.vy=-.3;q.vh=.03}else{q.vy=0;q.vh=.02;if(c0>p){c0=0;p=1.5+R()*1.4}}q.prof=Math.min(alvo,q.prof-q.vy*H)}else q.vh=.02;
+    const r=M.passo(H,q);if(!isFinite(r.puxa+r.lado+r.peso)||r.puxa<0||r.puxa>14.01||Math.abs(r.lado)>1)mal++;if(!r.falso&&r.st!='nada'&&r.st!='ronda')pico=Math.max(pico,r.puxa);
+    if(r.st=='belisca'&&!r.falso&&!viu)viu=t;if(r.st=='leva'){if(!viu)viu=t;if((d+=H)>=.25){const x=M.fisga(F);c.n++;if(x.ok){c.ok++;veio=1}else c.mot[x.motivo]=(c.mot[x.motivo]||0)+1;break}}if(r.roubou){c.roubo++;M.caiu({forca:.2,prof:fundo})}}
+   c.t.push(viu||160);if(viu)c.F.push(pico)}if(!veio)nunca.push(sp.id)}
+ console.log('AS OUTRAS '+L.length+' ESPÉCIES, 4 vezes cada, com a isca e o movimento de que gostam');console.log('  '+col('cena',12)+dir('espécies',9)+dir('espera 10/50/90%',20)+dir('força na linha',18)+dir('prende',8)+dir('isca roubada',14));
+ for(const k in J){const c=J[k];console.log('  '+col(k,12)+dir(c.sp,9)+dir([.1,.5,.9].map(x=>f(quantil(c.t,x),0)).join('/')+' s',20)+dir(f(quantil(c.F,.05))+' a '+f(quantil(c.F,.95))+' N',18)+dir(pc(c.ok/c.n),8)+dir(c.roubo,14));
+  confere(quantil(c.t,.5)>=5&&quantil(c.t,.5)<=45,k+': metade morde entre 5 e 45 s');confere(c.ok/c.n>=.8,k+': o bom prende 80% ou mais')}
+ confere(!mal,'nenhuma força quebrada nas outras espécies');confere(nunca.length<=L.length*.03,'quase todas vieram ao menos uma vez (faltou '+(nunca.join(', ')||'nenhuma')+')');confere(J.belisca.roubo>J.belisca.n*.08,'o beliscador rouba a isca');
+ // cardume: um saiu da água, o próximo já está em cima da isca
+ {const T=[];for(let k=0;k<60;k++){const M=MORDIDA(sorte(k*37)),q={prof:2,fundo:6,vy:-.3,vh:.05,isca:'massa',vis:.3,mare:.5,luz:.8,lugar:{},onda:.1,ondaT:3,apetite:1};M.povoa([{sp:'sardinha',kg:.08},{sp:'sardinha',kg:.1},{sp:'sardinha',kg:.12}]);M.caiu({forca:.2,prof:4,junto:'sardinha'});let t=0;for(;t<60;t+=H){const r=M.passo(H,q);if(r.st=='leva')break}T.push(t)}console.log('  cardume junto: morde em '+[.1,.5,.9].map(x=>f(quantil(T,x))).join('/')+' s');confere(quantil(T,.5)<4.5&&quantil(T,.9)<8,'o cardume morde logo em seguida')}
+ // gente comum: a água misturada de verdade de cada lugar, isca comum e um jeito só de trabalhar a isca, certo ou errado. Mesma população de pesca.js (moradores e visita)
+ {const ENVS=o.ENVS,E2=o.ESPECIES,lug={mangue:0,pedra:.4,canal:.4},T={};console.log('GENTE COMUM, com camarão e sem saber quem está embaixo: espera até a primeira mordida (10/50/90%) e quanto fica sem nada em 150 s');
+  for(const mov of['parada','toques','lento']){const todos=[];let nada=0;for(const[e,E]of ENVS.entries()){const fundo=E.pf||8,l=E.pf?E2.real(E,fundo):undefined,quem=y=>{const q=E2.naAgua({env:e,noite:false,chuva:0,fundo:false,...(l?{lamina:l,...(y===undefined?{}:{y:Math.min(l,E2.real(E,y))})}:{})}),sp=q.length&&E2.escolhe(q);return sp?{sp:sp.id,kg:E2.peso(sp,E2.sorteia()),env:e}:null};if(!E2.naAgua({env:e,noite:false,chuva:0,fundo:false,lamina:l}).length)continue;
+    for(let k=0;k<10;k++){const R=sorte(e*977+k*31+7),M=MORDIDA(R),alvo=mov=='lento'?fundo*.45:fundo,vs=.8*(1+Math.max(0,fundo-12)/12),q={prof:.1,fundo,vy:-.8,vh:.05,barulho:0,isca:'camarao',vis:.3,mare:.5,luz:.6,lugar:lug,onda:.1,ondaT:3,apetite:1};let P=[];const n=3+Math.round(2.4*R()+.4);for(let i=0;i<n;i++){const p=quem();if(p)P.push(p)}M.povoa(P);M.caiu({forca:.2,prof:.1});let t=0,vi=8+8*R(),c0=0,p=2;
+     for(;t<150;t+=H){if(q.prof<alvo&&t<alvo/vs+1){q.prof=Math.min(alvo,q.prof+vs*H)}else if(mov=='lento'){q.vy=0;q.vh=.35}else if(mov=='toques'){c0+=H;q.vh=.03;if(c0<.32)q.vy=.55;else if(q.prof<alvo)q.vy=-.3;else{q.vy=0;if(c0>p){c0=0;p=1.5+R()*1.4}}q.prof=Math.min(alvo,q.prof-q.vy*H)}else{q.vy=0;q.vh=.02}
+      if((vi-=H)<0){vi=14+12*R();const v=quem(q.prof);if(v){P=M.peixes.map(f=>({sp:f.sp,kg:f.kg,env:e,fuga:null}));if(P.length>5)P.shift();M.povoa([...P,{...v,y:q.prof/fundo}])}}const r=M.passo(H,q);if((r.st=='leva'||r.st=='belisca')&&!r.falso)break}
+     if(t>=150)nada++;todos.push(t)}}
+   console.log('  '+col(mov,10)+[.1,.5,.9].map(x=>f(quantil(todos,x),0)).join('/')+' s, sem nada '+pc(nada/todos.length));confere(quantil(todos,.5)<=55,mov+': gente comum espera menos de 55 s na metade das vezes');confere(nada/todos.length<=.15,mov+': no máximo 15% das esperas passam de 150 s')}}
+ delete global.PERFIL}
+
+// ---------- 8. Valores extremos e custo ----------
 {const R=sorte(77),X=[NaN,Infinity,-Infinity,undefined,null,-1,0,1e9,'x',{},.5,3],x=()=>X[Math.floor(R()*X.length)],ST=['nada','ronda','belisca','leva'],FA=[null,'siri','galho','onda'],K=['toque','pancada','peso','siri','galho','onda','roca','bolha','anel','sombra','cospe','foge'];let mal=0,n=0;
  for(let s=0;s<60;s++){const M=MORDIDA(sorte(s));for(let i=0;i<4000;i++){if(i%400==0)M.povoa(R()<.2?x():[{sp:'corvina',kg:x()},{sp:x(),kg:2},null,{sp:'robalo',kg:3,fuga:x()},{sp:'miraguaia',kg:20}]);if(R()<.002)M.caiu(R()<.5?x():{forca:x(),prof:x()});if(R()<.004)M.susto(x());
    const lou=R()<.5,r=M.passo(R()<.01?x():H,R()<.01?x():{prof:lou?x():4,fundo:lou?x():4,vy:lou?x():0,vh:lou?x():.2,barulho:R()<.1?x():0,isca:R()<.1?x():'camarao',vis:x(),mare:x(),luz:x(),lugar:R()<.2?x():{mangue:x(),pedra:x(),canal:1},onda:x(),ondaT:x(),apetite:R()<.3?x():1});n++;
