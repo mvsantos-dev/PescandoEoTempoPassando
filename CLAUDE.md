@@ -58,6 +58,7 @@ Só corvina, robalo e miraguaia, em primeira pessoa e na água do mar. `S.pesca`
 - `PESCA.on` diz se está ligada e `PESCA.ativa` se está em uso agora. Todo desvio em outro arquivo começa por um dos dois.
 - Entrada, para qualquer controle: `PESCA.vara(lado, altura)` de -1 a 1 (mouse), `PESCA.punho(lado, radianos)` direto da mão (celular), `PESCA.freio(q)` em fração da linha, `PESCA.fisga(força)`, `down()` e `up()` para recolher, `act()` para o passaguá ou soltar a linha.
 - A tensão nunca é medidor: sai do comprimento esticado da linha, da vara e do freio em `Briga.step`. Dificuldade se muda na mecânica; confira depois com `testes/briga.js`.
+- Recolher com a isca na água (`isca` em `pesca.js`): segurar começa em `DEVAGAR`, pega ritmo até `CHEIO` e sempre traz a isca ao barco, mesmo com vento; a manivela só gira se a linha entra (`manivela`). Galho estica linha e vara como mola (`MOLA`) e larga em cerca de 2 s. A força na ponta (`forca`) cresce com a velocidade da isca: é ela que verga a vara. O olhar sobe para a ponta caber na tela (`ponta`).
 - Contra atalho: vara parada deixa o peixe se apoiar na linha e descansar (`apoio`), e manivela forçada gasta a linha (`pat`). `testes/briga.js` também joga com o freio posto uma vez e a vara parada: não pode voltar a ganhar.
 - Nada de texto de comando na briga. Corrida, salto e cansaço se leem na vara, na linha, na água, no som e no celular.
 - Números marcados como "ajuste do jogo" em `dados.js` não vieram de fonte. Não apresente como dado real.

@@ -55,6 +55,8 @@ const pulsos=(g,min)=>{const o=[];let u=null;g.forEach((x,i)=>{if(x.p>min){if(!u
  console.log('  siri       '+faixa(si.map(x=>x.p.length),0)+' beliscadinhas em '+faixa(si.map(x=>x.T))+' s, até '+f(Math.max(...si.flatMap(x=>x.p.map(y=>y.f))))+' N');confere(si.every(x=>x.T<8.1&&x.p.every(y=>y.f<=.61)),'siri belisca de 0,2 a 0,6 N por 3 a 8 s');
  const ga=gravacao('corvina','arrasto',{n:0,lugar:{mangue:1}},falso('galho'),nG).map(g=>{const F=Math.max(...g.map(x=>x.p));return{F,s:ate(g,F*.95),v:Math.max(...g.map(x=>Math.abs(x.l)))}});
  console.log('  galho      peso de '+faixa(ga.map(x=>x.F))+' N que chega em '+faixa(ga.map(x=>x.s),2)+' s e não se mexe mais');confere(ga.every(x=>x.s<.2&&x.v<.2),'galho chega de uma vez e não anda');
+ // puxar até soltar: larga() acaba com o galho na hora, e só com ele
+ {const{M,a}=comeco('corvina','arrasto',5,{n:0,lugar:{mangue:1}});let r;for(let t=0;t<900;t+=H){r=M.passo(H,a());if(r.falso=='galho')break}const era=r.falso;M.larga();r=M.passo(H,a());confere(era=='galho'&&r.falso!='galho'&&r.puxa<.01,'galho larga quando a linha puxa mais que ele')}
  const on=gravacao('robalo','parada',{n:0,onda:.5,ondaT:4},falso('onda'),20).map(g=>{const p=pulsos(g,.4);return{n:p.length,F:Math.max(...g.map(x=>x.p)),e:p.slice(1).map((x,k)=>(x.i-p[k].i)*H)}}),oe=on.flatMap(x=>x.e);
  console.log('  onda       puxadinhas de até '+f(Math.max(...on.map(x=>x.F)))+' N (mar de 0,5 m), sempre a cada '+faixa(oe,2)+' s');confere(oe.length>5&&oe.every(x=>Math.abs(x-4)<.1),'onda puxa no compasso do mar')}
 

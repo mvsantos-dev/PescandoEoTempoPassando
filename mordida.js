@@ -149,6 +149,8 @@ const MORDIDA=(()=>{
   // barulho pontual. Quem está perto e ouve bem vai embora; quem estava só beliscando larga
   function susto(x){x=lim(x,0,1);let pior=null,pk=0;for(const f of P){const k=x*f.e.ouvido*Math.exp(-f.d/8);f.m=lim(f.m+.5*k,0,1.3);f.g*=1-.4*k;if(f.d<4&&k>pk&&(!cena||cena.f!=f)){pk=k;pior=f}}
    if(cena&&cena.f&&cena.t<cena.abre&&x*cena.f.e.ouvido>.42){const f=cena.f;acaba();foge(f,.8)}else if(pior&&pk>.3)foge(pior,lim(pk*1.2,.3,1))}
+  // o que estava preso no fundo largou a isca, de tanto puxar
+  const larga=()=>{if(cena&&cena.k=='galho')acaba();r.falso=null;r.puxa=resto=0};
   const zera=()=>{cena=null;ult=null;tarde=0;calma=en(.5,2.5);fila=[];prox=en(2,7);resto=0;ronda=0;rouba=0;my=mh=mv=mr=quieta=ritmo=sobe=sobeT=sobeV=0;desde=9;for(const k in N)N[k]=0;r.st='nada';r.puxa=r.lado=r.peso=0;r.sinal=r.falso=null;r.roubou=false};
   function caiu(o){const F=lim(o&&o.forca,0,1),raso=1-.4*sv(2,8,o&&o.prof);zera();isca=1;
    for(const f of P){f.d=en(1.2,8);f.a=rnd()*PI2;f.g*=.3;f.vem=0}susto(F*.75*raso);pressao=lim(pressao+.05+.07*F,0,1)}     // isca nova em outro lugar: cada peixe está a uma distância dela
@@ -157,6 +159,6 @@ const MORDIDA=(()=>{
     if(i>=0){const v=V.splice(i,1)[0];v.fuga=x.fuga===undefined?null:x.fuga;return v}
     return{sp:x.sp,tipo,e,kg,fuga:x.fuga===undefined?null:x.fuga,d:en(2,7),a:rnd()*PI2,g:0,m:0,vem:0,lar:en(3,8),fome:en(-.15,.15),jeito:en(.85,1.15)}});
    if(cena&&cena.f&&!P.includes(cena.f))acaba();if(ult&&!P.includes(ult.f)){ult=null;tarde=0}if(P.length&&P.every(f=>!f.v))pressao=0;for(const f of P)f.v=1}
-  return{caiu,povoa,passo,fisga,susto,get isca(){return isca},get notas(){return N},get peixes(){return P}}}
+  return{caiu,povoa,passo,fisga,susto,larga,get isca(){return isca},get notas(){return N},get peixes(){return P}}}
  nasce.ESP=ESP;return nasce})();
 if(typeof module!='undefined')module.exports=MORDIDA;
