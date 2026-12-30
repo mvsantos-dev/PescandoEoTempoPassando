@@ -258,7 +258,7 @@ const CENAS=(()=>{
 
  // ---------- Quem viu, viu ----------
  // bicho perto e dentro da vista por um segundo e meio entra no álbum
- function repara(dt){for(const b of BICHOS.lista||[]){if(b.so||b.fim)continue;const d=dist(b.E[0],b.E[2]),a=Math.abs(Math.atan2(Math.sin(rumo(b.E[0],b.E[2])-olhar()),Math.cos(rumo(b.E[0],b.E[2])-olhar())));if(d<26+b.L*7&&a<.75&&(b.ar||b.E[1]>-b.L*.16-.5)){const t=(visto.get(b)||0)+dt;visto.set(b,t);if(t>1.5&&t<99){visto.set(b,999);VIDA.avistou(b.id)}}}
+ function repara(dt){for(const b of BICHOS.lista||[]){if(b.so||b.fim)continue;const d=dist(b.E[0],b.E[2]),a=Math.abs(Math.atan2(Math.sin(rumo(b.E[0],b.E[2])-olhar()),Math.cos(rumo(b.E[0],b.E[2])-olhar())));if(d<26+b.L*7&&a<.75&&(b.ar||b.E[1]>-b.L*.16-.5)){const t=(visto.get(b)||0)+dt;visto.set(b,t);if(t>1.5&&t<99){visto.set(b,999);VIDA.avistou(b.id);if(b.id=='rhincodon-typus')LENDAS.fotografa(b)}}}
   for(const b of visto.keys())if(b.fim)visto.delete(b)}
 
  // ---------- O passo ----------
@@ -283,8 +283,8 @@ const CENAS=(()=>{
    if(pedido&&espera<=0&&EVENTOS.POR[pedido]){const e=D.forca(pedido,{...cx});pedido=null;const o=comeca(e);if(pede.auge&&o)o.pula=1;pede.auge=0}
    else{const n=D.passo(h,cx);if(n)comeca(n)}
    if(cx.briga&&G.F){G.lT=(G.lT||0)+h;if(!G.lS&&G.lT>7&&(G.F.stam||1)<.75){G.lS=1;const kg=PESCA.on&&PESCA.B?PESCA.B.kg:G.f?G.f.kg||4:4,n=D.ladrao(cx,kg);if(n)comeca(n)}}else{G.lT=0;G.lS=0}
-   if(!cx.ocupado&&!visita&&RITMO.livre('m')&&!V.some(o=>o.e.d.tam!='p')&&(vT-=h*RITMO.vezes)<0){const l=Object.keys(VIS).filter(id=>vive(id,cx)&&(!VIS[id].raro||rnd()<1/VIS[id].raro));if(l.length){const nv=l.filter(id=>!S.visto[id]),id=C._prox&&vive(C._prox,cx)?C._prox:pick(nv.length&&rnd()<.6?nv:l),o=chega(id);if(o){visita=o;C._prox=null;vT=rnd(260,520)}else{C._prox=id;vT=rnd(2,5)}}else vT=60}
-   for(const r of resto){r.t+=h;const c=r.c,d=dist(c.x,c.z),a=Math.abs(Math.atan2(Math.sin(rumo(c.x,c.z)-olhar()),Math.cos(rumo(c.x,c.z)-olhar())));if(c.vai==2||d>420||d>25&&a>1.25&&r.t>4||r.t>400&&d>120){COISAS.tira(c);r.f=1}}resto=resto.filter(r=>!r.f)}
+   if(!cx.ocupado&&!visita&&RITMO.livre('m')&&!V.some(o=>o.e.d.tam!='p')&&(vT-=h*RITMO.vezes)<0){const l=Object.keys(VIS).filter(id=>vive(id,cx)&&(!VIS[id].raro||rnd()<1/VIS[id].raro));if(l.length){const nv=l.filter(id=>!S.visto[id]),id=C._prox&&vive(C._prox,cx)?C._prox:LENDAS.quer()&&l.includes('rhincodon-typus')?'rhincodon-typus':pick(nv.length&&rnd()<.6?nv:l),o=chega(id);if(o){visita=o;C._prox=null;vT=rnd(260,520)}else{C._prox=id;vT=rnd(2,5)}}else vT=60}
+   for(const r of resto){r.t+=h;const c=r.c,d=dist(c.x,c.z),a=Math.abs(Math.atan2(Math.sin(rumo(c.x,c.z)-olhar()),Math.cos(rumo(c.x,c.z)-olhar())));if(c.vai==2||d>420||d>25&&a>1.25&&r.t>4||r.t>400&&d>120){COISAS.tira(c);r.f=1}}resto=resto.filter(r=>!r.f);LENDAS.passo(h)}
   for(const o of V){if(o.pede.length&&(o.pede=o.pede.filter(id=>!BICHOS.pronto(id))).length){o.e.tf=0;continue}o.t+=dt;o.e.presa=!!o.segura;while(o.i<o.e.i&&!o.nao){o.i++;o.ti=0;const f=o.q.f&&o.q.f[o.i];f&&f(o)}if(o.nao){D.acaba(o.e);o.e.fim=true;D.livre[o.e.d.tam]=Math.min(D.livre[o.e.d.tam],12);continue}o.ti+=dt;o.u=clamp(o.e.tf/o.e.s[o.i],0,1);o.q.p&&o.q.p(o,dt,o.i,o.u);if(o.i==2&&!o.conta){o.conta=1;RITMO.viu(S.saida,o.id);const v=S.viu[o.id];S.viu[o.id]={n:(v?v.n:0)+1,d:v?v.d:Date.now(),l:v?v.l:VIDA.lugar()};if(!v)VIDA.ganha({p:3,m:6,g:15}[o.e.d.tam])}
    if(o.pula&&o.i<2){o.pula=0;D.pula(o.e,1);o.i=0;if(o.id=='jubarte-salta')o.e.tf=o.e.s[1]*.15}}
   const f=V.filter(o=>o.e.fim||!D.ativos.includes(o.e));if(f.length){for(const o of f)acaba(o);V=V.filter(o=>!f.includes(o))}
@@ -292,6 +292,8 @@ const CENAS=(()=>{
  const quadro=dt=>{if(ligado)repara(dt)};
  // ---------- Para os outros arquivos ----------
  return{passo,quadro,C,VIS,vive,limpa,vento,fora,FALTA,get corrente(){return corre},pega(){const l=letras;letras=[];return l},get ativas(){return V},get diretor(){return D},get visita(){return visita},get quieto(){return quieto},contexto,
+  // começa agora, sem derrubar o que já corre (lendas.js)
+  agora(id){if(!liga())return null;const o=comeca(D.nova(EVENTOS.POR[id],{...contexto()}));return o&&o.nao?null:o},
   chama(id,q={}){pedido=id;pede={d:q.d||0,auge:q.auge};espera=0},visite(id,q={}){C._prox=id;pede.v=q.d||0;vT=0;espera=0},
   // para o desenho de cima: aves pequenas e peixes-voadores
   aves(){const l=[];for(const g of passaros)for(const b of g.l)if(b.m!=2)l.push({x:b.x-OFF.x,y:b.y,z:b.z-OFF.z,f:Math.sin(b.f),fe:b.m==1,asa:g.asa,cor:g.cor,ponta:g.ponta});return l},voadores(){const l=[];for(const o of V)if(o.q.peixes)for(const f of o.q.peixes(o)||[])l.push({x:f.x-OFF.x,y:f.y,z:f.z-OFF.z,h:f.h,f:f.f+f.t*9});return l},

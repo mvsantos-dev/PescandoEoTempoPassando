@@ -65,3 +65,8 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - FishBase e SeaLifeBase não permitem uso comercial. Antes de vender o jogo ou pôr anúncio, é preciso pedir autorização ou trocar a fonte dos números.
 - O mapa usa OpenStreetMap, Global Mangrove Watch e Copernicus, com crédito na tela e em `creditos.md`. O fundo é estimado.
 - Paisagem dos 11 lugares fora da baía (`cenarios.js`): cada lugar é inventado de forma coerente com a região, não copia um lugar exato. Fundo e distância das ilhas são ajuste do jogo.
+- Lendários: a passagem dos atuns usa o atum-amarelo, que vive nos três lugares da rota e pode ser pescado. O atum-azul é de pegar e soltar e só existe no Alto-mar.
+- Lendários: o robalo-branco-do-Pacífico do relato da IGFA não está entre as 300 espécies. O grande peixe da praia é um galo-de-penacho, que é do mesmo mar.
+- Lendários: nenhuma aparência rara nova entrou. O único registro que o documento traz (tubarão-tigre com pouca cor) é um estudo ainda não revisado. O peixe "dourado" antigo continua, e é fantasia do jogo.
+- Lendários: na ficha do peixe da história, soltar vem primeiro. Ficar com ele é permitido e encerra a história.
+- Lendários: quem escapou agora desconfia mais só da mesma isca, e quase nada de outra. Antes desconfiava igual de todas.

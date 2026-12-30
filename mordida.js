@@ -86,7 +86,7 @@ const MORDIDA=(()=>{
     f.fome+=-f.fome*dt/8+(rnd()+rnd()-1)*Math.sqrt(dt)*.22;                                          // a fome vai e vem sozinha: ninguém adivinha a hora
     const alvo=isca>.02?lim(serve(e,q,f.y,f.vai)*(.35+.65*gi)*q.apetite*(f.jeito+f.fome),0,1.2):0;
     // a linha só assusta de perto; isca estranha, idade, já ter sido fisgado e gente insistindo assustam sempre
-    const teme=e.linha*vis*(.8+.5*velho)*(1-sv(2,7,f.d))+.18*(1-gi)*(1-gi)+.21*velho+(f.fuga?.16:0)+.3*pressao+.7*N.rapido*(1-(e.mov.rapido||0));
+    const teme=e.linha*vis*(.8+.5*velho)*(1-sv(2,7,f.d))+.18*(1-gi)*(1-gi)+.21*velho+(f.fuga?f.apr===undefined?.16:.04+.22*f.apr:0)+.3*pressao+.7*N.rapido*(1-(e.mov.rapido||0));
     // isca que ele come passando fora da altura dele: aos poucos vem ver, sem sair muito de onde gosta
     f.fora=gi>.3&&naAltura(e,q,f.y,f.vai)<.55;if(f.fora){const y=q.prof/Math.max(q.fundo,.3),c=f.y!=null&&e.auto?f.y:e.fundo?1:e.fx?(e.fx[0]+e.fx[1])/2:.5;f.vai=lim(f.vai+Math.sign(y-c-f.vai)*dt*(e.fundo?.006:.022),e.fundo?-.12:-.5,.5)}
     f.m+=(teme-f.m)*(1-Math.exp(-dt/(teme>f.m?2.5:15)))+q.barulho*e.ouvido*.1*dt*Math.exp(-f.d/9);f.m=lim(f.m,0,1.3);
@@ -205,8 +205,8 @@ const MORDIDA=(()=>{
   // y: a altura (0 em cima, 1 no fundo) em que ele anda agora, se já se sabe; sem ela vale a de costume da espécie
   // peixe que já estava aqui (mesma espécie e peso) continua com o medo que tinha. Lugar todo novo não sabe de nada
   function povoa(lista){const V=P;P=(Array.isArray(lista)?lista:[]).filter(x=>x).slice(0,8).map(x=>{const e=perfil(x.sp,x.env)||ESP.corvina,tipo=ESP[x.sp]?x.sp:'corvina',kg=e.auto?lim(x.kg,.003,3e3):lim(x.kg,.05,200),i=V.findIndex(v=>v.sp===x.sp&&v.kg===kg);
-    if(i>=0){const v=V.splice(i,1)[0];v.fuga=x.fuga===undefined?null:x.fuga;return v}
-    return{sp:x.sp,tipo,e,kg,y:x.y,fuga:x.fuga===undefined?null:x.fuga,d:en(2,7),a:rnd()*PI2,g:0,m:0,vem:0,vai:0,lar:en(3,8),fome:en(-.15,.15),jeito:en(.85,1.15)}});
+    if(i>=0){const v=V.splice(i,1)[0];v.fuga=x.fuga===undefined?null:x.fuga;if(x.apr!==undefined)v.apr=x.apr;return v}
+    return{sp:x.sp,tipo,e,kg,y:x.y,fuga:x.fuga===undefined?null:x.fuga,apr:x.apr,d:en(2,7),a:rnd()*PI2,g:0,m:0,vem:0,vai:0,lar:en(3,8),fome:en(-.15,.15),jeito:en(.85,1.15)}});
    if(cena&&cena.f&&!P.includes(cena.f))acaba();if(ult&&!P.includes(ult.f)){ult=null;tarde=0}if(P.length&&P.every(f=>!f.v))pressao=0;for(const f of P)f.v=1}
   return{caiu,povoa,passo,fisga,susto,larga,get isca(){return isca},get notas(){return N},get peixes(){return P},get certa(){return cena&&cena.f?(cena.f.e.boca[0]+cena.f.e.boca[1])/2:0}}}
  nasce.ESP=ESP;return nasce})();

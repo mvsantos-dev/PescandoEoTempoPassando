@@ -21,9 +21,11 @@ const VIDA=(()=>{
  // o que acontece com quem subiu ao barco. solta: só mede e devolve
  function destino(sp){if(sp.modo=='solta')return{solta:1,fama:5*(sp.r+1),txt:'No jogo ela é de pegar e soltar: mede, fotografa e devolve. Rende fama, não dinheiro.'};if(cheia(sp))return{solta:1,fama:3,txt:'Espécie vulnerável: só uma por saída. Esta volta para a água.'};return{solta:0,fama:0,txt:sp.cota?'Espécie vulnerável: só uma por saída.':''}}
  const guardou=sp=>{if(!sp.cota)return;if(!S.cota||S.cota.d!=dia())S.cota={d:dia(),l:{}};S.cota.l[sp.id]=1};
+ // o maior de cada lugar, até 12 lugares: sai o que pesa menos
+ function melhor(A,k){const b={...(A&&A.b&&typeof A.b=='object'?A.b:{})},l=lugar();b[l]=Math.max(+b[l]||0,+(+k).toPrecision(4));const n=Object.keys(b);if(n.length>12)delete b[n.filter(x=>x!=l).sort((x,y)=>b[x]-b[y])[0]];return b}
  // anota no álbum. Devolve se é nova, se é recorde e a fama que rendeu
  function registra(sp,k,q,sh){const A=S.album[sp.id],st=stars(q),neu=!A,rec=!!A&&k>A.k,cm=sp.cm?Math.round(ESPECIES.q?ESPECIES.cm(sp,q):0):0,novo=!A||k>A.k;
-  S.album[sp.id]={n:(A?A.n:0)+1,k:Math.max(k,A?A.k:0),s:Math.max(st,A?A.s:0),g:(A&&A.g)||sh||false,...(novo?{c:cm,l:lugar(),h:+S.hour.toFixed(1),d:Date.now()}:{c:A.c,l:A.l,h:A.h,d:A.d})};
+  S.album[sp.id]={n:(A?A.n:0)+1,k:Math.max(k,A?A.k:0),s:Math.max(st,A?A.s:0),g:(A&&A.g)||sh||false,...(novo?{c:cm,l:lugar(),h:+S.hour.toFixed(1),d:Date.now(),...(NAMAO.jeito(k)=='a'?{e:1}:{})}:{c:A.c,l:A.l,h:A.h,d:A.d,...(A.e?{e:1}:{})}),b:melhor(A,k)};
   return{neu,rec,st,fama:ganha((neu?NOVA[sp.r]:1)+(st==3?4*(sp.r+1):0)+(rec?2:0))}}
  const lugar=()=>S.env?ENVS[S.env].n:MARGEM.on?MARGEM.nome():SPOTS[S.spot].n;
  // viu de perto ou fotografou: entra no álbum sem encostar no bicho
@@ -53,8 +55,8 @@ const VIDA=(()=>{
  let sel=null;
  function info(sp){const a=S.album[sp.id],v=S.visto[sp.id],k=a||v,d=el('div','info'),cd={n:'Só aparece à noite.',d:'Só aparece de dia.',c:'Só aparece quando chove.'}[sp.c]||'',f=ESPECIES.faixa(sp,sp.e),mid=(f[0]+f[1])/2;
   d.innerHTML='<b>'+(k?sp.n:'Espécie desconhecida')+'</b> <span class="tag r'+sp.r+'">'+RAR[sp.r]+'</span>'+(k?(sp.ci?'<p><i>'+sp.ci+'</i></p>':'')+'<p>'+sp.f+'</p>':'')+
-   (a?'<p>Pescados: '+a.n+'. Recorde: '+(a.c?cmT(a.c)+', ':'')+kgT(a.k)+', '+a.s+(a.s>1?' estrelas':' estrela')+(a.g?'. Versão dourada encontrada!':'')+(a.l?'. '+a.l+', '+hT(a.h)+', em '+dT(a.d):'')+'.</p>':v?'<p>Visto '+v.n+(v.n>1?' vezes':' vez')+(v.l?'. Primeira vez: '+v.l+', '+hT(v.h)+', em '+dT(v.d):'')+'.</p>':'')+
-   (k&&sp.cm?'<p>Comum: '+cmT(sp.cm[0])+est(sp,'comum_cm')+'. Máximo: '+cmT(sp.cm[1])+est(sp,'max_cm')+', '+kgT(sp.kgs[1])+est(sp,'max_kg')+'.'+fundura(sp)+'</p>':'')+
+   (a?'<p>Pescados: '+a.n+'. Sua marca: '+(a.c?cmT(a.c)+', ':'')+(a.e?'cerca de '+kgT(Math.round(a.k/10)*10)+', estimado na água':kgT(a.k)+', na balança')+', '+a.s+(a.s>1?' estrelas':' estrela')+(a.g?'. Versão dourada encontrada!':'')+(a.l?'. '+a.l+', '+hT(a.h)+', em '+dT(a.d):'')+'.'+(a.b&&a.b[lugar()]&&a.l!=lugar()?' O maior daqui, '+esc(lugar())+': '+kgT(a.b[lugar()])+'.':'')+'</p>':v?'<p>Visto '+v.n+(v.n>1?' vezes':' vez')+(v.l?'. Primeira vez: '+v.l+', '+hT(v.h)+', em '+dT(v.d):'')+'.</p>':'')+
+   (k&&sp.cm?'<p>Comum: '+cmT(sp.cm[0])+est(sp,'comum_cm')+'. Máximo: '+cmT(sp.cm[1])+est(sp,'max_cm')+', '+kgT(sp.kgs[1])+est(sp,'max_kg')+'.'+fundura(sp)+'</p>':'')+(k&&LENDAS.HIST[sp.id]?'<p>Referência histórica: '+LENDAS.HIST[sp.id]+', segundo a IGFA. Serve só de comparação: nada do jogo vale como recorde oficial.</p>':'')+
    (k&&sp.modo!='observar'&&sp.modo!='coleta'?'<p>Iscas: '+sp.b.map(k=>BAITS[k].n.toLowerCase()).join(', ')+'.</p>':'')+
    '<p>'+(sp.amb?'Onde vive: '+sp.amb+'. ':'Vive '+(mid<.35?'perto da superfície':mid<.65?'a meia profundidade':'perto do fundo')+'. ')+cd+' '+(MODO[sp.modo]||'')+(sp.cota?' Uma por saída.':'')+(sp.fundo?' Pede equipamento de mar profundo.':'')+'</p>';const ft=NAMAO.fotoDe(sp);if(ft)d.append(ft);return d}
  // as figuras entram aos poucos: fazer 40 desenhos novos de uma vez travaria a TV
@@ -136,8 +138,8 @@ spheniscus-magellanicus|Pinguim-de-magalhães|Spheniscus magellanicus|c||0.7||4.
  function acontecimentos(B){const l=EVENTOS.LISTA;if(!l.includes(sel))sel=l.find(e=>S.viu[e.id])||l[0];const v=S.viu[sel.id],d=el('div','info');d.innerHTML='<b>'+(v?sel.n:'Ainda não visto')+'</b>'+(v?'<p>Visto '+v.n+(v.n>1?' vezes':' vez')+(v.l?'. Primeira vez: '+v.l+(v.d?', em '+dT(v.d):''):'')+'.</p>':'<p>O mar mostra quando quiser. Um sinal sempre vem antes.</p>')+'<p>Onde acontece: '+onde(sel.onde)+'.</p>';
   B.append(d,el('p','',l.filter(e=>S.viu[e.id]).length+' de '+l.length+' acontecimentos vistos.'));grade(B,l,e=>!!S.viu[e.id],e=>cartao(e.id),e=>e.n)}
  const DOCE=12;
- function album(B,ti){const b=ESPECIES.base;ti.textContent='Álbum: '+b.filter(sabe).length+' de '+b.length;if(!(tab.album<=DOCE+2))tab.album=0;const abas=REGIOES.map((r,i)=>[i,r.n]);abas.push([DOCE,'Água doce e extras']);abas.push([DOCE+1,'Gigantes'],[DOCE+2,'Acontecimentos']);
-  tabs(abas,tab.album,v=>{tab.album=v;sel=null});if(tab.album>DOCE){(tab.album==DOCE+1?gigantes:acontecimentos)(B);return}
+ function album(B,ti){const b=ESPECIES.base;ti.textContent='Álbum: '+b.filter(sabe).length+' de '+b.length;if(!(tab.album<=DOCE+3))tab.album=0;const abas=REGIOES.map((r,i)=>[i,r.n]);abas.push([DOCE,'Água doce e extras']);abas.push([DOCE+1,'Gigantes'],[DOCE+2,'Acontecimentos'],[DOCE+3,'Histórias']);
+  tabs(abas,tab.album,v=>{tab.album=v;sel=null});if(tab.album>DOCE){(tab.album==DOCE+1?gigantes:tab.album==DOCE+3?LENDAS.tela:acontecimentos)(B);return}
   const list=tab.album==DOCE?ESPECIES.extra.filter(f=>!f.gigante):ESPECIES.da(tab.album);if(!list.includes(sel))sel=list.find(sabe)||list[0];B.append(info(sel),el('p','',list.filter(sabe).length+' de '+list.length+' nesta parte.'));grade(B,list,sabe,f=>sprite(f,Math.min(40,24+f.L*.25))[0].cv,f=>f.n)}
  return{GIG,NOVA,CARTAO,cartao,ORDEM,pode,falta,grau,herda,conserta,ganha,destino,guardou,cheia,registra,avistou,sabe,lugar,dia,lugares,creditos,album,grade,info,cmT,hT,dT,get sel(){return sel},set sel(v){sel=v}};
 })();

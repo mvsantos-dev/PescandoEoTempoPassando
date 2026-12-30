@@ -32,6 +32,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `eventos.js`: os 48 acontecimentos e o diretor que escolhe a hora (`EVENTOS`). Não usa tela; roda no node.
 - `cenas.js`: mostra os acontecimentos e as visitas (`CENAS`). Cada cena tem cinco fases.
 - `encontros.js`: os 14 encontros com o tempo, a agenda deles e os contratos (`ENCONTROS`). Não entram na conta dos 48.
+- `lendas.js`: peixes lendários e reencontros (`LENDAS`): quatro histórias, onde cada indivíduo está, diário de cinco estados e a aba Histórias. A primeira metade roda no node.
 - `boletim.js`: tempo do mundo, contratos, cenas prontas, tempestade livre, modos e as sessões à parte (`BOLETIM`).
 - `som.js`: todo o som do jogo (`SND`), feito por código.
 - `ambiente.js`: motor dos barcos 1 a 4, camadas de som de cada lugar (`AMBIENTE`) e legendas com seta (`LEGENDA`).
@@ -65,6 +66,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
 - `node testes/encontros.js`: de quanto em quanto tempo o mar muda, folga depois de uma emergência, onda anômala e contratos, em 5 processos (cerca de 1 minuto). Rode sempre que mudar `encontros.js`. `node testes/temporal.js` confere as tempestades e `node testes/eventos.js 400` o diretor.
 - `node testes/ritmo.js`: três saídas com gente de mentira, com e sem espera dos convites (cerca de 20 s). Rode sempre que mudar `ritmo.js`, `eventos.js` ou `encontros.js`. Roteiro para gente: `docs/teste-ritmo.md`.
+- `node testes/lendas.js`: um indivíduo nunca em dois lugares, marcas iguais ao recarregar, os cinco estados, fotos, e a chance de achar e pegar em 10.000 saídas (cerca de 20 s). Rode sempre que mudar `lendas.js` ou `mordida.js`.
 - `node testes/som.js`: atraso, perda por distância, lado, motor, camadas e fontes vivas, com áudio de mentira; `--picos` grava os quatro sons mais fortes no navegador. Rode sempre que mudar `som.js`, `ambiente.js` ou `hidrofone.js`. Roteiro para ouvir de verdade: `docs/teste-imersao.md`.
 - `node testes/coleta.js`: quem se alcança com covo, mão e visor, quanto entra e quanto rende, e o conserto do save. Rode sempre que mudar `coleta.js` ou `especies.js`.
 - `node testes/progresso.js`: conta pelo código quantos bichos, gigantes e acontecimentos o jogo entrega (300, 42 e 48) e reescreve `docs/progresso.md`. Rode sempre que mudar espécies, gigantes, cenas ou `coleta.js`.
@@ -191,6 +193,14 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Aviso que não tem a ver com o que se faz agora usa `avisa(m)`, não `toast(m)`: ele espera o peixe.
 - `S.saida` é a pescaria de agora; recomeça ao viajar ou depois de 4 horas. `S.plano` é a intenção (0 a 3).
 - Saída pronta nova: uma entrada em `L` (`saidas.js`) com `c` (o que `BOLETIM.sai` recebe), `pronta`, `passo` e `nota`. Dentro dela a hora das tempestades precisa de `G.relogio`: o sol anda a `lento`, o clima não. Testar: `?saida=cafe`, `pedras` ou `frente`, com `&versao=1`.
+
+## Peixes lendários
+- Lendário é a história: espécie real, sem força, vida nem preço a mais. `LENDAS.onde(id,h,corrente,hora)` é a única resposta sobre onde o indivíduo está, tirada da semente e da hora do mundo. Nada pode criar um deles por fora de `LENDAS.mora`.
+- O peixe da história anda pela pesca com `fuga:{lenda:id}`: `pesca.js` avisa `fugiu`, `pegou` e `soltou`. Ele nunca entra em `S.fuga`, e o tubarão ladrão não o leva.
+- `S.lenda[id].v` guarda até 14 registros. O estado sai deles (`estado`), menos o reencontro confirmado, que fica em `c`. Nenhum texto pode dizer que o peixe morreu.
+- `apr` (0 a 1) é o peixe que aprendeu: a mesma isca, do mesmo lado, pouco tempo depois. Mexe só na desconfiança em `mordida.js`.
+- Peso de peixe que não saiu da água é estimado (`NAMAO.jeito(kg)=='a'`), e a tela diz isso. `LENDAS.HIST` é referência do mundo real: nunca dizer que um resultado do jogo vale como recorde.
+- Ver um: `?lenda=curva`, `atuns`, `manchas` ou `praia`.
 
 ## Vida marinha
 - Pedido e regras: `docs/PROMPT-vida-marinha.txt`. O que está pronto: `docs/progresso.md`. Escolhas: `docs/decisoes.md`.
