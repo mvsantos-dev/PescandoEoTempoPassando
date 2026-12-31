@@ -68,15 +68,14 @@ void main(){float r=.35*exp(a.y*9.4),an=yaw+a.x*hf;vec2 p=cp.xz+vec2(sin(an),cos
 // a média do reflexo numa água enrugada segue Bruneton, Neyret e Holzschuch 2010. Por isso o mar ao longe é mais escuro que o céu
 float fres(float c,float sg){float g=sqrt(.777+c*c),a=(g-c)/(g+c),b=(c*(g+c)-1.)/(c*(g-c)+1.),x=1.-c;return .5*a*a*(1.+b*b)*(.02+.98*pow(x,5.*exp(-2.69*sg))/(1.+22.7*sg*sqrt(sg)))/(.02+.98*x*x*x*x*x);}
 // espelho: o ponto que está a D metros na direção do raio refletido, procurado na imagem de cabeça para baixo. Transparência -1: caiu fora da tela
-vec4 esps(vec3 rf,float D,float bx,float lim){vec3 h=wp+rf*D;h.y=bx-h.y;h=(h-cp)*C;if(h.z<.1)return vec4(0.,0.,0.,-1.);vec2 u=h.xy/(h.z*vec2(ft*asp,ft))*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0.,0.,0.,-1.);vec4 e=textureLod(esT,u,0.);
- // água que está atrás do objeto não o reflete
- if(e.a>lim)e.a=0.;return e;}
+// P: a água vista da câmera, já espelhada (ver main). lim: transparência de quem está na distância desta água; o que está atrás do objeto não o reflete
+vec4 esps(vec3 P,vec3 rf,float D,float lim){vec3 h=P+vec3(rf.x,-rf.y,rf.z)*C*D;vec2 u=h.xy/vec2(ft*asp,ft);if(h.z<.1||abs(u.x)>h.z||abs(u.y)>h.z)return vec4(0.,0.,0.,-1.);vec4 e=texelFetch(esT,ivec2((u/h.z*.5+.5)*vec2(textureSize(esT,0))),0);if(e.a>lim)e.a=0.;return e;}
 // distância guardada na transparência, já descontado o caminho do olho até a água
 float espD(float a,float r,float cz){return max((1./a-1.)/(.03*cz)-r,.3);}
 // altura da água a dp metros deste ponto, para saber se uma crista tapa o raio refletido
-float alt(vec2 dp,float k2){vec2 w=rp+dp,p=pp+dp;float y=textureLod(T0,w/LL.x+mt,0.).y;if(k2>.02)y+=textureLod(T1,w/LL.y+mt,0.).y;y*=amp*lo.x;if(ond>0.)y+=lo.w*(sw0.z*sin(dot(sw0.xy,p)+sw0.w-swk.x*ls.x)+sw1.z*sin(dot(sw1.xy,p)+sw1.w-swk.y*ls.x)+sw2.z*sin(dot(sw2.xy,p)+sw2.w-swk.z*ls.x)+(sw3.z>0.?sw3.z*sin(dot(sw3.xy,p)+sw3.w-swq.x*ls.x)+sw4.z*sin(dot(sw4.xy,p)+sw4.w-swq.y*ls.x)+sw5.z*sin(dot(sw5.xy,p)+sw5.w-swq.z*ls.x):0.));return y;}
+float alt(vec2 dp,float k2){vec2 w=rp+dp,p=pp+dp;float y=textureLod(T0,w/LL.x+mt,0.).y;if(k2>.02){int m=textureSize(T1,0).x;y+=texelFetch(T1,ivec2(floor(w/LL.y*float(m)+.5))&(m-1),0).y;}y*=amp*lo.x;if(ond>0.)y+=lo.w*(sw0.z*sin(dot(sw0.xy,p)+sw0.w-swk.x*ls.x)+sw1.z*sin(dot(sw1.xy,p)+sw1.w-swk.y*ls.x)+sw2.z*sin(dot(sw2.xy,p)+sw2.w-swk.z*ls.x)+(sw3.z>0.?sw3.z*sin(dot(sw3.xy,p)+sw3.w-swq.x*ls.x)+sw4.z*sin(dot(sw4.xy,p)+sw4.w-swq.y*ls.x)+sw5.z*sin(dot(sw5.xy,p)+sw5.w-swq.z*ls.x):0.));return y;}
 void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hull.z*pow(max(0.,1.-pow(max(0.,zz),2.1)),.72);if(q.z>hull.x&&q.z<hull.y&&abs(q.x)<hb*.97)discard;
- float r=distance(wp,cp),k1=exp(-r/420.),k2=exp(-r/95.);
+ float bd=by(gl_FragCoord.xy),r=distance(wp,cp),k1=exp(-r/420.),k2=exp(-r/95.);
  // pg: quantos metros de mar cabem na altura de um pixel. Onda menor que isso não aparece: some da inclinação e entra em sg, senão o horizonte pisca
  float pg=r*r*pix/max(cp.y-wp.y+.4,.7),c0=.12+.88/sqrt(1.+pg*pg/(LL.x*LL.x*.016)),c1=.1+.9/sqrt(1.+pg*pg/(LL.y*LL.y*.05)),lj=smoothstep(70.,240.,r)*.55;
  // jeito da mancha (nog): x gira em espiral, y alisa uma faixa junto da borda e arrepia a outra, zw leva fileiras de arrebentação naquele rumo
@@ -93,11 +92,11 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  vec3 n=normalize(vec3(-s.x,1.,-s.y)),v=normalize(cp-wp);float nv=max(dot(n,v),.02);
  float fr=fres(nv,sg),lg=1.-exp(-pg*.22);vec3 rf=reflect(-v,n);float lis=1.-smoothstep(.5,4.,wind);rf.y=abs(rf.y)+.012*(1.-lis)+sg*lg*.9;rf=normalize(rf);bl=clamp(sg*3.2+lg*.4,0.,1.);
  // casco, cais, navio, ilha e bicho: três leituras espalhadas pela inclinação das rugas que o pixel não separa. Na água lisa as três caem juntas
- float fora=1.,mD=1e4;vec4 es=vec4(0.);if(esm>.5){float cz=dot(-v,vec3(C[2])),dj=by(gl_FragCoord.xy)*.8;// lim: transparência de quem está na distância desta água
-  float lim=1./(1.+.03*max(cz*r-.4,0.));vec4 e=esps(rf,60.,wp.y*.1814,lim);if(e.a<0.||e.a==0.&&esn>.5)e=esps(rf,7.,wp.y*1.5116,lim);fora=step(e.a,-.5);if(e.a>.005)mD=espD(e.a,r,cz);float D=min(mD,400.),bx=2.*wp.y*exp(-D*.04);vec3 vh=normalize(vec3(v.x,0.,v.z)+1e-4);
-  for(int i=0;i<3;i++){vec3 r2=reflect(-v,normalize(n+vh*((float(i)+dj)/1.5-.9)*sg*1.25));r2.y=abs(r2.y);e=esps(r2,D,bx,lim);if(e.a>.005)es+=vec4(e.rgb*(1.+nightK*2.2*smoothstep(.55,.9,max(e.r,e.g))),1.)*.3334;}}
+ float fora=1.,mD=1e4;vec4 es=vec4(0.);if(esm>.5){float cz=dot(-v,vec3(C[2])),dj=bd*.8;vec3 w=vec3(wp.x-cp.x,-cp.y,wp.z-cp.z);
+  float lim=1./(1.+.03*max(cz*r-.4,0.));vec4 e=esps((w+vec3(0.,wp.y*-.8186,0.))*C,rf,60.,lim);if(e.a<0.||e.a==0.&&esn>.5)e=esps((w+vec3(0.,wp.y*.5116,0.))*C,rf,7.,lim);fora=step(e.a,-.5);if(e.a>.005)mD=espD(e.a,r,cz);float D=min(mD,400.);w=(w+vec3(0.,wp.y*(2.*exp(-D*.04)-1.),0.))*C;vec3 vh=normalize(vec3(v.x,0.,v.z)+1e-4);
+  for(int i=0;i<3;i++){vec3 m=n+vh*((float(i)+dj)/1.5-.9)*sg*1.25,r2=m*(2.*dot(v,m)/dot(m,m))-v;r2.y=abs(r2.y);e=esps(w,r2,D,lim);if(e.a>.005){if(nightK>.01)e.rgb*=1.+nightK*2.2*smoothstep(.55,.9,max(e.r,e.g));es+=vec4(e.rgb,1.)*.3334;}}}
  // no vale, a crista vizinha tapa o céu baixo, o Sol e o que está atrás dela
- float te=rf.y/max(length(rf.xz),.01),oc=0.;if(te<.7&&hs>.15&&onl>0.&&k1>.02){vec2 dr=normalize(rf.xz+1e-4);float dj=by(gl_FragCoord.xy)*.3+.8;
+ float te=rf.y/max(length(rf.xz),.01),oc=0.;if(te<.7&&hs>.15&&onl>0.&&k1>.02){vec2 dr=normalize(rf.xz+1e-4);float dj=bd*.3+.8;
   // acima da crista mais alta (tope) o raio já está livre, e tapado de vez não precisa de mais conta
   for(int i=0;i<4;i++){float d=onl*(.07+.055*float(i*i)+.06*float(i))*dj;if(d>mD||hh+te*d>tope||oc>=1.)break;oc=max(oc,smoothstep(0.,.03+.03*d,alt(dr*d,k2)-hh-te*d));}oc*=k1;}
  vec3 sk=sky(rf,false);vec4 sc=pan(normalize(vec3(rf.x,rf.y*mix(.62,1.,lis*(1.-lg)),rf.z)));if(sc.a>mix(.5,.4,fora))sk=mix(sk,(fora>.5&&abs(sc.a-.95)<.02?vec3(.24,.42,.26):sc.rgb)*mix(lit,vec3(2.4),step(sc.a,.9)*step(.5,sc.a)*nightK)*.8,(1.-fog)*(1.-fog)*.85);
