@@ -94,7 +94,7 @@ const PERFIL=(()=>{
   'dicentrarchus-labrax':{casa:.45,dd:.6,desc:[1.5,3.2],serie:.1,planos:{corre:3,cabeca:4,lado:1.4,salta:.5},m:{cena:'robalo',mov:{lento:1,toques:.8,parada:.5,arrasto:.4,rapido:.4}}},
   'sparus-aurata':{boca:1.3,cabF:4.4,cabA:.22,planos:{cabeca:6,fundo:3.4},m:{forca:[.6,1.2,1.6]}},
   'dentex-dentex':{arranque:1.3,toca:7,ini:['fundo','cabeca'],planos:{cabeca:4,fundo:4,toca:.8},m:{cena:'robalo'}},
-  'conger-conger':{toca:4,ini:['toca','gira'],planos:{gira:5,toca:2,vem:1.8}},
+  'conger-conger':{T:.9,toca:4,ini:['toca','gira'],planos:{gira:5,toca:2,vem:1.8}},
   'sepia-officinalis':{pulsa:.75,giro:4,planos:{pulsa:7,lado:1.4,vem:.6}},
   'gadus-morhua':{cabF:1.7,cabA:.36,casa:.97,planos:{cabeca:7,fundo:2.6,pesa:1}},
   'pollachius-virens':{casa:.5,desce:.55,cardume:1.6,planos:{cabeca:3.4,corre:3,fundo:2.4},m:{cena:'corrida',mov:{lento:1,toques:.9,parada:.4,arrasto:.2,rapido:.5}}},

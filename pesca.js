@@ -31,7 +31,7 @@ const PESCA=(()=>{
   let f=E.id=='mangue'?6:8;if(S.boat==0){for(const p of LUGAR.pontos)if(p.tipo=='canal')f+=3.4*(1-sv(5,19,Math.hypot(X-p.x,Z-p.z)));for(const c of LUGAR.coisas)f=Math.min(f,1.5+Math.max(0,Math.hypot(X-c.x,Z-c.z)-c.rc)*.5)}return Math.max(1.3,f+(tide.h||0)*.5)}
  // chão descoberto: quanto ele está acima da água, em metros, e se é duro (pedra, gelo, cais) ou lama. null onde há água para a isca. Na baía a maré baixa descobre a lama; fora dela, a terra é a de cenarios.js
  function seco(x,z,m=.15){const X=x+OFF.x,Z=z+OFF.z;if(MARGEM.on){if(MARGEM.fundo(x,z)>m)return null;const d=TERRA.solido(X,Z);return{y:d?0:clamp(BAIA.chao(X,Z)-(tide.h||0),0,3),duro:d}}
-  if(!(S.env>1)||typeof CENARIO=='undefined')return null;const f=CENARIO.fundo(X,Z);return f===null||f>m?null:{y:clamp(-f,0,3),duro:true}}
+  if(!(S.env>1)||typeof CENARIO=='undefined')return null;const f=CENARIO.fundo(X,Z);return f===null||f>m?null:{y:clamp(-f,0,12),duro:true}}
  const PEDRA=/recife|caribe|indico|pacifico|medit|africa|japao|norte/;
  // perto de naufrágio ou laje vale como pedra (relevo.js)
  const lugar=(x,z)=>{const l=lugar0(x,z),a=RELEVO.abrigo(x+OFF.x,z+OFF.z);return a?{...l,pedra:Math.max(l.pedra,a)}:l};
@@ -221,8 +221,8 @@ const PESCA=(()=>{
  // já deu para ver o que é? No ar, de lado na flor d'água ou através da água, conforme a transparência do lugar e o tamanho dele na vista
  function ve(dt){if(B.visto)return;const d=B.ar>0?null:FP.dentro(B.p),v=B.fora>.3||!d?1:d[1],a=B.comp/Math.max(1,Math.hypot(B.p[0],B.p[2]));if(v>.3&&a>(v==1?.02:.04)&&(B.vt+=dt)>.35)B.visto=1}
  function acontece(k){const p=B.p,X=p[0]+OFF.x,Z=p[2]+OFF.z;if(k=='salto'||k=='cai'){SIN.anel(X,Z,1.6+B.comp,1.9,1);SIN.espuma(X,Z,.5,1.8,.9);for(let i=0;i<14+B.kg*2;i++)FP.pinga([p[0],.05,p[2]],[rnd(-1.6,1.6),rnd(1.4,4),rnd(-1.6,1.6)],.7);SND.agua(1);if(k=='cai')SND.plop();sente('x')}
-  // cabeçada: três a cinco batidas secas. Perto do fundo levanta lama; perto de cima, sacode a água
-  else if(k=='soco'){SND.batida(.55+.45*B.stam);sente('c');if(p[1]>-1.7)SIN.anel(X,Z,.5+B.comp*.5,1,.7);else if(p[1]<-B.fundo+.9&&Math.random()<.3)SIN.bolhas(X,Z,.3,.8)}
+  // cabeçada: três a cinco batidas secas. Com a mão mexendo na hora da batida, a vara range e o tique vem junto: é o furo do anzol abrindo. Perto do fundo levanta lama; perto de cima, sacode a água
+  else if(k=='soco'){SND.batida(.55+.45*B.stam);sente('c');if(B.vw>.7||G.held){SND.creak();sente('i')}if(p[1]>-1.7)SIN.anel(X,Z,.5+B.comp*.5,1,.7);else if(p[1]<-B.fundo+.9&&Math.random()<.3)SIN.bolhas(X,Z,.3,.8)}
   // arrancos soltos, sem ritmo: um tique seco cada um
   else if(k=='puxa'){SND.batida(.12);if(Math.random()<.6)sente('t');if(p[1]>-1.3)SIN.anel(X,Z,.25,.7,.4)}
   // sacudida de tubarão e barracuda: a linha serra para os dois lados e o flanco pisca
@@ -390,7 +390,7 @@ const PESCA=(()=>{
   torceu:['A linha torceu até partir','Ele roda na linha. Quando o limite começar a descer, alivie a força até ela destorcer.'],cortou:['Cortou a linha no dente','Esse tem dente. O líder de aço da loja aguenta.'],
   acabou:['Acabou a linha','Ele levou o carretel inteiro. Mais freio, ou solte a âncora e vá atrás.'],soltou:['O anzol soltou','Linha frouxa por muito tempo, ou fisgada fraca.'],rasgou:['Rasgou a boca','Puxado acima do verde por muito tempo, ou fisgada forte demais. Com linha e vara de peixe grande a mão tem de ser leve; em Tralha dá para usar um conjunto menor.'],abriu:['O anzol abriu','Aguentou mais que o ferro do anzol.'],parou:['A briga parou no meio','Ele ficou com a isca e foi embora.'],roubado:['Um tubarão levou','Ele sentiu o peixe se debatendo. Traga o peixe mais rápido, ou mude de lugar se o tubarão continuar rondando.'],cabeca:['Só voltou a cabeça','Um tubarão mordeu o peixe na linha. Traga o peixe mais rápido, ou mude de lugar.'],arrancou:['Arrancou a isca da boca','Fisgada forte demais para esse peixe.']};
  // o que gastou a linha ou soltou o anzol naquela briga, quando dá para saber (B.causa, em briga.js)
- const CAUSA={fraca:'A fisgada foi fraca e o anzol pegou só na beirada.',frouxa:'A linha ficou frouxa e o anzol escorregou.',forte:'A fisgada foi forte demais e abriu um rasgo.',vermelho:'Muito tempo de força acima do verde.',toco:'A linha ralou em pedra, raiz ou na toca.',casco:'A linha ralou no casco quando ele passou por baixo do barco. Leve a vara para o lado em que ele saiu.',freio:'A manivela girou enquanto ele levava linha, e isso torce a linha até ela partir.',manivela:'A manivela foi forçada com ele pesado demais e torceu a linha.',limite:'Tempo demais perto do limite da linha.',dente:'O dente foi cortando aos poucos.',incerto:'Não deu para saber o que foi.'};
+ const CAUSA={fraca:'A fisgada foi fraca e o anzol pegou só na beirada.',frouxa:'A linha ficou frouxa e o anzol escorregou.',forte:'A fisgada foi forte demais e abriu um rasgo.',vermelho:'Muito tempo de força acima do verde.',batida:'A vara ou a manivela andou enquanto ele batia a cabeça, e o furo do anzol foi abrindo. Mão firme na batida, traga na pausa.',toco:'A linha ralou em pedra, raiz ou na toca.',casco:'A linha ralou no casco quando ele passou por baixo do barco. Leve a vara para o lado em que ele saiu.',freio:'A manivela girou enquanto ele levava linha, e isso torce a linha até ela partir.',manivela:'A manivela foi forçada com ele pesado demais e torceu a linha.',limite:'Tempo demais perto do limite da linha.',dente:'O dente foi cortando aos poucos.',incerto:'Não deu para saber o que foi.'};
  // peixe que ninguém chegou a ver: só a força na linha dá uma ideia
  const vulto=kg=>kg<1?'Era leve.':kg<5?'Pesava como um peixe médio.':kg<20?'Era pesado.':'Era muito pesado.';
  const icone=k=>show(anzol(k),1.35);

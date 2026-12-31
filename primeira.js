@@ -266,18 +266,19 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(!isFinite(G.tv))G.tv=0;ROD.step(dt,hand.P,hand.D,load);const T=ROD.tip();
   // o vento carrega a boia; a corrente também, se o barco está ancorado. Solto, quem cuida disso é o remo.js
   if((G.st=='sink'||G.st=='nibble')&&!G.held&&!PESCA.on){const ca=Math.cos(G.az),sa=Math.sin(G.az),c=NAV.solto?[0,0]:MARGEM.on?MARGEM.corrente():[tide.cur*.16,0];G.az+=((WIND.x*.022+c[0])*ca-(WIND.z*.022+c[1])*sa)/Math.max(4,G.D||10)*dt}
+  // rochedo mais alto que a isca é parede: ela bate e cai no pé dele
   if(G.st=='fly'&&fpOn()){if(!fl){fl=tiro(T,G.az,ate(G.pw||.5,G.az));G.fpL=false}
-   if(!G.fpL){voa(fl,dt);const chao=PESCA.terra(fl.p[0],fl.p[2]);if(fl.p[1]<=Math.max(chao,height(fl.p[0],fl.p[2]))){G.fpL=true;const D=Math.hypot(fl.p[0],fl.p[2]);G.az=Math.atan2(fl.p[0],fl.p[2]);G.D=D;G.D0=Math.max(1.5,D-(b.zf*.55+2));for(let i=chao>-9?16:0;i<16;i++)fpP.push({p:[fl.p[0],fl.p[1]+.03,fl.p[2]],v:[rnd(-1,1),rnd(1.2,3),rnd(-1,1)],l:.6})}}}else fl=null;
+   if(!G.fpL){const x0=fl.p[0],z0=fl.p[2];voa(fl,dt);let chao=PESCA.terra(fl.p[0],fl.p[2]);if(chao>fl.p[1]+.6){fl.p[0]=x0;fl.p[2]=z0;fl.v[0]*=-.1;fl.v[2]*=-.1;chao=PESCA.terra(x0,z0);SND.pedra(1)}if(fl.p[1]<=Math.max(chao,height(fl.p[0],fl.p[2]))){G.fpL=true;const D=Math.hypot(fl.p[0],fl.p[2]);G.az=Math.atan2(fl.p[0],fl.p[2]);G.D=D;G.D0=Math.max(1.5,D-(b.zf*.55+2));for(let i=chao>-9?16:0;i<16;i++)fpP.push({p:[fl.p[0],fl.p[1]+.03,fl.p[2]],v:[rnd(-1,1),rnd(1.2,3),rnd(-1,1)],l:.6})}}}else fl=null;
   const inW=['sink','nibble','bite','haul','fight'].includes(G.st);G.fundo=(G.fundo||0)+((G.st=='sink'&&!G.held&&noFundo()?1:0)-(G.fundo||0))*Math.min(1,dt*(G.held?9:3.2));if(PESCA.ativa&&inW){const l=PESCA.B&&PESCA.B.ar?PESCA.B.p:lure(),D=V.len(V.sub(l,T));rope.step(dt,{a:T,b:[l[0],l[1]+.02,l[2]],L:D*(1.0006+.05*Math.min(1,PESCA.folga()*1.4))+Math.min(1.5,PESCA.folga()*.5),cd:1.2,sea:agua,it:10})}
   else if(inW){const l=lure(),D=V.len(V.sub(l,T)),tight=G.st=='fight'?.88+.12*G.F.T:G.held?.95:G.st=='bite'||G.st=='haul'?.95:.1;rope.step(dt,{a:T,b:[l[0],l[1]+.03,l[2]],L:D*(1+(1-tight)*.022+G.fundo*.085),cd:1.5,sea:agua,it:10})}
   else if(fl)rope.step(dt,{a:T,b:fl.p,L:V.len(V.sub(fl.p,T))*1.035,cd:1.1,it:8});else{if(V.len(V.sub(rope.p[0],T))>1.2)rope.put(T,V.add(T,[0,-.6,0]));rope.step(dt,{a:T,b:null,L:.5,w:.16,cd:2.2,cdEnd:.42,it:13,da:.986})}
   const lb=mv(Rb,[b.lamp[0],b.lamp[1]+.13,b.lamp[2]]);lb[1]+=st.y;if(V.len(V.sub(fita.p[0],lb))>1)fita.put(lb,V.add(lb,[.3,0,-.3]));fita.step(dt,{a:lb,b:null,L:.5+S.boat*.12,w:1,cd:3.4,it:6});
   // linha no mundo
   if(!PESCA.ativa&&!(PESCA.on&&G.st=='fly')&&['fly','sink','nibble','bite','haul','fight'].includes(G.st)){const tp=tip(),q0=clamp((G.hx-tp.x)/Math.max(10,(G.fx1||W)-tp.x),0,1.35);G.D=b.zf*.55+2+(G.D0||12)*q0;if(G.st=='fight'){const F=G.F;G.az=(G.az||0)+((F.mode=='pull'?F.side:-gira(G.az-st.yaw-look.y)*.8)*.16*dt)*(F.stam+.2);look.ty+=(clamp(gira(G.az-st.yaw-look.base),-1.2,1.2)-look.ty)*dt*.8}}}
- // voo da isca: o mesmo cálculo para o arremesso e para o alvo que aparece na água
+ // voo da isca: o mesmo cálculo para o arremesso e para o alvo que aparece na água. O alvo também para no pé do rochedo
  const tiro=(T,az,pw)=>{const c=PESCA.tiro(),v=(5.5+10.5*pw)*(c?c.v:1),e=.72;arr=c?c.cd:.021;return{p:T.slice(),v:[Math.sin(az)*Math.cos(e)*v,Math.sin(e)*v,Math.cos(az)*Math.cos(e)*v]}};
  const voa=(q,dt)=>{const r=[q.v[0]-WIND.x,q.v[1],q.v[2]-WIND.z],s=V.len(r),cd=arr;for(let i=0;i<3;i++){q.v[i]+=(-r[i]*s*cd+(i==1?-9.8:0))*dt;q.p[i]+=q.v[i]*dt}};
- function cai(pw,az=look.y+st.yaw){const q=tiro(ROD.tip(),az,pw);for(let i=0;i<480&&q.p[1]>0;i++)voa(q,TIQUE);return[q.p[0],Math.max(PESCA.terra(q.p[0],q.p[2]),height(q.p[0],q.p[2]))+.04,q.p[2]]}
+ function cai(pw,az=look.y+st.yaw){const q=tiro(ROD.tip(),az,pw);for(let i=0;i<480&&q.p[1]>0;i++)voa(q,TIQUE);let[x,,z]=q.p,t=PESCA.terra(x,z);for(let i=0;i<40&&t>1.8&&!MARGEM.on;i++){x*=.94;z*=.94;t=PESCA.terra(x,z)}return[x,Math.max(t,height(x,z))+.04,z]}
  // perto da margem a isca não passa da água: encurta o arremesso até ela cair onde há fundo. Sem água em nenhuma distância, cai na lama onde a pessoa jogou
  function ate(pw,az){const p0=pw;if(MARGEM.on&&BAIA.dist(OFF.x,OFF.z)<34)for(let i=0;i<13&&pw>.03;i++){const p=cai(pw,az);if(MARGEM.isca(p[0],p[2]))return pw;pw=Math.max(.02,pw-.08)}return p0}
  // Com o celular não há ponteiro na tela: o alvo mostra onde a isca vai cair

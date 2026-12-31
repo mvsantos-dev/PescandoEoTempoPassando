@@ -63,8 +63,8 @@ const BRIGA=(()=>{
    const d=Math.hypot(this.p[0]-o.R[0],this.p[1]-o.R[1],this.p[2]-o.R[2]);this.L=d-.25;this.d=d;this.dh=this.longe();
    // preso: segundos dentro da toca. cola: segundos grudado. torc: 0 a 1. corte: quanto o dente já comeu da linha. mais: quantos do cardume vêm atrás deste
    this.rasante=this.tFro=this.jei=0;this.rv=1;this.ent=this.preso=this.cola=this.torc=this.corte=this.pz=this.sl=this.ic=this.nt=this.pf=this.mais=0;this.casa=A?s.casa*this.fundo:this.fundo*.7;this.toca=null;this.mi=1;this.arr=s.arranque||1;this.tin=s.tinta?1+this.rnd():1e9;
-   // coca: linha torcida pela manivela, de 0 a 1. bt: a batida em curso. inch: quanto a bexiga já inchou. tb e tg: volta do corpo em que está e tempo até a próxima bolha. vw: velocidade da vara na mão. rola: voltas do corpo por segundo; o miúdo gira mais depressa e faz nó num instante. tei: peixe miúdo não aprende a se apoiar. luva: a mão de luva deixa a linha ceder um pouco, e a força sobe mais devagar. cafe: o café forte da loja faz o verde render 40% mais
-   this.coca=this.exa=this.inch=this.tb=this.tg=this.vw=0;this.tei=A?clamp((o.kg-.7)/.8,0,1):0;this.bt={n:0,t:.2+this.rnd()*.4,k:0,d:.12,a:0,on:0};this.luva=o.vara.luva?1/.85:1;this.rola=s.cabF*clamp(Math.pow(1.5/o.kg,.25),.6,2);this.cafe=o.cafe?1.4:1;const D=o.real||this.fundo;this.gk=s.gas?s.gas*D/(D+10):0;
+   // coca: linha torcida pela manivela, de 0 a 1. bt: a batida em curso. inch: quanto a bexiga já inchou. tb e tg: volta do corpo em que está e tempo até a próxima bolha. vw: velocidade da vara na mão. rs: quanto do rasgo da boca veio de mexer nela durante a batida. rola: voltas do corpo por segundo; o miúdo gira mais depressa e faz nó num instante. tei: peixe miúdo não aprende a se apoiar. luva: a mão de luva deixa a linha ceder um pouco, e a força sobe mais devagar. cafe: o café forte da loja faz o verde render 40% mais
+   this.coca=this.exa=this.inch=this.tb=this.tg=this.vw=this.rs=0;this.tei=A?clamp((o.kg-.7)/.8,0,1):0;this.bt={n:0,t:.2+this.rnd()*.4,k:0,d:.12,a:0,on:0};this.luva=o.vara.luva?1/.85:1;this.rola=s.cabF*clamp(Math.pow(1.5/o.kg,.25),.6,2);this.cafe=o.cafe?1.4:1;const D=o.real||this.fundo;this.gk=s.gas?s.gas*D/(D+10):0;
    if(A){if(s.cardume)this.mais=Math.round(s.cardume*(.6+.8*this.rnd()));if(s.toca)this.buraco(s.toca)}}
   // a toca: a pedra ou raiz que estiver perto; sem nenhuma, um buraco no fundo do lado de fora
   buraco(m){const p=this.p,c=this.perto();if(c&&Math.hypot(c.x-p[0],c.z-p[2])<14){this.toca=[c.x,-this.fundo+.15,c.z];return}const a=Math.atan2(p[0],p[2])+(this.rnd()-.5)*1.7,d=m*(.75+.5*this.rnd());this.toca=[p[0]+Math.sin(a)*d,-this.fundo+.15,p[2]+Math.cos(a)*d]}
@@ -126,13 +126,13 @@ const BRIGA=(()=>{
    this.apoio=clamp(this.apoio+h*(me<.12?(ativo?.1:.32):-(me-.12)*5),0,1);const ap=this.apoio;
    // velocidade da ponta da vara na mão, em rad/s. Na batida de cabeça a boca já está sendo puxada de um lado para o outro: vara andando ali rasga (peixe maior tem boca mais dura)
    if(i.el!==undefined){const w=this.el0===undefined?0:Math.hypot(i.el-this.el0,i.l-this.l0)/h;this.vw+=(Math.min(w,4)-this.vw)*Math.min(1,h*12);this.el0=i.el;this.l0=i.l}
-   if(sp.bat=='soco'&&this.bt.k>0&&T>1)this.ras+=h*RASGA*this.gasta*Math.max(0,this.vw-.3+(i.rec?1.2:0))*Math.min(1.4,T/Math.max(this.Fc,this.piso))*(.25+.75*this.stam)/(Math.max(.7,Math.pow(this.Tc/5,1.35))*Math.max(.8,sp.boca)*this.firme);
+   if(sp.bat=='soco'&&this.bt.k>0&&T>1){const x=h*RASGA*this.gasta*Math.max(0,this.vw-.3+(i.rec?1.2:0))*Math.min(1.4,T/Math.max(this.Fc,this.piso))*(.25+.75*this.stam)/(Math.max(.7,Math.pow(this.Tc/5,1.35))*Math.max(.8,sp.boca)*this.firme);this.ras+=x;this.rs+=x}
    // --- o verde: a força que cansa este peixe agora. Baixa com o cansaço, sobe quando ele corre, passeia no troféu
    this.ond+=h*(.5+.12*this.g);const x=Math.max(0,this.g-1.2),cen=this.Fc*(.6+.4*this.stam)*(ativo?1.04:.86)*(1-.09*mais+.12*menos)*(1+Math.sin(this.ond)*.07*x+Math.sin(this.ond*2.3)*.03*x),la=this.Fc*this.lar*(1+.3*(1-this.stam))*(1+.22*mais-.3*menos)*(1-.45*ap);
    const k=Math.min(1,h*3),piso=A?this.piso:0;this.lo+=(cen-la-this.lo)*(this.lo?k:1);this.hi+=(Math.max(piso,cen+la)-this.hi)*(this.hi?k:1);const q=(T-this.lo)/(this.hi-this.lo);
    this.az=Math.min(this.lim0*(A?.042:.055),this.lo*(A?.45:.5));this.cor=T<this.az?'a':q<0?'b':q<=1?'v':'c';
    const para=A&&(this.preso||this.cola);
-   if(this.cor=='v'){this.stam-=para?-h*.25/this.Tc:h*(-.12*(1+ap*this.tei)+1.5*q*(1-.85*ap))*this.cafe/this.Tc*(A&&this.plano=='roda'?.45+Math.min(.75,1.3*mais):1-.75*this.torc)*(1+.75*mais)*(1-.6*menos)*(A&&this.plano=='dispara'?.55+.1*this.g:1);this.tV+=h;this.med.v+=h}else if(q<0)this.stam+=h*(.16+.22*clamp(-q,0,1))/this.Tc*(ativo?.5:1.2)*(1+menos)*(A&&this.mi<.06?.5:1);
+   if(this.cor=='v'){const x=-.12*(1+ap*this.tei)+1.5*q*(1-.85*ap);this.stam-=para?-h*.25/this.Tc:h*x*(x>0?this.cafe:1)/this.Tc*(A&&this.plano=='roda'?.45+Math.min(.75,1.3*mais):1-.75*this.torc)*(1+.75*mais)*(1-.6*menos)*(A&&this.plano=='dispara'?.55+.1*this.g:1);this.tV+=h;this.med.v+=h}else if(q<0)this.stam+=h*(.16+.22*clamp(-q,0,1))/this.Tc*(ativo?.5:1.2)*(1+menos)*(A&&this.mi<.06?.5:1);
    this.stam=clamp(this.stam,0,1);
    // fôlego gasto não volta inteiro: quem já foi ao fim, ou está há muito tempo na linha, só junta força para arrancadas curtas. Passados uns 5 minutos nem isso (exa, ajuste do jogo): ele vem de lado, sem abrir as nadadeiras, e o que falta é trazer
    if(A){this.mi=Math.min(this.mi,this.stam);this.exa=this.mi<.05?clamp((this.t-300)/200,0,1):0;this.stam=Math.min(this.stam,.3+.9*this.mi,this.exa?.3-.2*this.exa:Math.max(.3,1.15-this.t/this.Tc/9))}
@@ -203,7 +203,7 @@ const BRIGA=(()=>{
    if(s.dente&&!this.lin.aco){const c=h*s.dente*.1*this.gasta*(.12+this.sac)*clamp(T/Fc,0,1.6);this.come('dente',c);const a=this.corte;this.corte+=c;if(Math.floor(this.corte*14)>Math.floor(a*14))this.ev.push('dente')}}
   acaba(m){if(m!='pegou')this.causa=this.porque(m);this.fim=m;this.T=0;return m}
   // por que ele foi embora, para o diário. Só o que a conta mostrou; sem um motivo claro, fica incerto
-  porque(m){if(m=='soltou')return this.tz>.8||this.tFro>.8?(this.firme<.5?'fraca':'frouxa'):this.firme<.5?'fraca':'incerto';if(m=='rasgou')return this.ras0>.35?'forte':'vermelho';
+  porque(m){if(m=='soltou')return this.tz>.8||this.tFro>.8?(this.firme<.5?'fraca':'frouxa'):this.firme<.5?'fraca':'incerto';if(m=='rasgou')return this.ras0>.35?'forte':this.rs>(this.ras-this.ras0)*.5?'batida':'vermelho';
    if(m=='puida'||m=='estourou'){const g=this.gas,k=Object.keys(g).reduce((a,b)=>g[b]>g[a]?b:a);return g[k]>.08&&g[k]>(this.desg+COCA*this.coca)*.45?k:'incerto'}return''}
   // gasta a linha e guarda quem gastou
   come(k,q){this.desg+=q;this.gas[k]+=q}
