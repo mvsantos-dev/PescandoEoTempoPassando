@@ -28,8 +28,10 @@ const MARGEM=(()=>{
   // borda do mapa: uma corrente mansa traz de volta
   const l=Math.max(0,AREA[0]-OFF.x)-Math.max(0,OFF.x-AREA[1]),m=Math.max(0,AREA[2]-OFF.z)-Math.max(0,OFF.z-AREA[3]);if(l||m)B.forca(0,0,0,l*14,0,m*14)}
  // barranco, cais, navio e boia param o barco. Lama que apareceu porque a maré desceu não empurra ninguém: isso é com encosta. Devolve o quanto ele precisa voltar
- function bate(x,z,h){let bx=0,bz=0;const s=Math.sin(h),c=Math.cos(h);for(const f of[1.9,.6,-1.2]){const X=x+bx+s*f,Z=z+bz+c*f,m=BAIA.dist(X,Z),t=seco(X,Z),a=m<.5?.16+Math.min(.5,.5-m)*.4:t>.16&&t>seco(OFF.x+s*f,OFF.z+c*f)+1e-4?t:0;if(a>.16){const gx=BAIA.dist(X+2,Z)-BAIA.dist(X-2,Z),gz=BAIA.dist(X,Z+2)-BAIA.dist(X,Z-2),n=Math.hypot(gx,gz)||1,q=Math.min(.02,(a-.16)*1.2);bx+=gx/n*q;bz+=gz/n*q}
-   const b=TERRA.empurra(X,Z,.62);if(b){bx+=b[0];bz+=b[1]}}return bx||bz?[bx,bz]:null}
+ // cas: [metros para a proa, meia largura] de cada pedaço do casco. Sem ela, vale o bote
+ const BOTE=[[1.9,.62],[.6,.62],[-1.2,.62]];
+ function bate(x,z,h,cas=BOTE){let bx=0,bz=0;const s=Math.sin(h),c=Math.cos(h);for(const[f,r]of cas){const X=x+bx+s*f,Z=z+bz+c*f,q=Math.max(.5,r-.12),m=BAIA.dist(X,Z),t=seco(X,Z),a=m<q?.16+Math.min(.5,q-m)*.4:t>.16&&t>seco(OFF.x+s*f,OFF.z+c*f)+1e-4?t:0;if(a>.16){const gx=BAIA.dist(X+2,Z)-BAIA.dist(X-2,Z),gz=BAIA.dist(X,Z+2)-BAIA.dist(X,Z-2),n=Math.hypot(gx,gz)||1,q=Math.min(.02,(a-.16)*1.2);bx+=gx/n*q;bz+=gz/n*q}
+   const b=TERRA.empurra(X,Z,r);if(b){bx+=b[0];bz+=b[1]}}return bx||bz?[bx,bz]:null}
 
  // ---------- Vento ----------
  // atrás do mato, do morro ou do cais o vento chega mais fraco: mede a terra do lado de onde ele vem
@@ -83,7 +85,7 @@ const MARGEM=(()=>{
  const URLL=new URLSearchParams(location.search).get('lugar');let usou=false;
  const agua0=(x,z)=>BAIA.mare(S.hour,S.moon,BAIA.doMar(x,z))-BAIA.chao(x,z);                 // fundo com a maré da hora, sem depender do barco
  const dentro=(x,z,m=0)=>x>AREA[0]-m&&x<AREA[1]+m&&z>AREA[2]-m&&z<AREA[3]+m;
- const cabe=(x,z)=>dentro(x,z)&&BAIA.dist(x,z)>1&&!TERRA.solido(x,z)&&agua0(x,z)>(S.boat?3.4:.25);
+ const cabe=(x,z)=>dentro(x,z)&&BAIA.dist(x,z)>1&&!TERRA.solido(x,z)&&agua0(x,z)>[.25,.9,1.3,2,3.6][S.boat];
  // o lugar guardado ou, se ali não cabe mais (maré baixa, barco maior, borda), o mais perto que serve
  function acerta(p){const[X,Z]=p;for(let r=0;r<=70;r+=3.5)for(let i=0,n=r?Math.min(28,8+r*.5|0):1;i<n;i++){const a=i/n*6.283,x=X+Math.sin(a)*r,z=Z+Math.cos(a)*r;if(cabe(x,z))return[x,z,p[2]]}return null}
  const de=k=>{const p=BAIA.PARTIDA[k];return[p[0]*E1,p[1]*E1,p[2]*Math.PI/180]},FUNDEIO=[[-260,1250,1.2],[-15900,7020,4.9],[18950,12700,1.1],[23500,-1900,2.5]].map(p=>[p[0]*E1,p[1]*E1,p[2]]);

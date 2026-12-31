@@ -59,7 +59,8 @@ const COLETA=(()=>{
    else{const n=d||1,e=c.rc*.82;x=c.x-(c.x-OFF.x)/n*e;z=c.z-(c.z-OFF.z)/n*e;y=-.16}
    if(bancos.length<24)bancos.push({x,z,y,g:h%628/100,k:chave(x,z)})}return bancos}
  const nivelMar=()=>MARGEM.on?tide.h:(tide.h||0)*.45,resta=b=>{const c=S.cata[b.k];return c&&agora()-c[0]<24&&agora()>=c[0]?POR-c[1]:POR},seco=b=>b.y-nivelMar()>-.03;
- function maisPerto(){let m=REACH+.6,r=null;for(const b of cachos()){if(!seco(b)||!resta(b))continue;const d=doCasco(b.x-OFF.x,b.z-OFF.z);if(d<m){m=d;r=b}}return r}
+ // barco grande fica mais longe da pedra: usa o gancho de cabo comprido (ajuste do jogo)
+ function maisPerto(){let m=REACH+.6+[0,0,.6,3.4,5.5][S.boat],r=null;for(const b of cachos()){if(!seco(b)||!resta(b))continue;const d=doCasco(b.x-OFF.x,b.z-OFF.z);if(d<m){m=d;r=b}}return r}
  function cata(b){if(G.st!='idle'||G.modal||!resta(b))return;G.st='covo';if(NAV.remo)NAV.modo(false);ob={k:'cata',t:0,d:1.5,b,tr:.25};SND.grab()}
  function catou(){const b=ob.b;ob=null;G.st='idle';const L=quem('coleta',{env:S.env,noite:isNight()});if(!L.length)return;const c=S.cata[b.k],n=c&&agora()-c[0]<24&&agora()>=c[0]?c:[+agora().toFixed(1),0];n[1]++;S.cata[b.k]=n;for(const k in S.cata)if(!(agora()-S.cata[k][0]<48))delete S.cata[k];
   const o=bicho(ESPECIES.escolhe(L).id,Math.pow(Math.random(),1.6)),r=VIDA.registra(o.sp,o.kg,o.q,false);addXP(Math.round(E.xp*.6*(r.neu?2:1)));save();NAMAO.pega({sp:o.sp,q:o.q,sh:false,kg:o.kg,p:o.p,cb:1+BOATS[S.boat].b,neu:r.neu,rec:r.rec,st:r.st,antiga:1})}

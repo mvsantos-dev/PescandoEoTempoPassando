@@ -44,6 +44,11 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `terra.js`: a terra em 3D (`TERRA`): malha por pedaços, mangue, casas, porto, igrejas, navios e a serra no horizonte.
 - `primeira.js`: render em primeira pessoa (`FP`), passo do casco (`motion`, que chama `casco.js`), câmera e foco do E.
 - `remo.js`: barco a remo (`NAV`): remos e âncora como forças no casco, encosto nas pedras, esteira, água no barco e a troca entre remar e pescar.
+- `leme.js`: os barcos 1 a 4 em marcha lenta (`LEME`): motor e leme como força na popa do casco, âncora, raso, pedra e a volta para casa depois de 700 m. `remo.js` recebe os comandos e chama este arquivo quando `S.boat>0`.
+- `relevo.js`: o que há no fundo (`RELEVO`): bancos, naufrágios, lajes e troncos inventados, com lugar fixo, e os cardumes que andam em cima deles. Não usa tela; roda no node.
+- `sonar.js`: o sonar (`SONAR`): eco, feixe em cone, painel (tecla Q) e a telinha no barco. A conta roda no node.
+- `achados.js`: marcas, as três etapas e a câmera de fundo (`ACHADO`), na aba Achados do painel da pesca.
+- `misterio.js`: as cenas de `docs/exploracao-e-misterio.md` que faltavam e a cena pronta de 3 minutos (`MISTERIO`). O cabeçalho diz onde está cada uma das doze.
 - `margem.js`: o que o mapa muda no jogo (`MARGEM`): maré, corrente, fundo, encalhe, abrigo, pontos de pesca, cor da água e onde o barco começa.
 - `pontos.js`: pontos de pesca invisíveis e cenário de perto (`LUGAR`): qualidade por maré e hora, esfriamento, abrigo do vento, colisão.
 - `perfis.js`: como cada espécie morde e briga (`PERFIL`): 13 estilos, fichas feitas à mão e o que o equipamento da loja aguenta. Não usa tela; roda no node.
@@ -72,6 +77,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/coleta.js`: quem se alcança com covo, mão e visor, quanto entra e quanto rende, e o conserto do save. Rode sempre que mudar `coleta.js` ou `especies.js`.
 - `node testes/economia.js`: regras do dinheiro e 200 partidas por caso, nos quatro caminhos e com três habilidades: moedas por minuto, tempo entre compras, falta de dinheiro sem saída e recuperação do preço (cerca de 1 minuto). `--regras` roda só as regras; `--mede` mede de novo as brigas que servem de entrada (3 minutos). Rode sempre que mudar `economia.js`, preços em `dados.js` ou espécies.
 - `node testes/progresso.js`: conta pelo código quantos bichos, gigantes e acontecimentos o jogo entrega (300, 42 e 48) e reescreve `docs/progresso.md`. Rode sempre que mudar espécies, gigantes, cenas ou `coleta.js`.
+- `node testes/sonar.js`: tempo do eco e largura do feixe contra as tabelas do documento, arco, risco comprido, cone, estrutura parada e cardume que anda (poucos segundos). `--mostra mar 0` desenha a passada em letras. Rode sempre que mudar `sonar.js` ou `relevo.js`.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
 ## Pontos de entrada para um controle externo
@@ -184,7 +190,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 
 ## Encontros, boletim e sessões à parte
 - Sessão à parte (cena pronta, tempestade livre, expedição): `BOLETIM.sai({...})` troca o `S` por uma cópia, liga `G.prova` (nada é gravado) e `BOLETIM.volta()` devolve o save como estava. Nela `G.relogio` manda na hora das tempestades, `G.lento` freia o sol e `G.remoto` põe a câmera no veículo sem gente.
-- Ver um: `?encontro=rajada-na-baia`, `?cena=susto` (ou `onda`, `baleia`, `furacao`), com `&regiao= &barco= &hora= &semente=`.
+- Ver um: `?encontro=rajada-na-baia`, `?cena=susto` (ou `onda`, `baleia`, `furacao`, `eco`), com `&regiao= &barco= &hora= &semente=`.
 - A agenda (`S.enc`) conta segundos jogados, não relógio de verdade. Encontro severo só com contrato ou mar escolhido pela pessoa. Depois de uma emergência, 10 minutos de folga contados do fim dela.
 - Dentro de um encontro guarde barcos e coisas em `o.ba`, `o.bc`: `o.b` e `o.c` são listas do `cenas.js`.
 - Furacão na baía é cenário de aventura, e a tela diz isso.
@@ -236,14 +242,15 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - `y=0` é a linha d'água do desenho com o barco carregado. O calado sai do peso. O período natural de cada barco é `per` (`B3`, em `oceano.js`): dele sai a massa de água que o casco leva junto.
 - `G.bail` (0 a 1) é água de verdade: pesa, afunda o bote e corre para o lado baixo.
 - A âncora aguenta até `SEGURA` newtons e depois garra (`NAV.garra`), sem texto: percebe-se pelo rangido e pelo barco andando.
-- Só o bote anda e gira. Os outros barcos ficam no lugar e balançam pela mesma física.
+- O bote anda sempre. Os barcos 1 a 4 só andam com alguém no leme (`NAV.movel`); largou o leme, a âncora prende (`LEME.preso`) e eles voltam a balançar parados. `NAV.guia` diz se há remo ou leme para pegar, `NAV.pode()` continua valendo só para o bote e `NAV.andou` são os metros a motor.
+- Com o motor puxando e o leme solto, quem pilota segura o rumo (`rumo` em `leme.js`), senão o vento de lado viraria a lancha leve sozinha. Virou e soltou, vale o rumo novo.
 - `S.sway` (Balanço do barco) só entra no desenho, em `suave` (`primeira.js`). A física sempre usa o balanço inteiro. `CABECA` é a parte do balanço que a câmera segue.
 - `PESCA.Q` está nos eixos do barco; peixe e isca estão nos eixos do mundo. Para passar de um para o outro, `noBarco` (`pesca.js`).
 - Números marcados como "ajuste do jogo" em `casco.js` e `remo.js` não vieram de fonte.
 
 ## Mundo e clima
 - O barco fica sempre na origem. Andar muda `OFF` (`oceano.js`); o que está no mundo é desenhado menos `OFF`. `oc.agua(x,z)` recebe posição a partir do barco.
-- Só o barco inicial (`S.boat==0`) tem remos. Nos outros, nada disso muda o jogo.
+- Só o barco inicial (`S.boat==0`) tem remos. Os outros têm motor em marcha lenta, com os mesmos comandos (`leme.js`).
 - `?semente=123` repete a mesma partida. Sem ela, cada save tem a sua, guardada em `S.clima`.
 - As fases das ondas não mudam depois do `oc.build()`. Para mudar o mar, use `oc.espectro()` e `oc.longe()`, que não dão salto. Quem chama são `mar` e `ondula` (`primeira.js`).
 - Pista e fundo são fáceis de trocar pelo mapa real: `MAR.mapa.pista=(rumo,lugar,ponto)=>metros` e `MAR.mapa.fundo=(x,z)=>metros de água já com a maré`, com `x` e `z` a partir do barco. Sem eles valem a tabela `SETOR` (`mar.js`, ajuste do jogo) e `PESCA.fundo`.
@@ -272,6 +279,20 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - A malha entra na profundidade um pouco mais perto do que está (`k` em `VS`), por causa da TV. Não aumente: com 40% a ilha de trás tapava o navio da frente. Fumaça e neblina coladas na pedra precisam do mesmo desconto.
 - Espuma no pé da pedra é a `renda`: o vermelho do vértice diz quanto ele sobe ou desce com o mar (`v_mar`), para a fita sempre cruzar a água.
 - A malha nasce em fatias ao chegar e é jogada fora ao sair. Movimento em `moveis` usa períodos de 10, 20 ou 40 s, porque o relógio da imagem leve volta a zero a cada 80 s.
+
+## Sonar, naufrágios e mistério
+- Sonar mede para baixo em metros de verdade (`RELEVO.real`) e para os lados em metros do jogo. Só mostra o que existe na água: `PESCA.vizinhos`, `RELEVO.cardumes`, `BICHOS.lista` e `o.cardume` de uma cena. Nunca nome nem tamanho em número.
+- O arco do peixe é a conta de verdade com a curva aumentada (`ARCO` em `sonar.js`, ajuste do jogo): na escala real ele teria menos de uma linha na tela. `volta(p,l,arco)` diz em que profundidade cada eco aparece; o quinto campo do alvo liga o aumento, só para peixe. O fundo e as estruturas ficam na distância certa.
+- Pista sem sonar: gaivotas e peixe miúdo na superfície em cima de uma estrutura (`RELEVO.tona`, desenhadas por `ACHADO.aves`), por dias do jogo inteiros, para dar tempo de chegar lá. Nem toda estrutura tem, e nunca há texto.
+- `SONAR.exemplos()` faz, com a mesma conta, as quatro figuras de "Como ler o sonar" na aba Achados. Mudou o desenho do eco, elas mudam junto.
+- Naufrágios e posições são inventados. O jogo nunca diz isso como fato real, e a aba Achados avisa. Sítio com `pro:1` só se olha: `PESCA.quem` devolve vazio ali.
+- Fora da baía `RELEVO.fundo` é a fundura do jogo. Havendo `CENARIO.fundo(X,Z)`, vale a dele. Estrutura nova: uma linha em `T` (`relevo.js`), a 100 m ou mais da chegada, e `node testes/sonar.js`.
+- Enroscar é chance por segundo: `RELEVO.isca` devolve `galho` e `mordida.js` o recebe como `enrosca`. Parada no casco prende a cada 40 s, arrastada a cada 20 s.
+- Painel no celular: em pé fica embaixo à esquerda, deitado à direita abaixo do nível, para a vara e os botões ficarem livres.
+- `S.ach` guarda o que a pessoa marcou (até 16). O mapa e o rastro do sonar só mostram isso. A foto não é imagem: são os números da câmera, e `ACHADO.foto` desenha de novo.
+- As cenas de `misterio.js` não contam nos 48, têm agenda própria (`S.mist`) e nunca começam com mordida, briga, visita, encontro ou outro acontecimento. Se um peixe entra na linha antes de a cena se explicar, ela vai embora calada e fica para outra hora. Ver uma: `?misterio=luz-entre-ondas` (as cinco no arquivo) e `?cena=eco`.
+- Na neblina some primeiro a costa e o casco, por último a luz: `COISAS.brilha` desenha o clarão das lâmpadas com um terço da perda. `l.k` (0 a 1) tapa uma lâmpada.
+- `S.bl` (Ajustes, Bichos grandes) afasta baleia e tubarão: quem faz cena com bicho grande usa `frente` ou confere `S.bl`.
 
 ## Cuidados
 - Não quebrar saves: a chave é `mare-funda-2`; novos campos entram em `NEW()`.

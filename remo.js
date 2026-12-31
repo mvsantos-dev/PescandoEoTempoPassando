@@ -1,5 +1,6 @@
 // Barco a remo: remos, âncora, encosto nas pedras, esteira e a troca entre remar e pescar.
 // Aqui saem forças, em newtons; quem soma tudo e mexe o barco é o corpo rígido de casco.js.
+// Os barcos a motor usam os mesmos comandos e passam por leme.js (LEME).
 // O barco nunca sai da origem. Andar muda OFF (oceano.js), e tudo que está no mundo é deslocado para trás.
 const NAV=(()=>{
  const LI=.62,LO=1.75,PA=LO-.26;                                  // do apoio ao punho, do apoio à ponta e do apoio ao meio da pá (m)
@@ -12,7 +13,7 @@ const NAV=(()=>{
  const sv=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},gira=a=>Math.atan2(Math.sin(a),Math.cos(a));
  const novo=d=>({d,f:.93,act:0,az:AZ0,el:EL_AR,rl:1.3,na:0,aj:0,forca:0,pos:[0,0,0],va:0});
  let lugar='',remo=false,e=0,anc=null,garra=false,T0=0,R=[novo(-1),novo(1)],andou=0,parou=0,rastro=0,Dc=99,antes='',avisou=false,ui=0,corpo=0;
- const pode=()=>S.boat==0&&fpOn(),casco=()=>FP.barco||{h:0,w:0,vx:0,vz:0,wx:0,wz:0,zera(){}};
+ const pode=()=>S.boat==0&&fpOn(),guia=()=>pode()||LEME.pode(),casco=()=>FP.barco||{h:0,w:0,vx:0,vz:0,wx:0,wz:0,zera(){}};
 
  // ---------- Entrada ----------
  // Mouse e toque: meio da tela rema com os dois, lados remam com um só. Arrastar rápido só olha.
@@ -29,12 +30,12 @@ const NAV=(()=>{
   if(G.rema&&!t&&!dedos.size){const g=G.giro||0;o.l=clamp(1+(g+.22)*1.7,0,1);o.r=clamp(1-(g-.22)*1.7,0,1)}return o}
 
  // ---------- Remar ou pescar ----------
- function modo(x){if(x&&!pode()||x==remo||G.modal||G.st!='idle')return;remo=G.remo=x;G.rema=false;dedos.clear();SND.toc(1.2);if(x){R=[novo(-1),novo(1)];if(anc&&!avisou){avisou=true;toast('A âncora está na água. Olhe para ela na proa e aperte E para puxar.')}}}
- const troca=()=>{if(G.st!='idle'&&pode()&&G.st!='menu')toast('Recolha a linha antes de pegar os remos.');modo(!remo)};
- function ancora(){garra=false;T0=0;const b=noMundo([0,0,2.4]);if(anc){anc=null;SND.toc(2,2.3);SND.plop();SIN.anel(b[0]+OFF.x,b[2]+OFF.z,1.2,1.6)}else{anc={x:b[0]+OFF.x,z:b[2]+OFF.z};SND.plop();SND.agua(1);SIN.anel(anc.x,anc.z,1.8,2,1);SIN.espuma(anc.x,anc.z,.5,1.6);for(let i=0;i<12;i++)FP.pinga([b[0],.05,b[2]],[rnd(-1,1),rnd(1,2.8),rnd(-1,1)],.6)}}
+ function modo(x){if(x&&!guia()||x==remo||G.modal||G.st!='idle')return;remo=G.remo=x;G.rema=false;dedos.clear();SND.toc(1.2);if(S.boat){LEME.modo(x);return}if(x){R=[novo(-1),novo(1)];if(anc&&!avisou){avisou=true;toast('A âncora está na água. Olhe para ela na proa e aperte E para puxar.')}}}
+ const troca=()=>{if(G.st!='idle'&&guia()&&G.st!='menu')toast('Recolha a linha antes de '+(S.boat?'pegar o leme.':'pegar os remos.'));modo(!remo)};
+ function ancora(){if(S.boat){LEME.ancora();return}garra=false;T0=0;const b=noMundo([0,0,2.4]);if(anc){anc=null;SND.toc(2,2.3);SND.plop();SIN.anel(b[0]+OFF.x,b[2]+OFF.z,1.2,1.6)}else{anc={x:b[0]+OFF.x,z:b[2]+OFF.z};SND.plop();SND.agua(1);SIN.anel(anc.x,anc.z,1.8,2,1);SIN.espuma(anc.x,anc.z,.5,1.6);for(let i=0;i<12;i++)FP.pinga([b[0],.05,b[2]],[rnd(-1,1),rnd(1,2.8),rnd(-1,1)],.6)}}
  // devolve true se o alvo era do barco
- function usa(k){if(k=='remos')modo(true);else if(k=='vara')modo(false);else if(k=='ancora')ancora();else return false;return true}
- const alvos=()=>pode()?[remo?['vara',[-.17,.52,.3]]:['remos',[.36,.46,.35]],...(remo?[]:[['remos',[-.31,.46,.35]]]),['ancora',[.02,.42,1.95]]]:[];
+ function usa(k){if(k=='remos'||k=='leme')modo(true);else if(k=='vara')modo(false);else if(k=='ancora')ancora();else return false;return true}
+ const alvos=()=>pode()?[remo?['vara',[-.17,.52,.3]]:['remos',[.36,.46,.35]],...(remo?[]:[['remos',[-.31,.46,.35]]]),['ancora',[.02,.42,1.95]]]:LEME.alvos(remo);
  // do barco para o desenho: gira com o casco, a origem continua no barco
  const noMundo=p=>FP.casco(p);
 
@@ -75,7 +76,7 @@ const NAV=(()=>{
   let F=T;if(garra){const s=clamp((MOLA*ext-ARRASTA)/MOLA*3,0,3)*dt;F=Math.min(T,ARRASTA+s/dt*60);anc.x-=nx*s;anc.z-=nz*s;if(T0<ARRASTA*.7)garra=false;else if(Math.random()<dt*.8)SND.creak()}
   B.forca(a[0],a[1]-FP.st.y,a[2],nx*F,-F*.35,nz*F)}
  // depois do passo do casco: encosta no que houver, desloca o mundo e deixa a esteira
- function anda(dt){const B=casco(),h=B.h,co=Math.cos(h),si=Math.sin(h),c=corrente();let dx=B.dx,dz=B.dz;
+ function anda(dt){if(S.boat){const c=corrente(),d=LEME.anda(dt,casco());move(d[0],d[1],c[0]*dt,c[1]*dt);return}const B=casco(),h=B.h,co=Math.cos(h),si=Math.sin(h),c=corrente();let dx=B.dx,dz=B.dz;
   const b=LUGAR.bate(OFF.x+dx,OFF.z+dz,h);if(b){dx+=b[0];dz+=b[1];const n=Math.hypot(b[0],b[1]),k=(B.vx*b[0]+B.vz*b[1])/n;if(k<0){if(k<-.3){SND.toc(-k*2);SND.creak()}B.vx-=b[0]/n*k*1.25;B.vz-=b[1]/n*k*1.25;B.wb*=.8}}
   move(dx,dz,anc?0:c[0]*dt,anc?0:c[1]*dt);
   // esteira: espuma que abre para os lados atrás do barco
@@ -91,14 +92,14 @@ const NAV=(()=>{
  let cheio=0;function alaga(dt){if(!pode()||G.st=='menu'||G.st=='trip'){cheio=0;return}const b=B3[0],bo=.35*clamp(MAR.total()*(1-.6*LUGAR.abrigo)/.3,0,1)-.1*(G.bail||0);let ex=0;for(const d of[-1,1])for(const z of[-1,.2,1.4]){const p=noMundo([d*b.b,b.s0+.02,z]);ex+=Math.max(0,FP.agua(p[0],p[2]).y+bo-p[1])}
   if(ex>.02){G.bail=Math.min(1,(G.bail||0)+Math.min(ex,.6)*.25*(anc?.42:1)*dt);if(Math.random()<dt*7){const d=Math.random()<.5?-1:1,p=noMundo([d*b.b,b.s0+.1,rnd(-1,1.6)]);FP.pinga(p,[rnd(-1,1),rnd(.8,2),rnd(-1,1)],.6)}}
   cheio=G.bail>.985?cheio+dt:0;if(cheio>14&&!G.modal){cheio=0;G.st='trip';fade(()=>{G.f=G.o=G.F=null;G.hot=false;G.st='idle';S.pos=null;comeco();anc=null;remo=G.remo=false;e=0;G.hs=null;FLOATS.list=[];SIN.limpa();G.bail=.2;const n=S.balde.length/3|0;for(let i=0;i<n;i++)S.balde.splice(Math.random()*S.balde.length|0,1);save();toast('Outro pescador rebocou seu barco.'+(n?n>1?' '+n+' peixes foram com a água.':' Um peixe foi com a água.':' Nada se perdeu.'))},MARGEM.on&&BAIA.chama(...MARGEM.comeco(S.spot)))}}
- function step(dt){if(dt<=0)return;if(remo&&!pode()){remo=G.remo=false}e+=((remo?1:0)-e)*Math.min(1,dt*5);if(remo&&e>.985)e=1;if(!remo&&e<.012)e=0;
+ function step(dt){if(dt<=0)return;if(remo&&!guia()){remo=G.remo=false}e+=((remo?1:0)-e)*Math.min(1,dt*5);if(remo&&e>.985)e=1;if(!remo&&e<.012)e=0;
   const tw=keys.w||keys.a||keys.d;if(G.w0){if(!tw&&!G.modal&&G.st=='idle')G.w0=false}   // a tecla da vara ainda apertada no fim da briga não pega os remos
-  else if(!remo&&pode()&&G.st=='idle'&&!G.modal&&tw)modo(true);
-  if(pode()&&G.st!='menu'){const c=comando();fisica(dt,c);corpo+=((e>.5?(R[0].az+R[1].az)/2-1.1:0)*.13-corpo)*Math.min(1,dt*9)}else corpo=0
-  ui-=dt;if(ui<0){ui=.2;bt.hidden=!pode();const t=remo?'Pescar':'Remar';if(bt.textContent!=t)bt.textContent=t}}
+  else if(!remo&&guia()&&G.st=='idle'&&!G.modal&&tw)modo(true);
+  if(pode()&&G.st!='menu'){const c=comando();fisica(dt,c);corpo+=((e>.5?(R[0].az+R[1].az)/2-1.1:0)*.13-corpo)*Math.min(1,dt*9)}else{corpo=0;if(LEME.pode()&&G.st!='menu')LEME.fisica(dt,casco(),remo,e,dedos)}
+  ui-=dt;if(ui<0){ui=.2;bt.hidden=!guia();const t=remo?'Pescar':S.boat?'Navegar':'Remar';if(bt.textContent!=t)bt.textContent=t}}
  // no mapa de verdade o barco volta para onde estava; nos outros lugares começa no meio
  function comeco(){if(MARGEM.on){const p=MARGEM.inicio();OFF.x=p[0];OFF.z=p[1];casco().zera(p[2]);MARGEM.limpaCor()}else{OFF.x=OFF.z=0;casco().zera()}}
- function reset(){LUGAR.monta();const l=MARGEM.on?'real'+(S.boat?1:0):S.env+'/'+S.spot;if(l==lugar)return;lugar=l;comeco();anc=null;remo=G.remo=false;e=0;SIN.limpa()}
+ function reset(){LUGAR.monta();const l=MARGEM.on?'real'+S.boat:S.env+'/'+S.spot;if(l==lugar)return;lugar=l;comeco();anc=null;remo=G.remo=false;e=0;LEME.zera();SIN.limpa()}
  // o save mudou ou a pessoa pediu para voltar: o próximo reset põe o barco no começo de novo
  const esquece=()=>{lugar=''};
 
@@ -109,14 +110,14 @@ const NAV=(()=>{
   const f=k=>{const d=new Float32Array(k.V);return{v:vao(d),n:d.length/12}};mR=f(a);mA=f(b)}
  const mist=(a,b,t)=>a+(b-a)*t;
  // t: ferramentas do desenho em primeira pessoa
- function desenha(t){if(S.boat!=0)return;if(!mR)malhas(t.vao);const k=sv(0,1,e),sobe=Math.sin(k*Math.PI)*.3;
+ function desenha(t){if(S.boat!=0){LEME.desenha(t);return}if(!mR)malhas(t.vao);const k=sv(0,1,e),sobe=Math.sin(k*Math.PI)*.3;
   for(const o of R){const g=o.d<0?[-.345,.415,-.62,.04,.045]:[.385,.415,-.55,-.016,.044],p=[mist(g[0],o.d*APOIO[0],k),mist(g[1],APOIO[1],k)+sobe,mist(g[2],APOIO[2],k)],az=mist(g[3],o.d*o.az,k),el=mist(g[4],o.el,k),rl=mist(1.5,o.rl,k)*o.d;t.pinta(mR,t.mul(t.Rb,t.mul(t.ry(az),t.mul(t.rx(el),t.rz(rl)))),noMundo(p))}
   if(!anc)t.pinta(mA,t.mul(t.Rb,t.mul(t.ry(.5),t.rx(-1.25))),noMundo([.03,.42,1.72]))}
  // cabo da âncora, da proa até entrar na água
  function cabo(){if(!anc||S.boat!=0)return null;const a=noMundo([0,.8,2.42]),x=anc.x-OFF.x,z=anc.z-OFF.z,dx=x-a[0],dz=z-a[2],d=Math.hypot(dx,dz)||.01,k=Math.min(d,1.5)/d,b=[a[0]+dx*k,0,a[2]+dz*k];b[1]=FP.agua(b[0],b[2]).y;return[a,b]}
  // onde a vara descansa enquanto se rema: apoiada nos bancos, com a ponta para a proa
- const descanso=()=>[[-.16,.35,-.6],[-.02,.19,1]];
- const dica=()=>!remo||andou>45?null:()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure o botão para remar. Incline ou aponte o celular para virar. Aponte para baixo para frear':G.touch?'Segure no meio para remar. Nos lados, rema com um remo só':'W rema com os dois. A e D remam com um só. S freia';
+ const descanso=()=>S.boat?LEME.descanso():[[-.16,.35,-.6],[-.02,.19,1]];
+ const dica=()=>!remo||(S.boat?LEME.andou:andou)>45?null:S.boat?()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure o botão para andar. Incline ou aponte o celular para virar. Aponte para baixo para frear':G.touch?'Segure no meio para andar. Nos lados, vira':'W acelera. A e D viram o leme. S freia e dá ré':()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure o botão para remar. Incline ou aponte o celular para virar. Aponte para baixo para frear':G.touch?'Segure no meio para remar. Nos lados, rema com um remo só':'W rema com os dois. A e D remam com um só. S freia';
 
  const bt=document.createElement('button');bt.id='remar';bt.hidden=true;bt.onclick=()=>{troca();bt.blur()};document.getElementById('side').prepend(bt);
- return{esquece,step,reset,alaga,desenha,cabo,descanso,alvos,usa,troca,modo,ancora,pode,get dica(){return dica()},get e(){return e},get h(){return casco().h},anda,get movel(){return pode()&&G.st!='menu'},get corpo(){return corpo},get remo(){return remo},get anc(){return anc},get solto(){return pode()&&!anc},corrente,get vel(){const B=casco(),c=corrente();return Math.hypot(B.vx-B.wx+c[0],B.vz-B.wz+c[1])},get giro(){return casco().w},get garra(){return garra},get puxao(){return T0},get remos(){return R},poe(x,z,a=casco().h){move(x-OFF.x,z-OFF.z);const B=casco();B.h=a;B.vx=B.vz=B.w=B.wb=0;B.gira&&B.gira()},get livre(){return!remo&&e<.35}}})();
+ return{esquece,step,reset,alaga,desenha,cabo,descanso,alvos,usa,troca,modo,ancora,pode,get dica(){return dica()},get e(){return e},get h(){return casco().h},anda,get movel(){return S.boat?LEME.movel:pode()&&G.st!='menu'},get guia(){return guia()},get andou(){return LEME.andou},get corpo(){return corpo},get remo(){return remo},get anc(){return anc},get solto(){return S.boat?LEME.movel:pode()&&!anc},corrente,get vel(){if(S.boat&&!LEME.movel)return 0;const B=casco(),c=corrente();return Math.hypot(B.vx-B.wx+c[0],B.vz-B.wz+c[1])},get giro(){return casco().w},get garra(){return garra},get puxao(){return T0},get remos(){return R},poe(x,z,a=casco().h){move(x-OFF.x,z-OFF.z);const B=casco();B.h=a;B.vx=B.vz=B.w=B.wb=0;B.gira&&B.gira();if(S.boat)LEME.zera()},get livre(){return!remo&&e<.35}}})();

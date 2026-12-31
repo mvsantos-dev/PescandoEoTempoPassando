@@ -9,7 +9,7 @@
 // O movimento é reconhecido no celular. Assim o arremesso e a fisgada chegam prontos, mesmo com a rede lenta.
 // Na pesca nova o celular manda também {d: freio de 0 a 100, dn: quantas vezes o dedo mexeu nele, j: a força da última fisgada, de 0 a 1.8}, e a TV põe na resposta
 // {m: 1, d: freio, dz: quantas vezes a TV mexeu nele, e na briga T: força na linha pelo limite dela, z: faixa da barra, s: linha saindo em m/s, b: 0 sem barra; na mordida w: peso na linha}, sem k, q e v.
-// A TV responde {e: estado do jogo, r: remando (1), pescando (0) ou sem remos (-1), i: o que a mão deve sentir (conta e letra), p: o que o Pegar faz agora, l: rede lenta, e na briga k: ordem, q: 1 se é para aliviar, T: tensão, v: fôlego}.
+// A TV responde {e: estado do jogo, r: remando ou no leme (1), pescando (0) ou sem nada disso (-1), g: 1 se o barco é a motor, i: o que a mão deve sentir (conta e letra), p: o que o Pegar faz agora, l: rede lenta, e na briga k: ordem, q: 1 se é para aliviar, T: tensão, v: fôlego}.
 const CEL=(()=>{
  const GUARDA='mare-funda-celular';                       // só o código, fora do save do jogo
  const DEDO_X=1.3,DEDO_Y=.7;                              // quanto a vista vira se o dedo cruza o botão inteiro, em radianos
@@ -109,7 +109,7 @@ const CEL=(()=>{
 
  // ---------- O que o celular precisa saber ----------
  function conta(t){if(est.st!='ligado')return;const a=est.atraso||0;lento=a>(lento?60:90);
-  const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal||menu?'tela':G.st,r:NAV.pode()?NAV.remo?1:0:-1,l:lento?1:0},p=pegar();sente();if(p)o.p=p;if(ev)o.i=ev+letra;const N=PESCA.on,B=PESCA.B,m=PESCA.r;if(N){o.m=1;o.d=Math.round(PESCA.fr*100);o.dz=PESCA.dz;if(S.nivel==2)o.b=0;if(B)o.z=B.T>B.lim*.86?'r':B.cor}else if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
+  const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal||menu?'tela':G.st,r:NAV.guia?NAV.remo?1:0:-1,g:S.boat?1:0,l:lento?1:0},p=pegar();sente();if(p)o.p=p;if(ev)o.i=ev+letra;const N=PESCA.on,B=PESCA.B,m=PESCA.r;if(N){o.m=1;o.d=Math.round(PESCA.fr*100);o.dz=PESCA.dz;if(S.nivel==2)o.b=0;if(B)o.z=B.T>B.lim*.86?'r':B.cor}else if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
   const s=JSON.stringify(o),mudou=s!=dito;if(!mudou&&t-disse<(F||N&&m?100:600)||t-disse<30)return;if(N){if(B){o.T=Math.round(clamp(B.T/B.lim,0,1)*100)/100;o.s=Math.round(Math.min(6,B.sai)*10)/10}else if(m&&(G.st=='nibble'||G.st=='bite'))o.w=Math.round(clamp(m.peso||m.puxa/9,0,1)*100)/100}else if(F){o.T=Math.round(F.T*100)/100;o.v=Math.round(F.stam*100)/100}dito=s;disse=t;lig.envia(o)}
 
  // ---------- Conexão ----------

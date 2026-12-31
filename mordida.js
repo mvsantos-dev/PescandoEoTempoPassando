@@ -167,7 +167,7 @@ const MORDIDA=(()=>{
   const Q={rec:0,folga:0,longe:0,anzol:0,facil:0,prof:0,fundo:1,vy:0,vh:0,barulho:0,isca:'',vis:0,mare:0,luz:0,lugar:{mangue:0,pedra:0,canal:0},onda:0,ondaT:4,apetite:1},VAZIO={};
   function passo(h,q){h=lim(h,0,.1);q=q||VAZIO;const l=q.lugar||VAZIO,o=Q.lugar;
    Q.fundo=lim(q.fundo||5,.1,2e3);Q.prof=lim(q.prof,0,Q.fundo);Q.vy=lim(+q.vy||0,-6,6);Q.vh=lim(Math.abs(q.vh),0,8);Q.barulho=lim(q.barulho,0,1);Q.rec=lim(q.rec,0,8);Q.folga=lim(q.folga,0,99);Q.longe=lim(q.longe,0,999);Q.anzol=q.anzol===1&&!METAL[q.isca]?1:0;Q.facil=q.facil?1:0;Q.isca=q.isca;Q.vis=lim(q.vis,0,1);Q.mare=lim(q.mare,0,1);Q.luz=lim(q.luz,0,1);
-   o.mangue=lim(l.mangue,0,1);o.pedra=lim(l.pedra,0,1);o.canal=lim(l.canal,0,1);Q.onda=lim(q.onda,0,8);Q.ondaT=lim(q.ondaT,1,20);Q.apetite=q.apetite>=0?lim(q.apetite,0,3):1;
+   o.mangue=lim(l.mangue,0,1);o.pedra=lim(l.pedra,0,1);o.canal=lim(l.canal,0,1);Q.onda=lim(q.onda,0,8);Q.ondaT=lim(q.ondaT,1,20);Q.apetite=q.apetite>=0?lim(q.apetite,0,3):1;Q.enrosca=lim(q.enrosca||0,0,1);
    dentro=true;r.sinal=fila.length?fila.shift():null;r.roubou=!!rouba;rouba=0;r.st='nada';r.falso=null;r.peso=0;r.puxa=0;r.vem=0;r.fisgou=null;r.lado*=1-h*8;
    mede(h,Q);if(tarde>0)tarde-=h;acc+=h;if(acc>=.05){nota(acc,Q);mente(acc,Q);acc=0}
    if(cena){cena.t+=h;const c=cena,fim=CENA[c.k].anda(c,h,Q);resto=Math.max(resto,r.puxa);if(fim)acaba();else if(c.t>=c.fecha+(c.mais&&c.abre<1e8?c.mais:0))cospe();else sozinho(c,h)}

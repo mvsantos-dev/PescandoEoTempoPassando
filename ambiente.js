@@ -41,13 +41,15 @@ const AMBIENTE=(()=>{
  function motor(dt){const m=MOTOR[S.boat];
   // barco grande não desliga com mar grosso: fica em ponto morto, pronto. Volta a calar quando acalma
   const mau=S.boat>2&&fpOn()&&(MAR.total()>1.7||WIND.sp>11.5);bravo=mau?bravo+dt:0;calmo=mau?0:calmo+dt;
+  // no leme quem manda na rotação é o acelerador (leme.js)
+  if(typeof LEME!='undefined'&&LEME.liga>.02)M={b:S.boat,f:'leme',t:0,rpm:LEME.rpm,k:LEME.liga*(.55+.45*Math.abs(LEME.gas)),ag:0};else if(M&&M.f=='leme')M=null;
   if(!M&&bravo>5)M={b:S.boat,f:'lenta',t:0,rpm:m.lenta*.4,k:.2,ag:0,fica:1};
   if(!M)return;if(M.b!=S.boat){M=null;return}M.t+=dt;const vai=(k,x,s)=>M[k]+=(x-M[k])*(1-Math.exp(-dt/s));
   if(M.f=='parte'){vai('rpm',m.viagem,.9);vai('ag',1,1.4)}
   else if(M.f=='chega'){vai('rpm',m.lenta,1);vai('ag',0,9);if(M.t>CHEGA){M.f='lenta';M.t=0}}
   else if(M.f=='lenta'){vai('rpm',m.lenta,.5);vai('k',1,.4);vai('ag',0,9);if(M.fica||mau?calmo>18:M.t>FICA){M.f='cala';M.t=0}if(mau)M.fica=1}
   // desligou: a rotação morre em meio segundo e a água ainda corre no casco até o barco parar
-  else{vai('rpm',0,.35);vai('k',0,.18);if(M.k<.01)M.k=0;vai('ag',0,4);if(M.ag<.02&&!M.k){M=null;return}}
+  else if(M.f!='leme'){vai('rpm',0,.35);vai('k',0,.18);if(M.k<.01)M.k=0;vai('ag',0,4);if(M.ag<.02&&!M.k){M=null;return}}
   const l=m&&FP.ok?sv(.04,.3+B3[S.boat].s0*.2,popa()):0;solta+=(l-solta)*Math.min(1,dt*6);
   if(m&&M.k){const y=FP.st.yaw,c=clamp((M.rpm-m.lenta)/(m.viagem-m.lenta),0,1),q={rpm:M.rpm*(1+.24*solta),cil:m.cil,red:m.red,pas:m.pas,ar:c*.6+solta*.5,corte:m.corte};M.q=q;SND.laco('motor:meu',M.k*m.v*(.85+.15*c)*(1-.15*solta),OFF.x+Math.sin(y)*m.z,OFF.z+Math.cos(y)*m.z,q);SND.laco('vibra:meu',M.k*m.v*(.6+.4*c),undefined,undefined,{rpm:q.rpm,cil:m.cil,via:'casco'})}
   SND.laco('corre:meu',1.5*M.ag**.7)}

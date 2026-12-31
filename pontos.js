@@ -75,7 +75,7 @@ const LUGAR=(()=>{
      for(let j=0;j<4;j++){const b=a+j*1.57+r(-.4,.4),d=r(.8,1.5),m=[x+Math.cos(b)*d*.7,r(.35,.6),z+Math.sin(b)*d*.7];k.tube([x,r(.8,1.25),z],m,.045,'#7a5f49',0,5);k.tube(m,[x+Math.cos(b)*d,-1.1,z+Math.sin(b)*d],.04,'#5a4636',0,5)}}
     for(let i=0;i<6;i++){const a=i*1.05,d=i?r(.8,1.6):0,y=r(2.4,3.2)+(i?0:.7);bola(k,Math.cos(a)*d,y,Math.sin(a)*d,r(1,1.5),r(.65,.95),r(1,1.5),(Y,r)=>fo[clamp((Y-y+.7)*2.2+r(-.7,.7),0,3)|0],5,8,.2)}return fim(k)}),
    junco:[0,1].map(()=>{const k=meshKit();for(let i=0;i<34;i++){const a=r(0,6.3),d=Math.sqrt(R())*1.3,x=Math.cos(a)*d,z=Math.sin(a)*d,t=r(1,2),b=[x+r(-.25,.25),t,z+r(-.25,.25)];k.tube([x,-.8,z],b,.022,['#6f8f45','#88a556','#5b7a3a'][i%3],0,4);if(i%3==0)k.tube(b,[b[0],b[1]+.2,b[2]],.045,'#6b4a30',0,5)}return fim(k)})}}
- function desenha(t){if(!C.length||S.boat!=0||MARGEM.on)return;if(!M)malhas(t.vao);const y=-(tide.h||0)*.45;for(const c of C){const x=c.x-OFF.x,z=c.z-OFF.z,m=t.ry(c.g).map(v=>v*c.e);if(c.k!='pedra'){const b=Math.sin(G.t*1.3+c.g)*.006*WIND.sp;m[3]+=b*c.e}t.pinta(M[c.k][c.i],m,[x,y,z])}}
+ function desenha(t){if(!C.length||MARGEM.on)return;if(!M)malhas(t.vao);const y=-(tide.h||0)*.45;for(const c of C){const x=c.x-OFF.x,z=c.z-OFF.z,m=t.ry(c.g).map(v=>v*c.e);if(c.k!='pedra'){const b=Math.sin(G.t*1.3+c.g)*.006*WIND.sp;m[3]+=b*c.e}t.pinta(M[c.k][c.i],m,[x,y,z])}}
  // gaivotas que rondam os pontos mais fortes da hora
  const aves=()=>vale()?P.filter(p=>p.tipo!='largada'&&forca(p)>.62).map(p=>({az:Math.atan2(p.x-OFF.x,p.z-OFF.z),d:Math.hypot(p.x-OFF.x,p.z-OFF.z),n:2,f:p.f})):[];
  return{monta,step,bate,desenha,aves,peso,pescou,k,get q(){return q},get abrigo(){return abrigo},get pontos(){return P},get coisas(){return C},forca,mede}})();

@@ -72,3 +72,7 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Lendários: quem escapou agora desconfia mais só da mesma isca, e quase nada de outra. Antes desconfiava igual de todas.
 - Economia: combustível, fiado, encomendas e cotação são ajuste do jogo. Nada depende do dia real; o único contador de tempo de verdade é o do aquário, que já existia e ficou.
 - Economia: luvas, lanterna e linha reserva só agem na vista de lado e na pesca antiga. A loja agora diz isso, em vez de prometer o que não faz.
+- Sonar: o arco do peixe é aumentado 5 vezes no desenho. Na escala real ele teria menos de uma linha na tela e ninguém o veria.
+- Sonar: os naufrágios e as posições são inventados, e a aba Achados diz isso. Dois são sítios fechados, só para olhar.
+- Mistério: cinco cenas novas ficaram fora da conta dos 48, com agenda própria. Elas esperam o mesmo descanso das outras (`RITMO.livre`).
+- Catação fora da baía: ligada quando os barcos a motor passaram a andar. Barco grande alcança a pedra com um gancho comprido (ajuste do jogo).

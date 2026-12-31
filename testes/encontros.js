@@ -11,7 +11,7 @@ const VIDA={ORDEM:[0,1,2,3,7,4,5,8,9,10,11,12,13,17,14,6,15,16],pode:i=>S.vai.in
 let cx={};const CENAS={C:{},visita:null,ativas:AT,diretor:{ativos:[]},contexto:()=>cx,kit:{cena:()=>{}},encontro(e,q){const o={id:e.id,e:{d:e,s:e.s},i:0,u:0,t:0,q};AT.push(o);return o}};`,c);
 vm.runInContext(fs.readFileSync(D+'encontros.js','utf8').replace(/if\(typeof module[^\n]*/,''),c,{filename:'encontros.js'});
 const v=k=>vm.runInContext(k,c),E=v('ENCONTROS'),CL=v('CLIMA'),TE=v('TEMPORAL'),AT=v('AT'),ENVS=v('ENVS'),SP=v('SPOTS');
-if(QUAL=='resto')ok('14 encontros, 3 cenas e a busca da carga',E.OS14.length==14&&E.LISTA.length==18,E.LISTA.length+'');
+if(QUAL=='resto')ok('14 encontros, 4 cenas e a busca da carga',E.OS14.length==14&&E.LISTA.length==19,E.LISTA.length+'');
 if(QUAL=='resto')ok('cinco fases em todos, com sinal de pelo menos 6 s',E.LISTA.every(e=>e.s.length==5&&e.s.every(x=>x>0)&&(e.tipo=='c'||e.s[0]>=6)),'o mais curto: '+Math.min(...E.LISTA.filter(e=>e.tipo!='c').map(e=>e.s[0]))+' s');
 const PROF={0:9,1:4,2:14,3:8,4:26,5:400,6:4000,7:30,8:22,9:420,10:240,11:28,12:190,13:450,14:300,15:200,16:900,17:40};
 // uma partida: h horas jogadas, passo de meio segundo, relógio do jogo de 330 s por dia

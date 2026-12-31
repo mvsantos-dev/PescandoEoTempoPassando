@@ -9,17 +9,17 @@ const jogo=new Function('MAR','sorte','dt',`
  SND=new Proxy({},{get:()=>nada}),SIN=new Proxy({},{get:()=>nada}),el=()=>({addEventListener:nada,prepend:nada,style:{}}),document={getElementById:el,createElement:el},addEventListener=nada,CLIMA={ruido:()=>0},PESCA={ativa:false,Q:{x:0,z:0},reboca:()=>null,move:nada},LUGAR={abrigo:0,bate:()=>null,monta:nada},MARGEM={on:false};
  ${le('oceano.js')};${le('casco.js').replace(/if\(typeof module.*$/m,'')};const WIND={x:0,z:0,sp:0,gust:0},FLOATS={list:[]};
  let oc=null;const FP={st:{y:0,vy:0,p:0,r:0,yaw:0},barco:null,agua:(x,z)=>oc?oc.agua(x,z):CALMA,height:(x,z)=>FP.agua(x,z).y,move:nada,pinga:nada,casco(p){const m=FP.barco.R;return[m[0]*p[0]+m[3]*p[1]+m[6]*p[2],m[1]*p[0]+m[4]*p[1]+m[7]*p[2]+FP.barco.y,m[2]*p[0]+m[5]*p[1]+m[8]*p[2]]}},CALMA={y:0,ix:0,iz:0,vx:0,vy:0,vz:0};
- ${le('remo.js')};
- const novo=i=>{S.boat=i;G.bail=0;G.st='idle';OFF.x=OFF.z=0;for(const k in keys)delete keys[k];if(NAV.anc)NAV.ancora();NAV.modo(false);WIND.x=WIND.z=WIND.sp=0;tide.cur=0;return FP.barco=CASCO.novo(B3[i],i,hbf,shf)};
+ ${le('leme.js')};${le('remo.js')};
+ const novo=i=>{if(NAV.remo&&S.boat)NAV.modo(false);S.boat=i;LEME.zera();LUGAR.coisas=[];PESCA.fundo=null;G.bail=0;G.st='idle';OFF.x=OFF.z=0;for(const k in keys)delete keys[k];if(NAV.anc)NAV.ancora();NAV.modo(false);for(let k=0;k<200;k++)FP.barco&&NAV.step(dt);LEME.zera();WIND.x=WIND.z=WIND.sp=0;tide.cur=0;return FP.barco=CASCO.novo(B3[i],i,hbf,shf)};
  // o mesmo que motion() faz em primeira.js
  const passo=(peixe)=>{const c=FP.barco,b=c.b;G.t+=dt;if(oc){oc.adianta(1);oc.anda(dt);const m=MAR.m;oc.longe(m.h*m.ser,m.t,m.d,dt,OFF.x-passo.x,OFF.z-passo.z);passo.x=OFF.x;passo.z=OFF.z;const k=NAV.corrente();oc.cor[0]=k[0];oc.cor[1]=k[1]}
   NAV.step(dt);c.ag=G.bail;c.gente(0,b.eye[1]+(S.boat?0:.46*(1-NAV.e))-.6,b.eye[2]+NAV.corpo);if(peixe)peixe(c);const solto=NAV.movel;c.passo(dt,FP.agua,WIND,solto);if(solto)NAV.anda(dt);const st=FP.st;st.y=c.y;st.p=c.p;st.r=c.r;st.yaw=c.h;NAV.alaga(dt)};
  const mar=(lug,U,sem=77,N=64)=>{if(!lug){oc=null;return}const s={baia:[12,38],recife:[30,82],mar:[400,150],abismo:[4000,180]}[lug];MAR.zera({lug,U,D:-.62,mare:[0,0],ruido:()=>0});oc=new Ocean(N);oc.build(sem,s[0],s[1]);const m=MAR.m;oc.espectro(m.H,m.T,m.D);oc.longe(m.h*m.ser,m.t,m.d,3,0,0);oc.pas=1/15;oc.inicia();passo.x=OFF.x;passo.z=OFF.z;return m};
  const vento=(U,de=-.62)=>{WIND.sp=U;WIND.x=-Math.sin(de)*U;WIND.z=-Math.cos(de)*U};
- return{B3,OFF,G,S,E,TIDE,tide,keys,WIND,NAV,FP,LUGAR,CASCO,novo,passo,mar,vento,get oc(){return oc}}`)(MAR,sorte,dt);
+ return{LEME,PESCA,B3,OFF,G,S,E,TIDE,tide,keys,WIND,NAV,FP,LUGAR,CASCO,novo,passo,mar,vento,get oc(){return oc}}`)(MAR,sorte,dt);
 module.exports=jogo;
 if(require.main===module){
- const{B3,OFF,G,E,TIDE,tide,keys,NAV,FP,LUGAR,CASCO,novo,passo,mar,vento}=jogo,NOME=['bote','lancha de alumínio','lancha','traineira','arrastão'],cm=x=>(x*100).toFixed(1)+' cm',gr=x=>(x*GR).toFixed(1)+'°';
+ const{LEME,PESCA,B3,OFF,G,E,TIDE,tide,keys,NAV,FP,LUGAR,CASCO,novo,passo,mar,vento}=jogo,NOME=['bote','lancha de alumínio','lancha','traineira','arrastão'],cm=x=>(x*100).toFixed(1)+' cm',gr=x=>(x*GR).toFixed(1)+'°';
  let ruim=0;const ok=(n,c,x='')=>{console.log((c?'ok    ':'ERRO  ')+n,x);if(!c)ruim++},anda=(s,f)=>{for(let i=0;i<s*120;i++)passo(f)};
 
  // ---------- Em água parada ----------
@@ -37,6 +37,29 @@ if(require.main===module){
  // ---------- Remo ----------
  {const c=novo(0);mar(0);NAV.modo(true);anda(1);keys.w=1;anda(6);let v=0;for(let i=0;i<120*6;i++){passo();v+=NAV.vel/720}ok('remar com os dois: perto de 1 m/s em água parada',v>.85&&v<1.2,v.toFixed(2)+' m/s, rumo '+gr(c.h));
   G.bail=1;c.ag=1;anda(8,()=>G.bail=1);let u=0;for(let i=0;i<720;i++){G.bail=1;passo();u+=NAV.vel/720}ok('cheio de água, o bote fica pesado',u<v*.85&&u>v*.4,u.toFixed(2)+' m/s');G.bail=0;keys.w=0;anda(4);const h=c.h;keys.a=1;anda(5);ok('um remo só vira o barco',c.h-h>.3&&c.h-h<1.4,gr(c.h-h)+' em 5 s');keys.a=0;keys.w=1;anda(6);keys.w=0;const w=NAV.vel;keys.s=1;anda(1.6);ok('S freia',NAV.vel<w*.55,w.toFixed(2)+' -> '+NAV.vel.toFixed(2)+' m/s');keys.s=0}
+
+ // ---------- Motor em marcha lenta ----------
+ // cada barco: velocidade cheia, distância até parar em ponto morto e com a âncora, giro, ré, e o que o segura: pedra, fundo raso e a distância do ponto de chegada
+ for(let i=1;i<5;i++){const b=B3[i],vel=()=>Math.hypot(FP.barco.vx,FP.barco.vz),q=LEME.B4[i];let c=novo(i);mar(0);anda(5);const x0=OFF.x,z0=OFF.z;ok(NOME[i]+': parado, não sai do lugar',!NAV.movel&&!OFF.x&&!OFF.z&&!c.vx,'preso '+LEME.preso);
+  NAV.modo(true);anda(1);keys.w=1;anda(26);const v=vel(),h=c.h;keys.w=0;let D=Math.hypot(OFF.x,OFF.z),n=0;while(vel()>.3&&n++<120*90)passo();const solto=Math.hypot(OFF.x,OFF.z)-D;
+  keys.w=1;anda(22);keys.w=0;D=Math.hypot(OFF.x,OFF.z);NAV.modo(false);n=0;while(NAV.movel&&n++<120*60)passo();const an=Math.hypot(OFF.x,OFF.z)-D,ta=n/120;anda(3);
+  ok(NOME[i]+': anda, para sozinho e a âncora prende',Math.abs(v-q.v)<q.v*.12&&v<2.7&&Math.abs(h)<.12&&solto>2&&solto<25&&an<16&&!NAV.movel&&LEME.preso&&!vel(),v.toFixed(2)+' m/s, rumo '+gr(h)+'; ponto morto até 0,3 m/s: '+solto.toFixed(1)+' m; âncora: '+an.toFixed(1)+' m em '+ta.toFixed(1)+' s');
+  c=novo(i);mar(0);NAV.modo(true);anda(1);keys.w=1;anda(12);keys.d=1;const h0=c.h;let g=0,t90=0,ant=c.h;for(let k=0;k<120*60&&g<1.571;k++){passo();const e=c.h-ant;g+=Math.atan2(Math.sin(e),Math.cos(e));ant=c.h;t90=k/120}keys.d=0;keys.w=0;anda(14);keys.s=1;anda(12);const r=(c.vx*Math.sin(c.h)+c.vz*Math.cos(c.h));keys.s=0;
+  ok(NOME[i]+': o leme vira para o lado pedido e a ré anda para trás',g>=1.571&&t90>4&&t90<45&&r<-.3&&r>-1.2,'90° em '+t90.toFixed(1)+' s; ré '+r.toFixed(2)+' m/s');
+  // fila de pedras no caminho: nenhum pedaço do casco entra nelas
+  c=novo(i);mar(0);LUGAR.coisas=[-3,-2,-1,0,1,2,3].map(k=>({k:'pedra',x:k*5+.4,z:60,rc:3}));NAV.modo(true);anda(1);keys.w=1;let entra=0;for(let k=0;k<120*50;k++){passo();for(const[f,l]of LEME.casca())for(const o of LUGAR.coisas)entra=Math.max(entra,3+l-Math.hypot(OFF.x+Math.sin(c.h)*f-o.x,OFF.z+Math.cos(c.h)*f-o.z))}keys.w=0;const zp=OFF.z;keys.s=1;anda(10);keys.s=0;
+  ok(NOME[i]+': não atravessa a pedra e sai de ré',entra<.25&&OFF.z<zp-1,'casco entrou '+cm(entra)+'; de ré andou '+(zp-OFF.z).toFixed(1)+' m');
+  // o fundo sobe 1 m a cada 8 m a partir de 40 m
+  c=novo(i);mar(0);const f=(x,z)=>Math.max(.05,8-Math.max(0,z+OFF.z-40)/8);PESCA.fundo=f;NAV.modo(true);anda(1);keys.w=1;anda(110);const qu=f(0,b.zf*.8),fo=f(0,0);keys.w=0;const ze=OFF.z;keys.s=1;anda(12);keys.s=0;
+  ok(NOME[i]+': o raso segura o casco e a ré solta',qu>c.T-.6&&fo>c.T*.8&&OFF.z<ze-1.5,'calado '+c.T.toFixed(2)+' m, parou com '+fo.toFixed(2)+' m de água no meio e '+qu.toFixed(2)+' m na proa')}
+ // longe do ponto de chegada o rumo volta sozinho
+ for(const i of[1,4]){const c=novo(i);mar(0);OFF.z=690;NAV.modo(true);anda(1);keys.w=1;let m=0;for(let k=0;k<120*400;k++){passo();m=Math.max(m,Math.hypot(OFF.x,OFF.z))}keys.w=0;ok(NOME[i]+': a mais de 700 m o rumo volta aos poucos',m<1000&&Math.hypot(OFF.x,OFF.z)<760,'foi até '+m.toFixed(0)+' m e depois de 400 s está a '+Math.hypot(OFF.x,OFF.z).toFixed(0)+' m')}
+ // com mar e vento, a marcha lenta não quebra o casco
+ {let r=0,p=0,b=0,v=0;for(const i of[1,2,3,4]){const c=novo(i);mar('recife',9,31+i);vento(9);NAV.modo(true);anda(1);keys.w=1;for(let k=0;k<120*25;k++){passo();if(k<600)continue;r=Math.max(r,Math.abs(c.r));p=Math.max(p,Math.abs(c.p));b+=c.bateu+c.falhas}keys.w=0;v=Math.max(v,Math.hypot(OFF.x,OFF.z)/25)}ok('motor com vento de 9 m/s: o casco não bate no batente',!b&&r<.45&&v>1,'lado até '+gr(r)+', proa até '+gr(p))}
+
+ // só o acelerador apertado e vento de lado: quem pilota segura o rumo. Virou e soltou, segue no rumo novo
+ {let pior=0,novoR=0;for(const i of[1,2,3,4])for(const de of[-.62,.9,2.4]){const c=novo(i);mar('mar',9,31+i);vento(9,de);NAV.modo(true);anda(1);const des=(h,s)=>{let m=0;for(let k=0;k<120*s;k++){passo();const e=c.h-h;m=Math.max(m,Math.abs(Math.atan2(Math.sin(e),Math.cos(e))))}return m};keys.w=1;pior=Math.max(pior,des(c.h,30));keys.d=1;anda(5);keys.d=0;anda(4);novoR=Math.max(novoR,des(c.h,15));keys.w=0}
+  ok('leme solto com vento de 9 m/s: o rumo fica',pior<.3&&novoR<.3,'foge até '+gr(pior)+' em 30 s; depois de virar e soltar, até '+gr(novoR))}
 
  // ---------- Âncora ----------
  const segura=(U,F,s=60)=>{const c=novo(0);mar('baia',U*.95);vento(U,-1.4);NAV.ancora();const a={...NAV.anc};let g=0;for(let i=0;i<120*s;i++){passo(F?c=>c.forca(0,1.2,0,F*.95,-F*.3,0):null);G.bail=0;G.st='idle';g+=NAV.garra?dt:0}const b=NAV.anc||a;return{d:Math.hypot(b.x-a.x,b.z-a.z),g,b:Math.hypot(OFF.x-b.x,OFF.z-b.z),h:c.h}};

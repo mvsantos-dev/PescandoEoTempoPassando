@@ -1,4 +1,4 @@
-// Encontros com o tempo (ENCONTROS): os 14 de docs/oceano-mundial.md e as 3 cenas prontas. Cada um tem sinal, auge, escolha e um resto que fica no mar.
+// Encontros com o tempo (ENCONTROS): os 14 de docs/oceano-mundial.md e as 4 cenas prontas (a do eco está em misterio.js). Cada um tem sinal, auge, escolha e um resto que fica no mar.
 // Usam as cinco fases e as ferramentas de cenas.js (CENAS.kit) e as tempestades de temporal.js. Não entram na conta dos 48 acontecimentos.
 //   passo(dt)      a agenda: quando o próximo encontro aparece        chama(id,q)  começa um agora
 //   aceita(c)      um contrato do boletim (boletim.js)                 pode(id,cx)  se cabe aqui e agora
@@ -28,7 +28,8 @@ const ENCONTROS=(()=>{
   {id:'busca-da-carga',n:'Busca da carga perdida',tipo:'r',tam:'p',s:[20,30,150,20,20],onde:[5,6,7,9,10,13,14,16,17],quando:c=>c.vento<11,pesca:{k:1},resto:1},
   {id:'cena-susto',n:'Primeiro susto na baía',tipo:'c',tam:'g',s:[15,20,20,20,15],onde:[0],quando:()=>true,pesca:{k:1}},
   {id:'cena-onda',n:'A onda que esconde o horizonte',tipo:'c',tam:'g',s:[12,6,7,10,10],onde:ABERTO,quando:()=>true,pesca:{k:1}},
-  {id:'cena-furacao',n:'Furacão em expedição',tipo:'c',tam:'g',s:[90,120,90,120,60],onde:FURA,quando:()=>true,pesca:{k:.3}}],
+  {id:'cena-furacao',n:'Furacão em expedição',tipo:'c',tam:'g',s:[90,120,90,120,60],onde:FURA,quando:()=>true,pesca:{k:.3}},
+  {id:'cena-eco',n:'O que o eco guarda',tipo:'c',tam:'g',s:[30,35,30,35,50],onde:[7],quando:()=>true,pesca:{k:1}}],
   POR=Object.fromEntries(LISTA.map(e=>[e.id,e]));
  // os 14 do plano, para o álbum, o boletim e os testes. A busca da carga é o resto do décimo quarto
  const OS14=LISTA.filter(e=>e.tipo!='c'&&!e.resto);

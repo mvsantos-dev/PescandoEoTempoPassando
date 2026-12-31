@@ -14,9 +14,9 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 | 7 | A espera, a fisgada e a briga | `docs/psicologia-da-pesca.md`, `docs/fisgada-e-briga.md` e o resumo abaixo | pronto |
 | 8 | Progressão e economia | `docs/progressao-economia.md` e o resumo abaixo | pronto; os quatro caminhos só ficam parecidos para o jogador mediano |
 | 9 | Ritmo da pescaria | `docs/ritmo-emocional.md` e o resumo abaixo | pronto; falta gente jogar o roteiro de `docs/teste-ritmo.md` |
-| 10 | Restos da parte 1: covo, coleta, visor, cenário próprio dos 11 lugares e créditos na tela | `docs/PROMPT-vida-marinha.txt` | pronto; falta ligar as pedras novas na catação, junto com os barcos a motor |
+| 10 | Restos da parte 1: covo, coleta, visor, cenário próprio dos 11 lugares e créditos na tela | `docs/PROMPT-vida-marinha.txt` | pronto |
 | 11 | Peixes lendários e reencontros | `docs/peixes-lendarios.md` e o resumo abaixo | pronto |
-| 12 | Exploração, sonar, naufrágios e mistério | `docs/exploracao-e-misterio.md` e o resumo abaixo | na fila |
+| 12 | Exploração, sonar, naufrágios e mistério | `docs/exploracao-e-misterio.md` e o resumo abaixo | pronto; os sons das cenas ninguém ouviu ainda |
 | 13 | Vida a bordo | `docs/vida-a-bordo.md` e o resumo abaixo | na fila |
 | 14 | Lições de 14 jogos: o que elas mudam nas etapas 7 a 13 e os quatro experimentos | `docs/estudo-de-14-jogos.md` e o resumo abaixo | vale durante as etapas 7 a 13 |
 | 15 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | no fim |

@@ -43,7 +43,7 @@ vec4 outc(vec3 c){if(esl>.5)return vec4(c,1./(1.+.03/gl_FragCoord.w));float N=34
  c=iris(cortina(banco(c,D),D),D)+flash*(.35+.4*fb(D.xz*3.));gl_FragColor=outc(c);}`;
  // costa e serra: um cilindro com a imagem já no lugar, em vez de procurar o ângulo em cada pixel
  const COSTA_V=`precision highp float;attribute vec2 a;${PROJ}uniform float v_tdo;varying vec2 u;varying vec3 d;void main(){float h=mix(v_tdo-.02,1.,a.y),g=(a.x-.5)*6.28318;d=vec3(sin(g),tan((h-v_tdo)*.2332),cos(g));u=vec2(a.x,(1.-max(h,v_tdo))*.59375-.002);gl_Position=proj(cp+d*900.);}`;
- const COSTA_F=COMUM+`uniform sampler2D pano;varying vec2 u;varying vec3 d;void main(){vec4 s=texture2D(pano,u);if(s.a<=.5)discard;vec3 D=normalize(d);float em=step(s.a,.9)*nightK;vec3 c=mix(s.rgb*mix(lit,vec3(1.25),em)*(1.+flash),bot*mix(vec3(1.),lit,.5),clamp((.1+fog*.8+rain*.3)*(1.-em*.6),0.,.95));gl_FragColor=outc(iris(cortina(c,D),D));}`;
+ const COSTA_F=COMUM+`uniform sampler2D pano;varying vec2 u;varying vec3 d;void main(){vec4 s=texture2D(pano,u);if(s.a<=.5)discard;vec3 D=normalize(d);float em=step(s.a,.9)*nightK;vec3 c=mix(s.rgb*mix(lit,vec3(1.25),em)*(1.+flash),bot*mix(vec3(1.),lit,.5),clamp((.1+.87*(1.-exp(-fog*4.5))+rain*.3)*(1.-em*.6),0.,.97));gl_FragColor=outc(iris(cortina(c,D),D));}`;
  const MAR_V=`precision highp float;attribute vec3 a,d;attribute vec4 e;${PROJ}uniform vec2 v_off,v_wo,v_wv,v_LL,v_vn;uniform float v_mt;uniform vec3 v_swk,v_swq;uniform float v_tv,v_fog,v_rain,v_som[16];uniform vec4 v_sw0,v_sw1,v_sw2,v_sw3,v_sw4,v_sw5,v_cort,v_nod;uniform float v_pix,v_wind;uniform mat3 v_Rb;uniform vec3 v_bp,v_ring,v_lampP;
 varying vec2 uv0,uv1,nA,nB,nC,nD,rg,lo;varying vec4 V,K,Q,M,E;
 ${ONDA.glsl('v_')}float sombra(vec2 p){float x=clamp(-dot(p,v_vn)/41.6+7.5,0.,14.99);int i=int(x);return mix(v_som[i],v_som[i+1],fract(x));}
@@ -68,7 +68,7 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  vec4 A=texture2D(M0,uv0),B=texture2D(M1,uv1),na=texture2D(ru,nA),nc=texture2D(ru,nC);float sI=sunI*(1.-.88*M.w),rl=V.w,gp=texture2D(ru,nB).g,man=smoothstep(.5,.72,gp)*smoothstep(1.2,4.5,wind)*(.55+.45*raj);
  vec2 s=((A.xy-.5)*es.x*K.x+(B.xy-.5)*es.y*K.y)*amp*lo.x;s+=ven*dot(s,ven)*lo.y+M.xy;float mi=(.007+wind*.0145)*(.4+1.1*gp+man*.7)+max(rain,rl)*.05;s+=(na.ra-.5)*mi*2.6*K.z+(nc.ra-.5)*mi*1.9*K.y;
  vec3 n=normalize(vec3(-s.x,1.,-s.y)),v=normalize(V.xyz);float nv=max(dot(n,v),.02),lg=E.y,sg=E.z*(.4+.62*gp)*(1.+max(rain,rl)*.25),fr=fres(nv,sg);vec3 rf=reflect(-v,n);float lis=1.-smoothstep(.5,4.,wind);rf.y=abs(rf.y)+.012*(1.-lis)+sg*lg*.9;rf=normalize(rf);bl=clamp(sg*3.2+lg*.4,0.,1.);
- vec3 sk=sky(rf,false);float y=asin(clamp(rf.y*mix(.62,1.,lis*(1.-lg)),0.,1.))/.2332+tdo;if(y<1.){vec4 sc=texture2D(pano,vec2(atan(rf.x,rf.z)*.159155+.5,(1.-y)*.59375));if(sc.a>mix(.4,.5,esm))sk=mix(sk,(esm<.5&&abs(sc.a-.95)<.02?vec3(.24,.42,.26):sc.rgb)*mix(lit,vec3(2.4),step(sc.a,.9)*step(.5,sc.a)*nightK)*.8,(1.-fog)*.85);}
+ vec3 sk=sky(rf,false);float y=asin(clamp(rf.y*mix(.62,1.,lis*(1.-lg)),0.,1.))/.2332+tdo;if(y<1.){vec4 sc=texture2D(pano,vec2(atan(rf.x,rf.z)*.159155+.5,(1.-y)*.59375));if(sc.a>mix(.4,.5,esm))sk=mix(sk,(esm<.5&&abs(sc.a-.95)<.02?vec3(.24,.42,.26):sc.rgb)*mix(lit,vec3(2.4),step(sc.a,.9)*step(.5,sc.a)*nightK)*.8,(1.-fog)*(1.-fog)*.85);}
  // espelho (ver primeira.js). Aqui a leitura é a da água lisa, empurrada pela inclinação: a primeira diz a distância do objeto, a segunda pega a cor
  float ea=0.;if(esm>.5){vec2 fc=gl_FragCoord.xy*esR,f=normalize(-v.xz+1e-3);vec4 e=texture2D(esT,fc);float k=e.a>.01?max(0.,1.-.03/(gl_FragCoord.w*(1./e.a-1.)+1e-3)):.8;e=texture2D(esT,clamp(fc-vec2(dot(s,vec2(f.y,-f.x))*nv,dot(s,f)+(by(gl_FragCoord.xy)-.5)*sg)*esk*k,0.,1.));ea=step(.01,e.a)*step(.97,(1./max(e.a,.01)-1.)*gl_FragCoord.w/.03);sk=mix(sk,e.rgb*(1.+nightK*1.6*smoothstep(.55,.9,max(e.r,e.g))),ea);}
  // no vale, a crista vizinha tapa o céu baixo e o Sol. Conta aproximada: altura que falta para passar por cima da próxima crista
@@ -99,8 +99,8 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
  else if(m<2.5&&m>1.5){c*=.93+.12*ns(vec2(uv.x*60.,uv.y*3.));sp=.5;}else if(m<3.5&&m>2.5){c*=.97+.05*step(.5,fract(uv.x*11.))*step(.5,fract(uv.y*11.));sp=.35;}
  else if(m<4.5&&m>3.5){c*=.93+.1*fb(uv.xy*2.);c=mix(c,vec3(.48,.28,.18),smoothstep(.6,.72,fb(uv.xy*1.3+5.))*.4);c*=mix(1.,.8,step(fract(uv.x*.62),.012)+step(fract(uv.y*.62),.014));sp=.2;}
  else if(m<5.5&&m>4.5){if(bail<.03)discard;c=mix(c,mix(bot,top,X.z),.35);sp=.8;}
- else if(m<6.5&&m>5.5){c=mix(c*.5,mix(bot,top,X.z),.6)+vec3(1.,.75,.35)*nightK*.75;gl_FragColor=outc(c*mix(vec3(1.),lit,.5));return;}
- else if(m<7.5&&m>6.5){gl_FragColor=outc(mix(c*lit,vec3(1.,.93,.68),X.w));return;}
+ else if(m<6.5&&m>5.5){c=mix(c*.5,mix(bot,top,X.z),.6)+vec3(1.,.75,.35)*nightK*.75;gl_FragColor=outc(mix(c*mix(vec3(1.),lit,.5),bot*mix(vec3(1.),lit,.35),X.y*(1.-nightK*.5)));return;}
+ else if(m<7.5&&m>6.5){gl_FragColor=outc(mix(mix(c*lit,vec3(1.,.93,.68),X.w),bot*mix(vec3(1.),lit,.35),X.y*(1.-X.w*.65)));return;}
  else if(m>7.5){c*=.55+.6*step(.45,fract(uv.x*9.))*step(.4,fract(uv.y*9.));}
  sp+=clamp(max(rain*1.2,mol*.75),0.,1.)*.35;c=c*lz+sunC*X.x*sp+flash*.3*cc;gl_FragColor=outc(mix(c,bot*mix(vec3(1.),lit,.35),X.y));}`;
 

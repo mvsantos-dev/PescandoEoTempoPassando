@@ -21,12 +21,14 @@ const CENAS=(()=>{
  const ouve=(x,z,f)=>{const d=dist(x,z);sons.push({t:d/SOM,f:()=>SND.em(x,z,()=>f(d))})},depois=(t,f)=>sons.push({t,f});
  const gotas=(x,z,n,v=2,w)=>{const X=x-OFF.x,Z=z-OFF.z,y=FP.height(X,Z)+.05;for(let i=0;i<n;i++)FP.pinga([X+rnd(-.2,.2),y,Z+rnd(-.2,.2)],[rnd(-.45,.45)*v,rnd(.5,1.2)*v,rnd(-.45,.45)*v],rnd(.4,.8)*Math.sqrt(v),w)};
  // um lugar na água à frente de quem olha, entre a e b metros, com f metros de fundo. raio: tudo em volta também precisa ser água. Se não couber, abre o leque
- function frente(o,a,b,esp=.65,f=1.5,raio=0){for(let i=0;i<90;i++){const e=esp+Math.max(0,i-22)*.05,az=olhar()+rnd(-e,e),d=o.dist?o.dist*(1+i*.012):rnd(a,b)*(i>60?.7:1),x=Math.sin(az)*d,z=Math.cos(az)*d;
+ function frente(o,a,b,esp=.65,f=1.5,raio=0){if(S.bl&&(o.v&&GRANDE.test(o.id)||o.gr)){a=Math.max(a,48);b=Math.max(b,90);o.dist=o.dist?Math.max(48,o.dist):0}for(let i=0;i<90;i++){const e=esp+Math.max(0,i-22)*.05,az=olhar()+rnd(-e,e),d=o.dist?o.dist*(1+i*.012):rnd(a,b)*(i>60?.7:1),x=Math.sin(az)*d,z=Math.cos(az)*d;
    if(!agua(x,z,f)||raio&&![0,1,2,3,4,5].every(q=>agua(x+Math.sin(q*1.05)*raio,z+Math.cos(q*1.05)*raio,f))||MARGEM.on&&![.3,.55,.8].every(k=>agua(x*k,z*k,.4)))continue;o.x=x+OFF.x;o.z=z+OFF.z;o.az=az;o.d=d;return true}o.nao=1;return false}
+ // Ajustes, Bichos grandes: manter longe (S.bl)
+ const GRANDE=/^(bala|eschr|eubal|megap|physe|orcin|pseud|globi|rhinc|carch|archi|mesony|miroun|odobe)/;
  const pelo=(o,az,d)=>[OFF.x+Math.sin(az)*d,OFF.z+Math.cos(az)*d];
  const bicho=(o,id,q)=>{const b=BICHOS.nasce(id,q);if(b)o.b.push(b);return b};
  // prepara a malha antes: a cena só começa quando ela estiver pronta
- const chama=(o,id)=>{BICHOS.chama(id);o.pede.push(id)};
+ const chama=(o,id)=>{BICHOS.chama(id);o.pede.push(id);if(GRANDE.test(id))o.gr=1};
  const bando=(o,id,n,q)=>{const g=BICHOS.grupo(id,n,q);o.b.push(...g.lista);return g};
  const coisa=(o,k,x,z,q)=>{const c=COISAS.poe(k,x,z,{g:rnd(6.28),...deriva(.5),vg:rnd(-.03,.03),...q});o.c.push(c);return c};
  // o que boia vai com a corrente e um pouco com o vento
@@ -71,7 +73,7 @@ const CENAS=(()=>{
   f:[o=>{const q=o.dist;o.dist=0;if(!frente(o,55,95,.55,12))return;o.dist=q;const a=bicho(o,JUBA,{x:o.x,z:o.z,rumo:o.az+PI*.5*(rnd()<.5?1:-1)+rnd(-.4,.4),fundo:4,escala:rnd(.86,1.04)});a.respira({});o.a=a;o.esc=a.esc},
    // silêncio: ela mergulha e passa por baixo do barco. Quieto, vem mais perto; perseguida, vai para longe
    o=>{o.a.some();const d=o.quer||mi(50,14,quieto)+rnd(-2,7);o.dist=d;const az=o.az;if(!frente(o,d,d,.5,12)){return}o.dv=Math.max(12,o.d);
-    const h=Math.atan2(o.x-OFF.x,o.z-OFF.z),fu=Math.min(8.5,MARGEM.on?MARGEM.fundo(0,0)-3:9),b=o.b2=bicho(o,JUBA,{x:OFF.x-Math.sin(h)*40,z:OFF.z-Math.cos(h)*40,rumo:h,fundo:fu,escala:o.esc});b.nada(h,5.2,fu)},
+    const h=Math.atan2(o.x-OFF.x,o.z-OFF.z),fu=Math.min(8.5,MARGEM.on?MARGEM.fundo(0,0)-3:9),b=o.b2=bicho(o,JUBA,{x:OFF.x-Math.sin(h)*40+(S.bl?Math.cos(h)*52:0),z:OFF.z-Math.cos(h)*40-(S.bl?Math.sin(h)*52:0),rumo:h,fundo:fu,escala:o.esc});b.nada(h,5.2,fu)},
    null,
    o=>{o.fim3=1},
    o=>{const b=o.b2;if(!b)return;const u=rnd();o.mais=u<.25?'salta':u<.45?'nadadeira':u<.6?'cauda':u<.9?'respira':''}],
@@ -276,7 +278,7 @@ const CENAS=(()=>{
   BICHOS.aoRomper=q=>{for(const o of V)o.q.rompe&&o.q.rompe(o,q);if(q.b.L>4.5&&!V.some(o=>o.q.rompe))ouve(q.x,q.z,d=>SND.rompe(vol(d,34)*alto()*.7))};BICHOS.aoImpacto=q=>{queda(q);for(const o of V)o.q.cai&&o.q.cai(o,q)};BICHOS.aoSoprar=sopra;BICHOS.aoPassar=q=>{if(q.b.L>4.5)treme('S')};return true}
  function passo(dt){if(!liga()||G.st=='menu')return;const k=S.env+'/'+S.spot;if(k!=chave){if(chave)limpa();chave=k;espera=pedido?1.5:8}espera-=dt;
   // quieto: sem remar nem correr, os bichos chegam mais perto
-  const v=NAV.pode()?NAV.vel:0;remada+=((v>.35?1:0)-remada)*dt*.8;quieto=clamp(quieto+(v>.35?-dt/14:dt/22),0,1);
+  const v=NAV.movel?NAV.vel:0;remada+=((v>.35?1:0)-remada)*dt*.8;quieto=clamp(quieto+(v>.35?-dt/14:dt/22),0,1);
   for(const s of sons)s.t-=dt;if(sons.some(s=>s.t<=0)){const l=sons.filter(s=>s.t<=0);sons=sons.filter(s=>s.t>0);for(const s of l)s.f()}
   vento.k=Math.max(0,vento.k-dt*.5);if(!vento.k){vento.a=0;vento.az=null}
   acc+=dt;if(acc>=.25){const h=acc;acc=0;ritmo(h);contexto();
@@ -304,4 +306,4 @@ const CENAS=(()=>{
   alvos(){const l=[];for(const o of V)if(o.q.alvo){const a=o.q.alvo(o);if(a)l.push({o,t:a.t,p:[a.x-OFF.x,a.y,a.z-OFF.z]})}return l},nome:a=>a.o&&a.o.t||({'rede-a-deriva':'Tirar a rede do mar','boia-de-pesquisa':'Ler a boia','embarcacao-pedindo-socorro':'Ajudar o barco'})[a.o&&a.o.o&&a.o.o.id]||'Usar',usa(a){const o=a.o&&a.o.o;if(o&&V.includes(o))o.q.usa(o)},salva:()=>D?D.salva():S.dir||null,
   // ferramentas e porta de entrada dos encontros com o tempo (encontros.js)
   encontro(d,q){if(!liga())return null;const e=D.nova(d,{...contexto()}),o=nova(e);Object.assign(o,q);V.push(o);o.q.ini&&o.q.ini(o);return o},
-  kit:{cena,frente,coisa,ouve,depois,treme,rampa,vol,gotas,dist,rumo,olhar,agua,mancha,aves,solta,pelo,deriva,fora,vento,alto,set corre(v){corre=v}}}})();
+  kit:{cena,chama,bicho,ferve,frente,coisa,ouve,depois,treme,rampa,vol,gotas,dist,rumo,olhar,agua,mancha,aves,solta,pelo,deriva,fora,vento,alto,set corre(v){corre=v}}}})();

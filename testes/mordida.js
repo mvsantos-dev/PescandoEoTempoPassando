@@ -97,6 +97,8 @@ for(const n in PESCA){const linha=[],mot={};let toa=0,horas=0;for(const sp in LU
  for(const[espera,folga,quer]of[[.4,0,'tarde'],[1.3,0,'nada'],[.1,.2,'boa']])for(let s=0;;s++){const{M,a}=comeco('robalo','toques',s,{});let d=-1,x=null;for(let t=0;t<120&&!x;t+=H){const r=M.passo(H,a());if(r.sinal&&r.sinal.k=='cospe')d=0;if(d>=0&&(d+=H)>=espera)x=M.fisga(.9,folga)}if(!x)continue;confere(x.motivo==quer,'robalo cuspiu, '+espera+' s depois: '+quer+' (deu '+x.motivo+')');break}
  // o siri come a isca inteira e avisa uma vez só
  {let r1=0,z=0;for(let s=0;s<30;s++){const{M,a}=comeco('corvina','parada',s,{n:0,lugar:{mangue:1}});for(let t=0;t<200;t+=H){const r=M.passo(H,a());if(r.roubou){r1++;if(M.isca!==0)z++}}}confere(r1>3&&r1<=30&&!z,'isca acaba uma vez só e fica em zero ('+r1+' de 30)')}
+ // enrosca: 0 limpo, .045 casco de naufrágio com a isca parada, .25 arrastada nele. De quanto em quanto tempo prende, em meia hora de isca
+ {const v=[0,.045,.25].map(g=>{const{M,a}=comeco('corvina','parada',9,{n:0});let n=0,ant=0,t=0;for(;t<1800;t+=H){const q=a();q.enrosca=g;const e=M.passo(H,q).falso=='galho';if(e&&!ant)n++;ant=e}return n});confere(v[0]<v[1]*.5&&v[1]>15&&v[2]>v[1]*1.4,'lugar que enrosca prende a isca ('+v.join(', ')+' vezes em 30 min: limpo, parada no casco, arrastada nele)')}
  {const{M,a}=comeco('robalo','parada',1,{n:0,isca:'colher'});for(let t=0;t<120;t+=H)M.passo(H,a());confere(M.isca===1,'colher não acaba')}}
 
 // ---------- 7. Todas as outras espécies ----------

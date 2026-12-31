@@ -186,6 +186,7 @@ som:'....kk....|...kwk..k.|kkkwwk...k|kwwwwk.k.k|kwwwwk.k.k|kssssk.k.k|kkkssk...
 boia:'....kk....|....kk....|...kkkk...|..krrrrk..|.krwrrrRk.|.krrrrrRk.|.kwwwwwsk.|.kwwwwssk.|..kssssk..|...kkkk...',
 ima:'.kkk..kkk.|kwwsk.kwsk|kwwsk.kwsk|krrRk.krRk|krrRk.krRk|krrRk.krRk|krrrrkrrRk|.krrrrrRk.|..kRRRRk..|...kkkk...',
 sonar:'.kkkkkkkk.|kGGGGGGGGk|kGgggggGGk|kGgGGwgGGk|kGgGwGgGGk|kGgwGGgGGk|kGgggggGGk|kGGGGGGrGk|kSSSSSSSSk|.kkkkkkkk.',
+camera:'....kk....|...kSSk...|.kkkSSkkk.|kSSSSSSSSk|kSkkkkkkSk|kSkccbbkSk|kSkcwbbkyk|kSkbbbbkyk|kSSkkkkSSk|.kkkkkkkk.',
 luvas:'..kkkk....|.knknkk...|.knknknk..|.knnnnnkk.|kknnnnnnnk|knnnnnnnk.|.knnnnnk..|.kEEEEEk..|.keeeeek..|..kkkkk...',
 lanterna:'...kkkk...|..k....k..|.kkkkkkkk.|..kyyyyk..|..kywwyk..|..kywwyk..|..kyooyk..|..kyyyyk..|.kSSSSSSk.|.kkkkkkkk.',
 amuleto:'.h......h.|.h......h.|..h....h..|...h..h...|...kkkk...|..kcwccck.|..kccbbck.|..kcbbBBk.|...kbBBk..|....kkk...',

@@ -38,7 +38,7 @@ FAZ.deck=['No barco',''];FAZ.mao=['Escolher','incline para girar o peixe. Desliz
 // Pesca nova (m:1): sem ordens. O botão diz o que faz e só; o resto se lê na vara, na linha, na água, no som e na mão
 const PESCA=/^(sink|nibble|bite|fight)$/,NOVO=['Recolher','segure'];
 let sentiu=null;
-function dados(m){if(!m.e)return;const de=tv;tv=m;const i=m.i||'';if(i!==sentiu){if(sentiu!==null)TATO.toca(i.slice(-1));sentiu=i}const b=$('#segurar'),F=m.e=='fight',nova=!!m.m,pesca=nova&&PESCA.test(m.e),[t,d]=pesca?NOVO:F?[m.k||'Recolha!',/Incline/.test(m.k)?'ou deslize o dedo para lá':/Solte/.test(m.k)?'tire o dedo':/Cuidado/.test(m.k)?'o peixe vai puxar':'segure o botão']:m.r==1&&m.e=='idle'?['Remar','segure. Incline ou deslize para virar']:FAZ[m.e]||FAZ.idle;
+function dados(m){if(!m.e)return;const de=tv;tv=m;const i=m.i||'';if(i!==sentiu){if(sentiu!==null)TATO.toca(i.slice(-1));sentiu=i}const b=$('#segurar'),F=m.e=='fight',nova=!!m.m,pesca=nova&&PESCA.test(m.e),[t,d]=pesca?NOVO:F?[m.k||'Recolha!',/Incline/.test(m.k)?'ou deslize o dedo para lá':/Solte/.test(m.k)?'tire o dedo':/Cuidado/.test(m.k)?'o peixe vai puxar':'segure o botão']:m.r==1&&m.e=='idle'?[m.g?'Andar':'Remar','segure. Incline ou deslize para virar']:FAZ[m.e]||FAZ.idle;
  if(m.e!=de.e||m.r!=de.r||m.m!=de.m){
   mao.estado(m.e,m.r,nova);
   if(dedo){dedo.x0=dedo.x;dedo.y0=dedo.y;lado=0}}
@@ -46,7 +46,7 @@ function dados(m){if(!m.e)return;const de=tv;tv=m;const i=m.i||'';if(i!==sentiu)
  $('#jogar').classList.toggle('nova',pesca);$('#freio').hidden=$('#linha').hidden=!pesca;if(nova)daTV(m);
  if(pesca){const L=$('#linha');L.classList.toggle('fora',!F||m.b===0);if(F){L.dataset.z=m.z||'';L.firstChild.style.left=lim(m.T||0,0,1)*100+'%'}}
  $('#briga').hidden=!F||nova;if(F&&!nova){$('#tens b').style.left=m.T*100+'%';$('#folego i').style.width=m.v*100+'%'}
- const P=$('#pegar'),R=$('#remar'),N=$('#menu'),aberto=m.e=='tela'||m.e=='card';P.disabled=!m.p;P.textContent=m.p||'Pegar';R.hidden=m.r<0||pesca;R.disabled=m.e!='idle';R.textContent=m.r==1?'Pescar':'Remar';N.textContent=m.e=='tela'?'Fechar':'Menu';N.disabled=m.e=='card'||!aberto&&m.e!='idle'&&m.e!='sink'}
+ const P=$('#pegar'),R=$('#remar'),N=$('#menu'),aberto=m.e=='tela'||m.e=='card';P.disabled=!m.p;P.textContent=m.p||'Pegar';R.hidden=m.r<0||pesca;R.disabled=m.e!='idle';R.textContent=m.r==1?'Pescar':m.g?'Navegar':'Remar';N.textContent=m.e=='tela'?'Fechar':'Menu';N.disabled=m.e=='card'||!aberto&&m.e!='idle'&&m.e!='sink'}
 const aviso=(t,mal)=>{const a=$('#aviso');a.hidden=!t;a.className='box'+(mal?' mal':'');a.textContent=t||''};
 function mudou(e){const antes=st;st=e.st;const porque=(e.motivo?e.motivo+' '+e.dica:'');
  if(st=='ligado'){if(antes!='ligado'&&$('#jogar').hidden){mao.zera(1);$('#entrar').hidden=true;$('#jogar').hidden=false;aviso('')}
