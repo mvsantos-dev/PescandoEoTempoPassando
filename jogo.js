@@ -32,7 +32,7 @@ const sky={c:.12,r:0,f:0,tmp:0,mol:0,fl:0,top:[0,0,0],bot:[0,0,0],lit:[1,1,1],su
 const v3=c=>hex(c).map(v=>v/255),m3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const isNight=()=>S.hour>=18.8||S.hour<5.4;
 function updSky(dt){
- dt*=CLIMA.vel;S.hour+=dt*24/330*(G.lento||1);S.moon=(S.moon+dt*1.3/330)%29.53;if(S.hour>=24)S.hour-=24;
+ const k=ENCONTROS.sol(dt);dt*=CLIMA.vel;S.hour+=dt*24/330*(G.lento||1)*k;S.moon=(S.moon+dt*1.3/330*k)%29.53;if(S.hour>=24)S.hour-=24;
  CLIMA.sinc(S.hour);CLIMA.step(dt/CLIMA.vel);sky.c=CLIMA.ja('N');sky.r=CLIMA.ja('R');sky.f=CLIMA.ja('F');sky.tmp=CLIMA.ja('T');sky.mol=CLIMA.e.mol;
  let i=0;while(KF[i+1][0]<=S.hour&&i<KF.length-2)i++;const a=KF[i],b=KF[i+1],t=(S.hour-a[0])/(b[0]-a[0]);
  let top=m3(v3(a[1]),v3(b[1]),t),bot=m3(v3(a[2]),v3(b[2]),t),lit=m3(v3(a[3]),v3(b[3]),t);

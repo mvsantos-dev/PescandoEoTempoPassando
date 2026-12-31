@@ -13,6 +13,12 @@ vm.runInContext(fs.readFileSync(D+'encontros.js','utf8').replace(/if\(typeof mod
 const v=k=>vm.runInContext(k,c),E=v('ENCONTROS'),CL=v('CLIMA'),TE=v('TEMPORAL'),AT=v('AT'),ENVS=v('ENVS'),SP=v('SPOTS');
 if(QUAL=='resto')ok('14 encontros, 4 cenas e a busca da carga',E.OS14.length==14&&E.LISTA.length==19,E.LISTA.length+'');
 if(QUAL=='resto')ok('cinco fases em todos, com sinal de pelo menos 6 s',E.LISTA.every(e=>e.s.length==5&&e.s.every(x=>x>0)&&(e.tipo=='c'||e.s[0]>=6)),'o mais curto: '+Math.min(...E.LISTA.filter(e=>e.tipo!='c').map(e=>e.s[0]))+' s');
+// o céu durante o encontro: o sol anda devagar e volta ao passo de sempre, sem salto; o relógio do mundo não passa por aqui
+if(QUAL=='resto'){const G=v('G'),L=E.LISTA.filter(e=>e.tipo!='c').map(e=>e.s.reduce((a,b)=>a+b)),T=L.sort((a,b)=>a-b)[L.length>>1],H=24/330,anda=(n,f)=>{let h=0;for(let i=0;i<n*60;i++){const k=E.sol(1/60);h+=k*H/60;f&&f(k)}return h};let mn=9,salto=0,u=1;const olha=k=>{salto=Math.max(salto,Math.abs(k-u));u=k;mn=Math.min(mn,k)};
+ AT.length=0;const fora=anda(60,olha);AT.push({id:'x',e:{d:{id:E.LISTA[0].id}}});const dentro=anda(T,olha);AT.length=0;anda(6,olha);const volta=anda(60,olha);ok('um encontro passa em menos de 4 horas de sol, não em 14',dentro<4&&dentro>1,(T*H).toFixed(1)+' h viraram '+dentro.toFixed(1)+' h em '+T+' s');
+ ok('fora dele o dia anda como sempre, e a troca não dá salto',Math.abs(fora-60*H)<1e-6&&Math.abs(volta-60*H)<1e-6&&mn>0&&salto<.01,'maior mudança de passo entre dois quadros: '+(salto*100).toFixed(1)+'%');
+ AT.push({id:'x',e:{d:{id:'cardume-fervendo'}}});anda(9);ok('os outros acontecimentos não mexem no sol',E.sol(.01)==1);AT.length=0;AT.push({id:'x',e:{d:{id:E.LISTA[0].id}}});G.prova=1;anda(9);ok('nas sessões à parte quem manda é o relógio delas',E.sol(.01)==1);G.prova=0;AT.length=0;
+ const J=fs.readFileSync(D+'jogo.js','utf8').split('function updSky')[1].slice(0,400);ok('sol, lua e maré andam juntos, e o clima segue no passo dele',/S\.hour\+=dt\*24\/330[^;]*\*k;/.test(J)&&/S\.moon\+dt\*1\.3\/330\*k/.test(J)&&/CLIMA\.step\(dt\/CLIMA\.vel\)/.test(J))}
 const PROF={0:9,1:4,2:14,3:8,4:26,5:400,6:4000,7:30,8:22,9:420,10:240,11:28,12:190,13:450,14:300,15:200,16:900,17:40};
 // uma partida: h horas jogadas, passo de meio segundo, relógio do jogo de 330 s por dia
 function partida(seed,q){const S=v('S');for(const k in S)delete S[k];Object.assign(S,{env:0,spot:0,boat:0,lv:1,modo:1,hour:9,coins:0,catches:5,vai:[0,1]},q.S);AT.length=0;CL.inicia(null,9,seed);TE.inicia(null,0,seed);E.le(null);E.semente(seed);

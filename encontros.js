@@ -144,7 +144,9 @@ const ENCONTROS=(()=>{
  // ---------- Dentro do olho ----------
  // Vale em qualquer travessia (missão, tempestade livre, cena ou furacão do mundo). s vai de -1 (parede que passou) a 1 (a que vem): sai da distância até o centro, não de um relógio.
  // Primeiro o rugido se afasta e tudo cala; o céu abre, o mar continua grande e bate de frente, e as aves cansadas descem. Depois o rugido nasce do outro lado, sobe, e as aves vão embora antes do vento. Ajuste do jogo
- let vivo=null;const POUSO=[[0,1.12,2.4],[-.2,.52,1.35],[.17,.52,.95],[.24,1.64,.28],[-.16,.5,-1.7]],suave=t=>t*t*(3-2*t);
+ let vivo=null;const suave=t=>t*t*(3-2*t);
+ // onde uma ave cansada pousa: no veículo sem gente, em cima dele; no barco da pessoa, no bico da proa e na borda
+ const pouso=()=>{if(G.remoto)return[[0,1.12,2.4],[-.2,.52,1.35],[.17,.52,.95],[.24,1.64,.28],[-.16,.5,-1.7]];const b=B3[S.boat];return[[.95,0],[.68,1],[.6,-1],[.4,1],[.34,-1]].map(([k,l])=>{const z=b.zm+(b.zf-b.zm)*k;return[l*hbf(b,z)*.97,shf(b,z)+.03,z]})};
  function acabaOlho(){if(!vivo)return;const v=vivo;vivo=null;SND.cala=0;CENAS.fora.k=0;if(v.av)K().solta(v.av)}
  function vive(dt){const q=TEMPORAL.agora,t=q.quem,u=t&&q.dist/t.rm;if(!t||t.vm*q.dist==0||u>1.15||TEMPORAL.POR[t.b].k!='ciclone'){acabaOlho();return}
   if(vivo&&vivo.t!=t)acabaOlho();if(!vivo){if(u>.98)return;vivo={t,seg:q.cen,p:[],n:0,r:4,b:0,g:0}}
@@ -159,12 +161,18 @@ const ENCONTROS=(()=>{
   // aves: dão voltas baixas e lentas; umas pousam no veículo e na água, e ficam
   if(!v.av&&s>-.55&&s<.4){v.av=aves(v,11,OFF.x+X*6,OFF.z+Z*6,{r:15,alt:7,asa:.62,cor:'#eef0ea',ponta:'#2b3238'});for(const l of v.av.l)l.w*=.55}
   if(v.av){v.av.x=OFF.x+X*6;v.av.z=OFF.z+Z*6;v.av.alt=6+Math.max(0,FP.agua(X*6,Z*6).y);if(s>.52){K().solta(v.av);v.av=0}}
-  if(s>-.45&&s<.3&&(v.b-=dt)<0&&v.n<12){v.b=rnd(1.2,3);const i=v.n++,c=G.remoto&&POUSO[(i-i%2)/2]&&i%2==0?POUSO[i/2]:null,g=rnd(6.283),r=rnd(6,19),w=c?null:[Math.sin(g)*r,Math.cos(g)*r],de=rnd(6.283);if(c||agua(w[0],w[1],1))v.p.push({c,w,de,t:0,T:rnd(4.5,7),e:'vem',q:rnd(9)})}
+  if(s>-.45&&s<.3&&(v.b-=dt)<0&&v.n<12){v.b=rnd(1.2,3);const i=v.n++,c=i%2?null:pouso()[i/2]||null,g=rnd(6.283),r=rnd(6,19),w=c?null:[Math.sin(g)*r,Math.cos(g)*r],de=rnd(6.283);if(c||agua(w[0],w[1],1))v.p.push({c,w,de,t:0,T:rnd(4.5,7),e:'vem',q:rnd(9)})}
   for(const p of v.p){p.t+=dt;if(p.e=='vem'&&p.t>p.T)p.e='fica';if(p.e=='fica'&&s>.46+p.q*.022){p.e='vai';p.t=0;const o=ave(p);ouve(OFF.x+o[0],OFF.z+o[2],d=>SND.ave(vol(d,24)))}}if(v.p.some(p=>p.e=='vai'&&p.t>9))v.p=v.p.filter(p=>p.e!='vai'||p.t<9)}
  // onde a ave está, a partir do barco: no lugar dela, chegando de longe ou indo embora a favor do que resta de calma
  function ave(p){const a=p.c?FP.casco(p.c):[p.w[0],FP.agua(p.w[0],p.w[1]).y+.02,p.w[1]];if(p.e=='fica')return a;const S=Math.sin(p.de),C=Math.cos(p.de);if(p.e=='vem'){const k=1-suave(Math.min(1,p.t/p.T));return[a[0]+S*46*k,a[1]+9*Math.sqrt(k)*k+1.2*Math.sin(k*3.14),a[2]+C*46*k]}const k=p.t*p.t*.5+p.t*.8;return[a[0]+S*k*1.5,a[1]+k*.55,a[2]+C*k*1.5]}
  // para o desenho (CENARIO.aves junta à lista de aves do lugar)
  const pousadas=()=>vivo?vivo.p.map(p=>{const o=ave(p),q=p.e=='fica';return{x:o[0],y:o[1],z:o[2],f:p.e=='vem'&&p.t>p.T*.55?.25:Math.sin(p.t*(p.e=='vai'?15:10)),fe:false,ps:q?Math.sin(p.t*.23+p.q)>0?1:-1:0,asa:.6,cor:'#eef0ea',ponta:'#2b3238'}}):[];
+
+ // ---------- O sol durante o encontro ----------
+ // Um encontro dura uns 200 s, e nesse tempo o céu andava 14 horas: a tempestade começava de manhã e acabava de madrugada. Agora, enquanto ele corre (e dentro do olho), o sol e a lua andam a SOL do passo.
+ // Só eles, e a maré que sai dos dois. O relógio do mundo (CLIMA.agora) segue igual: gelo, peixe guardado, covo, contratos, tempestades e a agenda contam por ele. Muda em 5 s, sem salto. As sessões já têm G.lento. Ajuste do jogo
+ const SOL=.2;let ks=1;
+ function sol(dt){const x=!G.prova&&G.st!='menu'&&FP.ok&&(vivo||CENAS.ativas.some(o=>o.e&&POR[o.e.d.id]))?SOL:1,p=dt*.16;return ks=x<ks?Math.max(x,ks-p):Math.min(x,ks+p)}
 
  // ---------- Agenda ----------
  // s: segundos jogados. l: quanto falta para o próximo local; f: folga depois de uma emergência; a: desde a última onda anômala direta; m: desde o último contrato de mar severo; p: já teve a primeira mudança de tempo
@@ -226,5 +234,5 @@ const ENCONTROS=(()=>{
   // porto fechado pela ressaca: a entrega vale em qualquer outro, e paga mais
   else if(C.t=='entrega'&&S.env==0&&C.n>=C.m&&S.res&&S.res.e==0&&C.sp==3)paga(1,1.4);
   if(C&&C.t=='volta'&&de==C.e&&S.env!=C.e){const falta=C.ate-ja();if((C.pe||0)>=2)paga(1);else if(falta>0)toast('Ainda faltam peixes para esse contrato.')}}
- return{LISTA,OS14,POR,passo,pousadas,get olho(){return vivo&&{s:vivo.s,aves:vivo.p.length,seg:vivo.seg}},chama,pode,le,salva,get A(){return A},oferta,texto,NOME,aceita,larga,perdeu,registra,peixe,chegou,get C(){return C0()!=C&&pega(),C},semente(s){r0=s===null||s===undefined?null:s|0},rd,missao(m){MISSAO=m},prepara(){if(!montou&&FP.ok){montou=true;monta()}},get anomala(){return A.a>14400}}})();
+ return{LISTA,OS14,POR,passo,sol,pousadas,get olho(){return vivo&&{s:vivo.s,aves:vivo.p.length,seg:vivo.seg}},chama,pode,le,salva,get A(){return A},oferta,texto,NOME,aceita,larga,perdeu,registra,peixe,chegou,get C(){return C0()!=C&&pega(),C},semente(s){r0=s===null||s===undefined?null:s|0},rd,missao(m){MISSAO=m},prepara(){if(!montou&&FP.ok){montou=true;monta()}},get anomala(){return A.a>14400}}})();
 if(typeof module!='undefined')module.exports=ENCONTROS;
