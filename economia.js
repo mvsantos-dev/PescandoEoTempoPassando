@@ -156,7 +156,7 @@ const ECON=(()=>{
 
  // peixe que acabou de subir
  function fisgou(o){if(o.item||o.treino)return;pescou(S,{...aqui(),id:o.sp.id,kg:+(+o.kg).toPrecision(3)});if(!VIDA.destino(o.sp).solta&&!BALDE.cabe(S,o.kg))S.sinais.cheio=+jogadas(S).toFixed(1)}
- const valeSolto=o=>o.ft&&!o.item&&!o.treino&&(o.sp.modo=='pesca'||o.sp.modo=='solta')?esporte(S,o.sp,o.q,S.env,agora(),o.cb||1):0;
+ const valeSolto=o=>o.ft&&!o.item&&!o.treino&&!o.dado&&(o.sp.modo=='pesca'||o.sp.modo=='solta')?esporte(S,o.sp,o.q,S.env,agora(),o.cb||1):0;
  function solto(o){if(!valeSolto(o))return;const r=devolve(S,o.sp,o.q,S.env,agora(),o.cb||1);SND.coin();toast('Fotografado e devolvido: '+fmt(r.c)+' moedas. '+(r.fim?'Rodada de cinco: '+r.p+' pontos'+(r.rec?r.antes?', seu novo recorde. Mais ':'. Mais ':', seu recorde é '+S.torn.r+'. Mais ')+fmt(r.b)+' moedas.':'Rodada: '+r.n+' de '+NR+'.'),r.fim?'hot':'')}
  function fotografou(sp){const c=pesquisa(S,sp,S.env,agora());if(c){ultima=sp.n+', pelo visor: '+fmt(c)+' moedas.';SND.coin();hud();save()}return c}
  // bicho grande visto com calma. Sem aviso na tela: as moedas entram e a aba Caminhos conta
