@@ -126,7 +126,7 @@ const COLOSSO3D=(()=>{
   b.desce=(o={})=>{const t=o.t||[4,4,4.5,5.5,7][i];ritmo(SAI,t);a[TK]=0;b.vai=1;a[INC]=-.12;a[DOB]*=.5;if(a[PEG]){ritmo(PEG,t*.5);a[PEG]=0}return b};b.tira=()=>{b.fim=1};
   Object.defineProperty(b,'pega_',{get:()=>b.E[PEG]});BR.push(b);return b}
  // canais: molas sem repique. Cada um chega macio aonde a cena mandou
- function bracoPassa(b,dt){pelePassa(b,dt);const{alvo:a,E,A,vel:v,W}=b;for(let i=0;i<NC;i++){A[i]=E[i];const w=W[i],d=a[i]-E[i];v[i]+=(w*w*d-2*w*v[i])*dt;E[i]+=v[i]*dt}if(b.vai){if(E[PEG]<.12||E[ESC]>.9)a[SAI]=-.05;if(E[SAI]<0&&E[PEG]<.03)b.fim=1}}// larga a borda antes de descer
+ function bracoPassa(b,dt){pelePassa(b,dt);const{alvo:a,E,A,vel:v,W}=b;for(let i=0;i<NC;i++){A[i]=E[i];const w=W[i],d=a[i]-E[i];v[i]+=(w*w*d-2*w*v[i])*dt;E[i]+=v[i]*dt}if(b.vai){b.mo=Math.min(1,(b.mo||0)+dt*.7);if(E[PEG]<.12||E[ESC]>.9)a[SAI]=-.05;if(E[SAI]<0&&E[PEG]<.03)b.fim=1}}// larga a borda antes de descer
  // os nós do quadro. k: entre o penúltimo e o último passo
  function bracoArruma(b,k){for(let i=0;i<NC;i++)V[i]=mi(b.A[i],b.E[i],k);const t=b.t-(1-k)*DT,O=OF(),pg=cl(V[PEG],0,1)*Math.max(sv(.45,.95,V[SAI]),sv(.6,1,V[ESC])),pe=pg*pg*(3-2*pg);// só deita na borda depois de estar alto
   if(b.noBarco){const lx=b.lado*(larg(V[GZ])+V[DIS]),lz=mi(b.bz,V[GZ],pe);V[CX]=lx*BC.c+lz*BC.s;V[CZ]=lz*BC.c-lx*BC.s}else{let x=b.x-O.x,z=b.z-O.z;if(pe>0){const lx=b.lado*(larg(V[GZ])+V[DIS]),lz=V[GZ];x=mi(x,lx*BC.c+lz*BC.s,pe);z=mi(z,lz*BC.c-lx*BC.s,pe)}V[CX]=x;V[CZ]=z}
@@ -142,6 +142,8 @@ const COLOSSO3D=(()=>{
   // atraso: cada nó corre atrás do lugar dele, e a ponta demora mais. Preso na borda, quase nada
   const h=Math.min(b.dq,.1);b.dq=0;const de=b.de,dv=b.dv,an=b.ant,n=Math.max(1,Math.ceil(h/.012)),hh=h/n;
   for(let i=0;i<NV;i++){const u=i/(NV-1),o=i*4,q=i*3,w=5.6-2.6*u,ce=(.15+.75*u)*(1-pe*.94),z=.55;for(let c=0;c<3;c++){const p=N[o+c]+(c==0?O.x:c==2?O.z:0),d=p-an[q+c];an[q+c]=p;if(b.novo||Math.abs(d)>2.5){de[q+c]=dv[q+c]=0;continue}let x=cl(de[q+c]-d*ce,-1.2,1.2),y=dv[q+c];for(let j=0;j<n;j++){y+=(-w*w*x-2*z*w*y)*hh;x+=y*hh}de[q+c]=x;dv[q+c]=y;N[o+c]+=x}if(b.noBarco){const q=Math.max(1-sv(.1,.6,pe),sv(.7,1,V[ESC]));if(q>0)parede(N,o,b.lado,N[o+3]+(i?.22*Math.hypot(N[o]-N[o-4],N[o+1]-N[o-3],N[o+2]-N[o-2]):0),q)}}b.novo=0;
+  // indo embora ele amolece: a mistura entre o braço preso e o solto deixava quina na ponta
+  if(b.mo)for(let n=0;n<4;n++){for(let i=5;i<NV-1;i++)for(let c=0;c<3;c++){const o=i*4+c;N[o]+=((N[o-4]+N[o+4])*.5-N[o])*.6*b.mo}const o=(NV-1)*4;for(let c=0;c<3;c++)N[o+c]+=(2*N[o-4+c]-N[o-8+c]-N[o+c])*.35*b.mo}
   foraDoCasco(N,b);const P=b.P;for(let i=0;i<NV;i++)for(let c=0;c<4;c++)P[(i+1)*4+c]=N[i*4+c];
   b.b0[0]=Math.sin(V[AZ]);b.b0[1]=0;b.b0[2]=Math.cos(V[AZ]);eixos(P,b.B,b.b0,V[TOR]);b.L=L;b.ponta[0]=N[NV*4-4];b.ponta[1]=N[NV*4-3];b.ponta[2]=N[NV*4-2];
   // onde corta a água: dali saem a espuma do pé, as gotas e os anéis
