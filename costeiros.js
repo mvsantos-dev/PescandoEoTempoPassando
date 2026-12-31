@@ -236,8 +236,9 @@
  MALHA.lasca=(k,R)=>{const a=[[-.6,-.5],[.3,-.7],[.75,.05],[.2,.6],[-.55,.45]];for(let j=0;j<5;j++){const p=a[j],q=a[(j+1)%5];k.quad([p[0],-.2,p[1]],[q[0],-.2,q[1]],[q[0],.13,q[1]],[p[0],.13,p[1]],'#79b2c7');k.tri([0,.15,0],[p[0],.13,p[1]],[q[0],.13,q[1]],k.C(j%2?'#e4f0f5':'#d3e5ec'),0,[[0,0],[1,0],[1,1]])}};
  // a cabeça sobe por dentro do gelo, respira parada e desce no mesmo buraco. x,z: onde fica o respiradouro
  CENA.fura=function*(b,o){const{E,c,L}=b,h=o.rumo===undefined?E[H]:o.rumo,x=o.x-S_(h)*L*.2,z=o.z-C_(h)*L*.2;F.solta(b);F.naPose(b,3);b.preso=1;c.px=x;c.pz=z;c.h=h;c.r=0;c.p=.5;c.k=1.1;c.kv=.9;c.onda=.3;c.incl=0;c.dy=-L*.34;b.forca=.04;b.frq=.25;if(b.T<.1){E[X]=x;E[Z]=z;E[H]=h;E[P]=.3;E[Y]=-L*.62;b.corta=1;F.zeraRastro(b)}
-  yield*F.esp(o.antes||6);c.kv=1.5;c.dy=-L*.08;c.p=.52;let s=0;for(let t=0;t<(o.t||34);t+=DT){if((s-=DT)<0){s=o.cada||8.5;b.quer=1}c.dy=-L*(.088+.026*S_(t*.74));yield}
-  c.dy=-L*.6;c.p=-.2;c.kv=.6;yield*F.esp(4.5);F.solta(b);F.nadando(b);c.y=-L*.7;c.vel=b.e.v;yield*F.esp(2)};
+  // o.sai: desceu antes da hora, porque tem barco em cima
+  for(let t=0;t<(o.antes||6)&&!o.sai;t+=DT)yield;c.kv=1.5;c.dy=-L*.08;c.p=.52;let s=0;for(let t=0;t<(o.t||34)&&!o.sai;t+=DT){if((s-=DT)<0){s=o.cada||8.5;b.quer=1}c.dy=-L*(.088+.026*S_(t*.74));yield}
+  c.dy=-L*.6;c.p=-.2;c.kv=o.sai?2.6:.6;yield*F.esp(4.5);F.solta(b);F.nadando(b);c.y=-L*.7;c.vel=b.e.v;yield*F.esp(2)};
 
  // ---------- 5. A baleia-da-groenlândia quebra o gelo ----------
  // Abril e maio, na migração da primavera: ela racha de baixo gelo de até 18 cm, erguendo-o num calombo, e respira ali. Em 665 passagens com gelo, só 117 baleias foram vistas (George e outros, 1989): por isso o primeiro sopro sai do gelo sem baleia nenhuma.
@@ -251,11 +252,11 @@
      // por onde o calombo anda: entra pela borda do lado e vai até o meio
      o.cam=[[o.x+C_(o.az)*o.la*15,o.z-S_(o.az)*o.la*15],[o.x,o.z]];o.cb=[...o.cam[0],0]},
    null,
-   o=>{const a=o.az+PI/2*o.la;o.W=K.bicho(o,'balaena-mysticetus',{x:o.x,z:o.z,rumo:a,fundo:9});o.W.faz('fura',{x:o.x,z:o.z,rumo:a,antes:7.5,t:29});o.fu=0},
+   o=>{const a=o.az+PI/2*o.la;o.W=K.bicho(o,'balaena-mysticetus',{x:o.x,z:o.z,rumo:a,fundo:9});o.W.faz('fura',o.fa={x:o.x,z:o.z,rumo:a,antes:7.5,t:29});o.fu=0},
    o=>{o.cb=[o.x,o.z,0];o.sai=0},null],
   p(o,dt,i,u){if(!o.l)return;const d=K.dist(o.x,o.z),cb=o.cb;let alt=0;
-   // barco batendo no gelo: ela ouve e desiste daqui, vai respirar longe
-   if(i<3&&!o.foi){o.medo=cl(o.medo+(corre(1,.55)&&d<24?dt/5:-dt/15),0,1.2);if(o.medo>1){o.foi=1;if(o.W)o.W.nada(o.az,3,8);K.depois(4,()=>{if(o.e.i<3)CENAS.diretor.pula(o.e,3)})}}
+   // barco batendo no gelo, ou já em cima do furo: ela ouve e desiste daqui, vai respirar longe
+   if(i<3&&!o.foi){o.medo=cl(o.medo+(BICHOS.doCasco(o.x,o.z)<(NAV.vel>.5?7:4)?dt/.7:corre(1,.55)&&d<24?dt/5:-dt/15),0,1.2);if(o.medo>1){o.foi=1;if(o.fa)o.fa.sai=1;K.depois(4,()=>{if(o.e.i<3)CENAS.diretor.pula(o.e,3)})}}
    if(!o.foi){
     if(i==1){// uma fila de calombos baixos que para, estala, e recomeça mais perto
      const q=u*3,n=Math.min(2,q|0),f=q-n,t=(n+sv(0,.45,f))/3;cb[0]=mi(o.cam[0][0],o.x,t);cb[1]=mi(o.cam[0][1],o.z,t);alt=.85*sv(.3,.6,f)*(1-sv(.82,1,f));if(o.nb!=n&&f>.4){o.nb=n;racha(o,cb[0],cb[1],.55)}}
