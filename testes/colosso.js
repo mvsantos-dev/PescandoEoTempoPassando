@@ -59,4 +59,10 @@ const noBarco=(x,y,z)=>{const B=C.barco,m=B.M;y-=B.y;return[m[0]*x+m[1]*y+m[2]*z
 
 // 7. custo de um quadro: 6 braços e a neta
 {C.limpa();barco(3,1,1);C.nasce({x:9,z:0,fundo:2}).nada({rumo:1});for(let i=0;i<6;i++)C.braco({lado:i%2?1:-1,z:i-2}).pega();anda(2);const t=[];for(let i=0;i<400;i++){const a=performance.now();C.passo(DT);C.passo(DT);C.arruma(.5);t.push(performance.now()-a)}t.sort((a,b)=>a-b);ok('custo por quadro, com 6 braços e a neta',t[200]<1.5,'mediana '+f(t[200],3)+' ms')}
+// 8. o acontecimento inteiro (colosso.js), lido do texto: horário das batidas, letras que o celular conhece e o que tem de ser desligado
+{const fs=require('fs'),p=require('path').join(__dirname,'..'),t=fs.readFileSync(p+'/colosso.js','utf8'),ta=fs.readFileSync(p+'/tato.js','utf8'),i=t.indexOf('const BAT=['),h=[...t.slice(i,t.indexOf('\n ];',i)).matchAll(/(?:^ {1,2}|\],)\[(\d+(?:\.\d+)?),o=>/gm)].map(m=>+m[1]);
+ ok('avó: batidas em ordem, sem buraco de mais de 16 s',h.length>40&&h.every((x,j)=>!j||x>=h[j-1]&&x-h[j-1]<=16)&&h[h.length-1]<300,h.length+' batidas, a última aos '+h[h.length-1]+' s');
+ const l=[...new Set([...t.matchAll(/treme\('(.)'\)/g)].map(m=>m[1]))],fal=l.filter(x=>!new RegExp('(^|[^\\w])'+x+'(\\(\\w*\\)\\{|:)').test(ta));ok('avó: o celular conhece todas as letras',!fal.length,fal.join()||l.join(' '));
+ const fim=t.slice(t.indexOf('function fim(o)'),t.indexOf('function fim(o)')+1800),de=['K.fora.k=0','SND.cala=0','EFE.bio=0','G.lento=','CLIMA.forca.V','.corta()','fixos','lampOff','NAV.ancora'].filter(x=>!fim.includes(x));ok('avó: no fim, tudo o que ela ligou se desliga',!de.length,de.join())}
+
 console.log(ruim?ruim+' erro(s)':'tudo certo');
