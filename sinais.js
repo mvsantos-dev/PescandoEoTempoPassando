@@ -1,9 +1,10 @@
 // Sinais na água: marolas, sombras de peixe, bolhas, espuma, redemoinhos e o rastro do barco.
 // São marcas desenhadas sobre a superfície 3D, escondidas atrás do casco como qualquer objeto. As posições são do mundo, não do barco.
 const SIN=(()=>{
- const ANEL=0,SOMBRA=1,REDE=2,ESPUMA=3,BOLHAS=4,MEDUSA=5,LUZ=6,ALGA=7,PEIXE=8,REDEP=9,FILHOTE=10,MAX=240;
+ const ANEL=0,SOMBRA=1,REDE=2,ESPUMA=3,BOLHAS=4,MEDUSA=5,LUZ=6,ALGA=7,PEIXE=8,REDEP=9,FILHOTE=10,CARDUME=11,LULA=12,MAX=240;
  let L=[],pr=null,vb=null,va=null,ctx0=null;
  // Dos acontecimentos (cenas.js): MEDUSA água-viva, LUZ brilho na água, ALGA sargaço (cinza: pedra-pomes), PEIXE morto, REDEP rede perdida, FILHOTE de tartaruga visto de cima (nada sozinho: t é o tempo das nadadeiras)
+ // CARDUME punhado de peixe miúdo logo abaixo da água (br: clarão das barrigas, q: desenho). LULA vista de cima, a ponta das abas para o lado de giro (fu: 0 em cima, 1 no fundo; br: o quanto está clara)
  // k: tipo; x,z: centro; r: raio em metros; d: duração; a: força; c: crescimento; giro, along: rotação e comprimento relativo; vx,vz: deriva
  const poe=(k,x,z,o)=>{if(L.length>=MAX)L.shift();const m={k,x,z,t:0,r:.5,d:1.5,a:1,c:0,giro:0,along:1,vx:0,vz:0,...o};L.push(m);return m};
  const anel=(x,z,r=.8,d=1.6,a=.8)=>poe(ANEL,x,z,{r:r*.15,c:r/d,d,a});
@@ -44,6 +45,16 @@ precision highp float;in vec3 p;in vec2 q;in vec4 i;${P}out vec2 uv;out vec4 f;v
   else if(k<6.5){m=smoothstep(1.,.25,r);c=mix(vec3(.12,.7,1.),vec3(.9,1.15,1.1),m*m)*1.25;}
   else if(k<7.5){float n=fb(uv*2.4+s)+ns(uv*8.+s*3.)*.42;m=smoothstep(.62+r*.42,.8+r*.42,n+.3);float cl=ns(uv*17.+s);c=(q>.1?mix(vec3(.36,.35,.35),vec3(.66,.64,.62),cl):mix(vec3(.3,.2,.05),vec3(.78,.58,.16),cl))*(lit*.9+sunC*sunI*.12);}
   else if(k<8.5){float x=uv.x,y=uv.y,w=.62*pow(max(0.,1.-pow(abs(x-.1)/.84,2.)),.6),ca=smoothstep(.0,.14,-x-.6)*smoothstep(.75,.2,abs(y)-(-x-.6)*.9);m=max(smoothstep(w,w*.8,abs(y)),ca);c=mix(vec3(.82,.86,.84),vec3(.5,.56,.55),smoothstep(-.1,.4,y))*(lit*.95+.03);}
+  else if(k>11.5){float x=uv.x,y=uv.y*1.02,ay=abs(y),fu=q/.9,w=.33*pow(max(0.,1.-pow(abs(x-.36)/.62,2.6)),.6),ab=smoothstep(.02,.0,ay-.86*min((.98-x)*1.25,(x-.42)*2.2))*step(.42,x),ca=smoothstep(1.,.75,length(vec2(x+.27,y)/vec2(.14,.23)));
+   // braços: seis fios que se abrem e se fecham atrás da cabeça
+   float br=0.;if(x<-.3){float u=(-.3-x)/.68,l=.12+.36*u*(.6+.4*sin(s*3.2));br=smoothstep(.34,.12,abs(fract(ay/l*1.75+.12)-.5))*step(ay,l)*smoothstep(1.,.86,u);}
+   float co=smoothstep(w,w*.8,ay)*step(-.22,x);m=max(max(co,ab*.9),max(ca,br*.9));float pi=ns(vec2(x*15.+s,y*17.));vec3 cl=mix(vec3(.68,.17,.13),vec3(1.,.9,.82),clamp(vida*1.25-.42+(pi-.5)*.8,0.,1.));cl=mix(cl,cl*.55,smoothstep(.45,1.,ay/max(w,.05))*co);
+   float ol=smoothstep(.1,.05,length(vec2(x+.27,ay-.17)));cl=mix(cl,vec3(.55,1.,.85),ol);c=mix(cl*(lit*.75+.15+.5*vida),vec3(.08,.42,.55)*(lit*.6+.2+.7*vida),fu);m*=mix(1.,.5,fu);
+   // clarão em volta do corpo, na água
+   float ha=.34*(1.-fu)*(.35+vida)*smoothstep(1.,.15,length(vec2(x-.1,y*1.1)));if(ha>m){c=vec3(.16,.62,.74)*(.4+.6*vida);m=ha;}}
+  else if(k>10.5){if(r>1.)discard;float y=uv.y*5.5,li=floor(y),h=h2(vec2(li,3.)),x=uv.x*2.6+h*5.+sin(s*2.+li*1.7)*.25,co=floor(x),h3=h2(vec2(co,li)+7.),fx=fract(x)-.5,fy=fract(y)-.5+(h3-.5)*.3;
+   float w=.36*pow(max(0.,1.-pow(abs(fx-.04)/.4,2.)),.6),ra=smoothstep(.0,.1,-fx-.3)*step(abs(fy),(-fx-.26)*1.6)*step(-.48,fx);m=max(smoothstep(w,w*.6,abs(fy)),ra)*smoothstep(1.,.62,r+(h3-.5)*.4);
+   float bi=smoothstep(.0,.35,vida*1.25-h3*.55)*step(.02,vida);c=mix(vec3(.05,.13,.18)*(lit+.05),vec3(.86,.96,1.)*(lit*1.02+sunC*sunI*.22+.04),bi);m*=.62+.38*bi;}
   else if(k>9.5){float x=uv.x,y=abs(uv.y),b=sin(s*8.)*.32,ca=length(vec2((x+.08)/.52,uv.y/.4)),ce=length(vec2(x-.56,uv.y)/vec2(.19,.15)),na=length(vec2(x-.2+(y-.3)*b,(y-.52)*.62)/vec2(.15,.27)),nt=length(vec2(x+.56,y-.28)/vec2(.15,.13));float t=min(min(ca,ce),min(na,nt));if(t>1.)discard;m=1.;c=mix(vec3(.1,.12,.15),vec3(.93,.92,.84),smoothstep(.62,.9,t))*(lit*.7+.42);}
   else{vec2 g=uv*7.+vec2(ns(uv*2.+s),ns(uv*2.+9.+s))*2.2,e=abs(fract(g)-.5);m=max(smoothstep(.36,.46,max(e.x,e.y)),.3)*smoothstep(1.,.72,r+ns(uv*3.+s)*.35);c=mix(vec3(.2,.5,.42),vec3(.62,.88,.74),ns(uv*11.))*(lit*.95+.04);}}
  else{if(r>1.)discard;vec2 g=uv*3.2,id=floor(g);float h=h2(id+floor(s*7.)),ph=fract(h*7.+vida*2.2);vec2 c2=fract(g)-.5+vec2(h2(id+3.)-.5,h2(id+9.)-.5)*.5;float d=length(c2);m=smoothstep(.1,.02,abs(d-.26*ph))*step(.45,h)*(1.-ph*.4);}
@@ -55,9 +66,9 @@ precision highp float;in vec3 p;in vec2 q;in vec4 i;${P}out vec2 uv;out vec4 f;v
  // escrito direto numa lista que só cresce: num acontecimento com cem marcas, criar listas a cada quadro pesava na TV
  let buf=new Float32Array(216*32);const P9=new Float64Array(27);
  function desenha(x,U,eye){if(ctx0!=x)prepara(x);const{gl,set}=x,S_=sombras(),ns=S_.length,nt=ns+L.length;if(buf.length<nt*216)buf=new Float32Array(nt*216*2);let n=0;
-  for(let q=0;q<nt;q++){const m=q<ns?S_[q]:L[q-ns],X=m.x-OFF.x,Z=m.z-OFF.z,D=Math.hypot(X-eye[0],Z-eye[2]);if(D>95||(X-eye[0])*U.C[6]-eye[1]*U.C[7]+(Z-eye[2])*U.C[8]<-m.r*1.5-3)continue;const co=Math.cos(m.giro),si=Math.sin(m.giro),sobe=.012+D*.0022+(m.k==LUZ?.07:0),vida=clamp(m.t/m.d,0,1),al=(m.k==SOMBRA&&m.d<1e8||m.k==MEDUSA?m.a*Math.min(1,Math.sin(vida*Math.PI)*2.2):m.k==LUZ?m.a*(m.cinza?Math.sin(vida*Math.PI):1-vida)*Math.min(1,m.t*9):m.k>LUZ?m.a*Math.min(1,m.t*.5,(m.d-m.t)*.5):m.a)*clamp(1.4-D/80,0,1),k=m.cinza?m.k+.25:m.k,w=m.k==SOMBRA||m.k==REDE?m.t:m.k>9?m.t%7.854:m.giro;
+  for(let q=0;q<nt;q++){const m=q<ns?S_[q]:L[q-ns],X=m.x-OFF.x,Z=m.z-OFF.z,D=Math.hypot(X-eye[0],Z-eye[2]);if(D>95||(X-eye[0])*U.C[6]-eye[1]*U.C[7]+(Z-eye[2])*U.C[8]<-m.r*1.5-3)continue;const co=Math.cos(m.giro),si=Math.sin(m.giro),sobe=.012+D*.0022+(m.k==LUZ?.07:0),vida=clamp(m.t/m.d,0,1),al=(m.k==SOMBRA&&m.d<1e8||m.k==MEDUSA?m.a*Math.min(1,Math.sin(vida*Math.PI)*2.2):m.k==LUZ?m.a*(m.cinza?Math.sin(vida*Math.PI):1-vida)*Math.min(1,m.t*9):m.k>LUZ?m.a*Math.min(1,m.t*.5,(m.d-m.t)*.5):m.a)*clamp(1.4-D/80,0,1),k=m.cinza?m.k+.25:m.k==LULA?m.k+m.fu*.9:m.k,vd=m.br===undefined?vida:m.br,w=m.k==CARDUME?(m.t+m.q)%7.854:m.k==SOMBRA||m.k==REDE?m.t:m.k>9?m.t%7.854:m.giro;
    if(al<=0)continue;for(let j=0;j<9;j++){const u=G3[j%3]*m.r,v=G3[j/3|0]*m.r*m.along,a=X+u*co-v*si,b=Z+u*si+v*co;P9[j*3]=a;P9[j*3+1]=FP.height(a,b)+sobe;P9[j*3+2]=b}
-   for(let i=0;i<24;i++){const j=T3[i];buf[n]=P9[j*3];buf[n+1]=P9[j*3+1];buf[n+2]=P9[j*3+2];buf[n+3]=G3[j%3];buf[n+4]=G3[j/3|0];buf[n+5]=k;buf[n+6]=vida;buf[n+7]=al;buf[n+8]=w;n+=9}}
+   for(let i=0;i<24;i++){const j=T3[i];buf[n]=P9[j*3];buf[n+1]=P9[j*3+1];buf[n+2]=P9[j*3+2];buf[n+3]=G3[j%3];buf[n+4]=G3[j/3|0];buf[n+5]=k;buf[n+6]=vd;buf[n+7]=al;buf[n+8]=w;n+=9}}
   if(!n)return;
   set(pr,U);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,n),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,n/9);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
- return{poe,anel,bolhas,espuma,redemoinho,salto,saltos,step,desenha,limpa(){L=[]},get lista(){return L},ANEL,SOMBRA,REDE,ESPUMA,BOLHAS,MEDUSA,LUZ,ALGA,PEIXE,REDEP,FILHOTE}})();
+ return{poe,anel,bolhas,espuma,redemoinho,salto,saltos,step,desenha,limpa(){L=[]},get lista(){return L},ANEL,SOMBRA,REDE,ESPUMA,BOLHAS,MEDUSA,LUZ,ALGA,PEIXE,REDEP,FILHOTE,CARDUME,LULA}})();

@@ -467,12 +467,14 @@ const BICHOS=(()=>{
   // parado na superfície. Cada tipo do seu jeito
   *flutua(b,o){const e=b.e,L=b.L,E=b.E;solta(b);nadando(b);const c=b.c;if(b.T<.05)E[Y]=-L*.5;else if(e.tipo!='atoba'&&e.tipo!='albatroz'){c.y=-L*.12;c.vel=e.v*.7;let t=0;while(t<6&&E[Y]<-L*.4){t+=DT;yield}}
    const pe=e.tipo=='foca';naPose(b,3);b.preso=1;c.k=1.8;c.incl=1;c.h=null;b.frq=.5;b.forca=.05;if(pe){c.p=1.12;c.r=0;c.dy=-L*.07;c.incl=.2;c.wh=0;b.dob=[-.95,-.25,.1,.2];b.fd=[-.9,0,-.4];b.fe=[-.9,0,-.4]}
-   else if(e.tipo=='tart'){c.p=.1;c.r=0;c.dy=-e.f(.5,2)*L*.42;b.dob=[.5,0,0,0];b.fd=[-.1,-.1,-.25];b.fe=[-.1,-.1,-.25];b.quer=1}
+   else if(e.tipo=='tart'){c.p=o.olha?.2:.1;c.r=0;c.dy=e.f(.5,2)*L*(o.olha?.02:-.42);b.dob=[o.olha?.72:.5,0,0,0];b.fd=[-.1,-.1,-.25];b.fe=[-.1,-.1,-.25];b.quer=1}
    else if(e.tipo=='mola'){const l=rd()<.5?1:-1;c.p=0;c.r=l*(o.pe?.1:1.36);c.dy=o.pe?-L*.36:-b.wn[4]*.25;c.incl=.7;c.wh=.06*l;b.frq=.32}
    else if(e.tipo=='atoba'||e.tipo=='albatroz'){c.p=.12;c.r=0;c.dy=L*.1;const s=[-.15,0,-1.45];b.fd=s;b.fe=s;b.pm=-.55}
    else if(e.tipo=='pinguim'){c.p=.35;c.dy=-L*.13;b.dob=[.5,0,0,0];b.fd=[-.6,0,-.5];b.fe=[-.6,0,-.5]}
    else{c.p=.05;c.r=0;c.dy=eixoTopo(b)*1.6}
-   const T1=o.t||(e.tipo=='mola'?30:rd(5,11));let vira=1.5;for(let t=0;t<T1;t+=DT){if(pe&&(vira-=DT)<0){vira=rd(1.2,3);b.dol=[rd(-.75,.75),0,0,0];if(rd()<.3){const a=Math.atan2(barco().x-E[X],barco().z-E[Z]);c.h=E[H]+cl(gira(a-E[H]),-1,1)}}if(e.tipo=='mola'){E[LE]=Math.sin(E[F])*.42;const s=.9+.3*Math.sin(b.T*7);b.fd[0]=s;b.fe[0]=s}yield}
+   const T1=o.t||(e.tipo=='mola'?30:rd(5,11));let vira=1.5;for(let t=0;t<T1;t+=DT){if(pe&&(vira-=DT)<0){vira=rd(1.2,3);b.dol=[rd(-.75,.75),0,0,0];if(rd()<.3){const a=Math.atan2(barco().x-E[X],barco().z-E[Z]);c.h=E[H]+cl(gira(a-E[H]),-1,1)}}if(e.tipo=='mola'){E[LE]=Math.sin(E[F])*.42;const s=.9+.3*Math.sin(b.T*7);b.fd[0]=s;b.fe[0]=s}
+    // olha: depois do primeiro sopro a tartaruga vira a cabeça para o barco, encara, e só então sopra de novo e desce
+    if(o.olha&&e.tipo=='tart'){const v=sv(1.6,2.6,t)*sv(T1-1.2,T1-2.2,t),a=cl(gira(Math.atan2(barco().x-E[X],barco().z-E[Z])-E[H]),-1,1);b.dol=[a*v*.95,a*v*.12,0,0];b.dob[0]=.72-.3*sv(T1-1.6,T1-.4,t)+.06*Math.sin(b.T*1.3);if(t+DT*2>T1-2.6&&t<T1-2.6)b.quer=1}yield}
    b.dol=nada0;if(pe){c.dy=-L*.9;b.dob=[-.2,0,0,0];yield*esp(.9)}},
   // golfinhos na proa. Com o barco andando, seguem a onda dele; parado, brincam em volta
   *proa(b,o){solta(b);nadando(b);const{E,c,e,L}=b,l=o.lado||(rd()<.5?1:-1),k=oCasco();let ar=rd(1.5,4);const T1=o.t||60;let rx=0,rz=0,novo=0;for(let t=0;t<T1;t+=DT){const O=barco(),h=rumoB(),S=Math.sin(h),C=Math.cos(h),vb=VB.v;let tx,tz;
@@ -483,7 +485,7 @@ const BICHOS=(()=>{
   // passa devagar ao lado do barco, com a dorsal de fora
   *lado(b,o){solta(b);nadando(b);const{E,c,e,L}=b,k=oCasco(),l=o.lado||(rd()<.5?1:-1),h=o.rumo===undefined?rumoB():o.rumo,af=k.b+b.wn[3]+(o.af||1.6)+L*.06,S=Math.sin(h),C=Math.cos(h),O=barco();b.preso=1;if(b.T<.05){const d=o.longe||L*1.3;E[X]=O.x+C*l*af-S*d;E[Z]=O.z-S*l*af-C*d;E[H]=h;b.corta=1;zeraRastro(b)}c.vel=o.vel||e.v;const y=-(o.fundo===undefined?e.f(.48,2)*L*1.12:o.fundo);E[Y]=y-.6;const T1=o.t||L*4/c.vel;for(let t=0;t<T1;t+=DT){const P=barco(),dx=E[X]-P.x,dz=E[Z]-P.z,u=dx*C-dz*S;c.rumo=h+cl((l*af-u)*.12,-.35,.35);c.y=y;yield}b.preso=0},
   // tartaruga: sobe, põe a cabeça para fora, respira e desce
-  *sobe(b,o){solta(b);nadando(b);const{E,c,e,L}=b;c.pit=.55;c.vel=e.v;c.R=L;let t=0;b.frq=.45;remada(b);while(t<9&&E[Y]<-L*.35){t+=DT;remada(b);yield}yield*CENA.flutua(b,{t:o.t||rd(3.5,6)});solta(b);nadando(b);c.pit=-.6;c.vel=e.v;t=0;while(t<(o.baixo||9)&&E[Y]>alem(b)){t+=DT;remada(b);yield}c.pit=null;c.y=alem(b)},
+  *sobe(b,o){solta(b);nadando(b);const{E,c,e,L}=b;c.pit=.55;c.vel=e.v;c.R=L;let t=0;b.frq=.45;remada(b);while(t<9&&E[Y]<-L*.35){t+=DT;remada(b);yield}yield*CENA.flutua(b,{t:o.t||rd(3.5,6),olha:o.olha});solta(b);nadando(b);c.pit=-.6;c.vel=e.v;t=0;while(t<(o.baixo||9)&&E[Y]>alem(b)){t+=DT;remada(b);yield}c.pit=null;c.y=alem(b)},
   // lula: solta jatos, de costas, com os braços atrás
   *jato(b,o){solta(b);nadando(b);const{E,c,e,L}=b;const y=-(o.fundo===undefined?Math.max(.05,e.f(e.olho[0],1)*L*.62):o.fundo),T1=o.t||40;c.curva=1.6;let r=0;if(b.T<.05)E[Y]=y-(o.vem===undefined?1.8:o.vem);for(let t=0;t<T1;t+=DT){const q=(b.T*.42+b.sem)%1,j=q<.22;c.ac=j?4:.6;c.vel=j?e.v*1.9:e.v*.3;c.y=y+Math.sin(b.T*.4+b.sem)*.1;c.rumo=(o.rumo===undefined?b.sem:o.rumo)+Math.sin(b.T*.17+b.sem)*.9;E[AB]+=((j?0:.55)-E[AB])*DT*2.4;const w=Math.sin(b.T*5)*.5;b.fd=[w,-w*.6,0];b.fe=b.fd;b.fk=9;b.frq=.45;b.forca=.02;yield}},
   // manta: bate as duas asas devagar, a ponta sempre atrasada
