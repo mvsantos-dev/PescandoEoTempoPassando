@@ -14,7 +14,7 @@ const acha=(f,re,q)=>{const m=le(f).match(re);if(!m){console.log('ERRO  '+q+' mu
 const{price:preco,stars:estrelas,need}=new Function('RMUL','ESPECIES',acha('jogo.js',/^const price=.*$/m,'o preço')[0]+'\n'+acha('jogo.js',/^const need=.*$/m,'o nível')[0]+'\nreturn{price,stars,need}')(RMUL,ESPECIES);
 for(const f of['jogo.js','pesca.js'])acha(f,/Math\.min\(10,(Math\.max\(0,)?S\.combo-1\)+\*\.08/,'o prêmio da sequência');
 // quanto cada contrato paga e pede, em encontros.js
-const CONTR={};for(const k of['registro','entrega','volta','boias','mar']){const m=acha('encontros.js',new RegExp("de\\('"+k+"',\\{([^}]*)\\}"),'o contrato '+k)[1],v=c=>(m.match(new RegExp('\\b'+c+':(.*?)(?=,\\w+:|$)'))||[])[1]||'0';CONTR[k]=new Function('S','i','VIDA','return{paga:'+v('paga')+',m:'+v('m')+'}')}
+const CONTR={};for(const k of['registro','entrega','volta','boias','mar']){const m=acha('encontros.js',new RegExp("de\\('"+k+"',\\{([^}]*)\\}"),'o contrato '+k)[1],v=c=>(m.match(new RegExp('\\b'+c+':(.*?)(?=,\\w+:|$)'))||[])[1]||'0';CONTR[k]=new Function('BOATS','S','i','VIDA','const FB=()=>BOATS[S.boat].f;return{paga:'+v('paga')+',m:'+v('m')+'}').bind(null,BOATS)}
 
 // ---------- Tempo de pesca medido ----------
 // Espera até a mordida de verdade, em segundos (10, 50 e 90%): "node testes/mordida.js", média dos nove jeitos de morder.
