@@ -38,6 +38,12 @@
   if(g){c.kd=2.6;b.dob=[0,-.05,-.42,-.95];b.leq=-.35;yield*F.esp(1);c.kd=5;b.dob=[0,0,.16,.5];b.leq=.3;for(let t=0;t<.9&&b.nx[25]>b.ha[8]+.15;t+=DT)yield;F.pancada(b.nx[24],b.nx[26],E[H]+PI/2,L*.22,L*.05,5,.18);F.avisa('aoImpacto','impacto',{b,x:b.nx[24],z:b.nx[26],parte:'cauda',forca:.3,energia:9e4,v:5,t:_.T})}
   yield*CENA.respira(b,{rumo:ru,cauda:1,vel:g?3:1.5,fundo:22})};
 
+ // mergulha com a cauda para cima e fica lá embaixo, em volta de o.em() ([x,z]), sem voltar para respirar
+ CENA.caca=function*(b,o){const{E,c,e}=b;yield*CENA.respira(b,{rumo:o.rumo,vel:1.8,cauda:1,fundo:28});larga(b);while(1){const q=o.em(),x=q[0]-E[X],z=q[1]-E[Z];c.rumo=Math.atan2(x,z)+(Math.hypot(x,z)<14?1.4:0);c.vel=e.v*1.3;c.y=-28;yield}};
+ // sobe do fundo, fica de lado à flor da água, sopra devagar e, com o.boca, mastiga com a cabeça meio erguida. depois(): o que faz a seguir
+ CENA.olha=function*(b,o){const{E,c,L}=b;larga(b);F.naPose(b,3);b.preso=1;c.k=.42;c.kv=.4;c.incl=.7;c.onda=1;c.px=o.x;c.pz=o.z;c.h=o.rumo;c.p=.35;c.dy=F.eixoTopo(b)*1.3;b.frq=.22;b.forca=.05;for(let t=0;t<4;t+=DT)yield;c.k=.55;b.quer=1;
+  for(let t=0;t<o.t;t+=DT){const q=Math.min(1,t/2,(o.t-t)/2);c.p=.05+(o.boca?.2+.05*Math.sin(t*1.3):.16)*q;c.dy=F.eixoTopo(b)*(1.35+q*.9);b.boca=o.boca?Math.max(0,Math.sin(t*1.5))*.22*q:0;c.px+=Math.sin(o.rumo)*.35*DT;c.pz+=Math.cos(o.rumo)*.35*DT;if(t>o.t*.5&&!o.s2){o.s2=1;b.quer=1}yield}b.boca=0;larga(b);o.depois?o.depois():yield*F.esp(2)};
+
  // ---------- Estalos do cachalote ----------
  // Batidas secas que chegam pela madeira do casco, uma por animal que ainda fala (o.fala de 0 a 5). Com o hidrofone na água quem fala é ele (hidrofone.js); b.mudo cala
  function estala(o,dt,n,v=1){o.est=o.est||[];for(let i=0;i<n;i++){const q=o.est[i]=o.est[i]===undefined?rd(.7):o.est[i]-dt;if(q<0){o.est[i]=rd(.55,.8);if(!HIDRO.on){HIDRO._.clique(.1*v);SND.oco(.1*v,rd(-1,1));LEGENDA.diz('estalos no casco',undefined,undefined,20)}}}}
@@ -112,4 +118,55 @@
   alvo(o){if(o.ac||!o.w5||o.i<1)return null;let m=null,q=5.5+B3[S.boat].b;for(const b of o.w5){const d=K.dist(b.nx[0],b.nx[2]);if(b.nome=='empe'&&d<q+F.oCasco().zf*.2&&BICHOS.doCasco(b.nx[0],b.nx[2])<4.2&&b.nx[1]>b.ha[0]-.2){q=d;m=b}}return m?(o.al=m,{x:m.nx[0],z:m.nx[2],y:m.nx[1]+.2,t:S.boat?'Encostar o croque':'Encostar o remo'}):null},
   usa(o){if(!bem(o.al))return;SND.toc&&SND.toc(.25,0);o.al.sopra=1;K.depois(.9,()=>o.q.acorda(o,o.al))},
   fim(o){SND.cala=0}});
+ // ---------- 3. O motor chama o cachalote ----------
+ // Golfo do Alasca: chegaram em até 4 min, a até 50 m do barco, depois do barulho da hélice engatando; toque de 5 a 10 s; o som vai a 5 km, 10 em dia calmo (escholarship.org qt28z8x7tb).
+ // Crozet 61% e Kerguelen 41% das linhas atacadas; menos no inverno, e recolher rápido perde menos (fonte na ficha). São números de espinhel; no 14, no 11 e no 6 é suposição do jogo.
+ // Só nasce se o motor andou há menos de 4 minutos (LEME.calado): quem pesca fundo com o motor quieto há tempo nunca é visitado. A baleia nunca é fisgada: a linha fica leve.
+ const fundo=(o,y)=>{const B=PESCA.B;return B&&!B.fim&&B.p[1]<-y?B:null};
+ // peixe fundo emprestado para quem abre a cena pelo atalho
+ const FUNDOS=['dissostichus-mawsoni','dissostichus-eleginoides','gadus-morhua','seriola-dumerili','seriola-quinqueradiata'];
+ const empresta=(o,kg,y)=>{if(PESCA.B||!G.prova||G.st!='idle')return;const l=ESPECIES.naAgua({env:S.env,fundo:true,modos:['pesca']}).map(q=>q[0]).filter(f=>f.kg&&f.kg[1]>kg),f=FUNDOS.map(i=>l.find(f=>f.id==i)).find(f=>f)||l[0];if(f&&PESCA.prende(f.id,kg,FP.st.yaw+.35,11))o.emp=y};
+ const desce=o=>{const B=PESCA.B;if(o.emp&&B){B.p[1]=-Math.min(o.emp,B.fundo-1);B.L=Math.hypot(B.p[0],B.p[1]-2,B.p[2])+.4;o.emp=0}};
+ // rangido de porta velha: os estalos se juntam até virar um som só. k de 0 a 1
+ function range(o,dt,k,v=1){if((o.ra=(o.ra||0)-dt)<0){o.ra=.62*Math.pow(.05,k)*rd(.85,1.15);if(!HIDRO.on)HIDRO._.clique(.12*v);SND.oco((.06+.05*(1-k))*v,rd(-1,1));if(k>.8&&(o.rc=(o.rc||0)-.03)<0){o.rc=.5;SND.creak()}LEGENDA.diz(k>.6?'rangido de porta velha':'estalos no casco',undefined,undefined,9)}}
+ nova({id:'cachalote-ouve-o-motor',n:'O motor chama o cachalote',tam:'m',s:[14,50,6,32,38],onde:[13,16,14,6,11],mes:{13:[4,5,6,7,8,9,10],16:[10,11,12,1,2,3,4],14:[4,5,6,7,8,9],6:[1,2,3,4,5,6,7,8,9,10,11,12],11:[1,2,3,4,5,6,7,8,9,10,11,12]},barco:3,hora:15,linha:.35,arte:'sb '+CACHA,quando:c=>c.briga&&S.boat>0&&!!fundo(0,6)&&PESCA.B.kg>1.5&&LEME.calado<240&&c.mar<3.5,pesca:{k:[1,1,.3,.4,.7]}},{
+  ini(o){K.chama(o,CACHA);o.pr=0;empresta(o,16,16)},
+  // lado da popa ou da proa em que a linha está: é para lá que se olha
+  lado(){const B=PESCA.B;return B?Math.atan2(B.p[0],B.p[2]):FP.look.y+FP.st.yaw},
+  // ponto do mundo a d metros do casco, no rumo a. Desvia se ali não houver água
+  em(o,a,d){for(const g of[0,.35,-.35,.7,-.7,1.1,-1.1]){const x=Math.sin(a+g)*d,z=Math.cos(a+g)*d;if(K.agua(x,z,14))return[x+OFF.x,z+OFF.z,a+g]}return null},
+  f:[o=>{const a=o.q.lado()+(rd()<.5?.38:-.38),q=o.q.em(o,a,S.bl?84:58);if(!q){o.nao=1;return}o.x=q[0];o.z=q[1];o.az=q[2];o.s=rd()<.5?1:-1;o.w=K.bicho(o,CACHA,{x:o.x,z:o.z,rumo:o.az+PI/2*o.s,fundo:3,escala:rd(.95,1.05)});if(!o.w){o.nao=1;return}o.w.mudo=1;o.w.faz('respira',{rumo:o.az+PI/2*o.s,vel:1.2,depois:2})},
+   // vem: sopra duas vezes mais perto, mostra a cauda e desce em direção à linha
+   o=>{if(o.sai)return;const w=o.w,q=o.q.em(o,o.az-o.s*.12,S.bl?62:34);if(!q)return;o.x=q[0];o.z=q[1];const h=o.az+(PI/2+.3)*o.s;w.faz('posto',{em:()=>[o.x,o.z,h],vel:2.8,max:22})},
+   // achou o peixe: o tranco pesado, e a linha fica leve
+   o=>{if(o.salvo){o.q.sobe(o);return}if(o.sai)return;const B=fundo(o,0);if(!B){o.q.larga(o);return}o.tk=1.5;B.v[1]-=3.5;B.vai&&B.vai('fundo');K.treme('P');SND.oco(.5,0);SND.creak();LEGENDA.diz('um tranco pesado')},
+   o=>{if(o.rob)o.q.sobe(o)},
+   null],
+  // a linha acabou por outro motivo: ela perde o interesse e desce longe
+  larga(o){if(o.sai)return;o.sai=1;o.segura=0;if(bem(o.w)&&o.i<3)o.w.faz('respira',{rumo:o.az,vel:2,cauda:1,fundo:20});if(o.e.i<4)CENAS.diretor.pula(o.e,4)},
+  salva(o){if(o.sai)return;o.sai=o.salvo=1;o.segura=0;VIDA.ganha(4);CENAS.diretor.pula(o.e,2)},
+  // sobe à vista, de lado. Com o peixe salvo, vem ver de perto quem ganhou dela; senão mastiga e só depois mostra a cauda
+  sobe(o){const w=o.w;if(!bem(w))return;const p=o.q.em(o,o.q.lado()+(o.salvo?.25:.1)*o.s,(S.bl?50:o.salvo?15:19)+(S.boat>3?7:0));if(!p)return;o.x=p[0];o.z=p[1];const h=p[2]+PI/2*o.s,r=w.L*.5;w.E[X]=o.x-Math.sin(h)*r;w.E[Z]=o.z-Math.cos(h)*r;w.E[Y]=-9;w.E[H]=h;
+   w.faz('olha',{x:o.x,z:o.z,rumo:h,t:o.salvo?11:13,boca:o.rob,depois:()=>w.faz('respira',{rumo:h-o.s*(o.salvo?.3:.25),vel:1.5,cauda:1,fundo:22})})},
+  p(o,dt,i,u){if(!o.w)return;desce(o);const B=PESCA.B&&!PESCA.B.fim?PESCA.B:null;if(B)o.B=B;
+   // o motor puxando chama: ela vem mais depressa e volta depois
+   const m=LEME.liga>.25;if(m)o.mt=(o.mt||0)+dt;
+   if(i<2&&!o.sai){if(!B){if(o.B||o.t>4){if(/deck|mao/.test(G.st))o.q.salva(o);else o.q.larga(o)}return}
+    // peixe já em cima: ela chegou tarde
+    const y=-B.p[1];o.al=(o.al||0)+(y<3?dt:-dt*.5);if(o.al<0)o.al=0;if(o.al>1.4&&i==1){o.q.salva(o);return}}
+   if(i==0)estala(o,dt,u>.3?1:0,.35+u*.35);
+   // quanto mais fundo o peixe e mais recente o motor, mais depressa ela chega: subir a linha rápido ganha a corrida (ajuste do jogo, para caber numa briga de 2 minutos)
+   if(i==1&&!o.sai){o.pr=Math.min(1,o.pr+dt/95*(m||LEME.calado<60?1.5:1)*cl(-B.p[1]/12,.5,1.3));o.segura=1;if(o.pr>=1){o.segura=0;CENAS.diretor.pula(o.e,2);return}const k=cl((o.pr-.6)/.38,0,1);range(o,dt,k,.6+o.pr*.4);
+    // desce com a cauda para cima, virada para a linha
+    if(!o.ds&&o.pr>.55){o.ds=1;o.w.faz('caca',{rumo:Math.atan2(B.p[0]+OFF.x-o.w.E[X],B.p[2]+OFF.z-o.w.E[Z]),em:()=>{const B=PESCA.B||o.B;return[B.p[0]+OFF.x,B.p[2]+OFF.z]}})}
+    if(o.pr>.8&&(o.tb=(o.tb||0)-dt)<0){o.tb=rd(.5,1.2);SIN.bolhas(B.p[0]+OFF.x+rd(-1,1),B.p[2]+OFF.z+rd(-1,1),.5,.8);K.treme('t')}}
+   if(i==2&&o.tk>0){if(B&&(o.tk-=dt)>0){B.v[1]-=9*dt;B.stam=Math.max(B.stam,.7);if((o.tt=(o.tt||0)-dt)<0){o.tt=.3;K.treme('c');SND.creak()}}else{o.tk=0;if(B){const x=B.p[0]+OFF.x,z=B.p[2]+OFF.z;o.lx=x;o.lz=z;PESCA.rouba();SIN.anel(x,z,2.5,2.2,.8);SIN.bolhas(x,z,1.6,1.4);K.ferve(x,z,1.6,.5,.3)}o.rob=1}}
+   if(o.rob&&i==2&&o.lx!==undefined&&rd()<dt*5)SIN.bolhas(o.lx+rd(-1.5,1.5),o.lz+rd(-1.5,1.5),rd(.4,1.1),1);
+   if(i==3){if(o.rob&&!o.fm&&u>.3){o.fm=1;VIDA.ganha(6)}
+    // os restos na água chamam as aves
+    if(o.rob&&u>.15&&!o.av&&o.lx!==undefined){o.av=K.aves(o,5,o.x,o.z,{r:7,alt:7});o.av.merg=.12}}
+   // depois: o motor de novo e ela volta. Quieto, os estalos vão embora
+   if(i==4){o.mc=cl((o.mc||0)+(m?dt/6:-dt/40),0,1);if(o.mc>=1&&!o.vol&&!o.salvo&&u<.6){o.vol=1;const q=o.q.em(o,K.rumo(o.x,o.z),26);if(q&&bem(o.w)){o.w.E[X]=q[0];o.w.E[Z]=q[1];o.w.E[Y]=-13;o.w.faz('olha',{x:q[0],z:q[1],rumo:q[2]+PI/2,t:9,depois:()=>o.w.faz('respira',{rumo:q[2]+PI/2,vel:1.6,cauda:1,fundo:22})})}}
+    if(o.vol)range(o,dt,.25,.8);else estala(o,dt,u<.7?1:0,.6*(1-u))}},
+  fim(){}});
 })();

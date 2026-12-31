@@ -14,7 +14,7 @@ const LEME=(()=>{
   {v:2.2,re:.7,ta:2.2,tl:1.4,k:1.05,lenta:600,viagem:1600,cil:6,red:3,pas:4,vol:.55,z:-4.4,corte:270,leme:[0,2.6,-2.3],ferro:[.1,2,4.1]},
   {v:1.8,re:.6,ta:4.5,tl:2.6,k:1.25,lenta:450,viagem:750,cil:8,red:4,pas:4,vol:.5,z:-15,corte:180,leme:[0,6.2,-2.5],ferro:[0,5.1,9.5]}];
  const VOLTA=700,PRENDE=.07;                                      // metros do ponto de chegada até o rumo começar a voltar sozinho; velocidade em que a âncora prende (m/s)
- const L={gas:0,leme:0,roda:0};let rumo=null,preso=true,desce=false,tp=0,re=false,tre=0,andou=0,rastro=0,rpm=0,som=0,liga=0,raspou=0,dica=0,pega0=0;
+ const L={gas:0,leme:0,roda:0};let rumo=null,preso=true,desce=false,tp=0,re=false,tre=0,andou=0,rastro=0,rpm=0,som=0,liga=0,raspou=0,dica=0,pega0=0,calado=1e5;
  // na:  a pessoa está na cabine ou na ponte (bordo.js) e pilota pela roda de lá
  const na=()=>typeof BORDO!='undefined'&&BORDO.dentro,pode=()=>S.boat>0&&fpOn()&&!G.remoto,movel=()=>pode()&&!preso&&G.st!='menu';
 
@@ -75,7 +75,7 @@ const LEME=(()=>{
  function esteira(dt,B,v,s,c){const b=B.b,g=Math.abs(L.gas);rastro+=v*dt;if(g>.1&&Math.random()<dt*(3+g*9)){const p=FP.casco([rnd(-.25,.25)*b.b,0,b.za-.3]);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,rnd(.2,.4)*(1+b.b*.35),rnd(1.4,3)+v,.5+.4*g,{c:.14,vx:-s*g*.5,vz:-c*g*.5})}
   if(rastro>.5+b.b*.25&&v>.35){rastro=0;const a=lim((v-.25)*.5,.15,.85);for(const d of[-1,1]){const p=FP.casco([d*b.b*.8,0,b.za+.2]);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,.24+b.b*.12,4+v*2+b.b,a*.8,{c:.16,vx:d*c*.25,vz:-d*s*.25});const q=FP.casco([d*b.b*.55,0,b.zm+(b.zf-b.zm)*.75]);SIN.poe(SIN.ANEL,q[0]+OFF.x,q[2]+OFF.z,{r:.2+b.b*.1,c:.6,d:2.4+b.b*.3,a:a*.5,along:.8,vx:d*c*.24,vz:-d*s*.24})}}}
  // motor frio pega, trabalha em marcha lenta e cala uns segundos depois de parar
- function quadro(dt){if(!pode()){rpm=som=0;return}const m=B4[S.boat],no=NAV.remo;liga=no||!preso?1:Math.max(0,liga-dt/2.6);const al=liga>0?m.lenta+(m.viagem-m.lenta)*.34*Math.abs(L.gas):0;rpm+=(al-rpm)*(1-Math.exp(-dt/(al>rpm?.5:.35)));som+=((liga>0?1:0)-som)*Math.min(1,dt*3);
+ function quadro(dt){if(!pode()){rpm=som=0;return}const m=B4[S.boat],no=NAV.remo;liga=no||!preso?1:Math.max(0,liga-dt/2.6);calado=liga>0?0:calado+dt;const al=liga>0?m.lenta+(m.viagem-m.lenta)*.34*Math.abs(L.gas):0;rpm+=(al-rpm)*(1-Math.exp(-dt/(al>rpm?.5:.35)));som+=((liga>0?1:0)-som)*Math.min(1,dt*3);
   // com o ambiente.js, o som do motor sai de lá, com o tremor do casco e a hélice fora da água; aqui fica só o giro
   if(som>.02&&typeof AMBIENTE=='undefined'){const y=FP.st.yaw;SND.laco('motor',som*m.vol*(.55+.45*Math.abs(L.gas)),OFF.x+Math.sin(y)*m.z,OFF.z+Math.cos(y)*m.z,{rpm,cil:m.cil,red:m.red,pas:m.pas,corte:m.corte,ar:Math.abs(L.gas)*.3})}
   const B=FP.barco;if(B&&!preso)SND.laco('corre',lim(Math.hypot(B.vx-B.wx,B.vz-B.wz)*.3,0,.8))}
@@ -89,4 +89,4 @@ const LEME=(()=>{
  const alvos=no=>{if(!pode())return[];if(na())return[[no?'vara':'leme',BORDO.timao()]];const m=B4[S.boat],e=B3[S.boat].eye;return[no?['vara',[e[0]+.52,e[1]-.72,e[2]+.5]]:['leme',m.leme],...(no&&(preso||desce||NAV.vel<1.2)?[['ancora',m.ferro]]:[])]};
  // mudou de lugar ou de barco: começa preso
  function zera(){L.auto=null;preso=true;desce=false;L.gas=L.leme=L.roda=0;tp=tre=0;re=false;rumo=null;casB=-1}
- return{pode,modo,ancora,fisica,anda,quadro,desenha,descanso,alvos,zera,fundo,bate,casca,L,B4,get movel(){return movel()},get preso(){return pode()&&preso},get desce(){return desce},get gas(){return L.gas},get leme(){return L.leme},get andou(){return andou},get rpm(){return rpm},get liga(){return som}}})();
+ return{pode,modo,ancora,fisica,anda,quadro,desenha,descanso,alvos,zera,fundo,bate,casca,L,B4,get movel(){return movel()},get preso(){return pode()&&preso},get desce(){return desce},get gas(){return L.gas},get leme(){return L.leme},get andou(){return andou},get rpm(){return rpm},get liga(){return som},get calado(){return calado}}})();
