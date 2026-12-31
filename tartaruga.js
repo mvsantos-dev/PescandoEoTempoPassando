@@ -67,7 +67,7 @@ if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist
   q.wh+=(cl(g*1.3,-.8,.8)-q.wh)*Math.min(1,dt*2.2);q.h+=q.wh*dt;q.v+=((d>.3?v:v*d/.3)-q.v)*Math.min(1,dt*.9);const nx=q.x+Math.sin(q.h)*q.v*dt,nz=q.z+Math.cos(q.h)*q.v*dt;if(K(nx,nz)>.55||K(nx,nz)>K(q.x,q.z)){q.x=nx;q.z=nz}
   const vy=cl((y-q.y)*.8,-q.vd,q.vd);q.y+=vy*dt;q.p+=(-vy*.7-q.p)*Math.min(1,dt*2);q.fo=cl(q.v/.8,.15,1);q.r=-q.wh*.35}
  // o barco balança e gira: parada ao lado, ela é empurrada para fora em vez de entrar no casco
- const afasta=(q,m,dt)=>{const K=BICHOS.doCasco,e=m-K(q.x,q.z);if(e<=0)return;const n=Math.atan2(K(q.x+.2,q.z)-K(q.x-.2,q.z),K(q.x,q.z+.2)-K(q.x,q.z-.2)),k=e*Math.min(1,dt*5);q.x+=Math.sin(n)*k;q.z+=Math.cos(n)*k};
+ const afasta=(q,m,dt)=>{const K=BICHOS.doCasco,j=K(q.x,q.z),e=m-j;if(e<=0)return;const n=j>.05?Math.atan2(K(q.x+.2,q.z)-K(q.x-.2,q.z),K(q.x,q.z+.2)-K(q.x,q.z-.2)):Math.atan2(q.x-OFF.x,q.z-OFF.z),k=e*Math.min(1,dt*5);q.x+=Math.sin(n)*k;q.z+=Math.cos(n)*k};
  const boia=(q,dt,k)=>{q.bo+=(k-q.bo)*Math.min(1,dt*1.5)};
  // o casco na flor d'água deixa um risco: é por ele que se segue a tartaruga de longe
  const risca=(o,dt)=>{const q=o.em;if((o.ri=(o.ri||0)-dt)>0||q.v<.2)return;o.ri=.55;SIN.anel(q.x-Math.sin(q.h)*.3,q.z-Math.cos(q.h)*.3,.75,1.9,.55)};
@@ -83,7 +83,9 @@ if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist
  const vai=(o,m)=>{o.m=m;o.tm=0;o.w=null};
  function embora(o,como){if(o.m=='vai')return;o.em.firme=0;o.como=o.como||como;o.em.vd=.45;foge(o);vai(o,'vai');o.nv=0;pula(o,2)}
  // o barco vem andando em cima dela: mergulha antes do casco chegar e segue por baixo
- const foge2=o=>{o.em.vd=1.1;embora(o,'passou');o.nv=2;o.ur=o.t-9;SIN.redemoinho(o.em.x,o.em.z,.5,1)},atropela=q=>NAV.vel>.55&&BICHOS.doCasco(q.x,q.z)<1.6+NAV.vel*2.8;
+ const foge2=o=>{o.em.vd=1.1;embora(o,'passou');o.nv=2;o.ur=o.t-9;SIN.redemoinho(o.em.x,o.em.z,.5,1)},
+  // quanto o casco se aproxima dela, em m/s: o mesmo ponto medido contra o casco de antes e o de agora
+  atropela=(o,q,dt)=>{const K=BICHOS.doCasco,g=o.ga;if(g&&dt>0)o.ap=(o.ap||0)+((g[2]-K(g[0],g[1]))/dt-(o.ap||0))*Math.min(1,dt*3);const k=K(q.x,q.z);o.ga=[q.x,q.z,k];return o.ap>.5&&k<1.6+o.ap*2.8};
  const pula=(o,n)=>{if(o.i<n)CENAS.diretor.pula(o.e,n)};
 
  // ---------- O que a linha faz com ela ----------
@@ -131,7 +133,7 @@ if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist
    o=>{if(o.m!='rede'&&o.m!='descansa')embora(o,'passou')},
    null],
   p(o,dt){const q=o.em,b=o.a;if(!q||!vivo(b))return;o.tm+=dt;const I=isca(),ix=I?I.x+OFF.x:o.x,iz=I?I.z+OFF.z:o.z,di=Math.hypot(ix-q.x,iz-q.z);marca(o);
-   if(/sobe|ronda|passa|lado/.test(o.m)&&o.t>1&&atropela(q))foge2(o);
+   if(/sobe|ronda|passa|lado/.test(o.m)){if(atropela(o,q,dt)&&o.t>1)foge2(o);else afasta(q,.95,dt)}
    if(o.m=='sobe'){// o sinal: a cabeça fora da água, um sopro forte e o olhar na isca
     if(o.tm<1)return;q.y+=cl(.02-q.y,-.6,.6)*dt*1.1;boia(q,dt,q.y<.7?1:0);if(q.y<.55&&!o.n0){o.n0=1;respira(o,.85);SIN.bolhas(q.x,q.z,.5,1)}if(o.n0==1&&o.t-o.ur>6.5){o.n0=2;respira(o,.7)}
     const a=o.velha?Math.atan2(OFF.x-q.x,OFF.z-q.z):Math.atan2(ix-q.x,iz-q.z);q.h+=cl(gira(a-q.h),-1,1)*Math.min(1,dt*.55);q.fo=.2;q.v=0}
