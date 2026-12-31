@@ -1,5 +1,5 @@
 // Acontecimentos com bicho grande (GRANDES): orcas, baleias, tubarões, lulas e o resto de docs/bichos-grandes.md.
-// Este arquivo tem a base: os movimentos novos do corpo, a agenda e as ferramentas. As cenas ficam em orcas.js, fundo.js, baleias.js, costeiros.js e perto.js.
+// Este arquivo tem a base: os movimentos novos do corpo, a agenda e as ferramentas. As cenas ficam em orcas.js, fundo.js, baleias.js, costeiros.js, perto.js e raros.js.
 //   GRANDES.nova({id,n,tam,s,onde,quando,pesca,pede,...},cena)  registra um acontecimento. Não entra na conta dos 48 (eventos.js)
 //   passo(dt)  a agenda     chama(id,q)  começa um agora     ?grande=id no endereço (com &d= &hora= &mes= &regiao= &barco=)
 // Nada de texto avisando: o mar mostra antes. O que o bicho faz vem do estudo; tempos, distâncias e forças são ajuste do jogo.

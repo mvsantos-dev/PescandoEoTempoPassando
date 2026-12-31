@@ -1,6 +1,6 @@
 // Grandes encontros da noite, em volta do barco (GRANDES, veja grandes.js): a roda dos golfinhos e os filhotes de tartaruga que vêm para a luz.
 // O estudo com as fontes está em docs/bichos-grandes.md. Tempos, distâncias e tamanhos sem fonte no comentário são ajuste do jogo.
-{const{cena,chama,ouve,depois,treme,rampa,vol,gotas,dist,rumo,ferve,agua,bicho,deriva,alto}=CENAS.kit,{rd,cl}=GRANDES,PI=Math.PI,NOITE=c=>c.hora>19.5||c.hora<4.5;
+{const{cena,chama,ouve,depois,treme,rampa,vol,gotas,dist,rumo,ferve,agua,bicho,alto}=CENAS.kit,{rd,cl}=GRANDES,PI=Math.PI,NOITE=c=>c.hora>19.5||c.hora<4.5;
  const motor=()=>S.boat>0&&LEME.liga>.1&&Math.abs(LEME.L.gas)>.12,mexe=()=>motor()||NAV.vel>.7,isca=()=>['sink','nibble','bite'].includes(G.st)&&PESCA.on?PESCA.alvo:null;
 
  // ---------- A roda da noite ----------
@@ -8,12 +8,12 @@
  // Aqui o ciclo dura meio minuto e só oito têm corpo: o resto é sopro, anel e luz. Barco no meio e peixe grande na borda são ideia do jogo.
  const ROT='stenella-longirostris',N=20;
  GRANDES.nova({id:'roda-da-noite',n:'A roda da noite',tam:'m',s:[26,24,62,34,24],onde:[4,8,11,12],hora:22,h:1.4,arte:'NBsb '+ROT,quando:c=>NOITE(c)&&c.vento<9&&c.chuva<.4&&c.prof>9,pesca:{k:[1.1,1.25,1.35,1.2,1]}},{
-  ini(o){chama(o,ROT);o.x=OFF.x;o.z=OFF.z;o.az=rd(2*PI);o.r=Math.max(13,B3[S.boat].zf+8);o.l=1;o.foi=0;o.luz=0;o.cardume={x:o.x,z:o.z,p:5,r:8,q:.35}},
+  ini(o){chama(o,ROT);o.x=OFF.x;o.z=OFF.z;o.az=rd(2*PI);o.r=Math.max(13,B3[S.boat].zf*1.15+9);o.l=1;o.foi=0;o.luz=0;o.cardume={x:o.x,z:o.z,p:5,r:8,q:.35}},
   f:[o=>{if(![0,1,2,3,4,5,6,7].every(i=>agua(Math.sin(i*.785)*o.r*1.25,Math.cos(i*.785)*o.r*1.25,4)))o.nao=1},
    // chegam de um lado só e fecham a volta
    o=>{for(let i=0;i<8;i++){const a=o.az+(i-3.5)*.2,d=o.r+16+i%3*3,b=bicho(o,ROT,{x:o.x+Math.sin(a)*d,z:o.z+Math.cos(a)*d,rumo:a+PI/2,fundo:1.7});if(!b)continue;b.i=i;roda(o,b,2.6)}},
    null,null,o=>{if(!o.foi)parte(o,0)}],
-  p(o,dt,i,u){const c=deriva(.4);o.x+=c.vx*dt;o.z+=c.vz*dt;const Q=o.cardume;Q.x=o.x;Q.z=o.z;
+  p(o,dt,i,u){o.x+=(OFF.x-o.x)*dt*.12;o.z+=(OFF.z-o.z)*dt*.12;const Q=o.cardume;Q.x=o.x;Q.z=o.z;
    if(!o.foi){Q.r=i<1?8-3*u:i<2?5-2*u:3;Q.q=i<1?.35+.25*u:.6+.4*Math.min(1,i-1+u);Q.p=i<2?5-1.5*u:3.2}else Q.r=Math.min(14,Q.r+dt*.8),Q.q=Math.max(0,Q.q-dt*.03);
    o.luz+=((i<4&&!o.foi?.55:0)-o.luz)*dt*.25;FP.EFE.bio=o.luz;
    if(!o.foi)ferve(o.x+Math.sin(o.t*.3)*2.5,o.z+Math.cos(o.t*.3)*2.5,4,rampa(o,[.12,.35,.6,.45,.1]),dt,.02);
