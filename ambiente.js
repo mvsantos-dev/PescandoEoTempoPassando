@@ -99,7 +99,7 @@ const AMBIENTE=(()=>{
  function vozes(dt){const h=S.hour,d=dia(h),n=1-d,ch=1-.85*sv(.1,.6,sky.r),ve=1-.6*sv(6,13,WIND.sp),H=MAR.total(),g=perto(p=>VERDE[p.t]);
   const L=D=>vol(D,30)*Math.exp(-D/170)*ch*ve,cig=d*sv(9,11,h)*(1-sv(16.5,18,h))*(E.id=='rio'||E.id=='lago'?1:.8);
   posto('cigarra',g,D=>L(D)*cig,dt);posto('grilo',g,D=>L(D)*n*1.1,dt);
-  if(SND.cala>.25)return;
+  if(SND.cala>.25||SND.fora.ar>.5)return;
   if((ta-=dt)<0){const q=d*(.25+alvorada(h))*ch;ta=q>.03?rnd(1.6,5)/q:6;const p=q>.03&&algum(p=>VERDE[p.t]&&p.d<170);if(p){const i=p.t=='mangue'?pick([0,3,3,1]):pick([0,1,2]);const x=p.x+rnd(-7,7),z=p.z+rnd(-7,7);ouve(x,z,D=>canto(vol(D,30)*Math.exp(-D/170)*2,i))}}
   if((ts-=dt)<0){const q=n*ch*(.5+.9*sky.mol+.6*(sky.r>.02?1:0));ts=q>.05?rnd(1.2,4.2)/q:6;const p=q>.05&&algum(p=>VERDE[p.t]&&p.d<120);if(p){const i=p.t=='brejo'?pick([0,0,1]):pick([0,1,2]);const x=p.x+rnd(-6,6),z=p.z+rnd(-6,6);ouve(x,z,D=>sapo(vol(D,26)*Math.exp(-D/130)*2.2,i))}}
   // gamboa: a água entra e sai das raízes; com a maré baixa a lama estala
@@ -112,7 +112,7 @@ const AMBIENTE=(()=>{
  // A onda de longe vem em grupos. Cada série tem de 3 a 7 arrebentações, cresce até a do meio e passa; o intervalo até a próxima nunca é igual
  function barra(dt){if((ser.t-=dt)>0)return;const m=MAR.m,T=clamp(m.t||8,6,14);if(ser.n<=0){ser.n=ser.m=3+(rnd(5)|0);ser.t=rnd(9,38);return}
   const u=(ser.m-ser.n+.5)/ser.m;ser.n--;ser.t=ser.n?T*rnd(.8,1.25):rnd(9,38);const p=algum(p=>p.mar>.3&&(p.t=='areia'||p.t=='pedra'||p.t=='quebra'));if(!p)return;
-  const f=sv(.08,1.5,Math.hypot(m.h,m.h2||0)*m.ser*p.mar)*(.45+.55*Math.sin(u*PI));if(f<.03)return;const x=p.x+rnd(-14,14),z=p.z+rnd(-14,14);ouve(x,z,D=>SND.rebenta(vol(D,p.t=='quebra'?55:40)*f*(p.t=='pedra'?.8:1)))}
+  const f=sv(.08,1.5,Math.hypot(m.h,m.h2||0)*m.ser*p.mar)*(.45+.55*Math.sin(u*PI));if(f<.03||SND.fora.mar>.5)return;const x=p.x+rnd(-14,14),z=p.z+rnd(-14,14);ouve(x,z,D=>SND.rebenta(vol(D,p.t=='quebra'?55:40)*f*(p.t=='pedra'?.8:1)))}
 
  // ---------- Porto e trapiche ----------
  let obra=null,to=0,cabo=null,mot=null;

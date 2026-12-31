@@ -34,6 +34,11 @@ const TATO=(()=>{
   q(){treme([260]);estalo(3200,1);soco(320,50,.28,.9,.02)},                                           // perdeu o peixe
   v(){treme([50,60,50,60,180]);[392,523,659].forEach((f,i)=>soco(f,f,.16,.5,i*.11))},                // pegou
   U(){treme([20,180,30,150,40,120,60,90,80]);soco(60,90,3,.55*som,0,'triangle',2.2)},                 // o mar ergue o barco e não para: cada vez mais junto
+  // ---------- A noite que dá medo ----------
+  h(){estalo(1500,.5);soco(560,1050,.06,.4,.012,'sine',.006)},                                         // um pingo. Só se ouve, na mão: não vibra
+  u(){treme([26]);soco(128,74,.18,.7,0,'triangle',.006)},                                              // encostou no casco, por baixo
+  y(){treme([12,26,7]);soco(205,88,.07,.5,.01);sopro(850,280,.06,.35)},                                // ventosa pegando
+  m(){treme([18,150,24,130,32,110,42,90,54,70,70]);soco(92,120,1.7,.5*som,0,'triangle',1.2);sopro(210,160,1.6,.22,0,4,.9)}, // aperto lento: a borda cedendo
   z(){treme([1,300,260,60,140]);soco(90,30,1,.9,.3,'sine',.25)},                                       // a água some: um nada, e o corpo cai
   // ---------- Pesca nova: cada bicho bate de um jeito ----------
   t(){treme([16]);const v=varia(.12);soco(235*v,150*v,.035,.6);estalo(2300*v,.28)},                    // corvina: batidinha seca

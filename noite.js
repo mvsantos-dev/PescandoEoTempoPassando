@@ -11,7 +11,7 @@
 // FP.lampiao({k,dx,dy,dz})   força e lugar da luz do lampião, em metros a partir dele. Volta sozinho em 2 s
 // FP.EFE.mexe                [x,z,raio,força]: onde alguma coisa empurra a água (mundo). Só ali, na espuma e no casco o plâncton (FP.EFE.bio, até 0,12) acende
 // FP.prende(k,{t,leva:[dx,dz]})   0 a 1: o barco para, e nem remo nem motor o tiram do lugar. leva: o quanto ele escorrega preso (m, mundo)
-// FP.apaga()                 desliga tudo na hora, sem resto
+// FP.apaga()                 desliga tudo na hora, sem resto, e devolve os sons do mundo (SND.some, SND.dentroDele)
 //
 // Custa zero desligada: os programas da placa são outros (NOITE), montados um por quadro na primeira vez ou por NOITE.chama(), e só entram em uso enquanto há o que mostrar.
 // Cores, tempos e distâncias: ajuste do jogo, escolhidos pelo contraste contra uma silhueta preta (#0b090c): névoa 2,6, miolo 3,9, relâmpago 7,7.
@@ -126,7 +126,7 @@ float lampada(float d){float w=clamp(1.-d*d*d*d*${(1/ALC**4).toFixed(7)},0.,1.);
  // cima e giro: em quantos segundos a mão que o segura deixaria a água levá-lo (a rigidez de cada casco vem de casco.js). nivel: quanto ele é mantido em pé, que casco erguido da água perde o apoio. lado e mola: por segundo e por segundo ao quadrado. Ajuste do jogo
  const PRESO={cima:3.5,giro:1.4,nivel:1.2,lado:6,mola:9};
 
- function apaga(){zera();Object.assign(pr,{k:0,a:0,b:0,t:1,d:1,v:0,lx:0,lz:0,ax:0,az:0,s:0});Object.assign(lam,{k:1,x:0,y:0,z:0,ak:1,ax:0,ay:0,az:0,q:0});ra.L=[];ra.k=0;if(typeof NEVOA!='undefined')for(const f of B)NEVOA.tira(f);B=[];if(estado()){E.breu=0;E.bio=0;E.mexe=null;Object.assign(E.nev,{k:0,luz:0,c:COR.nevoa.slice()})}}
+ function apaga(){zera();Object.assign(pr,{k:0,a:0,b:0,t:1,d:1,v:0,lx:0,lz:0,ax:0,az:0,s:0});Object.assign(lam,{k:1,x:0,y:0,z:0,ak:1,ax:0,ay:0,az:0,q:0});ra.L=[];ra.k=0;if(typeof SND!='undefined'&&SND.some){SND.some(null);SND.dentroDele(0)}if(typeof NEVOA!='undefined')for(const f of B)NEVOA.tira(f);B=[];if(estado()){E.breu=0;E.bio=0;E.mexe=null;Object.assign(E.nev,{k:0,luz:0,c:COR.nevoa.slice()})}}
  
  // ---------- Ver sem esperar ----------
  // ?ar=nevoa | clarao | queda | prende | sons, com &barco= &regiao= &hora= &k= &alto= &luz=. Um cone preto de 9 m a 24 m faz as vezes do bicho; com &caixas, três caixas pretas de 2 x 4 m a 10, 20 e 40 m. Nada é gravado
