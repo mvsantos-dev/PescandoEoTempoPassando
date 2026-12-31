@@ -244,7 +244,8 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  const q={n:0,s:0,a:0,t:0,b:0,v:0};let zoom=1,lean_s=0,lastY=0,rope=new Rope(15),fita=new Rope(8),hand={P:[0,0,0],D:[0,0,1],k:[0,0,0]},fl=null,cent=null,fauna=null,faT=14;const agua=(x,z)=>oc.agua(x,z),height=(x,z)=>oc.agua(x,z).y;
  // Uma vez por quadro: o que é só aparência e a conta do mar, em fatias
  // a serra e a outra margem mudam devagar: refaz a imagem de longe um pouco por quadro
- function longe(){if(TERRA.on&&TERRA.horizonte((leve?5:low>2?16:40)*(TERRA.longe>250?4:1))){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pano);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,TERRA.imagem)}}
+ // na chegada vai até quatro vezes mais depressa, mas só enquanto couber em 1,6 ms: o rascunho já está na tela
+ function longe(){if(!TERRA.on)return;const n=leve?5:low>2?16:40,t=performance.now();let k=TERRA.longe>250?4:1,v;do v=TERRA.horizonte(n);while(!v&&--k&&performance.now()-t<1.6);if(v){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pano);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,TERRA.imagem)}}
  let comeco=0;function quadro(dt){if(!ok)return;comeco=performance.now();corpo(dt);LEME.quadro(dt);ACHADO.quadro(dt);longe();LUGAR.step(dt);SIN.step(dt);BICHOS.quadro(dt);CENAS.quadro(dt);CENARIO.quadro(dt);NEVOA.quadro(dt);luzPasso(dt);bancoPasso(dt);lampadas(dt);borrifo(dt);oc.trabalha(dt);
   // a atenção fecha na boia: a vista aproxima um pouco com a linha na água e mais no beliscão
   zoom+=((NAMAO.on?NAMAO.zoom:PESCA.on?PESCA.I?.8:1:G.st=='nibble'||G.st=='bite'?.74:G.st=='sink'?.88:1)-zoom)*Math.min(1,dt*2.2);
