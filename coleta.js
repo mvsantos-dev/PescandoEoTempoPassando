@@ -31,7 +31,7 @@ const COLETA=(()=>{
  const puxa=(f,kg)=>Math.min(9,2.2+Math.min(f,60)/12+kg*.12);
  // o covo trabalha sozinho, por isso o bicho dele vale menos, nunca mais do que se paga no lugar e nunca mais que TETO de um peixe médio dali (ECON.ref): sem isso, no Ártico, puxar o covo a cada minuto rendia 5 vezes a pesca.
  // Peixe que entra é pequeno: vale no máximo como um incomum. Ajuste do jogo
- const TETO=.5,valor=(sp,env)=>Math.min(Math.min(sp.v,ENVS[env].v)*.7*(sp.modo=='pesca'?Math.min(1,2/RMUL[sp.r]):1),ECON.ref(env)*TETO/RMUL[sp.r]);
+ const TETO=.46,valor=(sp,env)=>Math.min(Math.min(sp.v,ENVS[env].v)*.7*(sp.modo=='pesca'?Math.min(1,2/RMUL[sp.r]):1),ECON.ref(env)*TETO/RMUL[sp.r]);
  // Catação: só na maré baixa e encostado. Cada pedra dá 3 por dia do jogo
  const POR=3;
  // Visor: de quanto em quanto tempo passa um bicho e quem é. Os de só olhar aparecem bem mais do que na natureza, senão ninguém os veria

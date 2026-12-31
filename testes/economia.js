@@ -19,12 +19,12 @@ const CONTR={};for(const k of['registro','entrega','volta','boias','mar']){const
 // ---------- Tempo de pesca medido ----------
 // Espera até a mordida de verdade, em segundos (10, 50 e 90%): "node testes/mordida.js", média dos nove jeitos de morder.
 const ESPERA=[11,24,56];
-// Briga: a luta() de testes/briga.js com o equipamento certo, 284 espécies, 5 brigas de cada por jogador (4.260). Para medir de novo: node testes/economia.js --mede (uns 3 minutos).
+// Briga: a luta() de testes/briga.js com o equipamento certo, 284 espécies, 5 brigas de cada por jogador (4.260), no nível padrão. O iniciante é o de testes/estilos.js: quem nunca pescou e ainda erra o freio e o lado da vara. Para medir de novo: node testes/economia.js --mede [jogador] (uns 3 minutos).
 // [captura %, e segundos em 10, 50 e 90% das capturas, mais os segundos de quem perde] por raridade e por terço do tamanho sorteado
 const BRIGA={
- iniciante:[[[94,7,10,15,10],[81,7,10,18,8],[86,9,11,20,9]],[[69,10,15,21,9],[46,12,19,32,10],[31,10,20,33,18]],[[29,14,20,29,22],[10,16,21,42,45],[7,17,29,87,59]],[[2,20,46,46,77],[0,20,46,46,81],[0,20,46,46,70]],[[2,51,51,51,113],[0,51,51,51,180],[0,51,51,51,176]]],
- mediano:[[[100,7,11,16,10],[100,8,12,24,10],[100,10,13,24,10]],[[100,11,17,31,20],[97,13,22,39,22],[99,14,30,64,11]],[[97,17,29,68,46],[98,24,55,142,32],[93,33,79,159,77]],[[92,30,80,217,156],[79,62,133,306,87],[83,62,134,356,321]],[[77,84,139,260,32],[81,87,201,373,38],[68,101,272,368,73]]],
- bom:[[[100,8,11,17,10],[100,8,12,22,10],[100,10,13,22,10]],[[100,11,16,29,20],[100,13,21,37,20],[100,14,28,50,20]],[[98,16,26,63,14],[100,23,46,104,30],[99,33,63,126,113]],[[97,29,67,180,164],[95,50,117,284,42],[94,58,129,269,94]],[[100,85,122,260,90],[100,83,175,347,90],[96,101,213,418,236]]]};
+ iniciante:[[[99,7,10,16,5],[94,8,11,17,2],[95,9,12,20,4]],[[85,11,17,30,6],[85,15,24,42,7],[87,13,32,60,23]],[[80,19,33,75,16],[83,28,55,142,58],[81,33,84,168,73]],[[76,32,84,252,49],[63,63,139,309,76],[52,79,183,316,55]],[[61,92,197,440,83],[39,92,376,704,149],[48,276,352,540,109]]],
+ mediano:[[[100,7,11,17,10],[97,8,12,22,3],[100,10,13,24,10]],[[99,11,19,29,3],[100,14,25,38,22],[99,15,30,62,37]],[[97,18,31,71,3],[97,27,50,138,89],[98,37,75,158,38]],[[96,33,75,206,14],[88,55,131,297,84],[95,66,143,314,256]],[[82,71,192,340,86],[87,87,269,431,119],[74,117,314,508,216]]],
+ bom:[[[100,8,11,18,10],[100,8,12,21,10],[100,10,13,25,10]],[[100,11,19,29,20],[100,14,24,35,20],[100,15,29,52,20]],[[99,17,29,58,18],[98,26,47,108,59],[100,33,62,147,113]],[[99,29,67,164,224],[98,58,115,256,302],[90,50,139,267,119]],[[95,80,133,273,198],[100,78,159,372,90],[96,92,243,381,305]]]};
 // fração das mordidas que a pessoa fisga, calma perto de bicho grande e quanto cumpre de um contrato. O "bom" de testes/mordida.js prende 100%; os outros dois são estimados
 const JOG={iniciante:{fis:.55,calma:.65,cumpre:.6,acima:.15},mediano:{fis:.85,calma:.85,cumpre:.85,acima:.3},bom:{fis:.98,calma:.95,cumpre:.95,acima:.5}};
 const entre=(R,[a,b,c])=>{const u=R();return u<.1?a*(.8+2*u):u<.5?a+(b-a)*(u-.1)/.4:u<.9?b+(c-b)*(u-.5)/.4:c*(1+(u-.9)*3)};
@@ -32,7 +32,7 @@ const entre=(R,[a,b,c])=>{const u=R();return u<.1?a*(.8+2*u):u<.5?a+(b-a)*(u-.1)
 const T={joga:9,guarda:7,solta:13,vende:20,viaja:14,foto:8.5};
 // o que passa sem ninguém chamar, medido por "node testes/eventos.js 200": um pequeno a cada 8 min, um médio a cada 17, um enorme a cada 3,2 h; visita de bicho grande a cada 260 a 520 s (cenas.js)
 const PASSA=[['p',480],['m',1020],['g',11520]];
-if(process.argv[2]=='--mede'){const B=require('./briga.js'),o={};B.FISH.filter(f=>f.modo=='pesca'||f.modo=='solta').forEach((s,i)=>{if(s.kg&&!s.cm)return;for(let k=0;k<5;k++)for(const[n,jog]of[['iniciante','solta 0.4'],['mediano','mediano'],['bom','bom']]){const r=B.mk(i*31+k*7919),q=Math.pow((k+r())/5,1.47);let x;try{x=B.EST.luta({sp:s.id,kg:B.ESPECIES.peso(s,q),jog,rnd:r})}catch(e){continue}((((o[n]=o[n]||{})[s.r]=o[n][s.r]||{})[q<.34?0:q<.67?1:2]=o[n][s.r][q<.34?0:q<.67?1:2]||[]).push([x.fim=='pegou',x.t]))}});
+if(process.argv[2]=='--mede'){const B=require('./briga.js'),o={};B.FISH.filter(f=>f.modo=='pesca'||f.modo=='solta').forEach((s,i)=>{if(s.kg&&!s.cm)return;for(let k=0;k<5;k++)for(const[n,jog]of[['iniciante','iniciante'],['mediano','mediano'],['bom','bom']].filter(j=>!process.argv[3]||j[0]==process.argv[3])){const r=B.mk(i*31+k*7919),q=Math.pow((k+r())/5,1.47);let x;try{x=B.EST.luta({sp:s.id,kg:B.ESPECIES.peso(s,q),jog,rnd:r})}catch(e){continue}((((o[n]=o[n]||{})[s.r]=o[n][s.r]||{})[q<.34?0:q<.67?1:2]=o[n][s.r][q<.34?0:q<.67?1:2]||[]).push([x.fim=='pegou',x.t]))}});
  for(const n in o)for(const r in o[n])console.log(n,'raridade',r,[0,1,2].map(q=>{const l=o[n][r][q]||[],g=l.filter(x=>x[0]).map(x=>x[1]);return Math.round(g.length/l.length*100)+'% '+[.1,.5,.9].map(p=>Math.round(Q(g,p))).join('/')+' perde '+Math.round(Q(l.filter(x=>!x[0]).map(x=>x[1]),.5))}).join(' | '));process.exit()}
 
 // ---------- Um jogador de mentira ----------

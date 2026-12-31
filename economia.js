@@ -70,7 +70,7 @@ const ECON=(()=>{
 
  // ---------- Quatro caminhos ----------
  // Venda está no mercado. Os outros três usam a mesma régua: ref(lugar). Repetir a mesma espécie rende cada vez menos e volta com as horas jogadas
- const P={esp:.77,roda:.7,rec:1.1,obs:.47,foto:[.12,.55,1.2],gig:1.5,cena:{p:.18,m:.4,g:.7},apoio:.08,enco:.8,volta:1},
+ const P={esp:.77,roda:.7,rec:1.1,obs:.47,foto:[.12,.55,1.2],gig:1.5,cena:{p:.18,m:.4,g:.7},apoio:.08,enco:.8,volta:.65},
   ME={chao:.35,livre:2,fundo:4,volta:36},MO={chao:.06,livre:1,fundo:1.4,volta:44},MG={chao:.2,livre:1,fundo:2,volta:44},MR={chao:.15,livre:1,fundo:1.2,volta:36};
  const valeEsporte=(sp,q,e)=>ref(e)*P.esp*(.55+.9*q)*[.85,1,1.25,1.7,2.4][sp.r];
  // devolvido e fotografado. A rodada é de cinco peixes, contra a melhor soma da própria pessoa: sem prazo e sem mais ninguém
