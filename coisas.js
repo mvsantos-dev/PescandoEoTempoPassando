@@ -1,20 +1,34 @@
 // Coisas grandes que boiam ou passam (COISAS): navio, contêiner, boias, destroços, gelo, barco em apuros e resto de naufrágio.
 // E tudo que é névoa (NEVOA): fumaça, sopro, borrifo, coluna de vapor, luz de sinalizador. As posições são do mundo, como em sinais.js.
 const NEVOA=(()=>{
- let L=[],pr=null,va,vb,ctx0=null,buf=new Float32Array(0);const MAX=620;
+ let L=[],F=[],pr=null,pf,va,vf,vb,ctx0=null,buf=new Float32Array(0),feito=0,nb=0,nt=0;const MAX=620;
  // p: lugar no mundo [x,y,z]; v: velocidade; r: raio (m); dr: cresce por segundo; d: duração; a: força (0 a 1); c: cor; em: luz própria; g: gravidade; ar: quanto o vento leva (0 a 1); ach: achata (menor que 1 fica deitada, como banco de neblina); fixo: não se move sozinho nem some, quem pôs manda
  const sopra=(x,y,z,o)=>{if(L.length>=MAX)L.shift();const n={x,y,z,vx:0,vy:0,vz:0,r:.5,dr:.4,d:2,a:.6,c:[1,1,1],em:0,g:0,ar:.5,t:0,s:Math.random()*9,...o};L.push(n);return n};
+ // fita: coluna ou faixa contínua, sempre de frente para a câmera e com transparência de verdade (o resto da névoa é feito de pontinhos). p: [[x,y,z,raio,força]...]. oco 1: tubo, mais denso na borda; oco 0: borda solta, como nuvem. Fica até tira(f); quem pôs muda os pontos
+ const fita=o=>{const f={p:[],c:[.5,.5,.5],oco:0,s:Math.random()*9,...o};F.push(f);return f},tira=f=>{F=F.filter(q=>q!=f)};
  function quadro(dt){for(const n of L){n.t+=dt;if(n.fixo)continue;n.r+=n.dr*dt;const k=Math.min(1,n.ar*dt);n.vx+=(WIND.x-n.vx)*k;n.vz+=(WIND.z-n.vz)*k;n.vy-=n.g*dt;if(n.g<=0)n.vy*=1-k*.6;n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt}L=L.filter(n=>n.t<n.d&&(n.y>-3||n.fixo))}
  const VS=P=>`#version 300 es
 precision highp float;in vec3 p;in vec2 q;in vec3 c;in vec3 i;${P}out vec2 uv;out vec3 cc,f;void main(){uv=q;cc=c;f=i;gl_Position=proj(p);}`;
- const FS=C=>C+`in vec2 uv;in vec3 cc,f;out vec4 o;void main(){float r=length(uv);if(r>1.)discard;float m=f.x*smoothstep(1.,.15,r+(ns(uv*2.6+f.z)-.5)*.7);if(m<by(gl_FragCoord.xy)*.92+.04)discard;vec3 k=mix(cc*(lit*.86+sunC*sunI*(.12+.1*uv.y)),cc,clamp(f.y,0.,1.));o=vec4(outc(k+flash*.2).rgb,1.);}`;
- function prepara(x){ctx0=x;const{gl,prog,PROJ}=x;pr=prog(VS(PROJ),FS(x.comum));va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);let o=0;for(const[n,s]of[['p',3],['q',2],['c',3],['i',3]]){const l=gl.getAttribLocation(pr.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,44,o)}o+=s*4}gl.bindVertexArray(null)}
+ const FS=C=>C+`in vec2 uv;in vec3 cc,f;out vec4 o;void main(){float r=length(uv);if(r>1.)discard;float m=f.x*smoothstep(1.,.15,r+(ns(uv*2.6+f.z)-.5)*.7);if(m<by(gl_FragCoord.xy)*.92+.04)discard;vec3 k=mix(cc*(lit*.86+sunC*sunI*(.12+.1*uv.y)),cc,clamp(f.y,0.,1.));if(esl>.5){o=outc(k);return;}o=vec4(outc(k+flash*.2).rgb,1.);}`;
+ const FF=C=>C+`in vec2 uv;in vec3 cc,f;out vec4 o;void main(){float x=abs(uv.x),n=ns(vec2(uv.x*1.7+f.z,uv.y*.9)),w=ns(vec2(uv.x*2.6+uv.y*.8+f.z*3.,uv.y*.4-t*1.5)),a=f.x*(f.y>.5?smoothstep(1.,.7,x+(w-.5)*.3)*(.72+.28*x*x)*(.84+.32*w):smoothstep(1.,.1,x+(n-.5)*.9)*(.7+.5*n));a=clamp(a,0.,1.);vec3 k=cc*(lit*.86+sunC*sunI*.1)*(.86+.28*w);if(esl>.5){if(a<.4)discard;o=outc(k);return;}o=vec4(outc(k+flash*.25).rgb*a,a);}`;
+ function prepara(x){ctx0=x;const{gl,prog,PROJ}=x;pr=prog(VS(PROJ),FS(x.comum));pf=prog(VS(PROJ),FF(x.comum));vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);const liga=q=>{const v=gl.createVertexArray();gl.bindVertexArray(v);let o=0;for(const[n,s]of[['p',3],['q',2],['c',3],['i',3]]){const l=gl.getAttribLocation(q.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,44,o)}o+=s*4}return v};va=liga(pr);vf=liga(pf);gl.bindVertexArray(null)}
  const Q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
- function desenha(x,U){if(ctx0!=x)prepara(x);if(!L.length)return;const n=L.length*66;if(buf.length<n)buf=new Float32Array(n*2);const C=U.C,b=U.bot;let k=0;
-  for(const m of L){const X=m.x-OFF.x,Y=m.y,Z=m.z-OFF.z,D=Math.hypot(X,Z),w=m.t/m.d,a=m.fixo?m.a:m.a*Math.min(1,w*(m.d>1?9:16))*(1-w*w),nev=1-Math.exp(-D/(1500/(1+U.fog*42+U.rain*7)));
-   for(const[u,v]of Q){const e=u*m.r,f=v*m.r*(m.ach||1);buf[k++]=X+C[0]*e+C[3]*f;buf[k++]=Y+C[1]*e+C[4]*f;buf[k++]=Z+C[2]*e+C[5]*f;buf[k++]=u;buf[k++]=v;for(let j=0;j<3;j++)buf[k++]=m.c[j]+(b[j]-m.c[j])*nev*(1-m.em);buf[k++]=a;buf[k++]=m.em;buf[k++]=m.s}}
-  const{gl,set}=x;set(pr,U);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,k),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,k/11);gl.bindVertexArray(null)}
- return{sopra,quadro,desenha,limpa(){L=[]},get lista(){return L}}})();
+ // alguma coisa que valha a pena ver no espelho: fita, fumaça, sopro, coluna. O respingo rente à água fica de fora
+ const alta=()=>F.length>0||L.some(n=>n.y>1.1&&n.r>.45&&n.a>.25);
+ // as mesmas faces servem ao espelho e à tela: são montadas uma vez por quadro
+ function monta(U){const n=L.length*66,m=F.reduce((s,f)=>s+f.p.length*66,0);if(buf.length<n+m)buf=new Float32Array((n+m)*2);const C=U.C,b=U.bot,e=U.cp,nev=D=>1-Math.exp(-D/(1500/(1+U.fog*42+U.rain*7)));let k=0;
+  const sd=U.sd,la=.16*(C[0]*sd[0]+C[1]*sd[1]+C[2]*sd[2])*sky.sunI;
+  for(const f of F){const P=f.p,V=[];let c=0;for(let i=0;i<P.length;i++){const p=P[i],A=P[i?i-1:0],B=P[Math.min(i+1,P.length-1)],tx=B[0]-A[0],ty=B[1]-A[1],tz=B[2]-A[2],x=p[0]-OFF.x,y=p[1],z=p[2]-OFF.z,ex=x-e[0],ey=y-e[1],ez=z-e[2];let sx=ty*ez-tz*ey,sy=tz*ex-tx*ez,sz=tx*ey-ty*ex;const l=Math.hypot(sx,sy,sz)||1;if(sx*C[0]+sy*C[1]+sz*C[2]<0){sx=-sx;sy=-sy;sz=-sz}if(i)c+=Math.hypot(p[0]-A[0],p[1]-A[1],p[2]-A[2])/Math.max(p[3],3);V.push([x,y,z,sx/l*p[3],sy/l*p[3],sz/l*p[3],c,p[4],nev(Math.hypot(x,z))])}
+   for(let i=1;i<V.length;i++)for(const[q,u]of[[V[i-1],-1],[V[i-1],1],[V[i],1],[V[i-1],-1],[V[i],1],[V[i],-1]]){buf[k++]=q[0]+q[3]*u;buf[k++]=q[1]+q[4]*u;buf[k++]=q[2]+q[5]*u;buf[k++]=u;buf[k++]=q[6];for(let j=0;j<3;j++){const v=f.c[j]*(1+la*u);buf[k++]=v+(b[j]-v)*q[8]}buf[k++]=q[7];buf[k++]=f.oco;buf[k++]=f.s}}
+  nt=k/11;
+  for(const m of L){const X=m.x-OFF.x,Y=m.y,Z=m.z-OFF.z,w=m.t/m.d,a=m.fixo?m.a:m.a*Math.min(1,w*(m.d>1?9:16))*(1-w*w),v0=nev(Math.hypot(X,Z));
+   for(const[u,v]of Q){const e=u*m.r,f=v*m.r*(m.ach||1);buf[k++]=X+C[0]*e+C[3]*f;buf[k++]=Y+C[1]*e+C[4]*f;buf[k++]=Z+C[2]*e+C[5]*f;buf[k++]=u;buf[k++]=v;for(let j=0;j<3;j++)buf[k++]=m.c[j]+(b[j]-m.c[j])*v0*(1-m.em);buf[k++]=a;buf[k++]=m.em;buf[k++]=m.s}}
+  nb=k/11}
+ // esp: a chamada do espelho, que vem antes. Devolve quantas vezes desenhou
+ function desenha(x,U,esp){if(ctx0!=x)prepara(x);if(!L.length&&!F.length||esp&&!alta())return 0;const{gl,set}=x;gl.bindBuffer(gl.ARRAY_BUFFER,vb);if(!feito){monta(U);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,nb*11),gl.DYNAMIC_DRAW)}feito=esp?1:0;
+  if(nt){set(pf,U);gl.bindVertexArray(vf);if(!esp){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}gl.drawArrays(gl.TRIANGLES,0,nt);if(!esp){gl.disable(gl.BLEND);gl.depthMask(true)}}
+  if(nb>nt){set(pr,U);gl.bindVertexArray(va);gl.drawArrays(gl.TRIANGLES,nt,nb-nt)}gl.bindVertexArray(null);return 1}
+ return{sopra,fita,tira,quadro,desenha,alta,limpa(){L=[];F=[]},get lista(){return L},get fitas(){return F}}})();
 
 const COISAS=(()=>{
  let L=[],M={};
