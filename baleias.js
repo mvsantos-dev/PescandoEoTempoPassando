@@ -322,8 +322,10 @@
    // de barriga para cima ele bate as nadadeiras no ar
    if(u>.3&&u<.72){const g=Math.sin(t*3.1)*.35;b.fd=[.35+g,.1,-.1];b.fe=[.35-g,.1,-.1];if(rd()<DT*9)F.gota(2,b.nx[12]+rd(-1,1),b.nx[13]+.3,b.nx[14]+rd(-1,1),rd(-1,1),rd(.4,1.6),rd(-1,1),rd(.5,1),.08,.22)}else b.fd=b.fe=[.2,.1,-.2];if(u>.84&&!bt){bt=1;F.pancada(E[0],E[2],E[3],L*.34,b.wn[3]*1.3,3.4,.16);o.bate&&o.bate(E[0],E[2])}yield}
   E[5]=gira(E[5]);F.solta(b);F.nadando(b);c.y=-L*.35;yield*F.esp(1.2)};
+ // rumo h, desviado o quanto precisa para o corpo não raspar no casco; quem já está perto demais abre
+ const livra=(w,h)=>{const X=w.E[0],Z=w.E[2],m=w.wn[3]+2.2,d=BICHOS.doCasco(X,Z);if(d>18)return h;for(let k=0;k<11;k++){const a=h+(k&1?1:-1)*Math.ceil(k/2)*.32;if([1.5,3,6,10,15].every(l=>BICHOS.doCasco(X+Math.sin(a)*l,Z+Math.cos(a)*l)>=Math.min(m,d+l*.3)))return a}return CENAS.kit.rumo(X,Z)};
  // o filhote nada colado na mãe: l metros para o lado, q para a frente
- const junto=(w,m,l,q=0,v=1.5)=>{if(w.modo!='nado')return;const s=Math.sin(m.E[3]),k=Math.cos(m.E[3]),x=m.E[0]+k*l+s*(q+5),z=m.E[2]-s*l+k*(q+5),f=(x-w.E[0])*s+(z-w.E[2])*k-5;w.c.rumo=Math.atan2(x-w.E[0],z-w.E[2]);w.c.vel=cl(v+f*.16,.7,3.4)};
+ const junto=(w,m,l,q=0,v=1.5)=>{if(w.modo!='nado')return;w.preso=0;const s=Math.sin(m.E[3]),k=Math.cos(m.E[3]),x=m.E[0]+k*l+s*(q+5),z=m.E[2]-s*l+k*(q+5),f=(x-w.E[0])*s+(z-w.E[2])*k-5;w.c.rumo=livra(w,Math.atan2(x-w.E[0],z-w.E[2]));w.c.vel=cl(v+f*.16,.7,3.4);if(BICHOS.doCasco(w.E[0],w.E[2])<8){w.c.curva=.5;w.c.vel=Math.max(w.c.vel,1.4)}};
  // onda quebrando na praia mais perto: sempre se ouve, e a fila de espuma que anda para a areia só aparece se der para ver
  function quebra(o,dt,K){if(o.pr===undefined||(o.tq=(o.tq===undefined?1:o.tq)-dt)>0)return;o.tq=rd(6,8.5);const S1=Math.sin(o.pr),C1=Math.cos(o.pr),d=o.pe-rd(3,13),n0=rd(-9,9),X=o.X+S1*d,Z=o.Z+C1*d;K.ouve(X,Z,e=>{SND.chuvisco(K.vol(e,45)*.8);SND.agua(.4*K.vol(e,45))});if(K.dist(X,Z)>92)return;for(let i=-8;i<9;i++)K.depois(Math.abs(i)*.14+rd(.2),()=>{const x=X+C1*(i*2.3+n0)+S1*Math.cos(i*.3)*1.5,z=Z-S1*(i*2.3+n0)+C1*Math.cos(i*.3)*1.5;if(!K.agua(x-OFF.x,z-OFF.z,.5))return;SIN.espuma(x,z,rd(1.1,1.9),rd(5,7.5),.85,{vx:S1*1.7,vz:C1*1.7,along:.6,giro:-o.pr});if(i%2==0)K.gotas(x,z,2,rd(1.4,2.6))})}
  // a cauda fica atravessada para o vento (o artigo diz 90 graus). Dentro do que ainda pega vento, vira a face para quem olha
@@ -349,10 +351,10 @@
     else{const D=(i==4?60:S.bl?46:o.ru?30:7.5)+e+m.wn[3];if((o.tm-=dt)<0&&(m.livre||i==3&&m.nome!='respira'||m.nome=='fica')){o.tm=rd(7,10);m.respira({rumo:passa(K,m,D,o.sg),vel:o.ru?2.1:1.6,depois:0,fundo:3})}if(m.modo=='nado')m.c.rumo=i==4?K.rumo(m.E[0],m.E[2])+o.sg*.6:passa(K,m,D,o.sg);
      if(i==3&&dm<e+m.wn[3]+11&&!o.sb){o.sb=1;K.treme('S');enrosca(m.E[0],m.E[2],4,K)}}}
    if(w.fim)return;const fora=o.sg;
-   if(o.vi&&r>.2){o.vi=0;if(w.nome!='nada')w.nada(w.E[3],2.4,2)}
+   if(o.vi&&r>.2){o.vi=0;w.nada(K.rumo(w.E[0],w.E[2]),2.4,2)}
    if(i==2&&o.vi){// ele vem até a borda, encosta o olho e espia
     const a=K.rumo(w.E[0],w.E[2]),q=borda(a)+w.wn[3]+1.7,x=Math.sin(a)*q+OFF.x,z=Math.cos(a)*q+OFF.z,d=K.dist(w.E[0],w.E[2]);
-    if(o.vi==1){if(w.livre||w.nome!='nada')w.nada(a+PI,1.9,1.4);if(w.modo=='nado'){w.c.rumo=a+PI;w.c.vel=d>q+8?2.2:1.2}if(d<q+2.4){o.vi=2;o.tv=0;w.faz('fica',{h:a+PI/2*o.sg,t:9,funda:.95})}}
+    if(o.vi==1){if(w.livre||w.nome!='nada')w.nada(a+PI,1.9,1.4);if(w.modo=='nado'){w.c.rumo=a+PI;w.c.vel=d>q+8?2.2:1.2;w.preso=d<q+8?1:0}if(d<q+2.4){o.vi=2;o.tv=0;w.faz('fica',{h:a+PI/2*o.sg,t:9,funda:.95})}}
     else if(o.vi==2&&(o.tv+=dt)>9){o.vi=3;w.faz('espia',{quanto:.3,t:7.5});K.treme('n')}
     else if(o.vi==3&&w.livre){o.vi=0;w.respira({rumo:a})}}
    else if(i==1||i==2&&!o.vi&&m.nome=='fica'){if(w.livre||w.nome=='nada'){if((o.tw-=dt)<0&&m.nome=='fica'){o.tw=rd(1.5,3);o.nr++;w.faz(o.nr%4==3?'nadadeira':'rola',{em:m,bate:(x,z)=>K.ouve(x,z,d=>SND.tapa(K.vol(d,24)*.8)),lado:(w.E[0]-m.E[0])*Math.cos(m.E[3])-(w.E[2]-m.E[2])*Math.sin(m.E[3])>0?1:-1})}else junto(w,m,-fora*5,1,.8)}}
