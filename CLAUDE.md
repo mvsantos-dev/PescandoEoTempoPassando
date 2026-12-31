@@ -74,6 +74,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/cenarios.js`: marcos próprios de cada lugar, distância do barco, degrau do fundo, pedras, espaço para os acontecimentos e triângulos (cerca de 30 s). Rode sempre que mudar `cenarios.js`.
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
 - `node testes/encontros.js`: de quanto em quanto tempo o mar muda, folga depois de uma emergência, onda anômala e contratos, em 5 processos (cerca de 1 minuto). Rode sempre que mudar `encontros.js`. `node testes/temporal.js` confere as tempestades e `node testes/eventos.js 400` o diretor.
+- `node testes/tartaruga.js`: a tartaruga na linha: calma, corte, força, anzol circular, barco à deriva e nada de troféu (poucos segundos). Rode sempre que mudar `tartaruga.js` ou `briga.js`.
 - `node testes/grandes.js 40`: fichas, textos, lugares e meses das cenas de `GRANDES`, e a agenda delas (poucos segundos). Rode sempre que mudar `grandes.js` ou um arquivo de cena dele.
 - `node testes/ritmo.js`: três saídas com gente de mentira, com e sem espera dos convites (cerca de 20 s). Rode sempre que mudar `ritmo.js`, `eventos.js` ou `encontros.js`. Roteiro para gente: `docs/teste-ritmo.md`.
 - `node testes/provas.js`: mesma oferta de peixe nas duas versões, rotas e valores dos experimentos (1 s). Rode sempre que mudar `provas.js`.
@@ -220,6 +221,9 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Movimento novo do corpo entra em `BICHOS._.CENA` como gerador. Coisas que a cena liga (som contínuo, mancha, onda, luz, força no casco) desligam em `fim`.
 - Nenhum `toast(` nas cenas: o teste confere. Contato com o casco respeita `S.bl`, e susto respeita `S.susto`.
 - Empurrar o barco é `GRANDES.leva`, em newtons. Em barco comprido conte a distância pelo meio do casco, e não pela origem: o navio tem 24 m para trás e 13 para a frente.
+- Bicho na linha que não é peixe: `PESCA.agarra(q)` começa uma briga com as regras de `q` (só `tartaruga.js` usa) e o fim passa por `larga`, que nunca chama `NAMAO.pega`, diário, fuga, balde nem recorde. `ficha.bicho` marca essa briga; quem tira peixe da linha (`rouba`, `toma`) já a respeita.
+- Dinheiro de quem observa: um bando da mesma espécie é um avistamento a cada 4 minutos (`ECON.doBando`), e bicho com menos de uns 3 m rende menos (`avista`).
+- `S.gra` (agenda), `S.pin` (o pinguim avisado e a notícia dele) e `S.tart` (a tartaruga que volta) são consertados em `fix()`.
 - Ver uma: `?grande=roda-da-noite&regiao=recife&barco=1&hora=22&mes=8&d=20`, com `&lua=` de 0 a 29.
 
 ## Encontros, boletim e sessões à parte

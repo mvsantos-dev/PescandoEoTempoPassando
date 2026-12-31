@@ -25,11 +25,48 @@ A regra brasileira mudou. A Portaria IBAMA 117/1996 e a 24/2002 foram revogadas 
 - A manta das luzes de Kona é a manta-de-recife, parente menor da gigante.
 - Foca-leopardo cantando ouvida dentro de um navio foi no sul do Chile.
 
+## O que entrou no jogo
+
+| Cena | Onde | O que se vê e o que muda |
+|---|---|---|
+| A roda dos cachalotes (`roda-dos-cachalotes`) | alto-mar, fossa, Pacífico, Austrália | Sopros ao longe, depois os cachalotes se juntam a uns 26 a 30 m do barco, de cabeça para o centro e cauda para fora. As caudas sobem da água, orcas dão voltas em redor com a barbatana alta, a água fica marrom e no fim cada um vai para o seu lado. **Escolha:** Ficar parado deixa a cena ir até o fim (184 s). Ligar o motor ou remar para cima desfaz a roda antes do auge (cerca de 107 s). |
+| Cachalotes dormindo de pé (`cachalotes-dormindo-de-pe`) | alto-mar, fossa, Caribe, África, Mediterrâneo, Índico, Pacífico, Norte, Austrália | No fim da tarde, cinco cachalotes parados em pé, a cabeça escura saindo da água como tocos, alguns a poucos metros do barco. Um acorda sozinho, sopra e desce, e o grupo se desfaz. **Escolha:** Quieto, só um acorda, com calma. Motor, remada para cima deles ou encostar acorda todos de uma vez. Com a tecla E também se acorda o grupo. |
+| O motor chama o cachalote (`cachalote-ouve-o-motor`) | Japão, Antártida, Norte, fossa, Índico | Durante uma briga funda, um cachalote sopra ao longe e mergulha na direção da linha. A linha pesa, dá um tranco e o peixe some. Depois ele sobe perto do barco, com a cabeça quadrada fora da água. **Escolha:** Trazer o peixe depressa salva o peixe (em Kona com lancha, por volta de 148 s). Demorar, ou ter usado o motor pouco antes, faz o cachalote chegar primeiro. Perder a linha faz ele ir embora calado. |
+| A lula abraçada ao peixe (`lula-colossal-no-peixe`) | Antártida, fossa | O peixe fisgado fica pesado demais e sobe com uma lula vermelha enorme agarrada a ele. Ela fica na superfície ao lado do barco, com os braços em volta do peixe, solta e afunda. **Escolha:** Manter a linha firme e o peixe subindo faz a lula largar, e o peixe vem com marcas. Linha frouxa deixa a lula levar o peixe. |
+| A lula-gigante e a luz do porto (`lula-gigante-no-porto`) | Japão | De noite, uma lula vermelha e comprida vem até a luz do barco, fraca, com os tentáculos abertos na água, soltando esguichos. Fica ao lado do casco e depois segue para o fundo ou para a vila. **Escolha:** Luz acesa e barco quieto: ela fica perto e desce para o fundo (163 s). Apagar a luz: ela vai para a luz da vila. Andar bem devagar leva a lula junto até a água funda. |
+| O branco em volta do barco (`tubarao-branco-ronda-e-encosta`) | África, Austrália | Uma barbatana dá voltas largas, some, volta mais perto. O tubarão põe a cabeça fora da água e olha, depois encosta no casco, que balança e faz barulho. Vai embora com a barbatana à vista e afunda. **Escolha:** Isca ou peixe na água segura o tubarão mais tempo (até 171 s). Quieto e sem isca, ele perde o interesse antes (135 a 146 s). Com o motor vai embora mais cedo (127 s). |
+| Os gigantes na luz do barco (`gigantes-na-luz`) | alto-mar, Caribe, Índico, Pacífico, Austrália | De noite, a luz do barco junta peixe miúdo. Em alto-mar e nas Filipinas vem um tubarão-baleia comer de boca aberta na superfície, some e volta no mesmo lugar. Nos outros três lugares vêm duas mantas que dão cambalhotas na luz, com a barriga clara. **Escolha:** Luz acesa e barco quieto: eles ficam até o fim (136 s de luz). Apagar a luz ou ligar o motor: vão embora por volta de 83 s. |
+| Orca no leme (`orca-no-leme`) | Mediterrâneo, Norte | Um grupo chega pela popa. Uma delas encosta no leme ou no motor e empurra: o barco dá trancos e gira, a espuma ferve atrás, e as outras rodam e passam por baixo. No fim uma delas põe a cabeça para fora e olha, e o grupo vai embora. Vale do barco 1 ao 4. **Escolha:** Parar e soltar o leme: 3 a 5 batidas, 33 a 43 s de pico, giro de 20 a 144 graus, e elas perdem o interesse. |
+| Orca ladra de linha (`orca-ladra-de-linha`) | alto-mar, costa, Mediterrâneo, Japão, Antártida | Com um peixe na linha, as orcas aparecem em volta. O peixe se assusta e corre. Uma delas mergulha, vem por baixo e toma o peixe na superfície, com espuma e redemoinho; a linha dispara e fica leve. As outras se juntam a ela e as aves descem. **Escolha:** Puxar o peixe para perto da superfície com elas ali: ela toma, e o diário diz o motivo certo (orca, ou só a cabeça). Deixar de recolher e segurar com pouca tensão: o peixe mergulha, elas perdem o interesse e vão embora com ele ainda na linha. |
+| Baleias-piloto expulsam orcas (`piloto-expulsa-orca`) | Norte, Mediterrâneo | Três orcas comem num canto. Vem do largo uma frente de barbatanas curvas e baixas; as orcas param, juntam-se e saem com as pilotos atrás. Às vezes é uma corrida com corpo fora da água, às vezes uma expulsão calma. Depois parte do grupo volta devagar. **Escolha:** Barco quieto: duas pilotos param ao lado e põem a cabeça para fora, olhando. Motor ligado: nenhuma para, passam longe e somem. |
+| Presente da orca (`presente-da-orca`) | Pacífico, Japão, Norte, alto-mar, Caribe, Índico | Uma orca (ou três falsas-orcas, em alto-mar, no Caribe e no Índico) passa devagar ao lado do barco, solta um peixe que boia junto da borda, levanta a cabeça e espera olhando. Se ninguém pega, ela busca e oferece de novo. **Escolha:** E pega o peixe: guardar põe no balde valendo 1 moeda; devolver faz ela buscar o peixe e ir embora com ele. Não fazer nada: ela oferece duas vezes, leva de volta e parte. Ligar o motor: ela se assusta e a cena acaba antes (81 s contra 112 a 163 s). |
+| Orcas atrás de arraia em Ilhabela (`arraia-em-ilhabela`) | costa | Bolhas e lodo sobem do fundo e as aves rodam em cima. As orcas chegam, uma fica de cabeça para baixo com a cauda no ar, some, e volta com a arraia pendurada na boca. As outras se juntam para dividir. Uma das arraias foge rente à água para baixo do barco, com outra orca atrás. São até três caças, cada uma mais perto. **Escolha:** Barco quieto: as caças chegam mais perto (de 10 a 17 m do barco) e a arraia usa o casco de abrigo. Motor ou remada forte: param, mudam para uns 50 m e, se insistir, vão embora (125 s contra uns 215 s). |
+| Foca pede abrigo no casco (`foca-pede-abrigo`) | Japão, Pacífico | Uma foca (leão-marinho no Pacífico) vem direto para o barco e se cola no casco, respirando curto e olhando para trás. As orcas chegam, rodam, espiam, passam por baixo e, no lugar da foca, arrancam em linha e fazem uma onda que balança o barco. **Escolha:** Ficar parado: as orcas perdem o interesse e a presa vai embora com calma. Andar com o barco: ela perde o abrigo e é alcançada, sem sangue na tela. No Japão a foca às vezes escapa e reaparece mais longe; no Pacífico não escapa. |
+| A corrida da sardinha (`corrida-da-sardinha`) | África | Mancha escura de sardinha na água, aves mergulhando, golfinhos saltando em volta e um tubarão cruzando. No fim a baleia-de-Bryde sai da água de boca aberta, de 3 a 4,6 m para fora, por uns 2,5 s, e o mar fica com a espuma dela. Dura 178 s. **Escolha:** Correr com o barco para cima da mancha espanta: a baleia sobe longe. Seguir devagar mantém tudo por perto, com a baleia entre 7 e 16 m da mancha. Isca no meio do cardume: o peixe é roubado da linha em cerca de 6 s. |
+| O boto-cinza caça na beira (`boto-cinza-na-beira`) | baía, manguezal | Botos-cinza pequenos chegam em grupo, respiram perto do barco e correm contra a margem ou o mangue, onde a água ferve de peixe. A mãe passa com o filhote. Dura 148 s. **Escolha:** Remar atrás deles espanta o grupo em cerca de 10 s. Barco quieto com a isca na beira: 8 mordidas e a mãe com o filhote passando a 4,9 m. Isca no meio do canal: nenhuma mordida durante o auge. |
+| O boto que avisa a hora (`boto-avisa-a-hora`) | costa | Uma nadadeira cruza de um lado para o outro, depois o boto empurra a tainha para o barco, com peixe pulando à frente dele. Ele bate a cauda na água, mergulha com a cauda para cima e o cardume ferve por uns 9 s. O aviso se repete até 5 vezes. **Escolha:** Jogar logo depois do tapa e no lugar certo: 6 mordidas em 6. Jogar antes: 0 em 6. Jogar longe: 0 em 6. Correr atrás dele: vai embora em 6 a 7 s e não volta. |
+| O mar de golfinhos (`mar-de-golfinhos`) | alto-mar, costa, África, Mediterrâneo, Pacífico, Japão, Norte, Austrália | O horizonte fica cheio de golfinhos saltando, com borrifo e aves. A multidão chega, passa em volta do barco e alguns nadam na proa. Dura 140 s. **Escolha:** Andar junto com eles segura os da proa por 70 s, contra 22 s parado. Isca do lado de onde eles vieram: 3 ofertas de atum. Do outro lado: nenhuma. |
+| A baleia-da-groenlândia quebra o gelo (`groenlandia-quebra-gelo`) | Ártico | O gelo estufa e racha a 15 ou 17 m do barco, a cabeça escura da baleia aparece no furo com o sopro em V, ela respira algumas vezes e desce. As placas continuam boiando depois. **Escolha:** Ligar o motor perto: ela desiste em cerca de 8 s. Ficar quieto: respira várias vezes. Isca no furo: 3 ofertas de peixe. Isca em cima do gelo: enrosca. |
+| As morsas na placa (`morsa-na-placa`) | Ártico | Morsas deitadas numa placa de gelo que passa boiando. Uma curiosa vem pela água, para a uns 5 m com as presas à vista, olha o barco e vai embora. **Escolha:** Chegar rápido: todas caem na água em menos de 6 s e três cercam o barco. Chegar devagar: ficam dormindo e só a curiosa vem. |
+| O leão-marinho ladrão (`leao-marinho-ladrao`) | costa, Pacífico | Um leão-marinho ronda o barco. Com peixe na linha, ele o agarra, puxa a vara, come o peixe na superfície e depois, em barco baixo, sobe na borda e inclina o barco. Na costa do Brasil é o do Sul, no inverno; no Pacífico é o da Califórnia. **Escolha:** Brigar normalmente: ele leva o peixe. Dar linha frouxa: ele quase sempre larga (7 de 8 vezes). Forçar a linha: ela arrebentou 5 de 5 vezes. Com ele na borda, E joga água e ele desce. |
+| Rede de bolhas (`rede-de-bolhas`) | Japão, Norte, Antártida | Gaivotas juntas e uma jubarte que mostra as costas e a cauda. Um anel de espuma se fecha em volta de um peixe que ferve cada vez mais apertado. Vem um silêncio curto e duas ou três jubartes sobem juntas de boca aberta, com a garganta estufada, a uns 14 a 25 m do barco. **Escolha:** Quieto: seis baleias no total e segunda rede (passam a 8 m na lancha média). Motor ou remo em cima: a rede se desfaz, só três baleias aparecem e o grupo respira longe (85 m no fim, com motor). |
+| O cardume embaixo do barco (`cardume-em-volta-do-barco`) | Norte, África, Pacífico | O vulto do cardume vem de longe e se aperta contra o casco, com peixe miúdo saltando em toda a volta. O mar cala, bolhas sobem ao lado e uma jubarte sobe de boca aberta a 1 a 3 m da borda, com água leitosa e espuma. Depois sobram espuma e peixe tonto, e ela respira a uns 15 m. **Escolha:** Ficar parado: ela sobe colada no barco (1,6 a 2 m do casco). Sair a motor quando o cardume chega: ela sobe onde o barco estava, a 73 m, e nunca passa a menos de 18 m. |
+| A jubarte que rouba as orcas (`carrossel-com-jubarte-ladra`) | Norte, Ártico | Orcas cercam uma bola de arenque, com barbatanas, sopros e batidas de cauda. A luz de inverno cai. A água estufa embaixo da bola, o cardume pula, as orcas abrem e uma jubarte sobe de boca aberta no meio. No escuro ela passa respirando ao lado do barco. **Escolha:** Quieto: orcas a 6 a 12 m e a jubarte rouba a bola. Com motor: a bola se afasta e no fim tudo fica a mais de 80 m. |
+| Corrida das jubartes (`corrida-de-machos`) | costa, recife, Caribe, Índico, Pacífico, Austrália | Sopros no horizonte. Quatro ou cinco jubartes vêm em fila atrás da fêmea, com espuma, sopros altos e um macho que ergue a cabeça e cai em cima do outro, a 7 a 14 m do casco. As esteiras balançam o barco. O último macho desiste e fica respirando devagar por perto, de dia. **Escolha:** Parado: passam ao lado e o último descansa a 14 a 23 m. Com motor: o grupo abre caminho e, no fim, ninguém fica a menos de 65 m. Linha no caminho: eles levam o peixe da briga. |
+| Baleia-azul comendo de lado (`azul-de-lado`) | Índico, Pacífico, Antártida, Austrália | Sopro muito alto, cauda e sumiço. Uma mancha avermelhada de krill chega com a corrente e clareia até o turquesa. A baleia-azul rompe deitada, com a garganta cheia virada para o barco, a 12 a 17 m, e quase para. Depois passa inteira a uns 11 m, soprando. **Escolha:** Quieto: rompe a 12 a 17 m e passa a 11 m do casco, em qualquer barco. Com motor: rompe a 86 m e não chega a menos de 42 m. Linha na mancha: ela leva o peixe da briga. |
+| O canto que entra pelo casco (`canto-pelo-casco`) | costa, recife, Caribe, Pacífico, Austrália | Quase tudo é som: noite calma, e um canto grave que entra pelo casco e cresce com o barco quieto. Só na luz da manhã aparece quem cantava: o dorso, o sopro e a cauda, a 11 a 15 m. **Escolha:** Quieto: o canto continua e ela respira a 11 a 15 m. Com motor: ela cala e aparece a 20 a 35 m. |
+| Baleia-franca e filhote (`franca-na-arrebentacao`) | costa, África, Austrália | Mãe parada na superfície do lado da praia, com o filhote rolando por cima dela. Com vento, ela afunda a cabeça e a cauda fica no ar como vela; sem vento, acena com a nadadeira. O filhote vem até a borda do barco, encosta e espia com a cabeça fora da água. Depois a mãe passa por perto. **Escolha:** Quieto: o filhote vem à borda (3 a 6 m) e a mãe passa a 5 a 10 m. Com motor ou remo: a visita não acontece e os dois ficam a 20 a 30 m ou mais. Linha no caminho da mãe: ela leva o peixe da briga. |
+| A roda da noite (`roda-da-noite`) | recife, Caribe, Índico, Pacífico | De noite, vinte golfinhos-rotadores fecham uma roda em volta do barco para apertar o peixe miúdo que subiu. O rastro de cada um acende na água, tudo cala, e a roda inteira respira de uma vez. **Escolha:** barco e linha quietos deixam a roda se fechar, e na borda dela o peixe morde bem; motor, remada ou linha no meio desmancham tudo. |
+| Os pequenos que vieram para a luz (`filhotes-na-luz`) | recife, costa, Austrália | Em noite de pouca Lua, filhotes de tartaruga recém-nascidos se enganam com a luz do barco e vêm da praia, um a um, com peixes maiores rodando por baixo. **Escolha:** apagar a luz os devolve ao caminho do mar. |
+| As orcas viram o gigante (`orcas-viram-o-gigante`) | Pacífico | Orcas em roda num ponto só batem por baixo em um tubarão-baleia jovem, que já não consegue mergulhar, até virá-lo de barriga para cima. Sem sangue: vê-se a barriga clara, a água mais escura e as aves chegando. **Escolha:** chegar perto com o motor faz as orcas levarem a caça para o fundo. |
+| A mordida que não era peixe (`tartaruga-no-anzol`) | baía, recife, alto-mar, costa, Mediterrâneo, Norte, Austrália | Uma cabeça sobe, respira alto e olha para a isca. A tartaruga ronda riscando a superfície e pode morder: vira um peso vivo na linha, sem corrida nem cabeçada, que alivia quando ela sobe para respirar. Noutra saída, a mesma tartaruga, com cracas claras no casco, pode subir ao lado do barco. **Escolha:** recolher a isca a tempo evita tudo; com calma ela chega ao passaguá e o anzol sai; cortar a linha de longe a deixa ir com a linha comprida; puxar como peixe arrebenta e não rende nada. |
+| O viajante que ficou para trás (`pinguim-cansado`) | costa, baía | De manhã, no inverno, um zurro rouco vem da água: pinguins-de-magalhães rodam em volta de um cardume. O bando vai embora e um fica perto do barco. Se está bem, boia em pé, mergulha e vai atrás dos outros. Se está fraco, boia de lado, nunca mergulha e a corrente o leva. **Escolha:** avisar a equipe do fraco traz um barco de resgate, e semanas depois vem notícia dele; deixar em paz o que está bem também vale; motor ou remada em cima o faz gastar a força que não tem. |
+
 ## As fichas
 
 ### Orcas
 
-**A orca que segura o leme** (`orca-no-leme`)
+**A orca que segura o leme** (`orca-no-leme`) · no jogo: Orca no leme
 
 Um grupo pequeno de orcas chega por trás, calado, e escolhe o leme. Empurra com a cabeça, encosta o corpo como alavanca e o leme vira sozinho. O barco gira sem ninguém mandar, às vezes quase uma volta inteira. Os especialistas chamam isso de brincadeira ou costume do grupo, não de ataque. Quanto mais o leme resiste, mais elas insistem.
 
@@ -47,7 +84,7 @@ Com a isca funda, à noite ou no azul sem fundo, falsas-orcas seguem a linha e t
 - Escolha: Reconhecer o tremor e parar de dar isca de graça: recolher e esperar em silêncio, trocar para isca artificial, mudar bem de lugar ou insistir e perder isca atrás de isca. Mudar pouco não resolve, porque elas acompanham.
 - Números: tremor da linha quando a isca é tirada: 15 a 18 Hz; na medida mais clara, de 3,4 a 3,8 s cada ([fonte](https://escholarship.org/content/qt4vx732nx/qt4vx732nx.pdf)); distância em que os assobios mais fortes podem ser ouvidos na água: 10 km com mar mexido, 25 km com mar calmo ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27908079&resultType=core&format=json)); o quanto elas acompanham um barco: 75 km em 4 h, 335 km em 24 h ([fonte](https://scholars.duke.edu/publication/1496373)).
 
-**As orcas que esperam o seu peixe subir** (`orca-ladra-de-linha`)
+**As orcas que esperam o seu peixe subir** (`orca-ladra-de-linha`) · no jogo: Orca ladra de linha
 
 As orcas aprenderam que barco parado quer dizer peixe subindo de graça. Vêm de longe, ficam rodando com calma e só agem quando o peixe fisgado chega perto da superfície. Mordem a barriga e deixam a cabeça, ou levam tudo. A mãe faz e o filhote olha.
 
@@ -57,7 +94,7 @@ As orcas aprenderam que barco parado quer dizer peixe subindo de graça. Vêm de
 - Números: de quão longe elas mudam de rumo para um barco de pesca: mais de 100 km ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:41764989&resultType=core&format=json)); quantas vezes elas vão mesmo até o barco quando estão a menos de 60 km: 55% ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:41764989&resultType=core&format=json)); atuns mordidos em Gibraltar no pior mês: 11,7% em julho ([fonte](https://www.accobams.org/wp-content/uploads/2019/04/05-Espagne-IEO-Pilot-Action-Killer-Whales-Final-Report.pdf)).
 - Correção da conferência: Resumo de artigo de 2026 aberto. Vale para o subantártico (sul do Atlântico Sul e do Índico, pesca de merluza-negra): lugar 16 e a parte sul do 6. A fonte não fala de Gibraltar, Brasil nem Bering. Mesmo limite de lugar do número anterior: só subantártico.
 
-**Quem pede abrigo no seu barco** (`foca-pede-abrigo`)
+**Quem pede abrigo no seu barco** (`foca-pede-abrigo`) · no jogo: Foca pede abrigo no casco
 
 Orcas caçam e a presa usa o seu barco como esconderijo. Primeiro ela cola no casco e fica imóvel, calada. Se apertar, tenta subir pela popa. As orcas percebem, alinham-se e mergulham juntas para fazer onda e derrubá-la. Depois de alguns minutos desistem ou não.
 
@@ -75,7 +112,7 @@ Uma ou duas orcas passam por um lugar de tubarão-branco. Uma caça rápida, qua
 - Escolha: Chegar perto da mancha para entender o que houve e fotografar, ou aproveitar a calma e pescar ali, sabendo que o ladrão de peixe foi embora. Se havia um tubarão na linha: insistir numa briga em que ele só quer fugir para longe, ou cortar.
 - Números: tempo para todos os tubarões marcados saírem: 7 h 50 min (17 tubarões) ([fonte](https://pmc.ncbi.nlm.nih.gov/articles/PMC6467992)); tempo que as orcas ficaram: pouco mais de 2,5 h ([fonte](https://pmc.ncbi.nlm.nih.gov/articles/PMC6467992)); caça a um branco jovem por uma orca só: menos de 2 min ([fonte](https://www.smithsonianmag.com/smart-news/single-orca-spotted-killing-a-great-white-shark-for-the-first-time-ever-180983887/)).
 
-**As baleias-piloto põem as orcas para correr** (`piloto-expulsa-orca`)
+**As baleias-piloto põem as orcas para correr** (`piloto-expulsa-orca`) · no jogo: Baleias-piloto expulsam orcas
 
 As orcas estão comendo ou rodando o barco. De longe vem um grupo grande de baleias-piloto, menores e pretas, em linha reta para cima delas. As orcas param tudo e se afastam. Em quase um terço das vezes vira corrida, os dois grupos saltando baixo e rápido.
 
@@ -84,7 +121,7 @@ As orcas estão comendo ou rodando o barco. De longe vem um grupo grande de bale
 - Escolha: Recolher a linha e ficar parado no meio da passagem, vendo de perto, ou sair do caminho antes que a fileira chegue. Quem está com peixe na linha e as orcas rodando ganha uma chance: segurar o peixe fundo mais um pouco, até o socorro chegar.
 - Números: duração do encontro: 62 min em média (6 a 286) ([fonte](https://link.springer.com/article/10.1007/s10211-022-00394-1)); vezes em que vira corrida: 28% ([fonte](https://link.springer.com/article/10.1007/s10211-022-00394-1)); velocidade das orcas em fuga: 8 a 13,5 nós (15 a 25 km/h) ([fonte](https://link.springer.com/article/10.1007/s10211-022-00394-1)).
 
-**Orcas de cabeça para baixo no raso** (`arraia-em-ilhabela`)
+**Orcas de cabeça para baixo no raso** (`arraia-em-ilhabela`) · no jogo: Orcas atrás de arraia em Ilhabela
 
 Orcas que passam pelo Sudeste do Brasil caçam arraias no fundo. A orca desce de cabeça, fica 'plantando bananeira' com o rabo batendo no ar, solta bolhas e sobe com a arraia. O grupo divide a comida. Fragatas e atobás acompanham por cima para pegar sobras.
 
@@ -94,7 +131,7 @@ Orcas que passam pelo Sudeste do Brasil caçam arraias no fundo. A orca desce de
 - Números: tamanho do grupo no Brasil: 1 a 11 orcas, média 5,61, em 57 avistamentos ([fonte](https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2023.1206796/full)); avistamentos por estação no Brasil: primavera 39%, verão 33%, inverno 26%, outono 2% ([fonte](https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2023.1206796/full)); arraia e profundidade num caso da Nova Zelândia: arraia de cerca de 3 m de asa, em 3 m de água ([fonte](https://www.orcaresearch.org/wp-content/uploads/2024/12/Visser-2005-thresher-hammerhead-orca.pdf)).
 - Correção da conferência: Os números das estações estão certos. O que cai é Florianópolis: perto dali (Arvoredo) elas cercavam cardume de peixe, não arraia. Fique com Ilhabela e Arraial do Cabo. A orca de cabeça para baixo com o rabo no ar está descrita na Nova Zelândia. A fonte brasileira não descreve essa pose, então no lugar 7 ela é suposição. Pista boa para o jogo: uma grande nuvem de bolhas antes de tirar a arraia.
 
-**O presente que ela deixa do lado do barco** (`presente-da-orca`)
+**O presente que ela deixa do lado do barco** (`presente-da-orca`) · no jogo: Presente da orca
 
 Uma orca chega sozinha, abre a boca e solta um peixe, uma ave ou até uma alga bem do lado do barco. Afasta-se um pouco e espera para ver o que a pessoa faz. Se ninguém pega, ela recolhe e às vezes oferece de novo. Falsas-orcas fazem parecido com atum e dourado: jogam o peixe para o alto e passam de uma para a outra antes de comer.
 
@@ -103,7 +140,7 @@ Uma orca chega sozinha, abre a boca e solta um peixe, uma ave ou até uma alga b
 - Escolha: Não fazer nada e só olhar, tentar pegar o peixe com o passaguá, ou empurrar de volta. Qualquer escolha é aceita e ela reage: espera, busca, às vezes volta com o mesmo peixe. Não há resposta certa na tela.
 - Números: casos estudados: 34, de 2004 a 2024, sendo 21 com gente em barco ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:40587288&resultType=core&format=json)); o que elas ofereceram: 18 espécies: 6 peixes, 5 mamíferos, 3 invertebrados, 2 aves, 1 réptil e 1 alga ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:40587288&resultType=core&format=json)); vezes em que ofereceram de novo: 7 dos 34 ([fonte](https://www.eurekalert.org/news-releases/1089425)).
 
-**O carrossel no escuro e a jubarte que rouba** (`carrossel-com-jubarte-ladra`)
+**O carrossel no escuro e a jubarte que rouba** (`carrossel-com-jubarte-ladra`) · no jogo: A jubarte que rouba as orcas
 
 No inverno do norte as orcas apertam o arenque numa bola perto da superfície, giram em volta mostrando a barriga branca e batem com o rabo debaixo d'água para atordoar os peixes. Comem um por um. De repente uma jubarte sobe do fundo por dentro da bola, engole centenas de uma vez e acaba com a festa. As orcas desistem e vão recomeçar longe.
 
@@ -121,7 +158,7 @@ Uma baleia-cinzenta e o filhote precisam cruzar água funda onde as orcas patrul
 - Escolha: Desligar motor, sonar e ficar quieto enquanto elas passam, ou seguir pescando com barulho. A escolha tem peso: som alto perto delas pode entregar onde estão (isso é ideia de jogo). O silêncio é a ajuda que cabe ao barco, sem entrar na luta.
 - Números: duração da caça a filhote de cinzenta: 1,6 a 5,3 h ([fonte](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0299291)); orcas no grupo que caça: 4 a 28, média 13,1 ([fonte](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0299291)); o truque de respirar escondido: só o nariz na superfície ([fonte](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0299291)).
 
-**Os cachalotes se juntam contra as orcas** (`roda-dos-cachalotes`)
+**Os cachalotes se juntam contra as orcas** (`roda-dos-cachalotes`) · no jogo: A roda dos cachalotes
 
 No azul fundo, um grupo de cachalotes com filhote percebe as orcas. O filhote corre para o meio. Eles param de mergulhar, colam-se uns nos outros na superfície e viram de lado, com os rabos para fora. Nos casos mais graves formam uma roda, cabeças no centro. As orcas testam por trás e pelos lados, em ondas, e às vezes simplesmente desistem.
 
@@ -150,7 +187,7 @@ No verão, mantas entram na Baía de Paranaguá e saltam perto da foz do Rio das
 - Escolha: Jogar a isca na borda do cardume espalhado e disputar com os botos, ou recolher para a manta não enrolar na linha e só olhar. Remar para cima espanta tudo.
 - Números: saltos contados entre 2011 e 2015: 387 saltos em 65 de 129 dias (0,38 por hora de observação) ([fonte](https://www.int-res.com/articles/meps2021/674/m674p203.pdf)); distância de quem olha: 69% dos saltos entre 100 e 500 m ([fonte](https://www.int-res.com/articles/meps2021/674/m674p203.pdf)); vento com mais saltos: perto de 4 m/s; água perto de 28,5 °C; mais saltos na vazante ([fonte](https://www.int-res.com/articles/meps2021/674/m674p203.pdf)).
 
-**O motor chama o cachalote** (`cachalote-ouve-o-motor`)
+**O motor chama o cachalote** (`cachalote-ouve-o-motor`) · no jogo: O motor chama o cachalote
 
 Cachalotes aprenderam que motor engatando e desengatando quer dizer peixe subindo. Eles vêm de longe, ficam perto do barco e tiram o peixe da linha funda. Sobra só o beiço, metade do peixe ou o anzol limpo.
 
@@ -159,7 +196,7 @@ Cachalotes aprenderam que motor engatando e desengatando quer dizer peixe subind
 - Escolha: Largar o motor e ancorar em silêncio, puxar rápido, parar de pescar fundo por um tempo, ou ir embora para longe. Quem fica dando toque no motor chama mais.
 - Números: tempo e distância da chegada depois do barulho da hélice: em até 4 min, a até 50 m do barco ([fonte](https://escholarship.org/content/qt28z8x7tb/qt28z8x7tb.pdf)); alcance do som da hélice engatando: 5 km com certeza, até 10 km em dia calmo ([fonte](https://escholarship.org/content/qt28z8x7tb/qt28z8x7tb.pdf)); toque de motor que chama: 5 a 10 s ([fonte](https://escholarship.org/content/qt28z8x7tb/qt28z8x7tb.pdf)).
 
-**Lula-colossal agarrada ao peixe** (`lula-colossal-no-peixe`)
+**Lula-colossal agarrada ao peixe** (`lula-colossal-no-peixe`) · no jogo: A lula abraçada ao peixe
 
 Na Antártida, em 2007, uma lula-colossal subiu abraçada à merluza-negra que já estava no anzol e não largou. Antes disso a pessoa pode ver as marcas: peixe que sobe com rodelas de ventosa na cabeça e mordida de bico no corpo.
 
@@ -168,7 +205,7 @@ Na Antártida, em 2007, uma lula-colossal subiu abraçada à merluza-negra que j
 - Escolha: Manter a tensão e trazer a lula até ver e fotografar, com risco de perder linha e peixe, ou aliviar e deixar que ela leve o peixe. Na borda: cortar a linha perto ou esperar que solte.
 - Números: peso estimado: 450 kg (990 libras) ([fonte](https://www.tepapa.govt.nz/discover-collections/read-watch-play/science/colossal-squid/colossal-squid-te-papa/how-big-colossal)); tempo para pôr a bordo: quase 2 h ([fonte](https://newsweek.com/id/36384)); peixes com marca de lula: 71 em mais de 8.000 (cerca de 1%) ([fonte](https://www.iflscience.com/battle-deep-sea-monsters-colossal-squid-vs-toothfish-28823)).
 
-**Cachalotes dormindo de pé** (`cachalotes-dormindo-de-pe`)
+**Cachalotes dormindo de pé** (`cachalotes-dormindo-de-pe`) · no jogo: Cachalotes dormindo de pé
 
 Um grupo de cachalotes dorme parado, na vertical, com a cabeça na superfície ou pouco abaixo dela. Um barco quieto pode derivar para o meio deles. Se encosta em um, todos acordam e vão embora.
 
@@ -186,7 +223,7 @@ Um cachalote caça embaixo do barco. Os estalos dele são o som animal mais fort
 - Escolha: Baixar o fone e ficar, tirar a isca da frente do sopro, ou subir a lula de isca para ela não ser confundida. Contar o tempo do silêncio e adivinhar de que lado ele sai.
 - Números: ritmo da batida: 0,7 a 4 estalos por segundo ([fonte](https://marinebioacoustics.com/files/2002/Madsen_et_al_2002b.pdf)); rangido: 10 a 30 s, até cerca de 50 estalos por segundo ([fonte](https://marinebioacoustics.com/files/2002/Madsen_et_al_2002b.pdf)); força do estalo na fonte: 220 a 236 dB (re 1 µPa, na água) ([fonte](https://marinebioacoustics.com/files/2002/Madsen_et_al_2002b.pdf)).
 
-**Tubarão-branco ronda, espia e encosta** (`tubarao-branco-ronda-e-encosta`)
+**Tubarão-branco ronda, espia e encosta** (`tubarao-branco-ronda-e-encosta`) · no jogo: O branco em volta do barco
 
 Um tubarão-branco grande chega ao barco pequeno, dá voltas, passa por baixo e empurra o casco com a cabeça ou a nadadeira. Às vezes põe a cabeça para fora da água, devagar, como quem espia. Não é ataque: ele investiga.
 
@@ -196,7 +233,7 @@ Um tubarão-branco grande chega ao barco pequeno, dá voltas, passa por baixo e 
 - Números: tamanho do que empurrou um barquinho em Swansea: cerca de 5 m ([fonte](https://www.sbs.com.au/news/article/shark-nudges-nsw-fishermen/iy5ws2srd)); quanto o barco balançou: 2 a 3 pés (60 a 90 cm) ([fonte](https://www.sbs.com.au/news/article/shark-nudges-nsw-fishermen/iy5ws2srd)); tempo com o tubarão no anzol no Lago Macquarie: 30 min ([fonte](https://www.thenewdaily.com.au/news/2015/12/16/white-pointer-attacks-boat/)).
 - Correção da conferência: Peso e tamanho vêm com "reportedly", e o título diz 8 pés. Lugar 17 certo; o erro é só o mês. O especialista ouvido chama o caso de muito incomum.
 
-**Tubarão-baleia comendo de pé** (`tubarao-baleia-na-luz-do-barco`)
+**Tubarão-baleia comendo de pé** (`tubarao-baleia-na-luz-do-barco`) · no jogo: Os gigantes na luz do barco
 
 À noite, a luz do barco junta peixe miúdo e larva. Um tubarão-baleia chega, fica em pé na água com a boca na superfície e engole aos goles. Às vezes roda o corpo encostado ao casco. Na versão de manhã, dezenas comem ovos de peixe quase invisíveis numa mancha de mar.
 
@@ -205,7 +242,7 @@ Um tubarão-branco grande chega ao barco pequeno, dá voltas, passa por baixo e 
 - Escolha: Deixar a luz acesa e recolher a linha para ver de perto, ou apagar a luz para ele ir embora e voltar a pescar. De manhã: jogar a isca fundo, embaixo deles, atrás dos bonitos.
 - Números: macho rodando o corpo junto do barco de pesca: 3 vezes em 10 min ([fonte](https://attena.ufpe.br/bitstream/123456789/18654/1/Tese_B_Macena_Full_Tubaleia_oficial_FINAL_BIB.pdf)); vezes em que a equipe o viu comendo no arquipélago: 5 (3 de dia e 2 de noite) ([fonte](https://attena.ufpe.br/bitstream/123456789/18654/1/Tese_B_Macena_Full_Tubaleia_oficial_FINAL_BIB.pdf)); goles parado na superfície: 7 a 28 por minuto (média 17) ([fonte](https://dc.etsu.edu/etsu-works/13252/)).
 
-**Manta na luz e a âncora que anda** (`manta-na-luz-leva-a-ancora`)
+**Manta na luz e a âncora que anda** (`manta-na-luz-leva-a-ancora`) · no jogo: Os gigantes na luz do barco
 
 À noite, a luz do barco junta plâncton e a manta vem dar cambalhotas de barriga branca embaixo dela. Em outra hora, uma manta pode bater no cabo da âncora, prender a âncora no corpo e puxar o barco, que sai andando sem motor.
 
@@ -215,7 +252,7 @@ Um tubarão-branco grande chega ao barco pequeno, dá voltas, passa por baixo e 
 - Números: noites com manta na luz em Kona: 90% (2012 a 2015) ([fonte](https://www.scientificamerican.com/blog/guest-blog/swimming-around-the-campfire/)); envergadura máxima da manta gigante: 26 pés (cerca de 8 m) ([fonte](https://www.fisheries.noaa.gov/species/giant-manta-ray)); peso máximo: 5.300 libras (cerca de 2.400 kg) ([fonte](https://www.fisheries.noaa.gov/species/giant-manta-ray)).
 - Correção da conferência: O texto é de um blog convidado e não diz a espécie. A NOAA descreve a manta-de-recife da ilha do Havaí (318 fotografadas) e o estado diz que ainda procura onde a oceânica se junta. No jogo diga 'manta', sem o nome da gigante, ou trate como ajuste.
 
-**Lula-gigante embaixo dos barcos** (`lula-gigante-no-porto`)
+**Lula-gigante embaixo dos barcos** (`lula-gigante-no-porto`) · no jogo: A lula-gigante e a luz do porto
 
 No inverno, o mar do Japão esfria por baixo e empurra lulas-gigantes para a costa. Uma, viva, passou horas nadando embaixo dos barcos de uma marina em Toyama, em água de 2,5 a 3 m, na véspera de Natal de 2015.
 
@@ -224,7 +261,7 @@ No inverno, o mar do Japão esfria por baixo e empurra lulas-gigantes para a cos
 - Escolha: Guiar a lula com a luz até a saída do porto, como fez o mergulhador, puxar a linha e arriscar machucar, ou apagar tudo e só olhar.
 - Números: lulas-gigantes em 15 meses no mar do Japão: 57 (28 delas achadas vivas) ([fonte](https://link.springer.com/article/10.1007/s12526-016-0618-7)); tamanho da que nadou sob os barcos: 3,7 m ([fonte](https://news.mongabay.com/2015/12/giant-squid-caught-on-video-in-japanese-harbor/)); fundura da marina: 2,5 a 3 m ([fonte](https://news.mongabay.com/2015/12/giant-squid-caught-on-video-in-japanese-harbor/)).
 
-**Roda de cachalotes contra orcas** (`roda-de-cachalotes`)
+**Roda de cachalotes contra orcas** (`roda-de-cachalotes`) · no jogo: A roda dos cachalotes
 
 Orcas cercam um grupo de cachalotes. Eles se juntam em roda, cabeças para dentro e caudas para fora, com o filhote no meio. Em 2024, na Austrália, soltaram uma nuvem escura de fezes e a espalharam com a cauda. As orcas se afastaram.
 
@@ -255,7 +292,7 @@ Na primeira luz do dia, focas voltam do mar para a ilha nadando aos pulinhos. O 
 
 ### Baleias de barbatana
 
-**Rede de bolhas da jubarte** (`rede-de-bolhas`)
+**Rede de bolhas da jubarte** (`rede-de-bolhas`) · no jogo: Rede de bolhas
 
 A jubarte mergulha e solta bolhas em círculo, em volta do krill ou do peixe miúdo. As bolhas sobem e formam anéis, um dentro do outro. O último anel é pequeno. Poucos segundos depois da última bolha ela sobe pelo meio dele. Perto da África do Sul há a versão grande: dezenas de jubartes coladas umas nas outras, comendo juntas, com atobás, trinta-réis e lobos-marinhos em volta.
 
@@ -264,7 +301,7 @@ A jubarte mergulha e solta bolhas em círculo, em volta do krill ou do peixe mi�
 - Escolha: Quando as bolhas aparecem perto: recolher a linha e ficar quieto (ou remar devagar para fora do círculo), ou deixar a isca porque o cardume está ali embaixo. A água avisa e dá tempo: quase um minuto e meio.
 - Números: Quantidade de anéis em cada rede: 1 a 6, média 3,1 (83 redes) ([fonte](https://escholarship.org/content/qt0mf625bb/qt0mf625bb.pdf)); Área do anel de dentro (pela minha conta, uns 7 m de largura): 37 m² ([fonte](https://escholarship.org/content/qt0mf625bb/qt0mf625bb.pdf)); Anel de fora comparado ao de dentro (pela minha conta, uns 18 m de largura): cerca de 7 vezes a área ([fonte](https://escholarship.org/content/qt0mf625bb/qt0mf625bb.pdf)).
 
-**O cardume fugiu para baixo do seu barco** (`cardume-em-volta-do-barco`)
+**O cardume fugiu para baixo do seu barco** (`cardume-em-volta-do-barco`) · no jogo: O cardume embaixo do barco
 
 Jubarte caçando peixe miúdo. O cardume procura abrigo na sombra do barco parado. De repente o peixinho está em toda a volta, pulando, às vezes caindo dentro do barco. Segundos depois a baleia sobe de boca aberta bem ali. Aconteceu de verdade: em 2024, em New Hampshire, uma jubarte caiu na popa de um barco de pesca parado e o virou; em 2020, na Califórnia, duas mulheres de caiaque foram levantadas.
 
@@ -283,7 +320,7 @@ No Rio e em São Paulo a baleia-de-Bryde segue a sardinha perto das ilhas. Ela d
 - Números: Parte do tempo filmado em que ela estava caçando, em Cabo Frio: 40,2% (900 minutos) ([fonte](https://www.cambridge.org/core/journals/journal-of-the-marine-biological-association-of-the-united-kingdom/article/occurrence-and-habitat-use-of-brydes-whales-balaenoptera-edeni-in-the-cabo-frio-region-southeastern-brazil/B3535A01AF86E716092C2227A561186E)); Distância em que ela apareceu ao lado de um barco parado em Ilhabela: uns 30 m ([fonte](https://oeco.org.br/wp-content/uploads/wp-post-to-pdf-enhanced-cache/1/projeto-monitora-baleias-no-litoral-norte-de-sao-paulo.pdf)); Sardinha que pode comer num dia: até 660 kg ([fonte](https://semil.sp.gov.br/2016/03/baleias-de-bryde-sao-avistadas-no-parque-estadual-ilha-anchieta/)).
 - Correção da conferência: O Golfo da Tailândia faz parte do Pacífico: só o lugar 12 serve, não o 11. Comportamento registrado naquele golfo; não pôr no Brasil. A presa lá é anchova, não sardinha.
 
-**O canto que entra pelo casco** (`canto-pelo-casco`)
+**O canto que entra pelo casco** (`canto-pelo-casco`) · no jogo: O canto que entra pelo casco
 
 O macho da jubarte fica parado embaixo d'água, de cabeça para baixo, cantando por horas. Com o motor desligado, o casco do barco vira caixa de som: dá para ouvir sem aparelho. Perto, o corpo sente. Se alguém liga o motor, o canto para e demora a voltar.
 
@@ -292,7 +329,7 @@ O macho da jubarte fica parado embaixo d'água, de cabeça para baixo, cantando 
 - Escolha: Motor desligado e silêncio para ouvir, ou motor ligado para ir embora, o que cala o canto. Quem tem hidrofone pode achar o lado do som girando a cabeça, remar para perto e ouvir mais forte.
 - Números: Força do canto a 1 m da baleia (medida de som na água, não comparar com o ar): 151 a 173 dB ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1121/1.2211547&resultType=core&format=json)); Duração de cada volta da canção, gravada em Abrolhos: 6 a 35 minutos ([fonte](https://revistapesquisa.fapesp.br/sereias-de-abrolhos/)); Sessão de canto mais longa citada: até 22 horas ([fonte](https://ihu.unisinos.br/590905-as-baleias-jubarte-tem-muito-a-nos-ensinar)).
 
-**Corrida de machos** (`corrida-de-machos`)
+**Corrida de machos** (`corrida-de-machos`) · no jogo: Corrida das jubartes
 
 Uma fêmea vai na frente e um bando de machos corre atrás, disputando o lugar ao lado dela. Batem com a cabeça, chicoteiam com a cauda, soltam cortinas de bolha para atrapalhar o rival e bufam alto. A briga atravessa quilômetros, em zigue-zague, e pode passar por cima de onde a pessoa pesca.
 
@@ -338,7 +375,7 @@ Uma mãe descansa quase parada e o filhote brinca em volta: rola, tenta saltar e
 - Escolha: Quando o filhote vem: ficar quieto e deixar a mãe resolver, ou se afastar devagar a remo. Ligar o motor cobre a voz deles e a mãe leva o filhote embora na hora.
 - Números: Até onde a voz de mãe e filhote chega: menos de 100 m ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1111/1365-2435.12871&resultType=core&format=json)); Quanto a voz do filhote é mais baixa que o canto dos machos: cerca de 40 dB ([fonte](https://www.livescience.com/58853-humpback-calves-whisper.html)); Parte do tempo em mergulhos de mamar: 20,7% ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1111/1365-2435.12871&resultType=core&format=json)).
 
-**Baleia-azul comendo de lado** (`azul-de-lado`)
+**Baleia-azul comendo de lado** (`azul-de-lado`) · no jogo: Baleia-azul comendo de lado
 
 Um borrifo alto e reto, longe, que se repete a cada 10 ou 20 segundos. Depois a baleia mergulha e, minutos mais tarde, uma mancha turquesa comprida cresce debaixo da água. Ela sobe deitada de lado no krill da superfície: metade da cauda fica em pé fora da água como uma vela, e o papo incha até quase dobrar de grossura. Do lado do barco, demora para acabar de passar.
 
@@ -386,7 +423,7 @@ Um grupo de belugas passa depressa pela beira do gelo, todas para o mesmo lado, 
 - Escolha: Recolher e sair da passagem antes do navio; encostar num gelo firme e assistir; ou ficar e arriscar a linha e a esteira do navio.
 - Números: Distância em que as belugas fogem do navio: 35 a 50 km ([fonte](https://auditory.org/asamtgs/asa93dnv/4aAB/4aAB4.html)); Até onde elas foram: até 80 km ([fonte](https://waves-vagues.dfo-mpo.gc.ca/Library/119072.pdf)); Belugas que passaram fugindo antes de alguém ver o navio: 44, com o navio a 55 a 40 km ([fonte](https://waves-vagues.dfo-mpo.gc.ca/Library/119072.pdf)).
 
-**A baleia que quebra o gelo com a cabeça** (`groenlandia-quebra-gelo`)
+**A baleia que quebra o gelo com a cabeça** (`groenlandia-quebra-gelo`) · no jogo: A baleia-da-groenlândia quebra o gelo
 
 O gelo fino estala e sobe num calombo baixo. Um sopro forte sai de dentro dele, sem baleia nenhuma à vista. Ela empurra o gelo com a parte alta da cabeça, onde ficam as narinas, respira e segue. Minutos depois outra usa o mesmo calombo. O que fica: um furo na água escura, que serve para descer a linha até congelar de novo.
 
@@ -404,7 +441,7 @@ O vento muda e o gelo solto começa a andar. A água aberta encolhe até virar u
 - Escolha: Quebrar o gelo fino da borda para o buraco não fechar; abrir caminho até a água livre com o barco maior e esperar que sigam; chamar ajuda no rádio e marcar o lugar; ou sair logo, antes de o próprio barco ficar preso.
 - Números: Narvais presos em cada um de 4 casos (2008 a 2010): 40 a 600 ([fonte](https://link.springer.com/article/10.1007/s00300-011-1036-8)); Narvais presos em Eclipse Sound, novembro de 2008: mais de 629 ([fonte](https://waves-vagues.dfo-mpo.gc.ca/library-bibliotheque/347642.pdf)); Água aberta onde eles passam o inverno: 2% da área ([fonte](https://www.climate.gov/news-features/features/narwhals-tale-surviving-sea-ice-change)).
 
-**Rebanho de morsas na placa, e o bote no meio** (`morsa-na-placa`)
+**Rebanho de morsas na placa, e o bote no meio** (`morsa-na-placa`) · no jogo: As morsas na placa
 
 Uma placa baixa parece coberta de pedras marrons. São morsas amontoadas. Uma levanta a cabeça, depois todas. Se o barco chega depressa, o rebanho corre para a água de uma vez e as curiosas vêm cercar o bote. O que fica: a placa balançando, água turva e o cheiro.
 
@@ -414,7 +451,7 @@ Uma placa baixa parece coberta de pedras marrons. São morsas amontoadas. Uma le
 - Números: Distância de mães com filhote: 150 m ou mais ([fonte](https://aeco.no/guideline/wildlife/walrus/)); Distância de barco com menos de 15 m até um descanso de morsas (EUA): 0,5 milha náutica, cerca de 926 m ([fonte](https://www.fws.gov/walrus-approach-viewing-guidelines)); Velocidade máxima perto do rebanho, em Svalbard: 5 nós a menos de 300 m ([fonte](https://aeco.no/guideline/wildlife/walrus/)).
 - Correção da conferência: Medido num só macho, em cativeiro, na Califórnia. O artigo diz que as palmas ainda não foram registradas em morsa solta. No Ártico do jogo é suposição: prefira batidas e sinos, ou marque como ajuste do jogo. Do inverno à primavera, não de maio a setembro.
 
-**O leão-marinho que rouba o peixe e sobe no barco** (`leao-marinho-ladrao`)
+**O leão-marinho que rouba o peixe e sobe no barco** (`leao-marinho-ladrao`) · no jogo: O leão-marinho ladrão
 
 Um leão-marinho aprende o caminho do seu barco. Ele espera a briga começar, some debaixo d'água e o peso da linha muda de repente. Depois aparece ao lado com o peixe na boca. Se o barco é baixo e tem lugar, um deles sobe a bordo, deita e o convés inclina. O que fica: o ladrão conhece você e volta na próxima parada.
 
@@ -424,7 +461,7 @@ Um leão-marinho aprende o caminho do seu barco. Ele espera a briga começar, so
 - Números: Roubos vistos no Sul do Brasil: 68, em 161 pescarias de 58 viagens ([fonte](https://revistapesquisa.fapesp.br/a-disputa-entre-pescadores-e-leoes-marinhos-por-peixes/)); Aumento de roubo em barco de pesca esportiva na Califórnia: 41% na primavera e 28% no verão, contra o outono ([fonte](https://journal.wildlife.ca.gov/2024/06/06/trends-in-pinniped-interactions-with-commercial-passenger-fisheries-vessels-in-california/)); Leões-marinhos que afundaram um veleiro de 8 m: 18 ([fonte](https://soundingsonline.com/news/sea-lions-sink-a-27-foot-sailboat/)).
 - Correção da conferência: Medido com navio de cruzeiro no Alasca, então é do lugar 13, não do 14. Não vale direto para barco pequeno. De frente assusta 4 vezes mais do que de lado.
 
-**Mãe e filhote sussurram na arrebentação, e a vela de cauda** (`franca-na-arrebentacao`)
+**Mãe e filhote sussurram na arrebentação, e a vela de cauda** (`franca-na-arrebentacao`) · no jogo: Baleia-franca e filhote
 
 Logo atrás da espuma, quase na praia, um dorso preto e largo sem barbatana. Ao lado, um filhote rola por cima da mãe. Elas falam baixinho, escondidas no barulho das ondas. Quando o vento aperta, uma baleia afunda a cabeça, levanta a cauda e fica parada assim, como uma vela, indo devagar com o vento. O que fica: a mãe muda o filhote de lado e, se o barco respeitou, passa mais perto por conta própria.
 
@@ -483,7 +520,7 @@ Entre as placas, duas presas compridas sobem retas e se cruzam no ar, devagar, c
 
 ### Golfinhos, aves e tartarugas
 
-**O boto avisa a hora de jogar** (`boto-avisa-a-hora`)
+**O boto avisa a hora de jogar** (`boto-avisa-a-hora`) · no jogo: O boto que avisa a hora
 
 Nos canais do Sul do Brasil, o boto empurra um cardume de tainha para a margem ou para o barco parado. Quando o peixe está ao alcance, ele faz um gesto combinado e some no fundo. Quem joga naquele instante pega. O boto aproveita o cardume desmanchado e fica com a parte dele. Pelo vídeo do estudo de Laguna: aos 6 s o boto empurra o peixe, aos 7 s dá o sinal, aos 9 s a rede cai, aos 20 s ele começa a caçar perto dela e aos 35 s ela é recolhida.
 
@@ -492,7 +529,7 @@ Nos canais do Sul do Brasil, o boto empurra um cardume de tainha para a margem o
 - Escolha: Bater no fundo do barco para dizer que está pronta (é o que os pescadores fazem de verdade) ou ficar quieta. Depois, segurar a jogada até o sinal ou arriscar antes. Ao pegar, dividir ou não um peixe miúdo é ideia do jogo, sem base na fonte: melhor não pôr, para não ensinar a dar comida a boto.
 - Números: Chance de pegar tainha com boto presente, comparada a sem boto: 17 vezes maior, e quase 4 vezes mais tainhas ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9963516/fullTextXML)); Janela certa: tempo de reação e distância do boto nas jogadas em sincronia: 7,8 s (desvio 5,4) e 12 m (desvio 4) ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9963516/fullTextXML)); Jogada errada: tarde demais ou longe demais: 21,4 s depois do sinal, ou a 21,5 m do boto (11,7% das vezes) ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9963516/fullTextXML)).
 
-**Boto-cinza encurrala o peixe na beira e chama os atobás** (`boto-cinza-na-beira`)
+**Boto-cinza encurrala o peixe na beira e chama os atobás** (`boto-cinza-na-beira`) · no jogo: O boto-cinza caça na beira
 
 Um grupo pequeno de botos-cinza traz o cardume do fundo para o raso e ataca junto, encostado na praia ou no barranco. Alguns ficam parados a 1 m da terra, de tocaia, e dão o bote. Depois viram em U, voltam para a parte funda, descansam uns minutos e repetem. Atobás, biguás, fragatas e trinta-réis chegam e mergulham no mesmo lugar.
 
@@ -519,7 +556,7 @@ Em alto-mar, basta jogar tripa ou isca velha para as aves aparecerem do nada. Pr
 - Escolha: Jogar a sobra na água agora (e ganhar o espetáculo), guardar no balde até acabar de pescar, ou jogar tudo de um lado e a isca do outro. Se uma ave pegar a isca: recolher com calma e soltar, ou cortar a linha.
 - Números: Aves atrás de barco de pesca no Sul do Brasil, média por contagem no fim da tarde, junho a novembro: 8,7 pardelas-de-óculos, 2,1 albatrozes-de-nariz-amarelo e 1,7 albatroz-de-sobrancelha ([fonte](https://theses.gla.ac.uk/366/1/2008BugoniPhD.pdf)); Em quantos lances de pesca apareceu albatroz-gigante (qualquer espécie do grupo): 35,5% na primavera e verão; 44,1% no outono e inverno ([fonte](https://agenciabrasil.ebc.com.br/geral/noticia/2021-10/albatroz-gigante-esta-presente-durante-todo-o-ano-em-mares-brasileiros)); Asa do albatroz-gigante, de ponta a ponta: até 3,5 m ([fonte](https://agenciabrasil.ebc.com.br/geral/noticia/2021-10/albatroz-gigante-esta-presente-durante-todo-o-ano-em-mares-brasileiros)).
 
-**A corrida da sardinha** (`corrida-da-sardinha`)
+**A corrida da sardinha** (`corrida-da-sardinha`) · no jogo: A corrida da sardinha
 
 No inverno da África do Sul uma faixa de sardinhas sobe a costa, colada na praia, e os caçadores vêm junto. Golfinhos-comuns separam um pedaço do cardume soltando bolhas e o levam para cima. Mergulhões caem do céu às centenas, tubarões cortam por dentro e, no fim, a baleia-de-Bryde sobe de boca aberta e leva um bom pedaço de uma vez. Em poucos minutos acaba, e tudo corre para o próximo ponto. Diferente da bola de sardinhas que o jogo tem: aqui é uma procissão que anda, com ordem de chegada, e a pessoa precisa seguir ou esperar.
 
@@ -557,7 +594,7 @@ Em noite escura, com a água cheia de plâncton que brilha, os golfinhos vêm co
 - Escolha: Apagar a lanterna do barco para ver tudo, ou deixar acesa e perder a cena. Ficar parado ou andar devagar para eles virem à proa. Jogar a isca onde os riscos pequenos se juntam.
 - Números: Quanto dura o brilho de cada célula: cerca de 100 ms ([fonte](https://latzlab.ucsd.edu/bioluminescence/dinoflagellates/dinoflagellate-bioluminescence/)); Atraso entre o toque e a luz: menos de 20 ms ([fonte](https://latzlab.ucsd.edu/bioluminescence/dinoflagellates/dinoflagellate-bioluminescence/)); Velocidade em que golfinhos filmados acendiam o corpo todo: cerca de 2 m/s ([fonte](https://latzlab.ucsd.edu/bioluminescence/plankton-bioluminescence-stimulated-by-dolphin-swimming/)).
 
-**O mar vira golfinho** (`mar-de-golfinhos`)
+**O mar vira golfinho** (`mar-de-golfinhos`) · no jogo: O mar de golfinhos
 
 Uma linha branca no horizonte parece vento chegando. É um grupo enorme de golfinhos-comuns, centenas ou milhares, todos na mesma direção, saltando. Eles passam em volta do barco por minutos, em blocos de 20 ou 30, com filhotes no meio. Os últimos param na proa e brincam. Depois, silêncio.
 
@@ -595,7 +632,7 @@ Num trecho cheio de águas-vivas, uma tartaruga-de-couro do tamanho de uma mesa 
 
 ### O que a revisão acrescentou
 
-**As orcas viram o gigante** (`orca-e-tubarao-baleia`)
+**As orcas viram o gigante** (`orca-e-tubarao-baleia`) · no jogo: As orcas viram o gigante
 
 Um grupo de orcas cerca um tubarão-baleia jovem. Elas batem nele por baixo e de lado para não deixá-lo mergulhar, que é a única defesa dele, e o viram de barriga para cima. De cabeça para baixo o tubarão fica parado, como em transe. As orcas se revezam para subir e respirar. No fim tudo afunda e só ficam as aves.
 
@@ -604,7 +641,7 @@ Um grupo de orcas cerca um tubarão-baleia jovem. Elas batem nele por baixo e de
 - Escolha: Ficar parado e assistir de longe, chegar perto para fotografar (as orcas levam a caça para o fundo e a cena acaba antes) ou recolher a linha e sair, porque ali não vai morder nada por um bom tempo. O jogo não dá botão de salvar o tubarão: é caça natural.
 - Números: casos documentados e período: 4 caçadas, de 2018 a 2024 ([fonte](https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2024.1448254/full)); meses das caçadas: abril, maio e junho ([fonte](https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2024.1448254/full)); tamanho da orca macho e do tubarão-baleia no primeiro caso: 8 m e 5 m, estimados ([fonte](https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2024.1448254/full)).
 
-**A mordida que não era peixe** (`tartaruga-no-anzol`)
+**A mordida que não era peixe** (`tartaruga-no-anzol`) · no jogo: A mordida que não era peixe
 
 A linha pesa e anda devagar, sem corrida e sem cabeçada. Quando a pessoa traz para perto, sobe um casco e uma cabeça larga: é uma tartaruga-cabeçuda. Ela respira alto ao lado do barco. A pessoa precisa resolver bem: afrouxar, trazer com calma, pegar com o passaguá e cortar a linha curta, ou soltar o anzol e ver o bicho ir embora.
 
@@ -613,7 +650,7 @@ A linha pesa e anda devagar, sem corrida e sem cabeçada. Quando a pessoa traz p
 - Escolha: Trazer com calma e soltar bem (demora, gasta o anzol, rende fama), cortar a linha de longe (rápido, mas ela leva linha comprida) ou puxar como peixe (a linha estoura e não rende nada).
 - Números: cabeçudas pegas por mil anzóis no Brasil: circular contra anzol J: 0,8 contra 1,9 ([fonte](https://www.conservationevidence.com/individual-study/10471)); cabeçudas que engoliram o anzol: circular contra J: 6% contra 25% ([fonte](https://www.conservationevidence.com/individual-study/10471)); tamanho das cabeçudas pegas no espinhel: 95,5% com menos de 70 cm de casco, em 624 registros ([fonte](https://www.gov.br/icmbio/pt-br/assuntos/centros-de-pesquisa/tartarugas-marinhas-e-biodiversidade-marinha-do-leste/Arquivos%20do%20Site/pdfs/avaliacaocaretta.pdf)).
 
-**Os pequenos que vieram para a sua luz** (`filhotes-na-luz`)
+**Os pequenos que vieram para a sua luz** (`filhotes-na-luz`) · no jogo: Os pequenos que vieram para a luz
 
 Noite sem lua, barco fundeado perto de uma praia de desova. Aparecem pontinhos escuros na beira do clarão do barco: são dezenas de filhotes de tartaruga recém-nascidos, que deviam ir para o mar aberto e desviaram para a luz. Eles ficam rodando. Sombras maiores começam a circular por baixo. Se a pessoa apaga a luz, em um minuto eles se endireitam e somem para o largo.
 
@@ -622,7 +659,7 @@ Noite sem lua, barco fundeado perto de uma praia de desova. Aparecem pontinhos e
 - Escolha: Deixar a luz acesa e pescar bem, com predador grande embaixo do barco à custa dos filhotes, ou apagar tudo e ficar no escuro vendo eles acharem o rumo. Meio-termo: cobrir a lâmpada com um pano vermelho.
 - Números: filhotes que nadaram para a luz: 88% dos caminhos ([fonte](https://pmc.ncbi.nlm.nih.gov/articles/PMC4892457/)); a luz do teste estava num barco: 400 W, em barco de 8,25 m fundeado ([fonte](https://pmc.ncbi.nlm.nih.gov/articles/PMC4892457/)); velocidade do filhote nadando: 49,4 cm por segundo, em média ([fonte](https://pmc.ncbi.nlm.nih.gov/articles/PMC4892457/)).
 
-**A roda da noite** (`roda-da-noite`)
+**A roda da noite** (`roda-da-noite`) · no jogo: A roda da noite
 
 De noite, em água funda, uns vinte golfinhos-rotadores cercam o peixe miúdo que subiu do fundo. Eles fecham a roda, sobem e descem em onda, e entram aos pares para comer. A cada cinco minutos o grupo inteiro sobe junto, ainda em círculo, dá uma única respirada e afunda de novo. Se o barco está no meio, vinte sopros estouram ao mesmo tempo no escuro, em volta da pessoa. No Caribe a versão é outra: golfinhos-pintados entram e saem do clarão da lâmpada atrás de lula e peixe-voador.
 
@@ -631,7 +668,7 @@ De noite, em água funda, uns vinte golfinhos-rotadores cercam o peixe miúdo qu
 - Escolha: Jogar a isca na borda da roda, onde o atum e o peixe-de-bico rondam, ou no meio, onde a linha atrapalha os golfinhos e eles desfazem tudo. Ligar o motor também desfaz. No Caribe: acender a lâmpada para juntar lula e peixe, sabendo que os golfinhos vêm comer o que ela juntou.
 - Números: tamanho do grupo e aumento da densidade de peixe: 16 a 28 golfinhos, até 200 vezes ([fonte](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=ext_id:19173400&resultType=core&format=json)); ciclo de comida e subida juntos: cerca de 5 minutos ([fonte](https://www.sciencedaily.com/releases/2008/10/081021093946.htm)); pares que entram na roda: 10 pares, 15 segundos cada ([fonte](https://www.sciencedaily.com/releases/2008/10/081021093946.htm)).
 
-**O viajante que ficou para trás** (`pinguim-cansado`)
+**O viajante que ficou para trás** (`pinguim-cansado`) · no jogo: O viajante que ficou para trás
 
 No inverno, um bando de pinguins-de-magalhães passa pescando: rodeiam um cardume em círculos cada vez menores e disparam para dentro dele. O bando vai embora e um fica. Se ele mergulha e pesca, está bem e não precisa de nada. Se boia baixo, torto, sem mergulhar, está fraco: a correnteza o leva para a praia. A pessoa precisa olhar e decidir qual dos dois é.
 
