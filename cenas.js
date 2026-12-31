@@ -179,7 +179,7 @@ const CENAS=(()=>{
 
  // ---- tempo e mar bravo
  // Tromba-d'água: tubo liso e oco que desce de uma base de nuvem reta e escura, afina no meio e abre em cima. No mar, a mancha escura girando, o anel branco e a saia de borrifo que sobe em volta do pé
- cena('tromba-d-agua',{f:[o=>{o.dist=0;if(!frente(o,260,330,.35,2))return;const az=o.az;o.a0=az-.32*(rnd()<.5?1:-1);o.a1=az+(az-o.a0);o.min=rnd(95,130);o.l=[NEVOA.fita({oco:1,c:[.33,.37,.44]}),NEVOA.fita({c:[.8,.85,.9]}),...[0,1,2,3].map(j=>NEVOA.fita({c:j<3?[.27,.3,.35]:[.36,.39,.45],s:j*3.7}))]}],
+ cena('tromba-d-agua',{f:[o=>{o.dist=0;if(!frente(o,260,330,.35,2))return;const az=o.az;o.a0=az-.32*(rnd()<.5?1:-1);o.a1=az+(az-o.a0);o.min=rnd(95,130);o.l=[NEVOA.fita({oco:1,c:[.33,.37,.44]}),NEVOA.fita({c:[.8,.85,.9]}),...[0,1,2,3].map(j=>NEVOA.fita({esp:0,c:j<3?[.27,.3,.35]:[.36,.39,.45],s:j*3.7}))]}],
   p(o,dt,i,u){if(!o.l)return;const T=o.e.s,s=o.t,tot=T.reduce((a,b)=>a+b),q=s/tot,d=mi(320,o.min,1-Math.pow(Math.abs(q-.52)/.52,1.4)),az=mi(o.a0,o.a1,sv(.1,.9,q));o.x=OFF.x+Math.sin(az)*d;o.z=OFF.z+Math.cos(az)*d;const k=rampa(o,[.35,.95,1,.6,0]),desce=rampa(o,[.35,1,1,.8,0]),H=125;
    // eixo do funil: torto com o vento e ondulando devagar. Desce da nuvem no começo e recolhe no fim
    const eixo=v=>{const t=1-v;return[o.x+Math.sin(s*.5+v*5)*6*t*v*2+Math.sin(s*.23+v*2)*15*v+WIND.x*v*3,H*v,o.z+Math.cos(s*.4+v*4)*5*t*v*2+WIND.z*v*3]},[tu,sa,...nu]=o.l;
