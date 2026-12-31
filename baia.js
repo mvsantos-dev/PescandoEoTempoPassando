@@ -69,7 +69,7 @@ const BAIA=(()=>{
  // altura do chão em metros, a partir do nível médio do mar. Negativo: fundo. Sem as árvores
  // junto do cais, onde o fundo cai logo, a rampa da margem é curta (5 m em vez de 14). A passagem de uma para a outra é contínua: virar de uma vez em 6 m de fundo dava uma parede
  function chao(x,z){const X=x/ESCALA,Z=z/ESCALA,q=qual(X,Z);if(q<0)return longe(X,Z);
-  const d=bilP(Pd,q,X,Z)*.1*ESCALA,h=bilP(Ph,q,X,Z)*.01;if(d>14)return junta(q,X,Z,Math.min(h,.55));const b=beira(X,Z);if(d<=0)return b+Math.min(1.2,-d*.06);return mist(b,Math.min(h,.55),sv(0,mist(14,5,sv(-5,-9,h)),d))}
+  const d=bilP(Pd,q,X,Z)*.1*ESCALA,h=bilP(Ph,q,X,Z)*.01;if(d>14)return junta(q,X,Z,Math.min(h,.55));const b=beira(X,Z);if(d<=0)return b+Math.min(1.2,-d*.06);return mist(b,junta(q,X,Z,Math.min(h,.55)),sv(0,mist(14,5,sv(-5,-9,h)),d))}
  // topo do que se vê em terra (copa das árvores, morro, chão da cidade)
  function topo(x,z){const X=x/ESCALA,Z=z/ESCALA,q=qual(X,Z);if(q<0)return L?morro(bil(L.h,LG,X,Z)):0;return morro(Math.max(0,bilP(Ph,q,X,Z)*.01))}
  // relevo de longe, para a serra no horizonte. Metros reais de entrada
