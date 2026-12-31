@@ -86,10 +86,10 @@
   F.naPose(b,3);b.preso=1;c.k=.75;c.kv=.8;c.incl=0;c.onda=.7;c.p=1.18;c.dy=o.alto-L*.375*Math.sin(1.18);c.h=o.h;b.forca=.05;b.frq=.35;b.fd=[-.35,0,-.15];b.fe=b.fd;const T1=o.t||8;for(t=0;t<T1;t+=DT){vai();c.px=OFF.x+rx;c.pz=OFF.z+rz;c.h=o.h+(o.gira||0)*cl((t-2.5)/3.5,0,1);b.boca=t>3&&t<7?.16+.08*Math.sin(t*1.8):0;yield}
   b.boca=0;c.dy=-L*.95;c.kv=.7;yield*F.esp(3);larga(b);c.pit=-.3;c.y=-1.6;yield*F.esp(1);c.pit=null};
 
- // tubarão-baleia comendo de pé: chega por baixo, para com a boca na superfície e engole aos goles. em() devolve [x,z,rumo]; aoGole(b) a cada boca que fecha; dura o.t segundos ou até b.larga
- CENA.goles=function*(b,o){const{E,c,L}=b;larga(b);c.curva=.55;let t=0;while(t<26&&!b.larga){t+=DT;const q=o.em(),x=q[0]-E[X],z=q[1]-E[Z],d=Math.hypot(x,z);if(d<L*.3)break;c.rumo=Math.atan2(x,z);c.vel=cl(d*.3,.9,1.7);c.y=-cl(1.6+d*.12,1.8,3.6);yield}
-  F.naPose(b,1);b.preso=1;c.k=.55;c.kv=3;c.incl=0;c.onda=1;b.forca=.09;b.frq=.24;b.fd=[-.25,0,-.2];b.fe=b.fd;const T1=o.t||30,nz=L*.125*Math.sin(.92);let g=0;
-  for(t=0;t<T1&&!b.larga;t+=DT){const q=o.em(),w=t<3?0:Math.max(0,Math.sin((t-3)*o.pr));c.px=q[0];c.pz=q[1];c.h=q[2]+.95*Math.sin(t*.2);c.p=.92+.05*Math.sin(t*.4);c.dy=.62-nz-.15*w;b.boca=.8*w;if(w>.5)g=1;else if(g&&w<.12){g=0;o.aoGole&&o.aoGole(b)}yield}
+ // tubarão-baleia comendo de pé: chega por baixo, para com a boca na superfície e engole aos goles. em() devolve [x,z,rumo]; aoGole(b) a cada boca que fecha; de meio em meio minuto some por uns segundos no mesmo lugar; dura o.t segundos ou até b.larga
+ CENA.goles=function*(b,o){const{E,c,L}=b;larga(b);c.curva=.55;let t=0;while(t<26&&!b.larga){t+=DT;const q=o.em(),x=q[0]-E[X],z=q[1]-E[Z],d=Math.hypot(x,z);if(d<L*.5)break;c.rumo=Math.atan2(x,z);c.vel=cl(d*.3,.9,1.7);c.y=-cl(1.6+d*.12,1.8,3.6);yield}
+  F.naPose(b,1);b.preso=1;c.k=.35;c.kv=3;c.incl=0;c.onda=1;b.forca=.09;b.frq=.24;b.fd=[-.25,0,-.2];b.fe=b.fd;const T1=o.t||30,nz=L*.125*Math.sin(.92);let g=0;
+  for(t=0;t<T1&&!b.larga;t+=DT){const q=o.em(),f=t%36,vai=f>29,w=t<3||vai||t>36&&f<3?0:Math.max(0,Math.sin((t-3)*o.pr));c.kv=vai||t>36&&f<3?.5:3;c.px=q[0];c.pz=q[1];c.k=cl(t*.12,.35,.55);c.h=q[2]+.6*Math.sin(t*.2);c.p=.92+.05*Math.sin(t*.4);c.dy=.62-nz-.15*w-(vai?3:0);b.boca=.8*w;if(w>.5)g=1;else if(g&&w<.12){g=0;o.aoGole&&o.aoGole(b)}yield}
   // afunda de costas, sem pressa, abrindo distância do casco, e só depois nada para fora
   b.boca=0;const fo=Math.atan2(E[X]-OFF.x,E[Z]-OFF.z);c.px+=Math.sin(fo)*5;c.pz+=Math.cos(fo)*5;c.k=.45;c.dy=-L*.5;c.kv=.35;yield*F.esp(4.5);larga(b);c.rumo=E[H]+cl(gira(fo-E[H]),-1.2,1.2);c.y=-4.5;c.pit=-.35;c.vel=1.3;yield*F.esp(2);c.pit=null};
  // manta dando cambalhotas para trás embaixo da luz: no alto de cada volta a barriga branca fica para cima. em() devolve [x,z,metros de água em cima]; r: raio da volta; n: voltas seguidas; aoVirar(b) no alto
@@ -389,6 +389,6 @@
    // quieto, chegam mais perto da borda; barulho afasta, e o motor puxando manda embora
    const br=barulho();o.s=cl(o.s+(br?dt*.5:o.ca>.5?-dt*.05:dt*.03),1.5,6);o.sus=cl(o.sus+(br?dt/7:-dt/20),0,1);o.esc=on?Math.max(0,o.esc-dt*2):o.esc+dt;
    if(i<3&&(o.esc>8||o.sus>=1||S.bl)){o[o.esc>8?'apa':'foge']=1;CENAS.diretor.pula(o.e,3);return}
-   if(o.tb){const w=o.w[0];if(!bem(w))return;if(i==1&&u>.7&&w.nome=='lado'&&w.D>w.L*.8||i<3&&w.livre||i==2&&w.nome=='lado')w.faz('goles',{em:()=>o.q.luz(o,o.s*(S.boat>2?.4:.75)+.6,-.4),pr:1.15,t:rd(26,36),aoGole:b=>o.q.gole(o,b)});if(i==1&&w.D<w.L*.6&&!o.tr){o.tr=1;K.treme('S')}}
+   if(o.tb){const w=o.w[0];if(!bem(w))return;if(i==1&&u>.7&&w.nome=='lado'&&w.D>w.L*.8||i<3&&w.livre||i==2&&w.nome=='lado')w.faz('goles',{em:()=>o.q.luz(o,o.s*(S.boat>2?.4:.75)+1,-.4),pr:1.15,t:200,aoGole:b=>o.q.gole(o,b)});if(i==1&&w.D<w.L*.6&&!o.tr){o.tr=1;K.treme('S')}}
    if(i==3&&u>.5)for(const b of o.w)if(b.livre)b.nada(b.E[H],1.5,5)}});
 })();
