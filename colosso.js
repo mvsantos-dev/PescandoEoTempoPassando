@@ -58,7 +58,7 @@ const COLOSSO=(()=>{
   [1,o=>{SND.madeira(.25)}],
   [15,o=>{const a=olhar()+rd(-.25,.25);o.li={a,d:62};const p=a_(a,60);no(p[0],p[1],60,v=>SOM.respira(v))}],
   // os cachalotes sobem e ficam quietos, juntos
-  [28,o=>{const a=olhar()+rd(-.12,.12),d=o.bl?110:88;for(let i=0;i<3;i++){const p=a_(a+(i-1)*.12,d+i*7),b=bicho(o,CACH,{x:p[0],z:p[1],rumo:a+PI/2+.25*(i-1),fundo:3,escala:rd(.6,.9)});if(b){b.faz('fica',{t:26,funda:1.1});o.ca.push(b);depois(3+i*3.4,()=>vivo(b)&&(b.quer=1))}}}],
+  [28,o=>{const a=olhar()+rd(-.12,.12),d=o.bl?95:44;for(let i=0;i<3;i++){const p=a_(a+(i-1)*.2,d+i*7),b=bicho(o,CACH,{x:p[0],z:p[1],rumo:a+PI*.5+.25*(i-1),fundo:4,escala:rd(.75,1)});if(b){b.faz('fica',{t:26,funda:.7});o.ca.push(b);depois(3+i*3.4,()=>vivo(b)&&(b.quer=1))}}}],
   [34,o=>{const p=a_(rd(6.28),40);no(p[0],p[1],60,v=>SOM.respira(v*.8))}],
   [40,o=>{o.foge=1;for(let i=0;i<3;i++)depois(i*1.6,()=>treme('t'))}],
   [50,o=>{o.foge=0;o.ca.forEach((b,i)=>depois(i*.8,()=>vivo(b)&&(b.nada(b.E[3]+.4,3,9),depois(9,()=>vivo(b)&&b.some()))))}],
