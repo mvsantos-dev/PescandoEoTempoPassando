@@ -2,7 +2,7 @@
 // Distâncias, velocidades, tempos e forças sem fonte ao lado são ajuste do jogo.
 (()=>{
  if(typeof GRANDES=='undefined'||typeof CENAS=='undefined')return;
- const{nova,leva,anelBolhas,rd,cl,gira}=GRANDES,K=CENAS.kit,PI=Math.PI,sv=CLIMA.sv,S_=Math.sin,C_=Math.cos;
+ const{leva,anelBolhas,rd,cl,gira}=GRANDES,K=CENAS.kit,PI=Math.PI,sv=(a,b,x)=>{const t=cl((x-a)/(b-a),0,1);return t*t*(3-2*t)},S_=Math.sin,C_=Math.cos;
  // o dia do jogo passa em 5 minutos e meio e a cena leva a metade dele: começa de manhã, para o auge ser visto com luz
  const dia=c=>c.hora>5&&c.hora<11.5,dBarco=b=>K.dist(b.E[0],b.E[2]);
  // o barco correndo: na remada são uns 1,2 m/s, no motor em marcha lenta até 3
@@ -18,13 +18,13 @@
  const pulo=(x,z,r,q,re)=>{if(rd()>q||K.dist(x,z)>45)return;const l=FISH.filter(f=>f.es.includes(S.env)&&f.modo=='pesca'&&re.test(f.n));if(!l.length)return;const a=rd(6.283),k=r*Math.sqrt(rd());SIN.salto(x+S_(a)*k,z+C_(a)*k,l[rd(l.length)|0])};
  const vao=(g,h)=>{if(!g||!g.fica)return;K.solta(g);g.vx=S_(h)*9;g.vz=C_(h)*9};
 
- const{fer:F,CENA,ind}=BICHOS._,{X,Y,Z,H,P}=ind,DT=1/120;
+ const{fer:F,CENA,ind}=BICHOS._,{X,Y,Z,H,P}=ind,DT=1/120,ROMPE='aoRomper';
  // rompe inclinada, de boca aberta, com a cabeça e a garganta fora da água, cai para a frente e desliza (Bryde no cardume). x,z: onde a cabeça rompe
  CENA.abocanha=function*(b,o){const{E,c,L,e}=b,h=o.rumo===undefined?E[H]:o.rumo,S=S_(h),C=C_(h),x=o.x===undefined?E[X]+S*L:o.x,z=o.z===undefined?E[Z]+C*L:o.z,v=o.vel||4.2,ab=o.boca||.7;F.solta(b);b.preso=1;F.apoia(b,3);b.modo='pose';b.vy=0;
   let d=-L*.95,t=0,rom=0;c.p=.74;c.r=0;c.h=h;c.k=1.6;c.onda=.5;c.incl=0;c.kv=1.7;c.dy=-L*.2;if(!b.vis||b.T<.05){E[X]=x+S*d;E[Z]=z+C*d;E[H]=h;E[P]=.6;E[Y]=-L*.62;b.corta=1;F.zeraRastro(b)}b.forca=.5;b.frq=.7;b.fd=[-.2,0,-.3];b.fe=b.fd;
   F.marca(1,x,z,L*.12,2,{c:L*.08,h:.35});
   while(t<9){t+=DT;const u=rom?t-rom:0,q=rom?Math.max(.6,v*(1-u*.24)):v;d+=q*DT;c.px=x+S*(d-L*.375*C_(E[P]));c.pz=z+C*(d-L*.375*C_(E[P]));
-   if(!rom){if(d>-L*.3){c.dy=L*.02;b.boca=Math.min(ab,b.boca+DT*1.5)}if(b.nx[1]>b.ha[0]){rom=t;F.pancada(b.nx[0],b.nx[2],h,L*.24,b.wn[2]*1.5,3.6,.34);F.avisa('aoRomper','romper',{b,x:b.nx[0],z:b.nx[2],v,ang:40,t:BICHOS._.T,boca:1})}}
+   if(!rom){if(d>-L*.3){c.dy=L*.02;b.boca=Math.min(ab,b.boca+DT*1.5)}if(b.nx[1]>b.ha[0]){rom=t;F.pancada(b.nx[0],b.nx[2],h,L*.24,b.wn[2]*1.5,3.6,.34);F.avisa(ROMPE,'romper',{b,x:b.nx[0],z:b.nx[2],v,ang:40,t:BICHOS._.T,boca:1})}}
    else{if(u<1.5)b.boca=Math.min(ab,b.boca+DT*1.5);else{c.p=.02;c.dy=-b.wn[2]*.35;c.k=1.5;if(!b.cb&&E[P]<.22){b.cb=1;F.pancada(b.nx[0],b.nx[2],h,L*.34,b.wn[2]*1.7,3.2,.4)}b.boca=Math.max(0,b.boca-DT*.3)}
     if(u<3.4&&rd()<DT*30){const a=rd(-1,1),r=b.wn[2]*1.25;F.gota(2,b.nx[3]+C*a*r,b.nx[4]-b.wn[1]*.3,b.nx[5]-S*a*r,S*q*.7+C*a*1.4,rd(.1,1.2),C*q*.7-S*a*1.4,rd(.6,1.3),.1,.36)}if(u>4.6)break}yield}
   b.cb=0;b.boca=0;F.solta(b);F.nadando(b);c.rol=0;c.pit=null;c.vel=e.v;c.y=-L*.3;yield*F.esp(1.4)};
@@ -32,7 +32,7 @@
  // ---------- 1. A corrida da sardinha ----------
  // Costa leste da África do Sul, junho e julho. Golfinhos-comuns em grupos de 50 a 3.000, aves às centenas e tubarões acompanham o cardume (O'Donoghue e outros, 2010); a baleia-de-Bryde é a parte rara do fim.
  // A ave de lá é o atobá-do-cabo: aqui são as aves pequenas do kit, brancas de ponta preta. É uma procissão: anda numa linha, passa ao largo do barco e vai embora, e quem segue encontra de novo
- nova({id:'corrida-da-sardinha',n:'A corrida da sardinha',tam:'g',s:[18,34,58,34,34],onde:[9],mes:[6,7],hora:6.5,h:1.4,arte:'fvb delphinus-delphis',quando:c=>dia(c)&&c.vento<11&&c.mar<2.6&&c.prof>12,
+ GRANDES.nova({id:'corrida-da-sardinha',n:'A corrida da sardinha',tam:'g',s:[18,34,58,34,34],onde:[9],mes:[6,7],hora:6.5,h:1.4,arte:'fvb delphinus-delphis',quando:c=>dia(c)&&c.vento<11&&c.mar<2.6&&c.prof>12,
   pesca:{k:[1.1,1.5,1.8,.9,.45],so:sp=>/foguete|acrobata|trem|cardume/.test(sp.briga)&&(sp.cm?sp.cm[0]:0)>35,x:2.6}},{
   ini(o){K.chama(o,'delphinus-delphis');K.chama(o,'carcharodon-carcharias');K.chama(o,'balaenoptera-edeni')},
   f:[o=>{const q=o.dist;let ok=0;for(let k=0;k<40&&!ok;k++){o.dist=q;o.nao=0;if(!K.frente(o,15,18.5,.4,10))return;const d=o.d+(S.boat==4?9:S.boat==3?4:0),l=k%2?1:-1,af=o.az+l*.45;o.F=[OFF.x+S_(af)*d,OFF.z+C_(af)*d];o.h=af+l*PI/2;if(rota(...o.F,o.h,-64,60,10))ok=1}
@@ -87,7 +87,7 @@
   return bar.x?bar:null}
  function ilhota(L){let m=null,r=L;for(const c of LUGAR.coisas||[])if(c.k=='mangue'){const d=K.dist(c.x,c.z);if(d<r&&d>10){r=d;m=c}}if(!m)return null;const a=K.rumo(m.x,m.z);return{x:m.x-S_(a)*3.4,z:m.z-C_(a)*3.4,n:[-S_(a),-C_(a)],r:r-3.4,a,ilha:1}}
  const daBeira=sp=>/^(tainha|parati|robalo|peva)/.test(sp.id)||/tainha|parati|robalo/i.test(sp.n);
- nova({id:'boto-cinza-na-beira',n:'Boto-cinza na beira',tam:'m',s:[18,20,66,22,22],onde:[0,1],hora:6.5,h:1,arte:'fvb sotalia-guianensis',quando:c=>dia(c)&&!c.vaza&&c.vento<9&&!!barranco(),pesca:{k:[1,1.2,1.4,1.2,1],so:daBeira,x:2.4}},{
+ GRANDES.nova({id:'boto-cinza-na-beira',n:'Boto-cinza na beira',tam:'m',s:[18,20,66,22,22],onde:[0,1],hora:6.5,h:1,arte:'fvb sotalia-guianensis',quando:c=>dia(c)&&!c.vaza&&c.vento<9&&!!barranco(),pesca:{k:[1,1.2,1.4,1.2,1],so:daBeira,x:2.4}},{
   ini(o){K.chama(o,'sotalia-guianensis')},
   f:[o=>{const q=barranco(75);if(!q){o.nao=1;return}o.P=[q.x,q.z];o.n=q.n;o.x=q.x+q.n[0]*2;o.z=q.z+q.n[1]*2;o.az=q.a;o.d=q.r;o.medo=0;o.cal=0;{// o canal fica do lado: o caminho deles entorta para não passar por dentro do barco
      const l=(OFF.x-q.x)*q.n[1]-(OFF.z-q.z)*q.n[0]>0?-1:1;o.em=(t,u)=>{u+=l*Math.max(0,t-7)*.75;return[o.P[0]+o.n[0]*t+o.n[1]*u,o.P[1]+o.n[1]*t-o.n[0]*u]}}
@@ -136,7 +136,7 @@
  // Pesca com botos de Laguna (SC) e da barra do Tramandaí (RS), de abril a agosto, com pico em maio e junho. Não é costume da Baía de Paranaguá: por isso só acontece no lugar 7.
  // Lá a rede é a tarrafa, da praia ou da canoa; com vara é adaptação do jogo. Tarrafa certa: 7,8 s depois do aviso e a 12 m em média; a errada, 21 s ou 21 m; com o aviso certo a chance é 17 vezes maior (Cantor e outros, 2023).
  const tainha=sp=>/tainha/i.test(sp.n)&&sp.modo=='pesca';
- nova({id:'boto-avisa-a-hora',n:'O boto que avisa a hora',tam:'m',s:[18,16,118,16,14],onde:[7],mes:[4,5,6,7,8],hora:5.5,h:1.3,arte:'fb tursiops-truncatus',quando:c=>dia(c)&&c.vento<7.5&&c.mar<1.5&&PESCA.on,pesca:{k:[1,.5,.16,.8,1]}},{
+ GRANDES.nova({id:'boto-avisa-a-hora',n:'O boto que avisa a hora',tam:'m',s:[18,16,118,16,14],onde:[7],mes:[4,5,6,7,8],hora:5.5,h:1.3,arte:'fb tursiops-truncatus',quando:c=>dia(c)&&c.vento<7.5&&c.mar<1.5&&PESCA.on,pesca:{k:[1,.5,.16,.8,1]}},{
   ini(o){K.chama(o,'tursiops-truncatus')},
   f:[o=>{if(!K.frente(o,6.8,8.4,.4,2.5))return;o.d+=S.boat==4?10:S.boat==3?3:0;o.lon=17;o.vez=0;o.pt=-1;o.pegou=0;o.bra=0;o.I=PESCA.I;const l=rd()<.5?1:-1,a=o.az+l*.75;o.b0=K.bicho(o,'tursiops-truncatus',{x:OFF.x+S_(a)*(o.d+20),z:OFF.z+C_(a)*(o.d+20),rumo:a-l*2,fundo:1});o.la=l;o.vd=2.6;
      o.M=(k=0)=>[OFF.x+S_(o.az+o.la*.22)*(o.d+k),OFF.z+C_(o.az+o.la*.22)*(o.d+k)]},
@@ -175,7 +175,7 @@
  // Golfinho-comum: grupos de centenas e, às vezes, de 10.000 (NOAA), em blocos de 20 a 30. Uma faixa branca no horizonte que não segue o vento, a passagem, os últimos na proa e o silêncio.
  // De perto são bichos inteiros; o resto é um corpo simples no ar, salpico e som. Na passagem ninguém morde; depois sobra atum lá de onde eles vieram
  const atum=sp=>/atum|bonito|albacora|cavala|cavalinha|olhete|serra|anchova|dourado/i.test(sp.n);
- nova({id:'mar-de-golfinhos',n:'O mar de golfinhos',tam:'g',s:[24,20,46,22,28],onde:[5,7,9,10,12,13,14,17],mes:{5:TODOS(),7:TODOS(),9:[6,7],10:TODOS(),12:TODOS(),13:TODOS(),14:[5,6,7,8,9],17:TODOS()},hora:6.5,h:1.1,arte:'fb delphinus-delphis',quando:c=>dia(c)&&c.vento<10&&c.mar<2.4&&c.neblina<.4,pesca:{k:[1,.7,.08,.8,1.3],so:atum,x:2.4}},{
+ GRANDES.nova({id:'mar-de-golfinhos',n:'O mar de golfinhos',tam:'g',s:[24,20,46,22,28],onde:[5,7,9,10,12,13,14,17],mes:{5:TODOS(),7:TODOS(),9:[6,7],10:TODOS(),12:TODOS(),13:TODOS(),14:[5,6,7,8,9],17:TODOS()},hora:6.5,h:1.1,arte:'fb delphinus-delphis',quando:c=>dia(c)&&c.vento<10&&c.mar<2.4&&c.neblina<.4,pesca:{k:[1,.7,.08,.8,1.3],so:atum,x:2.4}},{
   ini(o){K.chama(o,'delphinus-delphis')},
   f:[o=>{const h0=K.olhar();let a=null;for(let k=0;k<26&&a===null;k++){const q=h0+(k%2?1:-1)*(k>>1)*.24+rd(-.1,.1);if(rota(OFF.x,OFF.z,q,16,170,8)&&rota(OFF.x,OFF.z,q+PI,16,70,6)&&rota(OFF.x+C_(q)*30,OFF.z-S_(q)*30,q,10,110,6)&&rota(OFF.x-C_(q)*30,OFF.z+S_(q)*30,q,10,110,6))a=q}if(a===null){o.nao=1;return}
     o.az=a;o.h=a+PI;o.fr=175;o.x=OFF.x;o.z=OFF.z;o.d=0;o.O=[OFF.x,OFF.z];o.v=4.6;o.l=[];o.sp=0;o.bi=[];o.cv=0;
@@ -231,7 +231,7 @@
  // Abril e maio, na migração da primavera: ela racha de baixo gelo de até 18 cm, erguendo-o num calombo, e respira ali. Em 665 passagens com gelo, só 117 baleias foram vistas (George e outros, 1989): por isso o primeiro sopro sai do gelo sem baleia nenhuma.
  // Pescar no furo é invenção do jogo
  const deGelo=()=>true;
- nova({id:'groenlandia-quebra-gelo',n:'A baleia que quebra o gelo',tam:'g',s:[20,24,48,18,40],onde:[15],mes:[4,5],hora:6.5,h:1.5,arte:'vb balaena-mysticetus',quando:c=>dia(c)&&c.vento<9&&c.mar<1.4,pesca:{k:[.8,.7,.5,1,1.3]}},{
+ GRANDES.nova({id:'groenlandia-quebra-gelo',n:'A baleia que quebra o gelo',tam:'g',s:[20,24,48,18,40],onde:[15],mes:[4,5],hora:6.5,h:1.5,arte:'gsb balaena-mysticetus',quando:c=>dia(c)&&c.vento<9&&c.mar<1.4,pesca:{k:[.8,.7,.5,1,1.3]}},{
   ini(o){K.chama(o,'balaena-mysticetus')},
   f:[o=>{const g=S.boat==4?11:S.boat==3?4:0,R=2.75;if(!K.frente(o,17,19,.45,12))return;o.x+=S_(o.az)*g;o.z+=C_(o.az)*g;o.R=R;o.l=[];o.la=rd()<.5?1:-1;o.medo=0;
      // o gelo novo sobe à tona e fecha a água: três voltas de lajes, com a beira roída
@@ -287,7 +287,7 @@
  // Svalbard, maio a setembro, de dia. A regra de lá: no máximo 5 nós a menos de 300 m e 150 m de distância com motor (AECO). Barco depressa põe o rebanho todo na água e as curiosas cercam o bote; devagar e com o vento vindo delas, ficam.
  // Distâncias do jogo são cinco a dez vezes menores que as de verdade. Espantar nunca rende: o fundo turva e o peixe some
  let turva=0;
- nova({id:'morsa-na-placa',n:'As morsas na placa',tam:'m',s:[26,30,46,30,28],onde:[15],mes:[5,6,7,8,9],hora:6.5,h:1.5,arte:'odobenus-rosmarus',quando:c=>dia(c)&&c.vento<10&&c.mar<1.5,pesca:{get k(){return turva?[1,.8,.35,.3,.3]:[1,1,1.15,1.2,1.1]}}},{
+ GRANDES.nova({id:'morsa-na-placa',n:'As morsas na placa',tam:'m',s:[26,30,46,30,28],onde:[15],mes:[5,6,7,8,9],hora:6.5,h:1.5,arte:'gb odobenus-rosmarus',quando:c=>dia(c)&&c.vento<10&&c.mar<1.5,pesca:{get k(){return turva?[1,.8,.35,.3,.3]:[1,1,1.15,1.2,1.1]}}},{
   ini(o){turva=0;K.chama(o,'odobenus-rosmarus')},
   f:[o=>{// a placa nasce do lado de onde o vento vem: o ronco e o cheiro chegam antes
      let m=null;for(let k=0;k<14;k++){o.nao=0;if(!K.frente(o,15.5,17.5,.7,9,4))continue;const c=C_(o.az-WIND.az);if(!m||c>m.c)m={c,x:o.x,z:o.z,az:o.az,d:o.d}}if(!m){o.nao=1;return}o.nao=0;const g=S.boat==4?8:S.boat==3?3:0;Object.assign(o,{x:m.x+S_(m.az)*g,z:m.z+C_(m.az)*g,az:m.az,d:m.d+g,g0:g});
@@ -350,7 +350,7 @@
  // Sul do Brasil, de junho a novembro (Otaria flavescens): de 1 a 8 acompanharam o barco em 68 de 161 pescarias, com perda medida de só 3%. Na Califórnia (Zalophus), o roubo em barco de pesca esportiva sobe 41% na primavera e 28% no verão.
  // Ele aprende o barco: enquanto se insiste no mesmo ponto, volta a cada peixe. Dar linha quando o peso muda, trazer depressa ou ir pescar longe são as saídas. Subir a bordo foi visto na Califórnia; ferir o bicho não existe no jogo
  const LADRAO=()=>S.env==12?'zalophus-californianus':'otaria-flavescens';let conhece=null;
- nova({id:'leao-marinho-ladrao',n:'O leão-marinho ladrão',tam:'m',s:[13,16,14,64,18],onde:[7,12],mes:{7:[6,7,8,9,10,11],12:[3,4,5,6,7,8,9]},hora:10,h:1,linha:.2,arte:'fvb otaria-flavescens',quando:c=>c.hora>5.5&&c.hora<19&&c.mar<2.6&&PESCA.on,pesca:{k:1}},{
+ GRANDES.nova({id:'leao-marinho-ladrao',n:'O leão-marinho ladrão',tam:'m',s:[13,16,14,64,18],onde:[7,12],mes:{7:[6,7,8,9,10,11],12:[3,4,5,6,7,8,9]},hora:10,h:1,linha:.2,arte:'fvb otaria-flavescens',quando:c=>c.hora>5.5&&c.hora<19&&c.mar<2.6&&PESCA.on,pesca:{k:1}},{
   ini(o){o.id2=LADRAO();K.chama(o,o.id2)},
   f:[o=>{if(!K.frente(o,13,17,.5,3))return;if(S.boat>2)[o.x,o.z]=aolado(o.az,11);o.b0=K.bicho(o,o.id2,{x:o.x,z:o.z,rumo:rd(6.283),fundo:1,escala:S.boat<2?.8:.95});o.b0.faz('flutua',{t:7});o.av=K.aves(o,3,o.x,o.z,{r:3.5,alt:4,asa:.7});o.L0=[OFF.x,OFF.z];o.est='ronda';o.te=0;o.esp=0;o.rou=0;o.la=rd()<.5?1:-1;o.ti2=1.5;o.R=S.boat>2?9:10.5;o.pr=K.coisa(o,'presa',o.x,o.z,{y:-9,longe:.01})},
    o=>{if(o.est=='ronda'&&PESCA.B)o.est='vai',o.te=0},null,null,
