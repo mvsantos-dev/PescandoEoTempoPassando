@@ -28,6 +28,16 @@
  const aoLado=(x,z,l,s,j=0)=>{const h=Math.atan2(x-OFF.x,z-OFF.z),S=Math.sin(h),C=Math.cos(h),k=s+Math.max(-B3[S0()].za,B3[S0()].zf)*.7+j,u=(a,q)=>[OFF.x+S*a+C*l*q,OFF.z+C*a-S*l*q];return[u(14+j,k*.95),u(-4,k),u(-60,k*1.25)]};
  const S0=()=>S.boat;
 
+ // dorme em pé e vai com a corrente. em() devolve [x,z,rumo]; alto: metros de testa fora da água. b.sopra: um sopro lento. b.acorda: 1 devagar, 2 de susto (deita, bate a cauda e mergulha)
+ CENA.empe=function*(b,o){const{E,c,L}=b;larga(b);F.naPose(b,3);b.preso=1;c.k=.7;c.kv=.35;c.p=1.52;c.r=0;c.onda=.8;c.dy=-L*.375+o.alto;b.frq=.12;b.forca=.01;b.fd=[-.35,0,-.25];b.fe=b.fd;{const q=o.em();E[X]=q[0];E[Z]=q[1];E[H]=q[2]+rd(-1,1);E[P]=1.52;E[Y]=c.dy-(o.sobe||0);b.corta=1}const f=rd(6.28);let s=0;
+  while(!b.acorda){const q=o.em();c.px=q[0];c.pz=q[1];c.h=q[2];c.dy=-L*.375+o.alto+.22*Math.sin(b.T*.42+f);c.p=1.52+.07*Math.sin(b.T*.31+f);if(b.sopra){b.sopra=0;b.quer=1}yield}
+  const g=b.acorda>1;let ru=c.h;
+  // ao lado do barco deita no sentido do casco e sai para fora: o corpo tem 14 m e não pode varrer o convés
+  {const x=E[X]-OFF.x,z=E[Z]-OFF.z;if(Math.hypot(x,z)<L+B3[S.boat].zf){const h=Math.abs(gira(FP.st.yaw-c.h))<PI/2?FP.st.yaw:FP.st.yaw+PI,l=Math.sign(x*Math.cos(h)-z*Math.sin(h))||1;c.h=h+l*.12;c.px+=Math.cos(h)*l*1.4;c.pz-=Math.sin(h)*l*1.4;ru=h+l*.35}}
+  c.k=g?1.15:.45;c.kv=g?1.5:.35;c.p=.04;c.dy=F.eixoTopo(b)*1.3;b.quer=1;b.frq=0;b.forca=g?.3:.06;yield*F.esp(g?2.4:7);
+  if(g){c.kd=2.6;b.dob=[0,-.05,-.42,-.95];b.leq=-.35;yield*F.esp(1);c.kd=5;b.dob=[0,0,.16,.5];b.leq=.3;for(let t=0;t<.9&&b.nx[25]>b.ha[8]+.15;t+=DT)yield;F.pancada(b.nx[24],b.nx[26],E[H]+PI/2,L*.22,L*.05,5,.18);F.avisa('aoImpacto','impacto',{b,x:b.nx[24],z:b.nx[26],parte:'cauda',forca:.3,energia:9e4,v:5,t:_.T})}
+  yield*CENA.respira(b,{rumo:ru,cauda:1,vel:g?3:1.5,fundo:22})};
+
  // ---------- Estalos do cachalote ----------
  // Batidas secas que chegam pela madeira do casco, uma por animal que ainda fala (o.fala de 0 a 5). Com o hidrofone na água quem fala é ele (hidrofone.js); b.mudo cala
  function estala(o,dt,n,v=1){o.est=o.est||[];for(let i=0;i<n;i++){const q=o.est[i]=o.est[i]===undefined?rd(.7):o.est[i]-dt;if(q<0){o.est[i]=rd(.55,.8);if(!HIDRO.on){HIDRO._.clique(.1*v);SND.oco(.1*v,rd(-1,1));LEGENDA.diz('estalos no casco',undefined,undefined,20)}}}}
@@ -69,4 +79,37 @@
    if(i==4&&o.vai){const ord=[3,4,2];ord.forEach((n,j)=>{const w=o.w[n];if(!o.vai[n]&&u>.12+j*.2){o.vai[n]=1;w.abana=0;w.faz('respira',{rumo:K.rumo(o.x,o.z)+rd(-1,1),cauda:1,vel:1.8})}});
     if(!o.vai[1]){o.vai[1]=1;const perto=!S.bl&&CENAS.quieto>.55&&o.medo<.2,l=rd()<.5?1:-1;o.w.slice(0,2).forEach((w,j)=>w.faz('trilha',{pts:aoLado(o.x,o.z,l,perto?12:46,j*-3.6+3.6),vel:2}))}}},
   fim(o){for(const w of o.w||[])w.mudo=0}});
+ // ---------- 2. Cachalotes dormindo de pé ----------
+ // Norte do Chile: seis cachalotes parados na vertical, cabeça na superfície ou logo abaixo; só acordaram quando o barco encostou em um sem querer (St Andrews, 2008). Dormem 7,1% do tempo, mais entre 18 h e meia-noite.
+ // Sonecas de 10 a 15 minutos (fonte de segunda mão). Não respiram dormindo: o sopro é de quem está entre uma soneca e outra. A deriva, as distâncias e o quanto de barulho acorda são ajuste do jogo.
+ nova({id:'cachalotes-dormindo-de-pe',n:'Cachalotes dormindo de pé',tam:'g',s:[18,42,58,30,42],onde:[5,6,8,9,10,11,12,14,17],hora:17,h:2,arte:'b physeter-macrocephalus',quando:c=>c.hora>15&&c.hora<23.5&&c.vento<7&&c.mar<1.8&&c.chuva<.3&&c.prof>18,pesca:{k:[.8,.4,.15,.5,1.2]}},{
+  ini(o){K.chama(o,CACHA);o.ru=0;o.sp=6},
+  f:[o=>{const s0=S.boat>2,h0=FP.st.yaw;if(!K.frente(o,30+(S.boat>3?14:0),34+(S.boat>3?14:0),.5,16,8))return;
+    // barco comprido: vêm no sentido do casco, para passar um de cada lado
+    if(s0&&!S.bl){const a=Math.abs(gira(o.az-h0))<PI/2?h0:h0+PI,x=Math.sin(a)*o.d,z=Math.cos(a)*o.d;if(K.agua(x,z,16)){o.az=a;o.x=OFF.x+x;o.z=OFF.z+z}}
+    const b=B3[S.boat],r=o.az-h0,w=o.w=Math.abs(Math.sin(r))*Math.max(-b.za,b.zf)+Math.abs(Math.cos(r))*b.b,g=S.boat>2?1.2:0,A=[[0,w+2.5+g],[5,-w-2.8-g],[-5,-w-6.5],[11,w+3.4+g],[15,-w-4.4]];o.v=(o.d+4)/108;o.lg=S.bl?1:0;
+    o.w5=[];for(let i=0;i<5;i++){const e=i==2?.62:rd(.76,.86),q=o.q.lugar(o,A[i]),b=K.bicho(o,CACHA,{x:q[0],z:q[1],rumo:q[2],fundo:14*e*.375+7,escala:e});if(!b){o.nao=1;return}b.i=i;b.mudo=1;o.w5.push(b);b.faz('empe',{em:()=>o.q.lugar(o,A[i]),alto:[1.7,1.3,.7,1.5,.3][i],sobe:i?6+i*2:2.5})}}],
+  // u para a frente (de onde vêm), l para o lado. Deitam no sentido da deriva, nunca atravessados
+  lugar(o,[u,l]){const S=Math.sin(o.az),C=Math.cos(o.az);return[o.x+S*u+C*l,o.z+C*u-S*l,o.az+(l>0?.12:-.12)]},
+  acorda(o,q){if(o.ac)return;o.ac=1;o.w5.forEach((b,i)=>K.depois(q&&b==q?0:rd(.3,1.6),()=>{if(bem(b)&&b.nome=='empe'&&!b.acorda)b.acorda=2}));K.treme('S');if(o.e.i<3)K.depois(5,()=>{if(o.e.i<3)CENAS.diretor.pula(o.e,3)})},
+  p(o,dt,i,u){if(!o.w5)return;boia(o,dt);const S0=Math.sin(o.az),C=Math.cos(o.az),dx=o.x-OFF.x,dz=o.z-OFF.z,la=dx*C-dz*S0;
+   if(!o.ac){o.x-=S0*o.v*dt;o.z-=C*o.v*dt;
+    // bote solto e parado: o vento não pode jogá-lo em cima delas sem a pessoa ter feito nada
+    if(!o.lg&&CENAS.quieto>.7&&!barulho()){const k=cl(-la*.2,-.25,.25)*dt;o.x+=C*k;o.z-=S0*k}}
+   SND.cala=o.ac||i>2?Math.max(0,SND.cala-dt*.5):Math.min(.55,SND.cala+dt*.06);
+   // barulho: primeiro uma se mexe e sopra, depois todas
+   const d=Math.min(...o.w5.map(b=>K.dist(b.E[X],b.E[Z])));if(barulho()&&d<45)o.ru+=dt/(d<15?5:9);else o.ru=Math.max(0,o.ru-dt/30);if(G.st=='fly'&&!o.voo&&d<18)o.ru+=.3;o.voo=G.st=='fly';
+   if(o.ru>.45&&!o.sus){o.sus=1;let m=o.w5[0];for(const b of o.w5)if(K.dist(b.E[X],b.E[Z])<K.dist(m.E[X],m.E[Z]))m=b;m.sopra=1}if(o.ru<.2)o.sus=0;
+   if(o.ru>1&&i<4)o.q.acorda(o);
+   if((o.sp-=dt)<0){o.sp=rd(14,24);const b=o.w5[Math.floor(rd(4))];if(!b.acorda)b.sopra=1}
+   // encostou no casco: acordam todas
+   if(!o.ac)for(const b of o.w5){if(b.nome!='empe'||b.T<1)continue;const e=BICHOS.doCasco(b.nx[3],b.nx[5])-b.wn[1];if(e<.05){const h=FP.st.yaw,x=b.nx[3]-OFF.x,z=b.nx[5]-OFF.z,l=x*Math.cos(h)-z*Math.sin(h)>0?-1:1,f=2200*Math.sqrt([1,1.6,4,14,60][S.boat]);leva([-l*B3[S.boat].b,.2,cl(x*Math.sin(h)+z*Math.cos(h),-2,2)],Math.cos(h)*l*f,0,-Math.sin(h)*l*f,.7);SND.oco(.7,0);SND.creak();K.treme('x');o.q.acorda(o,b);break}}
+   // passou sem encostar: uma acorda sozinha, sopra, mostra a cauda, e os estalos voltam
+   if(!o.ac&&i==3&&u>.2&&!o.nat){o.nat=1;VIDA.ganha(6);let m=o.w5[0];for(const b of o.w5)if(K.dist(b.E[X],b.E[Z])>K.dist(m.E[X],m.E[Z]))m=b;m.acorda=1;m.mudo=0;o.um=m}
+   if(i>2&&!o.ac)estala(o,dt,i==3?u>.75?1:0:u<.5?2:3,.8);
+   if(i==4&&!o.ac)o.w5.forEach((b,j)=>{if(!b.acorda&&u>.15+j*.15){b.acorda=1;b.mudo=0}})},
+  // a tentação: a testa passa ao alcance do croque
+  alvo(o){if(o.ac||!o.w5||o.i<1)return null;let m=null,q=5.5+B3[S.boat].b;for(const b of o.w5){const d=K.dist(b.nx[0],b.nx[2]);if(b.nome=='empe'&&d<q+F.oCasco().zf*.2&&BICHOS.doCasco(b.nx[0],b.nx[2])<4.2&&b.nx[1]>b.ha[0]-.2){q=d;m=b}}return m?(o.al=m,{x:m.nx[0],z:m.nx[2],y:m.nx[1]+.2,t:S.boat?'Encostar o croque':'Encostar o remo'}):null},
+  usa(o){if(!bem(o.al))return;SND.toc&&SND.toc(.25,0);o.al.sopra=1;K.depois(.9,()=>o.q.acorda(o,o.al))},
+  fim(o){SND.cala=0}});
 })();
