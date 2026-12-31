@@ -63,7 +63,7 @@ const LINES=[
 // Barcos: b = bônus de venda, cast = alcance extra do arremesso, calma = quanto o casco reduz o balanço
 // ---------- A ficha de cada barco (f) ----------
 // Nenhum arquivo compara o número do barco: lê a ficha com FB(b). Sem argumento é o barco em uso. Barco novo é mais uma ficha aqui e mais uma posição
-// em B3, CABINE (oceano.js), FIS, ZETA (casco.js), B4 (leme.js), MOTOR, CASCO (ambiente.js, som.js) e nas tabelas com nome de bordo.js. Quem confere é testes/barcos.js
+// em B3, CABINE (oceano.js), FIS, ZETA (casco.js), B4 (leme.js), MOTOR, CASCO (ambiente.js, som.js) e nas tabelas com nome de bordo.js e hidrofone.js. Quem confere é testes/barcos.js
 // Tudo é ajuste do jogo, menos o que a economia.js explica (vel e lkm). null: aquele barco não usa
 //  porte   tamanho, de 0 a 4: para tudo que compara barco com mar, bicho e cena     remo   1 anda a remo e ancora na mão; 0 tem motor
 //  vai     até que lugar chega (o número de ENVS.boat)                              guarda maior recipiente de peixe que cabe (BALDE.TIPOS)
