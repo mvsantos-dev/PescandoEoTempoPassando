@@ -165,8 +165,8 @@ const ENCONTROS=(()=>{
   for(const p of v.p){p.t+=dt;if(p.e=='vem'&&p.t>p.T)p.e='fica';if(p.e=='fica'&&s>.46+p.q*.022){p.e='vai';p.t=0;const o=ave(p);ouve(OFF.x+o[0],OFF.z+o[2],d=>SND.ave(vol(d,24)))}}if(v.p.some(p=>p.e=='vai'&&p.t>9))v.p=v.p.filter(p=>p.e!='vai'||p.t<9)}
  // onde a ave está, a partir do barco: no lugar dela, chegando de longe ou indo embora a favor do que resta de calma
  function ave(p){const a=p.c?FP.casco(p.c):[p.w[0],FP.agua(p.w[0],p.w[1]).y+.02,p.w[1]];if(p.e=='fica')return a;const S=Math.sin(p.de),C=Math.cos(p.de);if(p.e=='vem'){const k=1-suave(Math.min(1,p.t/p.T));return[a[0]+S*46*k,a[1]+9*Math.sqrt(k)*k+1.2*Math.sin(k*3.14),a[2]+C*46*k]}const k=p.t*p.t*.5+p.t*.8;return[a[0]+S*k*1.5,a[1]+k*.55,a[2]+C*k*1.5]}
- // para o desenho (CENARIO.aves junta à lista de aves do lugar)
- const pousadas=()=>vivo?vivo.p.map(p=>{const o=ave(p),q=p.e=='fica';return{x:o[0],y:o[1],z:o[2],f:p.e=='vem'&&p.t>p.T*.55?.25:Math.sin(p.t*(p.e=='vai'?15:10)),fe:false,ps:q?Math.sin(p.t*.23+p.q)>0?1:-1:0,asa:.6,cor:'#eef0ea',ponta:'#2b3238'}}):[];
+ // para o desenho (CENARIO.aves junta à lista de aves do lugar). agua: pousada na água, e o casco pode estar na frente dela
+ const pousadas=()=>vivo?vivo.p.map(p=>{const o=ave(p),q=p.e=='fica';return{x:o[0],y:o[1],z:o[2],f:p.e=='vem'&&p.t>p.T*.55?.25:Math.sin(p.t*(p.e=='vai'?15:10)),fe:false,agua:q&&!p.c,ps:q?Math.sin(p.t*.23+p.q)>0?1:-1:0,asa:.6,cor:'#eef0ea',ponta:'#2b3238'}}):[];
 
  // ---------- O sol durante o encontro ----------
  // Um encontro dura uns 200 s, e nesse tempo o céu andava 14 horas: a tempestade começava de manhã e acabava de madrugada. Agora, enquanto ele corre (e dentro do olho), o sol e a lua andam a SOL do passo.
