@@ -207,7 +207,7 @@ class Ocean{
  // Única porta para saber da água: barco, remo, boia, linha, itens e marcas perguntam aqui. x, z: metros a partir do barco.
  // Devolve y (altura), ix e iz (inclinação) e vx, vy, vz (velocidade da água na superfície, com a corrente, em m/s).
  // O objeto devolvido é reaproveitado: guarde os números, não ele.
- agua(x,z){const r=this._r||(this._r={y:0,ix:0,iz:0,vx:0,vy:0,vz:0}),N=this.N,m=N-1,X=x+OFF.x,Z=z+OFF.z,am=this.amp,la=this.lam*am,f=this.f,des=this.des,A=this.ea.g,B=this.eb.g,iv=am/(this.eb.t-this.ea.t),raso=this.raso,l=raso?this.local(x,z):this.lo,ux=this.ven[0],uz=this.ven[1];let qx=X,qz=Z,y=0,ix=0,iz=0,vx=0,vy=0,vz=0,a0=l[0],W=l[1],sx=X-this.der.x+ux*W,sz=Z-this.der.z+uz*W;
+ agua(x,z){const r=this._r||(this._r={y:0,ix:0,iz:0,vx:0,vy:0,vz:0,ox:0,oz:0}),N=this.N,m=N-1,X=x+OFF.x,Z=z+OFF.z,am=this.amp,la=this.lam*am,f=this.f,des=this.des,A=this.ea.g,B=this.eb.g,iv=am/(this.eb.t-this.ea.t),raso=this.raso,l=raso?this.local(x,z):this.lo,ux=this.ven[0],uz=this.ven[1];let qx=X,qz=Z,y=0,ix=0,iz=0,vx=0,vy=0,vz=0,a0=l[0],W=l[1],sx=X-this.der.x+ux*W,sz=Z-this.der.z+uz*W;
   // a crista anda para o lado: procura o pedaço de água que está agora em x, z
   for(let it=0;it<3;it++){let dx=0,dz=0;const ult=it==2;for(let ci=0;ci<2;ci++){const c=this.c[ci],e=N/c.L,u=sx*e,v=sz*e,i=Math.floor(u),j=Math.floor(v),g=u-i,h=v-j,j0=(j&m)*N,j1=((j+1)&m)*N,i0=i&m,i1=(i+1)&m,a=(j0+i0)*4,b=(j0+i1)*4,d=(j1+i0)*4,k=(j1+i1)*4,wa=(1-g)*(1-h),wb=g*(1-h),wd=(1-g)*h,wk=g*h;
     if(!ult){if(des){const T=c.tx;dx+=T[a]*wa+T[b]*wb+T[d]*wd+T[k]*wk;dz+=T[a+2]*wa+T[b+2]*wb+T[d+2]*wd+T[k+2]*wk}else{const P=A[ci].tx,Q=B[ci].tx,n=1-f;dx+=(P[a]*wa+P[b]*wb+P[d]*wd+P[k]*wk)*n+(Q[a]*wa+Q[b]*wb+Q[d]*wd+Q[k]*wk)*f;dz+=(P[a+2]*wa+P[b+2]*wb+P[d+2]*wd+P[k+2]*wk)*n+(Q[a+2]*wa+Q[b+2]*wb+Q[d+2]*wd+Q[k+2]*wk)*f}}
@@ -218,7 +218,8 @@ class Ocean{
   if(raso){const s=(ix*ux+iz*uz)*a0;ix=ix*a0+s*l[4]+y*l[2];iz=iz*a0+s*l[5]+y*l[3];y*=a0;vx*=a0;vy*=a0;vz*=a0}
   const b0=l[6],Ws=l[7],cs=l[12];for(let i=0,nl=this.duas?6:3;i<nl;i++){const s=this.sw[i],o=this.so[i],F=s[0]*x+s[1]*z+s[3]-o.k*Ws,sn=Math.sin(F),h=s[2]*b0,cs1=Math.cos(F)*h,u=h*sn*cs;y+=h*sn;ix+=cs1*s[0];iz+=cs1*s[1];vy+=cs1*o.w;vx-=u*o.ux;vz-=u*o.uz;if(raso){const p=s[2]*sn,q=cs1*o.k;ix+=p*l[8]-q*l[10];iz+=p*l[9]-q*l[11]}}
   if(this.on.length){const o=ONDA.soma(this.on,x,z,OFF.x-this.der.x,OFF.z-this.der.z,this.atr);y+=o[0];ix+=o[1];iz+=o[2];vx+=o[3];vy+=o[4];vz+=o[5]}
-  r.y=y;r.ix=ix;r.iz=iz;r.vx=vx+this.cor[0];r.vy=vy;r.vz=vz+this.cor[1];return r}
+  // ox, oz: de onde veio, na malha parada, a água que está agora em x, z
+  r.ox=qx-X;r.oz=qz-Z;r.y=y;r.ix=ix;r.iz=iz;r.vx=vx+this.cor[0];r.vy=vy;r.vz=vz+this.cor[1];return r}
 }
 
 // ---------- Barcos 3D (metros; x direita, y cima, z proa) ----------

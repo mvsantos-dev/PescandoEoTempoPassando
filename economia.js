@@ -85,7 +85,9 @@ const ECON=(()=>{
  // bicho grande: L metros, d metros até ele, calma 0 a 1 (CENAS.quieto). Quem anda atrás dele não recebe; perto demais recebe menos
  const respeito=L=>Math.max(9,L*1.1);
  function avista(s,id,L,d,calma,andando,e,h){if(andando||calma<.35)return 0;const c=Math.round(ref(e)*P.gig*(.75+Math.min(1,L/16)*.6)*(.4+.6*calma)*(d<respeito(L)?.6:1)*gasta(s,'g:'+id,1,h,MG));return c>0?recebe(s,c,'o'):0}
- function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'c:'+id,1,h,MG));return c>0?recebe(s,c,'o'):0}
+ // um grupo da mesma espécie é um avistamento só: quem já rendeu nos últimos 4 minutos, e continua à vista, não rende de novo. m: memória da sessão, t: segundos
+const doBando=(m,id,t)=>{const n=t-(m[id]??-1e9)<240;m[id]=t;return n};
+function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'c:'+id,1,h,MG));return c>0?recebe(s,c,'o'):0}
  // marca e recaptura: o peixe que tinha escapado e volta à mão rende um registro, do valor de um peixe médio dali. f: a ficha da fuga, com n (quantas vezes escapou).
  // É valor fixo e cai com a repetição, para não compensar perder peixe de propósito. O que a pessoa soltou não conta, senão bastaria soltar e pegar o mesmo
  function recaptura(s,f,e,h){if(!f||!(f.n>0)||f.lenda)return 0;const c=Math.round(ref(e)*P.volta*gasta(s,'r:',1,h,MR));return c>0?recebe(s,c,'o'):0}
@@ -158,14 +160,14 @@ const ECON=(()=>{
 
  // peixe que acabou de subir
  function fisgou(o){if(o.item||o.treino)return;pescou(S,{...aqui(),id:o.sp.id,kg:+(+o.kg).toPrecision(3)});if(!VIDA.destino(o.sp).solta&&!BALDE.cabe(S,o.kg))S.sinais.cheio=+jogadas(S).toFixed(1);const c=recaptura(S,o.fuga,S.env);if(c){o.reg=c;ultima=o.sp.n+' que voltou depois de escapar: '+fmt(c)+' moedas.'}}
- const valeSolto=o=>o.ft&&!o.item&&!o.treino&&(o.sp.modo=='pesca'||o.sp.modo=='solta')?esporte(S,o.sp,o.q,S.env,agora(),o.cb||1):0;
+ const valeSolto=o=>o.ft&&!o.item&&!o.treino&&!o.dado&&(o.sp.modo=='pesca'||o.sp.modo=='solta')?esporte(S,o.sp,o.q,S.env,agora(),o.cb||1):0;
  function solto(o){if(!valeSolto(o))return;const r=devolve(S,o.sp,o.q,S.env,agora(),o.cb||1);SND.coin();toast('Fotografado e devolvido: '+fmt(r.c)+' moedas. '+(r.fim?'Rodada de cinco: '+r.p+' pontos'+(r.rec?r.antes?', seu novo recorde. Mais ':'. Mais ':', seu recorde é '+S.torn.r+'. Mais ')+fmt(r.b)+' moedas.':'Rodada: '+r.n+' de '+NR+'.'),r.fim?'hot':'')}
  function fotografou(sp,boa){const c=pesquisa(S,sp,S.env,agora(),boa);if(c){ultima=sp.n+', pelo visor: '+fmt(c)+' moedas.';SND.coin();hud();save()}return c}
  // há alguém jogando? Se em 3 minutos a pessoa não olhou para outro lado, não mexeu na vara nem no barco, o que passa não rende: moeda parada não existe
  let vivo=-1e9,ant='';function presenca(){const L=FP.look,k=[L.base+L.ty,L.tp||0,G.vx||0,G.vy||0].map(v=>v.toFixed(1)).join()+(G.held?1:0)+(NAV.vel>.35?1:0)+(/^(charge|fight|mao|covo)$/.test(G.st)?G.st:'');if(k!=ant){ant=k;vivo=G.t}}
  const ha=()=>G.t-vivo<180;
  // bicho grande visto com calma. Sem aviso na tela: as moedas entram e a aba Caminhos conta
- function viu(b,d){if(!ha())return;const c=avista(S,b.id,b.L||4,d,CENAS.quieto,NAV.vel>.35,S.env,agora());if(c){ultima=(SP[b.id]||{n:nomeG(b.id)}).n+(d<respeito(b.L||4)?', perto demais':', de longe e com calma')+': '+fmt(c)+' moedas.';SND.coin();save()}}
+ const bandos={};function viu(b,d){if(!ha()||doBando(bandos,b.id,G.t))return;const c=avista(S,b.id,b.L||4,d,CENAS.quieto,NAV.vel>.35,S.env,agora());if(c){ultima=(SP[b.id]||{n:nomeG(b.id)}).n+(d<respeito(b.L||4)?', perto demais':', de longe e com calma')+': '+fmt(c)+' moedas.';SND.coin();save()}}
  const nomeG=id=>(VIDA.GIG.find(g=>g.id==id)||{n:'Bicho grande'}).n;
  function cena(id,tam){if(CENAS.quieto<.3||!ha())return;const c=presencia(S,id,tam,S.env,agora());if(c){ultima='Acontecimento no mar: '+fmt(c)+' moedas.';SND.coin();save()}}
  const ajuda=(v,e=S.env)=>recebe(S,apoio(v,e),'x');
@@ -239,5 +241,5 @@ const ECON=(()=>{
   addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!k||!G.modal||G.modal=='card'||e.target.matches&&e.target.matches('textarea,input,select')||$('#sheet').hidden)return;e.preventDefault();seta(...k)})}
 
  const T=typeof document=='undefined'?{}:{aqui,fisgou,valeSolto,solto,fotografou,viu,cena,presenca,ha,ajuda,motor,segura,navega,poe,chegou,painel,escolheNota,linhaMarcar,pinos,lista,mercado,encs,fala,recado,topo,missoes,seta,get vez(){return vez},get ultima(){return ultima},set aba(v){abaM=v}};
- return Object.assign(T,{M,ME,MO,MG,MR,P,KM,VEL,LKM,PASSO,TETO,LIM,NOTAS,NR,ref,agora,jogadas,barcoMax,pode,area,cheio,cotacao,quanto,recebe,vende,encomendas,novaEncomenda,serve,entrega,aviso,km,passos,rotas,cobra,valeEsporte,esporte,devolve,pesquisa,recaptura,respeito,avista,presencia,apoio,marca,pescou,usa,peixeDa,motivo,grande,limita,pratica,horas,conserta,NOVO})})();
+ return Object.assign(T,{M,ME,MO,MG,MR,P,KM,VEL,LKM,PASSO,TETO,LIM,NOTAS,NR,ref,agora,jogadas,barcoMax,pode,area,cheio,cotacao,quanto,recebe,vende,encomendas,novaEncomenda,serve,entrega,aviso,km,passos,rotas,cobra,valeEsporte,esporte,devolve,pesquisa,recaptura,respeito,avista,doBando,presencia,apoio,marca,pescou,usa,peixeDa,motivo,grande,limita,pratica,horas,conserta,NOVO})})();
 if(typeof module!='undefined')module.exports=ECON;
