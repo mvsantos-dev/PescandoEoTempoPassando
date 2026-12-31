@@ -331,7 +331,9 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(!G.remoto)for(const o of LOOSE.list){const w=mv(Rb,[o.x,bz.fy+(o.z>bz.zm?Math.pow((o.z-bz.zm)/(bz.zf-bz.zm),3)*(bz.s1-bz.fy)*.55:0)+.01,o.z]);w[1]+=bp[1];dm(o.k=='balde'?NAMAO.peca():o.k,mul(Rb,ry(o.a)),w)}
   if(HIDRO.onde&&!G.remoto){const w=mv(Rb,HIDRO.onde);w[1]+=bp[1];dm(HIDRO.on?'hidrofone1':'hidrofone',mul(Rb,ry(.4)),w)}
   if(!G.remoto)for(const o of FLOATS.list){const w=agua(o.x,o.z),h=w.y,sx=w.ix,sz=w.iz;let m=mul(mul(rx(sz),rz(sx>0?-Math.atan(sx):Math.atan(-sx))),ry(o.a));if(o.k=='barril'||o.k=='garrafa')m=mul(m,rz(1.45+Math.sin(G.t*1.1+o.a)*.12));o.y=h;dm(o.k,m,[o.x,h+(o.k=='garrafa'?.01:.04),o.z])}
-  const fer={vao:d=>FP._vao(P.boat,d,[['p',3],['n',3],['c',3],['m',3]],12),pinta:(i,m,o,x)=>{set(P.boat,{...U,...x,Rb:m,bp:o});gl.bindVertexArray(i.v);gl.drawArrays(gl.TRIANGLES,0,i.n)},mul,ry,rx,rz,Rb};LUGAR.desenha(fer);NAV.desenha(fer);SONAR.desenha(fer);COISAS.desenha(fer);COLETA.desenha(fer,U);BORDO.desenha(fer,U);BICHOS.ar(FP.ctx,U);NEVOA.desenha(FP.ctx,U);if(!G.remoto)NAMAO.desenha(fer,U,1);
+  const fer={vao:d=>FP._vao(P.boat,d,[['p',3],['n',3],['c',3],['m',3]],12),pinta:(i,m,o,x)=>{set(P.boat,{...U,...x,Rb:m,bp:o});gl.bindVertexArray(i.v);gl.drawArrays(gl.TRIANGLES,0,i.n)},
+   // mais uma peça igual à que acabou de sair por pinta: só muda o lugar. Dezenas de pedaços de corda ficam baratos na TV
+   outra:(i,m,o)=>{set(P.boat,{Rb:m,bp:o});gl.bindVertexArray(i.v);gl.drawArrays(gl.TRIANGLES,0,i.n)},mul,ry,rx,rz,Rb};LUGAR.desenha(fer);NAV.desenha(fer);SONAR.desenha(fer);COISAS.desenha(fer);COLETA.desenha(fer,U);BORDO.desenha(fer,U);BICHOS.ar(FP.ctx,U);NEVOA.desenha(FP.ctx,U);if(!G.remoto)NAMAO.desenha(fer,U,1);
   rodMesh();if(!G.remoto){if(NAV.e<.5&&BORDO.sup<.5)gl.clear(gl.DEPTH_BUFFER_BIT);if(NAMAO.baixa<.95&&!BORDO.some){set(P.boat,{...U,Rb:[1,0,0,0,1,0,0,0,1],bp:[0,0,0]});gl.bindVertexArray(rodV.v);gl.drawArrays(gl.TRIANGLES,0,rodN)}if(NAMAO.on)NAMAO.desenha(fer,U,0)}gl.bindVertexArray(null);
   fg.drawImage(cv,0,0);const og=g;g=fg;overlay(lu,un,lp);g=og}
  // ---------- Espelho da água ----------

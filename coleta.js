@@ -62,11 +62,11 @@ const COLETA=(()=>{
  // Mão sobre mão: a cada PUXO segundos uma mão traz PASSO metros de corda e a outra volta para pegar mais embaixo. A corda anda o que a mão andou e o covo vem na ponta dela. Primeiro a pessoa vai até a borda (w s); no fim as duas mãos passam o covo para dentro (BOR s).
  // Costado alto pede mais puxões, senão o covo já nasceria fora da água. Tempos e medidas: ajuste do jogo
  const PUXO=.5,BOR=.55,PASSO=[.42,.44,.46,.5,.42],suave=u=>u*u*(3-2*u),traz=u=>suave(Math.min(1,u/.84)),lon=.6;
- function ritmo(d,x,z){const p=PASSO[S.boat];if(!FP.ok)return{t:0,d,w:0,n:Math.ceil(d/PUXO),p,q:0};const o=borda(x,z),e=BORDO.olho(B3[S.boat]),a=Math.max(0,Math.hypot(o[0]-e[0],o[2]-e[2])-lon),w=Math.max(.3,a/3),h=FP.casco(o)[1]-FP.agua(x,z).y,n=Math.min(17,Math.max(Math.ceil((d-BOR)/PUXO),Math.ceil((h+.6)/.65/p)));return{t:0,w,n,p,q:-1,d:w+n*PUXO+BOR,v:[FP.look.base+FP.look.ty,FP.look.tp]}}
+ function ritmo(d,x,z){const p=PASSO[S.boat];if(!FP.ok)return{t:0,d,w:0,n:Math.ceil(d/PUXO),p,q:0};const o=borda(x,z),e=BORDO.olho(B3[S.boat]),a=Math.max(0,Math.hypot(o[0]-e[0],o[2]-e[2])-lon),w=Math.max(.3,a/3),h=FP.casco(o)[1]-FP.agua(x,z).y,n=Math.min(17,Math.max(Math.ceil((d-BOR)/PUXO),Math.ceil((h+.6)/.65/p)));return{t:0,w,n,p,q:-1,d:w+n*PUXO+BOR,v:{b:FP.look.base,y:FP.look.ty,p:FP.look.tp,t:0}}}
  // metros de corda que já entraram, e qual puxão é este
  const veio=o=>{const k=clamp((o.t-o.w)/PUXO,0,o.n),n=Math.min(o.n-1,Math.floor(k));return[(n+traz(k-n))*o.p,n,k-n]};
  function puxaCovo(){const c=S.covo;if(!c||G.st!='idle'||G.modal)return;const l=conteudo(c,agora()).map(o=>bicho(o.id,o.q)),x=c.x-OFF.x,z=c.z-OFF.z,k=l.reduce((a,o)=>a+o.kg,0);G.st='covo';G.held=false;if(NAV.remo)NAV.modo(false);ob={k:'covo',l,b:FP.ok?borda(x,z):[1,.5,0],c,...ritmo(puxa(c.f,k),x,z)};SND.grab();SND.agua(.4)}
- function chegaCovo(){const o=ob,l=o.l;ob=null;S.covo=null;G.st='idle';vis=o.v&&[...o.v,0];tirou(S,o.c.e,l.length,agora());for(const b of l){const r=VIDA.registra(b.sp,b.kg,b.q,false);b.neu=r.neu;b.rec=r.rec;b.st=r.st;addXP(Math.round(E.xp*[1,1.7,3,6,12][b.sp.r]*(r.neu?2:1)))}
+ function chegaCovo(){const o=ob,l=o.l;ob=null;S.covo=null;G.st='idle';vis=o.v;tirou(S,o.c.e,l.length,agora());for(const b of l){const r=VIDA.registra(b.sp,b.kg,b.q,false);b.neu=r.neu;b.rec=r.rec;b.st=r.st;addXP(Math.round(E.xp*[1,1.7,3,6,12][b.sp.r]*(r.neu?2:1)))}
   if(!l.length){SND.lose();toast(agora()-o.c.h<3?'O covo veio vazio. Deixe mais tempo na água.':o.c.g<.5?'O covo veio vazio. Você já tirou muito bicho daqui: dê um dia ao lugar.':'O covo veio vazio. Tente perto de mangue ou pedra, ou à noite.');save();return}
   SND.win(Math.max(...l.map(b=>b.sp.r)));S.pote=l.map(b=>({id:b.sp.id,q:b.q,kg:b.kg,p:b.p}));save();
   if(l.length==1){S.pote=null;const b=l[0];NAMAO.pega({sp:b.sp,q:b.q,sh:false,kg:b.kg,p:b.p,cb:1+BOATS[S.boat].b,neu:b.neu,rec:b.rec,st:b.st,antiga:1});return}
@@ -104,11 +104,11 @@ const COLETA=(()=>{
   // largou a corda: a pessoa volta da borda para o lugar
   if(foi&&!(ob&&ob.k=='covo')){const Q=PESCA.Q,k=Math.max(0,1-dt*3.2);if(PESCA.ativa||G.st=='mao')foi=0;else{Q.x*=k;Q.z*=k;if(Math.hypot(Q.x,Q.z)<.004)Q.x=Q.z=foi=0}}
   // e os olhos voltam para onde estavam, sem pulo. Quem mexe na vista antes disso fica com a dele
-  if(vis&&!ob){const L=FP.look,k=Math.min(1,dt*6),d=vis[0]-L.base;L.base+=Math.atan2(Math.sin(d),Math.cos(d))*k;if(G.st!='mao'&&(vis[3]===undefined||vis[3]==L.tp))vis[3]=L.tp+=(vis[1]-L.tp)*k;else vis[3]=NaN;if((vis[2]+=dt)>1.1)vis=null}
-  if(!ob)return;if(G.st!='covo'){vis=ob.v&&[...ob.v,0];ob=null;return}ob.t+=dt;const f=ob.t/ob.d;
+  if(vis&&!ob){const L=FP.look,v=vis,k=Math.min(1,dt*6),d=(G.cel||G.st=='mao'?v.b+v.y-L.ty:v.b)-L.base;L.base+=Math.atan2(Math.sin(d),Math.cos(d))*k;if(G.st!='mao'&&(!v.u||v.u[0]==L.tp&&v.u[1]==L.ty)){L.tp+=(v.p-L.tp)*k;if(!G.cel)L.ty+=(v.y-L.ty)*k;v.u=[L.tp,L.ty]}else v.u=[NaN];if((v.t+=dt)>1.1)vis=null}
+  if(!ob)return;if(G.st!='covo'){vis=ob.v;ob=null;return}ob.t+=dt;const f=ob.t/ob.d;
   if(ob.k=='cata'){if((ob.tr-=dt)<0){ob.tr=rnd(.42,.62);SND.slap(.25)}}else if(FP.ok){const o=ob,L=FP.look,e=BORDO.olho(B3[S.boat]),x=o.b[0]-e[0],z=o.b[2]-e[2],n=Math.hypot(x,z)||1,a=Math.max(0,n-lon)*suave(clamp(o.t/o.w,0,1))/n,k=Math.min(1,dt*4),w=FP.casco(o.b),ag=FP.agua(w[0],w[2]).y,m=mede(o),r=veio(o)[1];
    // vai até a borda e olha para baixo, para a corda
-   foi=1;PESCA.Q.x=x*a;PESCA.Q.z=z*a;const g=Math.atan2(x,z)-L.base-L.ty;L.base+=Math.atan2(Math.sin(g),Math.cos(g))*k;L.ty*=1-k;L.tp+=(-.74-L.tp)*k;
+   foi=1;PESCA.Q.x=x*a;PESCA.Q.z=z*a;const g=Math.atan2(x,z)-L.base-L.ty;L.base+=Math.atan2(Math.sin(g),Math.cos(g))*k;L.ty*=1-k;L.tp+=((S.boat==4?-.62:-.74)-L.tp)*k;
    const cai=(y,q,l)=>FP.pinga([w[0]+rnd(-q,q),y,w[2]+rnd(-q,q)],[rnd(-.15,.15),rnd(-.3,.2),rnd(-.15,.15)],l);
    if(o.t>o.w&&r!=o.q){o.q=r;SND.madeira(.35+.3*Math.random());for(let i=0;i<4;i++)cai(ag+rnd(.1,m.y0-ag),.03,rnd(.3,.6));SIN.anel(w[0]+OFF.x,w[2]+OFF.z,rnd(.4,.8),1.1,.6)}
    if((o.go=(o.go||0)-dt)<0&&o.t>o.w){o.go=.09;cai(rnd(m.y0-.1,m.y1),.03,.5);if(o.sai)cai(Math.max(ag+.05,m.anel-.36),.3,.5)}
@@ -132,13 +132,14 @@ const COLETA=(()=>{
  function puxando(t,U,poe){const o=ob,F=BORDO.cena(t,U),C=U.C,b=B3[S.boat],w=FP.casco(o.b),m=mede(o),[d,n,u]=veio(o),e=BORDO.olho(b),dx=e[0]-o.b[0],dz=e[2]-o.b[2],l=Math.hypot(dx,dz)||1,ix=dx/l,iz=dz/l,cima=[C[1],C[4],C[7]],em=FP.W<FP.H?.7:1,
    dentro=(k,y,s=0)=>FP.casco([o.b[0]+ix*k+iz*s,y,o.b[2]+iz*k-ix*s]),z=dentro(S.boat==4?-.1:-.05+.47*m.e,o.b[1]),A=[z[0],m.anel,z[2]],puxa_=m.y0+traz(u)*o.p,T=.05+(m.e?m.anel+.17:puxa_+(m.y1-puxa_)*(n?1-suave(Math.min(1,u/.35)):0));
   // o rolo cresce com o que entrou
-  const LAD=.8,ch=b.fy+.02,no=Math.min(7,1+Math.floor(d/.9));for(let i=0;i<no;i++)poe('volta',t.mul(t.Rb,t.ry(i*1.9)),dentro(.42+(i%3-1)*.02,ch+.022*i,LAD+(i%2)*.025));
+  const mais=(k,m,o)=>t.outra(peca(k,t.vao),m,o);
+  const LAD=.8,ch=b.fy+.02,no=Math.min(7,1+Math.floor(d/.9));for(let i=0;i<no;i++)(i?mais:poe)('volta',t.mul(t.Rb,t.ry(i*1.9)),dentro(.42+(i%3-1)*.02,ch+.022*i,LAD+(i%2)*.025));
   // os pedaços da corda andam com ela: q conta gomos de 12 cm a partir da ponta
   const p0=[A[0],T,A[2]],p3=dentro(.42,ch+.022*no,LAD+.17),q1=dentro(.16,0,LAD*.3),p1=[q1[0],T+.1,q1[2]],q2=dentro(.4,0,LAD),p2=[q2[0],p3[1]+.45,q2[2]],B=k=>{const a=1-k;return[0,1,2].map(i=>a*a*a*p0[i]+3*a*a*k*p1[i]+3*a*k*k*p2[i]+k*k*k*p3[i])},L=[[0,p0]];for(let i=1;i<=14;i++){const c=B(i/14),a=L[i-1];L.push([a[0]+Math.hypot(...V_.sub(c,a[1])),c])}
   const onde=s=>{if(s<=0)return[A[0],T+s,A[2]];for(let i=1;i<L.length;i++)if(s<=L[i][0]){const a=L[i-1],c=L[i],k=(s-a[0])/(c[0]-a[0]||1);return a[1].map((v,j)=>v+(c[1][j]-v)*k)}return L[14][1]},mt=T-d,fim=L[14][0];let q=2*Math.floor(mt/.24);const y0=d+q*.12,baixo=y0-Math.max(m.anel,y0-4.08);
-  if(y0>m.anel)t.pinta({v:peca('corda',t.vao).v,n:Math.max(1,Math.ceil(baixo/.12))*24},[1,0,0,0,1,0,0,0,1],[A[0],y0,A[2]]);
-  for(let i=0;i<24;i++,q++){const a=q*.12-mt,c=Math.min(fim,a+.12);if(a>=fim)break;const f=onde(a),g=onde(c),v=V_.sub(g,f),k=Math.hypot(...v);if(k<.004)continue;const y=v.map(x=>x/k),h=Math.abs(y[1])>.9?[1,0,0]:[0,1,0],x=V_.nor(V_.cruz(h,y));poe(q&1?'gomob':'gomoa',[...x,...v,...V_.cruz(x,y)],f)}
-  if(m.anel>FP.agua(w[0],w[2]).y-.6)poe('covo',t.ry(FP.st.yaw+Math.atan2(ix,iz)+Math.sin(o.t*2.3)*.12*(1-m.e)),[A[0],m.anel-.38,A[2]]);
+  if(y0>m.anel)t.outra({v:peca('corda',t.vao).v,n:Math.max(1,Math.ceil(baixo/.12))*24},[1,0,0,0,1,0,0,0,1],[A[0],y0,A[2]]);
+  for(let i=0;i<24;i++,q++){const a=q*.12-mt,c=Math.min(fim,a+.12);if(a>=fim)break;const f=onde(a),g=onde(c),v=V_.sub(g,f),k=Math.hypot(...v);if(k<.004)continue;const y=v.map(x=>x/k),h=Math.abs(y[1])>.9?[1,0,0]:[0,1,0],x=V_.nor(V_.cruz(h,y));mais(q&1?'gomob':'gomoa',[...x,...v,...V_.cruz(x,y)],f)}
+  if(m.anel>FP.agua(w[0],w[2]).y-.6)mais('covo',t.ry(FP.st.yaw+Math.atan2(ix,iz)+Math.sin(o.t*2.3)*.12*(1-m.e)),[A[0],m.anel-.38,A[2]]);
   // as mãos chegam de baixo; a que solta abre, desvia da corda e desce. X e Y levam a palma até a corda: sem isso só a ponta dos dedos encosta
   const vem=suave(clamp((o.t-o.w+.3)/.4,0,1));for(const k of[0,1]){const s=k?-1:1,pu=n%2==k,v=suave(Math.min(1,u/.84)),de=pu||m.e?0:Math.sin(v*Math.PI);let y=pu?puxa_:m.y1-v*o.p;if(m.e){const a=m.anel+(pu?.17:.07);y=y+(a-y)*Math.min(1,m.e*4)}
    const c=V_.add([A[0],y,A[2]],[C[0]*-s*.1*de-C[6]*.05*de,0,C[2]*-s*.1*de-C[8]*.05*de]),f=F.W(-s*.3*em,-.75,.35),g=c.map((a,i)=>f[i]+(a-f[i])*vem),ab=de>.15;const X=s*.029,Y=.017;F.mao([g[0]+C[0]*X+C[6]*Y,g[1],g[2]+C[2]*X+C[8]*Y],cima,[s*.86,0,.5],s,ab?.03:.016,ab?.05:.04,[-s*.34*em,S.boat==4?-.3:-.52,.12])}}
@@ -159,7 +160,7 @@ const COLETA=(()=>{
  function visto(o,fo){if(o.sp.modo!='observar')return;const nova=VIDA.avistou(o.sp.id,fo,VIDA.NOVA[o.sp.r]);if(nova){SND.win(o.sp.r);save()}}
  function foto(){if(!V)return;V.flash=1;SND.click();SND.toc(.8);let m=null;const em=o=>momento(o.mt,G.folga||0),vale=o=>(o.pg?0:900)+em(o)*400+o.w;for(const o of V.l)if(o.x>40&&o.x<180&&(!m||vale(o)>vale(m)))m=o;if(!m){V.leg='Só água. Espere passar alguma coisa.';V.lt=2.5;return}visto(m,true);V.leg=(VIDA.sabe(m.sp)?m.sp.n:'Ainda sem nome no álbum')+(m.sp.modo=='observar'?'. '+m.sp.f:'.');V.lt=6;const boa=em(m),c=m.pg?0:ECON.fotografou(m.sp,boa);if(!m.pg)V.leg+=[' Saiu de relance',' Boa foto',' No instante certo'][boa]+(c?': +'+fmt(c)+(c==1?' moeda.':' moedas.'):'.');m.pg=1}
  function tela(dt){const c=$('#visor');if(!c||!V)return;const v=V,x=c.getContext('2d'),W=220,H=150;v.t+=dt;v.flash=Math.max(0,v.flash-dt*3);if((v.lt=(v.lt||0)-dt)<0)v.leg='';
-  if((v.px-=dt)<0&&v.l.length<4){v.px=RIT[0]+Math.random()*(RIT[1]-RIT[0]);const sp=passa({env:S.env,noite:isNight(),f:Math.max(3,v.f),prof:prof()});if(sp){const cm=sp.cm?ESPECIES.cm(sp,Math.pow(Math.random(),1.4)):sp.L,w=clamp(13+Math.pow(cm,.62)*2.1,14,104),chao=sp.d[0]>.7||'cko'.includes(sp.tipo),d=Math.random()<.5?1:-1,dz=Math.random();v.l.push({sp,w,d,dz,x:d>0?-w:W+w,y:chao?H-20-dz*8-w*.12:28+Math.random()*(H-78),v:(chao?7:15)*(1.25-dz*.5)*(1-Math.min(.45,w/260)),p:Math.random()*6,chao,vi:0,mx:70+Math.random()*80,mt:0})}}
+  if((v.px-=dt)<0&&v.l.length<5){v.px=RIT[0]+Math.random()*(RIT[1]-RIT[0]);const sp=passa({env:S.env,noite:isNight(),f:Math.max(3,v.f),prof:prof()});if(sp){const cm=sp.cm?ESPECIES.cm(sp,Math.pow(Math.random(),1.4)):sp.L,w=clamp(13+Math.pow(cm,.62)*2.1,14,104),chao=sp.d[0]>.7||'cko'.includes(sp.tipo),d=Math.random()<.5?1:-1,dz=Math.random();v.l.push({sp,w,d,dz,x:d>0?-w:W+w,y:chao?H-20-dz*8-w*.12:28+Math.random()*(H-78),v:(chao?7:15)*(1.25-dz*.5)*(1-Math.min(.45,w/260)),p:Math.random()*6,chao,vi:0,mx:70+Math.random()*80,mt:0})}}
   const A=v.cabo?'#0c2436':E.w[0],D=v.cabo?'#04090f':E.w[1],no=v.sol?0:v.cabo?0:.55;for(let y=0;y<H;y++){x.fillStyle=mix(mix(A,D,y/H*.85),'#050b14',no);x.fillRect(0,y,W,1)}
   if(v.sol){x.fillStyle='rgba(255,255,230,.09)';for(let i=0;i<4;i++){const a=22+i*52+Math.sin(v.t*.5+i)*7;x.beginPath();x.moveTo(a,0);x.lineTo(a+16,0);x.lineTo(a-6,H);x.lineTo(a-34,H);x.fill()}}
   for(let q=0;q<W;q++){const h=17+Math.sin(q*.05)*4+Math.sin(q*.13)*2;x.fillStyle=mix(mix(E.bed[0],D,.35),'#050b14',no);x.fillRect(q,H-h|0,1,h+1);if(q%5==0){x.fillStyle=mix(mix(E.bed[1],D,.4),'#050b14',no);x.fillRect(q,(H-h+4+q%9)|0,3,1)}}

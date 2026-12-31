@@ -71,7 +71,7 @@ const CEL=(()=>{
 
  // ---------- Inclinação ----------
  function quadro(t){requestAnimationFrame(quadro);const dt=clamp((t-ant)/1000,0,.1);ant=t;
-  const livre=performance.now()>local,on=est.st=='ligado'&&livre,rema=NAV.remo,nova=PESCA.ativa,naMao=NAMAO.on,briga=G.st=='fight'||nova||naMao;
+  const livre=performance.now()>local,on=est.st=='ligado'&&livre,rema=NAV.remo,nova=PESCA.ativa,naMao=NAMAO.on,covo=COLETA.maos,briga=G.st=='fight'||nova||naMao||covo;// puxando o covo, os olhos seguem a corda e não a mão
   conta(t);G.cel=on;G.folga=on?Math.min(.35,(est.atraso||0)/1000):0;if(!on)G.arma=0;
   if(menu&&(!on||G.modal||!['idle','sink'].includes(G.st)))menu=false;if(on&&(G.modal||menu||naMao))marca(atual());else if(sel)marca(null);
   // rede lenta chega aos trancos: suaviza mais
@@ -91,6 +91,7 @@ const CEL=(()=>{
   if(!livre||G.st=='menu')return;const k=on?1:w;      // sem sinal, a vara volta ao centro aos poucos
   if(on)G.touch=true;                                  // o alvo do Pegar passa a ser o centro da tela
   if(G.st=='fly'||rema)dy*=1-lerp(dt,1.5);
+  if(covo){dy=0;return}
   // pesca nova: a altura da mão é a altura da vara, grau por grau; inclinar 20 graus abre a vara toda para o lado
   // com o peixe na mão, ou na ficha, inclinar gira o peixe
   if(naMao||G.modal=='card'){if(on)NAMAO.inclina(x,y);if(naMao){dy=0;return}}
@@ -99,13 +100,13 @@ const CEL=(()=>{
 
  // ---------- O que a mão sente ----------
  // Uma letra por acontecimento, com uma conta na frente para o celular saber que é novo. As letras estão em tato.js
- let ev=0,letra='',eA='',nA=0,cheia=false,pulou=false,pas=[0,0],rT=0;
+ let ev=0,letra='',eA='',nA=0,cheia=false,pulou=false,pas=[0,0],rT=0,corda=-1;
  let fila=[],tL=0;
  function sente(){const d=k=>{ev++;letra=k},e=G.st;if(PESCA.on){fila=fila.concat(PESCA.pega()).slice(-4);if(e!=eA){if(e=='fight')d('f');else if(e=='fly')d('l');else if(eA=='deck'&&(G.modal=='card'||e=='mao'))d('v');eA=e;nA=0;tL=performance.now()}else if(fila.length&&performance.now()-tL>50){tL=performance.now();d(fila.shift())}comum();return}
   if(e!=eA){if(e=='bite')d('b');else if(e=='fight')d('f');else if(e=='fly')d('l');else if(e=='sink'&&eA=='fly')d('s');else if(eA=='fight')d(G.modal=='card'||e=='mao'?'v':'q');eA=e}
   const n=e=='nibble'?G.nj||0:0;if(n>nA+.01)d('n');nA=n;comum();const j=e=='fight'&&G.F&&G.F.jump>0;if(j&&!pulou)d('x');pulou=j;
   if(NAV.remo){const p=NAV.remos.map(o=>o.na>.4?1:0);if(p.some((v,i)=>v&&!pas[i])&&G.t-rT>.6){rT=G.t;d('r')}pas=p}}
- function comum(){const d=k=>{ev++;letra=k},e=G.st;for(const k of CENAS.pega())d(k);for(const k of NAMAO.sente())d(k);const c=(e=='charge'||e=='idle'&&G.arma&&!NAV.remo)&&(G.arma?G.forca:G.pow)>.93;if(c&&!cheia)d('p');cheia=c;if(PESCA.on&&NAV.remo){const p=NAV.remos.map(o=>o.na>.4?1:0);if(p.some((v,i)=>v&&!pas[i])&&G.t-rT>.6){rT=G.t;d('r')}pas=p}}
+ function comum(){const d=k=>{ev++;letra=k},e=G.st,q=COLETA.maos?COLETA.ob.q:-1;if(q!=corda){corda=q;if(q>=0)d('r')}for(const k of CENAS.pega())d(k);for(const k of NAMAO.sente())d(k);const c=(e=='charge'||e=='idle'&&G.arma&&!NAV.remo)&&(G.arma?G.forca:G.pow)>.93;if(c&&!cheia)d('p');cheia=c;if(PESCA.on&&NAV.remo){const p=NAV.remos.map(o=>o.na>.4?1:0);if(p.some((v,i)=>v&&!pas[i])&&G.t-rT>.6){rT=G.t;d('r')}pas=p}}
 
  // ---------- O que o celular precisa saber ----------
  function conta(t){if(est.st!='ligado')return;const a=est.atraso||0;lento=a>(lento?60:90);
