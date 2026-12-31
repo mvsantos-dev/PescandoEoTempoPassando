@@ -12,7 +12,7 @@ const COLOSSO=(()=>{
  const K=CENAS.kit,{ferve,ouve,depois,treme,vol,gotas,dist,rumo,olhar,mancha,aves,solta,deriva,bicho,chama,alto}=K,{rd,cl}=GRANDES,PI=Math.PI,ID='avo-das-lulas',CACH='physeter-macrocephalus';
  const mi=(a,b,t)=>a+(b-a)*t,sv=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},vira=a=>Math.atan2(Math.sin(a),Math.cos(a)),FASE=[0,76,148,197,252,300];
  // por barco (0 a 4). mar: a maior onda com que o evento corre (m). F: força dos braços (N). fo: borda a esta altura da água, o braço solta; e inteiro (m)
- const VO=[2.3,2.3,2.4,2.8,3.33],MAR_=[.2,.5,.7,1.1,1.6],FM=[520,1100,1600,11700,112000],FO=[[.2,.36],[.2,.44],[.2,.6],[.3,1],[.5,2]],LONGE=[19,19,20,24,36];
+ const VO=[2.3,2.3,2.4,2.8,3.33],MAR_=[.2,.5,.7,1.1,1.6],FM=[520,950,1600,11700,112000],FO=[[.2,.36],[.2,.44],[.2,.6],[.3,1],[.5,2]],LONGE=[19,19,20,24,36];
  let cur=null,marcas=[],hist=null;
 
  // ---------- Lugares ----------
@@ -71,7 +71,7 @@ const COLOSSO=(()=>{
   [82,o=>{SND.oco(.3*alto(),0);range(.35,1)}],
   [90,o=>{o.som=0;if(o.neta){o.neta.luz('nada')}}],
   // ---- o olho. Espera a pessoa olhar para lá, ou cinco segundos. É o da avó: um olho de um metro
-  [90.4,o=>{if(o.bl)return;if(vivo(o.neta))o.neta.tira();const b=S.boat,n=o.neta=encosta_(o,VO[b],{z:[1.9,2.6,3.2][b],dist:[1.9,2,2.2][b],fundo:.12,t:2.6}).pose({palpebra:0,pupila:.12,tent:.5}).cor('repouso').luz('nada');const p=lugar(o.l*4,2);no(p[0],p[1],24,v=>SOM.escorre(v));o.cala=1;o.olho=0}],
+  [90.4,o=>{if(o.bl)return;if(vivo(o.neta))o.neta.tira();const b=S.boat,n=o.neta=encosta_(o,VO[b],{z:[1.9,2.6,3.2][b],dist:[1.9,2,3][b],fundo:.12,t:2.6}).pose({palpebra:0,pupila:.12,tent:.5}).cor('repouso').luz('nada');const p=lugar(o.l*4,2);no(p[0],p[1],24,v=>SOM.escorre(v));o.cala=1;o.olho=0}],
   [94.4,o=>{if(o.bl)return;o.olho=1}],
   [95.6,o=>{if(!o.neta||o.bl)return;treme('P');o.neta.pr=3;o.neta.pose({palpebra:1}).olha(o.lamp());SND.oco(.18*alto(),1);R('bandpass',500,240,.7,.14*alto(),.1)}],
   [97.6,o=>{o.neta&&o.neta.olha('voce').pose({pupila:.55})}],
@@ -129,8 +129,8 @@ const COLOSSO=(()=>{
    depois(3.6,()=>{if(vivo(o.bate)){o.bate.W.fill(3.4);o.bate.pose({alt:AL[S.boat]*.33,inclina:2.7,dobra:0,torce:0,onda:.25})}treme('d')});depois(4.95,()=>{if(!o.vai)return;const L=AL[S.boat]*.62,a=FP.st.yaw+o.l*.3,e=[p[0]+Math.sin(a)*L,p[1]+Math.cos(a)*L];BICHOS._.fer.pancada(e[0],e[1],FP.st.yaw,6,1.2,6,.5);no(e[0],e[1],40,v=>SND.queda(.5,v));treme('Q');FP.oc.solta({x:e[0],z:e[1],H:.35,fr:4,fi:.9});if(S.agua!==0)FP.molha(24,1);o.tinta={x:p[0],z:p[1],k:0};o.gira=1});
    depois(7,()=>{if(vivo(o.bate))larga(o,o.bate,3);if(vivo(o.fica)){marca(o.fica,180,.17);larga(o,o.fica,2.6)}})},
   // as duas: a neta passa e abre o olho; embaixo dela, do barco e muito além, acendem as luzes da avó
-  duas(o){const b=S.boat;if(vivo(o.neta))o.neta.tira();if(!o.bl){const n=o.neta=encosta_(o,[1,1.1,1.2,1.7,2.4][b],{z:[2.9,3.4,4.4][b],dist:[2,2.1,2.4][b],fundo:.14,t:3.5}).pose({palpebra:1,pupila:.6}).cor('palida').luz('acesa',.8).olha('voce');SOM.respira(.6*alto())}
-   depois(4,()=>{if(!o.vai)return;const v=o.avo=COLOSSO3D.nasce({escala:S.boat>3&&!o.bl?5:COLOSSO3D.AVO});if(o.bl){const p=a_(olhar(),90);v.fica({x:p[0],y:-19,z:p[1],h:0,p:-PI/2*.98,r:0,ja:1}).pose({abre:1,enrola:-.25,tent:0})}else{v.leque({fundo:[11,11,12,5,6.5][b],ja:1,t:20});v.pose({abre:.5});v.E[6]=v.A[6]=.5;}v.luz('acesa',1.6);SOM.nota(1.1*alto());o.som=1;treme('S')});
+  duas(o){const b=S.boat;if(vivo(o.neta))o.neta.tira();if(!o.bl){const n=o.neta=encosta_(o,[1,1.1,1.2,1.7,2.4][b],{z:[2.9,3.4,4.4][b],dist:[2,2.1,3][b],fundo:.14,t:3.5}).pose({palpebra:1,pupila:.6}).cor('palida').luz('acesa',.8).olha('voce');SOM.respira(.6*alto())}
+   depois(4,()=>{if(!o.vai)return;const v=o.avo=COLOSSO3D.nasce({escala:S.boat>3&&!o.bl?5:COLOSSO3D.AVO});if(o.bl){const p=a_(olhar(),90);v.fica({x:p[0],y:-19,z:p[1],h:0,p:-PI/2*.98,r:0,ja:1}).pose({abre:1,enrola:-.25,tent:0})}else if(b>3){const p=lugar(o.l*31,9);v.fica({x:p[0],y:-15,z:p[1],h:FP.st.yaw,p:-PI/2*.98,r:0,ja:1}).pose({enrola:-.2,tent:0});v.modo='leque'}else{v.leque({fundo:[11,11,12,5,6.5][b],ja:1,t:20});}if(!o.bl){v.pose({abre:.5});v.E[6]=v.A[6]=.5}v.luz('acesa',1.6);SOM.nota(1.1*alto());o.som=1;treme('S')});
    depois(14,()=>{if(vivo(o.avo)){o.avo.luz('pulsa',2.2);treme('S')}if(vivo(o.neta)&&!o.bl)mergulha(o.neta.pose({palpebra:0}))});depois(20,()=>{if(vivo(o.avo))o.avo.pose({abre:.05}).luz('nada').afunda({vel:1.4})})}};
  // o que a cena vale: igual nos três finais, e só no fim, para nenhuma moeda tocar no meio
  function conta(o){if(o.pago)return;o.pago=1;RITMO.viu(S.saida,ID);const v=S.viu[ID];S.viu[ID]={n:(v?v.n:0)+1,d:v?v.d:Date.now(),l:v?v.l:VIDA.lugar()};if(o.final&&S.gra)S.gra.f=(S.gra.f|0)|{calmo:1,tenso:2,duas:4}[o.final];VIDA.ganha(12);ECON.cena(ID,'g');if(!G.prova)save()}
