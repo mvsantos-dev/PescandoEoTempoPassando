@@ -86,11 +86,14 @@ const MARGEM=(()=>{
  const agua0=(x,z)=>BAIA.mare(S.hour,S.moon,BAIA.doMar(x,z))-BAIA.chao(x,z);                 // fundo com a maré da hora, sem depender do barco
  const dentro=(x,z,m=0)=>x>AREA[0]-m&&x<AREA[1]+m&&z>AREA[2]-m&&z<AREA[3]+m;
  const cabe=(x,z)=>dentro(x,z)&&BAIA.dist(x,z)>1&&!TERRA.solido(x,z)&&agua0(x,z)>[.25,.9,1.3,2,3.6][S.boat];
- // o lugar guardado ou, se ali não cabe mais (maré baixa, barco maior, borda), o mais perto que serve
- function acerta(p){const[X,Z]=p;for(let r=0;r<=70;r+=3.5)for(let i=0,n=r?Math.min(28,8+r*.5|0):1;i<n;i++){const a=i/n*6.283,x=X+Math.sin(a)*r,z=Z+Math.cos(a)*r;if(cabe(x,z))return[x,z,p[2]]}return null}
+ // o casco inteiro também: a traineira tem 37 m, e com o meio em água funda a popa podia nascer no raso. h: rumo da proa. Pede 25 cm a mais que o calado (casco.js), que é onde leme.js já segura o barco
+ const CALA=[0,.5,.7,1.2,2.8],inteiro=(x,z,h)=>{if(!S.boat)return true;const b=B3[S.boat],s=Math.sin(h),c=Math.cos(h);for(let i=0;i<=8;i++){const f=b.za+(b.zf-b.za)*i/8,X=x+s*f,Z=z+c*f,l=b.b*(i>6?.5:.95);if(BAIA.dist(X,Z)<b.b+1.5||TERRA.empurra(X,Z,b.b+.6))return false;for(const u of[-l,0,l])if(agua0(X+c*u,Z-s*u)<CALA[S.boat])return false}return true};
+ // o lugar guardado ou, se ali não cabe mais (maré baixa, barco maior, borda), o mais perto que serve. Antes de ir mais longe, tenta virar a proa. A traineira procura num raio maior
+ const VIRA=[0,.4,-.4,.8,-.8,1.2,-1.2,1.57];
+ function acerta(p){const[X,Z]=p,R=S.boat>3?280:S.boat>2?140:70;for(let r=0;r<=R;r+=r<70?3.5:7)for(let i=0,n=r?Math.min(28,8+r*.5|0):1;i<n;i++){const a=i/n*6.283,x=X+Math.sin(a)*r,z=Z+Math.cos(a)*r;if(cabe(x,z))for(const v of VIRA)if(inteiro(x,z,(p[2]||0)+v))return[x,z,(p[2]||0)+v]}return null}
  const de=k=>{const p=BAIA.PARTIDA[k];return[p[0]*E1,p[1]*E1,p[2]*Math.PI/180]},FUNDEIO=[[-260,1250,1.2],[-15900,7020,4.9],[18950,12700,1.1],[23500,-1900,2.5]].map(p=>[p[0]*E1,p[1]*E1,p[2]]);
- // começo do lugar i de SPOTS
- const comeco=i=>S.boat?FUNDEIO[i]:de(SPOT[i]);
+ // começo do lugar i de SPOTS para o barco b (o boletim pergunta antes de trocar de barco)
+ const comeco=(i,b=S.boat)=>b?FUNDEIO[i]:de(SPOT[i]);
  // Save antigo guardava só o lugar escolhido no mapa (S.spot), e S.pos podia ser de outro: vale o lugar escolhido
  // já dá para julgar este ponto? Antes de o pedaço dele chegar, não
  const sabe=(x,z)=>BAIA.veio(x,z,1);
