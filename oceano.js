@@ -73,10 +73,10 @@ const QUEDA=(()=>{
   const[H,C,R,r,T1,T2,fx,gi]=TAB[n][barco],[ts,tp,tf,te]=TEMPO[n],cai=ts+tp,fundo=cai+T1+T2,enche=fundo+tf,fim=enche+te+.001,lx=Math.sin(rumo)*fx,lz=Math.cos(rumo)*fx;
   if(oc.qd)oc.qd.corta();let esp=oc.vaga(C?2:1),m=null,v=null,a=0,b=0,va=0,vb=0,x=OFF.x,z=OFF.z,w=0;
   const q={n,k,barco,t:0,cai,fundo,enche,fim,T1,T2,fx,funda:C*k,avisa,fase:'',vivo:true,get altura(){return a},get cava(){return b},raio:r,morro:R,rumo,
-   // acaba macio, de onde estiver: as duas alturas voltam a zero como uma mola sem repique, com no máximo 0,4 g
+   // acaba macio, de onde estiver: as duas alturas voltam a zero como uma mola sem repique, com no máximo 0,45 g
    corta(){if(!q.vivo||w)return;w=Math.min(2.6,2/Math.sqrt(Math.abs(a)+Math.abs(b)+.01));if(oc.qd==q)oc.qd=null},
    passo(h){if(!q.vivo)return;q.t+=h;const t=q.t;
-    if(w){va+=(-w*w*a-2*w*va)*h;a+=va*h;vb+=(-w*w*b-2*w*vb)*h;b+=vb*h;if(Math.abs(a)+Math.abs(b)<.002&&Math.abs(va)+Math.abs(vb)<.004)return q.tira()}
+    if(w){const fa=-w*w*a-2*w*va,fb=-w*w*b-2*w*vb,f=h*Math.min(1,4.4/(Math.abs(fa)+Math.abs(fb)+1e-9));va+=fa*f;a+=va*h;vb+=fb*f;b+=vb*h;if(Math.abs(a)+Math.abs(b)<.002&&Math.abs(va)+Math.abs(vb)<.004)return q.tira()}
     else{const d=desce(t-cai,T1,T2),a1=H*k*co((t-esp)/(ts-esp))*(1-d),b1=C*k*d*(1-(te?co((t-enche)/te):0));va=(a1-a)/h;vb=(b1-b)/h;a=a1;b=b1;
      const f=t<ts?'sobe':t<cai?'para':t<fundo?'cai':t<enche?'fundo':t<fim?'enche':'fim';if(f!=q.fase){q.fase=f;avisa&&avisa(f)}if(f=='fim')return q.tira()}
     if(!m&&t>=esp){m=oc.solta({tipo:3,x:OFF.x,z:OFF.z,H:0,r0:R,pu:.6,fixa:1,dura:1e6});if(C)v=oc.solta({tipo:4,x:OFF.x,z:OFF.z,H:0,r0:r,be:BORDA[barco],pu:.6,fixa:1,dura:1e6})}
