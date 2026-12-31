@@ -104,8 +104,12 @@ const TEMPORAL=(()=>{
    const m=d-c.r*.85;if(c.R>.1&&f>.05&&m<900&&m<best){best=m;if(m>-c.r*.3)q.ban={x:dx/(d||1),z:dz/(d||1),alt:Math.min(.6,(c.alto||150)/Math.max(d,150)*.8),f:Math.min(1,c.N*1.2)*f*(1-k)};q.cort={dir:Math.atan2(dx,dz),m:Math.max(20,m),f:Math.min(1,c.R*1.2)*f*(m>0?1:1-k)}}}q.V=Math.hypot(vx,vz);if(q.V>.01)q.D=Math.atan2(vx,vz);return q}
 
  // ---------- No tempo do jogo ----------
+ // Solta no mundo, uma hora de tempestade dura 14 s e a calma do olho passaria em 20 e poucos. Com a pessoa lá dentro só a tempestade anda mais devagar, para a calma durar perto de CALMA segundos; parede e faixas ficam
+ // como eram, e o relógio do mundo (gelo, covo, contratos) não muda. As sessões têm relógio próprio (boletim.js). CALMO: até onde vai a calma, em raios do vento máximo. Ajuste do jogo
+ const CALMA=76,CALMO=.48;
+ function demora(dh,dt){const t=agora.quem;if(!t||mudo||t.x=='sessao'||POR[t.b].k!='ciclone'||!(dh>0&&dh<.5))return;const u=agora.dist/t.rm;if(u<1)t.tc+=dh*(1-lim(2*CALMO*t.rm/t.v*dt/dh/CALMA,.05,1))*(1-sv(.55,1,u))}
  // Chamado pelo clima a cada passo dele. a: {N,V,D,R,F,I,T,P} que o clima ia usar. Devolve se tem tempestade grande por cima (o clima para de sortear a dele)
- let mapaXZ=()=>[0,0],hora=null;const usa=(a,dt)=>{if(hora)passo(hora());anda(dt);const m=mudo?{...r0}:sopro(aqui,h0,{km:desl}),p=mapaXZ(),c=perto(p[0],p[1]);agora=m;local=c.ban;
+ let mapaXZ=()=>[0,0],hora=null;const usa=(a,dt)=>{if(hora){const h=hora();demora(h-h0,dt);passo(h)}anda(dt);const m=mudo?{...r0}:sopro(aqui,h0,{km:desl}),p=mapaXZ(),c=perto(p[0],p[1]);agora=m;local=c.ban;
   if(m.k>.01||m.N>.02){const k=m.k,vx=Math.sin(a.D)*a.V*(1-k)+Math.sin(m.D)*m.V,vz=Math.cos(a.D)*a.V*(1-k)+Math.cos(m.D)*m.V;a.V=Math.hypot(vx,vz);a.D=Math.atan2(vx,vz);a.R=Math.max(a.R*(1-k*.6),m.R);a.N=Math.max(a.N*(m.fase=='olho'?.2:1),m.N);if(m.cort)a.cort=m.cort;a.T=Math.max(a.T*(1-k*.5),m.T);a.P=Math.min(a.P,m.P);a.I=Math.max(a.I,m.I);a.F=Math.max(a.F*(1-k),m.R*.35);a.raj=m.raj}
   if(c.k>.01){const k=c.k,vx=Math.sin(a.D)*a.V*(1-k*.7)+Math.sin(c.D)*c.V,vz=Math.cos(a.D)*a.V*(1-k*.7)+Math.cos(c.D)*c.V;a.V=Math.hypot(vx,vz);a.D=Math.atan2(vx,vz)}
   a.R=Math.max(a.R,c.R);a.T=Math.max(a.T,c.T);a.F=Math.max(a.F,c.F);a.N=Math.max(a.N,c.N);if(c.cort)a.cort=c.cort;return m.k>.35};
