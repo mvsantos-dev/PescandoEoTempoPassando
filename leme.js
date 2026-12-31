@@ -16,7 +16,7 @@ const LEME=(()=>{
  const VOLTA=700,PRENDE=.07;                                      // metros do ponto de chegada até o rumo começar a voltar sozinho; velocidade em que a âncora prende (m/s)
  const L={gas:0,leme:0,roda:0};let rumo=null,preso=true,desce=false,tp=0,re=false,tre=0,andou=0,rastro=0,rpm=0,som=0,liga=0,raspou=0,dica=0,pega0=0,calado=1e5;
  // na:  a pessoa está na cabine ou na ponte (bordo.js) e pilota pela roda de lá
- const na=()=>typeof BORDO!='undefined'&&BORDO.dentro,pode=()=>S.boat>0&&fpOn()&&!G.remoto,movel=()=>pode()&&!preso&&G.st!='menu';
+ const na=()=>typeof BORDO!='undefined'&&BORDO.dentro,pode=()=>!FB().remo&&fpOn()&&!G.remoto,movel=()=>pode()&&!preso&&G.st!='menu';
 
  // ---------- Fundo ----------
  function fundo(X,Z){if(MARGEM.on)return MARGEM.fundo(X-OFF.x,Z-OFF.z);if(typeof CENARIO!='undefined'){const f=CENARIO.fundo(X,Z);if(f!==null&&f!==undefined)return f+(tide.h||0)}
@@ -46,7 +46,7 @@ const LEME=(()=>{
   if(L.auto){if(o.g||o.s||o.l)L.auto=null;else return L.auto()}return o}
  // no leme ou na vara. A âncora sobe e desce junto: quem volta a pescar encontra o barco parado
  function modo(x){if(x){if(!na()&&typeof BORDO!='undefined'&&BORDO.vai)BORDO.vai(0,1);if(preso){preso=false;ferro(true)}desce=false;tp=0;liga=1;pega0=0}else{desce=true;tp=0}}
- function ferro(sobe){const b=B3[S.boat],p=FP.casco([0,0,b.zf*.92]),f=fundo(p[0]+OFF.x,p[2]+OFF.z);if(f>90)return;const k=S.boat;if(sobe){SND.toc(2);SND.plop();SIN.anel(p[0]+OFF.x,p[2]+OFF.z,.8+k*.3,1.6)}else{SND.plop();SND.agua(1);SND.toc(1.4);SIN.anel(p[0]+OFF.x,p[2]+OFF.z,1.2+k*.5,2,1);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,.4+k*.15,1.6)}}
+ function ferro(sobe){const b=B3[S.boat],p=FP.casco([0,0,b.zf*.92]),f=fundo(p[0]+OFF.x,p[2]+OFF.z);if(f>90)return;const k=FB().porte;if(sobe){SND.toc(2);SND.plop();SIN.anel(p[0]+OFF.x,p[2]+OFF.z,.8+k*.3,1.6)}else{SND.plop();SND.agua(1);SND.toc(1.4);SIN.anel(p[0]+OFF.x,p[2]+OFF.z,1.2+k*.5,2,1);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,.4+k*.15,1.6)}}
  // âncora pedida no leme: desce e segura; de novo, sobe
  function ancora(){if(preso){preso=false;desce=false;ferro(true)}else desce=!desce;tp=0}
 
