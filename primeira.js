@@ -512,7 +512,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   // seta: lado para onde puxar a vara
   if(G.st=='fight'&&!PESCA.on&&G.F.mode=='pull'&&G.F.side){const s=-G.F.side,x=W/2+s*W*(W>H?.2:.3),y=H*.44,on=(G.lean||0)*s>.3,c=on?'#7fe06a':'#ffd23f',b=Math.sin(G.t*9)*2*s;for(let i=0;i<9;i++){px(x+b+s*(i-4)-1,y-(8-i)-1,INK,3,(8-i)*2+4)}for(let i=0;i<9;i++)px(x+b+s*(i-4),y-(8-i),c,1,(8-i)*2+1);px(x+b-s*12-(s>0?0:0),y-2,c,s>0?8:8,5)}
   // gotas na vista
-  for(const d of drops){g.fillStyle='rgba(225,240,248,'+Math.min(.42,d.l*.4)+')';g.beginPath();g.ellipse(d.x,d.y,d.r*.8,d.r*1.2,0,0,7);g.fill();px(d.x-d.r*.3,d.y-d.r*.5,'rgba(255,255,255,.7)')}}
+  {const e=1-.62*EFE.breu;for(const d of drops){g.fillStyle='rgba('+(225*e|0)+','+(240*e|0)+','+(248*e|0)+','+Math.min(.42,d.l*.4)+')';g.beginPath();g.ellipse(d.x,d.y,d.r*.8,d.r*1.2,0,0,7);g.fill();px(d.x-d.r*.3,d.y-d.r*.5,'rgba(255,255,255,'+.7*e*e+')')}}}
  // o que está sob o olhar: item do convés, lanterna ou algo boiando
  const ISCOR={minhoca:'#f7a1b0',massa:'#ffd23f',camarao:'#ff7a5a',sardinha:'#6fa8e0',colher:'#ffffff',lula:'#f0a0b0',lume:'#aefcff',ouro:'#ffd23f'};
  // O que está debaixo d'água visto de cima: a refração levanta a imagem, o reflexo da superfície cobre e a água apaga na descida da luz e na subida. Devolve onde parece estar e quanto se vê (0 a 1), ou null se está fora

@@ -53,7 +53,7 @@ vec4 onda(vec2 p){vec4 S=vec4(0.);for(int i=0;i<4;i++){vec4 a=${p}oa[i],b=${p}ob
 // ---------- A queda ----------
 // O barco sobe sem onda nenhuma (corcova), para um instante lá no alto, a água some debaixo dele (cava) e depois o buraco enche.
 // São duas ondas soltas que andam com o barco: morro e cava. Quem cai é a água; o casco só obedece (casco.js), e por isso fica quase sem peso de verdade.
-// n: 0 ensaio (só sobe e desce, macio), 1 primeira queda, 2 a grande. Tamanhos e tempos são ajuste do jogo: no mar de verdade nada abre um buraco assim. Quem mede é testes/onda.js.
+// n: 0 ensaio (só sobe e desce, macio), 1 primeira queda, 2 a grande. Tamanhos e tempos são ajuste do jogo: no mar de verdade nada abre um buraco assim. Quem mede é testes/onda.js. As tabelas são por porte do casco (porte, neste arquivo).
 // O navio pesa 1.000 t e atravessa uma cava estreita sem sentir. Por isso o buraco dele é largo (40 m de raio, mais que o comprimento do casco): a água some embaixo dele inteiro.
 const QUEDA=(()=>{
  // por barco: sobe (m), fundura da cava (m), raio da corcova, raio da cava, segundos caindo solto, segundos freando, desvio do meio para o lado (m), giro da água na parede (m/s)
@@ -71,7 +71,7 @@ const QUEDA=(()=>{
  // rumo: para que lado do mundo fica o meio do buraco. k: tamanho (o conforto encolhe a água). avisa(nome): 'sobe', 'para', 'cai', 'fundo', 'enche' e 'fim'
  // cava (m), fica (s no fundo) e enche (s) trocam o que está nas tabelas, para uma queda que segura o barco lá embaixo
  function nova(oc,{n=1,barco=0,rumo=0,k=1,avisa,cava,fica,enche:te_}={}){
-  const[H,C0,R,r,T1,T2,fx,gi]=TAB[n][barco],C=cava===undefined?C0:cava,[ts,tp,tf_,te0]=TEMPO[n],tf=fica===undefined?tf_:fica,te=te_===undefined?te0:te_,cai=ts+tp,fundo=cai+T1+T2,enche=fundo+tf,fim=enche+te+.001,lx=Math.sin(rumo)*fx,lz=Math.cos(rumo)*fx;
+  const po=porte(barco),[H,C0,R,r,T1,T2,fx,gi]=TAB[n][po],C=cava===undefined?C0:cava,[ts,tp,tf_,te0]=TEMPO[n],tf=fica===undefined?tf_:fica,te=te_===undefined?te0:te_,cai=ts+tp,fundo=cai+T1+T2,enche=fundo+tf,fim=enche+te+.001,lx=Math.sin(rumo)*fx,lz=Math.cos(rumo)*fx;
   if(oc.qd)oc.qd.corta();let esp=oc.vaga(C?2:1),m=null,v=null,a=0,b=0,va=0,vb=0,x=OFF.x,z=OFF.z,w=0;
   const q={n,k,barco,t:0,cai,fundo,enche,fim,T1,T2,fx,funda:C*k,avisa,fase:'',vivo:true,get altura(){return a},get cava(){return b},raio:r,morro:R,rumo,
    // a que velocidade a água da queda sobe num ponto (m/s, a partir do barco), sem as outras ondas
@@ -82,7 +82,7 @@ const QUEDA=(()=>{
     if(w){const fa=-w*w*a-2*w*va,fb=-w*w*b-2*w*vb,f=h*Math.min(1,4.4/(Math.abs(fa)+Math.abs(fb)+1e-9));va+=fa*f;a+=va*h;vb+=fb*f;b+=vb*h;if(Math.abs(a)+Math.abs(b)<.002&&Math.abs(va)+Math.abs(vb)<.004)return q.tira()}
     else{const d=desce(t-cai,T1,T2),a1=H*k*co((t-esp)/(ts-esp))*(1-d),b1=C*k*d*(1-(te?co((t-enche)/te):0));va=(a1-a)/h;vb=(b1-b)/h;a=a1;b=b1;
      const f=t<ts?'sobe':t<cai?'para':t<fundo?'cai':t<enche?'fundo':t<fim?'enche':'fim';if(f!=q.fase){q.fase=f;avisa&&avisa(f)}if(f=='fim')return q.tira()}
-    if(!m&&t>=esp){m=oc.solta({tipo:3,x:OFF.x,z:OFF.z,H:0,r0:R,pu:.6,fixa:1,dura:1e6});if(C)v=oc.solta({tipo:4,x:OFF.x,z:OFF.z,H:0,r0:r,be:BORDA[barco],pu:.6,fixa:1,dura:1e6})}
+    if(!m&&t>=esp){m=oc.solta({tipo:3,x:OFF.x,z:OFF.z,H:0,r0:R,pu:.6,fixa:1,dura:1e6});if(C)v=oc.solta({tipo:4,x:OFF.x,z:OFF.z,H:0,r0:r,be:BORDA[po],pu:.6,fixa:1,dura:1e6})}
     // o meio segue o barco. mx e mz: a velocidade dele, para o desenho entre dois passos
     let ux=(OFF.x-x)/h,uz=(OFF.z-z)/h;x=OFF.x;z=OFF.z;if(ux*ux+uz*uz>900)ux=uz=0;
     for(const o of[m,v])if(o){o.x=x-oc.der.x+lx;o.z=z-oc.der.z+lz;o.mx=ux;o.mz=uz}
@@ -234,6 +234,8 @@ const B3=[
  {za:-7.5,zf:6.4,b:2.15,zm:1.6,fy:1.5,s0:2.15,s1:2.75,eye:[.15,3.2,1.2],per:[4.6,3.6,3.1],lamp:[-1.1,5.4,3.4]},
  {za:-24,zf:13.5,b:4.6,zm:2.5,fy:4.6,s0:5.55,s1:6.1,eye:[.2,6.4,6.4],per:[8.2,5.6,5],lamp:[-1.6,9.4,10]}
 ];
+// Tabela medida casco por casco (queda, noite, bicho do cerco) se lê por aqui: qual dos cinco cascos medidos é o mais parecido com o barco i, pelo comprimento. Barco novo não fica sem número
+const PORTE=[4.2,5.4,7.6,13.9,37.5],porte=i=>{const b=B3[i]||B3[0],l=b.zf-b.za;let k=0,m=9;PORTE.forEach((q,j)=>{const d=Math.abs(Math.log(l/q));if(d<m){m=d;k=j}});return k};
 const hbf=(b,z)=>b.b*(z<b.za+.6?.93:1)*Math.pow(Math.max(0,1-Math.pow(Math.max(0,(z-b.zm)/(b.zf-b.zm)),2.1)),.72),shf=(b,z)=>b.s0+(b.s1-b.s0)*Math.pow(Math.max(0,(z-b.zm)/(b.zf-b.zm)),2);
 function meshKit(){
  const V=[],C=h=>hex(h).map(v=>v/255);

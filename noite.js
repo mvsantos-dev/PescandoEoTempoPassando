@@ -2,7 +2,7 @@
 // Aqui ficam as contas, os pedaços de shader e o que liga e desliga. Quem desenha é primeira.js e leve.js; quem conta a história chama por FP.
 //
 // FP.noite(k,{t,az,...})     tudo de uma vez, com força de 0 a 1 em t segundos: escuro e névoa. FP.noite(0,{t}) devolve a noite de antes. Aceita também o que FP.nevoa aceita
-// FP.nevoa({az,larg,alto,k,luz,pe,baixa,t})   só a parede de névoa. az: rumo do meio (rad, mundo). larg: meia largura (rad, 1,1; de 3,2 em diante dá a volta toda).
+// FP.nevoa({az,larg,alto,k,luz,pe,baixa,t})   só a parede de névoa. az: rumo do meio (rad, mundo). larg: meia largura (rad, 1,1; de 3,7 em diante dá a volta toda).
 //                            alto: altura do topo (rad, 0,30 baixa, 0,44 a da silhueta). luz: quanto a Lua acende o miolo. pe: a que distância (m) ela nasce da água. baixa: força dos bancos rentes ao mar, 0 a 1
 // FP.nevoa(null,{t})         apaga só a névoa
 // FP.EFE.nev                 {az,larg,alto,k,luz,c}: como ela está agora. c é a cor dela no pé do horizonte, já com o relâmpago
@@ -19,6 +19,7 @@ const NOITE=(()=>{
  const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),mi=(a,b,t)=>a+(b-a)*t,m3=(a,b,t)=>[mi(a[0],b[0],t),mi(a[1],b[1],t),mi(a[2],b[2],t)],cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,PI=Math.PI,co=q=>q<=0?0:q>=1?1:.5-.5*Math.cos(PI*q);
  const COR={alto:hx('#0a0d13'),baixo:hx('#1a2029'),nevoa:hx('#46546a'),miolo:hx('#5f6f86'),raio:hx('#93a3b4'),bio:hx('#3f5a54'),lit:[.2,.215,.25],w0:[.1,.12,.155],w1:[.05,.06,.08]};
  const LAMP=[1,1,1.25,2,3];                                        // lampião de barco maior fica mais longe do convés: aqui ele rende mais, senão a borda some no escuro
+ const PO=()=>typeof S=='undefined'||typeof porte=='undefined'?0:porte(S.boat|0);  // as listas daqui são por porte do casco (oceano.js)
  const ALC=8;                                                      // alcance do lampião (m): a luz cai com o quadrado da distância e acaba aqui
 
  // ---------- Pedaços de shader ----------
@@ -60,7 +61,7 @@ float lampada(float d){float w=clamp(1.-d*d*d*d*${(1/ALC**4).toFixed(7)},0.,1.);
   for(const n of['az','larg','alto','luz','pe','baixa'])if(o[n]!==undefined)novo&&n!='baixa'?poeV(n,o[n]):vai(n,o[n],t);else if(novo&&n!='az')n=='baixa'?vai(n,1,t):poeV(n,n=='pe'?pe():ZERO[n]);
   vai('k',o.k===undefined?1:o.k,t);chama()}
  // onde a névoa começa a tapar a água: um pouco depois da pedra, por barco
- const pe=()=>[55,55,65,77,94][typeof S=='undefined'?0:S.boat|0]||60;
+ const pe=()=>[55,55,65,77,94][PO()];
  function noite(k,o={}){const t=o.t===undefined?4:o.t;V.breu.v=estado()?E.breu:V.breu.v;vai('breu',cl(k),t);if(k>0){if(o.az===undefined&&V.k.v<.01&&typeof FP!='undefined')o={...o,az:FP.look.y+FP.st.yaw};nevoa({...o,k:cl(k)*(o.k===undefined?1:o.k),t})}else nevoa(null,{t})}
  // quem se incomoda com clarão (S.clarao) ou com susto (S.susto) vê a névoa clarear devagar, uma vez por luz
  const manso=()=>typeof S!='undefined'&&(S.clarao<.5||S.susto===0);
@@ -103,7 +104,7 @@ float lampada(float d){float w=clamp(1.-d*d*d*d*${(1/ALC**4).toFixed(7)},0.,1.);
    // a Lua de sempre apaga na primeira metade; na segunda, a luz já vem de trás da névoa
    if(b<.5)U.moonI*=1-2*b;else{const e=V.alto.v*.42,q=Math.cos(e);U.md=[s*q,Math.sin(e),c*q];U.moonI=luz*(2*b-1)*.34;U.lua=1}}
   if(U.lampP[1]>-500){U.lampP=[U.lampP[0]+lam.x,U.lampP[1]+lam.y,U.lampP[2]+lam.z]}
-  nev4[0]=s;nev4[1]=c;nev4[2]=V.alto.v;nev4[3]=k;const l=V.larg.v;nel4[0]=l>=PI?-1.2:Math.cos(l*.6);nel4[1]=l>=PI?-1.4:Math.cos(Math.min(PI,l*1.2));nel4[2]=V.luz.v;nel4[3]=ra.k*.96;nra3[0]=Math.sin(ra.az);nra3[1]=Math.cos(ra.az);nra3[2]=V.pe.v;neb2[0]=b;neb2[1]=lam.k*mi(1,LAMP[S.boat|0]||1,b);
+  nev4[0]=s;nev4[1]=c;nev4[2]=V.alto.v;nev4[3]=k;const l=V.larg.v;{const u=cl((l-PI)*2);nel4[0]=mi(Math.cos(Math.min(PI,l)*.6),-1.2,u);nel4[1]=mi(Math.cos(Math.min(PI,l*1.2)),-1.4,u)}nel4[2]=V.luz.v;nel4[3]=ra.k*.96;nra3[0]=Math.sin(ra.az);nra3[1]=Math.cos(ra.az);nra3[2]=V.pe.v;neb2[0]=b;neb2[1]=lam.k*mi(1,LAMP[PO()],b);
   const M=E.mexe||MEX;mex4[0]=M[0]-OFF.x;mex4[1]=M[1]-OFF.z;mex4[2]=Math.max(M[2],.2);mex4[3]=M[3];
   Object.assign(U,{nvo:nev4,nel:nel4,nec:COR.nevoa,nem:COR.miolo,nre:COR.raio,nra:nra3,neb:neb2,mex:mex4,lamK:lam.k,breu:b});return pronto?P:null}
  // quanto a névoa cobre num rumo do mundo (0 a 1): serve para o que está longe sumir na cor certa
@@ -137,10 +138,10 @@ float lampada(float d){float w=clamp(1.-d*d*d*d*${(1/ALC**4).toFixed(7)},0.,1.);
  function caixa(){const d=[],c=[.2,.17,.21];for(const[u,v,e]of[[[1,0,0],[0,1,0],[0,0,1]],[[1,0,0],[0,1,0],[0,0,-1]],[[0,0,1],[0,1,0],[1,0,0]],[[0,0,1],[0,1,0],[-1,0,0]],[[1,0,0],[0,0,1],[0,1,0]]])for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])d.push(u[0]*a+v[0]*b+e[0],2*(u[1]*a+v[1]*b+e[1])+1.8,u[2]*a+v[2]*b+e[2],...e,...c,0,0,8);return d}
  function poeProva(L){const M={};prova=L&&L.length?(f,esp)=>{for(const o of L){let m=M[o.k];if(!m||m.leve!=FP.leve){const d=new Float32Array(o.k=='cone'?cone():caixa());m=M[o.k]={v:f.vao(d),n:d.length/12,leve:FP.leve}}const e=o.e||1;f.pinta(m,[e,0,0,0,e,0,0,0,e],[o.x-OFF.x,0,o.z-OFF.z])}}:null}
  function teste(q){const v=q.get('ar'),n=(k,d)=>q.has(k)?+q.get(k):d,B=n('barco',0);if(!ATALHO.vai({regiao:q.get('regiao')||'mar',hora:n('hora',20),barco:B,clima:'limpo'}))return;S.moon=14.8;Object.assign(CLIMA.forca,{V:n('vento',2.5)});
-  const az=FP.st.yaw+(B?PI/2:.5),D=[24,24,28,34,42][B],p=(d,a)=>({x:OFF.x+Math.sin(az+a)*d,z:OFF.z+Math.cos(az+a)*d});setTimeout(()=>FP.look.base=az-FP.st.yaw-.12,250);
-  poeProva(q.has('caixas')?[{k:'caixa',...p(10,-.5)},{k:'caixa',...p(20,-.17)},{k:'caixa',...p(40,.1)}]:[{k:'cone',e:[9,9,11,13,15][B]/9,...p(D,0)}]);const mal=n('t',1.5);noite(n('k',1),{az,alto:n('alto',.44),luz:n('luz',.8),larg:n('larg',1.1),t:mal});FP.EFE.bio=.12;
-  const alt=[.2,.5,.7,1.1,1.6][B],fo=CENAS.fora;{const m=MAR.m,k=Math.min(1,alt/MAR.total());m.H0*=k;m.h*=k;m.h2*=k}Object.assign(fo,{h:alt*.8,m:alt,k:1});
-  const cada=(s,f)=>{const g=()=>{if(!prova)return;f();setTimeout(g,s*1000)};setTimeout(g,2500)};if(v=='clarao')cada(6,()=>clarao({}));if(v=='prende')prende(1,{t:4});if(v=='queda'){prende(1,{t:2});cada(46,()=>FP.queda({n:1,lado:B?1:1,cava:[2.4,2.6,3,3.8,4.6][B],fundo:22,enche:8,cor:'#07090d'}))}if(v=='sons'&&SND.bicho)SND.bicho.mostra()}
+  const az=FP.st.yaw+(B?PI/2:.5),D=[24,24,28,34,42][porte(B)],p=(d,a)=>({x:OFF.x+Math.sin(az+a)*d,z:OFF.z+Math.cos(az+a)*d});setTimeout(()=>FP.look.base=az-FP.st.yaw-.12,250);
+  poeProva(q.has('caixas')?[{k:'caixa',...p(10,-.5)},{k:'caixa',...p(20,-.17)},{k:'caixa',...p(40,.1)}]:[{k:'cone',e:[9,9,11,13,15][porte(B)]/9,...p(D,0)}]);const mal=n('t',1.5);noite(n('k',1),{az,alto:n('alto',.44),luz:n('luz',.8),larg:n('larg',1.1),t:mal});FP.EFE.bio=.12;
+  const alt=[.2,.5,.7,1.1,1.6][porte(B)],fo=CENAS.fora;{const m=MAR.m,k=Math.min(1,alt/MAR.total());m.H0*=k;m.h*=k;m.h2*=k}Object.assign(fo,{h:alt*.8,m:alt,k:1});
+  const cada=(s,f)=>{const g=()=>{if(!prova)return;f();setTimeout(g,s*1000)};setTimeout(g,2500)};if(v=='clarao')cada(6,()=>clarao({}));if(v=='prende')prende(1,{t:4});if(v=='queda'){prende(1,{t:2});cada(46,()=>FP.queda({n:1,lado:B?1:1,cava:[2.4,2.6,3,3.8,4.6][porte(B)],fundo:22,enche:8,cor:'#07090d'}))}if(v=='sons'&&SND.bicho)SND.bicho.mostra()}
  if(typeof location!='undefined'){const q=new URLSearchParams(location.search);if(q.has('ar')){const g=()=>typeof ATALHO!='undefined'&&FP.ok?teste(q):setTimeout(g,300);setTimeout(g,900)}}
  return{CEU,COR,ALC,gl3,poeProva,get prova(){return prova},noite,nevoa,clarao,lampiao,prende,apaga,quadro,pinta,longe,cobre,segura,chama,curva,PRESO,V,get pronto(){return pronto},get liga(){return liga()},get preso(){return pr.k},get segurou(){return pr.v||pr.t<pr.d},get lamp(){return lam},get raio(){return ra},get bancos(){return B}}})();
 if(typeof module!='undefined')module.exports=NOITE;
