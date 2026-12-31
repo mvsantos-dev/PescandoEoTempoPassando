@@ -31,6 +31,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `colosso3d.js`: o corpo da lula pré-histórica do super evento (`COLOSSO3D`): a neta inteira e os braços da avó, pele, cor que corre, luzes e o que se vê debaixo d'água. Só o bicho; quem conta a história é a cena. As contas rodam no node.
 - `ritmo.js`: diz se cabe coisa nova agora e conta a história da saída (`RITMO`). Não usa tela; roda no node.
 - `saidas.js`: saídas prontas, plano da saída e o resumo de quem para (`SAIDAS`).
+- `colosso.js`: o super evento da avó das lulas (`COLOSSO`): a história em `BAT` (segundo e o que acontece), as ações do E, a força dos braços no casco, os três finais e a limpeza. Atalhos: `?grande=avo-das-lulas` com `&t=segundo` e `&fim=calmo`, `tenso` ou `duas`, e `?cena=avo`.
 - `grandes.js`: base dos grandes encontros (`GRANDES`): a lista própria, a agenda (`S.gra`), os movimentos novos do corpo e o atalho `?grande=nome`. As cenas ficam em `perto.js` (noite em volta do barco), `raros.js`, `orcas.js`, `fundo.js` (cachalote, lula, tubarão), `baleias.js`, `costeiros.js`, `tartaruga.js` e `pinguim.js`.
 - `provas.js`: os quatro experimentos em duas versões (`PROVAS`), com roteiro em `docs/teste-experimentos.md`. A primeira metade roda no node.
 - `eventos.js`: os 48 acontecimentos e o diretor que escolhe a hora (`EVENTOS`). Não usa tela; roda no node.
@@ -69,7 +70,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `painel.js`: painel de teste do clima, só com `?painel` ou Ctrl+Alt+C.
 - `api/turn.js`: função da Vercel que entrega o passe do servidor intermediário (TURN).
 - `testes/`: `node testes/mar.js` mede a altura e o período na água gerada contra o JONSWAP, mais pista, corrente, raso, mudança de vento, interpolação e coerência da água (perto de 1 minuto; rode sempre que mudar `mar.js` ou `oceano.js`); `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
-- `node testes/onda.js`: a onda da queda da baleia a 12, 20 e 50 m (altura, hora, cristas) e quanto cada barco sente; `--grafico x.svg` desenha. Rode sempre que mudar `ONDA`.
+- `node testes/onda.js`: a onda da queda da baleia a 12, 20 e 50 m (altura, hora, cristas), as duas quedas da avó das lulas (`FP.queda`) e quanto cada barco sente (cerca de 40 s); `--grafico x.svg` desenha. Rode sempre que mudar `ONDA`.
 - `node testes/barco.js`: flutuação, períodos, perda de energia, peso da pessoa e da água, remo, âncora, temporal e custo do casco (cerca de 30 s). Rode sempre que mudar `casco.js`, `remo.js` ou as medidas em `B3`. Também serve de bancada: `require` devolve o barco com o `remo.js` de verdade.
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
 - `node testes/cenarios.js`: marcos próprios de cada lugar, distância do barco, degrau do fundo, pedras, espaço para os acontecimentos e triângulos (cerca de 30 s). Rode sempre que mudar `cenarios.js`.
@@ -133,6 +134,14 @@ Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca
 - O que está debaixo d'água sai numa imagem à parte (`antes`), que o mar lê e entorta (`colT`, `colk` em `SEA_F` e, na leve, em `MAR_F` com `#ifdef COLOSSO`; quem escolhe o programa é `COLOSSO3D.mar`). Sem colosso na água nada disso roda.
 - `x` e `z` são do MUNDO; braço com `lado` e `z` anda com o barco, e `aponta`, `toque` são nos eixos do barco. Braço nunca atravessa o costado: `parede` e a ordem dos movimentos (sobe reto, debruça, encosta; escorrega por cima, larga antes de descer). Mudou a curva? Rode o teste.
 - Os braços do barco na placa: até 259 triângulos na leve; na completa, a menos de 13 m, entra a malha com ventosas em relevo (2.781).
+
+## A avó das lulas
+- Relógio próprio: `o.T` vai de 0 a 300 s, somando as cinco fases (`FASE`). Batida nova entra em `BAT` na ordem do tempo. `o.q` é a ficha da cena e não se usa para guardar nada; a onda da queda é `o.qd`.
+- Tudo o que ela liga (vento, mar, `SND.cala`, `EFE.bio`, `G.lento`, lampião, caixas presas, âncora) se desliga em `fim(o)`, que vale também para viagem, loja, troca de barco e vista de lado. Ligou coisa nova? Desligue ali.
+- Barco alto (traineira e navio) não vê o que está na linha da água: lá o bicho fica de pé ao lado da borda (`TORRE`, `encosta_`). Tamanho, distância, mar e força são por barco (`VO`, `LONGE`, `MAR_`, `FM`, `FO`).
+- Os braços puxam a borda para baixo e cedem quando ela chega perto da água (`o.ce`): o bote inclina e não enche.
+- `longo:1` na ficha: até 330 s, fora da agenda de `grandes.js`. Quem sorteia é `COLOSSO.sorteia`: só à noite, em mar fundo, com 25 peixes ou mais, e nunca com "Bichos grandes" afastados. `S.gra.f` guarda em bits os finais já vistos.
+- O texto do álbum é a única frase que fala do bicho de verdade. Não há mais nenhum texto na cena.
 
 ## Celular como vara
 Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
