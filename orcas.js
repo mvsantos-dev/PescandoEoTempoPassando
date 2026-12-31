@@ -319,8 +319,8 @@ const ORCAS=(()=>{
    if(i<3&&o.t>5.5&&(o.bo=(o.bo||0)-dt)<0){o.bo=rd(.5,1.6)*(i?1.6:1);const a=rd(6.283),r=rd(.2,1.8),x=o.x+Math.sin(a)*r,z=o.z+Math.cos(a)*r;SIN.bolhas(x,z,rd(.5,1),1);SIN.anel(x,z,rd(.8,1.6),1.6,.7);if(rd()<.5)gotas(x,z,3,1.5,.2);if(rd()<.35)ouve(x,z,d=>SND.borbulha(vol(d,16)*.4))}
    for(const a of o.at||[])if(vivo(a)&&a.livre)a.ar?rd()<.4&&i==2?a.faz('mergulha',{x:o.x+rd(-5,5),z:o.z+rd(-5,5)}):a.faz('ronda',{raio:dist(o.x,o.z)+rd(-3,3),alto:rd(6,9),t:rd(9,16)}):a.faz('decola',{});
    // motor ou remada forte por perto: param, juntam-se e vão caçar mais longe. De novo, vão embora
-   if(i>0&&i<3){const d=dist(o.x,o.z),mau=NAV.movel&&(S.boat?LEME.gas>.22&&d<46:NAV.vel>1.15&&d<20);o.med=cl(o.med+(mau?dt:-dt*.25),0,3);
-    if(o.med>2.2){o.med=0;o.foge=(o.foge||0)+1;o.na=null;for(const b of L)b.nada(rumo(o.x,o.z)+rd(-.3,.3),4.4,2);if(o.foge<2&&o.q.lugar(o,Math.max(38,borda()+22),Math.max(52,borda()+34),0)){o.troca=1;o.et='pausa';o.te=-5}else{D().pula(o.e,3);return}}}
+   if(i>0&&i<3){const d=dist(o.x,o.z),mau=o.t>(o.calma||0)&&NAV.movel&&(S.boat?LEME.gas>.22&&d<46:NAV.vel>1.15&&d<20);o.med=cl(o.med+(mau?dt:-dt*.25),0,3);
+    if(o.med>2.2){o.med=0;o.foge=(o.foge||0)+1;o.na=null;for(const b of L)b.nada(rumo(o.x,o.z)+rd(-.3,.3),4.4,2);if(o.foge<2&&o.q.lugar(o,Math.max(38,borda()+22),Math.max(52,borda()+34),0)){o.troca=1;o.et='pausa';o.te=-5;o.calma=o.t+12}else{D().pula(o.e,3);return}}}
    // quem não está caçando roda em volta do lugar
    if(i==1||i==2)for(const b of L)if(b.livre){const r=8.5+b.o0*1.7;if(i==1&&Math.hypot(b.E[X]-o.x,b.E[Z]-o.z)>16)b.respira({rumo:Math.atan2(o.x-b.E[X],o.z-b.E[Z]),vel:4,depois:0});else b.faz('cerca',{x:o.x,z:o.z,r,lado:o.lado,vel:2.2+b.o0*.15,fundo:.9,rol:.3,t:rd(7,12)})}
    if(i==2){o.te+=dt;o.segura=o.ti>50&&o.ti<128&&!o.pronto?1:0;const cz=o.cz,perto=b=>Math.hypot(b.E[X]-o.x,b.E[Z]-o.z);
