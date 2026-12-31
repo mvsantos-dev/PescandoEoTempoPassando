@@ -34,6 +34,8 @@ vec3 ceu(vec3 d){float e=max(d.y,0.),s=brilho(d,sd);vec3 c=mix(bot,top,pow(clamp
 vec3 sky(vec3 d,bool full){return cortina(banco(ceu(d),d),d)+flash*.5;}
 vec4 outc(vec3 c){if(esl>.5)return vec4(c,1./(1.+.03/gl_FragCoord.w));float N=34.;return vec4(floor(clamp(c,0.,1.)*N+by(gl_FragCoord.xy)*.92)/N,1.);}
 `;
+ // tamanho do desenho da espuma: 1/8 e 1/13 (rendas) e 1/40 e 1/150 (riscos) de volta por metro, atravessado e ao longo do vento (ajuste do jogo)
+ const ESC=[.125,.077,.025,.0067];
  const PROJ=`uniform mat3 C;uniform vec3 cp;uniform float ft,asp;uniform vec2 esp;vec4 proj(vec3 w){float h=w.y-esp.y;if(esp.x>0.)w.y=esp.y-h;vec3 v=(w-cp)*C;const float n=.08,f=6000.;return vec4(v.x/(ft*asp),v.y/ft,esp.x>0.?esp.x*h-v.z:(v.z*(f+n)-2.*f*n)/(f-n),v.z);}`;
  const CEU_V=`precision highp float;attribute vec2 a;uniform mat3 C;uniform float ft,asp;varying vec3 d;void main(){d=C*vec3(a.x*ft*asp,a.y*ft,1.);gl_Position=vec4(a,1.,1.);}`;
  const CEU_F=COMUM+`varying vec3 d;void main(){vec3 D=normalize(d);vec3 c=ceu(D);float s=brilho(D,sd);c+=sunC*sunI*smoothstep(.0015,.001,s)*1.5;
@@ -44,8 +46,8 @@ vec4 outc(vec3 c){if(esl>.5)return vec4(c,1./(1.+.03/gl_FragCoord.w));float N=34
  // costa e serra: um cilindro com a imagem já no lugar, em vez de procurar o ângulo em cada pixel
  const COSTA_V=`precision highp float;attribute vec2 a;${PROJ}uniform float v_tdo;varying vec2 u;varying vec3 d;void main(){float h=mix(v_tdo-.02,1.,a.y),g=(a.x-.5)*6.28318;d=vec3(sin(g),tan((h-v_tdo)*.2332),cos(g));u=vec2(a.x,(1.-max(h,v_tdo))*.59375-.002);gl_Position=proj(cp+d*900.);gl_Position.z=gl_Position.w;}`;
  const COSTA_F=COMUM+`uniform sampler2D pano;varying vec2 u;varying vec3 d;void main(){vec4 s=texture2D(pano,u);if(s.a<=.5)discard;vec3 D=normalize(d);float em=step(s.a,.9)*nightK;vec3 c=mix(s.rgb*mix(lit,vec3(1.25),em)*(1.+flash),bot*mix(vec3(1.),lit,.5),clamp((.1+.87*(1.-exp(-fog*4.5))+rain*.3)*(1.-em*.6),0.,.97));gl_FragColor=outc(iris(cortina(c,D),D));}`;
- const MAR_V=`precision highp float;attribute vec3 a,d;attribute vec4 e;${PROJ}uniform vec2 v_off,v_wo,v_wv,v_LL,v_vn;uniform float v_mt;uniform vec3 v_swk,v_swq;uniform float v_tv,v_fog,v_rain,v_som[16];uniform vec4 v_sw0,v_sw1,v_sw2,v_sw3,v_sw4,v_sw5,v_cort,v_nod;uniform float v_pix,v_wind,v_hs;uniform mat3 v_Rb;uniform vec3 v_bp,v_ring,v_lampP;
-varying vec2 uv0,uv1,nA,nB,nC,nD,rg,lo,W;varying vec4 V,K,Q,M,E;
+ const MAR_V=`precision highp float;attribute vec3 a,d;attribute vec4 e;${PROJ}uniform vec2 v_off,v_wo,v_LL,v_vn,v_ed;uniform vec4 v_eo;uniform float v_mt;uniform vec3 v_swk,v_swq;uniform float v_tv,v_fog,v_rain,v_som[16];uniform vec4 v_sw0,v_sw1,v_sw2,v_sw3,v_sw4,v_sw5,v_cort,v_nod;uniform float v_pix,v_wind,v_hs;uniform mat3 v_Rb;uniform vec3 v_bp,v_ring,v_lampP;
+varying vec2 uv0,uv1,nA,nB,nC,nD,eu,rg,lo,W;varying vec4 V,K,Q,M,E;
 ${ONDA.glsl('v_')}float sombra(vec2 p){float x=clamp(-dot(p,v_vn)/41.6+7.5,0.,14.99);int i=int(x);return mix(v_som[i],v_som[i+1],fract(x));}
 // Q.w: espuma já pronta, da crista que quebra no raso e das ondas soltas, na mesma medida da imagem completa
 // a: lugar e quanto a ondulação avançou no raso. e: a carta do raso naquele ponto (altura e encurtamento da onda, quebra, altura da ondulação)
@@ -61,8 +63,8 @@ void main(){vec2 p=a.xy;float r=distance(p,cp.xz),h2=e.w*2.55;float s0=dot(v_sw0
  // a corrente leva a água sem parar: o que passa de uma volta inteira da textura sai aqui, antes de chegar ao pixel
  uv0=p/v_LL.x+fract(v_off/v_LL.x+v_mt);uv1=p/v_LL.y+fract(v_off/v_LL.y+v_mt);
  nA=p*.0359+fract(v_off*.0359+(-v_wo*.3+v_tv*.4)*.015625);nB=p*.0011+fract(v_off*.0011-v_wo*.0041);nC=p*.0195+fract(v_off*.0195+v_tv*.0009);
- vec2 wd=normalize(v_wv+1e-4),wn=vec2(-wd.y,wd.x);nD=vec2(dot(p,wn)*.014+fract(dot(v_off,wn)*.014),dot(p,wd)*.00086+fract(dot(v_off-v_wo*.5,wd)*.00086));}`;
- const MAR_F=COMUM+`uniform sampler2D M0,M1,pano;uniform vec2 es,ven;uniform float amp,raj,bio,leite;uniform vec4 hull,nod,nco,nog,lz[4],lzc[4];uniform vec3 ring;uniform sampler2D esT;uniform float esm,sol,lua,onl;uniform vec2 esk,esR;varying vec2 uv0,uv1,nA,nB,nC,nD,rg,lo,W;varying vec4 V,K,Q,M,E;
+ vec2 eq=vec2(p.x*v_ed.y-p.y*v_ed.x,dot(p,v_ed));eu=eq*vec2(${ESC[0]},${ESC[1]})+v_eo.xy;nD=eq*vec2(${ESC[2]},${ESC[3]})+v_eo.zw;}`;
+ const MAR_F=COMUM+`uniform sampler2D M0,M1,pano,esu;uniform vec3 ris;uniform vec2 ed;uniform vec2 es,ven;uniform float amp,raj,bio,leite;uniform vec4 hull,nod,nco,nog,lz[4],lzc[4];uniform vec3 ring;uniform sampler2D esT;uniform float esm,sol,lua,onl;uniform vec2 esk,esR;varying vec2 uv0,uv1,nA,nB,nC,nD,eu,rg,lo,W;varying vec4 V,K,Q,M,E;
 // luz da água. Igual à de primeira.js
 float fres(float c,float sg){float g=sqrt(.777+c*c),a=(g-c)/(g+c),b=(c*(g+c)-1.)/(c*(g-c)+1.),x=1.-c;return .5*a*a*(1.+b*b)*(.02+.98*pow(x,5.*exp(-2.69*sg))/(1.+22.7*sg*sqrt(sg)))/(.02+.98*x*x*x*x*x);}
 void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(max(0.,zz),2.1)),.72);if(Q.y>hull.x&&Q.y<hull.y&&abs(Q.x)<hb*.97)discard;
@@ -87,17 +89,26 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  float cr=clamp(Q.z/max(hs,.12)*.75+.42,0.,1.),dl=dot(lit,vec3(.333)),bor=0.,nm=0.;vec3 c0w=w0,c1w=w1;if(nod.w>.01){float z=zb;nm=(1.-smoothstep(-2.5,2.5,z))*nod.w;if(nco.a<0.)nm*=.34+.3*smoothstep(19.,25.,-z)+.36*smoothstep(44.,50.,-z)-.3*smoothstep(76.,84.,-z)-.2*smoothstep(130.,142.,-z);c0w=mix(c0w,nco.rgb*1.25+.02,nm);c1w=mix(c1w,nco.rgb*.72,nm);z=clamp(z,-9.,9.);bor=abs(nco.a)*nod.w*exp(-z*z*.05);}
   vec3 body=mix(c1w,c0w,cr*.62+.1+.16*nv*nv)*mix(lit,vec3(dl),.3)*(.5+.42*max(dot(n,normalize(sd+vec3(0,.6,0))),0.)*(.35+.65*sI));
  float back=pow(clamp(dot(normalize(-v.xz+1e-3),normalize(sd.xz+1e-3)),0.,1.),3.);body+=c0w*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
-  float fo=max(A.z*E.w+B.z*.55*K.y,max(bor*.85*(.4+na.r),gir));body*=1.-.55*boca;fr*=1.-.45*boca;fo=max(fo,Q.w);body=mix(body,(c0w*1.35+.05)*mix(lit,vec3(dl),.4),smoothstep(.04,.75,fo)*.42*(1.-turb*.4)*(.4+.6*K.y));
+  float cf=A.z*E.w+B.z*.55*K.y,fo=max(cf,max(bor*.85*(.4+na.r),gir));body*=1.-.55*boca;fr*=1.-.45*boca;fo=max(fo,Q.w);
+ // espuma (ver a conta em primeira.js)
+ float cov=0.,fm=0.,gr=1.,fe=max(fo,cf*2.3);if(fe>.03||ris.y>0.){
+  vec4 e1=texture2D(esu,eu,-.6),e2=texture2D(esu,nD,-.6);float lq=1.-lg,ld=dot(s,ed);lq*=lq;lq=1.-lq*lq;
+  // a onda grande quebra no alto: faixa viva na frente da crista, em trechos, e um resto na descida de trás
+  float al=smoothstep(ris.z,ris.z+.22,Q.z/max(hs,.5)+(e2.a-.5)*.3);fe=max(fe,ris.y*al*mix(.5,1.6,smoothstep(.05,-.12,ld)));
+  // a espuma velha se junta nos riscos do vento e some entre eles; a nova tapa tudo
+  float no=smoothstep(.5,.85,fe),ri=smoothstep(1.02-ris.x,1.2-ris.x,e2.b);cov=mix(fe*(.55+.7*e2.b)*(.6+.8*e2.a)+ri*(.1+.45*ris.x)*(.45+.5*e2.a+.6*e1.b),.75+min(fe,1.)*.4,no);
+  float x=1.-lq,d=mix(e1.r,e1.g,smoothstep(.15,.55,fe))-1.+cov*1.12;fm=mix(clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+no*.4,0.,1.),min(cov,1.)*clamp(.42+cov*.5,0.,1.),lq);
+  // luz na espuma: a altura e a inclinação da onda, e o grosso dela de perto
+  gr=.84+.16*cr+(e1.g+e1.b-1.)*.17*x+.4*(dot(n,sd)-sd.y)*sI;
+  body=mix(body,(c0w*1.35+.05)*mix(lit,vec3(dl),.4),clamp(d*2.+.75,0.,1.)*min(cov,.6)*(1.-turb*.4)*(.4+.6*K.y));}
  fr*=1.-man*.34;body*=(1.-man*.2)*(1.-.2*M.w);sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);float lv=(1.-oc)*(1.-ea);vec3 c=mix(body,sk*(1.-.1*M.w),min(fr*(1.+mol*.18*(1.-rain)),1.));
  if(rl>.01)c=mix(c,mix(bot,vec3(.5,.56,.6),.6)*mix(vec3(1.),lit,.7)*(.72+.4*na.r),rl*.6);
  float ss=brilho(rf,sd);c+=sunC*sI*sol*lv*(exp(-ss*mix(210.,65.,lg))*mix(2.6,1.5,lg)+exp(-ss*mix(30.,17.,lg))*.42*(1.+mol*.9)+exp(-ss*6.)*.07*(1.+mol));float ms=brilho(rf,md);c+=vec3(.72,.82,1.)*moonI*lua*lv*(exp(-ms*mix(150.,45.,lg))*1.6+exp(-ms*mix(20.,8.,lg))*.36);
   if(nightK>.05)for(int i=0;i<4;i++){if(lz[i].w<=0.)continue;vec3 l=lz[i].xyz;vec2 a=normalize(l.xz+1e-3),b=normalize(rf.xz+1e-3);float da=(a.x*b.y-a.y*b.x)/(.022+2.2*nv*sg*lg),de=(l.y-rf.y)/(.05+1.7*sg*lg),x=lz[i].w*.26*exp(-min(da*da+de*de,20.))*step(0.,dot(a,b));c+=lzc[i].rgb*nightK*(1.-exp(-x))*(1.-oc)*(1.-ea*.6)*min(fr*2.+.12,1.);}
- float fur=smoothstep(16.,33.,wind),ner=smoothstep(7.,13.,wind),pat=nc.g*.75+na.r*.32,fm=smoothstep(.62-fo*.75,.86-fo*.55,pat)*step(.03,fo);
- if(ner>.01)fm=max(fm,smoothstep(.62,.82,texture2D(ru,nD).r)*smoothstep(.3,.62,na.a)*ner*(.8+fur*.2)*mix(K.y,E.w,fur));
-  fm=max(fm,fur*(.3+.6*smoothstep(.35,.75,na.a))*(.45+.55*cr)*smoothstep(.25,.6,pat));
+ float fur=smoothstep(16.,33.,wind);
  float hd=max(abs(Q.x)-hb,max(hull.x-Q.y,Q.y-hull.y)),hm=(Q.y<hull.y+.5&&Q.y>hull.x-.5)?smoothstep(.34,.0,hd)*step(.42,ns(Q.xy*6.+t*.8)):0.;
  float ft2=fract(t*.7),an=ring.z>0.?smoothstep(.13,.0,abs(length(rg)-ft2*1.6))*(1.-ft2)*.7:0.;
- vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12)+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*1.5);c=mix(c,fc,clamp(fm*.88+hm*.6+an,0.,1.));
+ vec3 fc=vec3(.93,.97,1.)*(lit*.96+sunC*sI*.12)*gr+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*1.5);c=mix(c,fc,clamp(fm+hm*.6+an,0.,1.));
   if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*smoothstep(.4,.75,nc.r)*1.6*K.y+.2*smoothstep(.45,.85,nc.r)+hm*1.1+an*.9+smoothstep(.02,.5,fo)*.9);
   if(leite>.01)c=mix(c,vec3(.45,.66,.68)*(.8+.22*gp+.1*cr),leite*nightK*.82*(.35+.65*nv+.3*lg));
  c+=vec3(1.,.72,.36)*nightK*M.z*(.35+fr*1.6+fm);vec3 hc=bot*mix(vec3(1.),lit,.35);if(K.w>.3){vec4 q=texture2D(pano,vec2(atan(-v.x,-v.z)*.159155+.5,(1.-tdo)*.59375-.002));if(q.a>.9)hc=mix(hc,q.rgb*lit,smoothstep(.3,.6,K.w)*(1.-fog)*(1.-rain*.5)*.9);}c=mix(c,hc,K.w);if(fur>.01)c=mix(c,mix(bot,vec3(.72,.76,.79),.55)*mix(vec3(1.),lit,.6),fur*(1.-K.x)*.6);gl_FragColor=outc(c+flash*.22);}`;
@@ -139,6 +150,28 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
   // com poucas células o sorteio sai do meio e mudaria quanto do céu fica tapado: a média volta para 0,5
   const meio=g=>{const m=g.reduce((s,v)=>s+v,0)/g.length-.5;return g.map(v=>v-m)},e=new Uint8Array(T*T*2),n1=meio(q(16)),n2=meio(q(32)),n3=q(64),n4=q(128),m1=meio(q(48)),m2=q(96);for(let y=0,k=0;y<T;y++)for(let x=0;x<T;x++,k+=2){e[k]=(cam(n1,16,x,y)*.5+cam(n2,32,x,y)*.25+cam(n3,64,x,y)*.125+cam(n4,128,x,y)*.0625)*255;e[k+1]=(cam(m1,48,x,y)*.5+cam(m2,96,x,y)*.25+.094)*255}sobe(gl.TEXTURE4,gl.LUMINANCE_ALPHA,e)}
 
+ // Espuma pronta, para as duas imagens. Cada canal guarda de 0 a 1 "em que ordem a espuma some ali": o ponto fica branco enquanto a cobertura passar de 1 menos o valor dele.
+ // Como os valores são repartidos por igual, a cobertura pedida é a que sai, e ao longe ela mesma serve de média.
+ // r: renda grande, g: renda miúda (furos de tamanhos bem diferentes, encostados uns nos outros), b: riscos no rumo do vento (y), a: manchas largas
+ function renda(gl,un){const T=256,m=T-1,n=T*T,R=rng(91),H=Math.hypot;for(let i=0;i<9;i++)R();
+  // ruído que se repete sem emenda, com células próprias em cada lado
+  const g=(nx,ny)=>{const G=Float32Array.from({length:nx*ny},R),I=(k,q)=>{const i=new Int16Array(T),f=new Float32Array(T);for(let x=0;x<T;x++){const u=x*k/T;i[x]=u;const v=u-i[x];f[x]=v*v*(3-2*v)}return[i,f,k]},[a,p,ka]=I(nx),[b,q,kb]=I(ny),o=new Float32Array(n);for(let y=0,k=0;y<T;y++){const A=b[y]*nx,B=(b[y]+1)%kb*nx,h=q[y];for(let x=0;x<T;x++,k++){const i=a[x],j=(i+1)%ka,f=p[x];o[k]=(G[A+i]*(1-f)+G[A+j]*f)*(1-h)+(G[B+i]*(1-f)+G[B+j]*f)*h}}return o};
+  // cada valor vira a sua posição na fila, de 0 a 255
+  const ordem=v=>{let a=1e9,b=-1e9;for(const x of v){if(x<a)a=x;if(x>b)b=x}const c=new Uint32Array(4097),k=4095/(b-a);for(const x of v)c[((x-a)*k|0)+1]++;for(let i=1;i<4097;i++)c[i]+=c[i-1];return v.map(x=>c[(x-a)*k|0]*255/n)};
+  const furos=(tam,ent,rui)=>{const D=[],a=new Float32Array(n).fill(99),b=new Float32Array(n).fill(99),F=new Float32Array(n),v=new Float32Array(n);
+   for(const[r,k]of tam)for(let i=0;i<k;i++){const x=R()*T,y=R()*T,q=r*(.75+R()*.5);let ok=1;for(const d of D){const a=Math.abs(x-d[0]),b=Math.abs(y-d[1]),u=a>128?T-a:a,w=b>128?T-b:b,s=(q+d[2])*.93;if(u*u+w*w<s*s){ok=0;break}}if(ok)D.push([x,y,q])}
+   for(const[X,Y,r]of D){const e=Math.ceil(r+18),x0=X|0,y0=Y|0;for(let j=-e;j<=e;j++){const y=y0+j,l=(y&m)*T,dy=y-Y;for(let i=-e;i<=e;i++){const x=x0+i,d=Math.sqrt((x-X)*(x-X)+dy*dy)-r,p=l+(x&m);if(d<a[p]){b[p]=a[p];a[p]=d}else if(d<b[p])b[p]=d}}}
+   for(let i=0;i<n;i++)F[i]=Math.min(30,b[i]-a[i]);
+   // a parede entre dois furos é onde as duas distâncias empatam. O ruído entorta e rasga
+   const wx=g(12,12),wy=g(12,12),w2=g(40,40),w3=g(40,40),q0=g(9,9),q1=g(26,26),q2=g(80,80);
+   for(let y=0,k=0;y<T;y++)for(let x=0;x<T;x++,k++){const X=x+((wx[k]-.5)*2+(w2[k]-.5)*.7)*ent,Y=y+((wy[k]-.5)*2+(w3[k]-.5)*.7)*ent,i=Math.floor(X),j=Math.floor(Y),f=X-i,h=Y-j,A=(j&m)*T,B=(j+1&m)*T,p=i&m,q=i+1&m;v[k]=-(F[A+p]*(1-f)+F[A+q]*f)*(1-h)-(F[B+p]*(1-f)+F[B+q]*f)*h+rui*(q0[k]*1.1+q1[k]*.8+q2[k]*.45)}return ordem(v)};
+  const A=furos([[34,14],[22,40],[13,160],[7,700],[3.8,2200]],10,16),B=furos([[13,60],[8,400],[4.5,2500],[2.6,6000]],5,9);
+  const s=new Float32Array(n),e=new Float32Array(n),w=g(3,4),w1=g(6,9),r1=g(9,3),r2=g(19,5),r3=g(40,9),r4=g(14,2),c1=g(5,3),c2=g(12,7),c3=g(30,17),c4=g(80,40),ri=v=>1-Math.abs(2*v-1);
+  for(let y=0,k=0;y<T;y++)for(let x=0;x<T;x++,k++){const l=y*T,X=x+(w[k]-.5)*26+(w1[k]-.5)*9,i=Math.floor(X),f=X-i,le=(o,d)=>o[l+(i+d&m)]*(1-f)+o[l+(i+d+1&m)]*f,a=ri(le(r1,0)),b=ri(le(r2,31)),c=ri(le(r3,77)),d=le(r4,0),a2=a*a,b2=b*b;s[k]=a2*a2*a*.9*(.4+d)+b2*b2*.75*(1.3-d)+c*c*c*.35+c4[k]*.14+c2[k]*.16;e[k]=c1[k]*.5+c2[k]*.28+c3[k]*.15+c4[k]*.07}
+  const S=ordem(s),E=ordem(e),d=new Uint8Array(n*4);for(let i=0;i<n;i++){d[i*4]=A[i];d[i*4+1]=B[i];d[i*4+2]=S[i];d[i*4+3]=E[i]}
+  gl.activeTexture(un);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,T,T,0,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.generateMipmap(gl.TEXTURE_2D);
+  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
+
  // Mar: a CPU já tem a onda (a mesma que balança o casco), então ela mesma levanta a malha. A inclinação e a espuma vão numa textura pequena
  const NX=64,NY=88,PV=7;let V=null,V8=null,vb=null,va=null,cor=[],es=[1,1];const RR=[];for(let j=0;j<=NY;j++)RR.push(j?.35*Math.exp(j/NY*9.4):0);const F0=RR.map(r=>Math.exp(-r/1500)),F1=RR.map(r=>Math.exp(-r/170)),SN=new Float64Array(NX+1),CS=new Float64Array(NX+1),FIM=new Float64Array((NX+1)*3);let era=true;// era: a carta do raso está escrita na malha
  function malha(gl,prog){const I=new Uint16Array(NX*NY*6);let k=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+NX+1;I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=a+1;I[k++]=b;I[k++]=b+1}
@@ -161,4 +194,4 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
   return va}
  // cilindro da costa
  function costa(vao,prog){const n=64,d=[];for(let i=0;i<n;i++)for(let j=0;j<4;j++){const a=i/n,b=(i+1)/n,c=j/4,e=(j+1)/4;d.push(a,c,b,c,a,e,a,e,b,c,b,e)}return{v:vao(prog,new Float32Array(d),[['a',2]],2),n:d.length/2}}
- return{COMUM,PROJ,CEU_V,CEU_F,COSTA_V,COSTA_F,MAR_V,MAR_F,BARCO_V,BARCO_F,traduz,prepara,ruido,malha,mar,costa,get es(){return es}}})();
+ return{COMUM,ESC,PROJ,CEU_V,CEU_F,COSTA_V,COSTA_F,MAR_V,MAR_F,BARCO_V,BARCO_F,traduz,prepara,ruido,renda,malha,mar,costa,get es(){return es}}})();
