@@ -63,7 +63,7 @@
    if(i<1){const q=o.s+mi(-30,2,u);av.x=o.F[0]+S_(o.h)*q;av.z=o.F[1]+C_(o.h)*q}else for(const g of[av,o.av2])if(g&&g.fica){g.x=o.x;g.z=o.z}
    // golfinhos: em linha para a frente, depois em volta, soltando bolha
    if(i<4)for(const[j,b]of o.g.entries())if(b.livre){const a=o.t*.3+j*1.257,r=o.medo>.8?26:i<1?5:i==3?13:8.5,X=o.x+S_(o.h)*(i<1?12:0)+S_(a)*r,Z=o.z+C_(o.h)*(i<1?12:0)+C_(a)*r,h=Math.atan2(X-b.E[0],Z-b.E[2]),n=Math.hypot(X-b.E[0],Z-b.E[2]);
-     if(rd()<(i<1?.65:i==2?.45:.3)&&o.medo<.6&&n>3&&b.salta({rumo:h}));else b.respira({rumo:h,depois:.1,fundo:.9})}
+     if(rd()<(i<1?.65:i==2?.45:.3)&&o.medo<.6&&n>3&&pula(b,h));else b.respira({rumo:h,depois:.1,fundo:.9})}
    if((i==1&&u>.35||i==2&&u<.4)&&o.medo<.6){o.bu=(o.bu||0)+dt/11;if(o.bu>1){o.bu=0;o.bol=0}anelBolhas(o,o.x,o.z,7.5,o.bu,dt)}
    // o tubarão corta por dentro e a água abre
    if(i==2&&o.sh){if((o.ts-=dt)<0){o.ts=rd(4,7);const a=rd(6.283),X=o.x+S_(a)*3,Z=o.z+C_(a)*3;o.sh.nada(Math.atan2(X-o.sh.E[0],Z-o.sh.E[2]),4.6,.32);o.cc=0}if(!o.cc&&Math.hypot(o.sh.E[0]-o.x,o.sh.E[2]-o.z)<4.5){o.cc=1;const x=o.sh.E[0],z=o.sh.E[2];SIN.redemoinho(x,z,1.5,1);K.gotas(x,z,18,4);SIN.espuma(x,z,1,3,1);K.ouve(x,z,d=>SND.tapa(K.vol(d,22)))}
@@ -82,6 +82,8 @@
   fim(o){if(o.w)o.w.t=o.w.dura}});
  // quem está parado de cabeça em pé se afasta se o casco vem para cima dele
  const folga=(b,m,dt)=>{const c=b.c;if(b.modo!='pose')return;const d=BICHOS.doCasco(b.E[X],b.E[Z]);if(d<m){const a=Math.atan2(b.E[X]-OFF.x,b.E[Z]-OFF.z),v=cl((m-d)*1.6,.2,2.4)*dt;c.px+=S_(a)*v;c.pz+=C_(a)*v}};
+ // salta de onde está, no rumo pedido, e só com o caminho todo longe do casco. Recém-nascido não salta: o salto de estreia (bichos.js) escolhe sozinho um lugar perto do barco
+ const pula=(b,h)=>{if(b.T<.3)return 0;for(let d=0;d<16;d+=3)if(BICHOS.doCasco(b.E[X]+S_(h)*d,b.E[Z]+C_(h)*d)<3.5)return 0;return b.salta({rumo:h})};
  // leva um bicho até um ponto sem refazer a cena dele a cada passo
  // firme: corrige o rumo a cada passo (sem isso ele só acerta quando volta a respirar, mais solto)
  function guia(b,X_,Z_,v,f,firme){if(b.nome=='respira'&&!b.livre||b.nome=='salta'&&!b.livre)return;const q=b.gu||(b.gu={});q.rumo=Math.atan2(X_-b.E[X],Z_-b.E[Z]);q.fundo=f;if(b.nome!='nada'||b.livre||b.meu!=q){q.vel=v;b.faz('nada',q);b.meu=q}if(firme){b.c.rumo=q.rumo;b.c.y=-f}b.c.vel=v}
@@ -125,7 +127,7 @@
      p=p||e(out,w);const n=Math.hypot(p[0]-b.E[X],p[1]-b.E[Z]),fu=K.agua(b.nx[0]-OFF.x,b.nx[2]-OFF.z,.42);
      if(!fu){const q=o.re(j);guia(b,q[0],q[1],2.4,.1)}else guia(b,p[0],p[1],cl(n*1.1,.5,v),f);b.c.rol=bote&&!cria&&c<10&&n<4?(j%2?1.2:-1.2):0;
      // na volta para o canal um deles salta
-     if(i==2&&c>12&&c<16&&j==1+vo%3&&b.sv!=vo){b.sv=vo;b.salta({rumo:b.gu.rumo})}
+     if(i==2&&c>12&&c<16&&j==1+vo%3&&b.sv!=vo){b.sv=vo;pula(b,b.gu.rumo)}
      if(b.U>1.6&&(b.es0=(b.es0||0)-dt)<0){b.es0=.2;const s=b.nx[24],q=b.nx[26];SIN.espuma(s,q,rd(.14,.28)*(1+b.U*.15),rd(1,1.8),.7);if(b.U>3)K.gotas(b.nx[3],b.nx[5],4,1.8)}
      b.sop=(b.sop===undefined?rd(2,6):b.sop)-dt;if(b.sop<0&&!bote&&b.nome!='respira'){b.sop=rd(4,8);b.respira({rumo:b.gu?b.gu.rumo:b.E[H],vel:Math.min(v,1.8),depois:.05,fundo:.45})}}
    else if(i==3){const b=o.g;for(const[j,q]of b.entries()){
@@ -220,7 +222,7 @@
    // os de perto: levas de três, dos dois lados do barco
    if(i==2&&o.fr<34||i==1&&o.fr<34){if((o.cv-=dt)<0&&o.bi.filter(b=>!b.fim).length<6){o.cv=3.7;const l=(o.lv=-(o.lv||1)),q=NAV.h-o.az,meia=Math.max(S0.zf,-S0.za)*Math.abs(S_(q))+S0.b*Math.abs(C_(q));for(let j=0;j<3;j++){const U=l*(meia+2.8+j*2.2),W=Math.max(24,-S0.za+8)+j*2.4,x=OFF.x+S1*W+C1*U,z=OFF.z+C1*W-S1*U;if(!K.agua(x-OFF.x,z-OFF.z,3))continue;const b=K.bicho(o,'delphinus-delphis',{x,z,rumo:o.h,fundo:1.4});b.sa=rd(.2,1.2);o.bi.push(b)}}}
    for(const b of o.bi){if(b.fim)continue;const w=(b.E[X]-OFF.x)*S1+(b.E[Z]-OFF.z)*C1;if(w<-52||K.dist(b.E[X],b.E[Z])>75){b.tira();continue}
-     if(b.pr||i>3)continue;b.sa-=dt;if(b.sa<0&&(b.livre||b.nome=='nada')){b.sa=rd(.4,1.4);if(!(rd()<.62&&b.salta({rumo:o.h+rd(-.05,.05)})))b.respira({rumo:o.h,vel:4.6,depois:.05,fundo:.8})}else if(b.livre)b.nada(o.h,4.6,.5)}
+     if(b.pr||i>3)continue;b.sa-=dt;if(b.sa<0&&(b.livre||b.nome=='nada')){b.sa=rd(.4,1.4);if(!(rd()<.62&&pula(b,o.h+rd(-.05,.05))))b.respira({rumo:o.h,vel:4.6,depois:.05,fundo:.8})}else if(b.livre)b.nada(o.h,4.6,.5)}
    // os últimos: dois param na proa. Com o barco andando para o lado deles, ficam mais
    if(i==3){if(!o.ul){o.ul=[];for(const l of[-1,1]){const a=NAV.h,X_=OFF.x+S_(a)*(S0.zf+24)+C_(a)*l*3,Z_=OFF.z+C_(a)*(S0.zf+24)-S_(a)*l*3;const b=K.bicho(o,'delphinus-delphis',{x:X_,z:Z_,rumo:a+PI,fundo:1.2});b.pr=l;b.sop=rd(1,3);o.ul.push(b);o.bi.push(b)}}
      const s=S_(NAV.h),c=C_(NAV.h),va=NAV.vel;o.segura=va>.6&&o.ti<48?1:0;for(const b of o.ul){if(b.fim)continue;const t=S0.zf+3.2+b.pr*.8+S_(o.t*.5+b.pr)*1.2,l=b.pr*(1.7+S0.b*.5)+S_(o.t*.7+b.pr*2)*.9;b.sop-=dt;if(b.sop<0&&b.nome!='respira'){b.sop=rd(2.4,5);b.respira({rumo:b.gu?b.gu.rumo:o.h,vel:Math.max(1.6,va+1),depois:.05,fundo:.5})}guia(b,OFF.x+s*t+c*l,OFF.z+c*t-s*l,cl(Math.hypot(OFF.x+s*t+c*l-b.E[X],OFF.z+c*t-s*l-b.E[Z])*.9,.8,4.4),.25,1);if(rd()<dt*.12)b.c.rol=b.pr*1.3;else if(rd()<dt*.6)b.c.rol=0}}
@@ -319,7 +321,7 @@
    null,null,
    o=>{if(!o.foi&&o.g[1]){// ninguém assustou: uma escorrega sozinha para a água e vem ver quem é
       o.vem=o.g[1];o.vem.po.cai=1;o.vv=0}},
-   o=>{if(o.foi){for(const b of o.g)if(!b.fim)b.nada(o.az+rd(-.5,.5),2.4,4)}else if(o.vem&&!o.vem.fim)o.vem.nada(o.az,1.8,1.2)}],
+   o=>{if(o.foi){for(const b of o.g)if(!b.fim)b.nada(K.rumo(b.E[X],b.E[Z])+rd(-.3,.3),2.4,4)}else if(o.vem&&!o.vem.fim)o.vem.nada(K.rumo(o.vem.E[X],o.vem.E[Z]),1.8,1.8)}],
   p(o,dt,i,u){const pl=o.pl;if(!pl||!o.g)return;
    // o peso no gelo: a placa boia mais alta depois que elas saem, e balança
    o.lev=(o.lev||0)+((o.foi?1:0)-(o.lev||0))*dt*.8;pl.y=.22*o.lev;if(pl.tomba){o.ba=(o.ba||0)+dt;pl.tomba=.13*Math.exp(-o.ba*.16)*S_(o.ba*1.9)}topo(pl);
@@ -342,8 +344,8 @@
       // passou embaixo do casco: a pancada
       if(b.nome=='nada'&&o.tc>o.cu&&BICHOS.doCasco(b.E[X],b.E[Z])<.9&&b.E[Y]<-.7){o.cu=o.tc+11;leva([rd(-.4,.4),-.3,rd(-.6,.8)],0,S.boat==4?0:S.boat==3?5200:S.boat?2600:900,0,.32);SND.oco(S.boat==4?.4:1,rd(-1,1));LEGENDA.diz('pancada surda no fundo do barco');K.treme('O');SIN.bolhas(b.E[X],b.E[Z],.7,1);if(!S.boat&&G.bail<.3)G.bail+=.05}}}else o.segura=0}
    // a que veio sozinha: cabeça fora d'água a poucos metros, olha, bufa e volta
-   const b=o.vem;if(b&&!b.fim&&i==3&&!o.foi&&(b.nome!='deita'||b.livre)){const h=K.olhar(),a=h+cl(gira(K.rumo(b.E[X],b.E[Z])-h),-.6,.6),[x,z]=aolado(a,S.bl?22:S.boat>2?5.5:4.2),D=Math.hypot(x-b.E[X],z-b.E[Z]);
-     if(!o.vv){guia(b,x,z,cl(D*.8,.8,2.2),D>4?B3[S.boat].s0+1.1:.5,1);if(D<1.3){o.vv=1;b.faz('flutua',{t:20});K.depois(1.4,()=>K.ouve(b.E[X],b.E[Z],q=>SND.sopro(2,K.vol(q,20))))}}else{b.c.h=Math.atan2(OFF.x-b.E[X],OFF.z-b.E[Z]);b.c.dy=b.L*.015;folga(b,2.6,dt);o.segura=o.ti<40?1:0}}},
+   const b=o.vem;if(b&&!b.fim&&i==3&&!o.foi&&(b.nome!='deita'||b.livre)){const h=K.olhar(),a=h+cl(gira(K.rumo(b.E[X],b.E[Z])-h),-.6,.6),[x,z]=aolado(a,S.bl?22:S.boat>2?5.6:S.boat?5:4.2),D=Math.hypot(x-b.E[X],z-b.E[Z]);
+     if(!o.vv){guia(b,x,z,cl(D*.8,.8,2.2),D>4?B3[S.boat].s0+1.1:.5,1);if(D<1.3){o.vv=1;b.faz('flutua',{t:60});K.depois(1.4,()=>K.ouve(b.E[X],b.E[Z],q=>SND.sopro(2,K.vol(q,20))))}}else{b.c.h=Math.atan2(OFF.x-b.E[X],OFF.z-b.E[Z]);b.c.dy=b.L*.015;folga(b,3,dt);o.segura=o.ti<40?1:0}}},
   enrosca:(o,x,z)=>o.foi&&o.g.some(b=>!b.fim&&Math.hypot(b.E[X]-x,b.E[Z]-z)<1.6)?.5:0,
   fim(o){turva=0;const g=(o.g||[]).filter(b=>!b.fim&&b.nome=='deita'&&!b.po.cai);if(g.length&&!o.foi&&!o.nao){o.b=o.b.filter(b=>!g.includes(b));o.c=o.c.filter(c=>c!=o.pl);ficam(o.pl,g)}}});
 
