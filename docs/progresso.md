@@ -37,7 +37,7 @@ Marcado quer dizer: tem desenho (ou corpo em 3D, ou cena) e o jogo o entrega em 
 - [x] Linguado, *Paralichthys orbignyanus*: vara (dia). Baía de Paranaguá.
 - [x] Maria-da-toca, *Bathygobius soporator*: vara. Baía de Paranaguá, Manguezal da Cotinga.
 - [x] Caranguejo-uçá, *Ucides cordatus*: covo. Baía de Paranaguá, Manguezal da Cotinga.
-- [x] Siri-azul, *Callinectes danae*: covo. Baía de Paranaguá, Manguezal da Cotinga.
+- [x] Siri-azul, *Callinectes danae*: covo. Baía de Paranaguá, Manguezal da Cotinga, Costa do Brasil.
 - [x] Siri-açu, *Callinectes sapidus*: covo. Baía de Paranaguá, Manguezal da Cotinga, Caribe, Mediterrâneo.
 - [x] Camarão-branco, *Penaeus schmitti*: covo. Baía de Paranaguá, Manguezal da Cotinga.
 - [x] Ostra-do-mangue, *Crassostrea rhizophorae*: mão. Baía de Paranaguá, Manguezal da Cotinga.
@@ -93,7 +93,7 @@ Marcado quer dizer: tem desenho (ou corpo em 3D, ou cena) e o jogo o entrega em 
 - [x] Peixe-aranha, *Trachinus draco*: vara. Mediterrâneo.
 - [x] Rascasso, *Scorpaena scrofa*: vara. Mediterrâneo.
 - [x] Tamboril, *Lophius piscatorius*: vara. Mediterrâneo.
-- [x] Polvo-comum, *Octopus vulgaris*: covo (noite). Costa do Brasil, Costa da África, Mediterrâneo, Atlântico Norte.
+- [x] Polvo-comum, *Octopus vulgaris*: covo. Costa do Brasil, Costa da África, Mediterrâneo, Atlântico Norte.
 - [x] Choco-comum, *Sepia officinalis*: vara (noite). Mediterrâneo.
 - [x] Camarão-vermelho, *Aristeus antennatus*: covo (anzol profundo). Mediterrâneo.
 - [x] Lagosta-europeia, *Palinurus elephas*: covo. Mediterrâneo.
@@ -124,7 +124,7 @@ Marcado quer dizer: tem desenho (ou corpo em 3D, ou cena) e o jogo o entrega em 
 - [x] Moreia-verde, *Gymnothorax funebris*: vara (noite). Recife de Coral.
 - [x] Peixe-pedra, *Scorpaena plumieri*: vara. Recife de Coral.
 - [x] Lagosta-vermelha, *Panulirus argus*: covo. Recife de Coral, Caribe.
-- [x] Lagosta-verde, *Panulirus laevicauda*: covo. Recife de Coral.
+- [x] Lagosta-verde, *Panulirus laevicauda*: covo. Recife de Coral, Costa do Brasil.
 
 ### Alto-mar do Atlântico (25 de 25)
 
@@ -326,7 +326,7 @@ Marcado quer dizer: tem desenho (ou corpo em 3D, ou cena) e o jogo o entrega em 
 
 - [x] Peixe-gelo-antártico, *Chaenocephalus aceratus*: vara. Antártida.
 - [x] Peixe-gelo-de-nadadeiras, *Champsocephalus gunnari*: vara. Antártida.
-- [x] Merluza-negra, *Dissostichus eleginoides*: vara (anzol profundo). Costa da África, Mar do Japão, Antártida, Costa da Austrália.
+- [x] Merluza-negra, *Dissostichus eleginoides*: vara. Costa da África, Mar do Japão, Antártida, Costa da Austrália.
 - [x] Merluza-dentuda-antártica, *Dissostichus mawsoni*: vara (anzol profundo). Antártida.
 - [x] Bacalhau-polar, *Boreogadus saida*: vara. Ártico.
 - [x] Bacalhau-ártico, *Arctogadus glacialis*: vara (anzol profundo). Ártico.
@@ -347,7 +347,7 @@ Marcado quer dizer: tem desenho (ou corpo em 3D, ou cena) e o jogo o entrega em 
 - [x] Lula-vampira, *Vampyroteuthis infernalis*: visor (noite, anzol profundo). Fossa Abissal.
 - [x] Lula-joia, *Histioteuthis bonnellii*: vara (noite, anzol profundo). Fossa Abissal.
 - [x] Lula-do-Ártico, *Gonatus fabricii*: vara (noite, anzol profundo). Ártico.
-- [x] Isópode-gigante, *Bathynomus giganteus*: covo (anzol profundo). Fossa Abissal.
+- [x] Isópode-gigante, *Bathynomus giganteus*: covo. Alto-mar, Fossa Abissal.
 - [x] Caranguejo-real-vermelho, *Paralithodes camtschaticus*: covo. Ártico.
 
 ## 42 gigantes

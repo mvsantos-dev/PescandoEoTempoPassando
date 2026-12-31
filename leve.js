@@ -144,7 +144,7 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
  function malha(gl,prog){const I=new Uint16Array(NX*NY*6);let k=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+NX+1;I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=a+1;I[k++]=b;I[k++]=b+1}
   V=new Float32Array((NX+1)*(NY+1)*PV);V8=new Uint8ClampedArray(V.buffer);va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,V.byteLength,gl.DYNAMIC_DRAW);for(const[n,o]of[['a',0],['d',12],['e',24]]){const l=gl.getAttribLocation(prog.p,n);gl.enableVertexAttribArray(l);o<24?gl.vertexAttribPointer(l,3,gl.FLOAT,false,PV*4,o):gl.vertexAttribPointer(l,4,gl.UNSIGNED_BYTE,true,PV*4,o)}
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);return I.length}
- function mar(gl,oc,U){const N=oc.N,m=N-1,[c0,c1]=oc.c,A=c0.tx,B=c1.tx,a0=N/c0.L,a1=N/c1.L,X=U.cp[0],Z=U.cp[2],ox=U.off[0],oz=U.off[1],am=oc.amp,la=oc.lam*am,raso=oc.raso,lo=oc.lo,ux=oc.ven[0],uz=oc.ven[1];
+ function mar(gl,oc,U){const N=oc.N,m=N-1,[c0,c1]=oc.c,A=c0.tx,B=c1.tx,a0=N/c0.L,a1=N/c1.L,X=U.raiz[0],Z=U.raiz[1],ox=U.off[0],oz=U.off[1],am=oc.amp,la=oc.lam*am,raso=oc.raso,lo=oc.lo,ux=oc.ven[0],uz=oc.ven[1];
   for(let i=0;i<=NX;i++){const an=U.yaw+(i/NX*2-1)*U.hf;SN[i]=Math.sin(an);CS[i]=Math.cos(an)}
   for(let j=0,k=0;j<=NY;j++){const r=RR[j],f0=F0[j],f1=F1[j];for(let i=0;i<=NX;i++,k+=PV){const x=X+SN[i]*r,z=Z+CS[i]*r,b=k*4+24;let dx=0,dy=0,dz=0,al=1,gx=ox,gz=oz,av=0;
     // no raso a onda muda de altura e é lida mais adiante na malha, como em oc.agua
