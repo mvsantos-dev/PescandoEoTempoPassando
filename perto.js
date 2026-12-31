@@ -15,7 +15,7 @@
    // chegam de um lado só e fecham a volta
    o=>{for(let i=0;i<8;i++){const a=o.az+(i-3.5)*.2,d=o.r+16+i%3*3,b=bicho(o,ROT,{x:o.x+Math.sin(a)*d,z:o.z+Math.cos(a)*d,rumo:a+PI/2,fundo:1.7});if(!b)continue;b.i=i;roda(o,b,2.6)}},
    null,null,o=>{if(!o.foi)parte(o,0)}],
-  p(o,dt,i,u){const m0=meioDoCasco();o.x+=(m0[0]-o.x)*dt*.12;o.z+=(m0[1]-o.z)*dt*.12;const Q=o.cardume;Q.x=o.x;Q.z=o.z;
+  p(o,dt,i,u){const m0=meioDoCasco();for(const b of o.b)if(b.bufou===0&&b.nx[4]>.05){b.bufou=1;nuvem(b.nx[3],b.nx[4],b.nx[5])}o.x+=(m0[0]-o.x)*dt*.12;o.z+=(m0[1]-o.z)*dt*.12;const Q=o.cardume;Q.x=o.x;Q.z=o.z;
    if(!o.foi){Q.r=i<1?8-3*u:i<2?5-2*u:3;Q.q=i<1?.35+.25*u:.6+.4*Math.min(1,i-1+u);Q.p=i<2?5-1.5*u:3.2}else Q.r=Math.min(14,Q.r+dt*.8),Q.q=Math.max(0,Q.q-dt*.03);
    o.luz+=((i<4&&!o.foi?.55:0)-o.luz)*dt*.25;FP.EFE.bio=o.luz;
    if(!o.foi)ferve(o.x+Math.sin(o.t*.3)*2.5,o.z+Math.cos(o.t*.3)*2.5,4,rampa(o,[.12,.35,.6,.45,.1]),dt,.02);
@@ -32,10 +32,12 @@
   isca(o,X,Z){if(o.i<1||o.i>3||o.foi)return 1;const d=Math.hypot(X-o.x,Z-o.z)/o.r;return d<.5?.15:d<1.5?1.7:1},
   fim(){FP.EFE.bio=0}});
  function roda(o,b,v){b.faz('cerca',{em:o,r:o.r*(b.i%2?1:.86),lado:o.l,vel:v,fundo:1.3+b.i%3*.35,t:90,seco:1})}
- function todos(o){o.vezes=(o.vezes||0)+1;const k=o.b.filter(b=>!b.fim),a0=rd(2*PI);k.forEach((b,j)=>depois(rd(0,.5),()=>{if(b.fim||o.foi)return;const h=b.E[3];b.respira({rumo:h+o.l*.5,vel:3.4,depois:0});depois(4,()=>{if(!b.fim&&!o.foi)roda(o,b,3)})}));
+ // o sopro de cada um, claro o bastante para se ver à luz da Lua
+ const nuvem=(x,y,z)=>{for(let n=0;n<5;n++)NEVOA.sopra(x+rd(-.1,.1),y+.25+n*.2,z+rd(-.1,.1),{vy:rd(1.4,2.4),r:.13+n*.06,dr:.55,d:rd(.9,1.5),a:.85,ar:1.4})};
+ function todos(o){o.vezes=(o.vezes||0)+1;const k=o.b.filter(b=>!b.fim),a0=rd(2*PI);k.forEach((b,j)=>depois(rd(0,.5),()=>{if(b.fim||o.foi)return;const h=b.E[3];b.respira({rumo:h+o.l*.5,vel:3.4,depois:0});b.bufou=0;depois(4,()=>{if(!b.fim&&!o.foi)roda(o,b,3)})}));
   // os outros da roda: sopro, anel e um brilho
   for(let j=0;j<N-k.length;j++)depois(1.1+rd(0,.75),()=>{if(o.foi)return;const a=a0+j/(N-k.length)*2*PI,x=o.x+Math.sin(a)*o.r*rd(.85,1.1),z=o.z+Math.cos(a)*o.r*rd(.85,1.1);if(!agua(x-OFF.x,z-OFF.z,.5))return;
-   ouve(x,z,d=>SND.sopro(1.9,vol(d,17)*alto()));SIN.anel(x,z,1.1,1.8,.9);SIN.poe(SIN.LUZ,x,z,{r:.6,c:.55,d:2,a:sky.night});for(let n=0;n<4;n++)NEVOA.sopra(x+rd(-.1,.1),.25+n*.16,z+rd(-.1,.1),{vy:rd(1.2,2.2),r:.12+n*.05,dr:.5,d:rd(.7,1.2),a:.5,ar:1.4});gotas(x,z,3,1.6)});
+   ouve(x,z,d=>SND.sopro(1.9,vol(d,17)*alto()));SIN.anel(x,z,1.1,1.8,.9);SIN.poe(SIN.LUZ,x,z,{r:.6,c:.55,d:2,a:sky.night});nuvem(x,0,z);gotas(x,z,3,1.6)});
   depois(1.3,()=>{treme('S');LEGENDA.diz('muitos sopros em volta',undefined,undefined,8)})}
  // vão embora para o mesmo lado, e quem está do outro lado do barco sai de banda, sem passar por baixo do casco. susto: desfeita antes da hora
  function parte(o,susto){if(o.foi)return;o.foi=1;const h=o.az+PI+rd(-.5,.5);for(const b of o.b)depois(rd(0,susto?.5:3),()=>{if(b.fim)return;const a=Math.atan2(b.E[0]-o.x,b.E[2]-o.z);b.nada(a+cl(GRANDES.gira(h-a),-1.35,1.35)+rd(-.15,.15),susto?5.5:3.2,susto?1.6:1.1);depois(rd(5,9),()=>{if(!b.fim)b.some()})});if(susto)CENAS.diretor.pula(o.e,4)}
