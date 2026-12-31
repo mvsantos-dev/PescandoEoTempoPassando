@@ -62,7 +62,7 @@ const COLOSSO3D=(()=>{
  const AL=0,INC=1,DOB=2,TOR=3,AMP=4,SAI=5,PEG=6,GZ=7,DIS=8,DEN=9,COR=10,TX=11,TY=12,TZ=13,TK=14,APE=15,ESC=16,AZ=17,CX=18,CZ=19,GX=20,NC=21;
  // braço solto no ar. Sobe reto e só se debruça depois de alto. O ângulo com a vertical cresce da água à ponta, e quase toda a dobra fica no fim. Três ondas somadas, com atraso da base para a ponta (4,2, 6,7 e 1,9 s)
  const V=new Float64Array(NC);
- function solto(b,t){const alt=Math.max(V[AL],.05),sai=V[SAI],er=sv(.35,1,sai),inc=mi(-.1,V[INC],er),dob=V[DOB]*(.2+.8*er),am=V[AMP],f=b.fase,m=46,az=V[AZ],Fs=Math.sin(az),Fc=Math.cos(az);
+ function solto(b,t){const alt=Math.max(V[AL],.05),sai=V[SAI],er=sv(.35,1,sai),inc=mi(-.1,V[INC],er),dob=V[DOB]*(.2+.8*er)*(b.clava?.7:1),am=V[AMP]*(b.clava?.65:1),f=b.fase,m=46,az=V[AZ],Fs=Math.sin(az),Fc=Math.cos(az);
   const ang=u=>inc*(.12+.88*u)+dob*u*u*u*(1.35-.35*u)+am*u*(.13*Math.sin(t*1.496-2.1*u+f)+.09*Math.sin(t*.938-3.1*u+f*2.3))+am*.42*sv(.7,1,u)*Math.sin(t*3.307-5*u+f*1.7),lad=u=>am*u*(.2*Math.sin(t*.938-2.6*u+f*3.1)+.1*Math.sin(t*1.496-3.4*u+f))+V[TOR]*.35*u*u;
   let y=0,top=.01;for(let i=0;i<m;i++){const u=(i+.5)/m;y+=Math.cos(ang(u))*Math.cos(lad(u))/m;if(y>top)top=y}const L=alt/Math.max(top,.22),d=L/m,X=V[CX],Z=V[CZ],Y0=agua(X+OF().x,Z+OF().z).y-(1-sai)*(alt+1.4);
   nl=0;const r=Math.hypot(X,Z)||1,k=Math.min(1,3/r);
@@ -168,7 +168,7 @@ const COLOSSO3D=(()=>{
    const el=fr*l>0?-1:1,mira=()=>{const h=rumoB()+(fr>0?0:PI),r=el*rl,p=o.p===undefined?.1:o.p;giro(h,p,r,M);const xb=l*(larg(z)+di),e=el*OLHO[0]*n.esc,x=xb*Math.cos(rumoB())+z*Math.sin(rumoB()),zz=z*Math.cos(rumoB())-xb*Math.sin(rumoB()),O=OF();tmp[0]=O.x+x-M[0]*e;tmp[1]=agua(O.x+x,O.z+zz).y-f-M[1]*e;tmp[2]=O.z+zz-M[2]*e;n.eh=h;n.ep=p;n.er=r};n.lo=el>0?0:1;
    if(o.ja||n.E[Y]<-40){mira();poeE(n,tmp[0],tmp[1]-(o.ja?0:6),tmp[2],n.eh,n.ep,n.er)}else{mira();const g=E[H]+perto(n.eh-E[H]);n.dh=g-n.eh}
    return vai('mostra',o,dt=>{junto(n,o.ja?1:sv(0,T*.6,n.T));mira();const y=n.sumir?tmp[1]-n.sumir:tmp[1];leva(n,dt,tmp[0],y,tmp[2],n.eh+(n.dh||0),n.ep,n.er,4.6/T);if(n.T>T)n.livre=true})};
-  n.leque=(o={})=>{const f=o.fundo||14,O=OF();poeE(n,O.x,-f-3*n.esc-(o.ja?0:8),O.z,E[H],-PI/2*.98,0);Object.assign(n.alvo,{abre:o.abre===undefined?1:o.abre,enrola:-.25,tent:1,onda:1});if(o.ja){E[AB]=1;E[TE]=1;n.A.set(E)}return vai('leque',o,dt=>{junto(n,1);const Q=OF();leva(n,dt,Q.x,-f-1.5*n.esc,Q.z,E[H]+dt*.03,-PI/2*.98,0,.7);if(n.T>(o.t||12))n.livre=true})};
+  n.leque=(o={})=>{const f=o.fundo||14,O=OF();poeE(n,O.x,-f-3*n.esc-(o.ja?0:8),O.z,E[H],-PI/2*.98,0);Object.assign(n.alvo,{abre:o.abre===undefined?1:o.abre,enrola:-.25,tent:o.tent||0,onda:1});E[TE]=n.A[TE]=o.tent||0;if(o.ja){E[AB]=1;n.A.set(E)}return vai('leque',o,dt=>{junto(n,1);const Q=OF();leva(n,dt,Q.x,-f-1.5*n.esc,Q.z,E[H]+dt*.03,-PI/2*.98,0,.7);if(n.T>(o.t||12))n.livre=true})};
   n.fica=(o={})=>{const c=k=>o[k]!==undefined,al=[c('x')?o.x:E[X],c('y')?o.y:E[Y],c('z')?o.z:E[Z],c('h')?o.h:E[H],c('p')?o.p:E[P_],c('r')?o.r:E[R_]];if(o.ja)poeE(n,...al);return vai('fica',o,dt=>{leva(n,dt,...al,4.6/(o.t||4));n.livre=true})};
   n.afunda=(o={})=>{const v=o.vel||2.2,h=E[H];return vai('afunda',o,dt=>{n.v[1]+=(-v-n.v[1])*Math.min(1,dt*.8);n.v[0]*=1-dt*.6;n.v[2]*=1-dt*.6;for(let i=0;i<3;i++)E[i]+=n.v[i]*dt;E[P_]+=(-1.2-E[P_])*Math.min(1,dt*.7);n.alvo.abre=.05;if(E[Y]<-60)n.fim=1})};
   n.salta=(o={})=>salto(n,o,vai);

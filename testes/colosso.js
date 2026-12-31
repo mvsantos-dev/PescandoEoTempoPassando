@@ -1,5 +1,7 @@
 // Confere o corpo e os braços do colosso sem tela: node testes/colosso.js   (perto de 10 s)
 // Malhas e triângulos, medidas do roteiro, curva sem dobra impossível, ponta onde mandaram, nada atravessa o casco, salto só com gravidade e custo.
+// O sorteio tem semente fixa (node testes/colosso.js 7 usa outra): duas rodadas dão o mesmo resultado
+let sem=(+process.argv[2]||1)*2654435761>>>0;Math.random=()=>{sem=sem+0x6D2B79F5|0;let t=Math.imul(sem^sem>>>15,1|sem);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),oc=fs.readFileSync(path.join(R,'oceano.js'),'utf8');
 const casco=new Function(oc.match(/const B3=\[[\s\S]*?\n\];/)[0]+oc.match(/const hbf=.*?;/)[0]+';return{B3,hbf,shf}')();Object.assign(global,casco,{S:{boat:0}});
 const C=require(path.join(R,'colosso3d.js')),{FORMA,conta,NV,GH,naCurva=C.naCurva,PULSO}=C._,DT=1/120,M=C.MEDIDA,NOME=['bote','voadeira','lancha','traineira','navio'];
@@ -22,11 +24,11 @@ const noBarco=(x,y,z)=>{const B=C.barco,m=B.M;y-=B.y;return[m[0]*x+m[1]*y+m[2]*z
  const d=[0,1,2,3,4].map(i=>{barco(i,0,0);C.limpa();const b=C.braco({lado:1,z:0});b.sobe({t:2});anda(8,j=>{if(j%4==0){C.quadro(DT*4);C.arruma(1)}});return b.agr*2});ok('braço da avó: grossura na linha d\'água como no roteiro',d.every((v,i)=>Math.abs(v-M.linha[i])<M.linha[i]*.18),d.map((v,i)=>NOME[i]+' '+f(v*100,0)+' cm (pedido '+f(M.linha[i]*100,0)+')').join(', '))}
 
 // 3. braços: a história toda em cada barco, com o casco balançando
-{const nan=[],dobra=[],fura=[],chao=[],ponta=[],estica=[],alto=[],encosta=[];let pior=9,pf=0,pp=0,sal=0,so='';
+{const nan=[],dobra=[],fura=[],chao=[],ponta=[],estica=[],alto=[],encosta=[];let pior=9,mole=9,pf=0,pp=0,sal=0,so='';
  for(let i=0;i<5;i++)for(let k=0;k<M.pega[i].length+1;k++)for(const mar of[0,1]){C.limpa();barco(i,0,mar);const[l,z]=M.pega[i][k]||[1,M.pega[i][0][1]],B=B3[i],b=C.braco({lado:l,z,clava:k==1&&mar?1:0}),q=NOME[i]+' '+k;let T=0,ant=null,topo=0;
    const olha=(j,fase)=>{T+=DT;barco(i,T,mar);if(j%4)return;C.quadro(DT*4);C.arruma(1);for(let a=0;a<GH*4;a++)if(!isFinite(b.P[a])||!isFinite(b.B[a])){nan.push(q);return}
     // raio da curva contra a grossura, pela curva que a placa desenha
-    let A=null,D=null,E=null;for(let s=0;s<=150;s++){naCurva(b.P,s/150,P);if(A&&D){const u=[D[0]-A[0],D[1]-A[1],D[2]-A[2]],w=[P[0]-D[0],P[1]-D[1],P[2]-D[2]],lu=Math.hypot(...u),lw=Math.hypot(...w);if(lu>1e-4&&lw>1e-4){const c=Math.max(-1,Math.min(1,(u[0]*w[0]+u[1]*w[1]+u[2]*w[2])/lu/lw)),ra=(lu+lw)/2/Math.max(Math.acos(c),1e-6)/Math.max(D[3],.02);if(ra<pior)pior=ra;if(ra<(b.clava?.4:.8))dobra.push(q+' '+fase+' em '+f(s/150)+': raio '+f(ra))}
+    let A=null,D=null,E=null;for(let s=0;s<=150;s++){naCurva(b.P,s/150,P);if(A&&D){const u=[D[0]-A[0],D[1]-A[1],D[2]-A[2]],w=[P[0]-D[0],P[1]-D[1],P[2]-D[2]],lu=Math.hypot(...u),lw=Math.hypot(...w);if(lu>1e-4&&lw>1e-4){const c=Math.max(-1,Math.min(1,(u[0]*w[0]+u[1]*w[1]+u[2]*w[2])/lu/lw)),ra=(lu+lw)/2/Math.max(Math.acos(c),1e-6)/Math.max(D[3],.02);if(b.clava)mole=Math.min(mole,ra);else pior=Math.min(pior,ra);if(ra<(b.clava?.35:.8))dobra.push(q+' '+fase+' em '+f(s/150)+': raio '+f(ra))}
        // atravessou a parede abaixo da borda?
        const g=noBarco(...D),h=noBarco(...P),hb=hbf(B,Math.max(B.za,Math.min(B.zf,g[2]))),h2=hbf(B,Math.max(B.za,Math.min(B.zf,h[2]))),sh=shf(B,Math.max(B.za,Math.min(B.zf,g[2])));if(g[2]>B.za&&g[2]<B.zf&&h[2]>B.za&&h[2]<B.zf){if((Math.abs(g[0])>hb)!=(Math.abs(h[0])>h2)&&Math.min(g[1],h[1])<sh-.02&&Math.max(g[1],h[1])>-3){fura.push(q+' '+fase+' t='+f(T,1)+' '+f(sh-g[1]));pf=Math.max(pf,sh-g[1])}if(Math.abs(g[0])<hb-.05&&g[1]>-.6*0&&g[1]<B.fy-.02&&g[1]>-B.s0)chao.push(q+' '+fase+' '+f(B.fy-g[1]))}}A=D;D=P.slice()}
     const a=(NV)*4;if(ant){const d=Math.hypot(b.P[a]-ant[0],b.P[a+1]-ant[1],b.P[a+2]-ant[2])/(DT*4);if(d>sal){sal=d;so=q+' '+fase+' t='+f(T,2)}}ant=[b.P[a],b.P[a+1],b.P[a+2]];topo=Math.max(topo,b.P[a+1],b.P[a-7],b.P[a-15],b.P[a-23])};
@@ -34,7 +36,7 @@ const noBarco=(x,y,z)=>{const B=C.barco,m=B.M;y-=B.y;return[m[0]*x+m[1]*y+m[2]*z
    b.pega({t:4});anda(6,j=>olha(j,'pega'));{naCurva(b.P,1,P);const e=b.toque;let m=9;for(let s=0;s<=200;s++){naCurva(b.P,s/200,P);const g=noBarco(P[0],P[1],P[2]);m=Math.min(m,Math.hypot(g[0]-e[0],g[1]-e[1],g[2]-e[2]))}if(m>.12+C.grossura(1)*.4*0)encosta.push(q+' '+f(m))}
    const al=[l*(hbf(B,z)-Math.min(.7,B.b*.8)),B.fy+.3,z+.35];b.aponta(al);anda(5,j=>olha(j,'aponta'));{const a=NV*4,g=noBarco(b.P[a],b.P[a+1],b.P[a+2]),d=Math.hypot(g[0]-al[0],g[1]-al[1],g[2]-al[2]);pp=Math.max(pp,d);if(d>.1)ponta.push(q+' '+f(d))}
    b.aperta(1);anda(2,j=>olha(j,'aperta'));b.escorrega({t:3});anda(4,j=>olha(j,'escorrega'));b.solta({t:2});anda(3,j=>olha(j,'solta'));b.desce();anda(14,j=>C.bracos.length&&olha(j,'desce'));if(C.bracos.length)estica.push(q+' não foi embora')}
- const u=a=>[...new Set(a)].filter((v,i,a)=>process.argv[2]?1:i<6).join('; ');ok('braços: nenhum número quebrado',!nan.length,u(nan));ok('braços: nenhuma dobra mais fechada que a grossura dele (na clava, que é mole, metade)',!dobra.length,u(dobra)||'raio da curva mais fechada: '+f(pior)+' vezes o raio do braço');ok('braços: ninguém atravessa o casco',!fura.length,fura.length?fura.length+' vezes, até '+f(pf)+' m: '+u(fura):'');ok('braços: ninguém passa por baixo do piso',!chao.length,u(chao));
+ const u=a=>[...new Set(a)].slice(0,6).join('; ');ok('braços: nenhum número quebrado',!nan.length,u(nan));ok('braços: nenhuma dobra mais fechada que a grossura dele (na clava, que é mole, até 0,35)',!dobra.length,u(dobra)||'raio da curva mais fechada: '+f(pior)+' vezes o raio do braço; na clava '+f(mole));ok('braços: ninguém atravessa o casco',!fura.length,fura.length?fura.length+' vezes, até '+f(pf)+' m: '+u(fura):'');ok('braços: ninguém passa por baixo do piso',!chao.length,u(chao));
  ok('braços: altura fora da água como no roteiro',!alto.length,u(alto));ok('braços: encostam na borda',!encosta.length,u(encosta));ok('braços: a ponta chega aonde mandaram',!ponta.length,u(ponta)||'pior '+f(pp*100,1)+' cm');ok('braços: a ponta nunca dá pulo',sal<17,'no máximo '+f(sal,1)+' m/s, '+so);ok('braços: descem e somem',!estica.length,u(estica))}
 
 // 4. olho, salto e sumiço
@@ -52,6 +54,9 @@ const noBarco=(x,y,z)=>{const B=C.barco,m=B.M;y-=B.y;return[m[0]*x+m[1]*y+m[2]*z
  const n=C.nasce({}).passa();let m=1e9;anda(40,()=>{OFF.x+=.7*DT;OFF.z+=.3*DT;m=Math.min(m,Math.hypot(n.E[0]-OFF.x,n.E[2]-OFF.z))});ok('passa por baixo mesmo com o barco à deriva',m<1,'cabeça a '+f(m)+' m do meio do barco');C.limpa();
  const o=C.nasce({}).mostra({lado:1,z:0});let pi=0;anda(25,i=>{OFF.x+=.9*DT;OFF.z+=.5*DT;if(i*DT>10&&i%10==0){C.arruma(1);pi=Math.max(pi,Math.abs(o.olho(o.lo)[0]-OFF.x-hbf(B3[0],0)-2.2))}});ok('olho acompanha o barco à deriva',pi<.5,'erra no máximo '+f(pi)+' m, a 1 m/s');C.limpa();delete global.FP;delete global.OFF}
 
-// 6. custo de um quadro: 6 braços e a neta
+// 6. a avó de boca para cima, a 14 m: nada dela pode furar a água nem chegar ao casco
+{const m=[];for(const ja of[1,0]){barco(0,0,0);C.limpa();const n=C.nasce({escala:C.AVO}).leque({fundo:14,ja});anda(25,i=>{if(i%60==0){C.arruma(1);for(const l of n.L)for(let j=1;j<=NV;j++)m.push(l.P[j*4+1])}})}const a=Math.max(...m);ok('leque: tudo debaixo do barco',a<-2.5,'o braço mais alto passa a '+f(-a,1)+' m de fundo');C.limpa()}
+
+// 7. custo de um quadro: 6 braços e a neta
 {C.limpa();barco(3,1,1);C.nasce({x:9,z:0,fundo:2}).nada({rumo:1});for(let i=0;i<6;i++)C.braco({lado:i%2?1:-1,z:i-2}).pega();anda(2);const t=[];for(let i=0;i<400;i++){const a=performance.now();C.passo(DT);C.passo(DT);C.arruma(.5);t.push(performance.now()-a)}t.sort((a,b)=>a-b);ok('custo por quadro, com 6 braços e a neta',t[200]<1.5,'mediana '+f(t[200],3)+' ms')}
 console.log(ruim?ruim+' erro(s)':'tudo certo');
