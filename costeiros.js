@@ -83,7 +83,7 @@
  // quem está parado de cabeça em pé se afasta se o casco vem para cima dele
  const folga=(b,m,dt)=>{const c=b.c;if(b.modo!='pose')return;const d=BICHOS.doCasco(b.E[X],b.E[Z]);if(d<m){const a=Math.atan2(b.E[X]-OFF.x,b.E[Z]-OFF.z),v=cl((m-d)*1.6,.2,2.4)*dt;c.px+=S_(a)*v;c.pz+=C_(a)*v}};
  // salta de onde está, no rumo pedido, e só com o caminho todo longe do casco. Recém-nascido não salta: o salto de estreia (bichos.js) escolhe sozinho um lugar perto do barco
- const pula=(b,h)=>{if(b.T<.3)return 0;for(let d=0;d<16;d+=3)if(BICHOS.doCasco(b.E[X]+S_(h)*d,b.E[Z]+C_(h)*d)<3.5)return 0;return b.salta({rumo:h})};
+ const pula=(b,h)=>{if(b.T<.3||Math.abs(gira(b.E[H]-h))>.6)return 0;for(let d=0;d<16;d+=3)if(BICHOS.doCasco(b.E[X]+S_(h)*d,b.E[Z]+C_(h)*d)<4)return 0;return b.salta({rumo:h})};
  // leva um bicho até um ponto sem refazer a cena dele a cada passo
  // firme: corrige o rumo a cada passo (sem isso ele só acerta quando volta a respirar, mais solto)
  function guia(b,X_,Z_,v,f,firme){if(b.nome=='respira'&&!b.livre||b.nome=='salta'&&!b.livre)return;const q=b.gu||(b.gu={});q.rumo=Math.atan2(X_-b.E[X],Z_-b.E[Z]);q.fundo=f;if(b.nome!='nada'||b.livre||b.meu!=q){q.vel=v;b.faz('nada',q);b.meu=q}if(firme){b.c.rumo=q.rumo;b.c.y=-f}b.c.vel=v}
