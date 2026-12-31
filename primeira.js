@@ -240,7 +240,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   for(const a of acesas)a.k+=(a.q-a.k)*Math.min(1,dt*2.5);acesas=acesas.filter(a=>a.q||a.k>.02)}
  function efe(){for(let i=0;i<4;i++){const a=acesas[i],l=a&&a.l,p=i*4;if(l){lz[p]=l.x-OFF.x;lz[p+1]=l.y;lz[p+2]=l.z-OFF.z;lz[p+3]=l.f*a.k*(l.k===undefined?1:l.k)*(l.pisca?+(Math.sin(G.t*l.pisca)>.2):1);lzc.set(l.c,p)}else lz[p+3]=0}const q=CENARIO.nod,n=q?q.nod:EFE.nod;return{bio:EFE.bio,leite:EFE.leite,aur:EFE.aur,nod:[n[0]-OFF.x,n[1]-OFF.z,n[2],n[3]],nco:q?q.nco:EFE.nco,nog:q?NADA4:EFE.nog,lz,lzc}}
  let fpP=[],drops=[];
- const q={n:0,s:0,a:0,t:0,b:0,v:0};let zoom=1,lean_s=0,lastY=0,rope=new Rope(15),fita=new Rope(8),hand={P:[0,0,0],D:[0,0,1],k:[0,0,0]},fl=null,cent=null,fauna=null,faT=14;const agua=(x,z)=>oc.agua(x,z),height=(x,z)=>oc.agua(x,z).y;
+ const q={n:0,s:0,a:0,t:0,b:0,v:0,k:1,r:0,l:0,i:0,js:0};let zoom=1,lean_s=0,lastY=0,rope=new Rope(15),fita=new Rope(8),hand={P:[0,0,0],D:[0,0,1],k:[0,0,0]},fl=null,cent=null,fauna=null,faT=14;const agua=(x,z)=>oc.agua(x,z),height=(x,z)=>oc.agua(x,z).y;
  // Uma vez por quadro: o que é só aparência e a conta do mar, em fatias
  // a serra e a outra margem mudam devagar: refaz a imagem de longe um pouco por quadro
  // na chegada vai até quatro vezes mais depressa, mas só enquanto couber em 1,6 ms: o rascunho já está na tela
@@ -384,7 +384,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(!G.remoto)for(const o of FLOATS.list){const w=agua(o.x,o.z),h=w.y,sx=w.ix,sz=w.iz;let m=mul(mul(rx(sz),rz(sx>0?-Math.atan(sx):Math.atan(-sx))),ry(o.a));if(o.k=='barril'||o.k=='garrafa')m=mul(m,rz(1.45+Math.sin(G.t*1.1+o.a)*.12));o.y=h;dm(o.k,m,[o.x,h+(o.k=='garrafa'?.01:.04),o.z])}
   const fer={vao:vm,pinta:(i,m,o,x)=>peca(U,i,m,o,x),mul,ry,rx,rz,Rb};LUGAR.desenha(fer);NAV.desenha(fer);SONAR.desenha(fer);COISAS.desenha(fer);COLETA.desenha(fer);BORDO.desenha(fer,U);BICHOS.ar(FP.ctx,U);NEVOA.desenha(FP.ctx,U);if(!G.remoto)NAMAO.desenha(fer,U,1);
   rodMesh();if(!G.remoto){if(NAV.e<.5&&BORDO.sup<.5)gl.clear(gl.DEPTH_BUFFER_BIT);if(NAMAO.baixa<.95&&!BORDO.some)peca(U,{v:rodV.v,n:rodN},[1,0,0,0,1,0,0,0,1],[0,0,0]);if(NAMAO.on)NAMAO.desenha(fer,U,0)}gl.bindVertexArray(null);
-  fg.drawImage(cv,0,0);const og=g;g=fg;overlay(lu,un,lp);g=og}
+  fg.drawImage(cv,0,0);const og=g;g=fg;overlay(lu,un,lp);g=og;q.js+=performance.now()-comeco}
  // ---------- Espelho da água ----------
  // Uma segunda imagem, vista da câmera refletida: terra, cais, navios, boias e bichos fora da água, sem céu, sem mãos, vara, linha nem barco (de dentro dele nenhum raio refletido o alcança).
  // Sai todo quadro. Se faltar desempenho cai a resolução, nunca a frequência: espelho atrasado treme contra o casco
@@ -469,9 +469,15 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
    for(let k=0;k<=w;k+=e){const y=q[1]-k*(b.f*.5+.12)+Math.pow(k/w,2)*w*.3,o=k>w*.68?d:c;px(q[0]-k,y,o,e,e);px(q[0]+k,y,o,e,e)}px(q[0]-e,q[1]-e*.5,c,e*2,Math.max(1,e*1.4))}
   for(const f of CENAS.voadores()){const q=proj([f.x,f.y,f.z]),r=proj([f.x-Math.sin(f.h)*.32,f.y-.02,f.z-Math.cos(f.h)*.32]);if(!q||!r)continue;const s=q[3]/q[2],w=Math.max(1,s*.05);pline(r[0],r[1],q[0],q[1],sh('#4d7f9e'),0,Math.ceil(w));px(q[0]-w*.5,q[1]+w*.2,sh('#dfeef2'),w,Math.max(1,w*.5));const a=s*.2,t=Math.sin(f.f*3)*.15;for(let k=1;k<=a;k+=Math.ceil(w))for(const l of[-1,1])px(q[0]+(r[0]-q[0])*.35+l*k,q[1]-k*(.35+t),sh('#a9cede'),Math.ceil(w),Math.max(1,w*.8))}}
  function perf(dt){
-  // qualidade automática, mirando 60 quadros: mede 1,5 s, baixa um nível se faltar e desfaz se não ajudou (tela de 30 Hz, por exemplo)
-  if(dt>.3||G.t<4)return;q.s+=dt;if(++q.n<90&&q.s<3)return;const f=q.n/q.s;fps=f;q.n=q.s=0;if(q.a){if(f<q.a*1.08){low--;size();q.t=1}q.a=0;return}
-  if(f<51&&low<4&&!q.t){q.a=f;low++;q.b=0;size()}else if(f>58&&low>0&&q.v<2){if(++q.b>16){q.b=0;q.v++;low--;size()}}else q.b=0}
+  // qualidade automática, mirando 60 quadros: mede 1,5 s, baixa um nível se faltar (dois, se faltar muito) e desfaz se não ajudou (tela de 30 Hz, ou processador que não dá conta das contas do jogo).
+  // Abaixo de 20 quadros com a placa de vídeo como gargalo (js: parte do tempo gasta em contas) não desfaz: ali qualquer ganho conta
+  // Depois de desfazer só tenta de novo se ficar bem mais lento do que estava. Uma falta pequena precisa aparecer duas vezes seguidas: pode ser só a chegada num lugar
+  // Quadro solto de mais de 0,3 s é a tela que ficou escondida ou a viagem; dois seguidos é aparelho lento mesmo
+  const solto=dt>.3&&!(q.l>.3&&dt<1.5);q.l=dt;if(solto||(q.i+=dt)<3)return;q.s+=dt;if(++q.n<90&&(q.s<1.5||q.n<8&&q.s<4))return;const f=q.n/q.s,js=q.js/q.s/1000;fps=f;q.n=q.s=q.js=0;
+  if(q.a){const ruim=f<q.a*1.08&&(f>20||js>.7);q.a=0;if(ruim){low-=q.k;size();q.t=f;return}}
+  if(q.t&&f<q.t*.75)q.t=0;
+  if(f<51&&low<4&&!q.t){if(f>40&&!q.r){q.r=1;return}q.r=0;q.a=f;q.k=f<28&&low<3?2:1;low+=q.k;q.b=0;size();return}
+  q.r=0;if(f>58&&low>0&&q.v<2){if(++q.b>16){q.b=0;q.v++;low--;size()}}else q.b=0}
  // para a tela de Ajustes e para o aviso: o que este aparelho usa e por quê
  const info=()=>{let gpu='';try{const e=gl&&gl.getExtension('WEBGL_debug_renderer_info');gpu=gl?String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)):''}catch(e){}return{leve,porque,gpu,fps:Math.round(fps),tela:W+'x'+H,troca(){try{localStorage.setItem(QUAL,leve?'':'leve')}catch(e){}location.reload()}}};
  return{cai,get campo(){return{olho:eye,ft}},get nivel(){return low},get leve(){return leve},info,_dbg:()=>({rope,fita,ROD,fpP,P}),mira(x,y){const a=G.mx,b=G.my;G.mx=x;G.my=y;focus();G.mx=a;G.my=b;return foc},get foc(){return foc},get espelho(){return ESP},nib(){G.nj=.11;if(!ok)return;const l=lure();SIN.anel(l[0]+OFF.x,l[2]+OFF.z,.7,1.3,.75)},morde(){if(!ok)return;const l=lure(),x=l[0]+OFF.x,z=l[2]+OFF.z;SIN.anel(x,z,1.7,1.8,1);SIN.anel(x,z,1,1.2,.9);SIN.bolhas(x,z,.4);for(let i=0;i<10;i++)fpP.push({p:[l[0],l[1]+.03,l[2]],v:[rnd(-.8,.8),rnd(.8,2.2),rnd(-.8,.8)],l:.5})},move(dx,dz){for(const p of fpP){p.p[0]-=dx;p.p[2]-=dz}},pinga(p,v,l){if(fpP.length<900)fpP.push({p,v,l})},molha(n,r=1,l=1){if(drops.length<90)for(let i=0;i<n;i++)drops.push({x:rnd(W),y:rnd(H*.92),r:rnd(1.1,4.4)*r*Math.max(1,H/420),l:rnd(1,2.8)*l})},mastro:()=>casco(B3[S.boat].lamp),vibra,dentro,get limpido(){return LIMPIDO[E.id]||14},get corpo(){return{...cp,golpe:gp.t}},casco,lure,get barco(){return barco},get oc(){return oc},EFE,ctx:{get gl(){return gl},get comum(){return leve?LEVE.COMUM:GLSL_COMMON},prog,set,PROJ},init,env,size,quadro,passo,foto,draw,look,st,setBoat,perf,agua,height,get ok(){return ok},get W(){return W},get H(){return H},get mao(){return hand},get scl(){return scl},rnd:()=>[oc,W,H]}})();
