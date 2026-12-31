@@ -84,7 +84,7 @@ const AMBIENTE=(()=>{
  FAZ.cigarra=g=>{repete('cigarra').connect(g);return(k,t)=>k*.075*(.22+.78*Math.sin(PI*t/7)**2)};
  let dono={},so={};
  // Cada laço fica num ponto do mundo, e f(distância) diz o volume. Quando outro ponto fica bem mais perto, ele some ali e nasce no outro: a fonte nunca escorrega. Entra e sai devagar
- function posto(n,p,f,dt,q){let o=dono[n],s=so[n]||0,a=0;if(o){if(p&&o.anda&&!p.fixo){o.x=p.x;o.z=p.z}const d=dist(o.x,o.z);if(p&&(d<p.d*1.4+9))a=f(d)}
+ function posto(n,p,f,dt,q){let o=dono[n],s=so[n]||0,a=0;if(o){if(p&&o.anda&&!p.fixo){o.x=p.x;o.z=p.z}const d=dist(o.x,o.z);if(p&&(d<p.d*1.4+9))a=f(d)*(M?1-.7*M.k:1)}// com o motor do barco ligado quase não se ouve a margem; ela aparece quando ele para
   s+=(a-s)*(1-Math.exp(-dt/1.8));if(s<.006&&p&&!a){dono[n]=o={x:p.x,z:p.z,anda:!MARGEM.on&&!p.fixo}}so[n]=s;if(o&&s>.004)SND.laco(n,s,o.x,o.z,q)}
 
  // ---------- Vozes da margem ----------
@@ -128,7 +128,7 @@ const AMBIENTE=(()=>{
 
  // ---------- Cabine ----------
  // Na traineira e no navio a cabine fica atrás de quem pesca. Vento que vem de trás bate nela primeiro
- function cabine(dt){const n=Math.hypot(WIND.x,WIND.z),y=FP.ok?FP.st.yaw:0,a=n>.1?(WIND.x*Math.sin(y)+WIND.z*Math.cos(y))/n:0,k=[0,0,0,.85,.75][S.boat]*sv(.1,.85,a);SND.abrigo+=(k-SND.abrigo)*Math.min(1,dt*.7)}
+ function cabine(dt){const n=Math.hypot(WIND.x,WIND.z),y=FP.ok?FP.st.yaw:0,a=n>.1?(WIND.x*Math.sin(y)+WIND.z*Math.cos(y))/n:0,k=typeof BORDO!='undefined'&&BORDO.dentro?.95:[0,0,0,.85,.75][S.boat]*sv(.1,.85,a);SND.abrigo+=(k-SND.abrigo)*Math.min(1,dt*.7)}
 
  let est='';
  function quadro(dt){LEGENDA.quadro();if(G.st=='menu')return;prepara();margem();motor(dt);if(!S.mute||S.leg){vozes(dt);obras(dt)}cabine(dt);HIDRO.quadro(dt);

@@ -80,3 +80,8 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Experimentos: no A os oito peixes chegam na mesma ordem nas duas versões, e siri, galho e isca comida ficam desligados, senão a comparação mudaria com a sorte.
 - Experimentos: no C a carga e as 240 moedas do frete são só da sessão. O caminho por dentro é um pouco mais longo e mais calmo; o de fora é mais curto e tem mais onda.
 - Experimentos: no D os quatro destinos pagam igual de propósito. O jogo normal continua vendendo como antes.
+- Vida a bordo: lembranças, rituais e lugar das coisas não dão moeda, fama nem vantagem. Só o gelo muda o frescor do peixe, e nunca para pior.
+- Vida a bordo: só o gelo pedido por quilo vem de fonte (FAO, tabela 16). Derretimento, preço, peso das coisas e tempo dos rituais são ajuste do jogo.
+- Vida a bordo: dormir pula as horas até a escolhida e dá ao peixe o mesmo frescor de esperar acordado.
+- Vida a bordo: na traineira e no navio dá para pilotar de dentro da cabine. No convés continua o leme portátil, que é invenção do jogo.
+- Vida a bordo: a tela inicial mostra o barco e o lugar onde a pessoa parou, na luz daquela hora.

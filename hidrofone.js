@@ -8,7 +8,7 @@ const HIDRO=(()=>{
  // boto-cinza assobia até 66,7 kHz; golfinho, até uns 20 kHz; o estalo do camarão e a chuva fina passam de 10 kHz (estimado)
  const AGUDO={boto:8,golfinho:3,camarao:2.5,chuva:2.5};
  // onde ele fica em cada barco, em metros do barco: perto da pessoa e fora do caminho da caixa e do balde
- const ONDE=[[-.36,.31,.48],[.42,.44,1.46],[-.78,1.06,1.6],[-1,1.51,3],[-.9,4.61,8.4]];
+ const ONDE=[[-.36,.31,.48],[.42,.44,1.46],[-.78,1.06,1.6],[-1,1.51,3],[-.9,4.73,8.4]];
  let on=false,k=0,fila=[],B='',G0=null,ouviu=false;
  const ouve=(x,z,f)=>{const d=dist(x,z);fila.push({t:d/AGUA,f:()=>SND.dentro(x,z,()=>f(d))})},conta=(t,raro)=>LEGENDA.diz(t,undefined,undefined,raro);
  const pode=()=>has('hidrofone')&&fpOn();

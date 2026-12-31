@@ -71,7 +71,7 @@ const COLETA=(()=>{
  // ---------- O tempo passa ----------
  const LC={k:'covo',vx:0,vz:0,r:.3,a:.1,fixo:1};
  function tiraDoConves(){const i=LOOSE.list.indexOf(LC);if(i>=0)LOOSE.list.splice(i,1)}
- function arruma(){const quer=has('covo')&&!S.covo&&FP.ok;if(!quer){tiraDoConves();return}if(LOOSE.list.includes(LC))return;const b=B3[S.boat];LC.z=b.zf-[.95,1.15,1.35,1.8,3][S.boat];LC.x=S.boat?-hbf(b,LC.z)*.45:0;LC.vx=LC.vz=0;LOOSE.list.push(LC)}
+ function arruma(){const quer=has('covo')&&!S.covo&&FP.ok;if(!quer){tiraDoConves();return}if(LOOSE.list.includes(LC))return;const b=B3[S.boat];LC.z=b.zf-[.95,1.15,1.35,1.8,3][S.boat];LC.x=S.boat?-Math.min(hbf(b,LC.z)*.45,Math.max(0,hbf(b,LC.z+.3)*.86-.42)):0;LC.vx=LC.vz=0;LOOSE.list.push(LC)}
  function quadro(dt){bt-=dt;if((mt-=dt)<0){mt=.35;arruma();alvo=G.st=='idle'&&fpOn()?maisPerto():null}
   if(!ob)return;if(G.st!='covo'){ob=null;return}ob.t+=dt;ob.tr-=dt;const f=ob.t/ob.d;
   if(ob.tr<0){ob.tr=rnd(.42,.62);if(ob.k=='covo'){SND.madeira(.35+.3*Math.random());const w=FP.casco(ob.b);for(let i=0;i<5;i++)FP.pinga([w[0]+rnd(-.05,.05),w[1]*rnd(.2,.8),w[2]+rnd(-.05,.05)],[rnd(-.3,.3),rnd(-.2,.4),rnd(-.3,.3)],rnd(.3,.6));SIN.anel(w[0]+OFF.x,w[2]+OFF.z,rnd(.4,.8),1.1,.6)}else SND.slap(.25)}

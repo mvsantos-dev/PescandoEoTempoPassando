@@ -15,7 +15,8 @@ const LEME=(()=>{
   {v:1.8,re:.6,ta:4.5,tl:2.6,k:1.25,lenta:450,viagem:750,cil:8,red:4,pas:4,vol:.5,z:-15,corte:180,leme:[0,6.2,-2.5],ferro:[0,5.1,9.5]}];
  const VOLTA=700,PRENDE=.07;                                      // metros do ponto de chegada até o rumo começar a voltar sozinho; velocidade em que a âncora prende (m/s)
  const L={gas:0,leme:0,roda:0};let rumo=null,preso=true,desce=false,tp=0,re=false,tre=0,andou=0,rastro=0,rpm=0,som=0,liga=0,raspou=0,dica=0,pega0=0;
- const pode=()=>S.boat>0&&fpOn()&&!G.remoto,movel=()=>pode()&&!preso&&G.st!='menu';
+ // na:  a pessoa está na cabine ou na ponte (bordo.js) e pilota pela roda de lá
+ const na=()=>typeof BORDO!='undefined'&&BORDO.dentro,pode=()=>S.boat>0&&fpOn()&&!G.remoto,movel=()=>pode()&&!preso&&G.st!='menu';
 
  // ---------- Fundo ----------
  function fundo(X,Z){if(MARGEM.on)return MARGEM.fundo(X-OFF.x,Z-OFF.z);if(typeof CENARIO!='undefined'){const f=CENARIO.fundo(X,Z);if(f!==null&&f!==undefined)return f+(tide.h||0)}
@@ -44,7 +45,7 @@ const LEME=(()=>{
   // cena pronta: o barco anda sozinho até a pessoa mexer em qualquer comando
   if(L.auto){if(o.g||o.s||o.l)L.auto=null;else return L.auto()}return o}
  // no leme ou na vara. A âncora sobe e desce junto: quem volta a pescar encontra o barco parado
- function modo(x){const p=B3[S.boat];if(x){if(preso){preso=false;ferro(true)}desce=false;tp=0;liga=1;pega0=0}else{desce=true;tp=0}}
+ function modo(x){if(x){if(!na()&&typeof BORDO!='undefined'&&BORDO.vai)BORDO.vai(0,1);if(preso){preso=false;ferro(true)}desce=false;tp=0;liga=1;pega0=0}else{desce=true;tp=0}}
  function ferro(sobe){const b=B3[S.boat],p=FP.casco([0,0,b.zf*.92]),f=fundo(p[0]+OFF.x,p[2]+OFF.z);if(f>90)return;const k=S.boat;if(sobe){SND.toc(2);SND.plop();SIN.anel(p[0]+OFF.x,p[2]+OFF.z,.8+k*.3,1.6)}else{SND.plop();SND.agua(1);SND.toc(1.4);SIN.anel(p[0]+OFF.x,p[2]+OFF.z,1.2+k*.5,2,1);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,.4+k*.15,1.6)}}
  // âncora pedida no leme: desce e segura; de novo, sobe
  function ancora(){if(preso){preso=false;desce=false;ferro(true)}else desce=!desce;tp=0}
@@ -81,11 +82,11 @@ const LEME=(()=>{
  // leme portátil: um volante num pé e a alavanca do motor. Sobe do convés quando a pessoa pega e some quando ela volta para a vara
  let mP=null,mV=null,mG=null;function malhas(vao){const f=k=>{const d=new Float32Array(k.V);return{v:vao(d),n:d.length/12}},a=meshKit(),v=meshKit(),g=meshKit();a.box(-.07,-.95,-.05,.07,-.06,.05,'#e8e4d8');a.box(-.1,-.1,-.06,.1,.03,.07,'#2f4a54');a.box(.13,-.12,-.05,.25,-.02,.06,'#2f4a54');a.box(-.05,-.2,-.055,.05,-.13,-.05,'#d8463a');
   v.ring(0,0,0,.17,.014,'#20282e');v.tube([0,0,0],[0,0,.07],.02,'#8d9da5',2,6);for(let i=0;i<3;i++){const t=i*2.0944+.5236;v.tube([0,0,0],[Math.cos(t)*.17,Math.sin(t)*.17,0],.009,'#c3ced2',2,5)}v.tube([0,.157,-.004],[0,.185,-.004],.016,'#d8463a',0,6);g.tube([0,0,0],[0,.13,0],.009,'#c3ced2',2,5);g.box(-.022,.12,-.018,.022,.165,.018,'#d8463a');mP=f(a);mV=f(v);mG=f(g)}
- function desenha(t){const e=NAV.e;if(!(e>.01)||!pode())return;if(!mP)malhas(t.vao);const b=B3[S.boat],k=sv(0,1,e),o=[b.eye[0]-.02,b.eye[1]-.62-(1-k)*.9,b.eye[2]+.72],R=t.mul(t.Rb,t.rx(.35));t.pinta(mP,t.Rb,FP.casco(o));t.pinta(mV,t.mul(R,t.rz(-L.roda)),FP.casco([o[0],o[1]+.06,o[2]-.1]));t.pinta(mG,t.mul(t.Rb,t.rx(L.gas*.75)),FP.casco([o[0]+.19,o[1]-.02,o[2]]))}
+ function desenha(t){const e=NAV.e;if(!(e>.01)||!pode()||na())return;if(!mP)malhas(t.vao);const b=B3[S.boat],k=sv(0,1,e),o=[b.eye[0]-.02,b.eye[1]-.62-(1-k)*.9,b.eye[2]+.72],R=t.mul(t.Rb,t.rx(.35));t.pinta(mP,t.Rb,FP.casco(o));t.pinta(mV,t.mul(R,t.rz(-L.roda)),FP.casco([o[0],o[1]+.06,o[2]-.1]));t.pinta(mG,t.mul(t.Rb,t.rx(L.gas*.75)),FP.casco([o[0]+.19,o[1]-.02,o[2]]))}
  // a vara encosta na borda da direita, com a ponta para a proa
  const descanso=()=>{const b=B3[S.boat];return[[b.eye[0]+.52,b.eye[1]-.86,b.eye[2]+.12],[.12,.34,1.9]]};
  // correndo, a âncora não se oferece: primeiro tira a mão do acelerador
- const alvos=no=>{if(!pode())return[];const m=B4[S.boat],e=B3[S.boat].eye;return[no?['vara',[e[0]+.52,e[1]-.72,e[2]+.5]]:['leme',m.leme],...(no&&(preso||desce||NAV.vel<1.2)?[['ancora',m.ferro]]:[])]};
+ const alvos=no=>{if(!pode())return[];if(na())return[[no?'vara':'leme',BORDO.timao()]];const m=B4[S.boat],e=B3[S.boat].eye;return[no?['vara',[e[0]+.52,e[1]-.72,e[2]+.5]]:['leme',m.leme],...(no&&(preso||desce||NAV.vel<1.2)?[['ancora',m.ferro]]:[])]};
  // mudou de lugar ou de barco: começa preso
  function zera(){L.auto=null;preso=true;desce=false;L.gas=L.leme=L.roda=0;tp=tre=0;re=false;rumo=null;casB=-1}
  return{pode,modo,ancora,fisica,anda,quadro,desenha,descanso,alvos,zera,fundo,bate,casca,L,B4,get movel(){return movel()},get preso(){return pode()&&preso},get desce(){return desce},get gas(){return L.gas},get leme(){return L.leme},get andou(){return andou},get rpm(){return rpm},get liga(){return som}}})();

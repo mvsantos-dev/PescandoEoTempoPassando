@@ -96,7 +96,7 @@ const PESCA=(()=>{
   manivela(gira_,dt);
   I.fo=I.solta?0:Math.max(0,I.L-dist()-I.dp);I.dp=Math.min(I.dp,I.f);I.noFundo=I.dp>I.f-.12;I.vy=(d0-I.dp)/dt;I.vh=Math.hypot(I.x-x0,I.z-z0)/dt;I.va+=(Math.hypot(I.vy,I.vh)-I.va)*Math.min(1,dt*9);if((rastro+=I.vh*dt)>.34){rastro=0;SIN.anel(I.x+OFF.x,I.z+OFF.z,.3+.16*Math.min(2,I.vh),.9,.45);if(I.vh>1.1)SIN.espuma(I.x+OFF.x,I.z+OFF.z,.14,.9,.5)}
   // barco grande: a ponta da vara fica em cima do convés. A isca encosta no casco e sobe pelo lado de fora, nunca atravessa a madeira
-  let casco=false;if(S.boat){const b=B3[S.boat],e=b.eye,p=noBarco([I.x,0,I.z]),n=Math.hypot(p[0]-e[0],p[2]-e[2])||1,q=borda(b,e,p)+.25;if(casco=n<q){const u=e[0]+(p[0]-e[0])*q/n,w=e[2]+(p[2]-e[2])*q/n,s=Math.sin(NAV.h),c=Math.cos(NAV.h);I.x=u*c+w*s;I.z=w*c-u*s}}
+  let casco=false;if(S.boat){const b=B3[S.boat],e=BORDO.olho(b),p=noBarco([I.x,0,I.z]),n=Math.hypot(p[0]-e[0],p[2]-e[2])||1,q=borda(b,e,p)+.25;if(casco=n<q){const u=e[0]+(p[0]-e[0])*q/n,w=e[2]+(p[2]-e[2])*q/n,s=Math.sin(NAV.h),c=Math.cos(NAV.h);I.x=u*c+w*s;I.z=w*c-u*s}}
   G.az=Math.atan2(I.x,I.z);G.D=Math.hypot(I.x,I.z);
   I.L=Math.max(.3,I.L);if(!I.solta&&I.dp<.7&&(casco||G.D<2.6||Math.hypot(I.x-R[0],I.z-R[2])<1.1)||G.D<2.1){chegou();return}
   // o peixe
@@ -167,7 +167,7 @@ const PESCA=(()=>{
  function borda(b,e,p){const n=Math.hypot(p[0]-e[0],p[2]-e[2])||1,s=(p[0]-e[0])/n,c=(p[2]-e[2])/n;let a=0,f=40;for(let i=0;i<9;i++){const m=(a+f)/2,x=e[0]+s*m,z=e[2]+c*m;if(z>b.za&&z<b.zf&&Math.abs(x)<hbf(b,z))a=m;else f=m}return a}
  function luta(dt){const h=FP.mao,R=[h.P[0]+h.D[0]*ROD.L,h.P[1]+h.D[1]*ROD.L,h.P[2]+h.D[2]*ROD.L],b=B3[S.boat],c=NAV.corrente(),p=B.p,pb=noBarco(p);pedras();
   // barco maior: conta a distância a partir de quem segura a vara
-  const e0=S.boat?b.eye:[0,0,0],q0=borda(b,e0,pb),s=Math.sin(NAV.h),k=Math.cos(NAV.h);B.C=[e0[0]*k+e0[2]*s,e0[2]*k-e0[0]*s,Math.max(0,q0-.7)];
+  const e0=S.boat?BORDO.olho(b):[0,0,0],q0=borda(b,e0,pb),s=Math.sin(NAV.h),k=Math.cos(NAV.h);B.C=[e0[0]*k+e0[2]*s,e0[2]*k-e0[0]*s,Math.max(0,q0-.7)];
   // com o peixe perto, a pessoa anda até a beirada para enxergar a água. No bote, só se inclina para a frente
   // peixe fundo quase embaixo do casco: a linha entraria pelo convés. Vai para a beirada também, conforme onde ela entraria com a pessoa no lugar de costume
   {let w=sv(9,4.5,B.dh);if(S.boat){const T=noBarco(R),x=T[0]-Q.x,z=T[2]-Q.z,t=pb[1]>-.08?1:clamp(T[1]/(T[1]-pb[1]),.02,1);w=Math.max(w,sv(2,.4,Math.hypot(x+(pb[0]-x)*t-e0[0],z+(pb[2]-z)*t-e0[2])-q0))}const n=Math.hypot(pb[0]-e0[0],pb[2]-e0[2])||1,a=(q0-.1)*(S.boat?1:.65)*w/n,k=Math.min(1,dt*1.6);Q.x+=((pb[0]-e0[0])*a-Q.x)*k;Q.z+=((pb[2]-e0[2])*a-Q.z)*k}
@@ -271,7 +271,7 @@ const PESCA=(()=>{
   // peixe entre a pessoa e a ponta da vara: visto da ponta, o rumo aponta para dentro do barco. De perto vale o rumo a partir dos olhos
   let a=B?B.b:G.az;if(B&&B.dh<6){const e=FP.campo.olho;a+=gira(Math.atan2(B.p[0]-e[0],B.p[2]-e[2])-a)*(1-sv(4,6,B.dh))}L.base+=gira(a-FP.st.yaw-L.base-L.ty)*k;L.ty*=1-k;
   // de barco alto se olha mais para baixo
-  const n=B?B.dh:G.D||10,b=B3[S.boat],p=B&&noBarco(B.p),al=B?clamp(Math.atan2(b.eye[1]+(S.boat?0:.46),Math.hypot(p[0]-b.eye[0]-Q.x,p[2]-b.eye[2]-Q.z)),.36,1.1):.42;L.tp+=(-al*(1-sv(2.5,10,n))+.36*sv(.45,1.2,V.el)*sv(2.5,7,n)+ponta()-L.tp)*Math.min(1,dt*3.2)}
+  const n=B?B.dh:G.D||10,b={eye:BORDO.olho(B3[S.boat])},p=B&&noBarco(B.p),al=B?clamp(Math.atan2(b.eye[1]+(S.boat?0:.46),Math.hypot(p[0]-b.eye[0]-Q.x,p[2]-b.eye[2]-Q.z)),.36,1.1):.42;L.tp+=(-al*(1-sv(2.5,10,n))+.36*sv(.45,1.2,V.el)*sv(2.5,7,n)+ponta()-L.tp)*Math.min(1,dt*3.2)}
  // a briga parou no meio (o barco afundou, a imagem caiu, a pessoa viajou): o peixe vai embora, mas continua por ali
  function limpa(){if(B&&!B.fim&&ficha&&!ficha.treino){const o=ficha;anota({sp:o.sp,kg:o.kg,m:'parou',t:B.t,mx:B.mx,f:deNovo(o)});foge(o,'parou',B.p)}if(ativa())G.st='idle';Q.x=Q.z=0;B=I=r=rede=conves=pend=null;arma=false;SND.canta(0,true)}
  // o barco andou: o que está na água fica para trás
@@ -384,7 +384,7 @@ const PESCA=(()=>{
  const podeSoltar=()=>on()&&I&&!I.solta&&G.st=='sink'&&I.dp<I.f-.5;
  function soltaLinha(){if(!podeSoltar())return false;I.solta=true;I.hs=1e9;SND.dente(.1);return true}
  // com a isca na água, E pega o que está marcado na tela (balde com água, coisa boiando); sem nada marcado, solta a linha
- function acao(q){if(G.st=='fight'){if(perto())passagua();return true}if(G.st=='sink'&&(q||FP.foc))return false;soltaLinha();return true}
+ function acao(q){if(G.st=='fight'){if(perto())passagua();else BORDO.troca();return true}if(G.st=='sink'&&(q||FP.foc))return false;soltaLinha();return true}
  function inicia(){
   const fv=$('#fv');fv.addEventListener('wheel',e=>{if(!ativa()||G.modal)return;e.preventDefault();freio(fr-passoF(clamp(e.deltaY/(e.deltaMode?3:100),-3,3)*.025))},{passive:false});
   addEventListener('keydown',e=>{if(G.modal||e.repeat||e.target.matches('textarea,input'))return;if(e.key.toLowerCase()=='f')fisga(.95)});

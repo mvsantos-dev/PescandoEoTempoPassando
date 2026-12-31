@@ -19,7 +19,7 @@ const BALDE=(()=>{
  const calor=(env,hora)=>{const t=(FRIO[env]??24)+5*Math.sin((hora-9)/24*6.2832);return cl(Math.pow(2,(t-22)/10),.12,2.2)};
  const fresco=f=>{const g=cl(+f.g||0,0,1);return 1-(1-MIN)*(g*g*(3-2*g)*.65+g*.35)};
  // conta o tempo que passou para todos. calor: o de agora
- function passa(s,agora,c=1){if(!isFinite(agora))return;const t=tipo(s);for(const f of s.balde){if(!isFinite(f.u)||f.u>agora){f.u=agora;continue}f.g=cl((+f.g||0)+Math.min(agora-f.u,240)*c/t.dura,0,1);f.u=agora}}
+ function passa(s,agora,c=1){if(!isFinite(agora))return;if(typeof BORDO!='undefined')c*=BORDO.gelo(s,agora,c);const t=tipo(s);for(const f of s.balde){if(!isFinite(f.u)||f.u>agora){f.u=agora;continue}f.g=cl((+f.g||0)+Math.min(agora-f.u,240)*c/t.dura,0,1);f.u=agora}}
  // vale: preço da captura com o frescor. paga e total: o que entra de verdade agora, já com o mercado (economia.js), se ele estiver carregado
  const vale=f=>Math.max(1,Math.min(Math.round(+f.p||0)||1,Math.round((+f.p||0)*fresco(f)))),praca=s=>typeof ECON!='undefined'&&s.merc,it=f=>({id:f.id,v:Math.max(1,(+f.p||0)*fresco(f)),sh:f.sh}),
   paga=(s,f)=>praca(s)?ECON.quanto(s,[it(f)]):vale(f),total=s=>praca(s)?s.balde.length?ECON.quanto(s,s.balde.map(it)):0:s.balde.reduce((a,f)=>a+vale(f),0);

@@ -39,6 +39,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `som.js`: todo o som do jogo (`SND`), feito por código.
 - `ambiente.js`: motor dos barcos 1 a 4, camadas de som de cada lugar (`AMBIENTE`) e legendas com seta (`LEGENDA`).
 - `hidrofone.js`: o fone que desce na água (`HIDRO`), item da loja.
+- `bordo.js`: vida a bordo (`BORDO`): as coisas da pessoa em cada barco, convés preso ou solto, gelo, postos, rituais curtos, foto do lugar, conforto e a tela inicial onde se parou. As contas rodam no node; a tela fica depois de `// ---------- Tela`.
 - `atalho.js`: `?evento=nome` e `?gigante=nome` para ver sem esperar.
 - `coisas.js`: navio, boias, toras, contêiner, gelo e gente em 3D (`COISAS`) e a névoa de sopro, borrifo e fumaça (`NEVOA`).
 - `cenarios.js`: a paisagem dos 11 lugares fora da baía (`CENARIO`): marcos em 3D, horizonte, barcos e aves de lá, luzes, fundo e pedras. As contas rodam no node.
@@ -80,6 +81,8 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/economia.js`: regras do dinheiro e 200 partidas por caso, nos quatro caminhos e com três habilidades: moedas por minuto, tempo entre compras, falta de dinheiro sem saída e recuperação do preço (cerca de 1 minuto). `--regras` roda só as regras; `--mede` mede de novo as brigas que servem de entrada (3 minutos). Rode sempre que mudar `economia.js`, preços em `dados.js` ou espécies.
 - `node testes/progresso.js`: conta pelo código quantos bichos, gigantes e acontecimentos o jogo entrega (300, 42 e 48) e reescreve `docs/progresso.md`. Rode sempre que mudar espécies, gigantes, cenas ou `coleta.js`.
 - `node testes/sonar.js`: tempo do eco e largura do feixe contra as tabelas do documento, arco, risco comprido, cone, estrutura parada e cardume que anda (poucos segundos). `--mostra mar 0` desenha a passada em letras. Rode sempre que mudar `sonar.js` ou `relevo.js`.
+- `node testes/bichos.js`: malha e medida dos 42 gigantes, movimento, salto da jubarte e distância do barco (cerca de 10 s). Rode sempre que mudar `bichos.js`.
+- `node testes/bordo.js`: gelo contra a tabela da FAO, peso que anda contra a inclinação do barco, convés preso no mar grosso, save estragado, caminhos entre os postos e troca dos 5 barcos (cerca de 20 s). Rode sempre que mudar `bordo.js`, `LOOSE` ou as medidas em `B3`.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
 ## Pontos de entrada para um controle externo
@@ -159,6 +162,18 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Foto: `S.foto[id]` guarda ângulo, peso, tamanho e lugar, nunca a imagem. O álbum desenha de novo.
 - Celular: em `mao` e `card`, inclinar gira o peixe (`NAMAO.inclina`), deslizar troca a escolha e o botão grande confirma. `gesto.js` segura o centro nesses dois estados.
 - Rode `node testes/peixe3d.js` sempre que mudar `peixe3d.js`, `moldes.js`, `especies-arte.js` ou `balde.js`.
+
+## Vida a bordo
+- Nada em `bordo.js` dá moeda, fama nem vantagem na pesca. Tudo é opcional, e a tela não finge o contrário.
+- `S.casa` guarda convés preso (`p`), lugar de cada coisa em cada barco (`m`), rituais já vistos (`v`), rádio (`r`), fotos do lugar (`f`, só números) e tarefa do ajudante (`tr`). `S.gelo` é `{k,u}`; a temperatura fica no peixe (`tc`).
+- Coisa nova: nome em `NOMES`, desenho em `PIX` (ícone) e em `FORMA` (3D), quando aparece em `tem`. Os pontos de cada barco são `LUG`; precisa haver ao menos um por coisa. No meio da tela leia por `ponto` (no bote, o covo a bordo levanta o que ficaria embaixo dele). Mudou `LUG`, `RADIO`, o hidrofone ou o covo? Rode `node testes/bordo.js`: nada pode nascer dentro de nada.
+- Gelo entra por uma linha em `BALDE.passa`: `BORDO.gelo` devolve de 0,4 a 1 e nunca piora o que já era. O gelo pedido por quilo é a tabela 16 da FAO (P3407E); o resto é ajuste do jogo. A tela não ensina prazo seguro para peixe de verdade.
+- Caixa que escorrega empurra o barco com `empurra` (peso onde está, menos peso de onde saiu). Preso: `fixo=2`. O covo também mora em `LOOSE`, mas não é das caixas: use `caixas()`. Recipiente do cooler para cima já é fixo e não escorrega.
+- Postos: `POSTOS`, com `PAREDE` e `NOS` para o caminho. `D` é quanto os olhos saíram do lugar; tudo que usava `PESCA.Q` para a posição da pessoa passa por `BORDO.soma`.
+- Leme e postos: quem está na cabine ou na ponte (`BORDO.dentro`) pilota pela roda de lá (`BORDO.timao`), que gira com `LEME.L.roda`; no convés sobe o leme portátil, e pegar nele leva a pessoa ao posto 0. Largar o leme na cabine deixa a pessoa lá dentro. No leme só o vidro se limpa.
+- Com peixe na linha, E vai para o lado em que ele está (`BORDO.troca`, chamado em `acao`, `pesca.js`). A pesca usa `BORDO.olho(b)`, nunca `b.eye`, para saber onde a pessoa está.
+- Ritual novo: texto e tempos em `RIT`, animação em `CENA`, efeito em `FIM`. O efeito só vem no fim, porque mordida, onda grande ou o botão de pesca interrompem a qualquer hora. Na vista de lado o ritual acaba na hora e ninguém fica na cabine. Enquanto dorme (`G.modal` em `dormindo`), `close_` não fecha. Posições na mão são da vista: direita, cima, frente. Confira na tela em pé.
+- Cabine: a parede com buracos é `cabine` e as medidas são `CABINE` (`oceano.js`). O vidro embaçado é uma malha por força, misturada por `blendColor`, igual nas duas imagens.
 
 ## Física: passo fixo e água
 - `update(dt)` (`jogo.js`) roda uma vez por quadro e divide o tempo em passos iguais de `TIQUE` (1/120 s). O que mexe no jogo ou se move entra em `passo` (`jogo.js`) ou `FP.passo`. O que é só aparência entra em `update` ou `FP.quadro`. Sorteio por tempo dentro do passo: multiplique por `dt`.
@@ -270,7 +285,8 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Vento e onda: `WIND.az` e `CLIMA.e.D` dizem de onde vêm.
 
 ## Baía de Paranaguá de verdade
-- Vale do Rocio à Ilha das Cobras, no ponto Rocio (`MARGEM.on`). Antonina, Laranjeiras e Ilha do Mel ainda são o cenário antigo; serão as próximas partes. Se os dados não carregarem, o Rocio também cai no cenário antigo.
+- Vale na baía inteira: Antonina, Paranaguá, Laranjeiras, Guaraqueçaba, Ilha do Mel e o mar logo depois da Galheta (`MARGEM.on`). Os quatro pontos da baía saem de `MARGEM.SPOT`, e `MARGEM.AREA` diz até onde se navega. Se os dados não carregarem, tudo cai no cenário antigo.
+- `MARGEM.vai(i)` troca de ponto, `MARGEM.comeco(i)` diz onde o barco nasce (barco a motor fica fundeado mais fora) e `MARGEM.carta()` desenha a carta do mapa.
 - `BAIA.ESCALA` (1/5) encolhe só a distância. Posição e direção são as reais, com z para o norte e x para o leste. Morro acima de 20 m fica com 60% da altura (`MORRO`), senão vira agulha. Casas, navios e guindastes ficam em tamanho real ou quase.
 - Unidades: as funções de `BAIA` recebem metros do jogo. `serra`, `PARTIDA` e `REG` usam metros reais a partir do Rocio.
 - `MARGEM.fundo(x,z)` é a profundidade a partir do barco, já com a maré. O fundo é estimado pelas médias de cada setor. Não apresente como dado real.
@@ -278,11 +294,12 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - O mapa só passa a valer em `TERRA.liga()`, chamada junto com o barco indo para o lugar certo (fim de `jogo.js`). Antes disso `TERRA.on` é falso e nada pode ler nem gravar a posição.
 - Obra nova em `obras()` (`terra.js`): ponha o retângulo dela em `limpo`, senão nasce mata em cima, e use `beira()` para achar a margem.
 - Para mudar o barco de lugar por fora do remo, `NAV.poe`. Trocou o save inteiro? `NAV.esquece()` antes do `reset()`.
-- `?lugar=cobras` (ou `rocio`, `porto`, `centro`, `valadares`, `cotinga`, `rasa`) começa ali. O save guarda o lugar em `S.pos`.
+- `?lugar=cobras` (ou qualquer chave de `BAIA.PARTIDA`: `rocio`, `porto`, `centro`, `valadares`, `cotinga`, `rasa`, `antonina`, `felix`, `laranjeiras`, `guaraquecaba`, `pecas`, `superagui`, `mel`, `fortaleza`, `farol`, `encantadas`, `pontal`, `galheta`) começa ali, com o bote. O save guarda o lugar em `S.pos`.
 - Créditos obrigatórios: `docs/creditos.md` e o rodapé do mapa. Não use carta náutica da Marinha nem Google Maps. Navios e terminais sem marca nem nome de empresa.
 
 ## Paisagem fora da baía
 - Cada lugar é uma função em `FAZ` (`cenarios.js`). A ilha é uma `peca` com uma conta de altura só: dela saem a malha, `CENARIO.fundo`, `terra` e `batidas`. Mudou o relevo, os quatro mudam juntos; nunca acerte um à mão.
+- `CENARIO.beiras(X,Z,R)` devolve pedras fixas na margem, para catar e encostar (`coleta.js`).
 - `CENARIO.fundo(X,Z)` é a profundidade em metros no mundo (negativa em terra, `null` em lugar que não é dele), `terra(X,Z)` diz se é seco ou gelo e `batidas` lista `{x,z,r}`. Todas recebem posição no mundo (barco mais `OFF`). Números estimados, ajuste do jogo.
 - Acontecimento que precisa de espaço pergunta a `MARGEM.livre(x,z,m)`, que fora da baía consulta o cenário. A onda só sente o fundo daqui abaixo de 90 m (`CENARIO.onda`).
 - Gigante, golfinho e tartaruga desviam sozinhos de ilha e gelo (`contorna`, `bichos.js`): olham à frente, viram para o lado com mais água e, sem tempo, passam por baixo. Navio e barco de cena conferem o caminho inteiro antes de nascer.

@@ -292,7 +292,7 @@ const NAMAO=(()=>{
  const olha=()=>on()||G.modal=='card';
  addEventListener('wheel',e=>{if(on()&&e.target.tagName=='CANVAS')roda(e)},{passive:false});
 
- return{pega,ficha,larga,quadro,desenha,ponteiro,teclas,inclina,olha,noConves,pose,jeito,regua,foto,fotoDe,painel,loja,vendas,arruma,peca,malhaItem,lugarDoBalde,opcoes,escolhe,item,
+ return{malhaMao,malhaBraco,pega,ficha,larga,quadro,desenha,ponteiro,teclas,inclina,olha,noConves,pose,jeito,regua,foto,fotoDe,painel,loja,vendas,arruma,peca,malhaItem,lugarDoBalde,opcoes,escolhe,item,
   get on(){return on()},get fase(){return fase},get d(){return d},get baixa(){return baixa},get caixa(){return caixa2},sente(){const l=fila;fila=[];return l},
   // o que a câmera fecha para o peixe pequeno encher a vista
   get zoom(){if(!on()||fase=='fim')return 1;if(fase=='vai')return aco.k=='desce'?fov:cl(.55+d.comp*.3+S.boat*.03,.6,1);const w=m?(m.caixa[1]-m.caixa[0])*d.comp:.5;fov=innerHeight>innerWidth?1:modo=='m'?cl(.42+.5*w,.46,1):modo=='b'?1:cl(w/(modo=='c'?2.6:3.4),.5,1);return fov},
