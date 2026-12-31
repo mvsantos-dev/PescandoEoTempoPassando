@@ -3,8 +3,8 @@
 // O sorteio tem semente fixa (node testes/colosso.js 7 usa outra): duas rodadas dão o mesmo resultado
 let sem=(+process.argv[2]||1)*2654435761>>>0;Math.random=()=>{sem=sem+0x6D2B79F5|0;let t=Math.imul(sem^sem>>>15,1|sem);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),oc=fs.readFileSync(path.join(R,'oceano.js'),'utf8');
-const casco=new Function(oc.match(/const B3=\[[\s\S]*?\n\];/)[0]+oc.match(/const hbf=.*?;/)[0]+';return{B3,hbf,shf}')();Object.assign(global,casco,{S:{boat:0}});
-const C=require(path.join(R,'colosso3d.js')),{FORMA,conta,NV,GH,NVE,TOPO,vertice,FS}=C._,naCurva=C.naCurva,DT=1/120,M=C.MEDIDA,MED=C.MED,NOME=['bote','voadeira','lancha','traineira','navio'];
+const casco=new Function(oc.match(/const B3=\[[\s\S]*?\n\];/)[0]+oc.match(/const hbf=.*?;/)[0]+oc.match(/const PORTE=.*/)[0]+';return{B3,hbf,shf,porte}')();Object.assign(global,casco,{S:{boat:0}});
+const C=require(path.join(R,'colosso3d.js')),{FORMA,conta,NV,GH,NVE,TOPO,vertice,FS}=C._,naCurva=C.naCurva,DT=1/120,MED=C.MED,NOME=['bote','voadeira','lancha','traineira','navio'];
 let ruim=0;const ok=(n,c,x='')=>{console.log((c?'ok    ':'ERRO  ')+n,x);if(!c){ruim++;process.exitCode=1}},f=(v,n=2)=>(+v).toFixed(n),anda=(s,cada)=>{for(let i=0;i<s/DT;i++){C.passo(DT);if(cada)cada(i)}},P=[0,0,0,0],u6=a=>[...new Set(a)].slice(0,6).join('; ');
 // o barco balança durante os testes: eixos do casco, como FP.casco faz no jogo
 const barco=(i,t=0,m=1)=>{const B=C.barco,p=.05*m*Math.sin(t*1.3),r=.1*m*Math.sin(t*1.9+1),h=.4,sp=Math.sin(p),cp=Math.cos(p),sr=Math.sin(r),cr=Math.cos(r),sh=Math.sin(h),ch=Math.cos(h);S.boat=i;B.i=i;B.b=B3[i];B.y=.12*m*Math.sin(t);const mul=(a,b)=>{const o=[];for(let c=0;c<3;c++)for(let k=0;k<3;k++)o[c*3+k]=a[k]*b[c*3]+a[3+k]*b[c*3+1]+a[6+k]*b[c*3+2];return o};
@@ -52,14 +52,16 @@ const dentro=(i,x,y,z,r)=>{const B=B3[i],g=noBarco(x,y,z);if(g[2]<B.za||g[2]>B.z
  C.limpa();delete global.FP;delete global.OFF}
 
 // 7. braços que entram no barco: a história toda em cada barco, com o casco balançando
-{const nan=[],dobra=[],fura=[],chao=[],ponta=[],estica=[],alto=[],encosta=[];let pior=9,pf=0,pp=0,sal=0,so='';
- for(let i=0;i<5;i++)for(let k=0;k<M.pega[i].length+1;k++)for(const mar of[0,1]){C.limpa();barco(i,0,mar);const[l,z]=M.pega[i][k]||[1,M.pega[i][0][1]],B=B3[i],b=C.braco({lado:l,z}),q=NOME[i]+' '+k;let T=0,ant=null;
+{// onde os braços sobem em cada barco: lado e distância da pessoa, da popa para a proa
+ const PEGA=[[[-1,.4],[1,1],[-1,-1.2]],[[-1,.6],[1,1.4],[-1,-1.5]],[[-1,-.4],[1,.4],[-1,-2.5]],[[-1,.6],[1,3.1],[1,-1.3]],[[-1,8.4],[1,4.2],[1,-.4],[-1,1.8]]];
+ const nan=[],dobra=[],fura=[],chao=[],ponta=[],estica=[],alto=[],encosta=[];let pior=9,pf=0,pp=0,sal=0,so='';
+ for(let i=0;i<5;i++)for(let k=0;k<PEGA[i].length+1;k++)for(const mar of[0,1]){C.limpa();barco(i,0,mar);const[l,z]=PEGA[i][k]||[1,PEGA[i][0][1]],B=B3[i],b=C.braco({lado:l,z}),q=NOME[i]+' '+k;let T=0,ant=null;
    const olha=(j,fase)=>{T+=DT;barco(i,T,mar);if(j%4)return;C.quadro(DT*4);for(const x of C.bracos)x.dq=DT*4;C.arruma(1);for(let a=0;a<GH*4;a++)if(!isFinite(b.P[a])||!isFinite(b.B[a])){nan.push(q);return}
     // raio da curva contra a grossura, pela curva que a placa desenha
     let A=null,D=null;for(let s=0;s<=150;s++){naCurva(b.P,s/150,P);if(A&&D){const u=[D[0]-A[0],D[1]-A[1],D[2]-A[2]],w=[P[0]-D[0],P[1]-D[1],P[2]-D[2]],lu=Math.hypot(...u),lw=Math.hypot(...w);if(lu>1e-4&&lw>1e-4){const c=Math.max(-1,Math.min(1,(u[0]*w[0]+u[1]*w[1]+u[2]*w[2])/lu/lw)),ra=(lu+lw)/2/Math.max(Math.acos(c),1e-6)/Math.max(D[3],.02);pior=Math.min(pior,ra);if(ra<.5)dobra.push(q+' '+fase+' em '+f(s/150)+': raio '+f(ra))}
        const g=noBarco(...D),h=noBarco(...P),hb=hbf(B,Math.max(B.za,Math.min(B.zf,g[2]))),h2=hbf(B,Math.max(B.za,Math.min(B.zf,h[2]))),sh=shf(B,Math.max(B.za,Math.min(B.zf,g[2])));if(g[2]>B.za&&g[2]<B.zf&&h[2]>B.za&&h[2]<B.zf){if((Math.abs(g[0])>hb)!=(Math.abs(h[0])>h2)&&Math.min(g[1],h[1])<sh-.02&&Math.max(g[1],h[1])>-3){fura.push(q+' '+fase+' t='+f(T,1)+' '+f(sh-g[1]));pf=Math.max(pf,sh-g[1])}if(Math.abs(g[0])<hb-.05&&g[1]>0&&g[1]<B.fy-.02&&g[1]>-B.s0)chao.push(q+' '+fase+' '+f(B.fy-g[1]))}}A=D;D=P.slice()}
     const a=NV*4;if(ant){const d=Math.hypot(b.P[a]-ant[0],b.P[a+1]-ant[1],b.P[a+2]-ant[2])/(DT*4);if(d>sal){sal=d;so=q+' '+fase+' t='+f(T,2)}}ant=[b.P[a],b.P[a+1],b.P[a+2]]};
-   b.sobe({t:4});anda(6,j=>olha(j,'sobe'));const alt=Math.max(...Array.from({length:NV},(_,j)=>b.P[(j+1)*4+1]));if(Math.abs(alt-M.alt[i])>M.alt[i]*.2)alto.push(q+' '+f(alt)+' de '+M.alt[i]);
+   b.sobe({t:4});anda(6,j=>olha(j,'sobe'));const alt=Math.max(...Array.from({length:NV},(_,j)=>b.P[(j+1)*4+1]));if(Math.abs(alt-MED[i].bordo.alt)>MED[i].bordo.alt*.2)alto.push(q+' '+f(alt)+' de '+MED[i].bordo.alt);
    b.pega({t:4});anda(6,j=>olha(j,'pega'));{const e=b.toque;let m=9;for(let s=0;s<=200;s++){naCurva(b.P,s/200,P);const g=noBarco(P[0],P[1],P[2]);m=Math.min(m,Math.hypot(g[0]-e[0],g[1]-e[1],g[2]-e[2]))}if(m>.14)encosta.push(q+' '+f(m))}
    const al=[l*(hbf(B,z)-Math.min(.7,B.b*.8)),B.fy+.3,z+.35];b.aponta(al);anda(5,j=>olha(j,'aponta'));{const a=NV*4,g=noBarco(b.P[a],b.P[a+1],b.P[a+2]),d=Math.hypot(g[0]-al[0],g[1]-al[1],g[2]-al[2]);pp=Math.max(pp,d);if(d>.1)ponta.push(q+' '+f(d))}
    b.pose({apalpa:1});anda(3,j=>olha(j,'apalpa'));b.pose({apalpa:0}).aperta(1);anda(2,j=>olha(j,'aperta'));b.escorrega({t:3});anda(4,j=>olha(j,'escorrega'));b.solta({t:2});anda(3,j=>olha(j,'solta'));b.desce();anda(14,j=>C.bracos.length&&olha(j,'desce'));if(C.bracos.length)estica.push(q+' não foi embora')}
@@ -76,10 +78,15 @@ const dentro=(i,x,y,z,r)=>{const B=B3[i],g=noBarco(x,y,z);if(g[2]<B.za||g[2]>B.z
 // 9. custo de um quadro na pior hora: corpo, oito braços em volta, teia, boca e três a bordo
 {C.limpa();barco(0,1,1);const n=C.nasce({barco:0}).encosta({ja:1});C.roda(0,1).forEach((a,k)=>n.ponta(k,{ja:1}));n.funil({ja:1});n.boca({ja:1,abre:1});for(let i=0;i<3;i++)C.braco({lado:i%2?1:-1,z:i-1}).pega();anda(2);const t=[];for(let i=0;i<400;i++){const a=performance.now();C.passo(DT);C.passo(DT);C.arruma(.5);t.push(performance.now()-a)}t.sort((a,b)=>a-b);ok('custo por quadro na pior hora',t[200]<1.5,'mediana '+f(t[200],3)+' ms');C.limpa()}
 
-// 10. o acontecimento inteiro (colosso.js), lido do texto: horário das batidas, letras que o celular conhece e o que tem de ser desligado
-{const fs=require('fs'),p=require('path').join(__dirname,'..'),t=fs.readFileSync(p+'/colosso.js','utf8'),ta=fs.readFileSync(p+'/tato.js','utf8'),i=t.indexOf('const BAT=['),h=[...t.slice(i,t.indexOf('\n ];',i)).matchAll(/(?:^ {1,2}|\],)\[(\d+(?:\.\d+)?),o=>/gm)].map(m=>+m[1]);
- ok('avó: batidas em ordem, sem buraco de mais de 17 s (o fim, depois dos 252 s, tem relógio próprio)',h.length>40&&h.every((x,j)=>!j||x>=h[j-1]&&(x-h[j-1]<=17||h[j-1]>=252))&&h[h.length-1]<300,h.length+' batidas, a última aos '+h[h.length-1]+' s');
- const l=[...new Set([...t.matchAll(/treme\('(.)'\)/g)].map(m=>m[1]))],fal=l.filter(x=>!new RegExp('(^|[^\\w])'+x+'(\\(\\w*\\)\\{|:)').test(ta));ok('avó: o celular conhece todas as letras',!fal.length,fal.join()||l.join(' '));
- const fim=t.slice(t.indexOf('function fim(o)'),t.indexOf('function fim(o)')+1800),de=['K.fora.k=0','SND.cala=0','EFE.bio=0','G.lento=','CLIMA.forca.V','.corta()','fixos','lampOff','NAV.ancora'].filter(x=>!fim.includes(x));ok('avó: no fim, tudo o que ela ligou se desliga',!de.length,de.join())}
+// 10. o cerco inteiro (colosso.js), lido do texto: horário das batidas, letras que o celular conhece e o que tem de ser desligado
+{const le=n=>fs.readFileSync(path.join(R,n),'utf8'),t=le('colosso.js'),ta=le('tato.js'),i=t.indexOf('const BAT=['),h=[...t.slice(i,t.indexOf('conta(o)}]',i)+400).matchAll(/(?:^ {1,2}|\],)\[(\d+(?:\.\d+)?),o=>/gm)].map(m=>+m[1]);
+ // vãos grandes só onde outra parte do arquivo conta a história: o cachalote (12 a 44), o silêncio de propósito (110 a 148) e os braços que sobem um a um (148 a 166)
+ const bu=h.flatMap((x,j)=>j&&x-h[j-1]>13?[h[j-1]+' a '+x]:[]);ok('cerco: batidas em ordem, sem buraco fora dos três de propósito',h.length>50&&h.every((x,j)=>!j||x>=h[j-1])&&bu.join()=='12 a 44,110 a 148,148 a 166'&&h[h.length-1]<280,h.length+' batidas, a última aos '+h[h.length-1]+' s; vãos: '+bu.join(', '));
+ const l=[...new Set([...t.matchAll(/treme\('(.)'\)/g)].map(m=>m[1]))],fal=l.filter(x=>!new RegExp('(^|[^\\w])'+x+'(\\(\\w*\\)\\{|:)').test(ta));ok('cerco: o celular conhece todas as letras',!fal.length,fal.join()||l.join(' '));
+ const p=t.indexOf('function fim(o)'),fim=t.slice(p,p+1300),de=['FP.apaga()','quieto(0','.tira()','.corta()','SND.cala=0','EFE.bio=0','K.fora.k=0','CLIMA.forca.V','G.lento=','NAV.ancora','cur=null'].filter(x=>!fim.includes(x));ok('cerco: no fim, tudo o que ele ligou se desliga',!de.length,de.join());
+ // as medidas saem do casco mais parecido no comprimento: barco novo não precisa de linha nova
+ const n=B3.length,L=i=>B3[i].zf-B3[i].za;ok('cerco: cada barco pega a coluna do seu comprimento',[0,1,2,3,4].every(i=>porte(i)==i&&C.med(i)===MED[i]),[0,1,2,3,4].map(i=>f(L(i),1)+' m -> '+porte(i)).join(', '));
+ const er=[];for(const[za,zf,q]of[[-3,3.2,1],[-6,6.5,3],[-14,16,4],[-1.6,1.9,0]]){B3.push({...B3[0],za,zf});if(porte(n)!=q||C.med(n)!==MED[q])er.push(f(zf-za,1)+' m foi para '+porte(n));B3.pop()}ok('cerco: barco que ainda não existe acha a sua',!er.length,u6(er));
+ const nu=['avó','neta','kraken','Lovecraft','luz=o'].filter(x=>new RegExp(x,'i').test(t));ok('cerco: nada da história antiga nem de obra dos outros',!nu.length,nu.join())}
 
 console.log(ruim?ruim+' erro(s)':'tudo certo');

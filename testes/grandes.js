@@ -39,8 +39,9 @@ mau('cartão do álbum com bicho que existe',e=>{const[k,b]=(e.arte||'').split('
 // ---------- o que tem sorteio próprio (colosso.js) ----------
 {const e=L.find(e=>e.longo);if(e){const v=e.onde[0],r=[],gap=[],n0=nasceu.length;let ult=0,tot=0,cedo=0,fora=0,vezes=0;g.S.catches=30;g.S.boat=3;for(let s=0;s<10;s++){g.S.env=v;g.S.gra=null;g.S.clima={s:s*37+5};nasceu=[];T=0;livre=0;ult=-1e9;const FIM=40*3600;while(T<FIM){T+=.5;if(T>livre)g.CENAS.ativas=[];const h=(7.5+T/330*24)%24;g.CLIMA.agora=T/330*24;g.S.hour=h;cx={env:v,mes:6,hora:h,vento:4,nuvem:.3,chuva:0,instavel:.2,trovoada:0,neblina:0,lua:.9,mar:.6,prof:4000,corrente:.3,ocupado:false,briga:false,cabe:()=>true,folga:1,vezes:1};GR.passo(.5)}
    for(const[t,id]of nasceu)if(id==e.id){vezes++;if(t-ult<21600)cedo++;ult=t;const h=(7.5+t/330*24)%24;if(h>=4&&h<20)fora++}tot+=40}
-  ok('a avó vem pouco: uma vez a cada 4 a 14 horas de mar fundo',vezes&&tot/vezes>4&&tot/vezes<14,(tot/Math.max(1,vezes)).toFixed(1)+' h, '+vezes+' vezes em '+tot+' h');ok('nunca duas vezes em 6 horas, e só de noite',!cedo&&!fora,cedo+' '+fora);
+  ok('o cerco vem pouco: uma vez a cada 4 a 14 horas de mar fundo',vezes&&tot/vezes>4&&tot/vezes<14,(tot/Math.max(1,vezes)).toFixed(1)+' h, '+vezes+' vezes em '+tot+' h');ok('nunca duas vezes em 6 horas, e só de noite',!cedo&&!fora,cedo+' '+fora);
   g.S.bl=1;nasceu=[];g.S.gra=null;for(T=0;T<20000;T+=.5){const h=(7.5+T/330*24)%24;g.CLIMA.agora=T/330*24;g.S.hour=cx.hora=h;GR.passo(.5)}ok('com bichos grandes longe, nunca no jogo comum',!nasceu.some(q=>q[1]==e.id));g.S.bl=0}}
 // save estragado
-{const c=GR.conserta;ok('save estragado vira agenda nova',[null,5,{l:'x'},{l:3},{l:3,n:null}].every(a=>{const r=c(a);return isFinite(r.l)&&r.n&&typeof r.n=='object'})&&!('fantasma'in c({l:3,u:'',n:{fantasma:2}}).n))}
+{const c=GR.conserta;ok('save estragado vira agenda nova',[null,5,{l:'x'},{l:3},{l:3,n:null}].every(a=>{const r=c(a);return isFinite(r.l)&&r.n&&typeof r.n=='object'})&&!('fantasma'in c({l:3,u:'',n:{fantasma:2}}).n));
+ const v=c({l:3,u:'avo-das-lulas',n:{'avo-das-lulas':2}});ok('nome antigo da lula no save vira o novo',v.n['o-cerco']==2&&!('avo-das-lulas'in v.n)&&v.u=='o-cerco')}
 console.log(ruim?ruim+' ERROS':'tudo certo');
