@@ -477,10 +477,15 @@ const BICHOS=(()=>{
     if(o.olha&&e.tipo=='tart'){const v=sv(1.6,2.6,t)*sv(T1-1.2,T1-2.2,t),a=cl(gira(Math.atan2(barco().x-E[X],barco().z-E[Z])-E[H]),-1,1);b.dol=[a*v*.95,a*v*.12,0,0];b.dob[0]=.72-.3*sv(T1-1.6,T1-.4,t)+.06*Math.sin(b.T*1.3);if(t+DT*2>T1-2.6&&t<T1-2.6)b.quer=1}yield}
    b.dol=nada0;if(pe){c.dy=-L*.9;b.dob=[-.2,0,0,0];yield*esp(.9)}},
   // golfinhos na proa. Com o barco andando, seguem a onda dele; parado, brincam em volta
-  *proa(b,o){solta(b);nadando(b);const{E,c,e,L}=b,l=o.lado||(rd()<.5?1:-1),k=oCasco();let ar=rd(1.5,4);const T1=o.t||60;let rx=0,rz=0,novo=0;for(let t=0;t<T1;t+=DT){const O=barco(),h=rumoB(),S=Math.sin(h),C=Math.cos(h),vb=VB.v;let tx,tz;
+  *proa(b,o){solta(b);nadando(b);const{E,c,e,L}=b,k=oCasco();let l=o.lado||(rd()<.5?1:-1);let ar=rd(1.5,4);const T1=o.t||60;let rx=0,rz=0,novo=0;for(let t=0;t<T1;t+=DT){const O=barco(),h=rumoB(),S=Math.sin(h),C=Math.cos(h),vb=VB.v;let tx,tz;
      if(vb>.45){const a=l*(k.b+.75+(o.fila||0)*.8),f=k.zf+.4-(o.fila||0)*1.1+Math.sin(b.T*.5+b.sem)*.8;tx=O.x+C*a+S*f;tz=O.z-S*a+C*f}
-     else{if((novo-=DT)<0||Math.hypot(rx-E[X]+O.x,rz-E[Z]+O.z)<2.5){novo=5;const a=Math.atan2(E[X]-O.x,E[Z]-O.z)+l*rd(.5,1.2),r=k.b+rd(3.5,9)+L;rx=Math.sin(a)*r;rz=Math.cos(a)*r}tx=O.x+rx;tz=O.z+rz}
+     else{if((novo-=DT)<0||Math.hypot(rx-E[X]+O.x,rz-E[Z]+O.z)<2.5){novo=5;
+       // navio comprido: a volta inteira passaria por dentro do casco. Ficam no lado em que estão, indo e voltando
+       if(k.zf-k.za>20){const u=E[X]-O.x,w=E[Z]-O.z,g=(u*C-w*S<0?-1:1)*(k.b+L*.5+rd(4.5,10)),v=u*S+w*C+l*rd(5,11),f=cl(v,k.za*.7,k.zf*.7);if(f!=v)l=-l;rx=C*g+S*f;rz=C*f-S*g}
+       else{const a=Math.atan2(E[X]-O.x,E[Z]-O.z)+l*rd(.5,1.2),r=k.b+rd(3.5,9)+L;rx=Math.sin(a)*r;rz=Math.cos(a)*r}}tx=O.x+rx;tz=O.z+rz}
      const dx=tx-E[X],dz=tz-E[Z],d=Math.hypot(dx,dz);c.rumo=vb>.45&&d<3?h+cl((dx*C-dz*S)*.35,-.6,.6):Math.atan2(dx,dz);c.vel=vb>.45?cl(vb+(dx*S+dz*C)*.9,.6,e.v*2.4):cl(d*.8,e.v*.6,e.v*1.3);c.y=-L*.3;c.curva=.7;
+     // rente ao costado do navio: abre para fora antes, porque a curva dele é larga
+     if(k.zf-k.za>20&&vb<.45){const u=(E[X]-O.x)*C-(E[Z]-O.z)*S,w=(E[X]-O.x)*S+(E[Z]-O.z)*C,g=u<0?-1:1;if(Math.abs(u)<k.b+5&&w>k.za-5&&w<k.zf+5){const q=E[H]-h,f=w>k.zf-1?1:w<k.za+1?-1:Math.cos(q)<0?-1:1;c.rumo=Math.atan2(C*g*.8+S*f,C*f-S*g*.8);c.curva=1.4}}
      if((ar-=DT)<0){ar=rd(3,7);b.cs=b.c.rumo;if(e.salto&&o.alegre!==0&&vb<.45&&rd()<.18)yield*CENA.salta(b,{});else yield*CENA.respira(b,{rumo:c.rumo,vel:c.vel,depois:0,fundo:L*.35});solta(b);nadando(b)}yield}},
   // passa devagar ao lado do barco, com a dorsal de fora
   *lado(b,o){solta(b);nadando(b);const{E,c,e,L}=b,k=oCasco(),l=o.lado||(rd()<.5?1:-1),h=o.rumo===undefined?rumoB():o.rumo,af=k.b+b.wn[3]+(o.af||1.6)+L*.06,S=Math.sin(h),C=Math.cos(h),O=barco();b.preso=1;if(b.T<.05){const d=o.longe||L*1.3;E[X]=O.x+C*l*af-S*d;E[Z]=O.z-S*l*af-C*d;E[H]=h;b.corta=1;zeraRastro(b)}c.vel=o.vel||e.v;const y=-(o.fundo===undefined?e.f(.48,2)*L*1.12:o.fundo);E[Y]=y-.6;const T1=o.t||L*4/c.vel;for(let t=0;t<T1;t+=DT){const P=barco(),dx=E[X]-P.x,dz=E[Z]-P.z,u=dx*C-dz*S;c.rumo=h+cl((l*af-u)*.12,-.35,.35);c.y=y;yield}b.preso=0},
