@@ -64,7 +64,7 @@ void main(){vec2 p=a.xy;float r=distance(p,cp.xz),h2=e.w*2.55;float s0=dot(v_sw0
  uv0=p/v_LL.x+fract(v_off/v_LL.x+v_mt);uv1=p/v_LL.y+fract(v_off/v_LL.y+v_mt);
  nA=p*.0359+fract(v_off*.0359+(-v_wo*.3+v_tv*.4)*.015625);nB=p*.0011+fract(v_off*.0011-v_wo*.0041);nC=p*.0195+fract(v_off*.0195+v_tv*.0009);
  vec2 eq=vec2(p.x*v_ed.y-p.y*v_ed.x,dot(p,v_ed));eu=eq*vec2(${ESC[0]},${ESC[1]})+v_eo.xy;nD=eq*vec2(${ESC[2]},${ESC[3]})+v_eo.zw;}`;
- const MAR_F=COMUM+`uniform sampler2D M0,M1,pano,esu;uniform vec3 ris;uniform vec2 ed;uniform vec2 es,ven;uniform float amp,raj,bio,leite;uniform vec4 hull,nod,nco,nog,lz[4],lzc[4];uniform vec3 ring;uniform sampler2D esT;uniform float esm,sol,lua,onl;uniform vec2 esk,esR;varying vec2 uv0,uv1,nA,nB,nC,nD,eu,rg,lo,W;varying vec4 V,K,Q,M,E;
+ const MAR_F=COMUM+`uniform sampler2D M0,M1,pano,esu;uniform vec4 ris;uniform vec2 ed;uniform vec2 es,ven;uniform float amp,raj,bio,leite;uniform vec4 hull,nod,nco,nog,lz[4],lzc[4];uniform vec3 ring;uniform sampler2D esT;uniform float esm,sol,lua,onl;uniform vec2 esk,esR;varying vec2 uv0,uv1,nA,nB,nC,nD,eu,rg,lo,W;varying vec4 V,K,Q,M,E;
 // luz da água. Igual à de primeira.js
 float fres(float c,float sg){float g=sqrt(.777+c*c),a=(g-c)/(g+c),b=(c*(g+c)-1.)/(c*(g-c)+1.),x=1.-c;return .5*a*a*(1.+b*b)*(.02+.98*pow(x,5.*exp(-2.69*sg))/(1.+22.7*sg*sqrt(sg)))/(.02+.98*x*x*x*x*x);}
 void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(max(0.,zz),2.1)),.72);if(Q.y>hull.x&&Q.y<hull.y&&abs(Q.x)<hb*.97)discard;
@@ -91,16 +91,16 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  float back=pow(clamp(dot(normalize(-v.xz+1e-3),normalize(sd.xz+1e-3)),0.,1.),3.);body+=c0w*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
   float cf=A.z*E.w+B.z*.55*K.y,fo=max(cf,max(bor*.85*(.4+na.r),gir));body*=1.-.55*boca;fr*=1.-.45*boca;fo=max(fo,Q.w);
  // espuma (ver a conta em primeira.js)
- float cov=0.,fm=0.,gr=1.,fe=max(fo,cf*2.3);if(fe>.03||ris.y>0.){
-  vec4 e1=texture2D(esu,eu,-.6),e2=texture2D(esu,nD,-.6);float lq=1.-lg,ld=dot(s,ed);lq*=lq;lq=1.-lq*lq;
+ float fm=0.,gr=1.,fe=max(fo,cf*2.3);if(fe>.03||ris.y>0.){
+  vec4 e1=texture2D(esu,eu),e2=texture2D(esu,nD);float x=1.-lg;x*=x;x*=x;
   // a onda grande quebra no alto: faixa viva na frente da crista, em trechos, e um resto na descida de trás
-  float al=smoothstep(ris.z,ris.z+.22,Q.z/max(hs,.5)+(e2.a-.5)*.3);fe=max(fe,ris.y*al*mix(.5,1.6,smoothstep(.05,-.12,ld)));
-  // a espuma velha se junta nos riscos do vento e some entre eles; a nova tapa tudo
-  float no=smoothstep(.5,.85,fe),ri=smoothstep(1.02-ris.x,1.2-ris.x,e2.b);cov=mix(fe*(.55+.7*e2.b)*(.6+.8*e2.a)+ri*(.1+.45*ris.x)*(.45+.5*e2.a+.6*e1.b),.75+min(fe,1.)*.4,no);
-  float x=1.-lq,d=mix(e1.r,e1.g,smoothstep(.15,.55,fe))-1.+cov*1.12;fm=mix(clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+no*.4,0.,1.),min(cov,1.)*clamp(.42+cov*.5,0.,1.),lq);
+  fe=max(fe,ris.y*clamp(Q.z*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));
+  // k: quanto é espuma nova, risco do vento e renda miúda. A velha se junta nos riscos e some entre eles; a nova tapa tudo
+  vec3 k=clamp(vec3(fe,e2.b+ris.x,fe)*vec3(2.86,5.6,2.5)-vec3(1.43,5.7,.38),0.,1.);float cov=mix(fe*(.55+.7*e2.b)*(.6+.8*e2.a)+k.y*(.1+.45*ris.x)*(.45+.5*e2.a+.6*e1.b),.75+min(fe,1.)*.4,k.x);
+  float d=mix(e1.r,e1.g,k.z)-1.+cov*1.12;cov=min(cov,1.);fm=mix(cov*min(.42+cov*.5,1.),clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+k.x*.4,0.,1.),x);
   // luz na espuma: a altura e a inclinação da onda, e o grosso dela de perto
   gr=.84+.16*cr+(e1.g+e1.b-1.)*.17*x+.4*(dot(n,sd)-sd.y)*sI;
-  body=mix(body,(c0w*1.35+.05)*mix(lit,vec3(dl),.4),clamp(d*2.+.75,0.,1.)*min(cov,.6)*(1.-turb*.4)*(.4+.6*K.y));}
+  body=mix(body,(c0w*1.35+.05)*(lit*.6+dl*.4),clamp(d*2.+.75,0.,1.)*min(cov,.6)*(1.-turb*.4)*(.4+.6*K.y));}
  fr*=1.-man*.34;body*=(1.-man*.2)*(1.-.2*M.w);sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);float lv=(1.-oc)*(1.-ea);vec3 c=mix(body,sk*(1.-.1*M.w),min(fr*(1.+mol*.18*(1.-rain)),1.));
  if(rl>.01)c=mix(c,mix(bot,vec3(.5,.56,.6),.6)*mix(vec3(1.),lit,.7)*(.72+.4*na.r),rl*.6);
  float ss=brilho(rf,sd);c+=sunC*sI*sol*lv*(exp(-ss*mix(210.,65.,lg))*mix(2.6,1.5,lg)+exp(-ss*mix(30.,17.,lg))*.42*(1.+mol*.9)+exp(-ss*6.)*.07*(1.+mol));float ms=brilho(rf,md);c+=vec3(.72,.82,1.)*moonI*lua*lv*(exp(-ms*mix(150.,45.,lg))*1.6+exp(-ms*mix(20.,8.,lg))*.36);
@@ -170,7 +170,7 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
   for(let y=0,k=0;y<T;y++)for(let x=0;x<T;x++,k++){const l=y*T,X=x+(w[k]-.5)*26+(w1[k]-.5)*9,i=Math.floor(X),f=X-i,le=(o,d)=>o[l+(i+d&m)]*(1-f)+o[l+(i+d+1&m)]*f,a=ri(le(r1,0)),b=ri(le(r2,31)),c=ri(le(r3,77)),d=le(r4,0),a2=a*a,b2=b*b;s[k]=a2*a2*a*.9*(.4+d)+b2*b2*.75*(1.3-d)+c*c*c*.35+c4[k]*.14+c2[k]*.16;e[k]=c1[k]*.5+c2[k]*.28+c3[k]*.15+c4[k]*.07}
   const S=ordem(s),E=ordem(e),d=new Uint8Array(n*4);for(let i=0;i<n;i++){d[i*4]=A[i];d[i*4+1]=B[i];d[i*4+2]=S[i];d[i*4+3]=E[i]}
   gl.activeTexture(un);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,T,T,0,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.generateMipmap(gl.TEXTURE_2D);
-  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
+  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,un==gl.TEXTURE6?gl.LINEAR_MIPMAP_NEAREST:gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
 
  // Mar: a CPU já tem a onda (a mesma que balança o casco), então ela mesma levanta a malha. A inclinação e a espuma vão numa textura pequena
  const NX=64,NY=88,PV=7;let V=null,V8=null,vb=null,va=null,cor=[],es=[1,1];const RR=[];for(let j=0;j<=NY;j++)RR.push(j?.35*Math.exp(j/NY*9.4):0);const F0=RR.map(r=>Math.exp(-r/1500)),F1=RR.map(r=>Math.exp(-r/170)),SN=new Float64Array(NX+1),CS=new Float64Array(NX+1),FIM=new Float64Array((NX+1)*3);let era=true;// era: a carta do raso está escrita na malha
