@@ -135,7 +135,7 @@ const PINGUIM=(()=>{
   // perto do cardume morde bem, enquanto ele estiver junto
   isca:(o,x,z)=>o.x===undefined||o.i<1?1:Math.hypot(x-o.x,z-o.z)<10?o.quebrou?.8:1.65:1,
   // a mesma pergunta para os dois: quem olha é que sabe
-  alvo:o=>{const b=o.s;return!b||o.av1||BORDO.ritual||o.i<2||!vivo(b)||b.modo!='pose'||dist(b.E[X],b.E[Z])>32?null:{x:b.E[X],z:b.E[Z],y:b.E[Y]+.2,t:'Avisar a equipe'}},
+  alvo:o=>{const b=o.s;return!b||o.av1||BORDO.ritual||o.i<2||!vivo(b)||b.modo!='pose'||dist(b.E[X],b.E[Z])>32?null:{x:b.E[X],z:b.E[Z],y:b.E[Y]+.05,t:'Avisar a equipe'}},
   usa(o){const fala=()=>{if(o.av1)return;o.av1=1;if(o.bem||!vivo(o.s)){SND.radio(.45);return}o.eq={est:'longe',t:0,falta:rd(13,19)};BORDO.recado(0)};o.fala=fala;if(!BORDO.comeca('radio',{eq:fala}))fala()},
   // o fraco que ninguém buscou não mergulha nem some: a corrente o leva
   fim(o){const b=o.s;if(vivo(b)&&!o.bem){o.b=o.b.filter(p=>p!=b);sobra.push({b,o,t:0})}if(o.eq&&o.eq.c&&!o.eq.c.fora){indo.push(o.eq);if(o.eq.est!='vai')o.eq.c.k=o.eq.c.k.slice(0,-1)+0}}});
@@ -143,15 +143,17 @@ const PINGUIM=(()=>{
  const junto=(az,m)=>{let d=1.5;while(d<40&&BICHOS.doCasco(OFF.x+Math.sin(az)*d,OFF.z+Math.cos(az)*d)<m)d+=.4;return[OFF.x+Math.sin(az)*d,OFF.z+Math.cos(az)*d]};
  const cabe=(x,z)=>agua(x-OFF.x,z-OFF.z,.8);
  const visto=(x,z)=>!FP.tapa([x-OFF.x,0,z-OFF.z]);
+ // o mesmo ponto, mais longe se a borda do barco o esconde: no barco alto, a água junto do casco não se vê. A folga é o balanço
+ const claro=(az,m)=>{let p=junto(az,m);for(let k=1;k<9&&!visto(p[0]-Math.sin(az)*.9,p[1]-Math.cos(az)*.9);k++)p=junto(az,m+k*.6);return p};
  // onde o bando roda: na vista, com água em volta e sem a borda do próprio barco na frente
  function roda(o){const a=CENAS.kit.olhar();for(const[R,f]of[[5.4,2],[4.2,1.3]]){let v=1e9;for(let i=0;i<22;i++){const k=(i%2?1:-1)*(i>>1)*.1+rd(-.05,.05),az=a+k,[x,z]=junto(az,R+1.7+rd(1.6)),n=Math.abs(k)*7+dist(x,z)*.6+(visto(x,z)&&visto(x-Math.sin(az)*2.5,z-Math.cos(az)*2.5)?0:12);if(n<v&&[0,1,2,3,4,5,6].every(q=>agua(x-OFF.x+(q<6?Math.sin(q*1.05)*R:0),z-OFF.z+(q<6?Math.cos(q*1.05)*R:0),f))){v=n;o.az=az;o.x=x;o.z=z}}if(v<1e9){o.R0=R;o.d=dist(o.x,o.z);return true}}o.nao=1;return false}
  // para que lado: dentro da vista, fora da proa, onde a água fica mais perto dos olhos, e não em cima do cardume
- const posto=o=>{const a=CENAS.kit.olhar();let m=a,v=1e9;for(const k of[.55,-.55,.75,-.75,.3,-.3,0,1.2,-1.2]){const p=junto(a+k,3.2),n=dist(...p)+(cabe(...p)?0:99)+(visto(...p)?0:14)+Math.abs(k)+(Math.abs(gira(a+k-rumo(o.x,o.z)))<.4?2:0);if(n<v){v=n;m=a+k}}return m};
+ const posto=o=>{const a=CENAS.kit.olhar();let m=a,v=1e9;for(const k of[.55,-.55,.75,-.75,.3,-.3,0,1.2,-1.2]){const p=claro(a+k,3.2),n=dist(...p)+(cabe(...p)?0:99)+(visto(...p)?0:14)+Math.abs(k)+(Math.abs(gira(a+k-rumo(o.x,o.z)))<.4?2:0);if(n<v){v=n;m=a+k}}return m};
  // o fraco aparece rio acima da corrente, para passar devagar diante do barco
- function surge(o){const p=junto(o.as=posto(o),3.2),v=Math.hypot(V.cx,V.cz),k=v>.01?.09/v:0;o.vx=k?V.cx*k:.09;o.vz=V.cz*k;let x=p[0],z=p[1];for(const T of[52,40,28,14,0]){x=p[0]-o.vx*T;z=p[1]-o.vz*T;if(cabe(x,z)&&BICHOS.doCasco(x,z)>3)break}
+ function surge(o){const p=claro(o.as=posto(o),3.2),v=Math.hypot(V.cx,V.cz),k=v>.01?.09/v:0;o.vx=k?V.cx*k:.09;o.vz=V.cz*k;let x=p[0],z=p[1];for(const T of[52,40,28,14,0]){x=p[0]-o.vx*T;z=p[1]-o.vz*T;if(cabe(x,z)&&BICHOS.doCasco(x,z)>3)break}
   const h=rumo(x,z)+PI/2;o.s=bicho(o,PIN,{x,z,rumo:h,fundo:.5,escala:1.2});if(!o.s){o.nao=1;return}o.s.so=1;o.s.faz('fraco',{em:o,h})}
  // onde o que está bem aparece da próxima vez: em volta do barco, mais perto se a pessoa estiver quieta
- const lugarBem=o=>n=>{for(let k=0;k<12;k++){const az=o.as+rd(-.45,.45)*(1+k*.15),p=junto(az,n?mi(6.5,2.4,CENAS.quieto)+rd(0,1.4):3);if(cabe(...p))return p}return[o.s.E[X],o.s.E[Z]]};
+ const lugarBem=o=>n=>{for(let k=0;k<12;k++){const az=o.as+rd(-.45,.45)*(1+k*.15),p=claro(az,n?mi(6.5,2.4,CENAS.quieto)+rd(0,1.4):3);if(cabe(...p))return p}return[o.s.E[X],o.s.E[Z]]};
  function bem(o,dt,i,u,mexe){const b=o.s,d=BICHOS.doCasco(b.E[X],b.E[Z]);if(o.foi)return;if(b.nome!='esperto'&&i>2)b.faz('esperto',{em:o});
   // chamado de longe, e ele vai atrás dos outros. Assustado, vai antes
   o.medo=cl(o.medo+(mexe&&d<(motor()?16:7)?dt:-dt*.3),0,9);if(o.medo>1.4){o.foi=1;o.quebrou=1;b.faz('viaja',{rumo:rumo(b.E[X],b.E[Z])+o.l*.5,vel:4.6,t:14});return}
