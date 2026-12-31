@@ -283,7 +283,9 @@
  // a voz contínua: três senoides, um tremor que faz o ranger e o eco do fundo. q: {f,e volume da nota,a ranger}
  if(typeof SND!='undefined')SND.tijolo.FAZ.canto=g=>{const{osc}=SND.tijolo,A=SND.ac,a=osc('sine',120,.8),b=osc('triangle',240,.2),c=osc('sine',361,.09),m=A.createGain(),l=osc('sawtooth',21,0),e=A.createDelay(1),h=A.createGain();for(const n of[a,b,c])n.connect(m);m.gain.value=0;l.connect(m.gain);m.connect(g);m.connect(e);e.delayTime.value=.47;e.connect(h);h.gain.value=.38;h.connect(g);
   return(k,t,o)=>{const q=o.q||{},f=q.f||120,v=q.e||0;a.o.frequency.setTargetAtTime(f,t,.04);b.o.frequency.setTargetAtTime(f*2.01,t,.04);c.o.frequency.setTargetAtTime(f*3.02,t,.04);l.o.frequency.setTargetAtTime(14+f*.09,t,.1);l.gain.setTargetAtTime(v*(q.a||0)*.55,t,.05);m.gain.setTargetAtTime(v,t,.045);return k*.62}};
- GRANDES.nova({id:'canto-pelo-casco',n:'O canto que entra pelo casco',tam:'m',s:[38,58,46,46,40],onde:[7,4,8,12,17],mes:{7:[6,7,8,9,10,11],4:[7,8,9,10,11],8:[1,2,3,4],12:[12,1,2,3,4],17:[6,7,8,9,10,11]},quando:c=>(c.hora>18||c.hora<1||c.hora>4&&c.hora<6.5&&c.vento<3.5)&&c.vento<6&&c.mar<2.2&&c.chuva<.15,pesca:{k:[1,1,1,1,1]},h:1.6,hora:18.6,arte:'nb '+JU},{
+ // noite calma para cada lugar: onde venta mais por natureza o limite sobe, senão ela nunca viria (ajuste do jogo)
+ const VC={4:7.4,12:6.6,17:6.9};
+ GRANDES.nova({id:'canto-pelo-casco',n:'O canto que entra pelo casco',tam:'m',s:[38,58,46,46,40],onde:[7,4,8,12,17],mes:{7:[6,7,8,9,10,11],4:[7,8,9,10,11],8:[1,2,3,4],12:[12,1,2,3,4],17:[6,7,8,9,10,11]},quando:c=>(c.hora>18||c.hora<1||c.hora>4&&c.hora<6.5&&c.vento<3.5)&&c.vento<(VC[S.env]||6)&&c.mar<2.2&&c.chuva<.15,pesca:{k:[1,1,1,1,1]},h:1.6,hora:18.6,arte:'nb '+JU},{
   ini(o){o.kit=CENAS.kit;o.kit.chama(o,JU)},
   f:[o=>{const K=o.kit;if(!acha(o,K,40,46,.8,14,12))return;o.pc={x:o.x,z:o.z};o.L=cancao();o.n=0;o.tn=-2.5;o.k=0;o.cal=0;o.ru=0;
     // parado de cabeça para baixo, com a cauda alguns metros abaixo da superfície
