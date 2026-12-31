@@ -391,7 +391,7 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
    if(hv.y>yt||hv.y<yb){float f=hv.y>yt?hv.y-yt:yb-hv.y,ru=ns(vec2(hv.x*3.,f*11.+2.));ger=(.1+.62*ru)*(.4+.6*smoothstep(0.,.12,f));q.b=ru;rel=(ru-.5)*.6;}
    else{mol=0.;rel=0.;E=vec3(.03,.024,.032);L=vec3(.17,.12,.11);ger=1.;
     if(ri<.84){float an=h2(floor(vec2(atan(i.y,i.x)*10.,ri*2.4))+3.),f=smoothstep(.84,.25,ri);E=vec3(.11,.082,.088);L=mix(vec3(.13,.075,.055),vec3(.52,.32,.17),clamp(f*.55+an*.6-.14,0.,1.));if(ri>.75){L*=.4;E*=.5;}}
-    float x2=i.x/mix(.66,.7,olh.w),hh=mix(.075,.54,olh.w)*pow(max(1.-x2*x2,0.),mix(.75,.42,olh.w));
+    float x2=i.x/mix(.66,.7,olh.w),hh=mix(.13,.54,olh.w)*pow(max(1.-x2*x2,0.),mix(.75,.42,olh.w));
     if(abs(i.y+.05*i.x*i.x)<hh){E=vec3(.006,.006,.01);L=vec3(.012);pu=1.;gl=bri*smoothstep(.5,.0,ri)*olh.w*.5;}
     // sombra da pálpebra em cima do globo
     ger*=mix(.35,1.,smoothstep(0.,.3,yt-hv.y));}}}
