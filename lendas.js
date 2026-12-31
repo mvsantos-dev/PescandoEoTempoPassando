@@ -134,5 +134,5 @@ const LENDAS=(()=>{
   forca={id,o:{e:l.rota?5:l.e,i:0,ok:true,b:1}};tp=4;ATALHO.vai(l.e===0?{regiao:'baia',hora:9,clima:'limpo'}:{regiao:ENVS[forca.o.e].id,hora:7,mes:9,clima:'limpo'});
   if(l.casa){const p=ponto(l,0);if(p)l.e?NAV.poe(p[0]-20,p[1]+4,Math.atan2(20,-4)):NAV.poe(p[0]-11,p[1]+9,Math.atan2(11,-9))}return true}
  const url=new URLSearchParams(location.search).get('lenda');if(url){let n=0;const v=()=>{if(!FP.ok||!TERRA.on&&n++<160){setTimeout(v,250);return}if(!testa(url))console.warn('Histórias:',L.map(l=>l.id).join(' '))};setTimeout(v,700)}
- Object.defineProperty(nucleo,'passa',{get:()=>passa});return Object.assign(nucleo,{mora,fugiu,pegou,soltou,frase,passo,quer,fotografa,retrato,tela,testa,esta,ponto})})();
+ Object.defineProperty(nucleo,'passa',{get:()=>passa});return Object.assign(nucleo,{mora,fugiu,pegou,soltou,frase,passo,quer,fotografa,retrato,tela,testa,esta,ponto,prova(id,q){forca=id?{id,o:q}:null;tp=30}})})();
 if(typeof module!='undefined')module.exports=LENDAS;

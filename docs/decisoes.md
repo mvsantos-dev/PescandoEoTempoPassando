@@ -76,3 +76,7 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Sonar: os naufrágios e as posições são inventados, e a aba Achados diz isso. Dois são sítios fechados, só para olhar.
 - Mistério: cinco cenas novas ficaram fora da conta dos 48, com agenda própria. Elas esperam o mesmo descanso das outras (`RITMO.livre`).
 - Catação fora da baía: ligada quando os barcos a motor passaram a andar. Barco grande alcança a pedra com um gancho comprido (ajuste do jogo).
+- Experimentos: os quatro rodam como saída pronta, em sessão à parte, com o mesmo equipamento para todos. As ajudas de cada pessoa continuam valendo.
+- Experimentos: no A os oito peixes chegam na mesma ordem nas duas versões, e siri, galho e isca comida ficam desligados, senão a comparação mudaria com a sorte.
+- Experimentos: no C a carga e as 240 moedas do frete são só da sessão. O caminho por dentro é um pouco mais longo e mais calmo; o de fora é mais curto e tem mais onda.
+- Experimentos: no D os quatro destinos pagam igual de propósito. O jogo normal continua vendendo como antes.

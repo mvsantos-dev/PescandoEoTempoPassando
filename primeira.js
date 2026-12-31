@@ -364,6 +364,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(G.raio&&S.clarao>.5){const R=G.raio,q=proj([Math.sin(R.a)*900,430/Math.sqrt(R.km),Math.cos(R.a)*900]),b=proj([Math.sin(R.a)*900,TERRA.on?Math.max(2,1.2+900*TERRA.relevo(R.a,900)):2,Math.cos(R.a)*900]);if(q&&b&&sky.fl>.12){let x=q[0],y=q[1];const n=9,w=R.km<2.5?2:1;for(let i=1;i<=n;i++){const X=q[0]+(b[0]-q[0])*i/n+(i<n?(h01(R.x*99+i)-.5)*(b[1]-q[1])*.22:0),Y=q[1]+(b[1]-q[1])*i/n;pline(x,y,X,Y,'#f4f6ff',0,w);if(i==3||i==5)pline(X,Y,X+(h01(R.x*7+i)-.5)*(b[1]-q[1])*.5,Y+(b[1]-q[1])*.22,'#c9d2f0',0,1);x=X;y=Y}}}
   SIN.saltos(proj,height,sh);
   aves(sh,shd,nv);
+  if(typeof PROVAS!='undefined'&&PROVAS.desenha)PROVAS.desenha(proj,g,W,H,height);
   // peixe na superfície
   let lp2=null;if(PESCA.ativa){if(PESCA.I){const q=proj([lu[0],lu[1]+.04,lu[2]]);if(q)PESCA.boia(q,sh)}}else if(un){lp2=proj([lu[0],lu[1]+.04,lu[2]]);if(G.st=='fight'&&lp2){const f=G.f,m=clamp(f.L/26,.5,3.4)*1.25,pz=lp2[3]/lp2[2]*m;
     if(G.F.jump>0){const s=sprite(f.sp,f.L,f.sh)[Math.floor(G.t*12)%4].cv,h=Math.sin((1-G.F.jump/.9)*Math.PI),k=pz/s.width*1.15;g.save();g.beginPath();g.rect(0,0,W,lp2[1]+1);g.clip();g.translate(lp2[0],lp2[1]-h*lp2[3]/lp2[2]*(1.1+m*.35));g.scale((G.F.side||1),1);g.rotate(-.9+(.9-G.F.jump)*2);g.drawImage(s,-s.width*k/2,-s.height*k/2,s.width*k,s.height*k);g.restore()}

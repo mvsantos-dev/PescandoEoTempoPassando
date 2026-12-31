@@ -23,23 +23,25 @@ const SAIDAS=(()=>{
  // ---------- Registro ----------
  const le=()=>{try{const l=JSON.parse(localStorage.getItem(KT));return Array.isArray(l)?l:[]}catch(e){return[]}},grava=l=>{try{localStorage.setItem(KT,JSON.stringify(l.slice(-30)))}catch(e){}};
  const anota=(k,x)=>{if(O&&O.ev.length<600)O.ev.push([Math.round(O.t),k,...(x?[x]:[])])};
- function fecha(){if(!O||O.gravou)return;O.gravou=1;const n=k=>O.ev.filter(e=>e[1]==k).length,l=le();l.push({id:O.s.id,v:O.c.fixo?1:2,d:Date.now(),t:Math.round(O.t),arremessos:n('lance'),contatos:n('contato'),peixes:n('pegou'),perdas:n('perdeu'),dois:Math.round(RITMO.A.dois),convites:n('viu'),carga:O.carga||null,ev:O.ev});grava(l)}
+ function fecha(){if(!O||O.gravou)return;O.gravou=1;const n=k=>O.ev.filter(e=>e[1]==k).length,l=le();l.push({id:O.s.id,v:O.v,d:Date.now(),t:Math.round(O.t),arremessos:n('lance'),contatos:n('contato'),peixes:n('pegou'),perdas:n('perdeu'),dois:Math.round(RITMO.A.dois),convites:n('viu'),carga:O.carga||null,...(O.x?{x:O.x}:{}),ev:O.ev});grava(l)}
 
  // ---------- Ligação com o boletim ----------
- function entra(c){fecha();O=c.saida&&POR[c.saida]?{s:POR[c.saida],c,t:0,ev:[],pr:0,fx:0}:null;S.saida=RITMO.nova(c.env,S.spot,S.coins);RITMO.zera();RITMO.teto=c.teto||'';RITMO.fixo=c.fixo||0;RITMO.ao=O?anota:null}
- function pronta(){if(O&&!O.pr){O.pr=1;O.s.pronta&&O.s.pronta(O)}}
+ function entra(c){fecha();if(O&&O.s.prova)PROVAS.sai();O=c.saida&&POR[c.saida]?{s:POR[c.saida],c,v:c.vs||2,t:0,ev:[],pr:0,fx:0}:null;S.saida=RITMO.nova(c.env,S.spot,S.coins);RITMO.zera();RITMO.teto=c.teto||'';RITMO.fixo=c.fixo||0;RITMO.ao=O?anota:null}
+ function pronta(){if(O&&!O.pr){O.pr=1;if(O.s.prova)PROVAS.entra(O);O.s.pronta&&O.s.pronta(O)}}
  function passo(dt){if(!O||!O.pr||G.modal)return;O.t+=dt;O.s.passo&&O.s.passo(O,dt);
   // versão de comparação: um convite a cada 5 minutos, haja o que houver. Na outra, o mesmo convite espera a pessoa acabar
   if(!O.c.teto&&O.t>=(O.fx+1)*300){if(O.c.fixo||RITMO.livre('m')){O.fx++;convida()}}
   const f=O.t>O.s.min*60;if(f&&!O.passou){O.passou=1;$('#encerra').textContent='Encerrar (já deu '+O.s.min+' min)'}}
  function convida(){if(CENAS.ativas.some(o=>o.e.d.tam!='p'))return;const cx=CENAS.contexto(),l=EVENTOS.LISTA.filter(e=>e.tam=='m'&&e.h&&e.onde.includes(S.env)&&e.quando(cx));if(l.length)CENAS.chama(l[(O.fx*7+O.c.semente)%l.length].id)}
- const nota=()=>{if(!O)return[];const l=[O.s.nota?O.s.nota(O):'',...RITMO.resumo(S.saida,'',kgT).slice(0,2)],p=RITMO.pista(S.saida);if(p)l.push(p);return l};
- function sai(){fecha();O=null;RITMO.teto='';RITMO.fixo=0;RITMO.ao=null;RITMO.zera()}
+ const nota=()=>{if(!O)return[];const l=[O.s.nota?O.s.nota(O):''];if(O.s.so)return l;l.push(...RITMO.resumo(S.saida,'',kgT).slice(0,2));const p=RITMO.pista(S.saida);if(p)l.push(p);return l};
+ function sai(){fecha();if(O&&O.s.prova)PROVAS.sai();O=null;RITMO.teto='';RITMO.fixo=0;RITMO.ao=null;RITMO.zera()}
 
  // ---------- Telas ----------
- function vai(s){SND.click();BOLETIM.sai({assist:1,...s.c,saida:s.id,nome:s.n,fixo:ver==1?1:0})}
- function lista(B){B.append(el('p','','<b>Saídas prontas</b><br>Uma pescaria inteira, com começo e fim. Termine quando quiser: o tempo é só uma ideia.'));for(const s of L)row(show(icon(s.id=='frente'?'onda':s.id=='cafe'?'cafe':'boia'),4),'<b>'+s.n+', '+s.min+' min</b><p>'+s.x+'</p>','Sair',()=>vai(s),false,false,true);
-  const l=le();row(show(icon('album'),4),'<b>Para comparar</b><p>'+['Versão 2.','Versão 1.'][ver]+' As duas versões mudam só a hora em que o mar oferece coisas. Jogue uma, depois a outra, e veja qual foi melhor.</p>','Mudar',()=>{ver=ver?0:1;SND.click();render()});
+ function vai(s){SND.click();BOLETIM.sai({assist:1,...s.c,saida:s.id,nome:s.n,vs:ver==1?1:2,fixo:ver==1&&!s.prova?1:0})}
+ function junta(s){L.push(s);POR[s.id]=s}
+ function lista(B){B.append(el('p','','<b>Saídas prontas</b><br>Uma pescaria inteira, com começo e fim. Termine quando quiser: o tempo é só uma ideia.'));const uma=s=>row(show(icon(s.id=='frente'?'onda':s.id=='cafe'?'cafe':'boia'),4),'<b>'+s.n+', '+s.min+' min</b><p>'+s.x+'</p>','Sair',()=>vai(s),false,false,true);L.filter(s=>!s.prova).forEach(uma);
+  B.append(el('p','','<b>Quatro experimentos</b><br>Pescarias curtas para comparar dois jeitos de fazer a mesma coisa. O equipamento é igual para todo mundo.'));L.filter(s=>s.prova).forEach(uma);
+  const l=le();row(show(icon('album'),4),'<b>Para comparar</b><p>'+['Versão 2.','Versão 1.'][ver]+' Vale para todas as saídas acima. Mar, peixe e pagamento são iguais, e uma coisa só muda. Jogue uma, depois a outra, e veja qual foi melhor.</p>','Mudar',()=>{ver=ver?0:1;SND.click();render()});
   if(l.length){row(show(icon('album'),4),'<b>Registro: '+l.length+(l.length>1?' saídas':' saída')+'</b><p>Fica só neste aparelho. Copie para mandar a alguém.</p>','Copiar',async e=>{const b=e.target;try{await navigator.clipboard.writeText(JSON.stringify(l));b.textContent='Copiado'}catch(x){b.textContent='Não deu para copiar'}})}}
  function planos(B){B.append(el('p','','<b>A saída de hoje</b><br>Se quiser, diga o que procura. Muda só de quanto em quanto tempo o mar chama.'));RITMO.INT.forEach((p,i)=>row(show(icon(['mapa','cafe','boia','onda'][i]),4),'<b>'+p.n+'</b><p>'+p.x+'</p>',S.plano==i?'Em uso':'Escolher',()=>{S.plano=i;RITMO.int=i;SND.click();save();render()},S.plano==i,S.plano==i))}
  function linha(){if(BOLETIM.P)return;row(show(icon('album'),4),'<b>Parar por hoje</b><p>Mostra como foi a pescaria. O progresso já está guardado, sempre.</p>','Ver',()=>{SND.click();save();G.modal='saida';render()})}
@@ -49,5 +51,5 @@ const SAIDAS=(()=>{
   B.append(el('p','','Está tudo guardado. Pode fechar quando quiser: nada se perde por parar, e o mar espera do mesmo jeito.'));
   const b=(t,k,f)=>{const e=el('button',k,t);e.onclick=f;e.style.marginRight='8px';B.append(e)};b('Continuar pescando','go',()=>{SND.click();close_()});b('Voltar à tela inicial','',()=>{save();location.reload()})}
  // ?saida=cafe | pedras | frente   &versao=1 começa direto
- {const q=new URLSearchParams(location.search),s=POR[q.get('saida')];if(s){let n=0;const v=()=>{if(!FP.ok||!s.c.env&&BAIA.pronto!==false&&!TERRA.on&&n++<160){setTimeout(v,250);return}if(!$('#start').hidden)$('#play').onclick();ver=q.get('versao')=='1'?1:0;vai(s)};setTimeout(v,600)}}
- return{entra,pronta,passo,nota,sai,lista,planos,linha,tela,vai,L,POR,le,get O(){return O}}})();
+ {const q=new URLSearchParams(location.search);if(q.get('saida')){let n=0,s;const v=()=>{if(!(s=POR[q.get('saida')]))return;if(!FP.ok||!s.c.env&&BAIA.pronto!==false&&!TERRA.on&&n++<160){setTimeout(v,250);return}if(!$('#start').hidden)$('#play').onclick();ver=q.get('versao')=='1'?1:0;vai(s)};setTimeout(v,600)}}
+ return{entra,pronta,passo,nota,sai,lista,planos,linha,tela,vai,junta,anota,L,POR,le,get O(){return O}}})();

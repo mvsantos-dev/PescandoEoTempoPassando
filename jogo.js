@@ -313,6 +313,7 @@ function render(){const B=$('#body'),id=G.modal,ti=$('#stt');const sc=B.scrollTo
  else if(id=='boletim')BOLETIM.mostra(B,ti);
  else if(id=='passeio')BOLETIM.fimTela(B,ti);
  else if(id=='saida')SAIDAS.tela(B,ti);
+ else if(id=='prova')PROVAS.tela(B,ti);
  else if(id=='album')VIDA.album(B,ti);
  else if(id=='aquario'){const got=tankGot();ti.textContent='Aquário: '+S.tank.length+' de '+S.cap;const c=mk(200,92);c.style.cssText='width:100%;height:auto;box-shadow:0 0 0 3px var(--k)';c.id='tank';B.append(c);tankInit();
   row(show(icon('moeda'),4),'<b>'+fmt(got)+' moedas dos visitantes</b><p>Rende '+tankInc().toLocaleString('pt-BR',{maximumFractionDigits:1})+' por minuto, até 2 horas acumuladas, mesmo com o jogo fechado.</p>','Coletar',()=>{S.coins+=got;S.tt=Date.now();SND.coin();save();render()},got<1,false,true);
