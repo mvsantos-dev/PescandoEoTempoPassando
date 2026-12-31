@@ -61,6 +61,7 @@ const PINGUIM=(()=>{
  C.naRede=function*(b,o){const{c,L}=b,q=o.em;F.solta(b);F.naPose(b,3);b.preso=1;b.fk=3;b.fd=b.fe=[-.8,0,-.6];c.k=5;c.kv=26;c.incl=.3;c.p=.1;c.r=.3;for(let t=0;;t+=DT){const[x,y,z]=q.rede();c.px=x;c.pz=z;c.dy=y;yield}};
 
  // ---------- O barco da equipe ----------
+ // As orientações lidas (R3 Animal, Iema) são para pinguim na areia: não tocar, nada de gelo, chamar a equipe. Buscar o fraco na água, de barco, é ideia do jogo.
  // Aberto, com faixa laranja e caixa de transporte a bordo. Desenho próprio, sem nome nem marca. l: de que lado está o puçá; p: 0 parado, 1 rede na água, 2 rede no alto, 3 braço levantado, 4 rede a meio caminho
  const na=p=>p==1||p==2||p==4;
  function barco(k,l,p){const est=[[-2.5,.92],[-1.4,1],[.8,.98],[1.9,.66],[2.6,.2],[2.75,.04]],s=z=>z>.8?(z-.8)*.17:0,lado=(y0,y1,a,b,cor)=>{for(let i=0;i<est.length-1;i++){const[z,u]=est[i],[w,v]=est[i+1];for(const q of[-1,1])k.quad([q*u*a,y0+s(z)*(y0>.3?1:.3),z],[q*v*a,y0+s(w)*(y0>.3?1:.3),w],[q*v*b,y1+s(w),w],[q*u*b,y1+s(z),z],cor)}};
@@ -113,7 +114,7 @@ const PINGUIM=(()=>{
   pesca:{k:[1,1.1,1.3,1.35,1.25],so:pred,x:2.6}},{
   ini(o){chama(o,PIN);if(o.bem===undefined)o.bem=rd()<.5;o.l=rd()<.5?1:-1;o.R0=5.4;o.forca=1;o.foge=0;o.medo=0;o.vx=o.vz=0;o.lugar=lugarBem(o);o.fura=b=>{for(let i=0;i<3;i++)SIN.salto(o.x+rd(-.9,.9),o.z+rd(-.9,.9));gotas(o.x,o.z,8,2.4);SIN.espuma(o.x,o.z,rd(.3,.6),1.4,.85);o.golpe=.5;ouve(o.x,o.z,d=>SND.tapa(vol(d,14)*.28))};if(CLIMA.ja('F')<.2&&S.hour<9.5)CLIMA.evento('neblina',{d:75,f:.36})},
   f:[o=>{if(!roda(o))return;o.bo=[];const n=o.bem?7:6,x=o.x+Math.cos(o.az)*o.l*3,z=o.z-Math.sin(o.az)*o.l*3;
-    for(let i=0;i<n;i++){const a=i*2.4,r=.55*Math.sqrt(i)+.1,p=bicho(o,PIN,{x:x+Math.sin(a)*r*1.5,z:z+Math.cos(a)*r*1.5,rumo:rd(6.28),fundo:1.7,escala:rd(1.05,1.23)});if(p){o.bo.push(p);p.c.vel=.4;p.nada(p.E[H],.3,1.7)}}
+    for(let i=0;i<n;i++){const a=i*2.4,r=.55*Math.sqrt(i)+.1,p=bicho(o,PIN,{x:x+Math.sin(a)*r*1.5,z:z+Math.cos(a)*r*1.5,rumo:rd(6.28),fundo:1.7,escala:rd(1.05,1.23)});if(p){o.bo.push(p);p.so=i>0;p.c.vel=.4;p.nada(p.E[H],.3,1.7)}}// so: o bando paga uma observação só
     depois(.4,()=>chamaDe(x,z));depois(8.2,()=>chamaDe(x,z));o.bo.forEach((p,i)=>depois(5+i*.22,()=>vivo(p)&&o.i<1&&p.faz('pousa',{baixo:.25,t:60})))},
    null,o=>{if(sky.night<.5)o.av=aves(o,3,o.x,o.z,{r:5,alt:7})},
    // o bando vai embora saltando, todos para o mesmo lado, e não passa por baixo do barco
@@ -148,7 +149,7 @@ const PINGUIM=(()=>{
  const posto=o=>{const a=CENAS.kit.olhar();let m=a,v=1e9;for(const k of[.55,-.55,.75,-.75,.3,-.3,0,1.2,-1.2]){const p=junto(a+k,3.2),n=dist(...p)+(cabe(...p)?0:99)+(visto(...p)?0:14)+Math.abs(k)+(Math.abs(gira(a+k-rumo(o.x,o.z)))<.4?2:0);if(n<v){v=n;m=a+k}}return m};
  // o fraco aparece rio acima da corrente, para passar devagar diante do barco
  function surge(o){const p=junto(o.as=posto(o),3.2),v=Math.hypot(V.cx,V.cz),k=v>.01?.09/v:0;o.vx=k?V.cx*k:.09;o.vz=V.cz*k;let x=p[0],z=p[1];for(const T of[52,40,28,14,0]){x=p[0]-o.vx*T;z=p[1]-o.vz*T;if(cabe(x,z)&&BICHOS.doCasco(x,z)>3)break}
-  const h=rumo(x,z)+PI/2;o.s=bicho(o,PIN,{x,z,rumo:h,fundo:.5,escala:1.2});if(!o.s){o.nao=1;return}o.s.faz('fraco',{em:o,h})}
+  const h=rumo(x,z)+PI/2;o.s=bicho(o,PIN,{x,z,rumo:h,fundo:.5,escala:1.2});if(!o.s){o.nao=1;return}o.s.so=1;o.s.faz('fraco',{em:o,h})}
  // onde o que está bem aparece da próxima vez: em volta do barco, mais perto se a pessoa estiver quieta
  const lugarBem=o=>n=>{for(let k=0;k<12;k++){const az=o.as+rd(-.45,.45)*(1+k*.15),p=junto(az,n?mi(6.5,2.4,CENAS.quieto)+rd(0,1.4):3);if(cabe(...p))return p}return[o.s.E[X],o.s.E[Z]]};
  function bem(o,dt,i,u,mexe){const b=o.s,d=BICHOS.doCasco(b.E[X],b.E[Z]);if(o.foi)return;if(b.nome!='esperto'&&i>2)b.faz('esperto',{em:o});
@@ -169,7 +170,7 @@ const PINGUIM=(()=>{
  // Semanas depois, na mesma época, o grupo solto passa pelo barco. Só para quem avisou, e uma vez
  const VOLTA={id:'pinguins-de-volta',n:'O grupo de volta ao mar',tam:'p',s:[10,16,18,8,8],onde:[7,0],pesca:{k:1}};
  const daVolta={ini(o){chama(o,PIN)},f:[o=>{const v=CENAS.kit.olhar();o.az=posto({x:OFF.x-Math.sin(v)*9,z:OFF.z-Math.cos(v)*9});[o.x,o.z]=junto(o.az,4);if(!cabe(o.x,o.z)){o.nao=1;return}o.l=rd()<.5?1:-1;let h=0,ok=0;for(let k=0;k<14&&!ok;k++){h=o.az+o.l*PI/2+rd(-.3,.3);o.l*=-1;ok=[-34,-24,-14,14,28].every(u=>cabe(o.x+Math.sin(h)*u,o.z+Math.cos(h)*u))}if(!ok){o.nao=1;return}o.h=h;o.bo=[];
-    for(let i=0;i<7;i++){const s=-34-i*1.5,w=(i%3-1)*1.5,p=bicho(o,PIN,{x:o.x+Math.sin(h)*s+Math.cos(h)*w,z:o.z+Math.cos(h)*s-Math.sin(h)*w,rumo:h,fundo:.9,escala:rd(1.05,1.23)});if(p){p.i=i;p.faz('viaja',{rumo:h,vel:3.2,t:24,pula:.55});o.bo.push(p)}}depois(1,()=>chamaDe(o.x-Math.sin(h)*34,o.z-Math.cos(h)*34))},null,null,null,null],
+    for(let i=0;i<7;i++){const s=-34-i*1.5,w=(i%3-1)*1.5,p=bicho(o,PIN,{x:o.x+Math.sin(h)*s+Math.cos(h)*w,z:o.z+Math.cos(h)*s-Math.sin(h)*w,rumo:h,fundo:.9,escala:rd(1.05,1.23)});if(p){p.i=i;p.so=i>0;p.faz('viaja',{rumo:h,vel:3.2,t:24,pula:.55});o.bo.push(p)}}depois(1,()=>chamaDe(o.x-Math.sin(h)*34,o.z-Math.cos(h)*34))},null,null,null,null],
   // param todos perto do barco, como na primeira manhã, um zurra, e mergulham juntos
   p(o,dt,i){if(!o.bo)return;deriva(dt);o.x+=V.vx*dt;o.z+=V.vz*dt;const S_=Math.sin(o.h),C_=Math.cos(o.h);for(const b of o.bo)if(vivo(b)&&!b.parou&&b.modo=='nado'&&(b.E[X]-o.x)*S_+(b.E[Z]-o.z)*C_>(3-b.i)*.8-.8){b.parou=1;b.faz('pousa',{t:30,olha:1});if(!o.pa)o.pa=o.t}
    if(!o.pa)return;const t=o.t-o.pa,l=o.bo[3];if(t>4.5&&!o.z1){o.z1=1;if(vivo(l))chamaDe(l.E[X],l.E[Z])}
