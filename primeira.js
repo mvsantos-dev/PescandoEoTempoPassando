@@ -244,7 +244,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(k>.01){if(!pa){pa={nod:EFE.nod,nco:EFE.nco,nog:EFE.nog}}PA.nod[0]=OFF.x+Math.sin(q.rumo)*q.fx;PA.nod[1]=OFF.z+Math.cos(q.rumo)*q.fx;PA.nod[2]=q.raio*1.25;PA.nod[3]=k;PA.nog[0]=q.n>1?-q.lado:0;PA.nog[1]=-1;EFE.nod=PA.nod;EFE.nco=PA.nco;EFE.nog=PA.nog}
   else if(pa){if(EFE.nod==PA.nod)Object.assign(EFE,pa);pa=null}
   // subindo: a água brota embaixo do barco e escorre para os lados da corcova
-  if(q&&q.altura>.15&&q.t<q.cai&&Math.random()<dt*7){const a=rnd(6.283),d=q.morro*rnd(.25,.7),v=rnd(.35,.8);SIN.espuma(OFF.x+Math.sin(a)*d,OFF.z+Math.cos(a)*d,rnd(.25,.6),rnd(2.5,4),.4,{vx:Math.sin(a)*v,vz:Math.cos(a)*v})}
+  if(q&&q.altura>.15&&q.t<q.cai&&Math.random()<dt*13){const a=rnd(6.283),d=q.morro*rnd(.22,.75),v=rnd(.5,1.1);SIN.espuma(OFF.x+Math.sin(a)*d,OFF.z+Math.cos(a)*d,rnd(.4,1),rnd(2.5,4),.7,{vx:Math.sin(a)*v,vz:Math.cos(a)*v})}
   if(!q||!(q.cava>.3))return;
   const r=q.raio,n=Math.min(26,q.cava*r*.9)*(q.fase=='enche'?1.6:1);for(let c=n*dt*8;c>0;c--)if(Math.random()<c){const a=rnd(6.283),d=r*rnd(1.05,1.35),X=Math.sin(q.rumo)*q.fx+Math.sin(a)*d,Z=Math.cos(q.rumo)*q.fx+Math.cos(a)*d,v=rnd(.6,2);pinga([X,height(X,Z)+.05,Z],[-Math.sin(a)*v,rnd(.2,1.1),-Math.cos(a)*v],rnd(.5,1.1))}}
  // ---- luz: nuvem na frente do sol, cortina de chuva e arco-íris
