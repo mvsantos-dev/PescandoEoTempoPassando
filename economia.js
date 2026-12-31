@@ -84,7 +84,8 @@ const ECON=(()=>{
  function pesquisa(s,sp,e,h,boa=2){const c=Math.round(ref(e)*P.obs*P.foto[boa]*poucas(e)*[1,1.15,1.4,1.9,2.6][sp.r]*(sp.modo=='observar'?1.7:1)*gasta(s,'o:'+sp.id,1,h,MO));return c>0?recebe(s,c,'o'):0}
  // bicho grande: L metros, d metros até ele, calma 0 a 1 (CENAS.quieto). Quem anda atrás dele não recebe; perto demais recebe menos
  const respeito=L=>Math.max(9,L*1.1);
- function avista(s,id,L,d,calma,andando,e,h){if(andando||calma<.35)return 0;const c=Math.round(ref(e)*P.gig*(.75+Math.min(1,L/16)*.6)*(.4+.6*calma)*(d<respeito(L)?.6:1)*gasta(s,'g:'+id,1,h,MG));return c>0?recebe(s,c,'o'):0}
+ // bicho com menos de uns 3 m (tartaruga, pinguim, albatroz) rende menos: é bem mais comum e chega perto sozinho
+ function avista(s,id,L,d,calma,andando,e,h){if(andando||calma<.35)return 0;const c=Math.round(ref(e)*P.gig*(.75+Math.min(1,L/16)*.6)*Math.min(1,.15+L*.3)*(.4+.6*calma)*(d<respeito(L)?.6:1)*gasta(s,'g:'+id,1,h,MG));return c>0?recebe(s,c,'o'):0}
  // um grupo da mesma espécie é um avistamento só: quem já rendeu nos últimos 4 minutos, e continua à vista, não rende de novo. m: memória da sessão, t: segundos
 const doBando=(m,id,t)=>{const n=t-(m[id]??-1e9)<240;m[id]=t;return n};
 function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'c:'+id,1,h,MG));return c>0?recebe(s,c,'o'):0}

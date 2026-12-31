@@ -102,7 +102,7 @@ rhincodon-typus|Tubarão-baleia|Rhincodon typus|c|12|17||34000
 carcharodon-carcharias|Tubarão-branco|Carcharodon carcharias|c||6.4||2000
 mobula-birostris|Raia-manta-oceânica|Mobula birostris|l|7.9|9.1|2404|3000
 mola-mola|Peixe-lua|Mola mola|c|3|3.33|2000|2300
-architeuthis-dux|Lula-gigante|Architeuthis dux|c||17.37||220
+architeuthis-dux|Lula-gigante|Architeuthis dux|c||16.76||220
 mesonychoteuthis-hamiltoni|Lula-colossal|Mesonychoteuthis hamiltoni|c||4.2||495
 diomedea-exulans|Albatroz-errante|Diomedea exulans|c||1.35||8.81
 sula-leucogaster|Atobá-pardo|Sula leucogaster|c||0.8||1.8

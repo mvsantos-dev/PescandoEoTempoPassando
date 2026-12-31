@@ -20,10 +20,11 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 | 13 | Vida a bordo | `docs/vida-a-bordo.md` e o resumo abaixo | pronto; ninguém ouviu nem jogou em TV ou celular de verdade |
 | 14 | Lições de 14 jogos: o que elas mudam nas etapas 7 a 13 e os quatro experimentos | `docs/estudo-de-14-jogos.md` e o resumo abaixo | pronto; falta gente jogar o roteiro de `docs/teste-experimentos.md` |
 | 15 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | pronto; os 28 testes passam e cada acontecimento foi montado em todos os lugares dele |
-| 16 | Mais tipos de embarcação | `docs/embarcacoes.md` | estudo pronto; falta escolher quais construir |
+| 16 | Mais tipos de embarcação | `docs/embarcacoes.md` | canoa caiçara e lancha oceânica escolhidas (etapa 20); as outras ficam para depois |
 | 17 | Mais encontros, com climas diferentes | `docs/encontros-climas.md` | estudo pronto; falta escolher quais construir |
-| 18 | Grandes encontros: orcas, baleias, cachalotes, tubarões, lulas, botos e bichos do gelo | `docs/bichos-grandes.md` e o resumo abaixo | em construção |
+| 18 | Grandes encontros: orcas, baleias, cachalotes, tubarões, lulas, botos e bichos do gelo | `docs/bichos-grandes.md` e o resumo abaixo | pronto: 32 cenas; falta o super evento da lula antiga |
 | 19 | Pontos fracos do último resumo: briga, dinheiro, mundo, imagem e as cores dos peixes | resumo abaixo | em andamento |
+| 20 | Pesca, parte 2: corrico, jig, isca viva, peixe pesado que trava, focinhada, varas e linhas com jeito próprio, sonar em seis níveis, canoa e lancha oceânica | `docs/pesca-parte-2/plano.md` | plano pronto; em construção |
 
 ## Etapa 7: a espera, a fisgada e a briga
 

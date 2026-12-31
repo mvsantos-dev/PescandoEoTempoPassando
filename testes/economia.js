@@ -130,6 +130,7 @@ function KQ(){return 1.14}
  {const r=(f,n=1)=>{const s=novo();let c=0;for(let i=0;i<n;i++)c=ECON.recaptura(s,f,5,5);return c};ok('peixe que escapou e voltou rende um registro; o que a pessoa soltou, ou o da história, não',r({n:1})>0&&!r({n:0})&&!r(null)&&!r({n:2,lenda:'curva'})&&r({n:1},5)<r({n:1})*.6,'em '+ENVS[5].n+': '+[1,2,5].map(n=>r({n:1},n)).join(', ')+' na primeira, na segunda e na quinta seguida');
   const s=novo();ok('foto no brilho paga cheio, com o bicho parado paga metade, de relance quase nada',ECON.pesquisa(novo(),SP.robalo,0,5,2)>ECON.pesquisa(novo(),SP.robalo,0,5,1)*1.8&&ECON.pesquisa(novo(),SP.robalo,0,5,1)>ECON.pesquisa(s,SP.robalo,0,5,0)*3)}
  {const m={};ok('um grupo da mesma espécie rende uma vez só, e outra espécie ou outra hora rende de novo',!ECON.doBando(m,'a',10)&&ECON.doBando(m,'a',12)&&ECON.doBando(m,'a',200)&&ECON.doBando(m,'a',430)&&!ECON.doBando(m,'b',430)&&!ECON.doBando(m,'a',700))}
+ ok('tartaruga de 1 m rende perto da metade de um bicho de 8 m, e de 3 m para cima não muda',(()=>{const v=L=>ECON.avista(novo(),'a',L,30,1,false,5,5);return v(1)<v(8)*.5&&v(1)>v(8)*.2&&v(3)>v(8)*.8})());
  ok('quem persegue o bicho não recebe; quem fica longe e quieto recebe mais',ECON.avista(novo(),'a',12,30,1,true,5,5)==0&&ECON.avista(novo(),'a',12,30,.2,false,5,5)==0&&ECON.avista(novo(),'a',12,30,1,false,5,5)>ECON.avista(novo(),'a',12,5,1,false,5,5));
  ok('contrato e resgate nunca pagam menos que antes',ENVS.every((e,i)=>ECON.apoio(120,i)>=120),'120 viram '+[0,4,5,6].map(i=>ECON.apoio(120,i)+' em '+ENVS[i].n).join(', '))}
 
