@@ -214,5 +214,58 @@
  function respinga(o,x,z,D){if(D<62){SIN.anel(x,z,.9,1.2,.8);K.gotas(x,z,D<30?7:4,2.4);if(rd()<.6)SIN.espuma(x,z,rd(.4,.8),rd(1.2,2.2),.85)}else if(rd()<.7)NEVOA.sopra(x,.3,z,{vy:rd(.8,1.6),r:rd(.4,.7),dr:.8,d:rd(.5,.9),a:.8,c:[1,1,1],g:2,ar:.2})}
  function TODOS(){return[1,2,3,4,5,6,7,8,9,10,11,12]}
 
+ // laje de gelo novo, de um palmo: hexágono torto, para encaixar nos vizinhos. A cor de cima vai de cinza-azulado a branco
+ MALHA.lamina=(k,R)=>{const P=(j,y,q)=>{const a=j*PI/3;return[S_(a)*q,y,C_(a)*q]},T=['#cfe2ea','#c2d8e3','#dbe9ef','#c9dde7'];for(let j=0;j<6;j++){const e=(j+1)%6;k.quad(P(j,-.24,.95),P(e,-.24,.95),P(e,.17,.985),P(j,.17,.985),j%2?'#6fa9bf':'#86bccf');k.tri([0,.19,0],P(j,.17,.985),P(e,.17,.985),k.C(T[(j*7+3)%4]),0,[[0,0],[1,0],[1,1]])}};
+ // lasca que solta da laje quando a cabeça passa
+ MALHA.lasca=(k,R)=>{const a=[[-.6,-.5],[.3,-.7],[.75,.05],[.2,.6],[-.55,.45]];for(let j=0;j<5;j++){const p=a[j],q=a[(j+1)%5];k.quad([p[0],-.2,p[1]],[q[0],-.2,q[1]],[q[0],.13,q[1]],[p[0],.13,p[1]],'#79b2c7');k.tri([0,.15,0],[p[0],.13,p[1]],[q[0],.13,q[1]],k.C(j%2?'#e4f0f5':'#d3e5ec'),0,[[0,0],[1,0],[1,1]])}};
+ // a cabeça sobe por dentro do gelo, respira parada e desce no mesmo buraco. x,z: onde fica o respiradouro
+ CENA.fura=function*(b,o){const{E,c,L}=b,h=o.rumo===undefined?E[H]:o.rumo,x=o.x-S_(h)*L*.2,z=o.z-C_(h)*L*.2;F.solta(b);F.naPose(b,3);b.preso=1;c.px=x;c.pz=z;c.h=h;c.r=0;c.p=.5;c.k=1.1;c.kv=.9;c.onda=.3;c.incl=0;c.dy=-L*.34;b.forca=.04;b.frq=.25;if(b.T<.1){E[X]=x;E[Z]=z;E[H]=h;E[P]=.3;E[Y]=-L*.62;b.corta=1;F.zeraRastro(b)}
+  yield*F.esp(o.antes||6);c.kv=1.5;c.dy=-L*.105;c.p=.52;let s=0;for(let t=0;t<(o.t||34);t+=DT){if((s-=DT)<0){s=o.cada||8.5;b.quer=1}c.dy=-L*(.115+.03*S_(t*.74));yield}
+  c.dy=-L*.6;c.p=-.2;c.kv=.6;yield*F.esp(4.5);F.solta(b);F.nadando(b);c.y=-L*.7;c.vel=b.e.v;yield*F.esp(2)};
+
+ // ---------- 5. A baleia-da-groenlândia quebra o gelo ----------
+ // Abril e maio, na migração da primavera: ela racha de baixo gelo de até 18 cm, erguendo-o num calombo, e respira ali. Em 665 passagens com gelo, só 117 baleias foram vistas (George e outros, 1989): por isso o primeiro sopro sai do gelo sem baleia nenhuma.
+ // Pescar no furo é invenção do jogo
+ const deGelo=()=>true;
+ nova({id:'groenlandia-quebra-gelo',n:'A baleia que quebra o gelo',tam:'g',s:[20,24,48,18,40],onde:[15],mes:[4,5],hora:7,h:1.5,arte:'vb balaena-mysticetus',quando:c=>dia(c)&&c.vento<9&&c.mar<1.4,pesca:{k:[.8,.7,.5,1,1.3]}},{
+  ini(o){K.chama(o,'balaena-mysticetus')},
+  f:[o=>{const g=S.boat==4?11:S.boat==3?4:0,R=2.75;if(!K.frente(o,17,19,.45,12))return;o.x+=S_(o.az)*g;o.z+=C_(o.az)*g;o.R=R;o.l=[];o.la=rd()<.5?1:-1;o.medo=0;
+     // o gelo novo sobe à tona e fecha a água: três voltas de lajes, com a beira roída
+     for(let q=-3;q<=3;q++)for(let r=-3;r<=3;r++){if(Math.abs(q+r)>3)continue;const v=Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));if(v==3&&rd()<.3)continue;const x=o.x+R*1.732*(q+r/2),z=o.z+R*1.5*r;if(BICHOS.doCasco(x,z)<3.2||!K.agua(x-OFF.x,z-OFF.z,3))continue;const c=K.coisa(o,'lamina',x,z,{g:PI/3*(rd(6)|0),e:R*rd(.97,1),ey:rd(.8,1.3),y:-.6,raio:.8});o.l.push({c,x,z,v,s:rd(4),dx:0,dz:0,rot:0})}
+     // por onde o calombo anda: entra pela borda do lado e vai até o meio
+     o.cam=[[o.x+C_(o.az)*o.la*15,o.z-S_(o.az)*o.la*15],[o.x,o.z]];o.cb=[...o.cam[0],0]},
+   null,
+   o=>{const a=o.az+PI/2*o.la;o.W=K.bicho(o,'balaena-mysticetus',{x:o.x,z:o.z,rumo:a,fundo:9});o.W.faz('fura',{x:o.x,z:o.z,rumo:a,antes:7.5,t:29});o.fu=0},
+   o=>{o.cb=[o.x,o.z,0];o.sai=0},null],
+  p(o,dt,i,u){if(!o.l)return;const d=K.dist(o.x,o.z),cb=o.cb;let alt=0;
+   // barco batendo no gelo: ela ouve e desiste daqui, vai respirar longe
+   if(i<3&&!o.foi){o.medo=cl(o.medo+(corre(.8)&&d<24?dt/5:-dt/15),0,1.2);if(o.medo>1){o.foi=1;if(o.W)o.W.nada(o.az,3,8);K.depois(4,()=>{if(o.e.i<3)CENAS.diretor.pula(o.e,3)})}}
+   if(!o.foi){
+    if(i==1){// uma fila de calombos baixos que para, estala, e recomeça mais perto
+     const q=u*3,n=Math.min(2,q|0),f=q-n,t=(n+sv(0,.45,f))/3;cb[0]=mi(o.cam[0][0],o.x,t);cb[1]=mi(o.cam[0][1],o.z,t);alt=.6*sv(.3,.6,f)*(1-sv(.82,1,f));if(o.nb!=n&&f>.4){o.nb=n;racha(o,cb[0],cb[1],.55)}}
+    else if(i==2){const t=o.ti;cb[0]=o.x;cb[1]=o.z;
+     // sobe, e o sopro sai pelas frestas antes de aparecer qualquer coisa
+     alt=1*sv(.3,2.6,t)*(1-.45*sv(3.6,4.6,t))+.5*sv(6.4,8,t);alt*=1-.55*sv(9,12,t);if(t>39)alt*=1-sv(39,43,t);
+     if(!o.s1&&t>.9){o.s1=1;racha(o,o.x,o.z,.8)}if(!o.s2&&t>2.7){o.s2=1;soproGelo(o.x,o.z,14);K.ouve(o.x,o.z,v=>SND.sopro(14,K.vol(v,60)))}
+     if(!o.s3&&t>8.2){o.s3=1;racha(o,o.x,o.z,1.1);if(d<40)K.treme('O');FP.oc.solta({x:o.x,z:o.z,H:.28,fr:4,fi:.8});K.gotas(o.x,o.z,22,3.4);for(const q of o.l)if(q.v<1)q.c.longe=.01;for(let k=0;k<13;k++){const a=rd(6.283),r=rd(1.7,3.2);o.la2=o.la2||[];o.la2.push(K.coisa(o,'lasca',o.x+S_(a)*r,o.z+C_(a)*r,{g:rd(6),e:rd(.6,1.4),ey:rd(.7,1.4),tomba:rd(-.3,.3),vx:S_(a)*rd(.05,.2),vz:C_(a)*rd(.05,.2),vg:rd(-.2,.2),mole:1}))}}
+     o.fu=sv(7.6,9.2,t);if(rd()<dt*.35)racha(o,o.x+rd(-6,6),o.z+rd(-6,6),.3)}
+    else if(i==3){// segue por baixo: o calombo atravessa a outra metade, e o último sopro sai já em água aberta
+     const t=sv(0,.8,u);cb[0]=mi(o.x,o.x-(o.cam[0][0]-o.x)*1.25,t);cb[1]=mi(o.z,o.z-(o.cam[0][1]-o.z)*1.25,t);alt=.5*sv(.05,.2,u)*(1-sv(.6,.8,u));if(!o.s4&&u>.3){o.s4=1;racha(o,cb[0],cb[1],.4)}
+     if(!o.s5&&u>.72&&o.W&&!o.W.fim){o.s5=1;const a=o.az-PI/2*o.la,X_=o.x+S_(a)*26,Z_=o.z+C_(a)*26,b=o.W;b.E[X]=X_;b.E[Z]=Z_;b.E[Y]=-8;b.E[H]=a;b.corta=1;F.zeraRastro(b);b.respira({rumo:a,vel:1.6,cauda:1,depois:6})}}}
+   // cada laje sente o calombo pela distância e deita para fora dele; as do meio abrem o furo
+   const sobe=i<1?sv(.1,.95,u):i>3?1-.0*u:1;o.nw=((o.nw||0)+1)%4;for(const[jj,q]of o.l.entries()){const c=q.c,x=q.x+q.dx-cb[0],z=q.z+q.dz-cb[1],r2=x*x+z*z,b=alt*Math.exp(-r2/15),sx=-2*x/15*b+(q.ix||0),sz=-2*z/15*b+(q.iz||0),k=C_(c.g),s=S_(c.g);c.tomba=-Math.atan(sx*k-sz*s)+q.rot*k;c.pe=sx*s+sz*k+q.rot*s;
+     const w=q.v<1?1:q.v<2?.5:.1,ab=(o.fu||0)*w*(i>3?1-.35*sv(.3,1,u):1),a=q.v?Math.atan2(q.x-o.x,q.z-o.z):o.az+PI/2;q.dx=S_(a)*ab*(q.v?2:4.6);q.dz=C_(a)*ab*(q.v?2:4.6);c.x=q.x+q.dx;c.z=q.z+q.dz;if(q.wy===undefined||(jj&3)==o.nw){const w=FP.agua(c.x-OFF.x,c.z-OFF.z);q.wy=w.y;q.ix=w.ix;q.iz=w.iz}c.y=q.wy+b+(sobe-1)*.5-(q.v<1?ab*.12:0);if(q.v<1)q.rot=ab*.3}
+   if(o.la2)for(const c of o.la2){c.y=FP.height(c.x-OFF.x,c.z-OFF.z);c.tomba*=1-dt*.3;const k=1-dt*.12;c.vx*=k;c.vz*=k}
+   if(o.fu>.5)K.mancha(o,o.x,o.z,3.4,o.fu,[.01,.04,.07,.5]);
+   // o furo: água preta, bolha, e peixe que veio atrás do ar e da luz
+   if(o.fu>.9){if(rd()<dt*(i>2?1.6:3)){const a=rd(6.283),r=rd(1.8);SIN.bolhas(o.x+S_(a)*r,o.z+C_(a)*r,rd(.2,.6),.8)}
+    if(i>2&&PESCA.I&&!PESCA.B&&Math.hypot(PESCA.I.x+OFF.x-o.x,PESCA.I.z+OFF.z-o.z)<3.6){o.pe=(o.pe||0)+dt;if(o.pe>3){o.pe=-6;if(rd()<.8)morde(deGelo)}}}},
+  // linha embaixo da laje prende na quina do gelo; no furo corre livre
+  enrosca:(o,x,z)=>o.l&&Math.hypot(x-o.x,z-o.z)>4&&o.l.some(q=>Math.hypot(q.c.x-x,q.c.z-z)<2.2)?.35:0});
+ // estalo com lasca e pó de gelo
+ function racha(o,x,z,f){K.ouve(x,z,d=>{SND.gelo(K.vol(d,34)*Math.min(1,f*1.2)*(f>.7?K.alto():1));if(d<45&&f>.7)SND.madeira&&SND.oco&&SND.oco(K.vol(d,18)*.25,0)});for(let k=0;k<8*f+2;k++){const a=rd(6.283),r=rd(1.8);NEVOA.sopra(x+S_(a)*r,.3,z+C_(a)*r,{vx:S_(a)*.6,vz:C_(a)*.6,vy:rd(.5,1.8)*f,r:rd(.12,.3),dr:.5,d:rd(.6,1.3),a:.6,c:[.96,.98,1],g:1.6,ar:.4})}K.gotas(x,z,6*f|0,2.4)}
+ // o sopro em V sem baleia: sai baixo, pelas frestas
+ function soproGelo(x,z,n){for(let k=0;k<n*4;k++){const l=k%2?1:-1,v=rd(2.6,6.4);NEVOA.sopra(x+l*.25+rd(-.3,.3),.5,z+rd(-.3,.3),{vx:l*rd(.5,1.3),vz:rd(-.3,.3),vy:v,r:rd(.3,.55),dr:rd(.6,1.1),d:rd(1.8,3.4),a:.92,c:[.97,.98,1],g:1.3,ar:.35})}}
+
  function mi(a,b,t){return a+(b-a)*t}
 })();
