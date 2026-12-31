@@ -115,7 +115,8 @@
    // juntam-se e as orcas aparecem do outro lado
    o=>{o.w.forEach((b,i)=>{b.mudo=1;b.faz('posto',{em:()=>o.q.lugar(o,i),vel:i?2.6:2})});const a=o.fila?o.g+PI+.5:o.az+rd(-.4,.4);o.k=[];for(let i=0;i<3;i++){const l=i%2?1:-1,b=K.bicho(o,ORCA,{x:o.x+Math.sin(a)*(46+i*5)+Math.cos(a)*(i-1)*6,z:o.z+Math.cos(a)*(46+i*5)-Math.sin(a)*(i-1)*6,rumo:a+PI,fundo:1.4,escala:[1.02,.84,.8][i]});if(!b)continue;o.k.push(b);b.faz('rodeia',{em:o,r:17.5+i*2,lado:l,vel:2.7,perto:()=>(o.fila?9:15)+o.nk*7,costas:o.fila?()=>o.g:null,aoVirar:b=>o.q.virou(o,b)})}o.tv=5},
    null,
-   o=>{if(o.abriu)return;const a=o.sai=K.rumo(o.x,o.z)+rd(-.5,.5);o.k.sort((a,b)=>K.dist(a.E[X],a.E[Z])-K.dist(b.E[X],b.E[Z])).forEach((b,i)=>{b.entra=0;K.depois(i*3.5,()=>{if(bem(b)){if(!i)b.faz('espia',{quanto:.3,t:4});else b.faz('respira',{rumo:a,vel:4})}})})},
+   // a que está mais perto olha antes de ir, se houver água livre para ficar de pé fora do casco
+   o=>{if(o.abriu)return;const a=o.sai=K.rumo(o.x,o.z)+rd(-.5,.5);o.k.sort((a,b)=>K.dist(a.E[X],a.E[Z])-K.dist(b.E[X],b.E[Z])).forEach((b,i)=>{b.entra=0;K.depois(i*3.5,()=>{if(bem(b)){if(!i&&BICHOS.doCasco(b.E[X],b.E[Z])>b.L)b.faz('espia',{quanto:.3,t:4});else b.faz('respira',{rumo:a,vel:4})}})})},
    o=>{if(o.abriu)return;o.k.forEach(b=>b.some());o.vai=[]}],
   // onde cada um fica: em fila, ombro com ombro e filhote no meio, ou em roda com as cabeças para dentro
   lugar(o,i){if(!i)return o.fila?[o.x-Math.sin(o.g)*2.5,o.z-Math.cos(o.g)*2.5,o.g]:[o.x,o.z,o.g+1];if(o.fila){const l=(i-2.5)*4.3+(i>2?1:-1)*.5;return[o.x+Math.cos(o.g)*l,o.z-Math.sin(o.g)*l,o.g+(i-2.5)*.05]}const a=o.g+i*PI/2+.35,r=2.6+o.w[i].L*.375;return[o.x+Math.sin(a)*r,o.z+Math.cos(a)*r,a+PI]},
