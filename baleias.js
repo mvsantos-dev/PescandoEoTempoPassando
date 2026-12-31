@@ -4,7 +4,7 @@
  const PI=Math.PI,{rd,cl,gira,leva}=GRANDES,F=BICHOS._.fer,JU='megaptera-novaeangliae',LINHA=['sink','nibble','bite'],{CENA}=BICHOS._,{DT}=F;
  const pick=l=>l[Math.random()*l.length|0],sv=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
  // o peixe miúdo que vive em cardume em cada lugar
- const MIUDO={9:'sardinella-aurita',12:'sardinops-melanostictus',13:'sardinops-melanostictus',14:'clupea-harengus',15:'clupea-harengus'},pula=(x,z)=>SIN.salto(x,z,SP[MIUDO[S.env]]||SP['sardinella-brasiliensis']||SP.sardinha);
+ const MIUDO={9:'sardinella-aurita',12:'sardinops-melanostictus',13:'sardinops-melanostictus',14:'clupea-harengus',15:'clupea-harengus'},pula=(x,z)=>BICHOS.doCasco(x,z)>.35&&SIN.salto(x,z,SP[MIUDO[S.env]]||SP['sardinella-brasiliensis']||SP.sardinha,rd(.22,.33));
  // peixe miúdo fervendo, com os saltos da espécie certa
  const ferve=(K,x,z,r,k,dt,peixe=0)=>{K.ferve(x,z,r,k,dt,0);if(k>0&&K.dist(x,z)<90&&Math.random()<k*dt*(5+r*7)*peixe){const a=rd(6.283),q=r*Math.sqrt(Math.random());pula(x+Math.sin(a)*q,z+Math.cos(a)*q)}};
  // quanto o barco anda por vontade da pessoa. No bote só vale com os remos na mão: a onda sozinha já o empurra
@@ -103,7 +103,7 @@
    o=>{SND.cala=.9;const K=o.kit,b3=B3[S.boat],saiu=o.p&&Math.hypot(OFF.x-o.p[0],OFF.z-o.p[1])>7+b3.b;let l=Math.sin(K.olhar()-FP.st.yaw)<0?-1:1,x,z,h;o.lado=l;
      if(saiu){[x,z]=o.p;h=K.rumo(x,z)+PI-.8*l;o.saiu=1}else{const f=cl(b3.eye[2]+(S.boat>2?2.5:1.3),b3.za*.6,b3.zf*.55);[x,z]=doBarco(l*(hbf(b3,f)+3.6),f);if(anda()>.6)[x,z]=doBarco(l*3,b3.za-8);h=K.rumo(x,z)+PI-l*rd(.95,1.2)}
      if(!K.agua(x-OFF.x,z-OFF.z,18)){o.nada=1;o.e.s[2]=6;return}
-     o.x=x;o.z=z;const b=o.b2=K.bicho(o,JU,{x,z,rumo:h,fundo:16,escala:.97});o.tw=4.2;if(b)b.faz('engole',{jeito:'pe',x,z,rumo:h,quanto:.36,boca:.68,espera:o.tw});o.morro=FP.oc.solta({tipo:3,x,z,H:0,r0:4.5,dura:30})},
+     o.x=x;o.z=z;const b=o.b2=K.bicho(o,JU,{x,z,rumo:h,fundo:16,escala:.97});o.tw=4.2;if(b)b.faz('engole',{jeito:'pe',x,z,rumo:h,quanto:.36,boca:.68,espera:o.tw,recua:-1.2});o.morro=FP.oc.solta({tipo:3,x,z,H:0,r0:4.5,dura:30})},
    o=>{const K=o.kit;if(o.av)o.av.merg=.25;if(o.b2)tonto(o,o.x,o.z,7,6,K);
      // ela respira logo ali e o bafo passa por cima
      const a=K.rumo(o.x,o.z)+rd(-.4,.4),p=K.pelo(o,a,borda(a)+rd(13,17));K.depois(7,()=>{if(o.e.fim||!K.agua(p[0]-OFF.x,p[1]-OFF.z,8))return;const b=K.bicho(o,JU,{x:p[0],z:p[1],rumo:a+PI/2*o.lado,fundo:5});if(b)b.respira({rumo:a+PI/2*o.lado,cauda:1})})},

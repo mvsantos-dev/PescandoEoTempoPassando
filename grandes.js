@@ -9,12 +9,12 @@ const GRANDES=(()=>{
  // ---------- Movimentos novos ----------
  // Mesmas regras de CENA (bichos.js): a receita anda um passo da física por vez e só diz o que quer
  const solta=b=>{F.solta(b);F.nadando(b)},onde=()=>_.barco();
- // sobe de boca aberta e engole na superfície. jeito 'pe' (de baixo para cima, jubarte), 'lado' (deitada, azul e fin; lado:-1 rola para a esquerda, com a barriga à direita dela; tira: eixo do corpo abaixo da água, em alturas do corpo), 'frente' (rasante, Bryde e sei). x,z: onde a boca fecha
+ // sobe de boca aberta e engole na superfície. jeito 'pe' (de baixo para cima, jubarte; recua: nadadeiras para trás, em radianos, para não encostar em quem está perto), 'lado' (deitada, azul e fin; lado:-1 rola para a esquerda, com a barriga à direita dela; tira: eixo do corpo abaixo da água, em alturas do corpo), 'frente' (rasante, Bryde e sei). x,z: onde a boca fecha
  CENA.engole=function*(b,o){const{E,c,e,L}=b,j=o.jeito||'pe',x=o.x===undefined?E[X]+Math.sin(E[H])*L:o.x,z=o.z===undefined?E[Z]+Math.cos(E[H])*L:o.z,ab=o.boca||.62;solta(b);b.preso=1;let t=0;
   if(j=='pe'){const h=o.rumo===undefined?E[H]:o.rumo;
    // espera embaixo do lugar, já apontada para cima
    F.apoia(b,3);b.modo='pose';b.vy=0;c.px=x;c.pz=z;c.p=1.28;c.r=o.rola||0;c.k=1.4;c.onda=.6;c.incl=0;if(!b.vis||b.T<.05){E[X]=x;E[Z]=z;E[H]=h;E[P]=1.2;E[Y]=-L*1.05;b.corta=1;F.zeraRastro(b)}c.dy=-L*.8;c.kv=1.6;b.forca=.3;b.frq=.5;yield*F.esp(o.espera||.6);
-   F.marca(1,x,z,L*.08,2.2,{c:L*.06,h:.3});b.boca=ab;const q=o.quanto||.3;c.dy=L*(q-.375)*1.05;c.kv=2.6;c.k=2.2;b.fd=[-.1,0,-.5];b.fe=b.fd;let rom=0;
+   F.marca(1,x,z,L*.08,2.2,{c:L*.06,h:.3});b.boca=ab;const q=o.quanto||.3;c.dy=L*(q-.375)*1.05;c.kv=2.6;c.k=2.2;b.fd=[-.1,0,o.recua||-.5];b.fe=b.fd;let rom=0;
    while(t<4.2){t+=DT;if(!rom&&b.nx[1]>b.ha[0]+L*.02){rom=1;F.pancada(x,z,E[H],L*.22,b.wn[2]*1.2,3.4,.3);F.avisa('aoRomper','romper',{b,x,z,v:3.4,ang:75,t:_.T,boca:1})}if(t>1.5)b.papo=1;if(t>2.1)b.boca=Math.max(.05,b.boca-DT*.5);if(rom&&rd()<DT*22){const a=rd(6.283),r=b.wn[2]*1.3;F.gota(2,x+Math.sin(a)*r,b.nx[4]+L*.05,z+Math.cos(a)*r,Math.sin(a)*1.1,rd(.2,1),Math.cos(a)*1.1,rd(.6,1.3),.1,.35)}yield}
    // a água escorre pelas barbas e ela afunda de volta
    b.boca=.05;c.kv=.8;c.k=.7;c.p=.75;c.dy=-L*.55;for(t=0;t<3.4;t+=DT){if(rd()<DT*(t<2?26:6)){const l=rd()<.5?1:-1,i=rd()<.5?0:3;F.gota(rd()<.5?2:0,b.nx[i]+Math.cos(E[H])*l*b.wn[1],b.nx[i+1],b.nx[i+2]-Math.sin(E[H])*l*b.wn[1],Math.cos(E[H])*l*rd(.4,1.3),rd(-.4,.5),-Math.sin(E[H])*l*rd(.4,1.3),rd(.6,1.3),.1,.3)}yield}solta(b);c.vel=e.v;c.pit=-.45;c.y=-L*.7;yield*F.esp(1.6);c.pit=null;return}

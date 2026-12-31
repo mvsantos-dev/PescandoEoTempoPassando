@@ -363,7 +363,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(G.hs){const x=Math.sin(G.hs.az)*G.hs.d,z=Math.cos(G.hs.az)*G.hs.d;for(let i=0;i<3;i++)if(Math.sin(G.t*5+i*2.1)>.72){const X=x+Math.sin(i*4+Math.floor(G.t*1.3))*1.6,Z=z+Math.cos(i*3+Math.floor(G.t*1.1))*1.6,q=proj([X,height(X,Z)+.05,Z]);if(q){px(q[0]-2,q[1],'#ffffff',4,1);px(q[0]-1,q[1]-2,sh('#cfe6ee'),2,2)}}}
   // raio: um risco quebrado no lado do temporal, por um instante
   if(G.raio&&S.clarao>.5){const R=G.raio,q=proj([Math.sin(R.a)*900,430/Math.sqrt(R.km),Math.cos(R.a)*900]),b=proj([Math.sin(R.a)*900,TERRA.on?Math.max(2,1.2+900*TERRA.relevo(R.a,900)):2,Math.cos(R.a)*900]);if(q&&b&&sky.fl>.12){let x=q[0],y=q[1];const n=9,w=R.km<2.5?2:1;for(let i=1;i<=n;i++){const X=q[0]+(b[0]-q[0])*i/n+(i<n?(h01(R.x*99+i)-.5)*(b[1]-q[1])*.22:0),Y=q[1]+(b[1]-q[1])*i/n;pline(x,y,X,Y,'#f4f6ff',0,w);if(i==3||i==5)pline(X,Y,X+(h01(R.x*7+i)-.5)*(b[1]-q[1])*.5,Y+(b[1]-q[1])*.22,'#c9d2f0',0,1);x=X;y=Y}}}
-  SIN.saltos(proj,height,sh);
+  SIN.saltos(proj,height,sh,G.remoto?null:atras);
   aves(sh,shd,nv);
   if(typeof PROVAS!='undefined'&&PROVAS.desenha)PROVAS.desenha(proj,g,W,H,height);
   // peixe na superfície
@@ -374,7 +374,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
    else if(lp2&&G.st!='fight'){const b=Math.max(2,Math.round(lp2[3]/lp2[2]*.09)),dn=G.st=='bite'?b*(G.bw-G.nt<.12?1.2:3.4):G.st=='nibble'?(G.nj>0?b*1.3:(Math.sin(G.t*22)>0?b*.5:0)):0;if(G.st=='nibble')lp2[0]+=Math.sin(G.t*31)*b*.22;if(dn<b*3){g.save();g.beginPath();g.rect(0,0,W,lp2[1]+1);g.clip();px(lp2[0]-b,lp2[1]-b*2+dn,sh('#ff5d4a'),b*2,b);px(lp2[0]-b,lp2[1]-b+dn,sh('#ffffff'),b*2,Math.max(1,b-dn*.5));px(lp2[0],lp2[1]-b*3+dn,sh('#ffd23f'),Math.max(1,b*.3),b);g.restore()}}}
   g.restore();
   // gotas no ar
-  for(const p of fpP){const q=proj(p.p);if(q)px(q[0],q[1],p.l<.3?sh('#a9ccd8'):sh('#f2fbff'),clamp(q[3]/q[2]*.035,1,4),clamp(q[3]/q[2]*.045,1,5))}
+  for(const p of fpP){const q=proj(p.p);if(q&&(G.remoto||!atras(p.p)))px(q[0],q[1],p.l<.3?sh('#a9ccd8'):sh('#f2fbff'),clamp(q[3]/q[2]*.035,1,4),clamp(q[3]/q[2]*.045,1,5))}
   // brilho da lanterna
   if(sky.night>.1&&!G.remoto){const q=proj(lp);if(q){g.globalCompositeOperation='lighter';const R=clamp(q[3]/q[2]*.5,6,90),v=nm_?clamp(Math.max(Math.abs(q[0]-nm_[0])-nm_[2],nm_[1]-nm_[3]-q[1])/R,0,1):1;// lampião atrás do peixe ou da mão não brilha na frente deles
    for(const[k,a]of[[1,.08],[.55,.12],[.22,.3]]){g.fillStyle='rgba(255,196,104,'+a*v*sky.night*(.92+.08*Math.sin(G.t*9))+')';g.beginPath();g.arc(q[0],q[1],R*k,0,7);g.fill()}g.globalCompositeOperation='source-over'}}
@@ -404,6 +404,8 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  const LIMPIDO={baia:2,mangue:1.5,lago:5,rio:1,costa:7,norte:7,japao:8};// metros até a luz cair a um terço. Ajuste do jogo
  // o casco está na frente? Acompanha o raio do olho até o ponto e olha onde ele cruza a altura da borda
  function tapa(p){const b=B3[S.boat],o=[0,st.y*bal,0],e=mt(Rb,V.sub(eye,o)),q=mt(Rb,V.sub(p,o));let z=q[2],x=0;for(let i=0;i<3;i++){const h=shf(b,clamp(z,b.za,b.zf)),k=clamp((e[1]-h)/Math.max(.01,e[1]-q[1]),0,1);x=e[0]+(q[0]-e[0])*k;z=e[2]+(q[2]-e[2])*k}return z>b.za&&z<b.zf&&Math.abs(x)<hbf(b,z)+.03}
+ // fora do barco e escondido pela borda: peixe que salta, gota e ave rente à água não passam na frente do convés
+ function atras(p){const b=B3[S.boat],q=mt(Rb,V.sub(p,[0,st.y*bal,0]));return!(q[2]>b.za&&q[2]<b.zf&&Math.abs(q[0])<hbf(b,q[2]))&&tapa(p)}
  function dentro(p){const y=agua(p[0],p[2]).y,d=y-p[1];if(!(d>.02))return null;const D=Math.hypot(p[0]-eye[0],p[2]-eye[2]),h=Math.max(.2,eye[1]-y);let r=.75,ca=1,cw=1;for(let i=0;i<3;i++){const t=D/(h+d*r);ca=1/Math.sqrt(1+t*t);cw=Math.sqrt(1-(1-ca*ca)/1.777);r=ca/(1.333*cw)}const a=[p[0],y-d*r,p[2]];return[a,G.remoto||tapa(a)?0:(1-.02-.98*Math.pow(1-ca,5))*Math.exp(-(d+d/cw)/(2*(LIMPIDO[E.id]||14)))*(1-.7*sky.night)]}
  let foc=null;function focus(){foc=BORDO.foco();if(foc||G.st=='menu'||G.modal||NAMAO.on)return;const b=B3[S.boat],tch=G.touch,cx=tch?W/2:clamp(G.mx??W/2,0,W),cy=tch?H*.5:clamp(G.my??H/2,0,H);let best=(tch?.3:.15)*Math.min(W,H)+6;const sy=bal,cand=(w,o)=>{const q=(PESCA.marca(o.k)||BORDO.marca(o.k))&&!BORDO.tapado(o.k)&&proj(w);if(!q)return;const d=Math.min(Math.hypot(q[0]-cx,q[1]-cy),o.k=='item'?Math.hypot(q[0]-W/2,q[1]-H/2)*1.15:1e9);if(d<best){best=d;foc={...o,x:q[0],y:q[1]}}};
   if(HIDRO.onde&&!G.remoto){const p=HIDRO.onde;cand(casco([p[0],p[1]+.1,p[2]]),{k:'hidrofone'})}
@@ -411,7 +413,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(!G.remoto)for(const o of FLOATS.list){const d=Math.hypot(o.x-eye[0],o.z-eye[2]);if(d<b.b+4.2+S.boat*.4)cand([o.x,(o.y||0)+.15,o.z],{k:'item',o});else if(d<16){const q=proj([o.x,(o.y||0)+.7,o.z]);if(q&&Math.sin(G.t*5)>-.3){px(q[0]-2,q[1]-6,INK,5,7);px(q[0]-1,q[1]-5,'#ffd23f',3,3);px(q[0],q[1]-2,'#ffd23f',1,2)}}}
   if(foc){const x=foc.x,y=foc.y,r=9+Math.sin(G.t*6),c='#ffd23f';for(const[a,e]of[[-1,-1],[1,-1],[-1,1],[1,1]]){px(x+a*r-(a>0?3:0),y+e*r,c,4,1);px(x+a*r,y+e*r-(e>0?3:0),c,1,4)}}}
  // aves pequenas e peixes-voadores dos acontecimentos: poucos pontos, sem malha
- function aves(sh,shd,nv){for(const b of[...CENAS.aves(),...CENARIO.aves()]){const q=proj([b.x,b.y,b.z]);if(!q||q[2]<1||nv(q[2])>.93)continue;const w=clamp(q[3]/q[2]*b.asa,1.6,60),e=Math.max(1,Math.round(w*.16)),c=shd(b.cor,q[2]),d=shd(b.ponta,q[2]);if(b.fe){px(q[0]-e/2,q[1]-w*.7,c,e,Math.ceil(w*1.2));px(q[0]-e,q[1]-w*.6,d,e*2,e);continue}
+ function aves(sh,shd,nv){for(const b of[...CENAS.aves(),...CENARIO.aves()]){const q=proj([b.x,b.y,b.z]);if(!q||q[2]<1||nv(q[2])>.93||b.y<3&&!G.remoto&&atras([b.x,b.y,b.z]))continue;const w=clamp(q[3]/q[2]*b.asa,1.6,60),e=Math.max(1,Math.round(w*.16)),c=shd(b.cor,q[2]),d=shd(b.ponta,q[2]);if(b.fe){px(q[0]-e/2,q[1]-w*.7,c,e,Math.ceil(w*1.2));px(q[0]-e,q[1]-w*.6,d,e*2,e);continue}
    for(let k=0;k<=w;k+=e){const y=q[1]-k*(b.f*.5+.12)+Math.pow(k/w,2)*w*.3,o=k>w*.68?d:c;px(q[0]-k,y,o,e,e);px(q[0]+k,y,o,e,e)}px(q[0]-e,q[1]-e*.5,c,e*2,Math.max(1,e*1.4))}
   for(const f of CENAS.voadores()){const q=proj([f.x,f.y,f.z]),r=proj([f.x-Math.sin(f.h)*.32,f.y-.02,f.z-Math.cos(f.h)*.32]);if(!q||!r)continue;const s=q[3]/q[2],w=Math.max(1,s*.05);pline(r[0],r[1],q[0],q[1],sh('#4d7f9e'),0,Math.ceil(w));px(q[0]-w*.5,q[1]+w*.2,sh('#dfeef2'),w,Math.max(1,w*.5));const a=s*.2,t=Math.sin(f.f*3)*.15;for(let k=1;k<=a;k+=Math.ceil(w))for(const l of[-1,1])px(q[0]+(r[0]-q[0])*.35+l*k,q[1]-k*(.35+t),sh('#a9cede'),Math.ceil(w),Math.max(1,w*.8))}}
  function perf(dt){
