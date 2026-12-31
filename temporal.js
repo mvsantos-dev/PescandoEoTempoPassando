@@ -55,13 +55,14 @@ const TEMPORAL=(()=>{
  function passo(h){if(!e)return;h0=h;agenda(h);if(e.l.length)e.l=e.l.filter(t=>h<t.tc+t.p)}
 
  // ---------- O que uma tempestade faz num lugar ----------
+ // No ciclone, cen é o rumo até o centro e seg o rumo de onde vem a segunda parede; ao e lat, em raios do vento máximo: quanto o centro já passou (negativo: ainda vem) e a que distância ele passa
  // Vento de Holland: sobe até o raio do vento máximo e cai devagar para fora. No olho, quase nada
  // OLHO: quanto o vento despenca da parede para dentro. Com 0,6 ele caía devagar e a calma durava 50 s; assim passa de 80 s sem mexer no relógio. Ajuste do jogo
  const OLHO=2.5;
  const perfil=(r,rm,B)=>{const x=Math.pow(rm/Math.max(r,1),B);return Math.sqrt(x*Math.exp(1-x))};
  // onda junto da tempestade e longe dela: Sam tinha 40,5 m/s e ondas acima de 14,2 m, aqui 40 m/s dão 10 m de altura significativa. ajuste do jogo
  const onda=(t,r)=>t.k2=='baixa'?.28*t.vm*Math.pow(420/(420+r),.8):.25*t.vm*Math.pow(130/(130+r),.72);
- const r0={vx:0,vz:0,vm:0,k:0,V:0,D:0,R:0,N:0,T:0,F:0,P:0,I:0,raj:0,h:0,t:12,d:0,fase:'',quem:null,dist:1e9,cen:0,cort:null,ban:null};
+ const r0={vx:0,vz:0,vm:0,k:0,V:0,D:0,R:0,N:0,T:0,F:0,P:0,I:0,raj:0,h:0,t:12,d:0,fase:'',quem:null,dist:1e9,cen:0,seg:0,ao:0,lat:0,cort:null,ban:null};
  function sopro(i,h,o={}){const q={...r0},[la,lo]=ONDE[i],nor=la<0?-1:1,dentro=i==2||i==3;let qual=0;
   for(const t of e?e.l:[]){const b=POR[t.b],f=vida(t,h);if(f<.02)continue;t.k2=b.k;const er=o.er?o.er*(t.er+t.e2*.4):0,p=rota(t,h+er),[x,y]=km(ate(la,lo,p),o.km),r=Math.hypot(x,y),vm=t.vm*f;
    if(b.k=='frente'){// uma linha comprida: conta a distância até ela, de frente. Antes esquenta e venta de norte; depois vira para o sul, esfria e a ondulação chega
@@ -82,7 +83,7 @@ const TEMPORAL=(()=>{
     if(ci&&u<1.3){// de dentro, a parede dá a volta inteira e é mais alta do lado que está mais perto. Ela só some quando já está em cima
      const m=Math.min(.46,u*.75);q.ban={x:-Math.sin(a)*m,z:-Math.cos(a)*m,alt:.44+.2*sv(.45,.85,u),f:f*(1-sv(.95,1.3,u))}}
     if(!ci||u>.95)pinta(q,a,.07+.4*(1-sv(1.5,ci?12:4,u)),f*(1-sv(ci?13:3.4,ci?24:6.5,u))*sv(.8,1.4,u));
-    if(k>qual||r<q.dist&&ci){qual=Math.max(k,qual);q.fase=ci?(olho>.5?'olho':u<1.6?'parede':u<9?'faixa':'longe'):u<1.4?'em cima':u<4?'perto':'longe';q.quem=t;q.dist=r;q.cen=a}
+    if(k>qual||r<q.dist&&ci){qual=Math.max(k,qual);q.fase=ci?(olho>.5?'olho':u<1.6?'parede':u<9?'faixa':'longe'):u<1.4?'em cima':u<4?'perto':'longe';q.quem=t;q.dist=r;q.cen=a;q.seg=volta(p[2]+PI);q.ao=(x*Math.sin(p[2])+y*Math.cos(p[2]))/rm;q.lat=Math.abs(x*Math.cos(p[2])-y*Math.sin(p[2]))/rm}
     // a ondulação que chega agora saiu de lá faz tempo: anda metade da velocidade da crista. Duas voltas acham a hora da partida
     let te=h,T=12,rr=r,aa=a,ff=f;for(let n=0;n<3;n++){const p2=rota(t,te+er),[x2,y2]=km(ate(la,lo,p2),o.km);rr=Math.hypot(x2,y2);aa=Math.atan2(x2,y2);ff=vida(t,te);T=lim(4.1*Math.sqrt(.25*t.vm*Math.max(ff,.2)),9,17.5);te=h-rr/(1.5613*T/2*3.6)}
     const H=onda({...t,vm:t.vm*ff},rr);if(H>q.h){q.h=H;q.t=T;q.d=aa}}}
@@ -107,7 +108,7 @@ const TEMPORAL=(()=>{
  // Solta no mundo, uma hora de tempestade dura 14 s e a calma do olho passaria em 20 e poucos. Com a pessoa lá dentro só a tempestade anda mais devagar, para a calma durar perto de CALMA segundos; parede e faixas ficam
  // como eram, e o relógio do mundo (gelo, covo, contratos) não muda. As sessões têm relógio próprio (boletim.js). CALMO: até onde vai a calma, em raios do vento máximo. Ajuste do jogo
  const CALMA=76,CALMO=.48;
- function demora(dh,dt){const t=agora.quem;if(!t||mudo||t.x=='sessao'||POR[t.b].k!='ciclone'||!(dh>0&&dh<.5))return;const u=agora.dist/t.rm;if(u<1)t.tc+=dh*(1-lim(2*CALMO*t.rm/t.v*dt/dh/CALMA,.05,1))*(1-sv(.55,1,u))}
+ function demora(dh,dt){const t=agora.quem;if(!t||mudo||t.x=='sessao'||POR[t.b].k!='ciclone'||!(dh>0&&dh<.5))return;const u=agora.dist/t.rm,c=CALMO*Math.sqrt(1-Math.min(.9,(agora.lat/.56)**2));if(u<1)t.tc+=dh*(1-lim(2*c*t.rm/t.v*dt/dh/CALMA,.05,1))*(1-sv(.55,1,u))*(1-sv(.42,.55,agora.lat))}
  // Chamado pelo clima a cada passo dele. a: {N,V,D,R,F,I,T,P} que o clima ia usar. Devolve se tem tempestade grande por cima (o clima para de sortear a dele)
  let mapaXZ=()=>[0,0],hora=null;const usa=(a,dt)=>{if(hora){const h=hora();demora(h-h0,dt);passo(h)}anda(dt);const m=mudo?{...r0}:sopro(aqui,h0,{km:desl}),p=mapaXZ(),c=perto(p[0],p[1]);agora=m;local=c.ban;
   if(m.k>.01||m.N>.02){const k=m.k,vx=Math.sin(a.D)*a.V*(1-k)+Math.sin(m.D)*m.V,vz=Math.cos(a.D)*a.V*(1-k)+Math.cos(m.D)*m.V;a.V=Math.hypot(vx,vz);a.D=Math.atan2(vx,vz);a.R=Math.max(a.R*(1-k*.6),m.R);a.N=Math.max(a.N*(m.fase=='olho'?.2:1),m.N);if(m.cort)a.cort=m.cort;a.T=Math.max(a.T*(1-k*.5),m.T);a.P=Math.min(a.P,m.P);a.I=Math.max(a.I,m.I);a.F=Math.max(a.F*(1-k),m.R*.35);a.raj=m.raj}

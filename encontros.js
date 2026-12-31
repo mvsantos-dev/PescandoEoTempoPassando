@@ -142,15 +142,15 @@ const ENCONTROS=(()=>{
  let MISSAO=null;
 
  // ---------- Dentro do olho ----------
- // Vale em qualquer travessia (missão, tempestade livre, cena ou furacão do mundo). s vai de -1 (parede que passou) a 1 (a que vem): sai da distância até o centro, não de um relógio.
+ // Vale em qualquer travessia (missão, tempestade livre, cena ou furacão do mundo). s vai de -1 (parede que passou) a 1 (a que vem): sai do lugar da pessoa dentro do olho, não de um relógio: vale passando fora do meio e também para quem abre o jogo já lá dentro.
  // Primeiro o rugido se afasta e tudo cala; o céu abre, o mar continua grande e bate de frente, e as aves cansadas descem. Depois o rugido nasce do outro lado, sobe, e as aves vão embora antes do vento. Ajuste do jogo
  let vivo=null;const suave=t=>t*t*(3-2*t);
  // onde uma ave cansada pousa: no veículo sem gente, em cima dele; no barco da pessoa, no bico da proa e na borda
  const pouso=()=>{if(G.remoto)return[[0,1.12,2.4],[-.2,.52,1.35],[.17,.52,.95],[.24,1.64,.28],[-.16,.5,-1.7]];const b=B3[S.boat];return[[.95,0],[.68,1],[.6,-1],[.4,1],[.34,-1]].map(([k,l])=>{const z=b.zm+(b.zf-b.zm)*k;return[l*hbf(b,z)*.97,shf(b,z)+.03,z]})};
  function acabaOlho(){if(!vivo)return;const v=vivo;vivo=null;SND.cala=0;CENAS.fora.k=0;if(v.av)K().solta(v.av)}
  function vive(dt){const q=TEMPORAL.agora,t=q.quem,u=t&&q.dist/t.rm;if(!t||t.vm*q.dist==0||u>1.15||TEMPORAL.POR[t.b].k!='ciclone'){acabaOlho();return}
-  if(vivo&&vivo.t!=t)acabaOlho();if(!vivo){if(u>.98)return;vivo={t,seg:q.cen,p:[],n:0,r:4,b:0,g:0}}
-  const v=vivo,{ouve,agua,vol,aves}=K(),fora=CENAS.fora,s=v.s=-u*Math.cos(q.cen-v.seg),X=Math.sin(v.seg),Z=Math.cos(v.seg),lado=d=>[OFF.x+X*d,OFF.z+Z*d];
+  if(vivo&&vivo.t!=t)acabaOlho();if(!vivo){if(u>.98||q.lat>.5)return;vivo={t,seg:q.seg,p:[],n:0,r:4,b:0,g:0}}
+  const v=vivo,{ouve,agua,vol,aves}=K(),fora=CENAS.fora,s=v.s=clamp(q.ao/Math.sqrt(1-Math.min(.6,q.lat*q.lat)),-1.2,1.2),X=Math.sin(v.seg),Z=Math.cos(v.seg),lado=d=>[OFF.x+X*d,OFF.z+Z*d];
   SND.cala=.8*sv(-.66,-.34,s)*(1-sv(.06,.36,s));
   // a parede que vai e a que vem, cada uma do seu lado
   const a=1-sv(-.85,-.22,s),b=sv(.12,.92,s);if(a>.02)SND.laco('ronco:vai',a*.55,...lado(-26));if(b>.02){SND.laco('ronco:vem',b*.95,...lado(26));SND.laco('fole:vem',b*b*.7,...lado(26));if(!v.dito&&b>.12){v.dito=1;typeof LEGENDA!='undefined'&&LEGENDA.diz('rugido crescendo',...lado(60))}}
@@ -185,10 +185,11 @@ const ENCONTROS=(()=>{
  // exposição por vontade própria: contrato de mar severo ou ter ficado em mar aberto acima de 3 m
  const exposto=c=>!!(C&&SEVERO.includes(C.t))||c.mar>3;
  function passo(dt){if(G.st=='menu'||!FP.ok){acabaOlho();return}if(CENAS.kit)vive(dt);if((acc+=dt)<.5)return;const h=acc;acc=0;const c=CENAS.contexto(),D=CENAS.diretor;if(!D)return;contrato(h,c);
-  // o que a tempestade do mundo deixa: ondulação por mais de meio dia, onde ela passou
-  const t=TEMPORAL.agora;if(t.k>.35&&t.V>15&&!G.prova){forte=Math.max(forte,Math.hypot(t.h,MAR.m.H));mor={e:S.env,d:t.d}}else if(forte&&t.V<9){S.res={e:mor.e,a:ja()+rd(20,34),h:+clamp(forte*.55,1.6,3.4).toFixed(2),d:+mor.d.toFixed(2)};forte=0}
+  // o que a tempestade do mundo deixa: ondulação por mais de meio dia, onde ela passou. O vento também cai dentro do olho, mas lá ela ainda não acabou
+  const olho=vivo||TEMPORAL.agora.fase=='olho';
+  const t=TEMPORAL.agora;if(t.k>.35&&t.V>15&&!G.prova){forte=Math.max(forte,Math.hypot(t.h,MAR.m.H));mor={e:S.env,d:t.d}}else if(forte&&t.V<9&&!olho){S.res={e:mor.e,a:ja()+rd(20,34),h:+clamp(forte*.55,1.6,3.4).toFixed(2),d:+mor.d.toFixed(2)};forte=0}
   if(S.res&&ja()>S.res.a)S.res=null;
-  if(c.ocupado)return;if(c.folga!==false){A.f=Math.max(0,A.f-h);A.l-=h*(c.vezes||1)}A.a+=h;A.m+=h;c.anom=A.a>14400&&exposto(c);
+  if(c.ocupado||olho)return;if(c.folga!==false){A.f=Math.max(0,A.f-h);A.l-=h*(c.vezes||1)}A.a+=h;A.m+=h;c.anom=A.a>14400&&exposto(c);
   const livre=!D.ativos.some(e=>e.d.tam!='p')&&!CENAS.visita&&!c.briga&&(!c.cabe||c.cabe('p'));if(!livre)return;
   if(C&&C.e==S.env&&C.enc&&!C.foi&&(C.esp-=h)<0&&pode(C.enc,c)){C.foi=1;chama(C.enc);return}
   if(S.res&&S.res.e==S.env&&!S.res.v&&pode('ressaca',c)){S.res.v=1;chama('ressaca');return}
