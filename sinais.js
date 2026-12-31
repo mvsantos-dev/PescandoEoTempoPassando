@@ -50,11 +50,12 @@ precision highp float;in vec3 p;in vec2 q;in vec4 i;${P}out vec2 uv;out vec4 f;v
  function prepara(x){ctx0=x;const{gl,prog,PROJ}=x;pr=prog(VS(PROJ),FS(x.comum));va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);let o=0;for(const[n,s]of[['p',3],['q',2],['i',4]]){const l=gl.getAttribLocation(pr.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,36,o)}o+=s*4}gl.bindVertexArray(null)}
  // malha de 2x2 por marca, colada na altura da onda
  const G3=[-1,0,1],T3=[];for(let j=0;j<2;j++)for(let i=0;i<2;i++){const a=j*3+i;T3.push(a,a+3,a+1,a+1,a+3,a+4)}
- let buf=new Float32Array(0);
- function desenha(x,U,eye){if(ctx0!=x)prepara(x);const{gl,set}=x,T=[...sombras(),...L],V=[];
-  for(const m of T){const X=m.x-OFF.x,Z=m.z-OFF.z,D=Math.hypot(X-eye[0],Z-eye[2]);if(D>95)continue;const co=Math.cos(m.giro),si=Math.sin(m.giro),P=[],sobe=.012+D*.0022,vida=clamp(m.t/m.d,0,1),al=m.k==SOMBRA&&m.d<1e8||m.k==MEDUSA?m.a*Math.min(1,Math.sin(vida*Math.PI)*2.2):m.k==LUZ?m.a*(m.cinza?Math.sin(vida*Math.PI):1-vida)*Math.min(1,m.t*9):m.k>LUZ?m.a*Math.min(1,m.t*.5,(m.d-m.t)*.5):m.a,k=m.cinza?m.k+.25:m.k;
-   for(const j of G3)for(const i of G3){const u=i*m.r,v=j*m.r*m.along,px=X+u*co-v*si,pz=Z+u*si+v*co;P.push([px,FP.height(px,pz)+sobe,pz,i,j,k,vida,al*clamp(1.4-D/80,0,1),m.k==SOMBRA?m.t:m.k==REDE?m.t:m.giro])}
-   for(const t of T3)V.push(...P[t])}
-  if(!V.length)return;if(buf.length<V.length)buf=new Float32Array(V.length*2);buf.set(V);
-  set(pr,U);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,V.length),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,V.length/9);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
+ // escrito direto numa lista que só cresce: num acontecimento com cem marcas, criar listas a cada quadro pesava na TV
+ let buf=new Float32Array(216*32);const P9=new Float64Array(27);
+ function desenha(x,U,eye){if(ctx0!=x)prepara(x);const{gl,set}=x,S_=sombras(),ns=S_.length,nt=ns+L.length;if(buf.length<nt*216)buf=new Float32Array(nt*216*2);let n=0;
+  for(let q=0;q<nt;q++){const m=q<ns?S_[q]:L[q-ns],X=m.x-OFF.x,Z=m.z-OFF.z,D=Math.hypot(X-eye[0],Z-eye[2]);if(D>95||(X-eye[0])*U.C[6]-eye[1]*U.C[7]+(Z-eye[2])*U.C[8]<-m.r*1.5-3)continue;const co=Math.cos(m.giro),si=Math.sin(m.giro),sobe=.012+D*.0022,vida=clamp(m.t/m.d,0,1),al=(m.k==SOMBRA&&m.d<1e8||m.k==MEDUSA?m.a*Math.min(1,Math.sin(vida*Math.PI)*2.2):m.k==LUZ?m.a*(m.cinza?Math.sin(vida*Math.PI):1-vida)*Math.min(1,m.t*9):m.k>LUZ?m.a*Math.min(1,m.t*.5,(m.d-m.t)*.5):m.a)*clamp(1.4-D/80,0,1),k=m.cinza?m.k+.25:m.k,w=m.k==SOMBRA||m.k==REDE?m.t:m.giro;
+   if(al<=0)continue;for(let j=0;j<9;j++){const u=G3[j%3]*m.r,v=G3[j/3|0]*m.r*m.along,a=X+u*co-v*si,b=Z+u*si+v*co;P9[j*3]=a;P9[j*3+1]=FP.height(a,b)+sobe;P9[j*3+2]=b}
+   for(let i=0;i<24;i++){const j=T3[i];buf[n]=P9[j*3];buf[n+1]=P9[j*3+1];buf[n+2]=P9[j*3+2];buf[n+3]=G3[j%3];buf[n+4]=G3[j/3|0];buf[n+5]=k;buf[n+6]=vida;buf[n+7]=al;buf[n+8]=w;n+=9}}
+  if(!n)return;
+  set(pr,U);gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,n),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,n/9);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
  return{poe,anel,bolhas,espuma,redemoinho,salto,saltos,step,desenha,limpa(){L=[]},get lista(){return L},ANEL,SOMBRA,REDE,ESPUMA,BOLHAS,MEDUSA,LUZ,ALGA,PEIXE,REDEP}})();
