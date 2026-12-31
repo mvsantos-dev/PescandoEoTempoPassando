@@ -299,7 +299,7 @@ void main(){float m=c.a*255.;vec3 s=p*v_gi.zwz,q=vira(s)+o,l=normalize(n.xyz*2.-
   for(const{p,g}of g3)if(!(p.fino&&U.esp[0]>0&&FP.leve)&&ve(p.x-OFF.x,p.z-OFF.z,g.R))um(g,[p.x-OFF.x,p.boia?0:-h,p.z-OFF.z],[0,1,1,1]);
   for(const m of L.moveis){const g=mm[m.malha];if(!g)continue;const X=m.x-OFF.x,Z=m.z-OFF.z,e=m.e||1;if(m.perto&&Math.hypot(X,Z)>m.perto||!ve(X,Z,g.R*e))continue;um(g,[X,m.y,Z],[Math.sin(m.g),Math.cos(m.g),e,m.ey||(e>1?1+(e-1)*.06:1)],m.y)}
   gl.bindVertexArray(null);info.n=n;info.tri=Math.round(tri);return n}
- function desenha(x,U,eye,teto=9){const id=daqui();if(id!=cur||L&&ctx0!=x.gl)troca(x,id);if(!L)return;const leve=typeof FP=='object'&&FP.leve;if(fila.length||faz){trabalha(x.gl,G.st=='menu'?10:pressa>0?Math.max(leve?1.5:3,Math.min(leve?6:9,teto)):leve?1.5:3,leve?.6:1);if(pressa>0)pressa--}info.id=id;info.fila=fila.length+(faz?1:0);x.gl.enable(x.gl.DEPTH_TEST);pinta(x,U,eye)}
+ function desenha(x,U,eye,teto=9){const id=daqui();if(id!=cur||L&&ctx0!=x.gl)troca(x,id);if(!L)return;const leve=typeof FP=='object'&&FP.leve;if(fila.length||faz){trabalha(x.gl,G.st=='menu'?10:Math.max(1.5,Math.min(teto,pressa>0?leve?6:9:leve?1.5:3)),leve?.6:1);if(pressa>0)pressa--}info.id=id;info.fila=fila.length+(faz?1:0);x.gl.enable(x.gl.DEPTH_TEST);pinta(x,U,eye)}
  // o mesmo lugar de cabeça para baixo, para o espelho da água. Não monta nada. Na TV, o mato miúdo (fino) fica de fora
  const espelho=(x,U,eye)=>daqui()==cur?pinta(x,U,eye):0;
 

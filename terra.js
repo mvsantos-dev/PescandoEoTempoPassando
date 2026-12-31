@@ -202,7 +202,7 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
  // trabalha um pouco: ms por quadro
  function trabalha(gl,ms){const t0=performance.now();do{if(!fazendo){if(!fila.length)return;let b=0,bd=1e9;for(let i=0;i<fila.length;i++){const m=fila[i],d=ate(m.l,m.x,m.z)*(m.l==3?.2:1)+(m.l==3?0:60);if(d<bd){bd=d;b=i}}const m=fila.splice(b,1)[0];m.fila=false;if(quadro-m.uso>120&&!m.ok){mapa.delete(m.l+'/'+m.x+'/'+m.z);continue}fazendo={m,g:monta(m.l,m.x,m.z)}}
    const r=fazendo.g.next();if(r.done){const m=fazendo.m;fazendo=null;solta(gl,m.g);m.g=r.value?sobe(gl,r.value):null;m.ok=true}}while(performance.now()-t0<ms)}
- // o desenho em si. q: qualidade, de 1 (tudo) a .5. ms: tempo por quadro para montar malha; teto: até quanto pode ir na chegada, com o que o resto do quadro deixou
+ // o desenho em si. q: qualidade, de 1 (tudo) a .5. ms: tempo por quadro para montar malha; teto: o que o resto do quadro deixou. Sem folga, monta só 1,5 ms
  function desenha(x,U,eye,q=1,ms=3,teto=8){if(!BAIA.pronto)return;const{gl,set}=x;quadro++;
   if(ctx0!=x.gl){ctx0=x.gl;pr=x.prog(VS(x.PROJ),FS(x.comum));mapa=new Map();fila=[];fazendo=null;for(const o of OBRAS)o.g=null;if(!(gl instanceof (window.WebGL2RenderingContext||function(){})))ralo=true;else ralo=false}
   if(BAIA.novos.length){while(BAIA.novos.length)refaz(BAIA.novos.pop());planeja()}
@@ -210,7 +210,7 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
   // do mais perto para o mais longe: o morro da frente poupa a conta do que ele tapa. No espelho o detalhe cai na metade da distância, porque a onda borra
   out.sort(perto);const esp=[];for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)escolhe(3,i,j,q*.5,esp);esp.sort(perto);
   // chegou de viagem: por cerca de um segundo a terra pode gastar mais do quadro, enquanto a tela clareia
-  if(Math.hypot(OFF.x-ux,OFF.z-uz)>250)pulo=70;ux=OFF.x;uz=OFF.z;trabalha(gl,pulo>0?(pulo--,Math.max(ms,Math.min(teto,ms*2.5))):ms);
+  if(Math.hypot(OFF.x-ux,OFF.z-uz)>250)pulo=70;ux=OFF.x;uz=OFF.z;trabalha(gl,Math.max(Math.min(ms,1.5),Math.min(teto,pulo>0?(pulo--,ms*2.5):ms)));
   // só o que cai dentro da vista
   ult=esp;const ve=vista(U,eye);
   gl.enable(gl.DEPTH_TEST);let n=0,tri=0;const pinta=(g,X,Z)=>{const o=[X-OFF.x,0-NIVEL,Z-OFF.z];if(!n)set(pr,{...U,o});else set(pr,{o});gl.bindVertexArray(g.v);gl.drawElements(gl.TRIANGLES,g.n,g.t,0);n++;tri+=g.n/3};NIVEL=typeof tide=='object'?tide.h||0:0;
