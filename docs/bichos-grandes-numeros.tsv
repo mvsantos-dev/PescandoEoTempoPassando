@@ -1,0 +1,353 @@
+cena	o que	valor	estado	correção	fonte
+orca-no-leme	encontros registrados desde 2020	mais de 700, com pelo menos 8 barcos perdidos	confirmado		https://www.livescience.com/animals/orcas/killer-whales-sink-another-boat-off-the-coast-of-spain-why-are-they-still-doing-this-after-6-years
+orca-no-leme	quantas orcas fazem isso	cerca de 15, num grupo de menos de 50	confirmado		https://www.livescience.com/animals/orcas/killer-whales-sink-another-boat-off-the-coast-of-spain-why-are-they-still-doing-this-after-6-years
+orca-no-leme	casos por ano, contagem do GTOA	52 em 2020 (julho a novembro), 197 em 2021, 207 em 2022	confirmado		https://www.orcaiberica.org/en/antecedentes
+orca-no-leme	duração comum	menos de 30 min; até 2 h	confirmado		https://en.wikipedia.org/w/index.php?title=Iberian_orca_attacks&action=raw
+orca-no-leme	barcos que saem sem estrago	cerca de metade	confirmado		https://www.orcaiberica.org/en/recomendaciones
+orca-no-leme	velocidade média dos barcos procurados	cerca de 6 nós; há 1 caso de barco parado e 1 a 25 nós	confirmado		https://www.orcaiberica.org/en/recomendaciones
+orca-no-leme	casos em água rasa, com menos de 20 m	só 34 em seis anos	confirmado		https://www.yacht.de/en/special/distress-at-sea/strait-of-gibraltar-getting-cosy-with-the-orcas/
+orca-no-leme	regra da Espanha desde maio de 2024	não parar e ir para a costa, água mais rasa	confirmado	É recomendação, não regra. O comunicado é de maio de 2024, mas o GTOA diz que a Espanha mudou a orientação já em junho de 2023.	https://www.miteco.gob.es/es/prensa/ultimas-noticias/2024/mayo/miteco-y-mitma-ofrecen-recomendaciones-a-los-navegantes-en-caso-.html
+orca-no-leme	regra do GTOA, que ele diz valer em Portugal e na França	parar, desligar e soltar o leme	confirmado		https://www.orcaiberica.org/en/recomendaciones
+falsa-orca-belisca-isca	tremor da linha quando a isca é tirada	15 a 18 Hz; na medida mais clara, de 3,4 a 3,8 s cada	confirmado	Duração: o mesmo artigo dá 1 s num trecho e 3,4 a 3,8 s em outro. Use 1 a 4 s.	https://escholarship.org/content/qt4vx732nx/qt4vx732nx.pdf
+falsa-orca-belisca-isca	distância em que os assobios mais fortes podem ser ouvidos na água	10 km com mar mexido, 25 km com mar calmo	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:27908079&resultType=core&format=json
+falsa-orca-belisca-isca	o quanto elas acompanham um barco	75 km em 4 h, 335 km em 24 h	confirmado	São deslocamentos máximos de animais marcados ('up to'). A fonte só conclui que elas 'provavelmente' conseguem acompanhar o barco.	https://scholars.duke.edu/publication/1496373
+falsa-orca-belisca-isca	o que funciona contra o roubo	mudar cerca de 400 km ou esperar cerca de 9 dias corta pela metade (18% para 9%)	confirmado		https://scholars.duke.edu/publication/1496373
+orca-ladra-de-linha	de quão longe elas mudam de rumo para um barco de pesca	mais de 100 km	confirmado	Dizer "até mais de 100 km, no caso mais extremo"; não é a distância típica.	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:41764989&resultType=core&format=json
+orca-ladra-de-linha	quantas vezes elas vão mesmo até o barco quando estão a menos de 60 km	55%	confirmado	55% é a fração das vezes em que mudaram de rumo em direção ao barco, não em que chegaram a ele.	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:41764989&resultType=core&format=json
+orca-ladra-de-linha	atuns mordidos em Gibraltar no pior mês	11,7% em julho	confirmado	Acrescentar o contexto: média de julho entre 1998 e 2007, só na linha de mão. No período inteiro foram 3,6% (152 de 4.151 atuns).	https://www.accobams.org/wp-content/uploads/2019/04/05-Espagne-IEO-Pilot-Action-Killer-Whales-Final-Report.pdf
+orca-ladra-de-linha	orcas rodando o barco à espera da fisgada	45%	confirmado		https://www.accobams.org/wp-content/uploads/2019/04/05-Espagne-IEO-Pilot-Action-Killer-Whales-Final-Report.pdf
+orca-ladra-de-linha	o que os pescadores do Alasca fazem	esperam mais de 13 h ou navegam pelo menos 25 milhas náuticas	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC3928335
+orca-ladra-de-linha	época no Sul e Sudeste do Brasil	junho a fevereiro, mais de junho a outubro	confirmado		https://www.cambridge.org/core/product/identifier/S0025315407054306/type/journal_article
+foca-pede-abrigo	tempo até as orcas desistirem do barco	cerca de 15 min	confirmado		https://www.cbsnews.com/news/seal-escapes-orca-hunt-jumps-onto-photographers-boat-video/
+foca-pede-abrigo	tamanho do grupo	pelo menos 8 orcas, barco de 20 pés (6 m)	confirmado		https://www.cbsnews.com/news/seal-escapes-orca-hunt-jumps-onto-photographers-boat-video/
+foca-pede-abrigo	distância das orcas ao mergulhar no caso do leão-marinho	cerca de 20 m de um barco de 4 m	confirmado		https://www.cbc.ca/radio/asithappens/sea-lion-jumps-on-boat-bc-1.6577816
+foca-pede-abrigo	peso do leão-marinho que quase virou o barco	600 libras (cerca de 270 kg), só no título do jornal	confirmado		https://www.princegeorgecitizen.com/latest/watch-airborne-sea-lion-jumps-into-bc-boat-to-evade-killer-whales-5791283
+foca-pede-abrigo	duração da caça a leões-marinhos	18 min a 1,5 h	confirmado		https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0299291
+foca-pede-abrigo	costume de se esconder no casco	visto pelos pesquisadores em Monterey	confirmado		https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0299291
+tubarao-branco-some	tempo para todos os tubarões marcados saírem	7 h 50 min (17 tubarões)	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC6467992
+tubarao-branco-some	tempo que as orcas ficaram	pouco mais de 2,5 h	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC6467992
+tubarao-branco-some	caça a um branco jovem por uma orca só	menos de 2 min	confirmado		https://www.smithsonianmag.com/smart-news/single-orca-spotted-killing-a-great-white-shark-for-the-first-time-ever-180983887/
+tubarao-branco-some	tempo sem brancos em Mossel Bay depois	cerca de 4 meses	confirmado		https://www.smithsonianmag.com/smart-news/single-orca-spotted-killing-a-great-white-shark-for-the-first-time-ever-180983887/
+tubarao-branco-some	gaivotas na mancha de óleo, caso da Nova Zelândia com tubarão-raposa	cerca de 40	confirmado		https://www.orcaresearch.org/wp-content/uploads/2024/12/Visser-2005-thresher-hammerhead-orca.pdf
+piloto-expulsa-orca	duração do encontro	62 min em média (6 a 286)	confirmado		https://link.springer.com/article/10.1007/s10211-022-00394-1
+piloto-expulsa-orca	vezes em que vira corrida	28%	confirmado		https://link.springer.com/article/10.1007/s10211-022-00394-1
+piloto-expulsa-orca	velocidade das orcas em fuga	8 a 13,5 nós (15 a 25 km/h)	confirmado		https://link.springer.com/article/10.1007/s10211-022-00394-1
+piloto-expulsa-orca	pilotos no grupo quando há corrida	85 em média (40 a 150)	confirmado		https://link.springer.com/article/10.1007/s10211-022-00394-1
+arraia-em-ilhabela	tamanho do grupo no Brasil	1 a 11 orcas, média 5,61, em 57 avistamentos	confirmado		https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2023.1206796/full
+arraia-em-ilhabela	avistamentos por estação no Brasil	primavera 39%, verão 33%, inverno 26%, outono 2%	confirmado	São quatro casos de caça a arraia no texto, não três: 30/11/2018, 20/07/2019 e 30/12/2020 em Ilhabela, e 24/11/2021 em Arraial do Cabo.	https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2023.1206796/full
+arraia-em-ilhabela	arraia e profundidade num caso da Nova Zelândia	arraia de cerca de 3 m de asa, em 3 m de água	confirmado	A orca de cabeça para baixo com o rabo no ar está descrita na Nova Zelândia. A fonte brasileira não descreve essa pose, então no lugar 7 ela é suposição. Pista boa para o jogo: uma grande nuvem de bolhas antes de tirar a arraia.	https://www.orcaresearch.org/wp-content/uploads/2024/12/Visser-2005-thresher-hammerhead-orca.pdf
+arraia-em-ilhabela	encontros com caça a arraia ou tubarão na Nova Zelândia	mais de 80% de 108	confirmado		https://www.orcaresearch.org/wp-content/uploads/2024/12/Visser-2005-thresher-hammerhead-orca.pdf
+arraia-em-ilhabela	velocidade de viagem das orcas marcadas no Brasil	101,9 km por dia; mergulhos de até 400 m, média 22,2 m	confirmado		https://repositorio.ufsc.br/handle/123456789/265827
+presente-da-orca	casos estudados	34, de 2004 a 2024, sendo 21 com gente em barco	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:40587288&resultType=core&format=json
+presente-da-orca	o que elas ofereceram	18 espécies: 6 peixes, 5 mamíferos, 3 invertebrados, 2 aves, 1 réptil e 1 alga	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:40587288&resultType=core&format=json
+presente-da-orca	vezes em que ofereceram de novo	7 dos 34	confirmado		https://www.eurekalert.org/news-releases/1089425
+presente-da-orca	tempo até ela buscar de volta	10 a 15 s	confirmado		https://www.cbc.ca/news/science/orcas-sharing-prey-1.7574759
+presente-da-orca	falsa-orca que ofereceu um atum em 1984	parou a uns 2 metros	confirmado		https://www.civilbeat.org/2017/03/in-search-of-hawaiis-mysterious-false-killer-whales/
+presente-da-orca	mergulho da falsa-orca na caça	até 18 min, a 300 a 500 m	confirmado		https://www.fisheries.noaa.gov/species/false-killer-whale
+carrossel-com-jubarte-ladra	força do baque do rabo debaixo d'água	186 dB (re 1 µPa a 1 m, medida na água)	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15939784&resultType=core&format=json
+carrossel-com-jubarte-ladra	aceleração do rabo no golpe	48 m/s², e o baque só soa quando acerta	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10607538&resultType=core&format=json
+carrossel-com-jubarte-ladra	golpes que vêm depois de uma investida no cardume	61%	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10607538&resultType=core&format=json
+carrossel-com-jubarte-ladra	profundidade do arenque antes de ser empurrado para cima	46 a 183 m	confirmado		https://dan.org/alert-diver/article/orcas-in-norway/
+carrossel-com-jubarte-ladra	orcas numa bola só, relato de fotógrafa	cerca de 50	confirmado		https://www.nationalgeographic.com/photography/article/norways-opportunistic-fish-thieves
+cinzenta-em-silencio	duração da caça a filhote de cinzenta	1,6 a 5,3 h	confirmado		https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0299291
+cinzenta-em-silencio	orcas no grupo que caça	4 a 28, média 13,1	confirmado		https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0299291
+cinzenta-em-silencio	o truque de respirar escondido	só o nariz na superfície	confirmado		https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0299291
+cinzenta-em-silencio	duração da intervenção das jubartes	59 min em média (15 a 124)	confirmado		https://npshistory.com/publications/glba/mms-v33n1-2017.pdf
+cinzenta-em-silencio	o que as jubartes fazem	tapa de rabo 36%, bufo 26%, perseguição 21%, tapa de nadadeira 14%	confirmado		https://npshistory.com/publications/glba/mms-v33n1-2017.pdf
+roda-dos-cachalotes	caso do Brasil: quem estava lá	4 orcas contra 12 cachalotes, com pelo menos 1 filhote	confirmado	Neste caso NÃO houve roda. O artigo diz que os cachalotes 'did not form the marguerite': ficaram em fila, lado a lado, mostrando a cauda e erguendo a cabeça.	https://www.lajamjournal.org/index.php/lajam/article/download/1479/487
+roda-dos-cachalotes	caso do Brasil: lugar	1.100 m de fundo, a 267 km da costa	confirmado		https://www.lajamjournal.org/index.php/lajam/article/download/1479/487
+roda-dos-cachalotes	caso do Brasil: tempo até as orcas irem embora	14 min, sem ferimento visto	confirmado		https://www.lajamjournal.org/index.php/lajam/article/download/1479/487
+roda-dos-cachalotes	caso da Califórnia, 1997	cerca de 35 orcas contra 9 cachalotes, 4 h, a 130 km da costa	confirmado		https://digitalcommons.unl.edu/usdeptcommercepub/507
+pilotos-boiando	tempo perto da superfície, descansando ou passando	69% (19 baleias marcadas)	confirmado		https://digitalcommons.calvin.edu/calvin_facultypubs/228
+pilotos-boiando	efeito de motor alto passando a 60 m, em mães da piloto-tropical	29% menos descanso	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC8585943
+pilotos-boiando	mergulhos fundos à noite, piloto-tropical	quase 4 vezes mais que de dia, entre 300 e 500 m	confirmado		https://cascadiaresearch.org/wp-content/uploads/2022/01/Bairdetalabstract.pdf
+pilotos-boiando	formação e curiosidade	em fila ou empilhadas; às vezes vêm ao barco lento	confirmado		https://www.fisheries.noaa.gov/species/long-finned-pilot-whale
+mantas-e-botos-na-baia	saltos contados entre 2011 e 2015	387 saltos em 65 de 129 dias (0,38 por hora de observação)	confirmado		https://www.int-res.com/articles/meps2021/674/m674p203.pdf
+mantas-e-botos-na-baia	distância de quem olha	69% dos saltos entre 100 e 500 m	confirmado		https://www.int-res.com/articles/meps2021/674/m674p203.pdf
+mantas-e-botos-na-baia	vento com mais saltos	perto de 4 m/s; água perto de 28,5 °C; mais saltos na vazante	confirmado		https://www.int-res.com/articles/meps2021/674/m674p203.pdf
+mantas-e-botos-na-baia	vezes em que os botos comeram o peixe espalhado pela manta	7 vezes em 1.442 h de observação, num lugar só	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28804914&resultType=core&format=json
+mantas-e-botos-na-baia	caso único no mundo	1 estuário	confirmado		https://www.int-res.com/journals/meps/articles/meps13815
+cachalote-ouve-o-motor	tempo e distância da chegada depois do barulho da hélice	em até 4 min, a até 50 m do barco	confirmado		https://escholarship.org/content/qt28z8x7tb/qt28z8x7tb.pdf
+cachalote-ouve-o-motor	alcance do som da hélice engatando	5 km com certeza, até 10 km em dia calmo	confirmado		https://escholarship.org/content/qt28z8x7tb/qt28z8x7tb.pdf
+cachalote-ouve-o-motor	toque de motor que chama	5 a 10 s	confirmado		https://escholarship.org/content/qt28z8x7tb/qt28z8x7tb.pdf
+cachalote-ouve-o-motor	linhas atacadas	61% em Crozet e 41% em Kerguelen	confirmado		https://archimer.ifremer.fr/doc/00439/55070/
+cachalote-ouve-o-motor	distância que resolve	mais de 60 km	confirmado	Diz só que a chance de roubo DIMINUI além de 60 km. Não diz que resolve.	https://archimer.ifremer.fr/doc/00439/55070/
+lula-colossal-no-peixe	peso estimado	450 kg (990 libras)	confirmado	Pesada depois no museu: 495 kg, com 4,2 m de comprimento (Te Papa). Usar 495 kg.	https://www.tepapa.govt.nz/discover-collections/read-watch-play/science/colossal-squid/colossal-squid-te-papa/how-big-colossal
+lula-colossal-no-peixe	tempo para pôr a bordo	quase 2 h	confirmado		https://newsweek.com/id/36384
+lula-colossal-no-peixe	peixes com marca de lula	71 em mais de 8.000 (cerca de 1%)	confirmado		https://www.iflscience.com/battle-deep-sea-monsters-colossal-squid-vs-toothfish-28823
+lula-colossal-no-peixe	o que sobrou do peixe	metade	confirmado		https://newsweek.com/id/36384
+cachalotes-dormindo-de-pe	tempo dormindo	7,1% do tempo, mais entre 18 h e meia-noite	confirmado		https://news.st-andrews.ac.uk/archive/drifting-off-to-sleep/
+cachalotes-dormindo-de-pe	duração de cada soneca	10 a 15 min	confirmado		https://www.livescience.com/59910-sleeping-sperm-whales.html
+cachalotes-dormindo-de-pe	fundura de seis cachalotes na Dominica	cerca de 20 m	confirmado	Para ver do barco use o caso do Chile: cabeças na superfície ou logo abaixo dela.	https://www.livescience.com/59910-sleeping-sperm-whales.html
+cachalotes-dormindo-de-pe	tamanho do grupo filmado no Chile	6	confirmado		https://news.st-andrews.ac.uk/archive/drifting-off-to-sleep/
+cachalotes-dormindo-de-pe	distância pedida pela NOAA	pelo menos 100 jardas (cerca de 91 m)	confirmado	No Brasil a norma de agosto de 2026 pede 100 m para cachalote.	https://www.fisheries.noaa.gov/species/sperm-whale
+batidas-no-casco	ritmo da batida	0,7 a 4 estalos por segundo	confirmado		https://marinebioacoustics.com/files/2002/Madsen_et_al_2002b.pdf
+batidas-no-casco	rangido	10 a 30 s, até cerca de 50 estalos por segundo	confirmado		https://marinebioacoustics.com/files/2002/Madsen_et_al_2002b.pdf
+batidas-no-casco	força do estalo na fonte	220 a 236 dB (re 1 µPa, na água)	confirmado		https://marinebioacoustics.com/files/2002/Madsen_et_al_2002b.pdf
+batidas-no-casco	ciclo de mergulho	45 min embaixo e 9 min em cima	confirmado		https://cgi.cse.unsw.edu.au/~cs6714/bio/archives/html/bioacoustics-l/2006-06/msg00000.html
+batidas-no-casco	silêncio antes de subir	as últimas centenas de metros	confirmado		https://marinebioacoustics.com/files/2002/Madsen_et_al_2002b.pdf
+tubarao-branco-ronda-e-encosta	tamanho do que empurrou um barquinho em Swansea	cerca de 5 m	confirmado		https://www.sbs.com.au/news/article/shark-nudges-nsw-fishermen/iy5ws2srd
+tubarao-branco-ronda-e-encosta	quanto o barco balançou	2 a 3 pés (60 a 90 cm)	confirmado		https://www.sbs.com.au/news/article/shark-nudges-nsw-fishermen/iy5ws2srd
+tubarao-branco-ronda-e-encosta	tempo com o tubarão no anzol no Lago Macquarie	30 min	confirmado		https://www.thenewdaily.com.au/news/2015/12/16/white-pointer-attacks-boat/
+tubarao-branco-ronda-e-encosta	caso raro: um pulou para dentro de um barco de 14 pés	440 libras (200 kg) e quase 9 pés (2,7 m)	confirmado	Este caso foi no fim de maio de 2017 (matéria de 30 de maio), outono australiano. A frase "os casos lidos são de dezembro e janeiro" está errada para ele.	https://www.nationalgeographic.com/animals/article/great-white-shark-fishing-boat-australia
+tubarao-baleia-na-luz-do-barco	macho rodando o corpo junto do barco de pesca	3 vezes em 10 min	confirmado		https://attena.ufpe.br/bitstream/123456789/18654/1/Tese_B_Macena_Full_Tubaleia_oficial_FINAL_BIB.pdf
+tubarao-baleia-na-luz-do-barco	vezes em que a equipe o viu comendo no arquipélago	5 (3 de dia e 2 de noite)	confirmado		https://attena.ufpe.br/bitstream/123456789/18654/1/Tese_B_Macena_Full_Tubaleia_oficial_FINAL_BIB.pdf
+tubarao-baleia-na-luz-do-barco	goles parado na superfície	7 a 28 por minuto (média 17)	confirmado		https://dc.etsu.edu/etsu-works/13252/
+tubarao-baleia-na-luz-do-barco	maior ajuntamento contado, comendo ovos	420 num voo, em cerca de 18 km²	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3084747/fullTextXML
+tubarao-baleia-na-luz-do-barco	hora de comer na superfície	8h30 às 11h30	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3084747/fullTextXML
+manta-na-luz-leva-a-ancora	noites com manta na luz em Kona	90% (2012 a 2015)	confirmado	O número é de outra espécie: as mantas de Kona são quase todas mantas-de-recife (Mobula alfredi), não a gigante (Mobula birostris).	https://www.scientificamerican.com/blog/guest-blog/swimming-around-the-campfire/
+manta-na-luz-leva-a-ancora	envergadura máxima da manta gigante	26 pés (cerca de 8 m)	confirmado		https://www.fisheries.noaa.gov/species/giant-manta-ray
+manta-na-luz-leva-a-ancora	peso máximo	5.300 libras (cerca de 2.400 kg)	confirmado		https://www.fisheries.noaa.gov/species/giant-manta-ray
+manta-na-luz-leva-a-ancora	velocidade do barco puxado pela âncora em Ponce Inlet	mais de 6 nós (cerca de 11 km/h)	nao-consegui-abrir		https://oceannavigator.com/?p=47484
+manta-na-luz-leva-a-ancora	tempo de reboque de um barco de pesca na Flórida, 1999	várias horas	nao-consegui-abrir		https://www.npr.org/1999/02/11/1045570/boat-v-ray
+lula-gigante-no-porto	lulas-gigantes em 15 meses no mar do Japão	57 (28 delas achadas vivas)	confirmado		https://link.springer.com/article/10.1007/s12526-016-0618-7
+lula-gigante-no-porto	tamanho da que nadou sob os barcos	3,7 m	confirmado		https://news.mongabay.com/2015/12/giant-squid-caught-on-video-in-japanese-harbor/
+lula-gigante-no-porto	fundura da marina	2,5 a 3 m	confirmado		https://news.mongabay.com/2015/12/giant-squid-caught-on-video-in-japanese-harbor/
+lula-gigante-no-porto	a que subiu na linha em Ogasawara, 2006	cerca de 7 m, dois homens puxando	confirmado		https://www.nbcnews.com/id/wbna16322895
+roda-de-cachalotes	tamanho dos grupos em 1997	cerca de 35 orcas contra 9 cachalotes	confirmado		https://digitalcommons.unl.edu/usdeptcommercepub/507/
+roda-de-cachalotes	tempo observado	4 h	confirmado		https://digitalcommons.unl.edu/usdeptcommercepub/507/
+roda-de-cachalotes	corrida das orcas em Bremer	cerca de 6 milhas náuticas (11 km)	confirmado		https://www.discoverwildlife.com/animal-facts/marine-animals/sperm-whales-defensive-defecation-on-orcas
+roda-de-cachalotes	fundura antes e depois da corrida	de 800 m para 80 m	confirmado		https://www.discoverwildlife.com/animal-facts/marine-animals/sperm-whales-defensive-defecation-on-orcas
+roda-de-cachalotes	grupo na roda em Bremer	4 adultos e 1 jovem	confirmado	Tirar o lugar 16. Em latitude alta só há macho adulto sozinho, e a roda é coisa de grupo de fêmeas com filhote. Usar 17 e 12; 13 e 14 só na parte temperada.	https://www.discoverwildlife.com/animal-facts/marine-animals/sperm-whales-defensive-defecation-on-orcas
+carcaca-de-baleia	tubarões por dia	5 a 15 em média, máximo de 40	confirmado		https://dan.org/alert-diver/article/great-white-scavengers/
+carcaca-de-baleia	comendo ao mesmo tempo	8	confirmado		https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0060797&type=printable
+carcaca-de-baleia	alcance da trilha de óleo	até 5 km	confirmado		https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0060797&type=printable
+carcaca-de-baleia	com vento forte para a costa	até 28 tubarões	confirmado		https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0060797&type=printable
+salto-do-branco-ao-amanhecer	acerto na primeira hora de sol	55%	confirmado	A presa ali é o lobo-marinho-do-cabo (Arctocephalus pusillus), não o otaria-flavescens.	https://www.cambridge.org/core/journals/journal-of-the-marine-biological-association-of-the-united-kingdom/article/predatory-behaviour-of-white-sharks-carcharodon-carcharias-at-seal-island-south-africa/0B567A5205A431DC464BAF1686065371
+salto-do-branco-ao-amanhecer	duração do ataque	menos de 1 min, um salto só	confirmado	Dizer "na maioria dos ataques".	https://www.cambridge.org/core/journals/journal-of-the-marine-biological-association-of-the-united-kingdom/article/predatory-behaviour-of-white-sharks-carcharodon-carcharias-at-seal-island-south-africa/0B567A5205A431DC464BAF1686065371
+salto-do-branco-ao-amanhecer	onde ataca	até 400 m da ilha, mais onde há 26 a 30 m de fundo (2.546 ataques)	confirmado		https://link.springer.com/doi/10.1007/s10641-006-9038-z
+salto-do-branco-ao-amanhecer	queda recente	0,2 ataque por hora em 2018	confirmado	Em 2017 e 2018 houve períodos de 20 e de mais de 60 dias de observação sem nenhum tubarão-branco ali, mesmo no inverno. Hoje a cena seria muito rara nessa ilha: tratar como coisa de época passada ou bem rara.	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6374366/fullTextXML
+rede-de-bolhas	Quantidade de anéis em cada rede	1 a 6, média 3,1 (83 redes)	confirmado		https://escholarship.org/content/qt0mf625bb/qt0mf625bb.pdf
+rede-de-bolhas	Área do anel de dentro (pela minha conta, uns 7 m de largura)	37 m²	confirmado		https://escholarship.org/content/qt0mf625bb/qt0mf625bb.pdf
+rede-de-bolhas	Anel de fora comparado ao de dentro (pela minha conta, uns 18 m de largura)	cerca de 7 vezes a área	confirmado		https://escholarship.org/content/qt0mf625bb/qt0mf625bb.pdf
+rede-de-bolhas	Tempo para fazer a rede inteira	80 s (mais ou menos 36 s)	confirmado		https://escholarship.org/content/qt0mf625bb/qt0mf625bb.pdf
+rede-de-bolhas	Da última bolha até a subida mais rápida	10,3 s	confirmado		https://escholarship.org/content/qt0mf625bb/qt0mf625bb.pdf
+rede-de-bolhas	Profundidade em que começa a soltar bolhas	22 m	confirmado		https://escholarship.org/content/qt0mf625bb/qt0mf625bb.pdf
+rede-de-bolhas	Conselho oficial para quem está pescando quando as bolhas aparecem	recolher a linha	confirmado		https://content.govdelivery.com/accounts/USNOAAFISHERIES/bulletins/3a96d00
+rede-de-bolhas	Tamanho do supergrupo na África do Sul	20 a 200 jubartes	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5332018/fullTextXML
+cardume-em-volta-do-barco	Distância entre a baleia e o barco quando ela saiu da água, em New Hampshire	poucos pés (menos de 2 m, leitura minha)	confirmado		https://maritime-executive.com/article/video-breaching-whale-capsizes-fishing-boat
+cardume-em-volta-do-barco	Quanto tempo a mesma baleia continuou comendo depois de virar o barco	4 horas	confirmado		https://www.nationalgeographic.com/animals/article/humpback-whale-capsizes-boat-new-hampshire
+cardume-em-volta-do-barco	Distância em que as mulheres do caiaque olhavam as baleias antes do susto	30 pés (9 m)	confirmado		https://cnycentral.com/news/nation-world/humpback-whale-almost-swallows-kayakers-in-california
+cardume-em-volta-do-barco	O aviso real: o peixe miúdo aparece em toda a volta	sinal, sem medida	confirmado		https://www.cbc.ca/lite/story/1.5791001
+cardume-em-volta-do-barco	Peso da jubarte no aviso da NOAA para pescadores	80.000 libras (36 toneladas)	confirmado		https://content.govdelivery.com/accounts/USNOAAFISHERIES/bulletins/3a96d00
+cardume-em-volta-do-barco	Distância pedida pela NOAA para grandes baleias na Nova Inglaterra	100 a 600 pés (30 a 180 m)	confirmado		https://www.fisheries.noaa.gov/new-england-mid-atlantic/marine-life-viewing-guidelines/whale-watching-and-wildlife-viewing-new
+bryde-nas-sardinhas	Parte do tempo filmado em que ela estava caçando, em Cabo Frio	40,2% (900 minutos)	confirmado		https://www.cambridge.org/core/journals/journal-of-the-marine-biological-association-of-the-united-kingdom/article/occurrence-and-habitat-use-of-brydes-whales-balaenoptera-edeni-in-the-cabo-frio-region-southeastern-brazil/B3535A01AF86E716092C2227A561186E
+bryde-nas-sardinhas	Distância em que ela apareceu ao lado de um barco parado em Ilhabela	uns 30 m	confirmado		https://oeco.org.br/wp-content/uploads/wp-post-to-pdf-enhanced-cache/1/projeto-monitora-baleias-no-litoral-norte-de-sao-paulo.pdf
+bryde-nas-sardinhas	Sardinha que pode comer num dia	até 660 kg	confirmado		https://semil.sp.gov.br/2016/03/baleias-de-bryde-sao-avistadas-no-parque-estadual-ilha-anchieta/
+bryde-nas-sardinhas	Profundidade dos primeiros ataques medidos no Brasil com aparelho preso na baleia	25 a 40 m	confirmado		https://marinemammalscience.org/wp-content/uploads/2024/05/SMM_RodrigoTardin_Final-report.pdf
+bryde-nas-sardinhas	Tempo de boca aberta e parada, na Tailândia	14,5 s em média, 32 s no máximo	confirmado	O Golfo da Tailândia faz parte do Pacífico: só o lugar 12 serve, não o 11. Comportamento registrado naquele golfo; não pôr no Brasil. A presa lá é anchova, não sardinha.	https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1016/j.cub.2017.09.045&resultType=core&format=json
+bryde-nas-sardinhas	Quantas vezes e quantas baleias foram vistas de boca parada	58 vezes, 31 baleias	confirmado		https://www.eurekalert.org/news-releases/530599
+bryde-nas-sardinhas	Altura do borrifo, quando aparece	3 a 4 m (10 a 13 pés)	confirmado		https://www.fisheries.noaa.gov/species/brydes-whale
+canto-pelo-casco	Força do canto a 1 m da baleia (medida de som na água, não comparar com o ar)	151 a 173 dB	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1121/1.2211547&resultType=core&format=json
+canto-pelo-casco	Duração de cada volta da canção, gravada em Abrolhos	6 a 35 minutos	confirmado		https://revistapesquisa.fapesp.br/sereias-de-abrolhos/
+canto-pelo-casco	Sessão de canto mais longa citada	até 22 horas	confirmado		https://ihu.unisinos.br/590905-as-baleias-jubarte-tem-muito-a-nos-ensinar
+canto-pelo-casco	Relato de ouvir pelo casco, sem hidrofone, no Banco da Prata	relato de guia, sem medida	confirmado	Quem conta é uma pessoa que estava no passeio, não o guia.	https://whale-tales.org/singing-humpbacks-2-22/
+canto-pelo-casco	Relato de sentir no corpo, dentro da água, ao lado do cantor	relato, sem medida	confirmado		https://www.oceanlight.com/log/2024-song-of-the-humpback-whale-and-remembering-doctor-dan.html
+canto-pelo-casco	Navio passando a até essa distância faz a jubarte cantar menos ou parar, e a maioria não volta em meia hora	1.200 m e 30 minutos	confirmado		https://www.pbs.org/wgbh/nova/article/ships-noises-humpback-whale-song
+corrida-de-machos	Tamanho do grupo no Equador	8,4 em média (de 3 a 17)	confirmado		https://www.animalbehaviorandcognition.org/uploads/journals/5/05.Felix_Novillo_FINAL.pdf
+corrida-de-machos	De quanto em quanto tempo entra ou sai alguém do grupo	30,2 minutos	confirmado		https://www.animalbehaviorandcognition.org/uploads/journals/5/05.Felix_Novillo_FINAL.pdf
+corrida-de-machos	Velocidade do barco para acompanhar	10 a 12 nós (18 a 22 km/h)	confirmado		https://www.scientificamerican.com/blog/running-ponies/humpback-heat-runs-how-to-photograph-the-biggest-courtship-battle-on-earth/
+corrida-de-machos	Quanto uma corrida andou e durou	cerca de 4 horas, mais de 20 milhas náuticas (37 km)	confirmado		https://www.scientificamerican.com/blog/running-ponies/humpback-heat-runs-how-to-photograph-the-biggest-courtship-battle-on-earth/
+corrida-de-machos	Como soa de dentro do barco	trens passando (relato de pesquisador, grupo de umas 20)	confirmado		https://news.griffith.edu.au/2024/04/30/whale-encounters-in-mexico-highlight-need-for-global-humpback-research-investment/
+corrida-de-machos	Quanto se enxerga dentro da cortina de bolhas	1 m ou menos	confirmado		https://www.pacificwhale.org/wp-content/uploads/2024/04/66.-Baker-Herman-1984-Aggressive-behavior-between-humpback-whales-wintering-in-Hawaiian-waters-contributions-by-PWF.pdf
+jubarte-salva-a-foca	Encontros entre jubartes e orcas reunidos no estudo	115	confirmado		https://npshistory.com/publications/glba/mms-v33n1-2017.pdf
+jubarte-salva-a-foca	Duração média dos encontros vistos do começo ao fim	59 minutos (15 a 124)	confirmado		https://npshistory.com/publications/glba/mms-v33n1-2017.pdf
+jubarte-salva-a-foca	De que distância algumas jubartes vieram	1,6 a 7,6 km	confirmado		https://npshistory.com/publications/glba/mms-v33n1-2017.pdf
+jubarte-salva-a-foca	Quem começou o encontro, entre os casos conhecidos	jubartes em 57%	confirmado		https://npshistory.com/publications/glba/mms-v33n1-2017.pdf
+jubarte-salva-a-foca	O que os cientistas viram com a foca	foca erguida no peito da baleia	confirmado		https://weather.com/science/nature/news/humpback-whales-killer-seal-rescue-antarctic
+jubarte-curiosa-aneis	Anéis registrados e quantas baleias fizeram	39 anéis, 11 baleias, 12 episódios	confirmado		https://www.sciencealert.com/humpback-whale-bubble-rings-may-be-an-attempt-to-communicate-with-us
+jubarte-curiosa-aneis	Largura do anel	cerca de 3 pés (90 cm)	confirmado		https://www.sciencealert.com/humpback-whale-bubble-rings-may-be-an-attempt-to-communicate-with-us
+jubarte-curiosa-aneis	Episódios em que a baleia chegou mais perto das pessoas antes de soltar o anel	9 de 12	confirmado		https://www.scientificamerican.com/article/humpback-whales-are-blowing-bubble-rings-at-boats-are-they-trying-to/
+jubarte-curiosa-aneis	O caso mais animado, de 1988	11 anéis em 10 minutos	confirmado	Número certo. O lugar é que não fecha: os dados do estudo citam só Atlântico Norte, Pacífico Norte e Pacífico Sul, e a única foto com lugar é do Havaí. Não achei anel no Banco da Prata. Seguros: 12, 13 e 14; 8 é suposição.	https://www.scientificamerican.com/article/humpback-whales-are-blowing-bubble-rings-at-boats-are-they-trying-to/
+minke-curiosa	Tempo que uma minke curiosa ficou entre os botes, na Península Antártica	30 minutos	confirmado		https://wwf.org.au/blogs/studying-antarctic-giants
+minke-curiosa	Barco parado atrai mais	informação da NOAA, sem medida	confirmado		https://www.fisheries.noaa.gov/species/minke-whale
+minke-curiosa	Ritmo do som de pato	séries de 5 a 12 batidas, uma série a cada 3,1 s	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC4013705/
+minke-curiosa	Ataques ao krill num só mergulho, em volta e embaixo do gelo	até 24	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1242/jeb.106682&resultType=core&format=json
+minke-curiosa	Tempo entre um ataque e outro, visto pela câmera nas costas	cerca de 10 s	confirmado		https://www.nationalgeographic.com/science/article/minke-whale-pov-video-antarctica-spd
+minke-curiosa	Minke-anã no Brasil: parte dos comportamentos que era curiosidade com barco	81,25% (16 registros, 2001 a 2021)	confirmado		https://www.jstage.jst.go.jp/article/cpops/advpub/0/advpub_2022S002/_article/-char/en
+minke-curiosa	Altura do borrifo da minke comum	2 a 3 m (6,5 a 10 pés), fraco	confirmado		https://www.fisheries.noaa.gov/species/minke-whale
+mae-e-filhote	Até onde a voz de mãe e filhote chega	menos de 100 m	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1111/1365-2435.12871&resultType=core&format=json
+mae-e-filhote	Quanto a voz do filhote é mais baixa que o canto dos machos	cerca de 40 dB	confirmado		https://www.livescience.com/58853-humpback-calves-whisper.html
+mae-e-filhote	Parte do tempo em mergulhos de mamar	20,7%	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1111/1365-2435.12871&resultType=core&format=json
+mae-e-filhote	Tamanho do recém-nascido visto em São Paulo (a mãe tem uns 15 m)	cerca de 4 m	confirmado		https://www.itatiaia.com.br/brasil/baleia-jubarte-aparece-no-litoral-de-sp-levando-filhote-na-cabeca-veja-imagens-e-entenda-o-comportamento/
+mae-e-filhote	Regra no Brasil: distância mínima e tempo máximo perto	100 m e 60 minutos	confirmado	Citar a norma: Portaria Conjunta Ibama/ICMBio nº 4, de 7 de agosto de 2026. Para a baleia-franca são 160 m.	https://www.in.gov.br/web/dou/-/portaria-conjunta-ibama/icmbio-n-4-de-7-de-agosto-de-2026-724716231
+mae-e-filhote	Tempo máximo quando há filhote	30 minutos	confirmado		https://www.in.gov.br/web/dou/-/portaria-conjunta-ibama/icmbio-n-4-de-7-de-agosto-de-2026-724716231
+mae-e-filhote	Velocidade ao sair da água nos saltos medidos (filhote e jovem no lado fraco, adulto no forte)	1,1 a 8,9 m/s	confirmado	A faixa está certa, a divisão não. Adultos: 6,1 m/s em média (2,6 a 8,9). Jovens: 3,6 m/s em média (1,1 a 7,6). A tabela não tem linha de filhote.	https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7065846/fullTextXML
+azul-de-lado	Altura do borrifo	6 a 12 m	confirmado		https://www.aquariumofpacific.org/onlinelearningcenter/species/blue_whale
+azul-de-lado	De que distância se vê e se ouve o borrifo	até 6,4 km	confirmado		https://www.aquariumofpacific.org/onlinelearningcenter/species/blue_whale
+azul-de-lado	Ritmo dos sopros e do mergulho	8 a 15 sopros, um a cada 10 a 20 s, e 10 a 20 minutos embaixo	confirmado		https://www.aquariumofpacific.org/onlinelearningcenter/species/blue_whale
+azul-de-lado	Quanto ela gira para comer	90 graus, quase sempre para a direita	confirmado	Isso vale no fundo (abaixo de 70 m). Perto da superfície, que é o que se vê do barco, o giro é maior que 180 graus e mais para a ESQUERDA.	https://www.eurekalert.org/news-releases/675315
+azul-de-lado	Volta completa, quando ataca de baixo perto da superfície	44 vezes, em 11 de 22 baleias	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC3565519/
+azul-de-lado	Água numa bocada	até 110 toneladas	confirmado		https://www.nationalgeographic.com/science/article/blue-whales-can-eat-half-a-million-calories-in-a-single-mouthful
+azul-de-lado	Força da voz na água, a 1 m; o ouvido humano não escuta, o corpo sente	188 a 191 dB	confirmado	Sentir no corpo a fonte só diz para quem está DENTRO da água, ao lado da baleia.	https://www.antarctica.gov.au/news/2022/whale-scientists-pick-up-good-vibrations/
+fin-queixo-branco	Ataques na superfície feitos deitada sobre o lado direito	85% (10 baleias)	confirmado		https://escholarship.org/content/qt6728w695/qt6728w695.pdf
+fin-queixo-branco	Tamanho do grupo grande filmado na Ilha Elefante	cerca de 150 fins	confirmado		https://www.nature.com/articles/s41598-022-13798-7
+fin-queixo-branco	Altura do borrifo	4 a 6 m	confirmado		https://www.fao.org/4/t0725e/t0725e08.pdf
+fin-queixo-branco	Velocidade	até uns 37 km/h	confirmado		https://www.fao.org/4/t0725e/t0725e08.pdf
+fin-queixo-branco	Água numa bocada, mais que o próprio corpo	60 a 82 m³	confirmado		https://www.cetus.ucsd.edu/docs/publications/GoldbogenMEPS2007.pdf
+fin-queixo-branco	Intervalo entre os pulsos do canto em Gibraltar	cerca de 12 s e 16 s	confirmado		https://www.researchsquare.com/article/rs-10589678/v1
+pegada-na-agua	A pegada existe e é descrita pela NOAA	círculos lisos, sem medida	confirmado		https://www.fisheries.noaa.gov/species/sei-whale
+pegada-na-agua	Altura do borrifo da sei	3 a 4 m (10 a 13 pés)	confirmado		https://www.fisheries.noaa.gov/species/sei-whale
+pegada-na-agua	Velocidade máxima citada pela NOAA	mais de 34 milhas por hora (55 km/h)	confirmado		https://www.fisheries.noaa.gov/species/sei-whale
+pegada-na-agua	Velocidade aguentada por uma hora, fugindo	25 km/h	confirmado		https://www.antarctica.gov.au/about-antarctica/animals/whales/sei-whale/
+pegada-na-agua	Tempo de mergulho para comer	5 a 20 minutos	confirmado		https://www.fisheries.noaa.gov/species/sei-whale
+pegada-na-agua	Tempo de esconde-esconde da Bryde em Ilhabela, achada pela pegada	quase 40 minutos	confirmado		https://oeco.org.br/wp-content/uploads/wp-post-to-pdf-enhanced-cache/1/projeto-monitora-baleias-no-litoral-norte-de-sao-paulo.pdf
+leopardo-canta-no-casco	Distância em que o canto foi ouvido dentro do navio	mais de 8 km	confirmado	O caso foi na Laguna San Rafael, no Chile (fiorde da Patagônia), não na Antártida. 16 e 17 de dezembro de 2022, das 22h às 6h30, navio fundeado.	https://link.springer.com/article/10.1007/s00300-024-03275-4
+leopardo-canta-no-casco	Tempo de cada mergulho, com o canto	49,7 s em média (variação de 36,6 s)	confirmado	Um só macho, 2 h de observação, no Chile. O número é tempo embaixo da água, cantando ou não.	https://link.springer.com/article/10.1007/s00300-024-03275-4
+leopardo-canta-no-casco	Tempo na superfície, em silêncio	14,1 s em média (variação de 10,6 s)	confirmado	Mesmo macho, no Chile. A fonte também registra sons feitos fora da água, então o silêncio não é regra.	https://link.springer.com/article/10.1007/s00300-024-03275-4
+leopardo-canta-no-casco	Quanto tempo por dia ela canta na época	até 13 horas seguidas	confirmado		http://news.mongabay.com/2025/08/leopard-seals-sing-songs-similar-to-nursery-rhymes-study/
+leopardo-canta-no-casco	Força do canto debaixo d'água	169,3 dB re 1 µPa a 1 m, em média	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3541380/fullTextXML
+leopardo-canta-no-casco	Sucesso das que ficam de tocaia no raso	13 de 14 tentativas	confirmado	A presa era filhote de lobo-marinho-antártico, não pinguim, e foram só 3 focas.	https://storage.googleapis.com/nmfs_odp_swfsc/Publications/Files/CR/2015/2015Krause.pdf
+brancos-avisam	Distância em que as belugas fogem do navio	35 a 50 km	confirmado		https://auditory.org/asamtgs/asa93dnv/4aAB/4aAB4.html
+brancos-avisam	Até onde elas foram	até 80 km	confirmado		https://waves-vagues.dfo-mpo.gc.ca/Library/119072.pdf
+brancos-avisam	Belugas que passaram fugindo antes de alguém ver o navio	44, com o navio a 55 a 40 km	confirmado		https://waves-vagues.dfo-mpo.gc.ca/Library/119072.pdf
+brancos-avisam	Tempo até voltarem ao normal	43 horas	confirmado	'Em até 43 h' (within): é o limite do que se observou, não a duração medida.	https://waves-vagues.dfo-mpo.gc.ca/Library/119072.pdf
+groenlandia-quebra-gelo	Gelo quebrado com a cabeça	até 18 cm	confirmado		https://pubs.aina.ucalgary.ca/arctic/Arctic42-1-24.pdf
+groenlandia-quebra-gelo	Gelo que caçadores inuítes viram ela quebrar	cerca de 60 cm	confirmado	É um caso só, chamado de incomum no artigo: uma equipe nos anos 1930, contado de memória em 1988. Relatos comuns são de cerca de 20 cm; um observador viu 23 cm.	https://pubs.aina.ucalgary.ca/arctic/Arctic42-1-24.pdf
+groenlandia-quebra-gelo	Baleias que passaram em 4 dias, e quantas foram vistas	665 estimadas, 117 vistas	confirmado		https://pubs.aina.ucalgary.ca/arctic/Arctic42-1-24.pdf
+groenlandia-quebra-gelo	Canto no inverno	24 horas por dia	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5938564/fullTextXML
+groenlandia-quebra-gelo	Cantos diferentes em 3 anos	184	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5938564/fullTextXML
+groenlandia-quebra-gelo	Idade da mais velha estudada	211 anos (entre 177 e 245)	confirmado		https://www.adn.com/alaska-news/science/2016/11/26/bowhead-whales-might-be-the-longest-lived-mammals-on-the-planet/
+encalhe-de-gelo	Narvais presos em cada um de 4 casos (2008 a 2010)	40 a 600	confirmado		https://link.springer.com/article/10.1007/s00300-011-1036-8
+encalhe-de-gelo	Narvais presos em Eclipse Sound, novembro de 2008	mais de 629	confirmado		https://waves-vagues.dfo-mpo.gc.ca/library-bibliotheque/347642.pdf
+encalhe-de-gelo	Água aberta onde eles passam o inverno	2% da área	confirmado		https://www.climate.gov/news-features/features/narwhals-tale-surviving-sea-ice-change
+encalhe-de-gelo	Belugas presas em 1985, guiadas para fora por um quebra-gelo	cerca de 2.000	confirmado		https://www.rbth.com/history/334707-soviet-icebreaker-saved-beluga-whales
+morsa-na-placa	Distância de mães com filhote	150 m ou mais	confirmado		https://aeco.no/guideline/wildlife/walrus/
+morsa-na-placa	Distância de barco com menos de 15 m até um descanso de morsas (EUA)	0,5 milha náutica, cerca de 926 m	confirmado		https://www.fws.gov/walrus-approach-viewing-guidelines
+morsa-na-placa	Velocidade máxima perto do rebanho, em Svalbard	5 nós a menos de 300 m	confirmado		https://aeco.no/guideline/wildlife/walrus/
+morsa-na-placa	Ritmo das palmas debaixo d'água	uma por segundo	errado	Uma a cada 1,2 s (1,1 a 1,3 s), por dezenas de segundos a minutos. A revista arredondou.	https://pmc.ncbi.nlm.nih.gov/articles/PMC8242830/
+leao-marinho-ladrao	Roubos vistos no Sul do Brasil	68, em 161 pescarias de 58 viagens	confirmado		https://revistapesquisa.fapesp.br/a-disputa-entre-pescadores-e-leoes-marinhos-por-peixes/
+leao-marinho-ladrao	Aumento de roubo em barco de pesca esportiva na Califórnia	41% na primavera e 28% no verão, contra o outono	confirmado		https://journal.wildlife.ca.gov/2024/06/06/trends-in-pinniped-interactions-with-commercial-passenger-fisheries-vessels-in-california/
+leao-marinho-ladrao	Leões-marinhos que afundaram um veleiro de 8 m	18	confirmado		https://soundingsonline.com/news/sea-lions-sink-a-27-foot-sailboat/
+leao-marinho-ladrao	Pescadores do Nordeste dos EUA que apontam a foca como a que mais rouba	70%, com perda média de só 9%	confirmado		https://ncseagrant.ncsu.edu/hooklinescience/?p=4984
+leao-marinho-ladrao	Foca-comum no gelo: chance de pular na água com navio a 100 m, contra 500 m	25 vezes maior	confirmado	Medido com navio de cruzeiro no Alasca, então é do lugar 13, não do 14. Não vale direto para barco pequeno. De frente assusta 4 vezes mais do que de lado.	https://www.fisheries.noaa.gov/s3//dam-migration/harbor-seals-cruiseships-journal-wildlife-management1210-akr.pdf
+franca-na-arrebentacao	Até onde se ouve o chamado da mãe no raso, em Santa Catarina	59 m	confirmado		https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9115009/
+franca-na-arrebentacao	Quanto mãe e filhote falam	menos de uma vez por mergulho	confirmado	Medido em Flinders Bay, Austrália (17), não em Santa Catarina. Para o 7 é transporte razoável, mas o dado não é daqui.	https://www.eurekalert.org/news-releases/913235
+franca-na-arrebentacao	Distância mínima da baleia-franca na regra nova do Brasil	160 m, e proibido chegar à deriva	confirmado	Os 160 m são para barco com motor engrenado. Barco a remo, caiaque e nadador: 100 m. Jato e moto aquática: 300 m.	https://atlaspublico.com.br/noticias/ibama-e-icmbio-editam-nova-regra-para-observacao-de-78988
+franca-na-arrebentacao	Época em Santa Catarina	julho a novembro, pico em setembro	confirmado		https://www.gazetadopovo.com.br/santa-catarina/baleias-francas-temporada-2026-observacao-santa-catarina/
+franca-na-arrebentacao	Ângulo da cauda com o vento	90 graus	confirmado		https://spo.nmfs.noaa.gov/sites/default/files/pdf-content/1988/861/hamner.pdf
+franca-na-arrebentacao	Tempo com a cauda no ar	vários minutos	confirmado		https://whalecoast.info/attraction/southern-right-whale/
+elefante-na-linha-funda	Fundura em que foi filmado atrás do peixe fisgado	1.030 m	confirmado	Lugar: ilhas Heard e McDonald (zona da Austrália), não Kerguelen. Ficam no mesmo planalto submarino.	https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5325274/
+elefante-na-linha-funda	O que a linha faz no roubo	tranco seco e volta ao fundo	confirmado	É a linha-mãe deitada no fundo, vista pela câmera. A foca puxa o peixe, a linha sobe e cai de volta com um tranco. O que a mão sentiria no barco é suposição do jogo. Lugar: Heard e McDonald.	https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5325274/
+elefante-na-linha-funda	Mergulho comum	cerca de 30 min, entre 300 e 800 m	confirmado		https://www.antarctica.gov.au/about-antarctica/animals/seals/elephant-seal/
+elefante-na-linha-funda	Descanso na superfície entre mergulhos	cerca de 2 min	confirmado		https://www.antarctica.gov.au/about-antarctica/animals/seals/elephant-seal/
+cinzenta-rastro-de-lama	Baleias com aves em volta	67%	confirmado		https://escholarship.org/content/qt9m1536w9/qt9m1536w9.pdf
+cinzenta-rastro-de-lama	Aves a mais onde há baleia	3,5 vezes	confirmado		https://escholarship.org/content/qt9m1536w9/qt9m1536w9.pdf
+cinzenta-rastro-de-lama	Tempo da gaivota tridáctila em cada mancha	6,16 min em média	confirmado		https://escholarship.org/content/qt9m1536w9/qt9m1536w9.pdf
+cinzenta-rastro-de-lama	Água em que ela come perto de Seattle	2,1 a 2,7 m	confirmado		https://www.adn.com/nation-world/2021/02/22/gray-whales-learn-daring-feeding-strategy-in-puget-sound-digging-for-ghost-shrimp-at-high-tide/
+cinzenta-rastro-de-lama	Distância e tempo recomendados	91 m (100 jardas) e até 30 min	confirmado	Na Laguna San Ignacio vale a norma mexicana NOM-131-SEMARNAT-2010: 60 m para barco de menos de 10 m, 80 m para os maiores, 30 min, no máximo 4 barcos, os outros esperam a 240 m. Se a baleia vier, motor ligado em neutro até ela sair.	https://platiica.economia.gob.mx/normalizacion/wp-content/uploads/sites/2/PDF_Normas_Publicas/131semar2011.pdf
+beluga-banho-de-pele	Crescimento da pele na troca	cerca de 100 vezes mais rápido	confirmado		https://www.adfg.alaska.gov/static/education/wns/beluga_whale.pdf
+beluga-banho-de-pele	Belugas no rio Churchill ao mesmo tempo	até 4.000	confirmado		https://www.cbc.ca/lite/story/1.7339894
+beluga-banho-de-pele	Tamanho da viagem do grupo da Baía de Hudson	800 km	confirmado		https://globalnews.ca/news/2134083/beluga-whales-800-kilometer-journey-live-streamed-online/
+beluga-banho-de-pele	Presas na vazante que escaparam	todas as vistas, na maré alta seguinte	confirmado		https://tidsskrift.dk/meddrgroenland_biosci/article/download/142546/186218/311008
+beluga-banho-de-pele	Distância recomendada nos EUA	91 m e até 30 min	confirmado		https://www.fisheries.noaa.gov/species/beluga-whale
+franca-do-norte-rara	Distância mínima por lei nos EUA	457 m (500 jardas)	confirmado		https://www.fisheries.noaa.gov/species/north-atlantic-right-whale
+franca-do-norte-rara	Quantas havia no começo de 2025	382 (11 para mais ou para menos)	confirmado		https://www.fisheries.noaa.gov/species/north-atlantic-right-whale
+franca-do-norte-rara	Quantas já se enroscaram em equipamento de pesca	mais de 85%	confirmado		https://www.fisheries.noaa.gov/species/north-atlantic-right-whale
+franca-do-norte-rara	Força e tempo do estampido	mais de 185 dB re 1 µPa, menos de 0,02 s	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC3960123/
+narval-dentes-e-peixe	Quantos cruzam as presas	dois ou mais ao mesmo tempo	confirmado		https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2025.1518605/full
+narval-dentes-e-peixe	Toques de um narval no mesmo peixe	12	confirmado		https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2025.1518605/full
+narval-dentes-e-peixe	Tempo de uma volta inteira atrás do peixe	menos de 3 s	confirmado		https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2025.1518605/full
+narval-dentes-e-peixe	Fundura do mergulho na presença de navio a 10 km	cai pela metade, de 400 para 200 m	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10371008/fullTextXML
+boto-avisa-a-hora	Chance de pegar tainha com boto presente, comparada a sem boto	17 vezes maior, e quase 4 vezes mais tainhas	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9963516/fullTextXML
+boto-avisa-a-hora	Janela certa: tempo de reação e distância do boto nas jogadas em sincronia	7,8 s (desvio 5,4) e 12 m (desvio 4)	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9963516/fullTextXML
+boto-avisa-a-hora	Jogada errada: tarde demais ou longe demais	21,4 s depois do sinal, ou a 21,5 m do boto (11,7% das vezes)	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9963516/fullTextXML
+boto-avisa-a-hora	Parte das tainhas que veio das jogadas em sincronia	86% de 4.955 tainhas	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9963516/fullTextXML
+boto-avisa-a-hora	Zumbido de caça do boto quando a pesca dá certo (bom para o hidrofone)	12 s depois do sinal; ele fica submerso 124 s	confirmado		https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9963516/fullTextXML
+boto-avisa-a-hora	Quantos botos fazem isso	Laguna: cerca de 60, dos quais 40 a 45% cooperam. Tramandaí: 12	confirmado		https://www.gov.br/iphan/pt-br/assuntos/noticias/copy_of_md_pesq_documento_consulta_externa.php.pdf/@@download/file
+boto-cinza-na-beira	Tamanho do grupo de boto-cinza no estuário de Paranaguá	média de 11,5; de 2 a 90	confirmado		https://repositorio.unesp.br/handle/11449/26789
+boto-cinza-na-beira	Grupos com filhote no estuário de Paranaguá	86,4%	confirmado		https://repositorio.unesp.br/handle/11449/26789
+boto-cinza-na-beira	A tocaia na beira	a cerca de 1 m da terra, por até 10 s	confirmado		https://www.scielo.br/j/bjoce/a/DTgvyddtbVj5Rv5JL9JLSzD/?lang=en&format=pdf
+boto-cinza-na-beira	Quantos atacam juntos encurralando o cardume no raso	2 a 9 botos	confirmado		https://www.scielo.br/j/bjoce/a/DTgvyddtbVj5Rv5JL9JLSzD/?lang=en&format=pdf
+boto-cinza-na-beira	Aves e botos juntos na Ilha das Peças, em interação com várias espécies	média de 5,2 botos e 17,1 aves; máximo de 28 botos e 95 aves	confirmado		https://repositorio.ufu.br/bitstream/123456789/13380/1/LorenaFreitas.pdf
+boto-cinza-na-beira	Quantas vezes o atobá está nas interações mistas na Ilha das Peças	79%	confirmado		https://repositorio.ufu.br/bitstream/123456789/13380/1/LorenaFreitas.pdf
+baleia-na-rede	Quem pode soltar e como: só gente autorizada, embarcada, de dia	mergulho proibido; entre o nascer e o pôr do sol	confirmado		https://www.gov.br/icmbio/pt-br/assuntos/centros-de-pesquisa/mamiferos-aquaticos/desenredamento-de-cetaceos/PortariaMMAIBAMAICMBION3de04Janeirode2024desenredamento.pdf
+baleia-na-rede	Tamanho mínimo da equipe	2 pessoas no barco de ataque e 2 no barco de apoio	confirmado		https://www.gov.br/icmbio/pt-br/assuntos/centros-de-pesquisa/mamiferos-aquaticos/desenredamento-de-cetaceos/PortariaMMAIBAMAICMBION3de04Janeirode2024desenredamento.pdf
+baleia-na-rede	Soltar sem autorização virou infração (molestar a baleia)	desde 120 dias depois de janeiro de 2024	confirmado	São 120 dias da publicação, que foi em 16 de janeiro de 2024: vale desde meados de maio de 2024.	https://www.gov.br/icmbio/pt-br/assuntos/centros-de-pesquisa/mamiferos-aquaticos/desenredamento-de-cetaceos/PortariaMMAIBAMAICMBION3de04Janeirode2024desenredamento.pdf
+baleia-na-rede	Casos de jubarte presa no Brasil em 2021 (até a notícia, de 15 de junho)	14, dos quais 9 em Santa Catarina	confirmado		https://www.nsctotal.com.br/?p=2582964
+baleia-na-rede	Por que não cortar o cabo que arrasta	atrapalha a equipe: ela precisa dele para alcançar a baleia e prender boias	confirmado		https://www.fisheries.noaa.gov/news/let-qualified-experts-respond-entangled-whales
+baleia-na-rede	Perigo para as pessoas	já morreu gente treinada; barcos viraram	confirmado		https://www.fisheries.noaa.gov/news/let-qualified-experts-respond-entangled-whales
+baleia-na-rede	Telefone do projeto que atende o litoral de Santa Catarina ao Rio	0800 642 3341	confirmado	Dizer "Santa Catarina e Paraná". O projeto vai até Saquarema (RJ), mas a busca indica outro número para o Rio, que não abri.	https://www.bemparana.com.br/bichos/laboratorio-da-ufpr-salva-lobo-marinho-encalhado-em-pontal-do-sul/
+aves-na-hora-de-limpar	Aves atrás de barco de pesca no Sul do Brasil, média por contagem no fim da tarde, junho a novembro	8,7 pardelas-de-óculos, 2,1 albatrozes-de-nariz-amarelo e 1,7 albatroz-de-sobrancelha	confirmado	Nenhum desses é o albatroz do jogo. O grupo do albatroz-gigante (Diomedea) teve média de 0,2 de junho a novembro e zero de dezembro a maio.	https://theses.gla.ac.uk/366/1/2008BugoniPhD.pdf
+aves-na-hora-de-limpar	Em quantos lances de pesca apareceu albatroz-gigante (qualquer espécie do grupo)	35,5% na primavera e verão; 44,1% no outono e inverno	confirmado		https://agenciabrasil.ebc.com.br/geral/noticia/2021-10/albatroz-gigante-esta-presente-durante-todo-o-ano-em-mares-brasileiros
+aves-na-hora-de-limpar	Asa do albatroz-gigante, de ponta a ponta	até 3,5 m	confirmado		https://agenciabrasil.ebc.com.br/geral/noticia/2021-10/albatroz-gigante-esta-presente-durante-todo-o-ano-em-mares-brasileiros
+aves-na-hora-de-limpar	Aves fisgadas por dia na pesca de linha de mão para atum (frota de Itaipava)	0,61 por dia; no corrico lento, 0,41	confirmado		https://theses.gla.ac.uk/366/1/2008BugoniPhD.pdf
+aves-na-hora-de-limpar	De que altura o atobá mergulha	quase sempre 15 m ou menos	confirmado		https://www.nzbirdsonline.org.nz/species/brown-booby
+aves-na-hora-de-limpar	Ave fisgada: o que fazer	não cortar a linha; recolher devagar, pegar com o puçá, cobrir a cabeça, tirar a farpa	confirmado		https://myfwc.com/education/wildlife/unhook/
+corrida-da-sardinha	Tamanho dos grupos de golfinho-comum na corrida de 2005	mediana de 400; de 50 a 3.000	confirmado		https://mpaforum.org.za/wp-content/uploads/2016/08/DwesaC-Abundance-and-Distrib-of-Avian-and-marine-mammel-predators-ODonoghue-et-al-2010.pdf
+corrida-da-sardinha	Mergulhões (atobás-do-cabo) comendo juntos	até 3.000 aves	confirmado	A ave é Morus capensis. O cartão usa sula-leucogaster, que é visita rara na África do Sul.	https://mpaforum.org.za/wp-content/uploads/2016/08/DwesaC-Abundance-and-Distrib-of-Avian-and-marine-mammel-predators-ODonoghue-et-al-2010.pdf
+corrida-da-sardinha	Distância da praia onde os golfinhos comem	5 de 6 vezes a menos de 4 km	confirmado		https://mpaforum.org.za/wp-content/uploads/2016/08/DwesaC-Abundance-and-Distrib-of-Avian-and-marine-mammel-predators-ODonoghue-et-al-2010.pdf
+corrida-da-sardinha	Tamanho e duração da bola de sardinhas	10 a 20 m de largura, até 10 m de fundo, raramente mais de 10 minutos	confirmado		https://en.wikipedia.org/wiki/Sardine_run
+corrida-da-sardinha	Velocidade da ave batendo na água	60 milhas por hora (uns 97 km/h)	errado	40 a 86 km/h, conforme a altura do mergulho.	https://en.wikipedia.org/wiki/Cape_gannet
+corrida-da-sardinha	Quanto do cardume a baleia-de-Bryde leva numa passada (relato de revista)	quase 1/6	confirmado		https://nwf.org/Magazines/National-Wildlife/2004/Drama-on-the-High-Seas
+motor-em-neutro	Distância mínima com motor engrenado: jubarte e outras baleias de barbatana, cachalote e orca	100 m	confirmado	Regra certa, mas baleia grande não cabe no 1 (manguezal) e é muito improvável dentro da baía (0): ali o bicho é o boto-cinza, com a regra dos 5 nós. A alínea c proíbe chegar à deriva: no jogo, só vale se a baleia vier.	https://www.in.gov.br/web/dou/-/portaria-conjunta-ibama/icmbio-n-4-de-7-de-agosto-de-2026-724716231
+motor-em-neutro	Distância mínima da baleia-franca	160 m	confirmado		https://www.in.gov.br/web/dou/-/portaria-conjunta-ibama/icmbio-n-4-de-7-de-agosto-de-2026-724716231
+motor-em-neutro	O que fazer com o motor quando se está perto demais	neutro; engatar só para sair e com o animal a 50 m ou mais	confirmado		https://www.in.gov.br/web/dou/-/portaria-conjunta-ibama/icmbio-n-4-de-7-de-agosto-de-2026-724716231
+motor-em-neutro	Tempo máximo por barco	60 min; 30 min com fêmea e filhote	confirmado		https://www.in.gov.br/web/dou/-/portaria-conjunta-ibama/icmbio-n-4-de-7-de-agosto-de-2026-724716231
+motor-em-neutro	Golfinhos e outros com dentes que chegam perto	andar abaixo de 5 nós até voltar aos 100 m	confirmado		https://www.in.gov.br/web/dou/-/portaria-conjunta-ibama/icmbio-n-4-de-7-de-agosto-de-2026-724716231
+motor-em-neutro	Barco a remo	100 m; se o bicho vier, sair no sentido oposto	confirmado		https://www.in.gov.br/web/dou/-/portaria-conjunta-ibama/icmbio-n-4-de-7-de-agosto-de-2026-724716231
+motor-em-neutro	Fila de barcos: o terceiro espera longe	300 m, até um dos dois primeiros sair	confirmado	Trocar o jornal pela fonte oficial: Portaria Conjunta Ibama/ICMBio nº 6, de 17 de setembro de 2026, que inclui o parágrafo 3º no art. 3º da nº 4.	https://www.in.gov.br/web/dou/-/portaria-conjunta-ibama/icmbio-n-6-de-17-de-setembro-de-2026-733208391
+carcaca-boiando	Comprimento do rastro de óleo de uma baleia morta perto de Nantucket	7 a 8 milhas (uns 11 a 13 km)	confirmado		https://www.whoi.edu/oceanus/feature/big-whale-big-sharks-big-stink/
+carcaca-boiando	Tubarões em volta dela, vistos do avião	cerca de 200; quase todos fugiram quando o barco chegou	confirmado		https://www.whoi.edu/oceanus/feature/big-whale-big-sharks-big-stink/
+carcaca-boiando	Tubarões-brancos juntos numa carcaça na África do Sul	até 28	confirmado		https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0060797
+carcaca-boiando	Comendo ao mesmo tempo, sem brigar	8 tubarões; dois deles a 1,5 m um do outro	confirmado	Os dois a 1,5 m foram vistos meia hora depois, quando havia 7 comendo, não 8.	https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0060797
+carcaca-boiando	Quantos dias uma mesma carcaça (Bryde de 11 m) foi acompanhada	de 9 a 14 de setembro de 2010, até o vento a levar	confirmado		https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0060797
+golfinhos-de-luz	Quanto dura o brilho de cada célula	cerca de 100 ms	confirmado		https://latzlab.ucsd.edu/bioluminescence/dinoflagellates/dinoflagellate-bioluminescence/
+golfinhos-de-luz	Atraso entre o toque e a luz	menos de 20 ms	confirmado		https://latzlab.ucsd.edu/bioluminescence/dinoflagellates/dinoflagellate-bioluminescence/
+golfinhos-de-luz	Velocidade em que golfinhos filmados acendiam o corpo todo	cerca de 2 m/s	confirmado		https://latzlab.ucsd.edu/bioluminescence/plankton-bioluminescence-stimulated-by-dolphin-swimming/
+golfinhos-de-luz	Onde NÃO acende: bico, testa e borda da frente das nadadeiras	partes escuras do desenho	confirmado		https://latzlab.ucsd.edu/bioluminescence/plankton-bioluminescence-stimulated-by-dolphin-swimming/
+golfinhos-de-luz	Relato de barco, na costa de Sydney	2 h da manhã, noite úmida de verão	confirmado		https://theconversation.com/sparkling-dolphins-swim-off-our-coast-but-humans-are-threatening-these-natural-light-shows-131388
+mar-de-golfinhos	Tamanho dos grupos	centenas em média; às vezes milhares, até 10.000	confirmado		https://www.fisheries.noaa.gov/species/short-beaked-common-dolphin
+mar-de-golfinhos	Como o grupo é por dentro	blocos de 20 a 30	confirmado		https://www.fisheries.noaa.gov/species/short-beaked-common-dolphin
+mar-de-golfinhos	Grupos medidos de um navio na África do Sul	mediana de 400; máximo de 3.000	confirmado		https://mpaforum.org.za/wp-content/uploads/2016/08/DwesaC-Abundance-and-Distrib-of-Avian-and-marine-mammel-predators-ODonoghue-et-al-2010.pdf
+mar-de-golfinhos	Fundura onde é visto no Sudeste do Brasil	18 a 70 m; do Sul do Brasil à Argentina, 71 a 1.435 m	confirmado		https://ri.conicet.gov.ar/server/api/pid/find?id=11336/96385
+golfinhos-na-testa-da-baleia	Encontros estudados	199, em 17 lugares do mundo, com cerca de 1.570 golfinhos	confirmado		https://news.griffith.edu.au/2025/08/12/playtime-mostly-mutual-activity-between-dolphins-and-whales/
+golfinhos-na-testa-da-baleia	Quantas vezes os golfinhos iam na cabeça da baleia	80%	confirmado		https://www.smithsonianmag.com/smart-news/whales-and-dolphins-interact-more-often-than-scientists-thought-engaging-in-mutual-play-study-suggets-180987198/
+golfinhos-na-testa-da-baleia	Quando a jubarte parece gostar	1 em cada 3 encontros	confirmado		https://news.griffith.edu.au/2025/08/12/playtime-mostly-mutual-activity-between-dolphins-and-whales/
+golfinhos-na-testa-da-baleia	Gestos contados	jubarte move a nadadeira para os golfinhos 172 vezes; tapa de cauda só 18	confirmado		https://news.griffith.edu.au/2025/08/12/playtime-mostly-mutual-activity-between-dolphins-and-whales/
+golfinhos-na-testa-da-baleia	Quais golfinhos	nariz-de-garrafa 51%, golfinho-comum 17%	confirmado		https://news.griffith.edu.au/2025/08/12/playtime-mostly-mutual-activity-between-dolphins-and-whales/
+arribada-ao-largo	Fêmeas numa só arribada em Ostional, o maior número estimado	476.550	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC8980208/
+arribada-ao-largo	Quanto dura uma arribada muito grande	até 7 dias de desova	confirmado		https://mail.conserveturtles.org/rvalverde/Bezy%20et%20al%202016%20Estimation%20net%20nesting%20effort%20Ostional%20arribadas.pdf
+arribada-ao-largo	Na época forte, quantas podem subir numa noite	mais de 100.000 (setembro a novembro)	confirmado		https://ticotimes.net/2026/09/04/ostional-arribada-one-of-largest-2026
+arribada-ao-largo	Na época seca (janeiro a julho)	menos de 20.000 em 3 ou 4 noites	confirmado		https://ticotimes.net/2026/09/04/ostional-arribada-one-of-largest-2026
+arribada-ao-largo	Lua	perto do quarto minguante, 2 dias antes ou depois	confirmado		https://ticotimes.net/2026/09/04/ostional-arribada-one-of-largest-2026
+arribada-ao-largo	De quanto em quanto tempo volta	34 dias em Ostional (28 em Corozalito)	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC8980208/
+couro-e-agua-viva	Águas-vivas por dia (juba-de-leão, no Canadá)	cerca de 261, ou 330 kg	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC3306388
+couro-e-agua-viva	Quanto isso é do peso dela	73% por dia (peso médio suposto de 455 kg)	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC3306388
+couro-e-agua-viva	Tempo embaixo e tempo em cima	3,2 min de mergulho e 2,4 min na superfície	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC3306388
+couro-e-agua-viva	Tempo para comer cada uma	cerca de 60 s, até 375 s	confirmado		https://pmc.ncbi.nlm.nih.gov/articles/PMC3306388
+orca-e-tubarao-baleia	casos documentados e período	4 caçadas, de 2018 a 2024	lido uma vez		https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2024.1448254/full
+orca-e-tubarao-baleia	meses das caçadas	abril, maio e junho	lido uma vez		https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2024.1448254/full
+orca-e-tubarao-baleia	tamanho da orca macho e do tubarão-baleia no primeiro caso	8 m e 5 m, estimados	lido uma vez		https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2024.1448254/full
+orca-e-tubarao-baleia	tamanho do grupo e sinal visto de cima no quarto caso	5 orcas nadando em círculo	lido uma vez		https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2024.1448254/full
+orca-e-tubarao-baleia	mergulhar é a defesa do tubarão-baleia	as orcas batem nele para impedir o mergulho	lido uma vez		https://www.npr.org/2024/12/02/nx-s1-5205480/orcas-attacking-whale-sharks
+orca-e-tubarao-baleia	o tubarão virado fica parado	imobilidade tônica	lido uma vez		https://www.npr.org/2024/12/02/nx-s1-5205480/orcas-attacking-whale-sharks
+tartaruga-no-anzol	cabeçudas pegas por mil anzóis no Brasil: circular contra anzol J	0,8 contra 1,9	lido uma vez		https://www.conservationevidence.com/individual-study/10471
+tartaruga-no-anzol	cabeçudas que engoliram o anzol: circular contra J	6% contra 25%	lido uma vez		https://www.conservationevidence.com/individual-study/10471
+tartaruga-no-anzol	tamanho das cabeçudas pegas no espinhel	95,5% com menos de 70 cm de casco, em 624 registros	lido uma vez		https://www.gov.br/icmbio/pt-br/assuntos/centros-de-pesquisa/tartarugas-marinhas-e-biodiversidade-marinha-do-leste/Arquivos%20do%20Site/pdfs/avaliacaocaretta.pdf
+tartaruga-no-anzol	regra brasileira do anzol circular no espinhel	Portaria 74, de novembro de 2017	lido uma vez		https://www.tamar.org.br/publicacoes_html/pdf/2019/2019_The_circle_hook_in_Brazil.pdf
+tartaruga-no-anzol	como trazer a tartaruga	rede ou pelo casco, nunca pela linha	lido uma vez		https://www.fisheries.noaa.gov/national/resources-fishing/fishing-tips-protect-sea-turtles-and-marine-mammals
+tartaruga-no-anzol	o que fazer sem equipe de resgate por perto	cortar a linha o mais curto possível	lido uma vez		https://www.fisheries.noaa.gov/national/resources-fishing/fishing-tips-protect-sea-turtles-and-marine-mammals
+filhotes-na-luz	filhotes que nadaram para a luz	88% dos caminhos	lido uma vez		https://pmc.ncbi.nlm.nih.gov/articles/PMC4892457/
+filhotes-na-luz	a luz do teste estava num barco	400 W, em barco de 8,25 m fundeado	lido uma vez		https://pmc.ncbi.nlm.nih.gov/articles/PMC4892457/
+filhotes-na-luz	velocidade do filhote nadando	49,4 cm por segundo, em média	lido uma vez		https://pmc.ncbi.nlm.nih.gov/articles/PMC4892457/
+filhotes-na-luz	hora de maior perigo	primeira hora no mar	lido uma vez		https://pmc.ncbi.nlm.nih.gov/articles/PMC4892457/
+filhotes-na-luz	efeito da Lua, com luz em terra (Heron Island)	sem Lua, 66,7% dos testes tiveram filhote voltando; com Lua, nenhum	lido uma vez		https://api.crossref.org/works/10.1071/WR16143
+filhotes-na-luz	cor de luz que menos atrapalha	LED vermelho	lido uma vez		https://www.papahanaumokuakea.gov/permit/bmp/009_reducelight_turtles.pdf
+filhotes-na-luz	predadores também vêm à luz do barco	sem número	lido uma vez		https://www.papahanaumokuakea.gov/permit/bmp/009_reducelight_turtles.pdf
+filhotes-na-luz	tempo do ninho no Brasil	45 a 60 dias	lido uma vez		https://tamar.org.br/releases/release-temporada-condominio-tartarugas.pdf
+filhotes-na-luz	temporada no Atol das Rocas	dezembro a maio	lido uma vez		https://www.tamar.org.br/publicacoes_html/pdf/2011/2011_Desovas_de_tartarugas_verdes_no_Atol_das_Rocas.pdf
+roda-da-noite	tamanho do grupo e aumento da densidade de peixe	16 a 28 golfinhos, até 200 vezes	lido uma vez		https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=ext_id:19173400&resultType=core&format=json
+roda-da-noite	ciclo de comida e subida juntos	cerca de 5 minutos	lido uma vez		https://www.sciencedaily.com/releases/2008/10/081021093946.htm
+roda-da-noite	pares que entram na roda	10 pares, 15 segundos cada	lido uma vez		https://www.sciencedaily.com/releases/2008/10/081021093946.htm
+roda-da-noite	peixe grande atrás da mesma comida	atuns e peixes-de-bico	lido uma vez		https://www.sciencedaily.com/releases/2008/10/081021093946.htm
+roda-da-noite	rotadores em Fernando de Noronha	presentes em cerca de 90% dos dias, máximo de cerca de 2.700 em um dia	lido uma vez		https://www.marinemammalhabitat.org/wp-content/uploads/imma-factsheets/SouthWestAtlanticOcean/Fernando-de-Noronha-SouthWestAtlanticOcean.pdf
+roda-da-noite	pintados na lâmpada, Bahamas	podem chegar na hora, demorar horas ou não vir	lido uma vez		https://www.wilddolphinproject.org/feeding-frenzy/
+pinguim-cansado	pinguins encalhados no Paraná na temporada de 2026, até 31 de julho	198: 165 mortos e 33 vivos	lido uma vez		https://www.bemparana.com.br/noticias/parana/nove-pinguins-reabilitados-no-litoral-do-parana-retornam-ao-mar-mas-os-sobreviventes-sao-poucos
+pinguim-cansado	meses em que chegam ao Brasil	maio a setembro	lido uma vez		https://www.bemparana.com.br/noticias/parana/nove-pinguins-reabilitados-no-litoral-do-parana-retornam-ao-mar-mas-os-sobreviventes-sao-poucos
+pinguim-cansado	registros no Paraná em dez anos	mais de 8 mil	lido uma vez		https://sbtnews.sbt.com.br/noticia/brasil/turistas-inesperados-pinguins-aparecem-em-praias-do-parana-neste-inverno
+pinguim-cansado	quem está na água e nadando não é resgatado	regra da equipe R3 Animal, em Santa Catarina	lido uma vez		https://www.nsctotal.com.br/?p=7243359
+pinguim-cansado	nada de gelo	o pinguim fraco está com frio	lido uma vez		https://www.nsctotal.com.br/?p=7243359
+pinguim-cansado	não tocar, por causa da gripe aviária	orientação no Espírito Santo	lido uma vez		https://www.es.gov.br/Noticia/pinguins-comecam-a-chegar-ao-estado-e-iema-orienta-quanto-ao-resgate
+pinguim-cansado	velocidade caçando	mais de 24 km/h	lido uma vez		https://aquariumofpacific.org/onlinelearningcenter/species/magellanic_penguin
+pinguim-cansado	voz	zurro de burro, em dois tons, usado também como chamado de contato	lido uma vez		https://aquariumofpacific.org/onlinelearningcenter/species/magellanic_penguin
