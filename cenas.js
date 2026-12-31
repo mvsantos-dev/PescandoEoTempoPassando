@@ -207,7 +207,7 @@ const CENAS=(()=>{
    o.n+=dt*k*(3+11*Math.max(0,Math.sin(o.t*.57)));while(o.n>1){o.n--;if(o.l.length>k*46)continue;const[x,z]=luz();if(!agua(x-OFF.x,z-OFF.z,1))continue;const h=rnd(6.283);o.l.push({h,v:0,f:rnd(6),T:rnd(7,13),b:0,m:SIN.poe(SIN.LULA,x,z,{r:rnd(.42,.74)*al,along:.42,d:99,a:0,fu:1,br:0,giro:h})})}
    const vi=vivas(o);for(const q of o.l){const m=q.m,u=m.t/q.T;if(u>=1||vi&&!vi.has(m)){q.fim=1;m.d=m.t;continue}
     // jato: arranca e desliza
-    if((q.b-=dt)<0){q.b=rnd(.9,2.2);q.v=rnd(1.1,2.4)*(1-.5*m.fu);q.g=rnd(-.9,.9);if(m.fu<.25&&rnd()<.3)SIN.anel(m.x,m.z,.7,1.3,.8)}q.v*=1-dt*1.5;q.h+=(q.g||0)*dt*.8;const d=BICHOS.doCasco(m.x,m.z);if(d<.7){const a=rumo(m.x,m.z);q.h+=clamp(Math.atan2(Math.sin(PI/2-a-q.h),Math.cos(PI/2-a-q.h)),-1,1)*dt*4}
+    if((q.b-=dt)<0){q.b=rnd(.9,2.2);q.v=rnd(1.1,2.4)*(1-.5*m.fu);q.g=rnd(-.9,.9);if(m.fu<.25&&rnd()<.3)SIN.anel(m.x,m.z,.7,1.3,.8)}q.v*=1-dt*1.5;q.h+=(q.g||0)*dt*.8;const d=BICHOS.doCasco(m.x,m.z);if(d<m.r*.8+.4){const a=rumo(m.x,m.z);q.h+=clamp(Math.atan2(Math.sin(PI/2-a-q.h),Math.cos(PI/2-a-q.h)),-1,1)*dt*4}
     m.giro=q.h;m.vx=Math.cos(q.h)*q.v;m.vz=Math.sin(q.h)*q.v;m.fu=clamp(1.25*Math.pow(Math.abs(u*2-1),1.7),0,1);m.a=k*sv(0,.15,Math.min(u,1-u));m.br=clamp((.55+.45*Math.sin(o.t*2.6+q.f))*(1-.6*m.fu)*(1.15-(S.boat>3?Math.max(0,d-24):d)*(S.boat>2?.045:.07)),.05,.92)}
    if(o.l.some(q=>q.fim))o.l=o.l.filter(q=>!q.fim);
    // salto: três a seis de uma vez, de costas, com o jato atrás
