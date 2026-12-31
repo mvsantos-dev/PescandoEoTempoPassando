@@ -2,7 +2,7 @@
 // Cada cena diz no começo de onde vieram os números. O que não tem fonte é ajuste do jogo.
 (()=>{
  const PI=Math.PI,K=CENAS.kit,_=BICHOS._,F=_.fer,CENA=_.CENA,{X,Y,Z,H,P,R}=_.ind,AB=31,{DT}=F,{nova,rd,cl,gira,leva}=GRANDES;
- const CACHA='physeter-macrocephalus',ORCA='orcinus-orca',LULA='mesonychoteuthis-hamiltoni',LUGA='architeuthis-dux';
+ const CACHA='physeter-macrocephalus',ORCA='orcinus-orca',LULA='mesonychoteuthis-hamiltoni',LUGA='architeuthis-dux',BRANCO='carcharodon-carcharias';
  const larga=b=>{F.solta(b);F.nadando(b)},bem=b=>b&&!b.fim;
  // o que está parado na água vai com ela: só importa quando o barco também está solto
  const boia=(o,dt)=>{if(!NAV.solto)return;const c=NAV.corrente();o.x+=c[0]*dt;o.z+=c[1]*dt};
@@ -56,6 +56,18 @@
    vx+=(dx/d*v-vx)*k;vz+=(dz/d*v-vz)*k;x+=vx*DT;z+=vz*DT;const h=d>2.6||q[3]===undefined?Math.atan2(dx,dz):q[3];hr+=cl(gira(h+.16*Math.sin(b.T*.5+f)-hr),-1,1)*DT*1.1;y+=(-q[2]-y)*DT*1.3;
    c.h=hr;c.px=x-Math.sin(hr)*cab;c.pz=z-Math.cos(hr)*cab;c.dy=y+.05*Math.sin(b.T*.7+f);c.p=cl((-q[2]-y)*.25,-.5,.4);c.r=.14*Math.sin(b.T*.37+f);b.cx=x;b.cz=z;E[AB]+=((j&&d>1.5?.03:d<1.6?.3+.12*Math.sin(b.T*.6):.2)-E[AB])*DT*2.2;
    b.dob=[0,0,-.05+.03*Math.sin(b.T*.8),-.12+.08*Math.sin(b.T*.8-.9)];b.dol=[0,0,.16*Math.sin(b.T*.5+f),.4*Math.sin(b.T*.5+f-.8)];const w=Math.sin(b.T*4.6)*.55;b.fd=[w,-w*.6,0];b.fe=b.fd;yield}};
+
+ // tubarão que dá voltas no barco com a barbatana de fora. b.raio: metros até o costado; b.ld: lado da volta; b.anda: velocidade; b.fun: fundo. A cena muda esses números quando quer
+ CENA.volteia=function*(b){const{E,c}=b,D=BICHOS.doCasco;larga(b);c.curva=.6;let n=0;for(;;){if(n--<=0){n=8;const x=E[X],z=E[Z],d=D(x,z),g=Math.atan2(D(x+1,z)-D(x-1,z),D(x,z+1)-D(x,z-1));c.rumo=g+b.ld*(PI/2+cl((d-b.raio)/b.raio*1.7,-1,1.35));c.y=F.alt(x,z)*.85-b.fun}c.vel=b.anda;yield}};
+ // vem devagar pelo lado l, toca o casco com o focinho, vira rente ao costado e passa a cauda. z: metros para a proa. aoBater(b,v)
+ CENA.encosta=function*(b,o){const{E,c}=b,l=o.lado,k=B3[S.boat],D=BICHOS.doCasco;larga(b);b.preso=1;c.curva=.4;let t=0,d=9;
+  while(t<16){t+=DT;const h=FP.st.yaw,C=Math.cos(h),n=Math.sin(h);d=D(b.nx[0],b.nx[2]);c.rumo=Math.atan2(OFF.x+C*l*k.b*.3+n*o.z-E[X],OFF.z-n*l*k.b*.3+C*o.z-E[Z]);c.vel=d<3?1.15:1.9;c.ac=1.4;c.y=-(d<5?.5:.62);if(d<.16)break;yield}
+  const v=b.U;o.aoBater&&o.aoBater(b,v);const h=FP.st.yaw,f=Math.cos(E[H]-h)<0?PI:0,s=f?-l:l;b.agil=2.6;c.curva=.13;c.vel=.45;c.ac=7;c.kr=2;c.rol=s*.35;
+  for(t=0;t<1.7;t+=DT){c.rumo=FP.st.yaw+f+s*.22;yield}c.rol=0;c.curva=.4;c.vel=1.7;c.ac=1;for(t=0;t<3;t+=DT){c.rumo=FP.st.yaw+f+s*(.3+t*.25);c.y=-.9;yield}b.agil=1;b.preso=0};
+ // chega por baixo, sobe devagar de pé e deixa a cabeça de fora ao lado do barco, sem barulho. o.x,o.z: onde; o.h: para onde vira a barriga; o.alto: metros de focinho fora
+ CENA.espreita=function*(b,o){const{E,c,L}=b;larga(b);c.curva=.5;let t=0;while(t<14){t+=DT;const x=o.x-E[X],z=o.z-E[Z],d=Math.hypot(x,z);if(d<L*.55)break;c.rumo=Math.atan2(x,z);c.vel=cl(d*.4,.9,2.2);c.y=-cl(L*.5-d*.05,1.3,2.6);yield}
+  F.naPose(b,3);b.preso=1;c.k=.75;c.kv=.8;c.incl=0;c.onda=.7;c.px=o.x;c.pz=o.z;c.p=1.18;c.dy=o.alto-L*.375*Math.sin(1.18);c.h=o.h;b.forca=.05;b.frq=.35;b.fd=[-.35,0,-.15];b.fe=b.fd;const T1=o.t||8;for(t=0;t<T1;t+=DT){c.h=o.h+(o.gira||0)*cl((t-2.5)/3.5,0,1);b.boca=t>3&&t<7?.16+.08*Math.sin(t*1.8):0;yield}
+  b.boca=0;c.dy=-L*.95;c.kv=.7;yield*F.esp(3);larga(b);c.pit=-.3;c.y=-1.6;yield*F.esp(1);c.pit=null};
 
  // ---------- Estalos do cachalote ----------
  // Batidas secas que chegam pela madeira do casco, uma por animal que ainda fala (o.fala de 0 a 5). Com o hidrofone na água quem fala é ele (hidrofone.js); b.mudo cala
@@ -264,5 +276,56 @@
    if(i>2)SND.cala=Math.max(0,SND.cala-dt*.2);
    // depois: as lulas pequenas e o peixe miúdo encostam na luz
    if(i==4&&luz){const q=beira(o.l,2);K.ferve(q[0],q[1],2.6,.3*(1-u*.6),dt,.12)}},
+  fim(){SND.cala=0}});
+ // ---------- 6. O tubarão-branco em volta do barco ----------
+ // Swansea, Austrália, 18/1/2015, 10h30: um de uns 5 m rodeou o barquinho, passou por baixo e bateu com a nadadeira; o barco balançou forte e nada quebrou (sbs.com.au). Relato de pescador, tamanho estimado.
+ // A cabeça fora da água perto de barco com isca é de texto de divulgação, sem número. África do Sul no inverno. Voltas, tempos e a força do encosto são ajuste do jogo: quem balança o casco é a física dele.
+ // o bicho leva a isca que está na água: a linha volta vazia
+ const levaIsca=()=>{if(!PESCA.I||PESCA.B)return;useBait();SND.snap();PESCA.limpa();dock()};
+ // quanto da água o costado esconde de quem está a bordo, contado a partir do costado
+ const some=()=>{const b=B3[S.boat],y=BORDO.olho(b)[1];return cl(b.b*b.s0/Math.max(.3,y-b.s0),.2,9)};
+ // dá para ir daqui até lá sem furar o casco
+ const reto=(b,x,z)=>{for(let k=.05;k<.99;k+=.12)if(BICHOS.doCasco(b.E[X]+(x-b.E[X])*k,b.E[Z]+(z-b.E[Z])*k)<1.2)return false;return true};
+ nova({id:'tubarao-branco-ronda-e-encosta',n:'O branco em volta do barco',tam:'g',s:[24,46,60,22,44],onde:[9,17],mes:{17:[12,1,2,3,4,5],9:[5,6,7,8,9]},barco:1,hora:10,h:1.5,arte:'b carcharodon-carcharias',quando:c=>c.hora>5.8&&c.hora<18.2&&c.mar<(S.boat?1.8:1)&&c.vento<9&&c.neblina<.4&&c.chuva<.5,pesca:{k:[.9,.1,.04,.15,.7]}},{
+  ini(o){K.chama(o,BRANCO);o.in=1;o.lg=S.bl?44:0},
+  f:[o=>{if(!K.frente(o,15+B3[S.boat].zf*.5,20+B3[S.boat].zf*.5,.45,6,4))return;o.l=rd()<.5?1:-1;o.av=K.aves(o,6,o.x,o.z,{r:4.5,alt:4.5,perto:1});o.av.merg=.3},
+   o=>{if(!o.w)o.q.nasce(o);if(!o.w)return;o.w.faz('volteia')},
+   o=>{o.t2=o.t;o.ta=2;o.n=0},
+   // perdeu o interesse: sai devagar, com a barbatana de fora, e afunda ao longe
+   o=>{const w=o.w;if(!bem(w))return;const a=K.rumo(w.E[X],w.E[Z]);w.faz('nada',{rumo:a+w.ld*.35,vel:1.9,fundo:.5});K.depois(11,()=>bem(w)&&w.faz('nada',{rumo:a,vel:2.2,fundo:9}))},
+   null],
+  // aparece como sombra: cruza entre as aves e o barco, fundo o bastante para não furar a água
+  nasce(o){const s=8+B3[S.boat].zf*.5+o.lg,C=Math.cos(o.az)*o.l,Sn=Math.sin(o.az)*o.l,w=o.w=K.bicho(o,BRANCO,{x:OFF.x+Math.sin(o.az)*s-C*19,z:OFF.z+Math.cos(o.az)*s+Sn*19,rumo:o.az+PI/2*o.l,fundo:1.9,escala:rd(.96,1.04)});if(!w){o.nao=1;return}w.ld=o.l;w.raio=14;w.anda=2.3;w.fun=.46;w.so=0;w.faz('nada',{rumo:o.az+PI/2*o.l,vel:2.1,fundo:1.7})},
+  // o que ele faz agora, entre uma volta e outra
+  age(o){const w=o.w,B=PESCA.B&&!PESCA.B.fim?PESCA.B:null,k=B3[S.boat],n=o.n++;
+   if(o.lg)return;
+   // comida na água vem antes de tudo
+   if((B||PESCA.I)&&!o.com){const q=B?B.p:[PESCA.I.x,0,PESCA.I.z];if(!reto(w,q[0]+OFF.x,q[2]+OFF.z)){o.n--;o.ta=.8;return}o.com=1;w.faz('toma',{em:()=>{const q=PESCA.B||PESCA.I;return q?q.p?[q.p[0]+OFF.x,Math.min(-.3,q.p[1]),q.p[2]+OFF.z]:[q.x+OFF.x,-Math.min(2.2,q.dp||1),q.z+OFF.z]:null},aoPegar:b=>{const x=b.nx[0],z=b.nx[2];if(!PESCA.B&&!PESCA.I)return;SIN.redemoinho(x,z,1.5,1);SIN.espuma(x,z,1.1,3,.9);SIN.anel(x,z,3.5,2.2,.9);K.gotas(x,z,18,3.4);K.ouve(x,z,d=>SND.tapa(K.vol(d,22)*.7*K.alto()));K.treme('x');if(PESCA.B)PESCA.rouba();else levaIsca();o.in=Math.min(1,o.in+.15);K.depois(24,()=>o.com=0)}});return}
+   const quer=['baixo','espia','bate','espia','baixo','bate'][n%6];
+   if(quer=='espia'&&CENAS.quieto>.4&&!barulho()){// ao lado de quem olha, sem a proa e a lâmpada na frente
+    const h=FP.st.yaw,e=BORDO.olho(k);let a=gira(K.olhar()-.18-h);if(Math.abs(a)<.75)a=-.75;a+=h;const ex=Math.cos(h)*e[0]+Math.sin(h)*e[2],ez=-Math.sin(h)*e[0]+Math.cos(h)*e[2],s=Math.max(2.7,some()*.85);let r=1;while(r<34&&BICHOS.doCasco(OFF.x+ex+Math.sin(a)*r,OFF.z+ez+Math.cos(a)*r)<s)r+=.3;const x=OFF.x+ex+Math.sin(a)*r,z=OFF.z+ez+Math.cos(a)*r;if(!K.agua(x-OFF.x,z-OFF.z,5))return;if(!reto(w,x,z)){if((o.te=(o.te||0)+1)<30){o.n--;o.ta=.8}return}o.te=0;
+    const g=rd()<.5?1:-1;o.esp=1;w.faz('espreita',{x,z,h:a+PI+g*.5,gira:g*.75,alto:[1,1.2,1.35,1.5,1.7][S.boat],t:9});return}
+   if(quer=='bate'&&S.boat<5&&NAV.vel<1){o.quer=1;o.tq=0;return}
+   // casco fundo demais para mergulhar daqui: fica nas voltas
+   if(S.boat>2){o.ta=.5;return}
+   K.treme('S');w.faz('debaixo',{fundo:k.s0+w.wn[3]+.75,vel:1.7,rol:.8*w.ld})},
+  bateu(o,b){const l=o.lb,k=B3[S.boat],h=FP.st.yaw,x=b.nx[0]-OFF.x,z=b.nx[2]-OFF.z,f=[2100,5000,0,0,0][S.boat],a=K.alto();if(f)leva([l*k.b,-.05,cl(x*Math.sin(h)+z*Math.cos(h),k.za*.6,k.zf*.6)],-Math.cos(h)*l*f,f*.3,Math.sin(h)*l*f,.75);
+   SND.oco((f?.95:.45)*a,l*.5);if(f){SND.creak();K.treme('x');K.treme('P')}else K.treme('c');LEGENDA.diz('baque surdo no casco');SIN.anel(b.nx[0],b.nx[2],2.4,2,.9);SIN.espuma(b.nx[0],b.nx[2],.6,2.4,.7);K.depois(2.6,()=>SND.oco((f?.4:.2)*a,l*.5))},
+  p(o,dt,i,u){const w=o.w,B=PESCA.B&&!PESCA.B.fim,com=B||PESCA.I;
+   o.lg=S.bl?44:0;if(i==0){if(u<.42)K.ferve(o.x,o.z,3.6,.55,dt,.25);else if(!o.cal){// tudo pula de uma vez, as aves saem e a água fica quieta
+      o.cal=1;for(let k=0;k<7;k++)SIN.salto(o.x+rd(-3,3),o.z+rd(-3,3));K.gotas(o.x,o.z,16,2.6);K.solta(o.av);K.ouve(o.x,o.z,d=>SND.ave(K.vol(d,30)))}if(u>.55&&!o.w)o.q.nasce(o)}
+   SND.cala=i>0&&i<4?Math.min(.5,SND.cala+dt*.05):Math.max(0,SND.cala-dt*.08);
+   if(!bem(w)||i<1)return;
+   // comida na água segura ele ali; sem nada, ou com o barco indo embora, ele se cansa
+   if(i>0&&i<3)o.in=cl(o.in+dt*(com?.012:i==2?-.0155:0)-(NAV.movel&&NAV.vel>.5&&CENAS.quieto<.45?dt/20:0)-(barulho()?dt/14:0),0,1.2);
+   if(i==1){w.raio=o.lg+cl(15-u*11,5,15);w.anda=2.4-u*.5;if(o.in<=0)CENAS.diretor.pula(o.e,3);return}
+   if(i==2){o.segura=1;if(w.livre)w.faz('volteia');if(w.nome!='volteia')return;w.raio=o.lg+(o.quer?5.5:4.6);w.anda=1.9;o.ta-=dt;
+    if((o.in<=0&&o.n>1||o.t-o.t2>140||o.lg&&u>=1)&&!o.quer){o.segura=0;CENAS.diretor.pula(o.e,3);return}
+    // para encostar espera estar de frente para o costado, de preferência do lado que a pessoa olha
+    if(o.quer){o.tq+=dt;const h=FP.st.yaw,x=w.E[X]-OFF.x,z=w.E[Z]-OFF.z,f=x*Math.sin(h)+z*Math.cos(h),l=x*Math.cos(h)-z*Math.sin(h)>0?1:-1,k=B3[S.boat],m=(k.za+k.zf)/2+.3;if(Math.abs(f-m)<2+k.zf*.12&&(o.tq>16||l*Math.sin(FP.look.y)>-.3)){o.quer=0;o.lb=l;o.ta=rd(5,8);w.faz('encosta',{lado:l,z:m,aoBater:b=>o.q.bateu(o,b)})}else if(o.tq>34)o.quer=0;return}
+    if(o.ta<0){o.ta=rd(5,8);o.q.age(o)}}
+   if(i==3&&o.esp&&!o.fm){o.fm=1;VIDA.ganha(8)}
+   // as aves e o peixe miúdo demoram, mas voltam
+   if(i==4&&u>.35){if(!o.av2)o.av2=K.aves(o,5,o.x,o.z,{r:7,alt:8});K.ferve(o.x,o.z,3,.3*(u-.35),dt,.1)}},
   fim(){SND.cala=0}});
 })();
