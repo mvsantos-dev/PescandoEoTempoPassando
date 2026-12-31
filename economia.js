@@ -70,7 +70,7 @@ const ECON=(()=>{
 
  // ---------- Quatro caminhos ----------
  // Venda está no mercado. Os outros três usam a mesma régua: ref(lugar). Repetir a mesma espécie rende cada vez menos e volta com as horas jogadas
- const P={esp:.77,roda:.7,rec:1.1,obs:.47,relance:.12,certa:1.17,gig:1.5,cena:{p:.18,m:.4,g:.7},apoio:.08,enco:.8,volta:1},
+ const P={esp:.77,roda:.7,rec:1.1,obs:.47,foto:[.12,.55,1.2],gig:1.5,cena:{p:.18,m:.4,g:.7},apoio:.08,enco:.8,volta:1},
   ME={chao:.35,livre:2,fundo:4,volta:36},MO={chao:.06,livre:1,fundo:1.4,volta:44},MG={chao:.2,livre:1,fundo:2,volta:44},MR={chao:.15,livre:1,fundo:1.2,volta:36};
  const valeEsporte=(sp,q,e)=>ref(e)*P.esp*(.55+.9*q)*[.85,1,1.25,1.7,2.4][sp.r];
  // devolvido e fotografado. A rodada é de cinco peixes, contra a melhor soma da própria pessoa: sem prazo e sem mais ninguém
@@ -79,9 +79,9 @@ const ECON=(()=>{
  function devolve(s,sp,q,e,h,cb){const c=esporte(s,sp,q,e,h,cb);gasta(s,'e:'+sp.id,1,h,ME);const T=s.torn;T.n++;T.p+=nota(sp,q);const o={c,n:T.n,p:T.p};recebe(s,c,'e');
   if(T.n>=NR){o.fim=1;o.rec=T.p>T.r;o.antes=T.r;o.b=Math.round(ref(e)*(P.roda+(o.rec&&T.r?P.rec:0)));recebe(s,o.b,'e');T.r=Math.max(T.r,T.p);T.n=0;T.p=0}return o}
  // foto pelo visor: a primeira de cada espécie vale mais; a mesma, de novo, quase nada até passar o tempo
- // onde há poucas espécies, cada registro vale mais. boa: a foto pegou o bicho parado e virado para a luz (coleta.js). De relance vale pouco: apertar sem olhar não rende
+ // onde há poucas espécies, cada registro vale mais. boa: 2 no instante em que o bicho brilha, 1 parado e virado para a luz, 0 de relance (COLETA.momento). De relance vale pouco: apertar sem olhar não rende
  const NE=[],poucas=e=>NE[e]=NE[e]||cl(Math.sqrt(16/ESPECIES.naAgua({env:e,noite:false,fundo:e==6,modos:['pesca','solta','armadilha','observar']}).length),.7,1.7);
- function pesquisa(s,sp,e,h,boa=true){const c=Math.round(ref(e)*P.obs*(boa?P.certa:P.relance)*poucas(e)*[1,1.15,1.4,1.9,2.6][sp.r]*(sp.modo=='observar'?1.7:1)*gasta(s,'o:'+sp.id,1,h,MO));return c>0?recebe(s,c,'o'):0}
+ function pesquisa(s,sp,e,h,boa=2){const c=Math.round(ref(e)*P.obs*P.foto[boa]*poucas(e)*[1,1.15,1.4,1.9,2.6][sp.r]*(sp.modo=='observar'?1.7:1)*gasta(s,'o:'+sp.id,1,h,MO));return c>0?recebe(s,c,'o'):0}
  // bicho grande: L metros, d metros até ele, calma 0 a 1 (CENAS.quieto). Quem anda atrás dele não recebe; perto demais recebe menos
  const respeito=L=>Math.max(9,L*1.1);
  function avista(s,id,L,d,calma,andando,e,h){if(andando||calma<.35)return 0;const c=Math.round(ref(e)*P.gig*(.75+Math.min(1,L/16)*.6)*(.4+.6*calma)*(d<respeito(L)?.6:1)*gasta(s,'g:'+id,1,h,MG));return c>0?recebe(s,c,'o'):0}
@@ -141,7 +141,7 @@ const ECON=(()=>{
  const obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{};
  function conserta(s,sp){const n0=k=>s[k]=num(s[k])&&s[k]>0?s[k]:0;['fiado','pulo'].forEach(n0);s.fiado=Math.min(Math.round(s.fiado),TETO[4]);s.troco=num(s.troco)&&s.troco>=0&&s.troco<1?s.troco:0;
   s.pontos=(Array.isArray(s.pontos)?s.pontos:[]).filter(p=>p&&num(p.x)&&num(p.z)&&ENVS[p.e]).slice(0,LIM);for(const p of s.pontos){p.s=cl(p.s|0,0,3);p.n=cl(p.n|0,0,NOTAS.length-1);p.f=num(p.f)?p.f:9;p.h=num(p.h)?cl(p.h,0,24):0;p.m=cl(p.m|0,-1,1);if(!p.u||!sp[p.u.id]||!num(p.u.kg)||!num(p.u.h))p.u=null}
-  s.merc=obj(s.merc);for(const k in s.merc){const q=s.merc[k];if(!q||!num(q.u)||!num(q.t)||q.u<=0||!sp[k]&&!/^[eogcr]:/.test(k))delete s.merc[k]}
+  s.merc=obj(s.merc);for(const k in s.merc){const q=s.merc[k];if(!q||!num(q.u)||!num(q.t)||q.u<=0||!sp[k]&&!/^[eogcrk]:/.test(k))delete s.merc[k]}
   const E=obj(s.enco);s.enco={l:(Array.isArray(E.l)?E.l:[]).filter(o=>o&&sp[o.id]&&ENVS[o.e]&&[o.n,o.f,o.q,o.ate,o.paga].every(num)&&o.n>0&&o.f>=0&&o.paga>0).slice(0,3),p:num(E.p)?E.p:0};
   const r=obj(s.rend);s.rend={};for(const k of'veox')s.rend[k]=num(r[k])&&r[k]>0?r[k]:0;const t=obj(s.torn);s.torn={n:cl(t.n|0,0,NR-1),p:num(t.p)?Math.max(0,t.p):0,r:num(t.r)?Math.max(0,t.r):0};s.sinais=obj(s.sinais);if(!num(s.sinais.cheio))delete s.sinais.cheio;
   if(!s.ult||!sp[s.ult.id]||![s.ult.x,s.ult.z,s.ult.kg,s.ult.h].every(num))s.ult=null;return s}
@@ -216,7 +216,7 @@ const ECON=(()=>{
   if(tab.loja!='mercado')B.append(el('p','balcao',limita(S).t))}
 
  // ---------- Missões: encomendas e caminhos ----------
- const CAMI=[['v','moeda','Venda','Balde, encomendas e mercado. Espécie variada mantém o preço alto.'],['e','aquario','Pesca esportiva','Tire a foto com o peixe na mão e depois solte. Vale também para o que não se vende. Peixe maior e sequência pagam mais.'],['o','visor','Observação e pesquisa','Fotografe pelo visor quando o bicho para e se vira para a luz. Fique quieto quando passar bicho grande: de longe e com calma paga mais. Peixe que escapou e voltou também rende registro.'],['x','missao','Exploração e apoio','Contratos do boletim, socorro, rede e carga à deriva, baús.']];
+ const CAMI=[['v','moeda','Venda','Balde, encomendas e mercado. Espécie variada mantém o preço alto.'],['e','aquario','Pesca esportiva','Tire a foto com o peixe na mão e depois solte. Vale também para o que não se vende. Peixe maior e sequência pagam mais.'],['o','visor','Observação e pesquisa','Fotografe pelo visor quando o bicho para e brilha. Fique quieto quando passar bicho grande: de longe e com calma paga mais. Peixe que escapou e voltou também rende registro.'],['x','missao','Exploração e apoio','Contratos do boletim, socorro, rede e carga à deriva, baús.']];
  function caminhos(B){const m=Math.max(1,...CAMI.map(c=>S.rend[c[0]]));for(const[k,ic,n,t]of CAMI)row(show(icon(ic),4),'<b>'+n+': '+fmt(S.rend[k])+' moedas</b><p>'+t+'</p>'+meter('',S.rend[k]/m).replace('<p></p>',''));
   const T=S.torn;B.append(el('p','','<b>Rodada contra você mesmo.</b> Cinco peixes fotografados e devolvidos fazem uma rodada, sem prazo. '+(T.n?'Nesta, '+T.n+' de '+NR+', com '+T.p+' pontos. ':'')+(T.r?'Seu recorde é '+T.r+' pontos.':'Ainda sem recorde.')));if(ultima)B.append(el('p','','<b>Última anotação.</b> '+ultima));B.append(el('p','','O que você ganhou antes desta aba não entra na soma. Os quatro caminhos rendem parecido: escolha pelo que dá gosto.'))}
  // devolve true quando a aba não é a de missões, que continua em jogo.js
