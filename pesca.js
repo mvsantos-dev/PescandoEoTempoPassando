@@ -29,12 +29,15 @@ const PESCA=(()=>{
  // fora da baía são E.pf metros de linha, que valem os E.m metros de verdade (ESPECIES.real), com relevo largo e manso. Lago e rio têm fundura própria (ajuste do jogo)
  function fundo(x,z){if(MARGEM.on)return Math.max(.3,MARGEM.fundo(x,z)-RELEVO.alto(x+OFF.x,z+OFF.z));const X=x+OFF.x,Z=z+OFF.z;if(S.env>1)return RELEVO.fundo(X,Z);
   let f=E.id=='mangue'?6:8;if(S.boat==0){for(const p of LUGAR.pontos)if(p.tipo=='canal')f+=3.4*(1-sv(5,19,Math.hypot(X-p.x,Z-p.z)));for(const c of LUGAR.coisas)f=Math.min(f,1.5+Math.max(0,Math.hypot(X-c.x,Z-c.z)-c.rc)*.5)}return Math.max(1.3,f+(tide.h||0)*.5)}
+ // chão descoberto: quanto ele está acima da água, em metros, e se é duro (pedra, gelo, cais) ou lama. null onde há água para a isca. Na baía a maré baixa descobre a lama; fora dela, a terra é a de cenarios.js
+ function seco(x,z,m=.15){const X=x+OFF.x,Z=z+OFF.z;if(MARGEM.on){if(MARGEM.fundo(x,z)>m)return null;const d=TERRA.solido(X,Z);return{y:d?0:clamp(BAIA.chao(X,Z)-(tide.h||0),0,3),duro:d}}
+  if(!(S.env>1)||typeof CENARIO=='undefined')return null;const f=CENARIO.fundo(X,Z);return f===null||f>m?null:{y:clamp(-f,0,3),duro:true}}
  const PEDRA=/recife|caribe|indico|pacifico|medit|africa|japao|norte/;
  // perto de naufrágio ou laje vale como pedra (relevo.js)
  const lugar=(x,z)=>{const l=lugar0(x,z),a=RELEVO.abrigo(x+OFF.x,z+OFF.z);return a?{...l,pedra:Math.max(l.pedra,a)}:l};
  function lugar0(x,z){if(MARGEM.on)return MARGEM.lugar(x,z);if(S.env>1)return{mangue:E.id=='rio'?.3:0,pedra:PEDRA.test(E.id)?.6:.2,canal:.5};const o={mangue:0,pedra:0,canal:0},X=x+OFF.x,Z=z+OFF.z;if(S.boat==0){for(const c of LUGAR.coisas){const k=c.k=='junco'?'mangue':c.k;o[k]=Math.max(o[k],1-sv(3,13,Math.hypot(X-c.x,Z-c.z)))}for(const p of LUGAR.pontos)if(p.tipo=='canal')o.canal=Math.max(o.canal,1-sv(6,20,Math.hypot(X-p.x,Z-p.z)))}else o.canal=.5;return o}
  // Quem pode estar em (x,z): [[espécie, peso], ...] para ESPECIES.escolhe. y: fundura da isca em metros do jogo; sem ela, a coluna toda. Mesmos fatores de weights() em jogo.js
- function quem(x,z,y){if(RELEVO.protegido(x+OFF.x,z+OFF.z))return[];const l=lugar(x,z),k=['mangue','pedra','canal'].sort((a,b)=>l[b]-l[a])[0],f=fundo(x,z),am=(has('amuleto')?1.5:1)*(G.hot?1.5:1),cl=1+(S.clean[E.id]||0)*.04,de=S.env==0?(MARGEM.on?MARGEM.cor.peixe:SPOTS[S.spot].boost)||{}:{},m=v=>E.pf?ESPECIES.real(E,v):v;
+ function quem(x,z,y){if(RELEVO.protegido(x+OFF.x,z+OFF.z)||seco(x,z))return[];const l=lugar(x,z),k=['mangue','pedra','canal'].sort((a,b)=>l[b]-l[a])[0],f=fundo(x,z),am=(has('amuleto')?1.5:1)*(G.hot?1.5:1),cl=1+(S.clean[E.id]||0)*.04,de=S.env==0?(MARGEM.on?MARGEM.cor.peixe:SPOTS[S.spot].boost)||{}:{},m=v=>E.pf?ESPECIES.real(E,v):v;
   const o={env:S.env,noite:isNight(),chuva:sky.r,fundo:has('fundo'),lugar:S.env<2&&l[k]>.35?k:undefined};if(E.pf||S.env<2){o.lamina=m(Math.max(f,1.5));if(y!==undefined)o.y=Math.min(m(y),o.lamina)}
   return ESPECIES.naAgua(o).map(([p,q])=>[p,q*(p.r>=2?am*cl:1)*(de[p.id]||1)*(p.r?LUGAR.k.r:1)*LUGAR.peso(p)*RELEVO.atrai(p,x+OFF.x,z+OFF.z)])}
  // as três primeiras têm tamanhos próprios (portes em dados.js); as outras, os do peixe de verdade
@@ -44,7 +47,7 @@ const PESCA=(()=>{
  const casa=new Map(),chave=(x,z)=>S.env+'/'+S.spot+'/'+Math.round((x+OFF.x)/12)+'/'+Math.round((z+OFF.z)/12);
  // prova: {vivos()} de provas.js. Num experimento só existem os peixes da lista dele, e nada de siri, galho ou onda puxando
  let prova=null;
- function moradores(x,z){if(prova)return prova.vivos();const X=x+OFF.x,Z=z+OFF.z,k=chave(x,z);let c=casa.get(k);
+ function moradores(x,z){if(prova)return prova.vivos();if(seco(x,z))return[];const X=x+OFF.x,Z=z+OFF.z,k=chave(x,z);let c=casa.get(k);
   if(!c||c.t<G.t-600){const n=3+Math.round(3*Math.min(1.4,LUGAR.k.n)*Math.random()+.4+2*RELEVO.abrigo(X,Z));c={t:G.t,l:[]};for(let i=0;i<n;i++){const p=novo(x,z);if(p)c.l.push(p)}casa.set(k,c)}
   // o que escapou continua por aqui, maior e com o seu anzol
   const f=S.fuga.filter(f=>f.e==S.env&&f.s==(S.env?0:S.spot)&&Math.hypot(f.x-X,f.z-Z)<15).sort(antes).slice(0,4).map(f=>({sp:f.sp,kg:cresce(f),env:S.env,fuga:f,apr:LENDAS.aprendeu(f,S.bait,Math.atan2(x,z),(Date.now()-f.t)/36e5)}));
@@ -66,14 +69,27 @@ const PESCA=(()=>{
 
  // ---------- Isca na água ----------
  // Boia corrediça: a linha passa por dentro dela. Puxar levanta primeiro a isca; puxar devagar no fundo só arrasta.
- function caiu(x,z){const q=eq();M=M||MORDIDA(Math.random);const f=fundo(x,z);I={x,z,dp:.1,L:0,hs:1e9,solta:true,f,y0:.1,vy:0,vh:0,vR:0,R0:null,fo:0,tq:0,gr:'',arr:[0,0],roc:0,mordeu:0,fs:0,sg:null,tenso:0,noFundo:false,t:0,ta:0,va:0,preso:0,solto:0};B=null;r=null;pend=null;rapido=seg=G.held=false;
+ function caiu(x,z){const q=eq(),se=prova?null:seco(x,z);M=M||MORDIDA(Math.random);const f=fundo(x,z);I={x,z,seco:null,dp:.1,L:0,hs:1e9,solta:true,f,y0:.1,vy:0,vh:0,vR:0,R0:null,fo:0,tq:0,gr:'',arr:[0,0],roc:0,mordeu:0,fs:0,sg:null,tenso:0,noFundo:false,t:0,ta:0,va:0,preso:0,solto:0};B=null;r=null;pend=null;rapido=seg=G.held=false;
+  // caiu na lama ou na pedra: um baque, nenhum anel na água e ninguém para morder. É só recolher
+  if(se){M.caiu({forca:0,prof:.1});G.hot=false;V.ael=V.el;G.st='sink';G.idle=0;pousa(se);return}
   // o cardume do último peixe ainda está ali: os irmãos dele disputam a isca
   const e=!prova&&enxame&&enxame.env==S.env&&G.t-enxame.t<240&&Math.hypot(x+OFF.x-enxame.x,z+OFF.z-enxame.z)<16?enxame:null,mora=moradores(x,z);if(!e)enxame=null;else{const n=Math.min(3,e.n);mora.unshift(...Array.from({length:n},()=>({sp:e.sp,kg:kgDe(SP[e.sp]),env:S.env,fuga:null})))}
   I.vi=rnd(8,16);M.povoa(mora);if(prova)for(const f of M.peixes)f.ja=true;M.caiu({forca:clamp(.12+q.c.g*.016+(G.pw||.5)*.15,0,1),prof:.1,junto:e&&e.sp});
   G.hot=false;if(G.hs&&Math.abs(gira(G.az-G.hs.az))<.24&&Math.abs(Math.hypot(x,z)-G.hs.d)<G.hs.d*.34)G.hot=true;V.ael=V.el;G.st='sink';G.idle=0;SND.plop();sente('s')}
+ // a isca saiu da água ou voltou para ela, porque foi arrastada ou porque a maré mexeu
+ function pousa(se){M.povoa([]);I.seco=se;r=pend=null;I.sg=null;I.ras=0;I.dp=.1;I.solta=false;I.hs=1e9;I.vy=I.preso=0;if(G.st!='sink')G.st='sink';if(se.duro){SND.pedra(1);SND.toc(.5)}else{SND.lodo();SND.batida(.3)}sente('n')}
+ function molha(){I.seco=null;I.dp=.1;I.solta=true;I.hs=1e9;I.vi=rnd(8,16);M.povoa(moradores(I.x,I.z));M.caiu({forca:.05,prof:.1});SIN.anel(I.x+OFF.x,I.z+OFF.z,.7,1.3,.7);SND.agua(.15);sente('s')}
+ // no seco só a mão traz a isca: ela risca a lama, engancha de leve e volta suja. Onda, corrente e peixe não chegam ali
+ function riscaLama(dt){const R=ROD.tip(),h=I.seco.y,l=()=>Math.hypot(R[0]-I.x,R[1]-h,R[2]-I.z);I.t+=dt;r=null;if(!G.held)seg=rapido=false;if(!(I.L>0))I.L=l()+.2;let v=0;
+  if(seg&&(I.ta+=dt)>.16){v=rapido?RAPIDO:DEVAGAR+(CHEIO-DEVAGAR)*sv(2,3.6,I.ta);if(l()<I.L-.15)v=RAPIDO;I.L-=v*dt}manivela(v,dt);
+  const a=l(),de=Math.hypot(R[0]-I.x,R[2]-I.z)||.01,m=Math.min(de,Math.max(0,a-I.L)*a/de);I.x+=(R[0]-I.x)*m/de;I.z+=(R[2]-I.z)*m/de;I.L=Math.max(.3,I.L);I.tenso+=((m>1e-5?1:0)-I.tenso)*Math.min(1,dt*10);I.vh=m/dt;I.va+=(I.vh-I.va)*Math.min(1,dt*9);I.fo=Math.max(0,I.L-l());I.dp=.1;I.f=.3;I.noFundo=true;I.tq*=Math.exp(-dt*15);
+  I.arr[I.seco.duro?1:0]+=m*(I.seco.duro?1:3);if((I.ras+=m)>.42){I.ras=0;I.tq=I.seco.duro?1.4:.8;if(I.seco.duro){SND.pedra(.5);sente('c')}else{SND.lodo();sente('n')}}
+  const casco=encosto();if(casco||G.D<2.6||Math.hypot(I.x-R[0],I.z-R[2])<1.1)chegou()}
+ // barco grande: a ponta da vara fica em cima do convés. A isca encosta no casco e sobe pelo lado de fora, nunca atravessa a madeira
+ function encosto(){let casco=false;if(S.boat){const b=B3[S.boat],e=BORDO.olho(b),p=noBarco([I.x,0,I.z]),n=Math.hypot(p[0]-e[0],p[2]-e[2])||1,q=borda(b,e,p)+.25;if(casco=n<q){const u=e[0]+(p[0]-e[0])*q/n,w=e[2]+(p[2]-e[2])*q/n,s=Math.sin(NAV.h),c=Math.cos(NAV.h);I.x=u*c+w*s;I.z=w*c-u*s}}G.az=Math.atan2(I.x,I.z);G.D=Math.hypot(I.x,I.z);return casco}
  // o botão desceu: trava a linha na fundura em que a isca está. Dois toques e segurar: recolhe rápido. Vale mesmo que ele já tenha subido
  function aperta(){seg=true;if(conves&&conves.t>1.1){carta();return}if(!I)return;I.ta=0;rapido=G.t-toque2<.38;toque2=G.t;if(I.solta){I.solta=false;I.hs=I.dp;const R=ROD.tip();I.L=Math.hypot(R[0]-I.x,R[1]-FP.agua(I.x,I.z).y,R[2]-I.z)+I.dp;SND.dente(.4)}}
- function isca(dt){const q=eq(),R=ROD.tip(),h=FP.agua(I.x,I.z).y,dist=()=>Math.hypot(R[0]-I.x,R[1]-h,R[2]-I.z);let l=dist();I.t+=dt;const x0=I.x,z0=I.z,d0=I.dp,fd=1+Math.max(0,I.f-12)/12,ft=1+Math.max(0,I.dp-9)/12,vs=[.45,.8,1.2][S.eq[2]]*fd;   // lugar fundo: a isca desce e volta mais depressa, senão é só espera
+ function isca(dt){if(!prova){const se=seco(I.x,I.z,I.seco?.25:.12);if(se&&!I.seco)pousa(se);else if(I.seco&&!se)molha();else if(se)I.seco.y=se.y;if(I.seco)return riscaLama(dt)}const q=eq(),R=ROD.tip(),h=FP.agua(I.x,I.z).y,dist=()=>Math.hypot(R[0]-I.x,R[1]-h,R[2]-I.z);let l=dist();I.t+=dt;const x0=I.x,z0=I.z,d0=I.dp,fd=1+Math.max(0,I.f-12)/12,ft=1+Math.max(0,I.dp-9)/12,vs=[.45,.8,1.2][S.eq[2]]*fd;   // lugar fundo: a isca desce e volta mais depressa, senão é só espera
   I.f+=(fundo(I.x,I.z)-I.f)*Math.min(1,dt*3);
   // segurar recolhe devagar (veja aperta)
   if(!G.held)seg=rapido=false;if(seg)I.ta+=dt;let gira_=0;
@@ -95,9 +111,7 @@ const PESCA=(()=>{
    else if(!vem){const b=Math.min(I.hs,I.f,I.dp+Math.max(0,-e));if(I.dp<b)I.dp=Math.min(b,I.dp+vs*dt);else if(I.dp>I.f)I.dp=I.f}}
   manivela(gira_,dt);
   I.fo=I.solta?0:Math.max(0,I.L-dist()-I.dp);I.dp=Math.min(I.dp,I.f);I.noFundo=I.dp>I.f-.12;I.vy=(d0-I.dp)/dt;I.vh=Math.hypot(I.x-x0,I.z-z0)/dt;I.va+=(Math.hypot(I.vy,I.vh)-I.va)*Math.min(1,dt*9);if((rastro+=I.vh*dt)>.34){rastro=0;SIN.anel(I.x+OFF.x,I.z+OFF.z,.3+.16*Math.min(2,I.vh),.9,.45);if(I.vh>1.1)SIN.espuma(I.x+OFF.x,I.z+OFF.z,.14,.9,.5)}
-  // barco grande: a ponta da vara fica em cima do convés. A isca encosta no casco e sobe pelo lado de fora, nunca atravessa a madeira
-  let casco=false;if(S.boat){const b=B3[S.boat],e=BORDO.olho(b),p=noBarco([I.x,0,I.z]),n=Math.hypot(p[0]-e[0],p[2]-e[2])||1,q=borda(b,e,p)+.25;if(casco=n<q){const u=e[0]+(p[0]-e[0])*q/n,w=e[2]+(p[2]-e[2])*q/n,s=Math.sin(NAV.h),c=Math.cos(NAV.h);I.x=u*c+w*s;I.z=w*c-u*s}}
-  G.az=Math.atan2(I.x,I.z);G.D=Math.hypot(I.x,I.z);
+  const casco=encosto();
   I.L=Math.max(.3,I.L);if(!I.solta&&I.dp<.7&&(casco||G.D<2.6||Math.hypot(I.x-R[0],I.z-R[2])<1.1)||G.D<2.1){chegou();return}
   // o peixe
   const u=lic-=dt;if(u<0){lic=.25;I.lug=lugar(I.x,I.z);roca(R)}chao(dt);
@@ -155,7 +169,7 @@ const PESCA=(()=>{
  function pedras(){let i=0;for(const c of S.boat==0||MARGEM.on||LEME.andou?LUGAR.coisas:[]){if(c.k=='junco')continue;const o=B.coisas[i]||(B.coisas[i]={});o.x=c.x-OFF.x;o.z=c.z-OFF.z;o.r=c.rc;i++}B.coisas.length=i}
  function comeca(o){const q=eq(),h=FP.mao,cl=o.treino||o.cede?PERFIL.classe(o.sp,o.kg):0,iL=o.treino?cl:Math.max(usa(S.line),cl),iV=o.treino?cl:Math.max(usa(S.rod),cl);   // no treino o equipamento certo é emprestado
   ficha=o;G.st='fight';if(!o.treino&&o.fuga==null){for(const c of casa.values())for(const p of c.l)if(p.sp==o.sp&&p.kg==o.kg)p.foi=1}
-  B=new BRIGA.Briga({...o,linha:{...PERFIL.linha(q.b,q.m,iL,S.eq[0]),aco:has('aco')||!!o.treino},vara:PERFIL.vara(q.a,iV),nivel:S.nivel,R:[0,1,2].map(i=>h.P[i]+h.D[i]*ROD.L),fundo:fundo(o.pos[0],o.pos[2])});
+  B=new BRIGA.Briga({...o,linha:{...PERFIL.linha(q.b,q.m,iL,S.eq[0]),aco:has('aco')||!!o.treino},vara:{...PERFIL.vara(q.a,iV),luva:has('luvas')},nivel:S.nivel,real:(f=>E.pf?ESPECIES.real(E,f):f)(fundo(o.pos[0],o.pos[2])),R:[0,1,2].map(i=>h.P[i]+h.D[i]*ROD.L),fundo:fundo(o.pos[0],o.pos[2])});
   B.visto=B.vt=0;B.cl=-1;B.fl=1;B.nome=o.sp;B.va=PERFIL.CLASSE[iV];freio(fr,false);B.mx=0;pedras();G.F={T:0,mode:'rest',jump:0,side:1,stam:1,novo:1};P.y=P.v=0;noVerde=0;I=null;r=null;rede=null;S.brigas=(S.brigas||0)+1;SND.bite();
   const p=o.pos;SIN.redemoinho(p[0]+OFF.x,p[2]+OFF.z,.6,1);SIN.anel(p[0]+OFF.x,p[2]+OFF.z,1.6,1.7,1)}
  // aro que o jogador vê: onde a linha entra na água. Peixe fundo e perto deixa a linha quase em pé; peixe correndo para longe, deitada
@@ -188,17 +202,39 @@ const PESCA=(()=>{
   // peixe perto de cima empurra água
   const v=Math.hypot(B.v[0],B.v[2]);if(!B.ar&&p[1]>-1.1&&v>.9&&Math.random()<dt*9){SIN.anel(p[0]+OFF.x,p[2]+OFF.z,.5+v*.25,1.3,.7);if(p[1]>-.5)for(let i=0;i<3;i++)FP.pinga([p[0],.04,p[2]],[rnd(-.8,.8),rnd(.8,1.4+v*.5),rnd(-.8,.8)],.5)}
   // raspando: a linha treme e range
-  if((B.raspa||B.pat>1.2&&G.held||B.torc>.35&&Math.random()<B.torc)&&Math.random()<dt*7){SND.raspa();sente('c')}
+  if((B.raspa||B.torc>.35&&Math.random()<B.torc)&&Math.random()<dt*7){SND.raspa();sente('c')}
   if(rede&&!rede.foi&&rede.t>.17){rede.foi=1;const q=B.passagua();if(q=='pegou'){sente('j');SND.agua(1);SND.plop()}else{sente('k');SND.agua(.7)}}
-  if(fim)acaba(fim)}
+  pulso(dt);if(fim&&!emendou())acaba(fim)}
  const CLARAO=.34;
+ // o que cada estilo faz sem parar, fora dos acontecimentos: batida de cauda, cardume em volta e a manivela áspera
+ let pc=0,pt=0,pm=0;
+ function pulso(dt){const p=B.p,b=B.sp.bat,X=p[0]+OFF.x,Z=p[2]+OFF.z;pt-=dt;
+  // peixe de cauda forte: um baque macio por batida nos que não param nunca, um tique ligeiro nos que rodam. De perto da superfície cada batida incha a água
+  if(b=='cauda'&&!B.ar&&B.T>B.az&&!/descansa|entregue|finge/.test(B.plano)){const c=Math.floor(B.fase/6.2832);if(c!=pc){pc=c;if(B.sp.cabF<2.6){SND.batida(.25);sente('t');if(p[1]>-2.2)SIN.anel(X,Z,.7+B.comp*.5,1.8,.55)}else if(B.plano=='roda'&&c%2){sente('t');if(p[1]>-1.6)SIN.anel(X,Z,.4+B.comp*.3,1.1,.4)}}}
+  // os irmãos do cardume correm junto: riscos miúdos e reflexos em volta do que está na linha
+  if(b=='treme'){if(pt<0&&B.T>B.az){pt=rnd(.18,.34);sente('t')}if(B.mais>0&&p[1]>-2.4&&Math.random()<dt*(2+2*B.mais)){const a=rnd(6.3),d=rnd(.5,1.9);SIN.anel(X+Math.sin(a)*d,Z+Math.cos(a)*d,.22,.7,.5);if(Math.random()<.3){SIN.poe(SIN.SOMBRA,X+Math.sin(a)*d,Z+Math.cos(a)*d,{r:B.comp*.62,along:.5,giro:Math.PI/2-B.psi,vx:B.v[0]*1.2,vz:B.v[2]*1.2,d:rnd(.5,1),a:.6})}}}
+  // linha torcendo na manivela: cada meia volta raspa, no ouvido e na mão, cada vez mais grosso. Largou, passa
+  if(B.coca>AVISO&&G.held&&(pm-=dt*(B.ent>.07?1+B.ent:1.6))<0){pm=.34-.16*B.coca;SND.raspa();if(B.coca>.5)SND.creak();sente('i')}}
+ const AVISO=.22;                                                                               // coca a partir da qual a manivela fica áspera, bem antes de a linha correr risco
+ // a linha reserva: partiu na mão, emenda e a briga continua. Ouve-se o estalo e o peso some por um instante; o aviso escrito espera o fim da briga
+ function emendou(){if(ficha.treino||!(S.cons&&S.cons.reserva>0)||!B.emenda())return false;const n=--S.cons.reserva;if(!n)delete S.cons.reserva;SND.snap();sente('o');P.v=0;fila.push(['A linha arrebentou e você emendou com a reserva.'+(n?' Sobra'+(n>1?'m ':' ')+n+'.':' Era a última.')]);save();dock();return true}
  // já deu para ver o que é? No ar, de lado na flor d'água ou através da água, conforme a transparência do lugar e o tamanho dele na vista
  function ve(dt){if(B.visto)return;const d=B.ar>0?null:FP.dentro(B.p),v=B.fora>.3||!d?1:d[1],a=B.comp/Math.max(1,Math.hypot(B.p[0],B.p[2]));if(v>.3&&a>(v==1?.02:.04)&&(B.vt+=dt)>.35)B.visto=1}
  function acontece(k){const p=B.p,X=p[0]+OFF.x,Z=p[2]+OFF.z;if(k=='salto'||k=='cai'){SIN.anel(X,Z,1.6+B.comp,1.9,1);SIN.espuma(X,Z,.5,1.8,.9);for(let i=0;i<14+B.kg*2;i++)FP.pinga([p[0],.05,p[2]],[rnd(-1.6,1.6),rnd(1.4,4),rnd(-1.6,1.6)],.7);SND.agua(1);if(k=='cai')SND.plop();sente('x')}
+  // cabeçada: três a cinco batidas secas. Perto do fundo levanta lama; perto de cima, sacode a água
+  else if(k=='soco'){SND.batida(.55+.45*B.stam);sente('c');if(p[1]>-1.7)SIN.anel(X,Z,.5+B.comp*.5,1,.7);else if(p[1]<-B.fundo+.9&&Math.random()<.3)SIN.bolhas(X,Z,.3,.8)}
+  // arrancos soltos, sem ritmo: um tique seco cada um
+  else if(k=='puxa'){SND.batida(.12);if(Math.random()<.6)sente('t');if(p[1]>-1.3)SIN.anel(X,Z,.25,.7,.4)}
+  // sacudida de tubarão e barracuda: a linha serra para os dois lados e o flanco pisca
+  else if(k=='sacode'){SND.raspa();SND.batida(1);sente('c');sente('c');B.cl=CLARAO;if(p[1]>-2){SIN.espuma(X,Z,.35+B.comp*.2,1.2,.8);SND.agua(.5)}}
+  // uma volta do corpo na linha: a barriga clara aparece e some, e a linha range
+  else if(k=='volta'){SND.batida(.2);if(Math.random()<.4)SND.raspa();sente('i');if(B.cl<-.25)B.cl=CLARAO;if(p[1]>-1.5)SIN.anel(X,Z,.3+B.comp*.3,.8,.5)}
+  // a bexiga inchou na subida: bolhas em cima dele, e ele não desce mais
+  else if(k=='gas')SIN.bolhas(X+rnd(-.3,.3),Z+rnd(-.3,.3),.3+.25*B.inch,.9)
   else if(k=='cabeca'||k=='firme'&&Math.random()<.5)sente('c');
   else if(k=='gira'||k=='trem'||k=='pesa'){SND.creak();sente('c')}
   else if(k=='dente'){SND.raspa();sente('c')}
-  else if(k=='pica'){if(Math.random()<.5)sente('t')}
+  else if(k=='pica'){if(B.sp.bat!='treme'&&Math.random()<.5)sente('t')}
   // prendeu: baque surdo e areia que sobe. Descolou ou saiu: a vara dá um pulo
   else if(k=='tocou'||k=='grudou'){SND.toc(1);SND.creak();sente('n');SIN.bolhas(X,Z,.5,1)}
   else if(k=='saiu'||k=='descolou'){SND.pancada();sente('P');SIN.anel(X,Z,1,1.5,.8)}
@@ -278,7 +314,7 @@ const PESCA=(()=>{
  function move(dx,dz){if(I){I.x-=dx;I.z-=dz}if(B){B.p[0]-=dx;B.p[2]-=dz;if(B.toca){B.toca[0]-=dx;B.toca[2]-=dz}}}
  // força na ponta da vara, em newtons, e a mesma força como vetor: é ela que puxa o barco, na direção do peixe (t: ponta da vara)
  // vara mais forte verga igual com mais força: o desenho recebe a força dividida pela classe dela
- const forca=()=>{if(B)return B.T/(B.va||1);if(I){// a boia e o chumbo pesam conforme a velocidade ao quadrado, e a cada volta da manivela a ponta balança. Aumentado para se ver (ajuste do jogo)
+ const forca=()=>{if(B)return B.T/(B.va||1)*(B.coca>AVISO&&G.held?1+.22*B.coca*Math.sin(G.t*47):1);if(I){// a boia e o chumbo pesam conforme a velocidade ao quadrado, e a cada volta da manivela a ponta balança. Aumentado para se ver (ajuste do jogo)
    const a=I.solta?0:I.tenso*(.35+eq().c.g*.012+2.1*Math.min(4,I.va*I.va));return(r?r.puxa:0)+a*(1+.22*Math.sin(G.reelA||0)*Math.min(1,rit))+.03+(I.preso||0)+(I.tq||0)+(puxou>.12?5:0)}return 0};
  function reboca(t){if(!B||!(B.T>0))return null;const u=[0,1,2].map(i=>B.p[i]-t[i]),f=Math.min(B.T,S.boat?400:120)/(Math.hypot(...u)||1);return u.map(v=>v*f)}
  const folga=()=>B?B.folga:I&&!I.tenso&&!(r&&r.puxa>.3)?.5:0;
@@ -287,7 +323,10 @@ const PESCA=(()=>{
  const INKB='#10202a';
  // marca de sombra do peixe para o sinais.js
  // mais funda ou em água turva, mais apagada, até sumir
- function sombras(){if(I&&I.sg){const q=I.sg,v=FP.dentro([q.x,-I.dp,q.z]);return v&&v[1]>.05?[{k:SIN.SOMBRA,x:q.x+OFF.x,z:q.z+OFF.z,r:compr(q.kg)*.8,along:.5,giro:Math.PI/2-q.g,a:q.a*Math.min(1,1.3*Math.pow(v[1],.7)),t:G.t*.3,d:1e9,c:0}]:[]}
+ // a lanterna submarina, presa do lado do barco para onde se olha: um clarão esverdeado dentro da água
+ const facho=()=>{if(!(sky.night>.15&&has('lanterna')&&(I&&!I.seco||B)))return[];const b=B3[S.boat],a=B?B.b:G.az,n=(S.boat?borda(b,[0,0,0],noBarco([Math.sin(a)*30,0,Math.cos(a)*30])):b.zf*.55)+1.7;return[{k:SIN.LUZ,x:Math.sin(a)*n+OFF.x,z:Math.cos(a)*n+OFF.z,r:2.6,along:1,giro:0,a:.5*sky.night,t:.5,d:1,c:0}]};
+ function sombras(){return facho().concat(sombras0())}
+ function sombras0(){if(I&&I.sg){const q=I.sg,v=FP.dentro([q.x,-I.dp,q.z]);return v&&v[1]>.05?[{k:SIN.SOMBRA,x:q.x+OFF.x,z:q.z+OFF.z,r:compr(q.kg)*.8,along:.5,giro:Math.PI/2-q.g,a:q.a*Math.min(1,1.3*Math.pow(v[1],.7)),t:G.t*.3,d:1e9,c:0}]:[]}
   if(!B||B.ar)return[];const y=-B.p[1],s=B.comp,Y=Math.min(9,FP.limpido*2.5);if(y>Y)return[];return[{k:SIN.SOMBRA,x:B.p[0]+OFF.x,z:B.p[2]+OFF.z,r:s*.62,along:.5,giro:Math.PI/2-B.psi,a:1.2*(1-y/Y),t:B.fase*.05,d:1e9,c:0}]}
  const u0=()=>Math.max(1,Math.round(H/170));
  function peixe(q,s,rot,vira,corta){const k=q[3]/q[2]*s;const S2=sprite(SP[B?B.nome:conves.sp],clamp(26+s*30,30,90),false)[Math.floor(G.t*(B&&B.ar?14:7))%4].cv,e=Math.max(8,k)/S2.width;g.save();if(corta){g.beginPath();g.rect(0,0,1e4,corta);g.clip()}g.translate(q[0],q[1]);g.scale(vira,1);g.rotate(rot);g.drawImage(S2,-S2.width*e/2,-S2.height*e/2,S2.width*e,S2.height*e);g.restore();return k}
@@ -303,7 +342,7 @@ const PESCA=(()=>{
  // para que lado da tela o peixe está virado
  const lado=(proj,p,barco)=>{if(barco)return p[0]*Math.cos(FP.look.y+FP.st.yaw)-p[2]*Math.sin(FP.look.y+FP.st.yaw)>0?-1:1;const a=proj(p),b=proj([p[0]+B.v[0]*.1,p[1],p[2]+B.v[2]*.1]);return a&&b&&b[0]<a[0]?-1:1};
  // boia: afunda conforme a força da boca. Reserva pequena: até o siri mexe nela
- function boia(q,sh){W=FP.W;H=FP.H;const b=Math.max(H>300?3:2,Math.round(q[3]/q[2]*.11)),F=r?r.puxa:0,dn=b*3.7*(1-Math.exp(-F/1.15)),deita=I&&r&&r.vem>0&&I.fo>.12;if(deita){const s=Math.round(Math.sin(G.t*3)*b*.2),y=q[1]-b+s*.5;px(q[0]-b*2,y,sh('#ffffff'),b*2,b);px(q[0],y,sh('#ff5d4a'),b*2,b);px(q[0]+b*2,y+b*.3,sh('#ffd23f'),b,Math.max(1,b*.3));return}const x=q[0]+(r&&F>.1?r.lado*b*.9:0)+(F>.1&&F<1?Math.sin(G.t*31)*b*.12:0);if(dn>b*3)return;g.save();g.beginPath();g.rect(0,0,W,q[1]+1);g.clip();px(x-b,q[1]-b*2+dn,sh('#ff5d4a'),b*2,b);px(x-b,q[1]-b+dn,sh('#ffffff'),b*2,Math.max(1,b-dn*.5));px(x,q[1]-b*3+dn,sh('#ffd23f'),Math.max(1,b*.3),b);g.restore()}
+ function boia(q,sh){W=FP.W;H=FP.H;const b=Math.max(H>300?3:2,Math.round(q[3]/q[2]*.11)),F=r?r.puxa:0,dn=b*3.7*(1-Math.exp(-F/1.15)),deita=I&&(I.seco||r&&r.vem>0&&I.fo>.12);if(deita){const s=Math.round(Math.sin(G.t*3)*b*.2),y=q[1]-b+s*.5;px(q[0]-b*2,y,sh('#ffffff'),b*2,b);px(q[0],y,sh('#ff5d4a'),b*2,b);px(q[0]+b*2,y+b*.3,sh('#ffd23f'),b,Math.max(1,b*.3));return}const x=q[0]+(r&&F>.1?r.lado*b*.9:0)+(F>.1&&F<1?Math.sin(G.t*31)*b*.12:0);if(dn>b*3)return;g.save();g.beginPath();g.rect(0,0,W,q[1]+1);g.clip();px(x-b,q[1]-b*2+dn,sh('#ff5d4a'),b*2,b);px(x-b,q[1]-b+dn,sh('#ffffff'),b*2,Math.max(1,b-dn*.5));px(x,q[1]-b*3+dn,sh('#ffd23f'),Math.max(1,b*.3),b);g.restore()}
  // Barra: um tubo de vidro ao lado da vara, mais grosso quando se joga do sofá. De baixo para cima: frouxa (azul), verde, limite da linha (vermelho). O traço claro é o freio
  let bx=null,bt=0;
  function barra(u,proj){const m=proj(ROD.at(.42)),dt=clamp(G.t-bt,0,.1),longe=G.cel?1.4:1,al=W>H?clamp((m?m[0]:W*.6)+W*.085,W*.12,W*.9):W*.08;bt=G.t;bx=bx===null||Math.abs(bx-al)>W*.6?al:bx+(al-bx)*Math.min(1,dt*5);
@@ -315,7 +354,7 @@ const PESCA=(()=>{
   // freio: garra dos dois lados do tubo
   const f=y0-Y(B.Fd||B.freio);px(x0-3*u,f-u,INKB,3*u,2*u+1);px(x0+w,f-u,INKB,3*u,2*u+1);px(x0-3*u+1,f,'#ffe08a',3*u,Math.max(1,u));px(x0+w,f,'#ffe08a',3*u-1,Math.max(1,u));
   // ponteiro: chumbo pesado que corre no tubo
-  const ta=B.raspa||B.torc>.5?Math.sin(G.t*70)*u*.8:0,p=y0-Y(P.y)+ta,c=B.T>B.lim*.86&&Math.sin(G.t*36)>0?'#ff8a70':'#ffffff';px(x0-2*u,p-2*u,INKB,w+4*u,4*u);px(x0-u,p-u,c,w+2*u,2*u);px(x0-u,p,'#b9c6cc',w+2*u,u)}
+  const ta=B.raspa||B.torc>.5||B.coca>AVISO&&G.held?Math.sin(G.t*70)*u*.8:0,p=y0-Y(P.y)+ta,c=B.T>B.lim*.86&&Math.sin(G.t*36)>0?'#ff8a70':'#ffffff';px(x0-2*u,p-2*u,INKB,w+4*u,4*u);px(x0-u,p-u,c,w+2*u,2*u);px(x0-u,p,'#b9c6cc',w+2*u,u)}
 
  // ---------- O que voltou na linha ----------
  // sem texto: a imagem mostra o erro. Linha puída, linha estourada, anzol aberto, anzol limpo, pedaço de boca, carretel vazio
@@ -346,12 +385,12 @@ const PESCA=(()=>{
  // ---------- Painel: tralha, treino e diário ----------
  let aba='tralha';
  // o que aparece no treino: um exemplo de cada estilo (PERFIL.EXEMPLO) e as duas outras espécies feitas à mão
- const JEITOS={foguete:'Corre longe e reto.',acrobata:'Salta sem parar e sacode o anzol.',pedra:'Mergulha para a toca. Preso lá dentro, dê folga ou puxe de lado.',cabecada:'Trancos curtos no fundo.',circulo:'Roda embaixo do barco.',colado:'Gruda no fundo. Puxão firme e curto, ou uma pausa.',enrola:'Rola na linha e torce. Alivie para destorcer.',serrador:'Corta a linha com o dente. Só o líder de aço aguenta.',cardume:'Leve, e os outros vêm logo atrás.',beliscador:'Rouba a isca e briga em arrancos curtos.',peso_morto:'Pesado e lento.',trem:'Não para nunca.',jato:'Solta tinta e escapa se a linha afrouxa.',robalo:'Corre para a raiz e salta.',miraguaia:'Desce e pesa.'};
- const MOT={pegou:['Embarcado',''],estourou:['A linha estourou','Força demais para a linha. Solte um pouco o freio ou baixe a vara antes do limite.'],puida:['Linha puída','Ela foi gastando: recolher com ele correndo, forçar a manivela com ele pesado e raspar em pedra, raiz ou casco comem a linha.'],salto:['Estourou no salto','Quando ele pula, baixe a vara e dê folga por um instante.'],raiz:['Enroscou','Ele chegou na raiz, na pedra ou na toca. Aperte o freio cedo e puxe de lado para virar a cabeça dele. Preso lá dentro, dê linha frouxa por uns segundos ou puxe para um lado só: puxar reto rala a linha.'],
+ const JEITOS={foguete:'Corre longe e reto.',acrobata:'Salta sem parar e sacode o anzol.',pedra:'Mergulha para a toca. Preso lá dentro, dê folga ou puxe de lado.',cabecada:'Bate a cabeça em séries. Mão firme na batida, traga na pausa.',circulo:'Roda embaixo do barco. Vara para o lado contrário.',colado:'Gruda no fundo. Puxão firme e curto, ou uma pausa.',enrola:'Rola na linha, cada vez mais depressa, e torce. Alivie para destorcer.',serrador:'Corta a linha com o dente. Só o líder de aço aguenta.',cardume:'Leve, treme sem parar, e os outros vêm logo atrás.',beliscador:'Rouba a isca e briga em arrancos curtos.',peso_morto:'Pesado e lento. Trazido depressa, pesa o dobro.',trem:'Não para nunca.',jato:'Solta tinta e escapa se a linha afrouxa.',robalo:'Corre para a raiz e salta.',miraguaia:'Desce e pesa.'};
+ const MOT={pegou:['Embarcado',''],estourou:['A linha estourou','Força demais para a linha. Solte um pouco o freio ou baixe a vara antes do limite.'],puida:['Linha puída','Ela foi perdendo força: recolher com ele correndo ou forçar a manivela com ele pesado torce a linha, e raspar em pedra, raiz ou casco come. Quando a manivela ficar áspera, largue por uns segundos: a linha destorce.'],salto:['Estourou no salto','Quando ele pula, baixe a vara e dê folga por um instante.'],raiz:['Enroscou','Ele chegou na raiz, na pedra ou na toca. Aperte o freio cedo e puxe de lado para virar a cabeça dele. Preso lá dentro, dê linha frouxa por uns segundos ou puxe para um lado só: puxar reto rala a linha.'],
   torceu:['A linha torceu até partir','Ele roda na linha. Quando o limite começar a descer, alivie a força até ela destorcer.'],cortou:['Cortou a linha no dente','Esse tem dente. O líder de aço da loja aguenta.'],
   acabou:['Acabou a linha','Ele levou o carretel inteiro. Mais freio, ou solte a âncora e vá atrás.'],soltou:['O anzol soltou','Linha frouxa por muito tempo, ou fisgada fraca.'],rasgou:['Rasgou a boca','Puxado acima do verde por muito tempo, ou fisgada forte demais. Com linha e vara de peixe grande a mão tem de ser leve; em Tralha dá para usar um conjunto menor.'],abriu:['O anzol abriu','Aguentou mais que o ferro do anzol.'],parou:['A briga parou no meio','Ele ficou com a isca e foi embora.'],roubado:['Um tubarão levou','Ele sentiu o peixe se debatendo. Traga o peixe mais rápido, ou mude de lugar se o tubarão continuar rondando.'],cabeca:['Só voltou a cabeça','Um tubarão mordeu o peixe na linha. Traga o peixe mais rápido, ou mude de lugar.'],arrancou:['Arrancou a isca da boca','Fisgada forte demais para esse peixe.']};
  // o que gastou a linha ou soltou o anzol naquela briga, quando dá para saber (B.causa, em briga.js)
- const CAUSA={fraca:'A fisgada foi fraca e o anzol pegou só na beirada.',frouxa:'A linha ficou frouxa e o anzol escorregou.',forte:'A fisgada foi forte demais e abriu um rasgo.',vermelho:'Muito tempo de força acima do verde.',toco:'A linha ralou em pedra, raiz ou na toca.',casco:'A linha ralou no casco quando ele passou por baixo do barco. Leve a vara para o lado em que ele saiu.',freio:'A manivela girou enquanto ele levava linha, e isso come a linha.',manivela:'A manivela foi forçada com ele pesado demais.',limite:'Tempo demais perto do limite da linha.',dente:'O dente foi cortando aos poucos.',incerto:'Não deu para saber o que foi.'};
+ const CAUSA={fraca:'A fisgada foi fraca e o anzol pegou só na beirada.',frouxa:'A linha ficou frouxa e o anzol escorregou.',forte:'A fisgada foi forte demais e abriu um rasgo.',vermelho:'Muito tempo de força acima do verde.',toco:'A linha ralou em pedra, raiz ou na toca.',casco:'A linha ralou no casco quando ele passou por baixo do barco. Leve a vara para o lado em que ele saiu.',freio:'A manivela girou enquanto ele levava linha, e isso torce a linha até ela partir.',manivela:'A manivela foi forçada com ele pesado demais e torceu a linha.',limite:'Tempo demais perto do limite da linha.',dente:'O dente foi cortando aos poucos.',incerto:'Não deu para saber o que foi.'};
  // peixe que ninguém chegou a ver: só a força na linha dá uma ideia
  const vulto=kg=>kg<1?'Era leve.':kg<5?'Pesava como um peixe médio.':kg<20?'Era pesado.':'Era muito pesado.';
  const icone=k=>show(anzol(k),1.35);
@@ -367,7 +406,7 @@ const PESCA=(()=>{
   else if(aba=='diario'){if(S.fuga.some(f=>f.n))B0.append(el('p','','<b>Ainda estão por aí</b>'));for(const f of S.fuga.filter(f=>f.n).slice(0,5))row(f.nv?icone('limpo'):show(sprite(SP[f.sp],24)[0].cv,1.5),'<b>'+(f.nv?'Um peixe que você não viu':SP[f.sp].n+', '+olho(f.kg)+' quando escapou')+'</b><p>'+(S.env==f.e?'':ENVS[f.e].n+'. ')+'Fugiu '+(f.n>1?f.n+' vezes':'uma vez')+(f.a?' e leva o seu anzol na boca':'')+'. Continua perto de onde você o perdeu.</p>');
    if(!S.diario.length)B0.append(el('p','','Ainda não há história. Cada briga, ganha ou perdida, fica anotada aqui.'));else B0.append(el('p','','<b>Histórias</b>'));for(const d of S.diario){const s=SP[d.sp],m=MOT[d.m]||MOT.soltou,q=new Date(d.q);if(!s)continue;row(d.m=='pegou'?show(sprite(s,24)[0].cv,1.5):icone(d.m=='arrancou'?'rasgou':d.m),'<b>'+(d.m=='pegou'?s.n+', '+kgT(d.kg):m[0])+'</b><p>'+(d.m=='pegou'?(d.f?'Reencontrado. ':'')+(d.s?'Solto. ':''):(d.nv?'Não deu para ver o que era. '+vulto(d.kg):s.n+' de '+olho(d.kg)+', no olho.')+' '+(CAUSA[d.c]||m[1])+' ')+(d.t?'Briga de '+(d.t<90?Math.round(d.t)+' s':(d.t/60).toFixed(1).replace('.',',')+' min')+', pico de '+Math.round(d.mx)+' N. ':'')+(d.tr?'Treino. ':'')+esc(d.l)+', '+q.toLocaleDateString('pt-BR')+'.</p>')}}
   else if(aba=='achados')ACHADO.painel(B0);
-  else B0.append(el('div','info',`<p><b>Isca.</b> Ela afunda sozinha. Um toque trava a linha naquela fundura. Segurar recolhe: devagar nos primeiros segundos, bom para trabalhar a isca, e depois mais rápido, até ela chegar no barco. Dois toques e segurar recolhe rápido desde o começo e espanta. Se enroscar no fundo, continue puxando até soltar. E solta a linha de novo. Levante a vara de leve para dar toques. Cada peixe prefere um jeito.</p><p><b>Mordida.</b> Olhe a boia e a ponta da vara. Corvina bate duas vezes e puxa. Robalo dá uma pancada. Miraguaia é um peso que cresce. Peixe miúdo treme a ponta, o que rouba isca belisca, a lula abraça e pesa. Siri, galho e onda enganam. Fisgue com um movimento rápido para cima, nem fraco nem forte demais. Se a boia deitar e a linha amolecer, ele levou a isca para o seu lado: recolha a sobra até sentir o peso. Colher é tomada com você recolhendo: continue, que prende.</p><p><b>Briga.</b> Levante a vara para trazer o peixe e abaixe recolhendo para guardar a linha. Vara parada descansa o peixe. Não recolha com ele correndo nem force a manivela. Puxe a vara para o lado contrário ao que ele nada. No salto, baixe a vara. Se a linha amolecer de repente, ele veio para o barco: recolha até achar o peso. Se ele passar por baixo do casco, leve a vara para o lado em que ele saiu. Se ele grudar no fundo ou entrar na toca, pare e pense: folga, puxão firme ou puxar de lado.</p><p><b>Fundura.</b> Tem peixe de cima, de meio e de fundo. Para os de cima, trave a linha logo que a isca cair.</p><p><b>Barra.</b> O peso branco é a força na linha. Verde cansa o peixe, vermelho arrebenta, azul solta o anzol. A garra amarela é o freio: a força que faz a linha sair.</p><p><b>Mouse.</b> Mover: vara. Botão esquerdo: recolhe. Roda: freio. Botão direito arrastando: olhar em volta. E: passaguá. <b>Teclado.</b> Setas: vara. Espaço: recolhe. Mais e menos: freio. F: fisga.</p><p><b>Celular.</b> Incline: vara. Puxão: fisga. Botão grande: recolhe. Faixa de baixo: freio.</p>`))}
+  else B0.append(el('div','info',`<p><b>Isca.</b> Ela afunda sozinha. Um toque trava a linha naquela fundura. Segurar recolhe: devagar nos primeiros segundos, bom para trabalhar a isca, e depois mais rápido, até ela chegar no barco. Dois toques e segurar recolhe rápido desde o começo e espanta. Se enroscar no fundo, continue puxando até soltar. E solta a linha de novo. Levante a vara de leve para dar toques. Cada peixe prefere um jeito.</p><p><b>Mordida.</b> Olhe a boia e a ponta da vara. Corvina bate duas vezes e puxa. Robalo dá uma pancada. Miraguaia é um peso que cresce. Peixe miúdo treme a ponta, o que rouba isca belisca, a lula abraça e pesa. Siri, galho e onda enganam. Fisgue com um movimento rápido para cima, nem fraco nem forte demais. Se a boia deitar e a linha amolecer, ele levou a isca para o seu lado: recolha a sobra até sentir o peso. Colher é tomada com você recolhendo: continue, que prende.</p><p><b>Briga.</b> Levante a vara para trazer o peixe e abaixe recolhendo para guardar a linha. Vara parada descansa o peixe. Não recolha com ele correndo nem force a manivela: a linha torce e enfraquece. Se a manivela ficar áspera, largue uns segundos e ela destorce. Puxe a vara para o lado contrário ao que ele nada. No salto, baixe a vara. Se a linha amolecer de repente, ele veio para o barco: recolha até achar o peso. Se ele passar por baixo do casco, leve a vara para o lado em que ele saiu. Se ele grudar no fundo ou entrar na toca, pare e pense: folga, puxão firme ou puxar de lado.</p><p><b>Fundura.</b> Tem peixe de cima, de meio e de fundo. Para os de cima, trave a linha logo que a isca cair.</p><p><b>Barra.</b> O peso branco é a força na linha. Verde cansa o peixe, vermelho arrebenta, azul solta o anzol. A garra amarela é o freio: a força que faz a linha sair.</p><p><b>Mouse.</b> Mover: vara. Botão esquerdo: recolhe. Roda: freio. Botão direito arrastando: olhar em volta. E: passaguá. <b>Teclado.</b> Setas: vara. Espaço: recolhe. Mais e menos: freio. F: fisga.</p><p><b>Celular.</b> Incline: vara. Puxão: fisga. Botão grande: recolhe. Faixa de baixo: freio.</p>`))}
  function vaiTreino(sp,kg){SND.click();S.pn=S.pesca=1;G.modal=null;$('#veil').hidden=true;dock();treina(sp,kg);if(kg)treino.kg=kg}
  const linha=()=>row(show(icon('boia'),4),'<b>Pesca nova</b><p>'+(S.pesca?'Ligada. Dá para voltar à pesca de antes.':'Desligada: vale a pesca de antes.')+' Tralha, treino e diário.</p>','Abrir',()=>{SND.click();G.modal='pesca';render()},false,false,true);
 
@@ -413,7 +452,7 @@ const PESCA=(()=>{
  // o que o olhar pode marcar enquanto se pesca
  const marca=k=>!ativa()||G.st=='sink'&&(k=='cena'||k=='item'||k=='hidrofone'||k=='balde'&&(G.bail||0)>.04);
  function abre(a){aba=a;G.modal='pesca';$('#veil').hidden=false;$('#sheet').hidden=false;$('#card').hidden=true;render()}
- return{rouba,solta,vizinhos,oferece(l){if(I&&M){M.povoa(l);for(const f of M.peixes)f.ja=true}},get naIsca(){return M?M.peixes.length:0},get prova(){return prova},set prova(v){prova=v;casa.clear();enxame=null},get treinando(){return!!treino},get on(){return on()},get ativa(){return ativa()},get vale(){return arma||on()&&LINHA.includes(G.st)},get alvo(){return B?B.p:I?[I.x,0,I.z]:null},campos,botao,marca,abre,vara,punho,aperta,freio,fisga,forte,passagua,passo,quadro,caiu,limpa,move,forca,reboca,folga,sombras,desenha,boia,painel,linha,inicia,aponta,arrasta,teclas,acao,soltaLinha,podeSoltar,treina,prende,fecha,get volta(){return volta()},mostra,fundo,perto,sente,guarda(a){if(!B)return false;fila.push(a);return true},
+ return{rouba,solta,vizinhos,seco,terra:(x,z)=>{const s=on()&&!prova&&seco(x,z);return s?s.y:-99},oferece(l){if(I&&M){M.povoa(l);for(const f of M.peixes)f.ja=true}},get naIsca(){return M?M.peixes.length:0},get prova(){return prova},set prova(v){prova=v;casa.clear();enxame=null},get treinando(){return!!treino},get on(){return on()},get ativa(){return ativa()},get vale(){return arma||on()&&LINHA.includes(G.st)},get alvo(){return B?B.p:I?[I.x,0,I.z]:null},campos,botao,marca,abre,vara,punho,aperta,freio,fisga,forte,passagua,passo,quadro,caiu,limpa,move,forca,reboca,folga,sombras,desenha,boia,painel,linha,inicia,aponta,arrasta,teclas,acao,soltaLinha,podeSoltar,treina,prende,fecha,get volta(){return volta()},mostra,fundo,perto,sente,guarda(a){if(!B)return false;fila.push(a);return true},
   olhou(){olha=3},get mx(){return V},get fr(){return fr},get dz(){return dz},get ev(){return ev},pega(){const e=ev;ev=[];return e},get B(){return B},get M(){return M},casa,quem,get enxame(){return enxame},get I(){return I},get r(){return r},get P(){return P},get perda(){return perda},Q,get conves(){return conves},get noAr(){return B&&B.ar>0?B.p:null},get el(){return V.el},get l(){return V.l*LADO},
   // o arremesso com o peso do chumbo: leve carrega pouco a vara e o ar segura; pesado sai mais devagar e o vento quase não mexe
   tiro(){const g=eq().c.g;return on()?{v:Math.sqrt(g/(g+10)/(g+40)/(18/28/58)),cd:.021*Math.pow(18/g,.8)}:null}}})();

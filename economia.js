@@ -129,10 +129,9 @@ const ECON=(()=>{
   if(L!=V)return{q:L<V?'linha':'vara',t:'Hoje quem limita é a '+(L<V?'linha':'vara')+': ela '+ate(m)+'.'+leve};
   return{q:'',t:'Nada no conjunto limita aqui: linha, vara, '+T.n.toLowerCase()+' e barco dão conta.'+leve}}
  // o que cada item muda na prática, em uma linha
- const SODELADO=' Só faz diferença na vista de lado e na pesca antiga.';
  function pratica(q,i){if(q=='vara')return mai(ate(i))+(i?' e recolhe '+Math.round((PERFIL.MANIVELA[i]-1)*100)+'% mais rápido que a de bambu.':'.');if(q=='linha')return mai(ate(i))+', com '+PERFIL.CARRETEL[i]+' m no carretel.';
   if(q=='barco'){if(!i)return'Viaja de graça e entra no mangue e no raso, onde os outros encalham.';const p=passos(21,i)[1];return'Do Rocio a Antonina em '+horas(p.h)+', com '+p.c+' moedas de combustível. Precisa de água funda: para o mangue, leve o bote.'}
-  return/^(luvas|lanterna|reserva)$/.test(i)?SODELADO:''}
+  return''}
 
  // ---------- Save ----------
  const obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{};

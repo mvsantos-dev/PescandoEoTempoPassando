@@ -74,7 +74,7 @@ const GEAR={
  sonar:{n:'Sonar',cost:1200,txt:'Mostra o eco do que passa embaixo do barco: fundo, cardume, casco. Apita com peixe perto da isca e diz o nome de quem você fisgou. Abra com Q.'},
  camera:{n:'Câmera de fundo',cost:2600,txt:'Desce num cabo de até 400 m com uma luz curta. Confirma o que o sonar só sugere e guarda a foto no diário.'},
  luvas:{n:'Luvas de couro',cost:1900,txt:'A tensão da linha sobe 15% mais devagar.'},
- lanterna:{n:'Lanterna submarina',cost:3200,txt:'Ilumina bem mais longe à noite e no abismo.'},
+ lanterna:{n:'Lanterna submarina',cost:3200,txt:'Acende dentro da água, do lado do barco: de noite dá para ver a linha, a sombra e o peixe. No abismo ilumina bem mais longe.'},
  amuleto:{n:'Amuleto da maré',cost:5500,txt:'Peixes raros aparecem 50% mais.'},
  covo:{n:'Covo',cost:180,txt:'Armadilha para siri, caranguejo, lagosta e polvo. Largue pela caixa de iscas, espere e puxe.'},
  aco:{n:'Líder de aço',cost:420,txt:'Ponta de linha que dente não corta. Para tubarão, barracuda e peixe-serra.'},
@@ -85,7 +85,7 @@ const GEAR={
 const CONS={
  chamariz:{n:'Chamariz',cost:50,txt:'Por 90 segundos: mais peixes e mais fome.'},
  cafe:{n:'Café forte',cost:80,txt:'Nas próximas 3 brigas, o peixe cansa 40% mais rápido.'},
- reserva:{n:'Linha reserva',cost:120,txt:'Se a linha arrebentar, emenda na hora. Usa sozinha.'}
+ reserva:{n:'Linha reserva',cost:120,txt:'Se a linha arrebentar na briga, emenda na hora e usa sozinha. Não serve para linha cortada no dente ou presa na toca.'}
 };
 // Espécie: id, nome, ambiente, raridade, faixa de profundidade (0 a 1), tamanho na água, kg, iscas, condição, arte, curiosidade, protegida
 // condição: d=dia, n=noite, c=chuva
