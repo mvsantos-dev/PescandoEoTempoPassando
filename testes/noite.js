@@ -1,5 +1,5 @@
 // Confere a noite que dá medo (noite.js): liga e desliga sem resto, tempos do relâmpago, alcance do lampião, o barco que para e a queda que segura o barco no fundo, nos 5 barcos.
-// node testes/noite.js        (perto de 1 minuto)      node testes/noite.js 0   só a parte sem mar
+// node testes/noite.js        (cerca de 15 s)      node testes/noite.js 0   só a parte sem mar      node testes/noite.js 1 40   outro mar (semente)
 // O mar, a queda e o casco são os do jogo, pela bancada de testes/barco.js. Só aparência e som não passam por aqui.
 const J=require('./barco.js'),MAR=require('../mar.js'),NOITE=require('../noite.js'),{B3,OFF,FP,G,QUEDA,NAV,WIND,keys,S,novo,passo,mar,vento}=J,dt=1/120,GR=57.2958;
 const N=['bote','voadeira','lancha','traineira','navio'],HM=[.2,.5,.7,1.1,1.6],CV=[2.4,2.6,3,3.8,4.6];let ruim=0;
@@ -18,11 +18,11 @@ const ok=(n,c,d='')=>{if(!c)ruim++;console.log((c?'  ok   ':'FALHOU ')+n+(d?': '
  function S_(){return g.S}for(const k of['FP','OFF','S','G','sky'])delete g[k]}
 if(process.argv[2]=='0')process.exit(ruim?1:0);
 // ---------- Com mar ----------
-const calmo=(i,sem=7)=>{const c=novo(i),hs=HM[i];mar('mar',4+hs*2,sem);vento(2.5);J.oc.amp=Math.min(3,hs/Math.hypot(MAR.m.H,MAR.m.h));MAR.m.h*=J.oc.amp;for(let t=0;t<840;t++)passo();G.bail=0;return c};
+const SEM=+process.argv[3]||0,calmo=(i,sem=7)=>{const c=novo(i),hs=HM[i];mar('mar',4+hs*2,sem+SEM);vento(2.5);J.oc.amp=Math.min(3,hs/Math.hypot(MAR.m.H,MAR.m.h));MAR.m.h*=J.oc.amp;for(let t=0;t<840;t++)passo();G.bail=0;return c};
 const seg=q=>c=>NOITE.segura(dt,{c,oc:J.oc,q,solto:NAV.movel,ox:OFF.x,oz:OFF.z});
 // preso contra solto, com a mesma água: quanto sobe e desce, inclina e anda, e a força no remo ou no motor
 for(let i=0;i<5;i++){const r=[];for(const k of[0,1]){NOITE.apaga();const c=calmo(i);NAV.modo(true);for(let t=0;t<240;t++)passo();if(k){NOITE.prende(1,{t:3});}for(let t=0;t<480;t++)passo(seg(null));keys.w=1;const x0=OFF.x,z0=OFF.z;let y=0,n=0,am=0;for(let t=0;t<120*20;t++){passo(seg(null));y+=c.vy*c.vy;const g=Math.hypot(c.r,c.p)*GR;n++;am=Math.max(am,g)}keys.w=0;r.push({anda:Math.hypot(OFF.x-x0,OFF.z-z0),y:Math.sqrt(y/n)*100,am,f:c.falhas})}
- ok(N[i]+' preso: nem '+(i?'motor':'remo')+' tira do lugar',r[1].anda<1&&r[0].anda>8&&!r[1].f&&r[1].y<r[0].y*.55&&r[1].am<r[0].am+.5,'anda '+r[1].anda.toFixed(2)+' m em 20 s (solto '+r[0].anda.toFixed(0)+' m), sobe e desce a '+r[1].y.toFixed(1)+' cm/s (solto '+r[0].y.toFixed(1)+'), inclina até '+r[1].am.toFixed(1)+'° (solto '+r[0].am.toFixed(1)+')')}
+ ok(N[i]+' preso: nem '+(i?'motor':'remo')+' tira do lugar',r[1].anda<1&&r[0].anda>8&&!r[1].f&&r[1].y<r[0].y*.5&&r[1].am<r[0].am+.5,'anda '+r[1].anda.toFixed(2)+' m em 20 s (solto '+r[0].anda.toFixed(0)+' m), sobe e desce a '+r[1].y.toFixed(1)+' cm/s (solto '+r[0].y.toFixed(1)+'), inclina até '+r[1].am.toFixed(1)+'° (solto '+r[0].am.toFixed(1)+')')}
 // a queda que segura
 for(let i=0;i<5;i++)for(const lado of[1,-1]){NOITE.apaga();const c=calmo(i,7+lado);NOITE.prende(1,{t:2});for(let t=0;t<360;t++)passo(seg(null));const y0=c.y,q=QUEDA.nova(J.oc,{n:1,barco:i,rumo:lado*Math.PI/2,cava:CV[i],fica:22,enche:8}),D=[];while(q.vivo){passo(seg(q));D.push([q.t,c.y,Math.hypot(c.r,c.p)*GR])}for(let t=0;t<240;t++)passo(seg(null));
  const F=D.filter(d=>d[0]>q.fundo+3&&d[0]<q.enche),M=F.reduce((a,d)=>a+d[1],0)/F.length,E=D.filter(d=>d[0]>q.fundo+1),de=y0-M,an=Math.max(...F.map(d=>d[2])),ae=Math.max(...E.map(d=>d[2])),va=Math.max(...F.map(d=>d[1]))-Math.min(...F.map(d=>d[1]));

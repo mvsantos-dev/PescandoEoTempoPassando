@@ -117,14 +117,16 @@ float lampada(float d){float w=clamp(1.-d*d*d*d*${(1/ALC**4).toFixed(7)},0.,1.);
  const pr={k:0,a:0,b:0,t:1,d:1,v:0,x:0,z:0,lx:0,lz:0,ax:0,az:0,s:0};
  function prende(k,{t=4,leva}={}){pr.a=pr.k;pr.b=cl(k);pr.t=0;pr.d=Math.max(t,.001);if(leva){pr.ax=leva[0];pr.az=leva[1]}}
  function segura(dt,o){if(pr.t<pr.d){pr.t=Math.min(pr.d,pr.t+dt);pr.k=mi(pr.a,pr.b,co(pr.t/pr.d))}
-  const{c,oc,q,solto,ox,oz}=o,livre=q&&q.vivo&&(q.fase=='cai'||q.fase=='fundo'&&q.t<q.fundo+1.6);pr.s+=((livre?0:1)-pr.s)*Math.min(1,dt*(livre?30:.9));const k=pr.k*pr.s;
+  const{c,oc,q,solto,ox,oz}=o,livre=q&&q.vivo&&(q.fase=='cai'||q.fase=='fundo'&&q.t<q.fundo+2);pr.s+=((livre?0:1)-pr.s)*Math.min(1,dt*(livre?30:.9));const k=pr.k*pr.s;
   if(pr.k<.001){pr.v=0;pr.lx=pr.lz=pr.ax=pr.az=0;return}if(!pr.v){pr.v=1;pr.x=ox;pr.z=oz}
   pr.lx+=(pr.ax-pr.lx)*Math.min(1,dt*.8);pr.lz+=(pr.az-pr.lz)*Math.min(1,dt*.8);
-  const b=c.b,m=c.m,R=c.R,F=PRESO,Z1=b.zf*.6,Z2=b.za*.7,up=F.cima*c.K[0]*.25,gr=F.giro*c.K[2]/(2.56*b.b*b.b),gp=F.giro*c.K[1]/(2*(Z1*Z1+Z2*Z2));for(const X of[-.8*b.b,.8*b.b])for(const Z of[Z1,Z2]){const x=R[0]*X+R[6]*Z,y=R[1]*X+R[7]*Z,z=R[2]*X+R[8]*Z,w=q&&q.vivo?q.sobe(x,z):0,vy=up*(c.vy-w)+gp*(c.vp+F.nivel*c.p)*Z-gr*(c.vr+F.nivel*c.r)*X;
+  // os cantos ficam em volta do centro de gravidade: assim segurar a subida não inclina, e segurar a inclinação não sobe. Casco meio fora da água leva menos água junto e pesa menos na mão
+  const b=c.b,m=c.m,R=c.R,F=PRESO,Z0=R[6]*c.cx+R[7]*c.cy+R[8]*c.cz,h=(b.zf*.6-b.za*.7)/2,X1=b.b*.8,up=F.cima*c.K[0]*.25*(m+c.A3*c.w1)/(m+c.A3),gr=F.giro*c.K[2]/(4*X1*X1),gp=F.giro*c.K[1]/(4*h*h),v0=c.vy+c.vp*Z0;
+  for(const X of[-X1,X1])for(const D of[h,-h]){const Z=Z0+D,x=R[0]*X+R[6]*Z,y=R[1]*X+R[7]*Z,z=R[2]*X+R[8]*Z,w=q&&q.vivo?q.sobe(x,z):0,fy=up*(v0-w)+gp*(c.vp+F.nivel*c.p)*D-gr*(c.vr+F.nivel*c.r)*X;
    let fx=0,fz=0;if(solto){fx=-m*.25*k*(F.lado*(c.vx+c.w*z)+F.mola*(ox-pr.x-pr.lx));fz=-m*.25*k*(F.lado*(c.vz-c.w*x)+F.mola*(oz-pr.z-pr.lz))}
-   c.forca(x,y,z,fx,-k*cl(vy,-9*m,9*m),fz)}}
+   c.forca(x,y,z,fx,-k*cl(fy,-30*m,30*m),fz)}}
  // cima e giro: em quantos segundos a mão que o segura deixaria a água levá-lo (a rigidez de cada casco vem de casco.js). nivel: quanto ele é mantido em pé, que casco erguido da água perde o apoio. lado e mola: por segundo e por segundo ao quadrado. Ajuste do jogo
- const PRESO={cima:3.5,giro:1.4,nivel:1.2,lado:6,mola:9};
+ const PRESO={cima:4.5,giro:2,nivel:2.5,lado:6,mola:9};
 
  function apaga(){zera();Object.assign(pr,{k:0,a:0,b:0,t:1,d:1,v:0,lx:0,lz:0,ax:0,az:0,s:0});Object.assign(lam,{k:1,x:0,y:0,z:0,ak:1,ax:0,ay:0,az:0,q:0});ra.L=[];ra.k=0;if(typeof SND!='undefined'&&SND.some){SND.some(null);SND.dentroDele(0)}if(typeof NEVOA!='undefined')for(const f of B)NEVOA.tira(f);B=[];if(estado()){E.breu=0;E.bio=0;E.mexe=null;Object.assign(E.nev,{k:0,luz:0,c:COR.nevoa.slice()})}}
  

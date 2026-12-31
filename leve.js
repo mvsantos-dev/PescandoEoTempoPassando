@@ -129,7 +129,7 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12)+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*.8)*(1.-ESCURO);c=mix(c,fc,clamp(fm*.88+hm*.6+an,0.,1.));
   // fios e pontos, como em primeira.js
 #ifdef NOITE
-  {float mx=max(max(hm*3.,an),max(smoothstep(.02,.4,fo-gir),M.w))*bio*neb.x;if(mx>.004)c+=${NOITE.gl3(NOITE.COR.bio)}*nightK*mx*5.*(smoothstep(.6,.72,na.g)*smoothstep(.3,.6,nc.r)+smoothstep(.12,.01,abs(na.r-na.a))*.55*nc.r)*(1.-lg);}
+  {float mx=max(max(hm*3.,an),max(smoothstep(.02,.4,fo-gir),M.w*1.8))*bio*neb.x;if(mx>.004)c+=${NOITE.gl3(NOITE.COR.bio)}*nightK*mx*5.*(smoothstep(.6,.72,na.g)*smoothstep(.3,.6,nc.r)+smoothstep(.12,.01,abs(na.r-na.a))*.55*nc.r)*(1.-lg);}
 #endif
   if(bio>.01&&ESCURO<.98)c+=vec3(.03,.5,.56)*(1.-ESCURO)*bio*nightK*(smoothstep(.45,.95,cr)*K.y*mix(smoothstep(.38,.72,nc.r)*(.16+smoothstep(.12,.01,abs(na.r-na.a))*1.7)+smoothstep(.62,.72,na.g)*smoothstep(.3,.6,nc.r)*1.2,.42*smoothstep(.4,.75,nc.r),min(lg*1.3,1.))+.12*smoothstep(.45,.85,nc.r)+hm*1.1+an*.9+smoothstep(.02,.5,fo)*(.16+.3*nc.r+smoothstep(.12,.01,abs(na.r-na.a))*.9*(1.-lg)));
 #ifdef JEITO

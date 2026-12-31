@@ -155,7 +155,7 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  // o plâncton acende em fios finos e pontos, nunca em mancha chapada: fio é onde dois ruídos se cruzam. Ao longe, onde nada disso cabe no pixel, fica a média
  // na noite escura (NOITE) só há ponto e fio cinza-esverdeado onde alguma coisa empurra a água: casco, linha, espuma e mex. Nada desenha contorno
 #ifdef NOITE
- {vec2 dm=pp-mex.xy;float mx=max(max(hm*3.,rg),max(smoothstep(.02,.4,fo-gir),mex.w*exp(-dot(dm,dm)/(mex.z*mex.z))))*bio*neb.x;if(mx>.004){float a=ns(rp*1.7+t*.2),fio=smoothstep(.12,.01,abs(ns(rp*2.3+t*.25)-ns(rp.yx*2.1-t*.2+7.))),pt=step(.86,h2(floor(rp*10.)+.5))*smoothstep(.46,.2,length(fract(rp*10.)-.5));c+=${NOITE.gl3(NOITE.COR.bio)}*nightK*mx*5.*(pt*smoothstep(.25,.6,a)+fio*.55*a)*(1.-lg);}}
+ {vec2 dm=pp-mex.xy;float mx=max(max(hm*3.,rg),max(smoothstep(.02,.4,fo-gir),mex.w*1.8*exp(-dot(dm,dm)/(mex.z*mex.z))))*bio*neb.x;if(mx>.004){float a=ns(rp*1.7+t*.2),fio=smoothstep(.12,.01,abs(ns(rp*2.3+t*.25)-ns(rp.yx*2.1-t*.2+7.))),pt=step(.86,h2(floor(rp*10.)+.5))*smoothstep(.46,.2,length(fract(rp*10.)-.5));c+=${NOITE.gl3(NOITE.COR.bio)}*nightK*mx*5.*(pt*smoothstep(.25,.6,a)+fio*.55*a)*(1.-lg);}}
  if(bio>.01&&neb.x<.98){float ap=1.-neb.x;
 #else
  if(bio>.01){const float ap=1.;
