@@ -218,9 +218,9 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
   for(const m of out){const t=N*CEL[m.l],X=m.x*t,Z=m.z*t;if(m.g&&ve(X+t/2-OFF.x,Z+t/2-OFF.z,t*.72))pinta(m.g,X,Z)}
   gl.bindVertexArray(null);if(quadro%240==0)for(const[k,m]of mapa)if(quadro-m.uso>900&&!m.fila&&(!fazendo||fazendo.m!=m)){solta(gl,m.g);mapa.delete(k)}
   info.n=n;info.tri=Math.round(tri);info.fila=fila.length+(fazendo?1:0);info.pedacos=mapa.size}
- // o mesmo cenário de cabeça para baixo, para o espelho da água. Usa os pedaços do quadro anterior e não monta nada. O que teria menos de um ponto de altura fica de fora
+ // o mesmo cenário de cabeça para baixo, para o espelho da água. Usa os pedaços do quadro anterior e não monta nada. O que teria menos de dois pontos de altura fica de fora
  let ult=[];const perto=(a,b)=>a.d-b.d,vista=(U,eye)=>{const C=U.C,fx=C[6],fz=C[8],fl=Math.hypot(fx,fz)||1,ab=Math.atan(U.ft*U.asp)*1.12+Math.abs(C[7])*.7;return(cx,cz,r)=>{const dx=cx-eye[0],dz=cz-eye[2],D=Math.hypot(dx,dz);if(D<r*1.3)return true;return Math.acos(Math.min(1,Math.max(-1,(dx*fx+dz*fz)/D/fl)))<ab+Math.asin(Math.min(1,r/D))}};
- function espelho(x,U,eye,longe){if(!BAIA.pronto||ctx0!=x.gl)return 0;const{gl,set}=x,ve=vista(U,eye),px=U.R[1]/(2*U.ft);let n=0;const pinta=(g,X,Z,d)=>{if(d>1&&g.alto*px<d)return;const o=[X-OFF.x,-NIVEL,Z-OFF.z];if(!n++)set(pr,{...U,o});else set(pr,{o});gl.bindVertexArray(g.v);gl.drawElements(gl.TRIANGLES,g.n,g.t,0)};
+ function espelho(x,U,eye,longe){if(!BAIA.pronto||ctx0!=x.gl)return 0;const{gl,set}=x,ve=vista(U,eye),px=U.R[1]/(2*U.ft);let n=0;const pinta=(g,X,Z,d)=>{if(d>1&&g.alto*px<d*2)return;const o=[X-OFF.x,-NIVEL,Z-OFF.z];if(!n++)set(pr,{...U,o});else set(pr,{o});gl.bindVertexArray(g.v);gl.drawElements(gl.TRIANGLES,g.n,g.t,0)};
   for(const o of OBRAS){if(!o.g||o.pisca&&!o.pisca())continue;const X=o.x-OFF.x,Z=o.z-OFF.z,D=Math.hypot(X,Z);if(D-(o.R||0)>Math.min(o.r,longe)||!ve(X,Z,o.R||9))continue;pinta(o.g,o.x,o.z,D-(o.R||0))}
   for(const m of ult){const t=N*CEL[m.l],X=m.x*t+t/2-OFF.x,Z=m.z*t+t/2-OFF.z;if(m.g&&m.g.v&&Math.hypot(X,Z)-t*.72<longe&&ve(X,Z,t*.72))pinta(m.g,m.x*t,m.z*t,m.d)}return n}
  let NIVEL=0,feitas=0,ux=1e9,uz=1e9,pulo=0;const info={n:0,tri:0,fila:0,pedacos:0};
