@@ -36,7 +36,7 @@ const COLETA=(()=>{
 
  // ---------- Tela ----------
  const REACH=2.7,CORDA=[45,45,130,520,2600],LONGE=[0,60,240,900,3000];// CORDA: metros de cabo que cada barco leva
- let ob=null,des=null,M=null,bancos=[],bx=1e9,bz=1e9,bt=0,mt=0,alvo=null;
+ let ob=null,foi=0,des=null,M=null,bancos=[],bx=1e9,bz=1e9,bt=0,mt=0,alvo=null;
  const agora=()=>CLIMA.agora,prof=()=>has('fundo'),
   // fora da baía vale o fundo do cenário: perto da ilha é mais raso, e a corda curta alcança
   cena=()=>typeof CENARIO!='undefined'?CENARIO.fundo(OFF.x,OFF.z):null,fundo=()=>{if(MARGEM.on)return Math.max(0,MARGEM.fundo(0,0));if(S.env==1)return Math.max(1,PESCA.fundo(0,0));const f=cena();return f==null?E.m:Math.max(0,f+(tide.h||0))};
@@ -53,8 +53,14 @@ const COLETA=(()=>{
   if(!S.covoN){S.covoN=1;toast('Covo na água. A boia laranja marca o lugar: volte daqui a algumas horas.','hot')}save();dock()}
  // a isca atrai aos poucos; quem abre cedo acha pouco. Preço como o do peixe, sem a sequência
  const bicho=(id,q)=>{const sp=SP[id],k=kg(sp,q);return{sp,q,kg:k,p:Math.max(1,Math.round(price(sp,q,false,valor(sp,S.env))*(1+BOATS[S.boat].b)))}};
- function puxaCovo(){const c=S.covo;if(!c||G.st!='idle'||G.modal)return;const l=conteudo(c,agora()).map(o=>bicho(o.id,o.q)),x=c.x-OFF.x,z=c.z-OFF.z,k=l.reduce((a,o)=>a+o.kg,0);G.st='covo';G.held=false;if(NAV.remo)NAV.modo(false);ob={k:'covo',t:0,d:puxa(c.f,k),l,b:FP.ok?borda(x,z):[1,.5,0],tr:.3,c};SND.grab();SND.agua(.4)}
- function chegaCovo(){const o=ob,l=o.l;ob=null;S.covo=null;G.st='idle';for(const b of l){const r=VIDA.registra(b.sp,b.kg,b.q,false);b.neu=r.neu;b.rec=r.rec;b.st=r.st;addXP(Math.round(E.xp*[1,1.7,3,6,12][b.sp.r]*(r.neu?2:1)))}
+ // Mão sobre mão: a cada PUXO segundos uma mão traz PASSO metros de corda e a outra volta para pegar mais embaixo. A corda anda o que a mão andou e o covo vem na ponta dela. Primeiro a pessoa vai até a borda (w s); no fim as duas mãos passam o covo para dentro (BOR s).
+ // Costado alto pede mais puxões, senão o covo já nasceria fora da água. Tempos e medidas: ajuste do jogo
+ const PUXO=.5,BOR=.55,PASSO=[.42,.44,.46,.5,.42],suave=u=>u*u*(3-2*u),traz=u=>suave(Math.min(1,u/.84)),lon=.6;
+ function ritmo(d,x,z){const p=PASSO[S.boat];if(!FP.ok)return{t:0,d,w:0,n:Math.ceil(d/PUXO),p,q:0};const o=borda(x,z),e=BORDO.olho(B3[S.boat]),a=Math.max(0,Math.hypot(o[0]-e[0],o[2]-e[2])-lon),w=Math.max(.3,a/3),h=FP.casco(o)[1]-FP.agua(x,z).y,n=Math.min(17,Math.max(Math.ceil((d-BOR)/PUXO),Math.ceil((h+.6)/.65/p)));return{t:0,w,n,p,q:-1,d:w+n*PUXO+BOR,v:[FP.look.base+FP.look.ty,FP.look.tp]}}
+ // metros de corda que já entraram, e qual puxão é este
+ const veio=o=>{const k=clamp((o.t-o.w)/PUXO,0,o.n),n=Math.min(o.n-1,Math.floor(k));return[(n+traz(k-n))*o.p,n,k-n]};
+ function puxaCovo(){const c=S.covo;if(!c||G.st!='idle'||G.modal)return;const l=conteudo(c,agora()).map(o=>bicho(o.id,o.q)),x=c.x-OFF.x,z=c.z-OFF.z,k=l.reduce((a,o)=>a+o.kg,0);G.st='covo';G.held=false;if(NAV.remo)NAV.modo(false);ob={k:'covo',l,b:FP.ok?borda(x,z):[1,.5,0],c,...ritmo(puxa(c.f,k),x,z)};SND.grab();SND.agua(.4)}
+ function chegaCovo(){const o=ob,l=o.l;ob=null;S.covo=null;G.st='idle';if(o.v){const L=FP.look;L.base=o.v[0];L.ty=0;L.tp=o.v[1]}for(const b of l){const r=VIDA.registra(b.sp,b.kg,b.q,false);b.neu=r.neu;b.rec=r.rec;b.st=r.st;addXP(Math.round(E.xp*[1,1.7,3,6,12][b.sp.r]*(r.neu?2:1)))}
   if(!l.length){SND.lose();toast(agora()-o.c.h<3?'O covo veio vazio. Deixe mais tempo na água.':'O covo veio vazio. Tente perto de mangue ou pedra, ou à noite.');save();return}
   SND.win(Math.max(...l.map(b=>b.sp.r)));S.pote=l.map(b=>({id:b.sp.id,q:b.q,kg:b.kg,p:b.p}));save();
   if(l.length==1){S.pote=null;const b=l[0];NAMAO.pega({sp:b.sp,q:b.q,sh:false,kg:b.kg,p:b.p,cb:1+BOATS[S.boat].b,neu:b.neu,rec:b.rec,st:b.st,antiga:1});return}
@@ -89,9 +95,16 @@ const COLETA=(()=>{
  function tiraDoConves(){const i=LOOSE.list.indexOf(LC);if(i>=0)LOOSE.list.splice(i,1)}
  function arruma(){const quer=has('covo')&&!S.covo&&FP.ok;if(!quer){tiraDoConves();return}if(LOOSE.list.includes(LC))return;const b=B3[S.boat];LC.z=b.zf-[.95,1.15,1.35,1.8,3][S.boat];LC.x=S.boat?-Math.min(hbf(b,LC.z)*.45,Math.max(0,hbf(b,LC.z+.3)*.86-.42)):0;LC.vx=LC.vz=0;LOOSE.list.push(LC)}
  function quadro(dt){bt-=dt;ECON.presenca();if((mt-=dt)<0){mt=.35;arruma();alvo=G.st=='idle'&&fpOn()?maisPerto():null}
-  if(!ob)return;if(G.st!='covo'){ob=null;return}ob.t+=dt;ob.tr-=dt;const f=ob.t/ob.d;
-  if(ob.tr<0){ob.tr=rnd(.42,.62);if(ob.k=='covo'){SND.madeira(.35+.3*Math.random());const w=FP.casco(ob.b);for(let i=0;i<5;i++)FP.pinga([w[0]+rnd(-.05,.05),w[1]*rnd(.2,.8),w[2]+rnd(-.05,.05)],[rnd(-.3,.3),rnd(-.2,.4),rnd(-.3,.3)],rnd(.3,.6));SIN.anel(w[0]+OFF.x,w[2]+OFF.z,rnd(.4,.8),1.1,.6)}else SND.slap(.25)}
-  if(ob.k=='covo'&&f>.78&&!ob.sai){ob.sai=1;SND.agua(.9);const w=FP.casco(ob.b);SIN.anel(w[0]+OFF.x,w[2]+OFF.z,1.8,1.6,.9);for(let i=0;i<22;i++)FP.pinga([w[0]+rnd(-.35,.35),.15,w[2]+rnd(-.35,.35)],[rnd(-1,1),rnd(1,2.8),rnd(-1,1)],rnd(.5,1))}
+  // largou a corda: a pessoa volta da borda para o lugar
+  if(foi&&!(ob&&ob.k=='covo')){const Q=PESCA.Q,k=Math.max(0,1-dt*3.2);if(PESCA.ativa||G.st=='mao')foi=0;else{Q.x*=k;Q.z*=k;if(Math.hypot(Q.x,Q.z)<.004)Q.x=Q.z=foi=0}}
+  if(!ob)return;if(G.st!='covo'){ob=null;return}ob.t+=dt;const f=ob.t/ob.d;
+  if(ob.k=='cata'){if((ob.tr-=dt)<0){ob.tr=rnd(.42,.62);SND.slap(.25)}}else if(FP.ok){const o=ob,L=FP.look,e=BORDO.olho(B3[S.boat]),x=o.b[0]-e[0],z=o.b[2]-e[2],n=Math.hypot(x,z)||1,a=Math.max(0,n-lon)*suave(clamp(o.t/o.w,0,1))/n,k=Math.min(1,dt*4),w=FP.casco(o.b),ag=FP.agua(w[0],w[2]).y,m=mede(o),r=veio(o)[1];
+   // vai até a borda e olha para baixo, para a corda
+   foi=1;PESCA.Q.x=x*a;PESCA.Q.z=z*a;const g=Math.atan2(x,z)-L.base-L.ty;L.base+=Math.atan2(Math.sin(g),Math.cos(g))*k;L.ty*=1-k;L.tp+=(-.74-L.tp)*k;
+   const cai=(y,q,l)=>FP.pinga([w[0]+rnd(-q,q),y,w[2]+rnd(-q,q)],[rnd(-.15,.15),rnd(-.3,.2),rnd(-.15,.15)],l);
+   if(o.t>o.w&&r!=o.q){o.q=r;SND.madeira(.35+.3*Math.random());for(let i=0;i<4;i++)cai(ag+rnd(.1,m.y0-ag),.03,rnd(.3,.6));SIN.anel(w[0]+OFF.x,w[2]+OFF.z,rnd(.4,.8),1.1,.6)}
+   if((o.go=(o.go||0)-dt)<0&&o.t>o.w){o.go=.09;cai(rnd(m.y0-.1,m.y1),.03,.5);if(o.sai)cai(Math.max(ag+.05,m.anel-.36),.3,.5)}
+   if(!o.sai&&m.anel>ag+.05){o.sai=1;SND.agua(.9);SIN.anel(w[0]+OFF.x,w[2]+OFF.z,1.8,1.6,.9);for(let i=0;i<22;i++)FP.pinga([w[0]+rnd(-.35,.35),ag+.15,w[2]+rnd(-.35,.35)],[rnd(-1,1),rnd(1,2.8),rnd(-1,1)],rnd(.5,1))}}
   if(f>=1){if(ob.k=='covo')chegaCovo();else catou()}}
  // ---------- Desenho em 3D (as duas imagens): boia, corda, covo e cachos na pedra ----------
  function gaiola(k){const A='#9a6a3c',B='#6f4a28',R='#d9cba4';for(const y of[0,.36])for(const z of[-.24,.24])k.tube([-.36,y,z],[.36,y,z],.022,A,0,5);for(const x of[-.36,0,.36])for(const z of[-.24,.24])k.tube([x,0,z],[x,.36,z],.02,B,0,5);for(const y of[0,.36])for(const x of[-.36,0,.36])k.tube([x,y,-.24],[x,y,.24],.018,B,0,5);
@@ -99,13 +112,32 @@ const COLETA=(()=>{
   k.ring(0,.38,0,.07,.012,'#e8dcc0','y')}
  const PECA={covo:gaiola,
   boia(k){k.tube([0,-.16,0],[0,.02,0],.15,'#ff6a22',0,9);k.tube([0,.02,0],[0,.1,0],.152,'#f6f1e2',0,9);k.tube([0,.1,0],[0,.2,0],.13,'#ff6a22',0,9);k.quad([-.09,.2,-.09],[-.09,.2,.09],[.09,.2,.09],[.09,.2,-.09],'#ff8a4a');k.tube([0,.2,0],[0,.62,0],.014,'#e8e4d0',0,4);k.quad([.01,.6,0],[.01,.44,0],[.22,.52,.02],[.22,.52,.02],'#ffd23f');k.quad([.22,.52,.02],[.22,.52,.02],[.01,.44,0],[.01,.6,0],'#ffd23f')},
-  corda(k){for(let i=0;i<34;i++)k.tube([0,-i*.12,0],[0,-(i+1)*.12,0],.016,i%2?'#d8c79a':'#a88f5c',0,4)},
+  corda(k){for(let i=0;i<34;i++)k.tube([0,-i*.12,0],[0,-(i+1)*.12,0],.011,i%2?'#d8c79a':'#a88f5c',0,4)},
+  gomoa(k){k.tube([0,0,0],[0,1,0],.011,'#d8c79a',0,5)},gomob(k){k.tube([0,0,0],[0,1,0],.011,'#a88f5c',0,5)},volta(k){k.ring(0,0,0,.17,.013,['#cdbb8c','#a0875a'],'y')},
   pelada(k){const R=rng(41),r=(a,b)=>a+R()*(b-a);{const n=8,a=[];for(const[y,e]of[[-1.7,.62],[-.7,.52],[-.22,.44],[-.02,.3],[.05,0]]){const l=[];for(let j=0;j<n;j++){const b=j/n*6.283,q=e*r(.8,1.2);l.push([Math.cos(b)*q,y+(e?r(-.04,.04):0),Math.sin(b)*q])}a.push(l)}for(let i=0;i<4;i++)for(let j=0;j<n;j++){const m=(j+1)%n;k.quad(a[i][j],a[i+1][j],a[i+1][m],a[i][m],[['#3a3f38','#434a3e'],['#4d5247','#565b4e'],['#66655a','#5b5c50'],['#7a776a','#6d6b5f']][i][j%2])}}},
   cacho(k){PECA.pelada(k);const R=rng(43),r=(a,b)=>a+R()*(b-a);for(let i=0;i<26;i++){const a=r(0,6.283),d=Math.sqrt(R())*.44,x=Math.cos(a)*d,z=Math.sin(a)*d,y=.03-Math.pow(d/.42,2)*.24,s=r(.055,.1),t=r(-.6,.6),c=['#8d8a80','#b9b4a4','#6f7168','#d9d3c0','#57605a'][i%5],n=6,p=[];for(let j=0;j<n;j++){const b=j/n*6.283;p.push([x+Math.cos(b)*s*(j%2?.8:1.25),y+Math.sin(b+t)*s*.75,z+Math.sin(b)*s*.8])}for(let j=0;j<n;j++)k.quad([x,y+s*.45,z],[x,y+s*.45,z],p[j],p[(j+1)%n],c)}}};
+ // o navio tem corrimão: os braços passam por cima dele e o covo fica pendurado do lado de fora
+ // alturas no mundo: onde a mão pega (y0), até onde traz (y1), o anel do covo e quanto falta erguer para passar da borda
+ const mede=o=>{const G_=FP.casco(o.b)[1],y1=FP.campo.olho[1]-(S.boat==4?.16:.42),y0=y1-o.p,e=suave(clamp((o.t-o.d+BOR)/BOR,0,1));return{G_,y1,y0,e,anel:y0-.07-(o.n*o.p-veio(o)[0])+e*(S.boat==4?.12:clamp(G_+.5-y0,.15,.8))}};
  function peca(k,vao){if(!M)M={};if(!M[k]){const m=meshKit();PECA[k](m);const d=new Float32Array(m.V);M[k]={v:vao(d),n:d.length/12}}return M[k]}
- function desenha(t){const poe=(k,m,o)=>t.pinta(peca(k,t.vao),m,o);
+ // as mãos, a corda e o covo na ponta. A corda molhada sobe reta até a mão que puxa, dobra para dentro e cai no rolo, no chão do barco
+ function puxando(t,U,poe){const o=ob,F=BORDO.cena(t,U),C=U.C,b=B3[S.boat],w=FP.casco(o.b),m=mede(o),[d,n,u]=veio(o),e=BORDO.olho(b),dx=e[0]-o.b[0],dz=e[2]-o.b[2],l=Math.hypot(dx,dz)||1,ix=dx/l,iz=dz/l,cima=[C[1],C[4],C[7]],em=FP.W<FP.H?.7:1,
+   dentro=(k,y,s=0)=>FP.casco([o.b[0]+ix*k+iz*s,y,o.b[2]+iz*k-ix*s]),z=dentro(S.boat==4?-.1:-.05+.47*m.e,o.b[1]),A=[z[0],m.anel,z[2]],puxa_=m.y0+traz(u)*o.p,T=.05+(m.e?m.anel+.17:puxa_+(m.y1-puxa_)*(n?1-suave(Math.min(1,u/.35)):0));
+  // o rolo cresce com o que entrou
+  const LAD=.8,ch=b.fy+.02,no=Math.min(7,1+Math.floor(d/.9));for(let i=0;i<no;i++)poe('volta',t.mul(t.Rb,t.ry(i*1.9)),dentro(.42+(i%3-1)*.02,ch+.022*i,LAD+(i%2)*.025));
+  // os pedaços da corda andam com ela: q conta gomos de 12 cm a partir da ponta
+  const p0=[A[0],T,A[2]],p3=dentro(.42,ch+.022*no,LAD+.17),q1=dentro(.16,0,LAD*.3),p1=[q1[0],T+.1,q1[2]],q2=dentro(.4,0,LAD),p2=[q2[0],p3[1]+.45,q2[2]],B=k=>{const a=1-k;return[0,1,2].map(i=>a*a*a*p0[i]+3*a*a*k*p1[i]+3*a*k*k*p2[i]+k*k*k*p3[i])},L=[[0,p0]];for(let i=1;i<=14;i++){const c=B(i/14),a=L[i-1];L.push([a[0]+Math.hypot(...V_.sub(c,a[1])),c])}
+  const onde=s=>{if(s<=0)return[A[0],T+s,A[2]];for(let i=1;i<L.length;i++)if(s<=L[i][0]){const a=L[i-1],c=L[i],k=(s-a[0])/(c[0]-a[0]||1);return a[1].map((v,j)=>v+(c[1][j]-v)*k)}return L[14][1]},mt=T-d,fim=L[14][0];let q=2*Math.floor(mt/.24);const y0=d+q*.12,baixo=y0-Math.max(m.anel,y0-4.08);
+  if(y0>m.anel)t.pinta({v:peca('corda',t.vao).v,n:Math.max(1,Math.ceil(baixo/.12))*24},[1,0,0,0,1,0,0,0,1],[A[0],y0,A[2]]);
+  for(let i=0;i<24;i++,q++){const a=q*.12-mt,c=Math.min(fim,a+.12);if(a>=fim)break;const f=onde(a),g=onde(c),v=V_.sub(g,f),k=Math.hypot(...v);if(k<.004)continue;const y=v.map(x=>x/k),h=Math.abs(y[1])>.9?[1,0,0]:[0,1,0],x=V_.nor(V_.cruz(h,y));poe(q&1?'gomob':'gomoa',[...x,...v,...V_.cruz(x,y)],f)}
+  if(m.anel>FP.agua(w[0],w[2]).y-.6)poe('covo',t.ry(FP.st.yaw+Math.atan2(ix,iz)+Math.sin(o.t*2.3)*.12*(1-m.e)),[A[0],m.anel-.38,A[2]]);
+  // as mãos chegam de baixo; a que solta abre, desvia da corda e desce
+  const vem=suave(clamp((o.t-o.w+.3)/.4,0,1));for(const k of[0,1]){const s=k?-1:1,pu=n%2==k,v=suave(Math.min(1,u/.84)),de=pu||m.e?0:Math.sin(v*Math.PI);let y=pu?puxa_:m.y1-v*o.p;if(m.e){const a=m.anel+(pu?.17:.07);y=y+(a-y)*Math.min(1,m.e*4)}
+   const c=V_.add([A[0],y,A[2]],[C[0]*-s*.1*de-C[6]*.05*de,0,C[2]*-s*.1*de-C[8]*.05*de]),f=F.W(-s*.3*em,-.75,.35),g=c.map((a,i)=>f[i]+(a-f[i])*vem),ab=de>.15;F.mao(g,cima,[s*.62,-.1,.8],s,ab?.03:.018,ab?.05:.034,[-s*.34*em,S.boat==4?-.3:-.52,.12])}}
+ const V_={add:(a,b)=>a.map((v,i)=>v+b[i]),sub:(a,b)=>a.map((v,i)=>v-b[i]),nor:a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},cruz:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]};
+ function desenha(t,U){const poe=(k,m,o)=>t.pinta(peca(k,t.vao),m,o);
   if(covoAqui()&&!(ob&&ob.k=='covo')){const x=S.covo.x-OFF.x,z=S.covo.z-OFF.z;if(Math.hypot(x,z)<LONGE[S.boat]+160){const a=FP.agua(x,z),y=a.y,m=t.mul(t.rx(a.iz*.8),t.rz(-a.ix*.8));poe('boia',t.mul(m,t.ry(1.2+Math.sin(G.t*.4)*.3)),[x,y,z])}}
-  if(ob&&ob.k=='covo'){const w=FP.casco([ob.b[0],0,ob.b[2]]),top=FP.casco(ob.b)[1]+.34,f=ob.t/ob.d,y=FP.agua(w[0],w[2]).y,s=clamp((f-.7)/.3,0,1),yc=y-1.5+(top-y+1.25)*s*s*(3-2*s),u=(ob.t*1.1+.12*Math.sin(ob.t*6))%.24,g=[1,0,0,0,1,0,0,0,1];if(s<.98)poe('corda',g,[w[0],top-.24+u-(s>0?0:0),w[2]]);if(s>0)poe('covo',t.ry(FP.st.yaw+Math.sin(ob.t*2.3)*.25),[w[0],yc-.38,w[2]])}
+  if(ob&&ob.k=='covo'&&U&&ob.v)puxando(t,U,poe);
   const nv=nivelMar();for(const b of bancos){if(b.y-nv<-.7)continue;poe(resta(b)?'cacho':'pelada',t.ry(b.g),[b.x-OFF.x,b.y-nv,b.z-OFF.z])}}
  const malhaItem=()=>{const k=meshKit();gaiola(k);k.tube([.2,.4,.05],[-.12,.4,-.08],.05,'#ff6a22',0,8);k.tube([-.12,.4,-.08],[-.2,.4,-.11],.052,'#f6f1e2',0,8);return new Float32Array(k.V)};
  // ---------- Visor de fundo ----------
@@ -141,5 +173,5 @@ const COLETA=(()=>{
  function conserta(s,sp){const c=s.covo;if(!c||typeof c!='object'||![c.x,c.z,c.h,c.s,c.f].every(Number.isFinite)||!(c.e>=0&&c.e<ENVS.length&&c.e%1==0))s.covo=null;else{if(!BAITS[c.i])c.i='minhoca';if(!isFinite(c.l))c.l=.6}
   if(!s.cata||typeof s.cata!='object'||Array.isArray(s.cata))s.cata={};for(const k in s.cata)if(!Array.isArray(s.cata[k])||!s.cata[k].every(Number.isFinite))delete s.cata[k];
   if(Array.isArray(s.pote))for(const b of s.pote)if(b&&sp[b.id]&&isFinite(b.kg)&&b.kg>0)s.balde.push({id:b.id,q:+b.q||0,sh:false,kg:b.kg,p:b.p>0?b.p:1});s.pote=null}
- return{ISCA,MAX,DIA,POR,CORDA,TOCA,TETO,sor,noite,escuro,quem,conteudo,valor,puxa,passa,conserta,larga,puxaCovo,alvos,usa,quadro,desenha,tela,painel,visor,linhas,fecha,malhaItem,cachos,porque,seco,get ocupa(){return ocupa()},get V(){return V}}})();
+ return{ISCA,MAX,DIA,POR,CORDA,TOCA,TETO,PUXO,PASSO,veio,sor,noite,escuro,quem,conteudo,valor,puxa,passa,conserta,larga,puxaCovo,alvos,usa,quadro,desenha,tela,painel,visor,linhas,fecha,malhaItem,cachos,porque,seco,get ocupa(){return ocupa()},get maos(){return!!ob&&ob.k=='covo'},get ob(){return ob},get V(){return V}}})();
 if(typeof module!='undefined')module.exports=COLETA;

@@ -416,6 +416,6 @@ const BORDO=(()=>{
   // tela
   passo,quadro,soma,olho,troca,mao,capa,aperta,acelera,alvos,marca,foco,tapado,janela,usa,desenha,painel,mapa,telaGelo,conforto,ACT,vai,comeca,para,dorme,abre,desenhaFoto,comecaTela,
   postos:b=>POSTOS[b].map((p,i)=>({...p,i,olho:[p.p[0],B3[b].eye[1]-piso(B3[b],B3[b].eye[2])+(p.y===undefined?piso(B3[b],p.p[1]):p.y),p.p[1]]})),
-  get posto(){return posto},get mov(){return mov},get dentro(){return dentro()},timao,get some(){return some()},get sup(){return sup},get ritual(){return R},get D(){return D},_:{abrigado,porque,ponto,RADIO,get vap(){return vap},get aj(){return aj},limpa,embaca,malhas:M,poe(i){posto=i;mov=null;olhos(postoDe(i).p[0],altura(postoDe(i)),postoDe(i).p[1]);if(postoDe(i).dentro){quer=sup=1;embaca()}else quer=sup=0},pula(u){if(R){R.t=u*R.d;R.v=0}}}};
+  get posto(){return posto},get mov(){return mov},get dentro(){return dentro()},timao,get some(){return some()},cena:cena_,get sup(){return sup},get ritual(){return R},get D(){return D},_:{abrigado,porque,ponto,RADIO,get vap(){return vap},get aj(){return aj},limpa,embaca,malhas:M,poe(i){posto=i;mov=null;olhos(postoDe(i).p[0],altura(postoDe(i)),postoDe(i).p[1]);if(postoDe(i).dentro){quer=sup=1;embaca()}else quer=sup=0},pula(u){if(R){R.t=u*R.d;R.v=0}}}};
 })();
 if(typeof module!='undefined')module.exports=BORDO;

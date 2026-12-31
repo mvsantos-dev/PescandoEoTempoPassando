@@ -22,6 +22,8 @@ for(const[e,f]of[[0,3],[1,2],[4,26],[7,20],[8,22],[10,240],[14,300]]){const m=[]
 ok('o covo não muda quando se olha de novo',!pior,pior);
 {const n=i=>{let t=0;for(let s=0;s<900;s++)t+=COLETA.conteudo({e:0,h:7,s:s*31+7,i,f:3,l:.7,p:0},12).length;return t/900},a=n('sardinha'),b=n('minhoca'),c=n('colher');ok('isca de cheiro rende mais: sardinha '+a.toFixed(2)+', minhoca '+b.toFixed(2)+', colher '+c.toFixed(2),a>b*1.3&&b>c)}
 {let t=[COLETA.puxa(2,.2),COLETA.puxa(40,3),COLETA.puxa(2000,40)];ok('puxar leva de 2 a 9 s',t[0]>2&&t[0]<3&&t[2]<=9&&t[1]>t[0],t.map(v=>v.toFixed(1)).join(' '))}
+// mão sobre mão: a corda nunca volta, cada puxão traz um passo inteiro, alterna de mão e no fim entrou tudo
+{const m=[];COLETA.PASSO.forEach((p,b)=>{const o={t:0,w:.4,n:9,p};let a=0,v=0,maos=0,q=0;for(;o.t<.4+9*COLETA.PUXO+.5;o.t+=.01){const[c,k]=COLETA.veio(o);if(c<a-1e-9)m.push('volta '+b);v=Math.max(v,(c-a)/.01);a=c;if(k!=q){q=k;maos++}}if(Math.abs(a-9*p)>1e-6||maos!=8||v>2)m.push([b,a,maos,v].join(' '))});ok('mãos na corda: um passo por puxão, sem voltar, até 2 m/s',!m.length,m.join(', '))}
 // ---------- 3. Visor ----------
 for(const e of[5,6,8,11,17]){let o=0;const n=4000,P={};for(let i=0;i<n;i++){const s=COLETA.passa({env:e,noite:i%2>0,f:ENVS[e].m,prof:e==6});if(!s){P.nada=1;continue}if(s.modo=='observar'){o++;P[s.id]=1}}ok('visor em '+ENVS[e].id+': '+Math.round(o/n*100)+'% são bichos de só olhar',o/n>.12&&o/n<.5&&!P.nada,Object.keys(P).join(', '))}
 // ---------- 4. Save ----------

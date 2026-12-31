@@ -63,7 +63,7 @@ const NAMAO=(()=>{
   // o peixe fica pronto antes de subir, em pedaços, para não travar
   {const B=PESCA.B,c=PESCA.conves;if(c)PEIXE3D.apronta(SP[c.sp],false);else if(B&&B.dh<9)PEIXE3D.apronta(SP[B.nome],false);else if(!PESCA.on&&G.st=='fight'&&G.f)PEIXE3D.apronta(G.f.sp,G.f.sh)}
   tampa+=((fase=='vai'&&aco&&aco.k=='guarda'&&aco.t<1.25?1:0)-tampa)*lerp(dt,7);onda=Math.max(0,onda-dt*.7);
-  const quer=on()&&fase!='fim'?1:0;baixa+=cl(quer-baixa,-dt*2.6,dt*3);
+  const quer=on()&&fase!='fim'||COLETA.maos?1:0;baixa+=cl(quer-baixa,-dt*2.6,dt*3);
   if(!on())return;if(G.st!='mao'){larga();return}
   const L=FP.look,k=lerp(dt,5),Q=PESCA.Q;Q.x*=1-lerp(dt,3.2);Q.z*=1-lerp(dt,3.2);dt*=velo;// quem pescava foi até a borda: volta ao lugar
  t+=dt;uy+=dt;document.body.classList.add('namao');
