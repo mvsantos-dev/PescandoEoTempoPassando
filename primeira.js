@@ -79,13 +79,16 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  float bd=by(gl_FragCoord.xy),r=distance(wp,cp),k1=exp(-r/420.),k2=exp(-r/95.);
  // pg: quantos metros de mar cabem na altura de um pixel. Onda menor que isso não aparece: some da inclinação e entra em sg, senão o horizonte pisca
  float pg=r*r*pix/max(cp.y-wp.y+.4,.7),c0=.12+.88/sqrt(1.+pg*pg/(LL.x*LL.x*.016)),c1=.1+.9/sqrt(1.+pg*pg/(LL.y*LL.y*.05)),lj=smoothstep(70.,240.,r)*.55;
- // jeito da mancha (nog): x gira em espiral, y alisa uma faixa junto da borda e arrepia a outra, zw leva fileiras de arrebentação naquele rumo
- float zb=300.,liz=0.,rug=0.,gir=0.,boca=0.;if(nod.w>.01){zb=nq+((ns(rp*.06)-.5)*16.+(ns(rp*.4)-.5)*3.)*min(1.,nod.z*.04);
+ // jeito da mancha (nog): x gira em espiral, y negativo é a parede da cava, y positivo alisa uma faixa junto da borda e arrepia a outra, zw leva fileiras de arrebentação naquele rumo
+ float zb=300.,liz=0.,rug=0.,gir=0.,boca=0.,par=0.;if(nod.w>.01){zb=nq+((ns(rp*.06)-.5)*16.+(ns(rp*.4)-.5)*3.)*min(1.,nod.z*.04);
+  // cava (nog.y negativo): a água desce pela parede do buraco em fios, que giram com nog.x, e perto da borda deixa a luz passar. Não há ângulo na conta, para não aparecer uma emenda
+  if(nog.y<-.01){vec2 d=(pp-nod.xy)/nod.z;float u=length(d)*1.25;d/=max(u*.8,.02);float a=(fract(t*.0125*max(1.,floor(30./nod.z+.5)))*6.2832+1.3*log(u+.2))*nog.x,ca=cos(a),sa=sin(a);d=vec2(d.x*ca-d.y*sa,d.x*sa+d.y*ca);
+  float f1=ns(d*nod.z*.9),f2=ns(vec2(u*4.+t*1.6,f1*9.+d.x*3.)),x=-nog.y*nod.w*smoothstep(1.6,1.28,u);par=x*smoothstep(.4,.95,u)*(.45+.9*f2);gir=x*smoothstep(.5,1.1,u)*smoothstep(.4,.85,f1*.6+f2*.45);}else{
   if(nog.y>.01){float x=nog.y*nod.w;liz=x*max(smoothstep(-13.,-5.,zb)*(1.-smoothstep(-1.,2.,zb)),.75*smoothstep(-16.,-30.,zb)*smoothstep(.35,.85,sin(zb*.17+ns(rp*.021)*5.)));rug=x*smoothstep(0.,2.5,zb)*(1.-smoothstep(5.,13.,zb));}
   if(nog.x!=0.){vec2 d=(pp-nod.xy)/nod.z;float q=length(d);d/=max(q,.02);float ph=5.*log(q+.08)+fract(t*.125)*6.2832,ar=(d.x*d.x-d.y*d.y)*cos(ph)-2.*d.x*d.y*sign(nog.x)*sin(ph),pf=nod.w*abs(nog.x);
   gir=(smoothstep(.0,.95,ar+(ns(rp*1.1)-.5)*1.1)*smoothstep(1.55,.85,q)*smoothstep(.14,.32,q)*.82+exp(-(q-1.)*(q-1.)*16.)*(.35+.6*ns(rp*.8)))*pf;boca=(1.-smoothstep(.04,.42,q))*pf;}
   float ba=length(nog.zw);if(ba>.01){vec2 dr=nog.zw/ba,d=pp-nod.xy;float u=dot(d,dr),la=dot(d,vec2(dr.y,-dr.x)),f=(u+(ns(vec2(la*.07,3.))-.5)*9.)/26.-t*.125,id=mod(floor(f),5.);f=fract(f);
-  gir=max(gir,(smoothstep(.86,.95,f)*(1.-smoothstep(.985,1.,f))+.85*f*f)*smoothstep(.2,.5,ns(vec2(la*.075+id*3.7,id*1.7)))*(1.-smoothstep(.6,1.,length(vec2(u*1.15,la))/nod.z))*ba*nod.w);}}
+  gir=max(gir,(smoothstep(.86,.95,f)*(1.-smoothstep(.985,1.,f))+.85*f*f)*smoothstep(.2,.5,ns(vec2(la*.075+id*3.7,id*1.7)))*(1.-smoothstep(.6,1.,length(vec2(u*1.15,la))/nod.z))*ba*nod.w);}}}
  vec2 s0=texture(S0,rp/LL.x+mt).xy;if(lj>.01){vec2 z=texture(S0,mat2(.8,.6,-.6,.8)*rp*.61/LL.x+.37).xy;s0=mix(s0,mat2(.8,-.6,.6,.8)*z,lj);}
  vec2 s=(s0*k1*c0*(1.-.3*liz)+texture(S1,rp/LL.y+mt).xy*k2*c1*(1.-.7*liz+.35*rug))*amp*lo.x,lp=pp;s+=ven*dot(s,ven)*lo.y;float sb=vz.x,sI=sunI*(1.-.88*sb),rl=cort.w>.01?cort.w*smoothstep(cort.z-25.,cort.z+45.,dot(lp,cort.xy)+(ns(lp*.05)-.5)*40.):0.;s+=(sw0.xy*sw0.z*cos(dot(sw0.xy,lp)+sw0.w-swk.x*ls.x)+sw1.xy*sw1.z*cos(dot(sw1.xy,lp)+sw1.w-swk.y*ls.x)+sw2.xy*sw2.z*cos(dot(sw2.xy,lp)+sw2.w-swk.z*ls.x))*k1*lo.w*(1.+ls.y)+os.xy*k1;if(sw3.z>0.)s+=(sw3.xy*sw3.z*cos(dot(sw3.xy,lp)+sw3.w-swq.x*ls.x)+sw4.xy*sw4.z*cos(dot(sw4.xy,lp)+sw4.w-swq.y*ls.x)+sw5.xy*sw5.z*cos(dot(sw5.xy,lp)+sw5.w-swq.z*ls.x))*k1*lo.w*(1.+ls.y);
  float km=exp(-r/26.);vec2 u=rp*2.3;float gp=vz.y*.62+ns((rp-wo*3.4)*vec2(.115,.1))*.38,man=smoothstep(.52,.78,gp)*smoothstep(1.2,4.5,wind)*(.55+.45*raj);float mi=(.007+wind*.0145)*(.4+1.1*gp+man*.7)*(1.-.85*liz+rug)+max(rain,rl)*.05;float sg=sqrt((.003+.00512*min(wind,30.))*(1.-.5*k1*c0-.42*k2*c1))*(.4+.62*gp)*(1.+max(rain,rl)*.25)*(1.-.62*liz+.4*rug);if(km>.01)s+=(vec2(ns(u-wo*.3+t*.4),ns(u.yx+vec2(5.2,1.3)-wo.yx*.27-t*.3))-.5)*mi*2.2*km;float kr=exp(-r/140.)*sqrt(c1);if(kr>.01)s+=(vec2(ns(rp*.7+t*.5),ns(rp.yx*.7-t*.45+9.))-.5)*mi*1.6*kr;
@@ -138,6 +141,7 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12)+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*1.5);c=mix(c,fc,clamp(fm*.88+hm*.6+rg,0.,1.));
  // água que brilha ao ser mexida, e mar leitoso: luz própria, sem lua
  if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*smoothstep(.4,.75,ns(rp*1.7+t*.2))*1.6*k2+.2*smoothstep(.45,.85,ns(rp*.8-t*.12))+hm*1.1+rg*.9+smoothstep(.02,.5,fo)*.9);
+ if(par>.01)c+=(c0w*2.4+vec3(.01,.05,.06))*(moonI*nightK*.5+bio*nightK+sunI*.35)*par*(1.-fm);
  if(leite>.01)c=mix(c,vec3(.45,.66,.68)*(.8+.22*ns(rp*.12+t*.05)+.1*cr),leite*nightK*.82*(.35+.65*nv+.3*lg));
  if(nightK>0.){float ld=distance(wp,lampP);c+=vec3(1.,.72,.36)*nightK*(.5/(1.+ld*ld*.22))*(.35+fr*1.6+fm);}
  // a água do horizonte some no céu; diante de serra some na cor dela, senão fica um risco claro no pé do morro
@@ -227,15 +231,19 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  // ---- A queda (QUEDA, em oceano.js): o que se ouve, o que respinga e quanto o conforto encolhe
  // FP.queda({n,lado,k,avisa}): n 0 ensaio, 1 primeira, 2 a grande. lado: para onde fica o meio do buraco, 1 direita e -1 esquerda. k: tamanho, a mais do conforto. avisa(nome): 'sobe', 'para', 'cai', 'bate' (o casco no fundo), 'fundo', 'enche', 'fim'
  // Ninguém sacode a câmera: quem sobe, some e bate é o barco. Balanço do barco (S.sway) e Bichos grandes longe (S.bl) encolhem a água: 1, metade ou 15%
- let qa=null,qk=0;const calmo=()=>S.bl||balanco()<.3?.15:balanco()<.8?.5:1;
- function queda({n=1,lado=1,k=1,avisa}={}){if(!ok)return null;const f=k*calmo(),q=QUEDA.nova(oc,{n,barco:S.boat,rumo:st.yaw+lado*Math.PI/2,k:f,avisa:x=>{if(x=='cai')SND.suga(f*(n>1?1:.75),q.T1+q.T2*.6);avisa&&avisa(x)}});q.f=f;q.v0=0;q.mv=0;q.bail=Math.max(.5,G.bail||0);return qa=q}
+ let qa=null,qk=0,pa=null;const PA={nod:[0,0,1,0],nco:[.02,.1,.12,0],nog:[0,-1,0,0]};const calmo=()=>S.bl||balanco()<.3?.15:balanco()<.8?.5:1;
+ function queda({n=1,lado=1,k=1,avisa}={}){if(!ok)return null;const f=k*calmo(),q=QUEDA.nova(oc,{n,barco:S.boat,rumo:st.yaw+lado*Math.PI/2,k:f,avisa:x=>{if(x=='cai')SND.suga(f*(n>1?1:.75),q.T1+q.T2*.6);avisa&&avisa(x)}});q.f=f;q.lado=lado;q.mv=0;q.bail=Math.max(.5,G.bail||0);return qa=q}
  // a cada passo: percebe a pancada no fundo pela freada do casco, e não deixa o bote encher de vez
  function caindo(dt){const q=qa;if(!q.vivo){qa=null;return}G.bail=Math.min(G.bail||0,q.bail);if(q.fase=='cai'||q.fase=='fundo'){q.mv=Math.min(q.mv,st.vy);if(!q.bateu&&q.mv<-1&&st.vy>q.mv*.55){q.bateu=1;const b=B3[S.boat],f=clamp(-q.mv/6.5,.15,1);SND.baque(f);SND.slap(f);baque(f*.6);SND.queda(f*.5,.5*f);
    // a água espirra dos dois lados do casco, para fora e para cima
    const c=Math.cos(st.yaw),s=Math.sin(st.yaw),m=60+130*f;for(let i=0;i<m;i++){const z=rnd(b.za,b.zf*.92),l=i%2?1:-1,x=l*(hbf(b,z)+.08),v=rnd(1,3.2)*(.6+f),u=rnd(1.6,5)*(.55+f*.7);pinga([x*c+z*s,st.y+.1,z*c-x*s],[l*v*c+rnd(-.6,.6),u,-l*v*s+rnd(-.6,.6)],rnd(.7,1.5))}
    if(f>.4&&S.agua!==0)molha(S.boat<3?10:5,1.1);q.avisa&&q.avisa('bate')}}}
  // a cada quadro: silêncio antes de cair, água que escorre pela parede do buraco e a altura do barco no desenho
- function buraco(dt){const q=qa,t=q&&q.t;qk=clamp(qk+(q?dt:-dt)*.5,0,1);SND.vao=q&&q.n?q.bateu||t>q.fundo?Math.max(0,SND.vao-dt*1.1):CLIMA.sv(q.cai-1.8,q.cai-.4,t):Math.max(0,(SND.vao||0)-dt*1.1);if(!q||!(q.cava>.3))return;
+ function buraco(dt){const q=qa,t=q&&q.t;qk=clamp(qk+(q?dt:-dt)*.5,0,1);SND.vao=q&&q.n?q.bateu||t>q.fundo?Math.max(0,SND.vao-dt*1.1):CLIMA.sv(q.cai-1.8,q.cai-.4,t):Math.max(0,(SND.vao||0)-dt*1.1);const k=q&&q.cava>0?clamp(q.cava/(q.funda*.6),0,1):0;
+  // a parede escura, com fios de água que escorrem e giram: usa a mancha do mar (EFE.nod) enquanto há buraco e depois devolve a que estava
+  if(k>.01){if(!pa){pa={nod:EFE.nod,nco:EFE.nco,nog:EFE.nog}}PA.nod[0]=OFF.x+Math.sin(q.rumo)*q.fx;PA.nod[1]=OFF.z+Math.cos(q.rumo)*q.fx;PA.nod[2]=q.raio*1.25;PA.nod[3]=k;PA.nog[0]=q.n>1?-q.lado:0;PA.nog[1]=-1;EFE.nod=PA.nod;EFE.nco=PA.nco;EFE.nog=PA.nog}
+  else if(pa){if(EFE.nod==PA.nod)Object.assign(EFE,pa);pa=null}
+  if(!q||!(q.cava>.3))return;
   const r=q.raio,n=Math.min(26,q.cava*r*.9)*(q.fase=='enche'?1.6:1);for(let c=n*dt*8;c>0;c--)if(Math.random()<c){const a=rnd(6.283),d=r*rnd(1.05,1.35),X=Math.sin(q.rumo)*q.fx+Math.sin(a)*d,Z=Math.cos(q.rumo)*q.fx+Math.cos(a)*d,v=rnd(.6,2);pinga([X,height(X,Z)+.05,Z],[-Math.sin(a)*v,rnd(.2,1.1),-Math.cos(a)*v],rnd(.5,1.1))}}
  // ---- luz: nuvem na frente do sol, cortina de chuva e arco-íris
  let nu=[0,0],sol0=0,arcoK=0;const som=new Float32Array(16);
@@ -252,7 +260,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  const EFE={bio:0,leite:0,aur:0,nod:[0,0,0,0],nco:[0,0,0,0],nog:[0,0,0,0],ban:null},lz=new Float32Array(16),lzc=new Float32Array(16);let acesas=[],luzT=0;const NADA4=[0,0,0,0];
  function lampadas(dt){COISAS.brilha();if((luzT-=dt)<0){luzT=.5;const f=l=>l.f/(30+Math.hypot(l.x-OFF.x,l.z-OFF.z)),L=sky.night<.04?[]:[...(TERRA.on&&TERRA.luzes||[]),...CENARIO.luzes,...COISAS.luzes].filter(l=>Math.hypot(l.x-OFF.x,l.z-OFF.z)<900).sort((a,b)=>f(b)-f(a)).slice(0,4);for(const a of acesas)a.q=L.includes(a.l)?1:0;for(const l of L)if(!acesas.some(a=>a.l==l)&&acesas.length<4)acesas.push({l,q:1,k:0})}
   for(const a of acesas)a.k+=(a.q-a.k)*Math.min(1,dt*2.5);acesas=acesas.filter(a=>a.q||a.k>.02)}
- function efe(){for(let i=0;i<4;i++){const a=acesas[i],l=a&&a.l,p=i*4;if(l){lz[p]=l.x-OFF.x;lz[p+1]=l.y;lz[p+2]=l.z-OFF.z;lz[p+3]=l.f*a.k*(l.k===undefined?1:l.k)*(l.pisca?+(Math.sin(G.t*l.pisca)>.2):1);lzc.set(l.c,p)}else lz[p+3]=0}const q=CENARIO.nod,n=q?q.nod:EFE.nod;return{bio:EFE.bio,leite:EFE.leite,aur:EFE.aur,nod:[n[0]-OFF.x,n[1]-OFF.z,n[2],n[3]],nco:q?q.nco:EFE.nco,nog:q?NADA4:EFE.nog,lz,lzc}}
+ function efe(){for(let i=0;i<4;i++){const a=acesas[i],l=a&&a.l,p=i*4;if(l){lz[p]=l.x-OFF.x;lz[p+1]=l.y;lz[p+2]=l.z-OFF.z;lz[p+3]=l.f*a.k*(l.k===undefined?1:l.k)*(l.pisca?+(Math.sin(G.t*l.pisca)>.2):1);lzc.set(l.c,p)}else lz[p+3]=0}const q=pa?null:CENARIO.nod,n=q?q.nod:EFE.nod;return{bio:EFE.bio,leite:EFE.leite,aur:EFE.aur,nod:[n[0]-OFF.x,n[1]-OFF.z,n[2],n[3]],nco:q?q.nco:EFE.nco,nog:q?NADA4:EFE.nog,lz,lzc}}
  let fpP=[],drops=[];const pinga=(p,v,l)=>{if(fpP.length<900)fpP.push({p,v,l})},molha=(n,r=1,l=1)=>{if(drops.length<90)for(let i=0;i<n;i++)drops.push({x:rnd(W),y:rnd(H*.92),r:rnd(1.1,4.4)*r*Math.max(1,H/420),l:rnd(1,2.8)*l})};
  const q={n:0,s:0,a:0,t:0,b:0,v:0,k:1,r:0,l:0,i:0,js:0};let zoom=1,lean_s=0,lastY=0,rope=new Rope(15),fita=new Rope(8),hand={P:[0,0,0],D:[0,0,1],k:[0,0,0]},fl=null,cent=null,fauna=null,faT=14;const agua=(x,z)=>oc.agua(x,z),height=(x,z)=>oc.agua(x,z).y;
  // Uma vez por quadro: o que é só aparência e a conta do mar, em fatias

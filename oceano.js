@@ -41,7 +41,7 @@ const ONDA=(()=>{
  // p: prefixo dos nomes, quando o shader de vértice e o de pixel têm precisões diferentes
  const glsl=(p='')=>`uniform vec4 ${p}oa[4],${p}ob[4],${p}od[4];
 vec4 onda(vec2 p){vec4 S=vec4(0.);for(int i=0;i<4;i++){vec4 a=${p}oa[i],b=${p}ob[i],d=${p}od[i];if(d.x<0.)continue;vec2 q=p-a.xy,di,dn;float r=max(length(q),.01),A=a.w,s,th,fo=0.,ld=0.;
- if(d.x>3.5){float u=min(r/b.w,4.),u3=u*u*u,e=exp(-u3*u),k=(u-1.45)/.38,m=d.z*exp(-k*k);S+=vec4(A*(m-e),A*(4.*u3*e-5.26316*k*m)/b.w/r*q,d.y*smoothstep(.42,0.,abs(u-1.2)));continue;}
+ if(d.x>3.5){float u=min(r/b.w,4.),u3=u*u*u,e=exp(-u3*u),k=(u-1.45)/.38,m=d.z*exp(-k*k);S+=vec4(A*(m-e),A*(4.*u3*e-5.26316*k*m)/b.w/r*q,d.y*smoothstep(.34,0.,abs(u-1.3)));continue;}
  if(d.x>2.5){float e=A*exp(-r*r/(b.w*b.w));S+=vec4(e,-2.*e/(b.w*b.w)*q,d.y*smoothstep(1.,.25,r/max(d.w,.01)));continue;}
  if(d.x<.5){di=q/r;dn=di;s=r-b.z*a.z;A*=sqrt(b.w/max(r,b.w));th=b.x*r-b.y*a.z+d.z;fo=d.y*smoothstep(1.,.25,r/max(d.w,.01));}
  else if(d.x<1.5){float la=q.x*d.z-q.y*d.y,h=abs(la);vec2 l=vec2(d.z,-d.y)*(la<0.?-1.:1.);di=d.yz*${CD.toFixed(5)}+l*${SD};dn=d.yz*${CN}+l*${SN};s=dot(q,dn);A*=pow(b.w/max(h,b.w),.333333)*smoothstep(0.,b.w,h);th=b.x*dot(q,di);float u=dot(q,d.yz);fo=smoothstep(d.w,d.w*.3,h)*smoothstep(2.,-6.,u)*exp(min(u,0.)/220.)*.9;}
@@ -70,7 +70,7 @@ const QUEDA=(()=>{
  function nova(oc,{n=1,barco=0,rumo=0,k=1,avisa}={}){
   const[H,C,R,r,T1,T2,fx,gi]=TAB[n][barco],[ts,tp,tf,te]=TEMPO[n],cai=ts+tp,fundo=cai+T1+T2,enche=fundo+tf,fim=enche+te+.001,lx=Math.sin(rumo)*fx,lz=Math.cos(rumo)*fx;
   if(oc.qd)oc.qd.corta();let esp=oc.vaga(C?2:1),m=null,v=null,a=0,b=0,va=0,vb=0,x=OFF.x,z=OFF.z,w=0;
-  const q={n,k,barco,t:0,cai,fundo,enche,fim,T1,T2,fx,avisa,fase:'',vivo:true,get altura(){return a},get cava(){return b},get raio(){return r},rumo,
+  const q={n,k,barco,t:0,cai,fundo,enche,fim,T1,T2,fx,funda:C*k,avisa,fase:'',vivo:true,get altura(){return a},get cava(){return b},get raio(){return r},rumo,
    // acaba macio, de onde estiver: as duas alturas voltam a zero como uma mola sem repique, com no máximo 0,4 g
    corta(){if(!q.vivo||w)return;w=Math.min(2.6,2/Math.sqrt(Math.abs(a)+Math.abs(b)+.01));if(oc.qd==q)oc.qd=null},
    passo(h){if(!q.vivo)return;q.t+=h;const t=q.t;
@@ -81,7 +81,7 @@ const QUEDA=(()=>{
     // o meio segue o barco. mx e mz: a velocidade dele, para o desenho entre dois passos
     let ux=(OFF.x-x)/h,uz=(OFF.z-z)/h;x=OFF.x;z=OFF.z;if(ux*ux+uz*uz>900)ux=uz=0;
     for(const o of[m,v])if(o){o.x=x-oc.der.x+lx;o.z=z-oc.der.z+lz;o.mx=ux;o.mz=uz}
-    if(m){m.A=a;m.va=va}if(v){v.A=b;v.va=vb;v.gi=C?gi*b/C:0;v.fi=Math.min(1,b*.6)*.75}},
+    if(m){m.A=a;m.va=va}if(v){v.A=b;v.va=vb;v.gi=C?gi*b/C:0;v.fi=Math.min(1,b*.6)*.52}},
    tira(){q.vivo=false;oc.on=oc.on.filter(o=>o!=m&&o!=v);if(oc.qd==q)oc.qd=null}};
   oc.qs.push(q);return oc.qd=q}
  return{TAB,TEMPO,co,desce,nova}})();
