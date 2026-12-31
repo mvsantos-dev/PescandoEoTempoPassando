@@ -1,5 +1,5 @@
 // Acontecimentos com bicho grande (GRANDES): orcas, baleias, tubarões, lulas e o resto de docs/bichos-grandes.md.
-// Este arquivo tem a base: os movimentos novos do corpo, a agenda e as ferramentas. As cenas ficam em orcas.js, fundo.js, baleias.js e costeiros.js.
+// Este arquivo tem a base: os movimentos novos do corpo, a agenda e as ferramentas. As cenas ficam em orcas.js, fundo.js, baleias.js, costeiros.js e perto.js.
 //   GRANDES.nova({id,n,tam,s,onde,quando,pesca,pede,...},cena)  registra um acontecimento. Não entra na conta dos 48 (eventos.js)
 //   passo(dt)  a agenda     chama(id,q)  começa um agora     ?grande=id no endereço (com &d= &hora= &mes= &regiao= &barco=)
 // Nada de texto avisando: o mar mostra antes. O que o bicho faz vem do estudo; tempos, distâncias e forças são ajuste do jogo.
@@ -78,7 +78,7 @@ const GRANDES=(()=>{
  // pelo endereço
  const NOITE=/noite|lula|luz/;
  function atalho(q){const id=q.get('grande'),e=POR[id];if(!e){console.warn('Bichos grandes: '+LISTA.map(e=>e.id).join(' '));return}G.prova=1;const env=q.has('regiao')?ENVS.findIndex(e=>e.id==q.get('regiao')):e.onde.includes(S.env)&&S.env?S.env:e.onde[0],mm=e.mes&&(e.mes[env]||e.mes),mes=+q.get('mes')||(Array.isArray(mm)?mm[mm.length>>1]:0),hora=q.has('hora')?+q.get('hora'):e.hora!==undefined?e.hora:NOITE.test(id)?22:10;
-  if($('#start')&&!$('#start').hidden)$('#play').onclick();if(G.modal)close_();TEMPORAL.poe({mudo:true});S.catches=Math.max(S.catches,3);S.hour=hora;CLIMA.e.h=hora;if(mes)CLIMA.e.t=CLIMA.e.t%120+(mes+4)%12*120;for(const k in CLIMA.forca)delete CLIMA.forca[k];Object.assign(CLIMA.forca,{N:.25,R:0,F:0,T:0,V:q.has('vento')?+q.get('vento'):4});
+  if($('#start')&&!$('#start').hidden)$('#play').onclick();if(G.modal)close_();TEMPORAL.poe({mudo:true});S.catches=Math.max(S.catches,3);S.hour=hora;CLIMA.e.h=hora;if(q.has('lua')||e.lua!==undefined)S.moon=q.has('lua')?+q.get('lua'):e.lua;if(mes)CLIMA.e.t=CLIMA.e.t%120+(mes+4)%12*120;for(const k in CLIMA.forca)delete CLIMA.forca[k];Object.assign(CLIMA.forca,{N:.25,R:0,F:0,T:0,V:q.has('vento')?+q.get('vento'):4});
   S.boat=q.has('barco')?cl(+q.get('barco'),0,4):e.barco!==undefined?e.barco:env<2?S.boat:Math.max(S.boat,env>3?3:1);if(env!=S.env){S.env=env;S.spot=0}reset();buildEnv();hud();CENAS.limpa();let n=0;const vai=()=>{if(!prepara()||n++<8){setTimeout(vai,250);return}GRANDES.o=chama(id,{dist:+q.get('d')||0});if(q.has('auge')&&GRANDES.o)GRANDES.o.pula=1};setTimeout(vai,500)}
  {const q=new URLSearchParams(typeof location=='undefined'?'':location.search);if(q.has('grande'))setTimeout(()=>atalho(q),1400)}
  return{LISTA,POR,nova,pode,chama,passo,prepara,novo,conserta,leva,anelBolhas,longe,rd,cl,gira,atalho,get forcas(){return forcas.length}}})();
