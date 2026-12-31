@@ -25,8 +25,8 @@
   F.marca(1,x,z,L*.12,2,{c:L*.08,h:.35});
   while(t<9){t+=DT;const u=rom?t-rom:0,q=rom?Math.max(.6,v*(1-u*.24)):v;d+=q*DT;c.px=x+S*(d-L*.375*C_(E[P]));c.pz=z+C*(d-L*.375*C_(E[P]));
    if(!rom){if(d>-L*.3){c.dy=L*.02;b.boca=Math.min(ab,b.boca+DT*1.5)}if(b.nx[1]>b.ha[0]){rom=t;F.pancada(b.nx[0],b.nx[2],h,L*.24,b.wn[2]*1.5,3.6,.34);F.avisa(ROMPE,'romper',{b,x:b.nx[0],z:b.nx[2],v,ang:40,t:BICHOS._.T,boca:1})}}
-   else{if(u<1.5)b.boca=Math.min(ab,b.boca+DT*1.5);else{c.p=.02;c.dy=-b.wn[2]*.35;c.k=1.5;if(!b.cb&&E[P]<.22){b.cb=1;F.pancada(b.nx[0],b.nx[2],h,L*.34,b.wn[2]*1.7,3.2,.4)}b.boca=Math.max(0,b.boca-DT*.3)}
-    if(u<3.4&&rd()<DT*30){const a=rd(-1,1),r=b.wn[2]*1.25;F.gota(2,b.nx[3]+C*a*r,b.nx[4]-b.wn[1]*.3,b.nx[5]-S*a*r,S*q*.7+C*a*1.4,rd(.1,1.2),C*q*.7-S*a*1.4,rd(.6,1.3),.1,.36)}if(u>4.6)break}yield}
+   else{if(u<2.2)b.boca=Math.min(ab,b.boca+DT*1.5);else{c.p=.02;c.dy=-b.wn[2]*.35;c.k=1.5;if(!b.cb&&E[P]<.22){b.cb=1;F.pancada(b.nx[0],b.nx[2],h,L*.34,b.wn[2]*1.7,3.2,.4)}b.boca=Math.max(0,b.boca-DT*.3)}
+    if(u<4&&rd()<DT*30){const a=rd(-1,1),r=b.wn[2]*1.25;F.gota(2,b.nx[3]+C*a*r,b.nx[4]-b.wn[1]*.3,b.nx[5]-S*a*r,S*q*.7+C*a*1.4,rd(.1,1.2),C*q*.7-S*a*1.4,rd(.6,1.3),.1,.36)}if(u>5.3)break}yield}
   b.cb=0;b.boca=0;F.solta(b);F.nadando(b);c.rol=0;c.pit=null;c.vel=e.v;c.y=-L*.3;yield*F.esp(1.4)};
 
  // ---------- 1. A corrida da sardinha ----------
