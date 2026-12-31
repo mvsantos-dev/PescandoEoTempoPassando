@@ -91,7 +91,7 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  float back=pow(clamp(dot(normalize(-v.xz+1e-3),normalize(sd.xz+1e-3)),0.,1.),3.);body+=c0w*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
   float cf=A.z*E.w+B.z*.55*K.y,fo=max(bor*.85*(.4+na.r),gir);body*=1.-.55*boca;fr*=1.-.45*boca;fo=max(fo,Q.w);
  // espuma (ver a conta em primeira.js)
- vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo,cf*2.-.12);if(fe>.03||ris.y>0.){
+ vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo*1.5,cf*2.-.12);if(fe>.03||ris.y>0.){
   vec4 e1=texture2D(esu,eu),e2=texture2D(esu,nD);float x=1.-lg;x*=x;x*=x;
   // a onda grande quebra no alto: faixa viva na frente da crista, em trechos, e um resto na descida de trás
   fe=max(fe,ris.y*clamp(Q.z*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));

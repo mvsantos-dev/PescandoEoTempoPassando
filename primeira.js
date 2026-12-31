@@ -114,7 +114,7 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  // no raso a crista quebra: espuma no alto da onda e um resto dela no caminho
  if(lo.z>.01)fo=max(fo,lo.z*(.22+.6*smoothstep(-.05,.45,hh/(max(hs,.05)*max(lo.x,.2)))));
  // cov: quanto da água a espuma tapa aqui. fm: branco que se vê
- vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo,cf*2.-.12);if(fe>.03||ris.y>0.){
+ vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo*1.5,cf*2.-.12);if(fe>.03||ris.y>0.){
   vec4 e1=texture(esu,eu.xy,-.6),e2=texture(esu,eu.zw,-.6);float x=1.-lg;x*=x;x*=x;
   // a onda grande quebra no alto: faixa viva na frente da crista, em trechos, e um resto na descida de trás
   fe=max(fe,ris.y*clamp(hh*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));
