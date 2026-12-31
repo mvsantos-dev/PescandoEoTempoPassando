@@ -45,7 +45,7 @@ const TARTARUGA=(()=>{
  return{N,LINHA}})();
 if(typeof module!='undefined')module.exports=TARTARUGA;
 
-if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist,agua,alto}=CENAS.kit,{rd,cl,gira}=GRANDES,PI=Math.PI,_=BICHOS._,F=_.fer,{X,Y,Z,H,P}=_.ind,{DT}=F,vivo=b=>!!b&&!b.fim&&!b.morre;
+if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist,agua,alto,olhar}=CENAS.kit,{rd,cl,gira}=GRANDES,PI=Math.PI,_=BICHOS._,F=_.fer,{X,Y,Z,H,P}=_.ind,{DT}=F,vivo=b=>!!b&&!b.fim&&!b.morre;
  const CAB='caretta-caretta',VER='chelonia-mydas',ID='tartaruga-no-anzol';
  // No espinhel do Brasil: 0,8 cabeçuda por mil anzóis circulares contra 1,9 no anzol J, e 6% contra 25% engoliram o anzol (conservationevidence.com, estudo 10471).
  // São números de espinhel comercial; aqui só a proporção entre os dois anzóis vale. A chance de base é ajuste do jogo
@@ -98,18 +98,21 @@ if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist
  // marca clara no casco: a mesma tartaruga em cada lugar (ajuste do jogo)
  function marca(o){const b=o.a,k=o.mk;if(!k||!vivo(b))return;const w=b.lugar(.44,.07*b.L*(S.env%2?1:-1),b.e.f(.44,2)*b.L*.985);k.x=w[0];k.y=w[1];k.z=w[2];k.g=b.E[H];k.pe=-b.E[P];k.e=.8}
 
- // do navio não se enxerga a água junto do casco: lá ela só aparece se dá para ver onde a isca está, senão a mordida viria sem aviso nenhum
- const ve=()=>{if(S.boat<4)return true;const I=PESCA.I;return!!I&&!I.seco&&!FP.tapa([I.x,0,I.z])};
- GRANDES.nova({id:ID,n:'A mordida que não era peixe',tam:'m',s:[15,34,64,34,22],onde:[5,7,10,14,17,0,4],hora:10,barco:2,h:3,arte:'b '+CAB,quando:c=>c.mar<2.2&&c.vento<11&&c.prof>2.6&&ve(),
+ // da traineira e do navio a borda tapa a água de perto, e olhando para a proa tapa até longe. Lá ela só aparece se dá para ver onde a isca está (sem isca, se dá para ver algum lugar): senão a mordida viria sem aviso nenhum
+ const seve=(x,z)=>!FP.tapa([x,0,z]);
+ const ve=()=>{if(S.boat<3)return true;const I=PESCA.I;if(I&&!I.seco)return seve(I.x,I.z);for(let k=-4;k<5;k++){const a=olhar()+k*.35;if(seve(Math.sin(a)*17,Math.cos(a)*17))return true}return false};
+ // o lugar do sinal: de 10 a 20 m do barco, de 4 a 9 m da isca se houver, com água em volta e à vista de quem está a bordo
+ function acha(o,I){for(let i=0;i<240;i++){const q=i/240;let x,z;if(I){const a=rd(2*PI),d=rd(4,9);x=I.x+Math.sin(a)*d;z=I.z+Math.cos(a)*d}else{const a=olhar()+rd(-1,1)*(.4+1.2*q),d=rd(10,13+9*q);x=Math.sin(a)*d;z=Math.cos(a)*d}
+   const D=Math.hypot(x,z);if(D<9.5||D>(q<.4?S.boat>3?19:13:22)||BICHOS.doCasco(x+OFF.x,z+OFF.z)<5||q<.85&&!seve(x,z)||!agua(x,z,1.6)||I&&Math.abs(gira(Math.atan2(x,z)-Math.atan2(I.x,I.z)))>.75)continue;o.x=x+OFF.x;o.z=z+OFF.z;o.az=Math.atan2(x,z);return true}return false}
+ GRANDES.nova({id:ID,n:'A mordida que não era peixe',tam:'m',s:[15,34,64,34,22],onde:[5,7,10,14,17,0,4],hora:10,barco:2,h:3,arte:'b '+CAB,quando:c=>c.mar<2.2&&c.vento<11&&c.prof>(c.env?2.6:1.6)&&ve(),
   pesca:{k:[1,1,.7,.7,1]}},{
   ini(o){o.id2=qual();chama(o,o.id2);o.como='';o.tem=o.puxa=o.sumiu=0;o.m='sobe';o.tm=0;const t=igual();
    // em outra saída, a que já esteve na linha pode só subir ao lado do barco e respirar
    o.velha=!!(t&&t.q!=(S.saida&&S.saida.d||0)&&rd()<.55)},
   // quanto a isca morde perto dela: os peixes miúdos somem
   isca(o,x,z){return!o.velha&&o.i<3&&o.em&&Math.hypot(x-o.em.x,z-o.em.z)<9?.12:1},
-  f:[o=>{const I=isca();let ok=false;
-    // de 10 a 20 m do barco e de 5 a 9 m da isca
-    if(I&&!o.velha)for(let i=0;i<90&&!ok;i++){const a=rd(2*PI),d=rd(4,9),x=I.x+Math.sin(a)*d,z=I.z+Math.cos(a)*d,D=Math.hypot(x,z);if(D>9.5&&BICHOS.doCasco(x+OFF.x,z+OFF.z)>5&&D<(i<50?S.boat>3?19:12.5:22)&&agua(x,z,1.6)&&Math.abs(gira(Math.atan2(x,z)-Math.atan2(I.x,I.z)))<.75){o.x=x+OFF.x;o.z=z+OFF.z;o.az=Math.atan2(x,z);ok=true}}
+  f:[o=>{const I=isca();let ok;
+    ok=acha(o,o.velha?null:I);
     if(!ok&&!frente(o,10,12.5,.4,1.6,2))return;
     for(let i=0;i<30&&BICHOS.doCasco(o.x,o.z)<6;i++){o.x+=Math.sin(o.az)*.6;o.z+=Math.cos(o.az)*.6}   // barco comprido: 10 m do meio dele ainda é o convés
     o.em={x:o.x,z:o.z,h:o.az+PI*.75,y:2.1,p:.1,r:0,bo:0,so:0,fo:.4,v:.3,wh:0,te:0,vd:.34,seco:false,ax:0,az:0};
@@ -127,8 +130,8 @@ if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist
    // recolheu a isca com ela por perto: perde o interesse e segue
    if(o.m=='ronda'||o.m=='cheira'){if(I)o.tem+=dt;o.puxa=I&&G.held&&G.st=='sink'?o.puxa+dt:Math.max(0,o.puxa-dt*.6);o.sumiu=!I?o.sumiu+dt:0;if(PESCA.B)embora(o,'passou');else if(o.tem>1.5&&(o.puxa>1.7||o.sumiu>.8)){embora(o,'evitou');VIDA.ganha(3);pula(o,3)}}
    if(o.m=='ronda'){if(!I&&o.tm>9&&o.tem<1){const w=perto(o,5.5);o.x+=(w[0]-o.x)*dt*.2;o.z+=(w[1]-o.z)*dt*.2}   // sem isca na água ela só passa perto
-    // roda junto da isca, do lado de cá, com o casco riscando a superfície, e levanta a cabeça a cada volta para respirar
-    const D=Math.hypot(ix-OFF.x,iz-OFF.z)||1,s=I?1-Math.min(2.6,D*.17)/D:1,cx=OFF.x+(ix-OFF.x)*s,cz=OFF.z+(iz-OFF.z)*s,r=I?2.7-.8*o.u:2.4,a=Math.atan2(q.x-cx,q.z-cz)+.75*(o.gi=o.gi||(gira(q.h-Math.atan2(q.x-cx,q.z-cz))<0?-1:1)),so=o.t-o.ur>9.5&&di<r+4.5;boia(q,dt,so||o.t-o.ur<2.6?1:.75);nada(q,dt,cx+Math.sin(a)*r,cz+Math.cos(a)*r,o.t-o.ur<2.2||so?.16:di>r+4?.8:.5,.12);risca(o,dt);if(so&&q.bo>.9)respira(o,.6)}
+    // roda junto da isca, do lado de cá (nos barcos altos em volta dela mesma, que de perto a borda tapa), com o casco riscando a superfície, e levanta a cabeça a cada volta para respirar
+    const D=Math.hypot(ix-OFF.x,iz-OFF.z)||1,s=I&&S.boat<3?1-Math.min(2.6,D*.17)/D:1,cx=OFF.x+(ix-OFF.x)*s,cz=OFF.z+(iz-OFF.z)*s,r=I?2.7-.8*o.u:2.4,a=Math.atan2(q.x-cx,q.z-cz)+.75*(o.gi=o.gi||(gira(q.h-Math.atan2(q.x-cx,q.z-cz))<0?-1:1)),so=o.t-o.ur>9.5&&di<r+4.5;boia(q,dt,so||o.t-o.ur<2.6?1:.75);nada(q,dt,cx+Math.sin(a)*r,cz+Math.cos(a)*r,o.t-o.ur<2.2||so?.16:di>r+4?.8:.5,.12);risca(o,dt);if(so&&q.bo>.9)respira(o,.6)}
    else if(o.m=='passa'){o.segura=0;const w=perto(o,4.5);nada(q,dt,w[0],w[1],.45,.12);risca(o,dt);const so=o.t-o.ur>10;boia(q,dt,so||o.t-o.ur<2.4?1:.75);if(so&&q.bo>.9)respira(o,.65);if(o.tm>30)embora(o,'passou')}
    else if(o.m=='cheira'){// chega na isca. Ou morde, ou olha de perto e vai embora
     o.segura=1;boia(q,dt,0);const y=I?Math.min(I.dp,11):.6;q.vd=.85;{const tx=ix-Math.sin(q.h)*b.L*.44,tz=iz-Math.cos(q.h)*b.L*.44,e=Math.min(1,dt*.9);if(di>(BICHOS.doCasco(ix,iz)<2.5?3.6:1.7))nada(q,dt,ix,iz,.6,Math.max(.45,y));else{   // isca rente ao casco: vai direto, sem o desvio
