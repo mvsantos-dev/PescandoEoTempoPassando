@@ -78,4 +78,57 @@ const ORCAS=(()=>{
    if(i==3){for(const b of o.b)if(vivo(b)&&b.para&&(Math.hypot(b.para[0]-b.E[X],b.para[1]-b.E[Z])<4||o.ti>13)){b.para=0;b.respira({rumo:o.h,vel:1.6})}else if(vivo(b)&&b.livre)b.respira({rumo:o.h+rd(-.12,.12),vel:1.7})}
    if(i==4){for(const b of o.b)if(vivo(b)&&b.livre)b.respira({rumo:o.h+rd(-.12,.12),vel:2.8});if(folga&&!o.s4&&o.ti>6){o.s4=1;SND.creak();treme('c')}}},
   fim(o){gw*=.5}});
+
+ // ---------- A orca que rouba da linha ----------
+ // busca o peixe da linha: some, vem por baixo ao longo do costado e sobe atrás dele de boca aberta. em(): o peixe no mundo [x,y,z], ou nada se acabou. desiste(): mudou de ideia
+ BICHOS._.CENA.ladra=function*(b,o){const F=BICHOS._.fer,DT=F.DT,{E,c,e,L}=b;let q=o.em(),t=0,pegou=0;if(!q)return;F.solta(b);F.nadando(b);b.preso=1;c.curva=.5;c.ac=1.3;const a=Math.atan2(q[0]-OFF.x,q[2]-OFF.z),sa=Math.sin(a),ca=Math.cos(a),l=(E[X]-q[0])*ca-(E[Z]-q[2])*sa>=0?1:-1;
+  while(t<12&&(q=o.em())&&!o.desiste()){t+=DT;const dx=q[0]+ca*l*14+sa*4-E[X],dz=q[2]-sa*l*14+ca*4-E[Z];c.rumo=Math.atan2(dx,dz);c.vel=e.v*1.5;c.y=q[1]-4;if(Math.hypot(dx,dz)<5)break;yield}
+  t=0;while(t<8&&(q=o.em())&&!o.desiste()){t+=DT;const dx=q[0]-b.nx[0],dz=q[2]-b.nx[2],d=Math.hypot(dx,dz);c.rumo=Math.atan2(q[0]-E[X],q[2]-E[Z]);c.vel=e.v*(d<L*1.6?2:1.5);c.y=d>L*1.1?q[1]-3:q[1]-.3;b.boca=d<L?Math.min(.5,b.boca+DT*1.8):0;if(d<1.1&&Math.abs(q[1]-b.nx[1])<1.6){pegou=1;break}yield}
+  if(!pegou){b.boca=0;b.preso=0;c.vel=e.v;c.y=-3;yield*F.esp(1.5);return}
+  // leva: boca fechada em cima dele, a cabeça sacode, e segue por fora, com as costas de fora
+  o.aoPegar(b);b.boca=.13;c.rumo=Math.atan2(-ca*l+sa*.55,sa*l+ca*.55);c.vel=e.v*1.25;c.y=-1;for(t=0;t<2;t+=DT){b.dol=[Math.sin(t*15)*.28,0,0,-Math.sin(t*15)*.18];yield}b.dol=[0,0,0,0];b.boca=.06;b.preso=0;c.vel=e.v*.7;c.y=-.9;yield*F.esp(3);b.boca=0};
+ const daBoca=b=>{const h=b.E[H];return[b.nx[0]-OFF.x-Math.sin(h)*.5,b.nx[1]-.25,b.nx[2]-OFF.z-Math.cos(h)*.5]};
+ const briga=()=>{const B=PESCA.on&&G.st=='fight'?PESCA.B:null;return B&&!B.fim?B:null};
+ // o susto: o peixe dispara para cima
+ function assusta(B){B.vai(B.A?'dispara':'corre');B.pit=.7;B.tp=Math.max(B.tp,1.6);B.imp=1.2;K().treme('x')}
+
+ // Barco parado é peixe subindo de graça. Em Gibraltar elas mordiam 11,7% dos atuns de julho na linha de mão (1998 a 2007; quase nada depois de 2005: hoje é raro). No Sul e Sudeste do Brasil, espinhel de Santos, de junho a fevereiro, mais até outubro (1993 a 1995).
+ // No Mar de Bering os pescadores esperam horas ou mudam de lugar. Perto da Antártida é merluza-negra. 45% dos barcos vistos num estudo tinham orcas rodando à espera (Rosero, 2011, citado por outro). Aqui a fundura é o abrigo: elas só pegam perto da superfície
+ const RASO=3.4,FUNDO=5;
+ nova({id:'orca-ladra-de-linha',n:'Orcas à espera da linha',tam:'g',s:[13,15,74,18,40],onde:[5,7,10,13,16],mes:{5:[6,7,8,9,10,11,12,1,2],7:[6,7,8,9,10,11,12,1,2],10:[6,7,8],13:[1,2,3,4,5,6,7,8,9,10,11,12],16:[11,12,1,2,3,4]},hora:10,barco:3,linha:.22,quando:c=>S.boat>0&&!S.bl&&c.mar<3.2&&(!c.briga||!!briga()&&PESCA.B.kg>4&&!PESCA.treinando),pesca:{k:[.6,.3,.35,.2,.45]},arte:'fb '+ORCA},{
+  ini(o){K().chama(o,ORCA);o.pac=1;o.raso=0;o.vez=0;o.tinha=0},
+  f:[o=>{const{frente,bicho,olhar}=K();if(!frente(o,84,104,.45,6,0)){o.nao=1;return}const h=o.az+PI,s=Math.sin(h),c=Math.cos(h);o.lado=rd()<.5?1:-1;
+    // a da frente é um macho de barbatana alta; vem reto, sem desviar
+    [[0,0,1.08],[-5,-11,.95],[6,-15,.92],[1,-21,.7]].slice(0,S.boat<2?3:4).forEach(([l,f,e],i)=>{const b=bicho(o,ORCA,{x:o.x+c*l+s*f,z:o.z-s*l+c*f,rumo:h,fundo:1,escala:e,macho:i==0});if(b){b.o0=i;b.nada(h,6.3,.85)}})},
+   // reduzem e passam a rodar largo, com calma
+   o=>{const B=briga();o.b.forEach((b,i)=>vivo(b)&&o.q.roda(o,b,i));if(B)K().depois(2.5,()=>{const B=briga();if(B)assusta(B)})},
+   null,
+   o=>{const{olhar,pelo,dist,aves,depois}=K(),L=o.b.filter(vivo),a=olhar();
+    if(o.pego){// as outras chegam para dividir, e as gaivotas também
+      const l=o.ladra;o.av=aves(o,5,o.px,o.pz,{r:6,alt:5,perto:1});L.forEach((b,i)=>{if(b!=l)depois(.8+i,()=>vivo(b)&&vivo(l)&&b.faz('cerca',{em:{get x(){return l.E[X]},get z(){return l.E[Z]}},r:7+i*1.5,lado:i%2?1:-1,vel:3.4,fundo:.9,t:9}))})}
+    else if(o.venceu&&L.length){const b=L.reduce((p,q)=>dist(q.E[X],q.E[Z])<dist(p.E[X],p.E[Z])?q:p);b.faz('espia',{quanto:.26,t:5.5})}
+    o.h=a+o.lado*rd(.3,.6)},
+   o=>{for(const b of o.b)if(vivo(b))b.respira({rumo:o.h+rd(-.1,.1),vel:3})}],
+  roda(o,b,i){const B=briga(),r=Math.max(borda()+4,B3[S.boat].zf*.6+B3[S.boat].b+9)+(B&&-B.p[1]>FUNDO?5:0)+i*3.2;b.faz('cerca',{em:barco,r,lado:o.lado,vel:2.5+NAV.vel*.6,fundo:.85,rol:.25,t:rd(9,14)})},
+  p(o,dt,i,u){const{dist,rumo,treme,vol,ouve,gotas,alto}=K(),L=o.b.filter(vivo);if(i>2)o.segura=0;if(!L.length)return;const B=briga();
+   // o peixe subiu ao barco: a pessoa ganhou a corrida
+   if(o.tinha&&!B){o.tinha=0;if(PESCA.conves||G.st=='mao')o.venceu=1}if(B)o.tinha=1;
+   if(!i){for(const b of L){if(b.livre||b.nome=='nada')b.c.rumo=rumo(b.E[X],b.E[Z])+PI;if(b.o0==0&&o.t>4&&!o.s1){o.s1=1;b.respira({rumo:rumo(b.E[X],b.E[Z])+PI,vel:6,fundo:.9})}else if(b.livre)b.nada(rumo(b.E[X],b.E[Z])+PI,6.3,.85)}
+    const d=Math.min(...L.map(b=>dist(b.E[X],b.E[Z])));o.segura=d>34&&o.ti<24?1:0;if(d<30&&o.ti>7)D().pula(o.e,1);return}
+   if(i<3)for(const b of L)if(b.livre)o.q.roda(o,b,b.o0);
+   if(i==2){
+    if(o.pego){// a linha pesa como nunca e sacode; depois volta leve
+      const l=o.ladra;if(B&&vivo(l)&&o.tp<1.8){o.tp+=dt;const p=daBoca(l),h=l.E[H];for(let k=0;k<3;k++)B.p[k]=p[k];B.v[0]=Math.sin(h)*l.U;B.v[1]=0;B.v[2]=Math.cos(h)*l.U;if(Math.random()<dt*7)treme('c');if(Math.random()<dt*9)gotas(p[0]+OFF.x,p[2]+OFF.z,4,2.6,.6)}
+      else{if(B&&o.tp>=1.8)PESCA.rouba('orca');o.px=l.E[X];o.pz=l.E[Z];D().pula(o.e,3)}return}
+    if(!B){o.pac-=dt/(o.venceu?16:46);if(o.pac<=0&&o.ti>8)D().pula(o.e,3);return}
+    const f=-B.p[1],bote=o.ladra&&vivo(o.ladra)&&o.ladra.nome=='ladra'&&!o.ladra.livre;
+    // com medo e com linha para levar, ele desce
+    if(B.T<B.lo*.45&&!B.ar&&f<14)B.v[1]-=1.3*dt;
+    if(f<RASO)o.raso+=B.dh<31?dt:-Math.min(o.raso,dt);else if(f>FUNDO){o.raso=0;o.pac-=dt/(B.dh>45?85:46)}else o.raso=Math.max(0,o.raso-dt*.4);
+    if((o.med=(o.med===undefined?rd(5,9):o.med)-dt)<0){o.med=rd(8,15);if(f<8)assusta(B)}
+    if(!bote&&o.raso>2.4&&o.ti>4&&(o.calma=(o.calma||0)-dt)<0){const P=[B.p[0]+OFF.x,B.p[2]+OFF.z],b=o.ladra=L.filter(b=>b.o0<3).sort((a,b)=>Math.hypot(a.E[X]-P[0],a.E[Z]-P[1])-Math.hypot(b.E[X]-P[0],b.E[Z]-P[1]))[0];if(b){o.vez++;o.calma=4;assusta(B);
+     b.faz('ladra',{em:()=>{const B=briga();return B?[B.p[0]+OFF.x,B.p[1],B.p[2]+OFF.z]:null},desiste:()=>{const B=briga();return!B||B.p[1]<-FUNDO-.5||B.dh>40},aoPegar:b=>{o.pego=1;o.tp=0;const x=b.nx[0],z=b.nx[2];SIN.redemoinho(x,z,1.9,1);SIN.espuma(x,z,1.4,4,1);SIN.anel(x,z,3.4,2.4,1);gotas(x,z,30,4.2,1.2);ouve(x,z,d=>SND.tapa(vol(d,30)*alto()));treme('P');SND.creak()}})}}
+    if(o.pac<=0&&!bote){o.largou=1;D().pula(o.e,3)}
+    o.segura=o.ti>66&&o.ti<150&&o.pac>0?1:0}
+   if(i>=3)for(const b of L)if(b.livre)b.respira({rumo:o.h+rd(-.12,.12),vel:i>3?3:2.2})}});
  return{get folga(){return folga},set folga(v){folga=v},guina,doBarco}})();
