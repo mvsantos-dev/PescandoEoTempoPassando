@@ -7,13 +7,15 @@
  // De noite os rotadores cercam o peixe miúdo que subiu, 16 a 28 juntos, e o apertam até 200 vezes (Benoit-Bird e Au, 2009, Havaí). A cada 5 minutos sobem todos ao mesmo tempo, em roda, e respiram uma vez.
  // Aqui o ciclo dura meio minuto e só oito têm corpo: o resto é sopro, anel e luz. Barco no meio e peixe grande na borda são ideia do jogo.
  const ROT='stenella-longirostris',N=20;
+ // o meio da roda é o meio do casco: o navio tem 24 m para trás da origem e só 13 para a frente
+ const meioDoCasco=()=>{const b=B3[S.boat],p=FP.casco([0,0,(b.za+b.zf)/2]);return[OFF.x+p[0],OFF.z+p[2]]};
  GRANDES.nova({id:'roda-da-noite',n:'A roda da noite',tam:'m',s:[26,24,62,34,24],onde:[4,8,11,12],hora:22,h:1.4,arte:'NBsb '+ROT,quando:c=>NOITE(c)&&c.vento<9&&c.chuva<.4&&c.prof>9,pesca:{k:[1.1,1.25,1.35,1.2,1]}},{
-  ini(o){chama(o,ROT);o.x=OFF.x;o.z=OFF.z;o.az=rd(2*PI);o.r=Math.max(13,B3[S.boat].zf*1.15+9);o.l=1;o.foi=0;o.luz=0;o.cardume={x:o.x,z:o.z,p:5,r:8,q:.35}},
-  f:[o=>{if(![0,1,2,3,4,5,6,7].every(i=>agua(Math.sin(i*.785)*o.r*1.25,Math.cos(i*.785)*o.r*1.25,4)))o.nao=1},
+  ini(o){chama(o,ROT);[o.x,o.z]=meioDoCasco();o.az=rd(2*PI);o.r=Math.max(13,(B3[S.boat].zf-B3[S.boat].za)*.58+8.5);o.l=1;o.foi=0;o.luz=0;o.cardume={x:o.x,z:o.z,p:5,r:8,q:.35}},
+  f:[o=>{if(![0,1,2,3,4,5,6,7].every(i=>agua(o.x-OFF.x+Math.sin(i*.785)*o.r*1.25,o.z-OFF.z+Math.cos(i*.785)*o.r*1.25,4)))o.nao=1},
    // chegam de um lado só e fecham a volta
    o=>{for(let i=0;i<8;i++){const a=o.az+(i-3.5)*.2,d=o.r+16+i%3*3,b=bicho(o,ROT,{x:o.x+Math.sin(a)*d,z:o.z+Math.cos(a)*d,rumo:a+PI/2,fundo:1.7});if(!b)continue;b.i=i;roda(o,b,2.6)}},
    null,null,o=>{if(!o.foi)parte(o,0)}],
-  p(o,dt,i,u){o.x+=(OFF.x-o.x)*dt*.12;o.z+=(OFF.z-o.z)*dt*.12;const Q=o.cardume;Q.x=o.x;Q.z=o.z;
+  p(o,dt,i,u){const m0=meioDoCasco();o.x+=(m0[0]-o.x)*dt*.12;o.z+=(m0[1]-o.z)*dt*.12;const Q=o.cardume;Q.x=o.x;Q.z=o.z;
    if(!o.foi){Q.r=i<1?8-3*u:i<2?5-2*u:3;Q.q=i<1?.35+.25*u:.6+.4*Math.min(1,i-1+u);Q.p=i<2?5-1.5*u:3.2}else Q.r=Math.min(14,Q.r+dt*.8),Q.q=Math.max(0,Q.q-dt*.03);
    o.luz+=((i<4&&!o.foi?.55:0)-o.luz)*dt*.25;FP.EFE.bio=o.luz;
    if(!o.foi)ferve(o.x+Math.sin(o.t*.3)*2.5,o.z+Math.cos(o.t*.3)*2.5,4,rampa(o,[.12,.35,.6,.45,.1]),dt,.02);
@@ -35,8 +37,8 @@
   for(let j=0;j<N-k.length;j++)depois(1.1+rd(0,.75),()=>{if(o.foi)return;const a=a0+j/(N-k.length)*2*PI,x=o.x+Math.sin(a)*o.r*rd(.85,1.1),z=o.z+Math.cos(a)*o.r*rd(.85,1.1);if(!agua(x-OFF.x,z-OFF.z,.5))return;
    ouve(x,z,d=>SND.sopro(1.9,vol(d,17)*alto()));SIN.anel(x,z,1.1,1.8,.9);SIN.poe(SIN.LUZ,x,z,{r:.6,c:.55,d:2,a:sky.night});for(let n=0;n<4;n++)NEVOA.sopra(x+rd(-.1,.1),.25+n*.16,z+rd(-.1,.1),{vy:rd(1.2,2.2),r:.12+n*.05,dr:.5,d:rd(.7,1.2),a:.5,ar:1.4});gotas(x,z,3,1.6)});
   depois(1.3,()=>{treme('S');LEGENDA.diz('muitos sopros em volta',undefined,undefined,8)})}
- // vão embora todos para o mesmo lado. susto: desfeita antes da hora
- function parte(o,susto){if(o.foi)return;o.foi=1;const h=o.az+PI+rd(-.5,.5);for(const b of o.b)depois(rd(0,susto?.5:3),()=>{if(b.fim)return;b.nada(h+rd(-.3,.3),susto?5.5:3.2,susto?1.6:1.1);depois(rd(5,9),()=>{if(!b.fim)b.some()})});if(susto)CENAS.diretor.pula(o.e,4)}
+ // vão embora para o mesmo lado, e quem está do outro lado do barco sai de banda, sem passar por baixo do casco. susto: desfeita antes da hora
+ function parte(o,susto){if(o.foi)return;o.foi=1;const h=o.az+PI+rd(-.5,.5);for(const b of o.b)depois(rd(0,susto?.5:3),()=>{if(b.fim)return;const a=Math.atan2(b.E[0]-o.x,b.E[2]-o.z);b.nada(a+cl(GRANDES.gira(h-a),-1.35,1.35)+rd(-.15,.15),susto?5.5:3.2,susto?1.6:1.1);depois(rd(5,9),()=>{if(!b.fim)b.some()})});if(susto)CENAS.diretor.pula(o.e,4)}
 
  // ---------- Os pequenos que vieram para a sua luz ----------
  // 88% dos filhotes nadaram para a lâmpada de um barco fundeado, a uns 49 cm por segundo (Thums e outros, 2016, Ningaloo, Austrália: luz de 400 W, bem mais forte que um lampião). Sem Lua erram mais (Heron Island).
