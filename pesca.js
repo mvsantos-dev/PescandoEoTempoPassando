@@ -173,8 +173,8 @@ const PESCA=(()=>{
   B.visto=B.vt=0;B.cl=-1;B.fl=1;B.nome=o.sp;B.va=PERFIL.CLASSE[iV];freio(fr,false);B.mx=0;pedras();G.F={T:0,mode:'rest',jump:0,side:1,stam:1,novo:1};P.y=P.v=0;noVerde=0;I=null;r=null;rede=null;S.brigas=(S.brigas||0)+1;if(B.cafe>1)S.cafe--;SND.bite();
   const p=o.pos;SIN.redemoinho(p[0]+OFF.x,p[2]+OFF.z,.6,1);SIN.anel(p[0]+OFF.x,p[2]+OFF.z,1.6,1.7,1)}
  // veio na isca um bicho que não é peixe (tartaruga.js): a mesma vara, a mesma linha e o mesmo freio, com o passo e o desfecho de quem chamou.
- // q: {sp espécie que empresta o nome interno,kg,comp,prof fundura máxima de onde ela começa,linha: funções que entram no lugar das da Briga,botao(B),usa(B),fim(motivo,p)}. Nunca vira captura, diário, fuga nem recorde
- function agarra(q){if(!I||I.seco||B||!ativa())return null;comeca({sp:q.sp,kg:q.kg,firme:1,rasgo:0,fuga:null,bicho:q,pos:[I.x,-clamp(I.dp,.4,q.prof||99),I.z]});B.sp={...B.sp,bat:'',cabF:.42,toca:0};B.comp=q.comp;Object.assign(B,q.linha);return B}
+ // q: {sp espécie que empresta o nome interno,kg,comp,pos onde está a boca, a partir do barco,linha: funções que entram no lugar das da Briga,botao(B),usa(B),fim(motivo,p)}. Nunca vira captura, diário, fuga nem recorde
+ function agarra(q){if(!I||I.seco||B||!ativa())return null;comeca({sp:q.sp,kg:q.kg,firme:1,rasgo:0,fuga:null,bicho:q,pos:q.pos});B.sp={...B.sp,bat:'',cabF:.42,toca:0};B.comp=q.comp;Object.assign(B,q.linha);return B}
  // aro que o jogador vê: onde a linha entra na água. Peixe fundo e perto deixa a linha quase em pé; peixe correndo para longe, deitada
  function entrada(){const T=ROD.tip(),p=B.p;if(p[1]>-.08)return p;const t=clamp(T[1]/(T[1]-p[1]),.02,1);return[T[0]+(p[0]-T[0])*t,0,T[2]+(p[2]-T[2])*t]}
  // metros do ponto e até a beirada do casco, na direção de p
