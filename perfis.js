@@ -22,18 +22,18 @@ const PERFIL=(()=>{
  // cabF, cabA: ritmo e tamanho da cabeçada. casa: fundura de que gosta (0 cima, 1 fundo). para: chance de descansar depois de cada arrancada.
  // f, T: vezes a força e o fôlego do peso dele. O resto (toca, cola, gira, dente, roda, afunda, pulsa, solta, serie, cardume) liga uma mecânica: veja o alto de briga.js
  const JEITO={
-  foguete:{f:1,T:1,v:7.4,giro:2.6,boca:.95,furo:.42,cabF:5.5,cabA:.06,desc:[1.4,2.8],casa:.2,ini:['dispara'],planos:{dispara:6,corre:1.2,lado:1.2,fundo:.5,vem:.9}},
+  foguete:{f:1,T:1,v:7.4,giro:2.6,boca:.95,furo:.42,bat:'cauda',cabF:5.5,cabA:.03,desc:[1.4,2.8],casa:.2,ini:['dispara'],planos:{dispara:6,corre:1.2,lado:1.2,fundo:.5,vem:.9}},
   acrobata:{f:1,T:1,v:5.4,giro:4,boca:1.4,furo:.4,cabF:6,cabA:.14,desc:[.9,2],casa:.2,serie:.45,ini:['salta'],planos:{salta:6,corre:2.4,lado:2,vem:1.2}},
-  pedra:{f:1.05,T:.9,v:3.8,giro:2.4,boca:1.1,furo:.4,cabF:3.2,cabA:.2,desc:[1,2.2],casa:.95,toca:6,ini:['toca'],planos:{toca:5,fundo:3,cabeca:1.6,corre:.8}},
-  cabecada:{f:1,T:1,v:2.6,giro:2.4,boca:.75,furo:.32,cabF:3.6,cabA:.34,desc:[1,2.4],casa:.92,ini:['fundo','cabeca'],planos:{cabeca:6,fundo:2.6,corre:1,lado:1}},
-  circulo:{f:1.05,T:1.1,v:4.4,giro:2.6,boca:1.2,furo:.5,cabF:4,cabA:.07,desc:[.8,1.6],casa:.55,raio:4.2,para:.08,ini:['lado','roda'],planos:{roda:8,lado:1.2,fundo:.6}},
+  pedra:{f:1.05,T:.9,v:3.8,giro:2.4,boca:1.1,furo:.4,cabF:2,cabA:.12,cedo:1.4,gas:1,desc:[1,2.2],casa:.95,toca:6,ini:['toca'],planos:{toca:5,fundo:3,cabeca:1.6,corre:.8}},
+  cabecada:{f:1,T:1,v:2.6,giro:2.4,boca:.8,furo:.32,bat:'soco',cabF:3.2,cabA:.3,desc:[1,2.4],casa:.92,ini:['fundo','cabeca'],planos:{cabeca:6,fundo:2.6,corre:1,lado:1}},
+  circulo:{f:1.05,T:1.1,v:4.4,giro:2.6,boca:1.2,furo:.5,bat:'cauda',cabF:4.2,cabA:.09,desc:[.8,1.6],casa:.55,raio:4.2,para:.08,ini:['lado','roda'],planos:{roda:8,lado:1.2,fundo:.6}},
   colado:{f:1.2,T:.85,v:2,giro:1.3,boca:1.15,furo:.42,cabF:1.4,cabA:.07,desc:[1,2],casa:1,cola:9,para:.35,ini:['gruda'],planos:{gruda:7,plana:2}},
-  enrola:{f:1,T:.95,v:2.4,giro:3.4,boca:1.3,furo:.44,cabF:1.6,cabA:.2,gira:.17,desc:[1,2],casa:.9,para:.6,ini:['gira'],planos:{gira:6,vem:1.4,fundo:1.6}},
-  serrador:{f:1.15,T:1,v:5,giro:2.4,boca:1.7,furo:.42,cabF:3.4,cabA:.24,dente:1,desc:[1,2.2],casa:.4,ini:['corre','cabeca'],planos:{cabeca:4.5,corre:3.5,lado:1.5,fundo:1,vem:.8}},
-  cardume:{f:.75,T:.6,v:2.2,giro:5,boca:.55,furo:.45,cabF:10,cabA:.05,desc:[.5,1.2],casa:.2,cardume:3.4,para:.6,ini:['pica'],planos:{pica:3,corre:2,lado:2}},
-  beliscador:{f:1.05,T:.8,v:2.4,giro:5,boca:1.2,furo:.34,cabF:8,cabA:.05,desc:[.5,1.1],casa:.8,para:.16,ini:['pica','fundo'],planos:{pica:7,fundo:2}},
-  peso_morto:{f:1.4,T:1,v:1,giro:.9,boca:.95,furo:.55,cabF:.9,cabA:.04,afunda:.5,desc:[1.5,3],casa:.95,para:.5,ini:['pesa'],planos:{pesa:7,fundo:1}},
-  trem:{f:1.1,T:1.5,v:3.6,giro:1,boca:1.3,furo:.4,cabF:1.8,cabA:.1,desc:[.6,1],casa:.75,para:0,ini:['trem'],planos:{trem:8,fundo:.8}},
+  enrola:{f:1,T:1.1,v:2.4,giro:3.4,boca:1.3,furo:.44,bat:'volta',cabF:2,cabA:.24,gira:.17,desc:[1,2],casa:.9,para:.6,ini:['gira'],planos:{gira:6,vem:1.4,fundo:1.6}},
+  serrador:{f:1.15,T:1,v:5,giro:2.4,boca:1.7,furo:.42,bat:'sacode',cabF:4.6,cabA:.24,dente:1,desc:[1,2.2],casa:.4,ini:['corre','cabeca'],planos:{cabeca:4.5,corre:3.5,lado:1.5,fundo:1,vem:.8}},
+  cardume:{f:.75,T:.6,v:2.2,giro:5,boca:.55,furo:.45,bat:'treme',cabF:7.5,cabA:.06,desc:[.5,1.2],casa:.2,cardume:3.4,para:.6,ini:['pica'],planos:{pica:3,corre:2,lado:2}},
+  beliscador:{f:1.05,T:.8,v:2.4,giro:5,boca:1.2,furo:.34,bat:'arranco',cabF:8,cabA:.09,desc:[.5,1.1],casa:.8,para:.16,ini:['pica','fundo'],planos:{pica:7,fundo:2}},
+  peso_morto:{f:1.4,T:1,v:1,giro:.9,boca:.95,furo:.55,cabF:.9,cabA:.04,afunda:.5,pano:1.8,desc:[1.5,3],casa:.95,para:.5,ini:['pesa'],planos:{pesa:7,fundo:1}},
+  trem:{f:1.1,T:1.5,v:3.6,giro:1,boca:1.3,furo:.4,bat:'cauda',cabF:1.6,cabA:.13,desc:[.6,1],casa:.75,para:0,ini:['trem'],planos:{trem:8,fundo:.8}},
   jato:{f:.7,T:.9,v:3,giro:3,boca:.42,furo:1,cabF:1,cabA:.01,pulsa:1,solta:1,tinta:1,desc:[.7,1.4],casa:.45,para:.3,ini:['pulsa'],planos:{pulsa:8,vem:.6}}};
  // Como cada estilo morde. cena: em CENA (mordida.js). mov: de que movimento da isca gosta (rapido: não se assusta com isca veloz). forca: fisgada boa [mín, máx, rasga]
  const MORDE={
@@ -62,7 +62,7 @@ const PERFIL=(()=>{
   'genidens-genidens':{f:1.1,gira:.05,planos:{fundo:4,cabeca:4,gira:1.6},m:{cena:'miraguaia',mov:{parada:1,arrasto:.6,toques:.25,lento:.1}}},
   'paralichthys-orbignyanus':{arranque:1.3,cola:7,ini:['corre','gruda'],planos:{gruda:6,corre:1.8,plana:1.2},m:{cena:'robalo'}},
   'pomatomus-saltatrix':{dente:.5,giro:4.6,dd:.8,planos:{dispara:4,cabeca:2.2,pica:1.4,salta:1.4},m:{cena:'tranco'}},
-  'trichiurus-lepturus':{dente:.25,cabF:9,cabA:.06,casa:.5,planos:{gira:6,vem:2,cabeca:1.4},m:{cena:'tranco',mov:{lento:1,toques:.9,parada:.6,arrasto:.2,rapido:.5}}},
+  'trichiurus-lepturus':{dente:.25,cabF:2.8,cabA:.16,casa:.5,planos:{gira:6,vem:2,cabeca:1.4},m:{cena:'tranco',mov:{lento:1,toques:.9,parada:.6,arrasto:.2,rapido:.5}}},
   'katsuwonus-pelamis':{dd:.6,para:.4,giro:4.4,cabF:8,planos:{dispara:5,lado:2.6,corre:1.6}},
   'trachinotus-carolinus':{casa:.7,ini:['lado','roda'],serie:.1,planos:{roda:5,lado:3.4,salta:.3},m:{cena:'succao',mov:{arrasto:1,parada:.8,toques:.7,lento:.5}}},
   'menticirrhus-americanus':{dd:.65,casa:1,planos:{cabeca:4,fundo:4,corre:2.2}},
@@ -92,7 +92,7 @@ const PERFIL=(()=>{
   'seriola-dumerili':{desce:.8,toca:9,raio:4.6,ini:['trem','toca'],planos:{trem:7,roda:1.6,toca:1}},
   'balistes-vetula':{boca:1.7,toca:3.5,planos:{pica:7,fundo:2,toca:1.4},m:{belisca:1.7,forca:[.6,1.25,1.65]}},
   'dicentrarchus-labrax':{casa:.45,dd:.6,desc:[1.5,3.2],serie:.1,planos:{corre:3,cabeca:4,lado:1.4,salta:.5},m:{cena:'robalo',mov:{lento:1,toques:.8,parada:.5,arrasto:.4,rapido:.4}}},
-  'sparus-aurata':{boca:1.3,cabF:6,cabA:.16,planos:{cabeca:6,fundo:3.4},m:{forca:[.6,1.2,1.6]}},
+  'sparus-aurata':{boca:1.3,cabF:4.4,cabA:.22,planos:{cabeca:6,fundo:3.4},m:{forca:[.6,1.2,1.6]}},
   'dentex-dentex':{arranque:1.3,toca:7,ini:['fundo','cabeca'],planos:{cabeca:4,fundo:4,toca:.8},m:{cena:'robalo'}},
   'conger-conger':{toca:4,ini:['toca','gira'],planos:{gira:5,toca:2,vem:1.8}},
   'sepia-officinalis':{pulsa:.75,giro:4,planos:{pulsa:7,lado:1.4,vem:.6}},

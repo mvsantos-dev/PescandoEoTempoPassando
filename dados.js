@@ -187,8 +187,8 @@ const MATERIA=[{el:.1,vis:1,abr:.85},{el:.22,vis:.8,abr:1},{el:.035,vis:1.25,abr
 // boca: resistência a rasgar, furo: quanto o anzol aguenta linha frouxa, comp: metros por raiz cúbica do kg, cabF e cabA: ritmo (Hz) e tamanho (m) da cabeçada,
 // planos: o que ele gosta de fazer; o peso muda durante a briga conforme dá certo ou não. ini: o que faz primeiro
 const PEIXE={
- corvina:{portes:[.4,1.4,3.2,4.5],f:.98,v:2.7,giro:2.6,boca:.5,furo:.28,comp:.46,cabF:4.6,cabA:.2,desc:[1,2.4],ini:['fundo','cabeca'],planos:{cabeca:5,fundo:3.4,corre:1.8,lado:1.8,vem:1.3}},
+ corvina:{portes:[.4,1.4,3.2,4.5],f:1.01,v:2.7,giro:2.6,boca:.5,furo:.25,comp:.46,bat:'soco',cabF:3.6,cabA:.18,desc:[1,2.4],ini:['fundo','cabeca'],planos:{cabeca:5,fundo:3.4,corre:1.8,lado:1.8,vem:1.3}},
  robalo:{portes:[1,2.4,8,14],f:.96,v:5,giro:4.4,boca:1.45,furo:.47,comp:.5,cabF:6,cabA:.15,desc:[.8,2],ini:['raiz','salta'],planos:{corre:3.6,raiz:1.6,salta:3,lado:3,vem:1.3,cabeca:1}},
- miraguaia:{portes:[5,9,24,45],f:1.27,v:2.1,giro:1.1,boca:.95,furo:.22,comp:.395,cabF:1.7,cabA:.54,desc:[.9,2],ini:['firme'],planos:{firme:6,fundo:1.8,lado:1.6,corre:1.2,cabeca:1,vem:1.3}}
+ miraguaia:{portes:[5,9,24,45],f:1.32,v:2.1,giro:1.1,boca:.95,furo:.22,comp:.395,cabF:1.7,cabA:.54,desc:[.9,2],ini:['firme'],planos:{firme:6,fundo:1.8,lado:1.6,corre:1.2,cabeca:1,vem:1.3}}
 };
 const NIVEIS=[{n:'Tranquilo',lar:1.6,gasta:.6,txt:'Verde largo e linha que gasta menos.'},{n:'Pescador',lar:1,gasta:1,txt:'O padrão.'},{n:'Raiz',lar:1,gasta:1,txt:'Sem barra. Só a vara, a linha, a água e o som.'}];

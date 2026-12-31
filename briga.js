@@ -5,22 +5,30 @@
 // Três coisas impedem ganhar só segurando o botão, e as três são físicas:
 //  1. a manivela não tem força (MANIVELA) para arrastar peixe médio. Quem traz o peixe é a vara (bombear); o molinete só guarda a linha que ela ganhou;
 //  2. o freio de saída (1/4 da linha) escorrega antes de a força chegar na faixa que cansa um peixe médio;
-//  3. recolher com o freio cedendo, ou forçar a manivela com o peixe pesado, não traz nada e ainda gasta a linha.
+//  3. recolher com o freio cedendo, ou forçar a manivela com o peixe pesado, não traz nada e torce a linha (coca): ela aguenta menos a cada volta.
+//     Largou a manivela, ela destorce sozinha; insistir come a linha de vez. Sente-se antes: a manivela fica áspera, a ponta treme e a linha range.
 // E com a vara parada ele se apoia na linha e descansa (apoio): apertar o freio uma vez e esperar também não ganha.
 //
 // Estilos. O perfil de cada espécie (PEIXE e perfis.js) liga e mistura estas mecânicas; nenhuma aparece como texto, todas mudam a linha, a vara ou a água:
 //  toca (pedra)     corre para um buraco no fundo. Lá dentro só sai com a linha frouxa uns segundos ou puxado de lado; puxar reto só rala a linha
 //  cola (colado)    gruda no fundo por sucção. Solta com um puxão firme e curto ou com uma pausa; puxar mais ou menos só o deixa descansar
-//  gira (enrola)    rola na linha e torce: ela aguenta cada vez menos até destorcer, o que só acontece com pouca força
+//  gira (enrola)    rola na linha e torce: ela aguenta cada vez menos até destorcer, o que só acontece com pouca força. Enrolado nela, o puxão se espalha no corpo e quase não o cansa
 //  dente (serrador) cada cabeçada com a linha esticada corta um pouco. Líder de aço (linha.aco) resolve
 //  roda (circulo)   nada em volta do barco, embaixo dele, quase sem descansar       trem  nunca para       dispara (foguete)  corrida longa e reta
 //  afunda (peso_morto) pesa para baixo mesmo cansado     pulsa (jato)  empurra em jatos e, sem farpa, meia folga já solta     serie (acrobata)  salta de novo assim que cai
+//  soco (cabeçada)  enquanto ele sacode, mexer a vara abre o furo do anzol: a hora de trazer é a pausa      roda (círculo)  puxado reto ele só continua rodando; é a vara do outro lado que o cansa
+//  pano (peso morto)  corpo largo de boca aberta: trazido depressa a água o segura, devagar ele vem      gas (peixe de fundo) subiu depressa, o ar da bexiga dele cresce: não consegue mais descer, solta bolhas e boia sozinho
+//
+// Cada estilo mexe a linha do seu jeito (bat, em perfis.js). É por aí que a mão o reconhece antes de ver:
+//  treme (cardume)  tremor miúdo que não para      soco (cabeçada)   três a cinco batidas secas, pausa, outra série      cauda (trem, círculo, foguete)  batida de cauda igual e sem fim
+//  arranco (beliscador)  puxões sem ritmo          sacode (serrador) sacudida violenta para os dois lados, e para        volta (enrola)  a ponta desce devagar e solta uma vez por volta do corpo, cada vez mais depressa, como parafuso
 const BRIGA=(()=>{
  const MANIVELA=15,RECOLHE=2.1;                                   // força máxima da manivela em N e velocidade dela sem peso, em m/s
  const PISO=6.5;                                                   // nem peixinho tem a boca tão mole que rasgue com menos que isto, em N
  const ATRITO=.2;                                                 // linha dobrada nos passadores: vara em pé segura mais que apontada para o peixe
  const MIOLO=.74;                                                  // raio do carretel vazio sobre o do cheio (ajuste do jogo)
  const ANZOL=52,CARRETEL=130;                                     // força que abre o anzol, em N, e metros de linha no carretel
+ const COCA=.6,RASGA=.12;                                          // o quanto a linha torcida pela manivela enfraquece, no máximo, e o quanto a vara andando na batida de cabeça rasga (ajustes do jogo)
  // Tabelas pelo porte g: 0 o menor, 1 começa o médio, 2 começa o troféu, 3 o maior. Um valor a cada meio
  const FC=[6,12,26.5,31,34.5,37,39];                                  // força que cansa o peixe, em N (meio do verde com ele inteiro)
  const LARG=[.44,.4,.3,.25,.21,.19,.17];                           // metade da largura do verde, em partes de FC
@@ -54,6 +62,8 @@ const BRIGA=(()=>{
    const d=Math.hypot(this.p[0]-o.R[0],this.p[1]-o.R[1],this.p[2]-o.R[2]);this.L=d-.25;this.d=d;this.dh=this.longe();
    // preso: segundos dentro da toca. cola: segundos grudado. torc: 0 a 1. corte: quanto o dente já comeu da linha. mais: quantos do cardume vêm atrás deste
    this.rasante=this.tFro=this.jei=0;this.rv=1;this.ent=this.preso=this.cola=this.torc=this.corte=this.pz=this.sl=this.ic=this.nt=this.pf=this.mais=0;this.casa=A?s.casa*this.fundo:this.fundo*.7;this.toca=null;this.mi=1;this.arr=s.arranque||1;this.tin=s.tinta?1+this.rnd():1e9;
+   // coca: linha torcida pela manivela, de 0 a 1. bt: a batida em curso. inch: quanto a bexiga já inchou. tb e tg: volta do corpo em que está e tempo até a próxima bolha. vw: velocidade da vara na mão. rola: voltas do corpo por segundo; o miúdo gira mais depressa e faz nó num instante. tei: peixe miúdo não aprende a se apoiar. luva: a mão de luva deixa a linha ceder um pouco, e a força sobe mais devagar
+   this.coca=this.inch=this.tb=this.tg=this.vw=0;this.tei=A?clamp((o.kg-.7)/.8,0,1):0;this.bt={n:0,t:.2+this.rnd()*.4,k:0,d:.12,a:0,on:0};this.luva=o.vara.luva?1/.85:1;this.rola=s.cabF*clamp(Math.pow(1.5/o.kg,.25),.8,2);const D=o.real||this.fundo;this.gk=s.gas?s.gas*D/(D+10):0;
    if(A){if(s.cardume)this.mais=Math.round(s.cardume*(.6+.8*this.rnd()));if(s.toca)this.buraco(s.toca)}}
   // a toca: a pedra ou raiz que estiver perto; sem nenhuma, um buraco no fundo do lado de fora
   buraco(m){const p=this.p,c=this.perto();if(c&&Math.hypot(c.x-p[0],c.z-p[2])<14){this.toca=[c.x,-this.fundo+.15,c.z];return}const a=Math.atan2(p[0],p[2])+(this.rnd()-.5)*1.7,d=m*(.75+.5*this.rnd());this.toca=[p[0]+Math.sin(a)*d,-this.fundo+.15,p[2]+Math.cos(a)*d]}
@@ -88,23 +98,23 @@ const BRIGA=(()=>{
     if(n=='dispara'){this.alvo=b+s*r()*.22;this.pit=-q}else if(n=='trem'){this.alvo=b+s*(.2+r()*.55);this.pit=S.ioio?(this.io=-(this.io||-1))*.5:-Math.max(q,.18)}else if(n=='pesa'){this.alvo=b+s*(.5+r()*.6);this.pit=-.4}else if(n=='pica'){this.alvo=b+s*(.7+r()*1.5);this.pit=(r()-.6)*1.1}
     else if(n=='gira'){this.alvo=b+s*(1.2+r()*1.6);this.pit=0}else if(n=='pulsa'){this.alvo=b+s*(.2+r()*.9);this.pit=(r()-.7)*.7}else if(n=='plana'){this.alvo=b+s*(.5+r()*.8);this.pit=.12}else if(n=='gruda'){this.alvo=b+s*.7;this.pit=-1}else if(n=='corre'||n=='ultima')this.pit-=q*.6}
    if(n=='casco'){const c=this.C||[0,0,0],a=Math.atan2(this.p[0]-c[0],this.p[2]-c[1])+s*(1.9+.5*r()),D=3.6+c[2];this.dest=[Math.sin(a)*D,Math.cos(a)*D];this.rasante=0;this.pit=-1.1}
-   this.med={d:this.dh,v:0,f:0};if(!PASSIVO.test(n))this.ev.push(n);if(this.A){this.imp=this.arr;this.arr=1}else if(n!='corre')this.imp=1}
+   this.tp0=this.tp||1;this.med={d:this.dh,v:0,f:0};if(!PASSIVO.test(n))this.ev.push(n);if(this.A){this.imp=this.arr;this.arr=1}else if(n!='corre')this.imp=1}
 
   // ---------- Um passo ----------
   // i: {R: ponta da vara sem carga, D: direção da vara, el e l: a mão, em radianos (altura e lado), rec: recolhendo, vx, vz: velocidade da água}
   step(h,i){if(this.fim)return this.fim;const{p,v,sp,A}=this,R=i.R,D=i.D;this.t+=h;this.Rx=R[0];this.Rz=R[2];
    // --- linha e vara: duas molas em série. A vara só amortece quando está de lado para a linha; apontada para o peixe, sobra a linha
    const dx=p[0]-R[0],dy=p[1]-R[1],dz=p[2]-R[2],d=Math.hypot(dx,dy,dz)||.01,u=[dx/d,dy/d,dz/d],co=clamp(D[0]*u[0]+D[1]*u[1]+D[2]*u[2],-1,1),an=Math.acos(co);this.d=d;this.ang=an;
-   const sin2=Math.max(.02,1-co*co),C=this.L/this.EA+(co<0?1:sin2)/this.kr+.004;
+   const sin2=Math.max(.02,1-co*co),C=(this.L/this.EA+(co<0?1:sin2)/this.kr+.004)*this.luva;
    this.fase+=h*6.2832*sp.cabF*(.85+.3*this.stam);this.sac+=(PLANO[this.plano].sac*(.35+.65*this.stam)-this.sac)*h*6;
    const lat=Math.abs((v[0]*u[2]-v[2]*u[0])),arr=Math.min(5,60*this.lin.mm*1e-3*Math.max(0,this.L-3)*lat*lat*.35);   // linha comprida arrastada de lado na água pesa na ponta
-   const s=d-this.L+Math.sin(this.fase)*this.sac*(sp.cabA+.03*this.g);this.T=s>0?s/C+arr:0;this.folga=Math.max(0,this.L-d);
+   const s=d-this.L+(sp.bat?this.mexe(h):Math.sin(this.fase)*this.sac*(sp.cabA+.03*this.g));this.T=s>0?s/C+arr:0;this.folga=Math.max(0,this.L-d);
    // --- molinete: passou do freio, a linha sai
    // o freio segura um torque: com menos linha no carretel o raio encolhe, a mesma regulagem segura mais força e o carretel dá mais voltas por metro. Vale 1 com 18 m para fora, a distância comum de uma mordida
    const rv=this.rv=Math.sqrt((1-(1-MIOLO*MIOLO)*18/this.car)/(1-(1-MIOLO*MIOLO)*clamp(this.L/this.car,0,1))),Fd=this.freio*rv*Math.exp(ATRITO*an);this.Fd=Fd;let sai=0;if(this.T>Fd){sai=Math.min(14,(this.T-Fd)*C*30);this.L+=sai*h}this.sai+=(sai-this.sai)*Math.min(1,h*18);
-   // manivela forçada com o peixe pesado do outro lado não ganha nada e torce a linha
-   this.pat=clamp(this.pat+(i.rec&&this.T>this.man*.9?h:-h*1.5),0,3);if(i.rec&&this.pat>1.2)this.come('manivela',h*.024*this.gasta);
-   const L0=this.L;if(i.rec){if(this.sai>.12)this.come('freio',h*.02*this.gasta*Math.min(1,this.sai*1.5));else this.L=Math.max(.9,L0-this.rec*Math.max(0,1-this.T/this.man)*(1-.45*this.torc)*h)}this.ent+=((L0-this.L)/h-this.ent)*Math.min(1,h*14);   // ent: m/s de linha entrando, o que a manivela mostra
+   // manivela forçada com o peixe pesado do outro lado não ganha nada e torce a linha. Parada, com o peixe segurando firme ou levando linha, ela destorce
+   this.pat=clamp(this.pat+(i.rec&&this.T>this.man*.9?h:-h*1.5),0,3);if(i.rec&&this.pat>1.2)this.torce('manivela',h*.085*this.gasta*(1+this.torc));if(!i.rec)this.coca=Math.max(0,this.coca-h*(this.sai>.1?.22:.14));
+   const L0=this.L;if(i.rec){if(this.sai>.12)this.torce('freio',h*.055*this.gasta*Math.min(1,this.sai*1.5));else this.L=Math.max(.9,L0-this.rec*Math.max(0,1-this.T/this.man)*(1-.45*this.torc)*h)}this.ent+=((L0-this.L)/h-this.ent)*Math.min(1,h*14);   // ent: m/s de linha entrando, o que a manivela mostra
    // nadou para o barco: a linha calou e a vara endireitou. Quem recolhe a sobra reencontra o peso
    if(this.T<(this.az||1)&&!this.ar)this.tFro+=h;else if(this.T>this.Fc*.22){if(this.tFro>.7&&i.rec)this.ev.push('firmou');this.tFro=0}
    const T=this.T,ativo=!PASSIVO.test(this.plano);
@@ -113,12 +123,15 @@ const BRIGA=(()=>{
    // --- vara parada: ele se apoia na linha, acha o equilíbrio e descansa. Mudar a altura ou o lado da vara tira esse apoio
    const me=i.el===undefined?1:Math.hypot(i.el-this.me,i.l-this.ml);if(i.el!==undefined){const k=h/2.5;this.me+=(i.el-this.me)*k;this.ml+=(i.l-this.ml)*k}
    this.apoio=clamp(this.apoio+h*(me<.12?(ativo?.1:.32):-(me-.12)*5),0,1);const ap=this.apoio;
+   // velocidade da ponta da vara na mão, em rad/s. Na batida de cabeça a boca já está sendo puxada de um lado para o outro: vara andando ali rasga (peixe maior tem boca mais dura)
+   if(i.el!==undefined){const w=this.el0===undefined?0:Math.hypot(i.el-this.el0,i.l-this.l0)/h;this.vw+=(Math.min(w,4)-this.vw)*Math.min(1,h*12);this.el0=i.el;this.l0=i.l}
+   if(sp.bat=='soco'&&this.bt.k>0&&T>1)this.ras+=h*RASGA*this.gasta*Math.max(0,this.vw-.3+(i.rec?1.2:0))*Math.min(1.4,T/Math.max(this.Fc,this.piso))*(.25+.75*this.stam)/(Math.max(.7,Math.pow(this.Tc/5,1.35))*Math.max(.8,sp.boca)*this.firme);
    // --- o verde: a força que cansa este peixe agora. Baixa com o cansaço, sobe quando ele corre, passeia no troféu
    this.ond+=h*(.5+.12*this.g);const x=Math.max(0,this.g-1.2),cen=this.Fc*(.6+.4*this.stam)*(ativo?1.04:.86)*(1-.09*mais+.12*menos)*(1+Math.sin(this.ond)*.07*x+Math.sin(this.ond*2.3)*.03*x),la=this.Fc*this.lar*(1+.3*(1-this.stam))*(1+.22*mais-.3*menos)*(1-.45*ap);
    const k=Math.min(1,h*3),piso=A?this.piso:0;this.lo+=(cen-la-this.lo)*(this.lo?k:1);this.hi+=(Math.max(piso,cen+la)-this.hi)*(this.hi?k:1);const q=(T-this.lo)/(this.hi-this.lo);
    this.az=Math.min(this.lim0*(A?.042:.055),this.lo*(A?.45:.5));this.cor=T<this.az?'a':q<0?'b':q<=1?'v':'c';
    const para=A&&(this.preso||this.cola);
-   if(this.cor=='v'){this.stam-=para?-h*.25/this.Tc:h*(-.12+1.5*q*(1-.85*ap))/this.Tc*(1+.75*mais)*(1-.6*menos)*(A&&this.plano=='dispara'?.55+.1*this.g:1);this.tV+=h;this.med.v+=h}else if(q<0)this.stam+=h*(.16+.22*clamp(-q,0,1))/this.Tc*(ativo?.5:1.2)*(1+menos)*(A&&this.mi<.06?.5:1);
+   if(this.cor=='v'){this.stam-=para?-h*.25/this.Tc:h*(-.12*(1+ap*this.tei)+1.5*q*(1-.85*ap))/this.Tc*(A&&this.plano=='roda'?.45+Math.min(.75,1.3*mais):1-.75*this.torc)*(1+.75*mais)*(1-.6*menos)*(A&&this.plano=='dispara'?.55+.1*this.g:1);this.tV+=h;this.med.v+=h}else if(q<0)this.stam+=h*(.16+.22*clamp(-q,0,1))/this.Tc*(ativo?.5:1.2)*(1+menos)*(A&&this.mi<.06?.5:1);
    this.stam=clamp(this.stam,0,1);
    // fôlego gasto não volta inteiro: quem já foi ao fim, ou está há muito tempo na linha, só junta força para arrancadas curtas
    if(A){this.mi=Math.min(this.mi,this.stam);this.stam=Math.min(this.stam,.3+.9*this.mi,Math.max(.3,1.15-this.t/this.Tc/9))}
@@ -130,7 +143,7 @@ const BRIGA=(()=>{
    this.raspa=0;for(const c of this.coisas){const e=Math.hypot(c.x-p[0],c.z-p[2]);if(e<c.r+.7){this.raspa=1;this.enr+=h;this.come('toco',h*.045*this.gasta/this.lin.abr*(.35+T/this.lim0))}}if(!this.raspa)this.enr=Math.max(0,this.enr-h);
    // linha no casco: peixe embaixo do barco com a vara do outro lado
    if(p[1]<-.7&&this.dh<3&&T>3&&Math.abs(gira(b-Math.atan2(p[0],p[2])))>.9&&(!A||Math.hypot(dx,dz)>2.4)){this.raspa=2;this.come('casco',h*.03*this.gasta/this.lin.abr)}
-   if(T>this.lim*.88)this.come('limite',h*.025*this.gasta);if(A)this.manias(h,T,D,u);this.lim=this.lim0*(1-this.desg)*(1-.5*this.torc);
+   if(T>this.lim*.88)this.come('limite',h*.025*this.gasta);if(A)this.manias(h,T,D,u);this.lim=this.lim0*(1-this.desg)*(1-.5*this.torc)*(1-COCA*this.coca);
    // --- força do peixe
    if((this.tp-=h)<=0&&!this.ar&&!this.preso&&!this.cola)this.escolhe();const P=PLANO[this.plano],pi=this.plano;
    if(pi=='raiz'){const c=this.perto();if(c)this.alvo=Math.atan2(c.x-p[0],c.z-p[2])}
@@ -139,6 +152,8 @@ const BRIGA=(()=>{
    let F=this.Fc*P.esf*(this.imp||1)*(pi=='casco'?Math.max(1,.5+.6*this.stam):pi=='ultima'?Math.max(.7,.4+.6*this.stam):.38+.62*this.stam)*(1+.25*menos);
    // desce junto ao casco, some da borda e passa. A linha fica em pé; com a vara do lado em que ele sai, ela não raspa
    if(pi=='casco'){const c=this.C||[0,0,0],u=this.rasante?1:0,X=c[0]+this.dest[0]*u-p[0],Z=c[1]+this.dest[1]*u-p[2];this.alvo=Math.atan2(X,Z);this.pit=p[1]>-1.7?-.8:p[1]<-2.6?.3:0;if(this.dh<1&&p[1]<-1)this.rasante=1;if(u&&(Math.hypot(X,Z)<1||this.dh>3.4))this.tp=0}
+   // peixe de pedra põe tudo no começo, para chegar na toca; depois disso, só pesa
+   if(sp.cedo)F*=.84+(sp.cedo-.84)*Math.exp(-this.t*this.t/60);
    if(A){if(pi=='toca'&&this.toca){const c=this.toca,X=c[0]-p[0],Z=c[2]-p[2],H=Math.hypot(X,Z);this.alvo=Math.atan2(X,Z);this.pit=Math.atan2(c[1]-p[1],Math.max(.6,H));if(!this.preso&&H<.9&&p[1]<c[1]+1){this.preso=h;this.pz=this.sl=0;this.nt++;this.ev.push('tocou')}}
     // em volta do barco: aponta de lado e corrige para ficar no mesmo raio; sobe e desce enquanto roda
     else if(pi=='roda'){const a=Math.atan2(p[0],p[2]);this.alvo=a+this.side*(1.5708+clamp((this.dh-sp.raio)*.3,-.9,.5));this.pit=clamp((-Math.min(this.fundo*.75,6.5)*(.6+.4*Math.sin(this.ond*1.3))-p[1])*.35,-.7,.7)}
@@ -152,10 +167,12 @@ const BRIGA=(()=>{
     if(p[1]<0&&v[1]<0){this.ar=0;p[1]=-.05;v[1]*=.3;this.ev.push('cai');if(sp.serie&&this.stam>.2&&this.rnd()<sp.serie){this.vai('salta');this.tp=1.4}else{this.plano='descansa';this.tp=.5+this.rnd()*.8}}}
    else{if(pi=='salta'&&p[1]>-.35&&this.stam>.1){const V=(3.8+1.4*this.rnd())*(A?clamp(.72+.16*this.g,.7,1.25):1);v[1]=V*(.75+.25*this.stam);this.ar=this.arT=2*v[1]/9.8;this.ev.push('salto');if(A)this.stam-=.03+.2/this.Tc}
     if(p[1]>-.4&&pit>0&&pi!='salta')pit=0;if(p[1]<-this.fundo+.5&&pit<0)pit=0}
-   const cw=this.ar?0:ativo?this.cd:this.cm,cp=Math.cos(pit),ar2=cw?.7+.85*this.m*(ativo?.3:1):0,wx=v[0]-(i.vx||0),wz=v[2]-(i.vz||0),sv=Math.hypot(wx,v[1],wz),m=this.m;
+   const cw=this.ar?0:(ativo?this.cd:this.cm)*(sp.pano&&v[0]*u[0]+v[1]*u[1]+v[2]*u[2]<0?1+(sp.pano-1)*this.gasta*this.tei:1),cp=Math.cos(pit),ar2=cw?.7+.85*this.m*(ativo?.3:1):0,wx=v[0]-(i.vx||0),wz=v[2]-(i.vz||0),sv=Math.hypot(wx,v[1],wz),m=this.m;
    v[0]+=((F*Math.sin(this.psi)*cp-cw*sv*wx-ar2*wx)-T*u[0])/m*h;v[1]+=((F*Math.sin(pit)-cw*sv*v[1]*1.4-3*v[1]*(cw?1:0))-T*u[1]*(this.ar?.35:1))/m*h+ay*h;v[2]+=((F*Math.cos(this.psi)*cp-cw*sv*wz-ar2*wz)-T*u[2])/m*h;
    // sem linha puxando para cima, ele volta para a fundura de que gosta
-   if(!A){if(!this.ar&&ativo&&pi!='salta')v[1]+=(-this.fundo*.7-p[1])*.12*h}else{if(!this.ar&&ativo&&!/salta|roda|toca|gruda/.test(pi))v[1]+=clamp(-this.casa-p[1],-6,6)*.12*h;
+   if(!A){if(!this.ar&&ativo&&pi!='salta')v[1]+=(-this.fundo*.7-p[1])*.12*h}else{if(!this.ar&&ativo&&!/salta|roda|toca|gruda/.test(pi))v[1]+=clamp(-this.casa*(1-this.inch)-p[1],-6,6)*.12*h;
+    // subiu do fundo: a bexiga incha e não desincha. Daí em diante ele boia
+    if(this.gk&&!this.preso){this.inch=Math.max(this.inch,this.gk*clamp(1+p[1]/this.fundo-.35,0,1)/.65);if(this.inch>.12&&!this.ar){v[1]+=this.inch*.55*h;if((this.tg-=h)<0){this.tg=.5+this.rnd()*.9;this.ev.push('gas')}}}
     if(sp.afunda&&!this.ar)v[1]-=sp.afunda*this.Fc*(.3+.7*this.stam)*(this.fora>.3?.4:1)/m*h;if(this.preso||this.cola)v[0]=v[1]=v[2]=0}
    for(let k=0;k<3;k++)p[k]+=v[k]*h;
    if(p[1]<-this.fundo){p[1]=-this.fundo;if(v[1]<0)v[1]=0}if(!this.ar&&p[1]>-.1){p[1]=-.1;if(v[1]>0)v[1]=0}
@@ -168,7 +185,7 @@ const BRIGA=(()=>{
    // peixe leve não precisa de rede: chegou perto, sobe na ponta da vara
    if(A&&this.kg<.5){this.ic=this.dh<3.5&&p[1]>-1.7&&tonto&&T>0?this.ic+h:Math.max(0,this.ic-h);if(this.ic>.45)return this.acaba('pegou')}
    // --- como acaba
-   if(T>this.lim)return this.acaba(this.preso?'raiz':this.torc>.3?'torceu':this.corte>.12?'cortou':this.desg>.2?'puida':'estourou');if(this.abre>1)return this.acaba('abriu');if(this.ras>1)return this.acaba('rasgou');if(this.sol>1)return this.acaba('soltou');if(this.enr>5)return this.acaba('raiz');if(this.L>this.car)return this.acaba('acabou');return null}
+   if(T>this.lim)return this.acaba(this.preso?'raiz':this.torc>.3?'torceu':this.corte>.12?'cortou':this.desg+COCA*this.coca>.2?'puida':'estourou');if(this.abre>1)return this.acaba('abriu');if(this.ras>1)return this.acaba('rasgou');if(this.sol>1)return this.acaba('soltou');if(this.enr>5)return this.acaba('raiz');if(this.L>this.car)return this.acaba('acabou');return null}
   // o que só acontece com os perfis de perfis.js. D é a direção da vara, u a da linha
   manias(h,T,D,u){const s=this.sp,Fc=this.Fc,st=this.stam,sai=(e,n)=>{this.preso=this.cola=0;this.ev.push(e);this.vai(n)};
    // dentro da toca: linha frouxa e ele sai sozinho; puxão de lado arrasta; puxar reto só rala na pedra, e uma hora ele se cansa de lá. D contra u: o quanto a vara está de lado
@@ -178,7 +195,7 @@ const BRIGA=(()=>{
    // grudado: o puxão firme por um instante descola; na pausa ele relaxa e levanta. Uma hora ele mesmo muda de lugar
    if(this.cola){this.cola+=h;const f=Fc*(.95+.4*st);this.pz=T<Fc*.35?this.pz+h:Math.max(0,this.pz-h*.6);this.sl=T>f?this.sl+h:Math.max(0,this.sl-h*.5);if(this.sl>.45||this.pz>2.4||this.cola>s.cola*(this.g<.7?.4:1))sai('descolou','plana')}
    // rolando com a linha esticada torce; com pouca força ela destorce sozinha, e um pouco também quando corre no freio
-   if(s.gira){if(this.plano=='gira'&&T>Fc*.28)this.torc+=h*s.gira*(.45+.55*st);else if(T<Fc*.42)this.torc-=h*.42;else if(this.sai>.3)this.torc-=h*.12;this.torc=clamp(this.torc,0,1)}
+   if(s.gira){if(this.plano=='gira'&&T>Fc*.28)this.torc+=h*s.gira*(.45+.55*st)*this.rola/s.cabF;else if(T<Fc*.42)this.torc-=h*.42;else if(this.sai>.3)this.torc-=h*.12;this.torc=clamp(this.torc,0,1)}
    // lula: nuvem de tinta e um arranco, logo que sente o anzol e depois de tempos em tempos
    if((this.tin-=h)<0&&st>.12){this.tin=7+this.rnd()*8;this.arr=1.25;this.ev.push('tinta');this.vai('pulsa')}
    // dente: corta na cabeçada, conforme a força
@@ -186,9 +203,20 @@ const BRIGA=(()=>{
   acaba(m){if(m!='pegou')this.causa=this.porque(m);this.fim=m;this.T=0;return m}
   // por que ele foi embora, para o diário. Só o que a conta mostrou; sem um motivo claro, fica incerto
   porque(m){if(m=='soltou')return this.tz>.8||this.tFro>.8?(this.firme<.5?'fraca':'frouxa'):this.firme<.5?'fraca':'incerto';if(m=='rasgou')return this.ras0>.35?'forte':'vermelho';
-   if(m=='puida'||m=='estourou'){const g=this.gas,k=Object.keys(g).reduce((a,b)=>g[b]>g[a]?b:a);return g[k]>.08&&g[k]>this.desg*.45?k:'incerto'}return''}
+   if(m=='puida'||m=='estourou'){const g=this.gas,k=Object.keys(g).reduce((a,b)=>g[b]>g[a]?b:a);return g[k]>.08&&g[k]>(this.desg+COCA*this.coca)*.45?k:'incerto'}return''}
   // gasta a linha e guarda quem gastou
   come(k,q){this.desg+=q;this.gas[k]+=q}
+  // manivela girando em falso: primeiro só torce, e isso volta. Acima da metade, cada volta também come a linha
+  torce(k,q){const c=this.coca;this.coca=Math.min(1,c+q);this.gas[k]+=COCA*q;if(c>.5)this.come(k,q*.5*(c-.5)*2)}
+  // o jeito de cada estilo mexer a linha, em metros a mais de linha esticada
+  mexe(h){const s=this.sp,b=this.bt,q=this.sac,A=s.cabA+.03*this.g,r=this.rnd,k=s.bat,calma=PASSIVO.test(this.plano);if(this.ar||this.preso||this.cola)return Math.sin(this.fase)*q*A;b.t-=h;b.k-=h;
+   if(k=='treme')return Math.sin(this.fase)*A*(calma?.7:1);
+   if(k=='cauda')return Math.sin(this.fase)*A*(calma?.45:1)*(.55+.45*this.stam);
+   if(k=='soco'){if(b.t<=0){if(b.n>0){b.n--;b.k=b.d=.12;b.a=A*(1.15+.5*r())*(.45+.55*this.stam)*(calma?.6:1);b.t=(.86+.28*r())/s.cabF;this.ev.push('soco')}else{b.n=3+(r()*3|0);b.t=(this.plano=='cabeca'?.6:1.2)+r()*(calma?1.6:.8)}}return b.k>0?b.a*Math.sin(b.k/b.d*Math.PI):0}
+   if(k=='sacode'){if(b.t<=0){b.on=!b.on;b.t=b.on?.7+r()*.6:(this.plano=='cabeca'?.7:1.5)+r()*1.4;if(b.on&&!calma)this.ev.push('sacode')}if(!b.on||calma)return Math.sin(this.fase)*A*.12;const w=Math.sin(this.fase);this.psi+=Math.cos(this.fase)*2.6*h;return w*A*1.25*(.5+.5*this.stam)}
+   if(k=='arranco'){if(b.t<=0){b.k=b.d=.08+r()*.12;b.a=A*(1.2+2*r())*(calma?.4:1);b.t=.12+r()*r()*1.1}return b.k>0?b.a*Math.sin(b.k/b.d*Math.PI):0}
+   if(k=='volta'){const g=this.plano=='gira',a=this.tb,y=g?clamp(1-this.tp/this.tp0,0,1):0;this.tb+=h*this.rola*(g?.7+1.6*y:.6)*(.6+.4*this.stam);if(g&&Math.floor(this.tb)>Math.floor(a))this.ev.push('volta');const x=this.tb%1;return A*(g?1.2:.6)*((x<.78?x/.78:(1-x)/.22)-.5)}
+   return Math.sin(this.fase)*q*A}
   // passaguá: 'pegou', ou o que deu errado. Errar assusta o peixe e mexe no anzol
   passagua(){if(this.fim)return null;if(this.dh>3.4)return'longe';const calmo=this.stam<this.mole+.02,cab=this.fora>.55&&Math.cos(this.gir)>(this.g<1?-.5:-.05);if(calmo&&cab){this.acaba('pegou');return'pegou'}
    this.ras+=calmo?.18:.32;if(!calmo||this.rnd()<.5){this.stam=Math.min(1,Math.max(this.stam,.12)+.03);this.vai('ultima')}this.fora=0;return calmo?'errou':'cedo'}

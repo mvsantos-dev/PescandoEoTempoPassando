@@ -9,13 +9,13 @@ const mk=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.im
 
 // ---------- Jogadores ----------
 // ver: atraso para perceber, em segundos. freio: de quanto em quanto tempo mexe. mira: erro no ponto do freio. lado: chance de escolher o lado certo.
-// alvo: em que altura do verde ele tenta ficar. fis: como sai da fisgada [pior firmeza, maior rasgo]. salto: chance de baixar a vara a tempo. corre: chance de parar de recolher quando ele corre. rede: chance de acertar a hora do passaguá. dose: modula a força pela barra
+// alvo: em que altura do verde ele tenta ficar. fis: como sai da fisgada [pior firmeza, maior rasgo]. salto: chance de baixar a vara a tempo. corre: chance de parar de recolher quando ele corre. rede: chance de acertar a hora do passaguá. dose: modula a força pela barra. le: chance de parar a mão enquanto o peixe bate a cabeça e de largar a manivela quando ela fica áspera
 const JOG={
  'só segura':{tipo:'segura',fis:[.6,.2],ver:.3,rede:.6},
  'segura e solta':{tipo:'solta',fis:[.6,.2],ver:.35,rede:.6},
  'sem freio':{tipo:'joga',fis:[.5,.16],alvo:.66,ver:.24,freio:0,mira:0,lado:.9,salto:.9,corre:.97,rede:.85,dose:.9},
- 'mediano':{tipo:'joga',fis:[.55,.2],alvo:.5,ver:.36,freio:2.4,passo:.09,mira:.18,lado:.68,salto:.62,corre:.78,rede:.6,dose:.52},
- 'bom':{tipo:'joga',fis:[.5,.16],alvo:.66,ver:.24,freio:.8,passo:.16,mira:.07,lado:.93,salto:.92,corre:.97,rede:.85,dose:.95}};
+ 'mediano':{tipo:'joga',fis:[.55,.2],alvo:.5,ver:.36,freio:2.4,passo:.09,mira:.18,lado:.68,salto:.62,corre:.78,rede:.6,dose:.52,le:.6},
+ 'bom':{tipo:'joga',fis:[.5,.16],alvo:.66,ver:.24,freio:.8,passo:.16,mira:.07,lado:.93,salto:.92,corre:.97,rede:.85,dose:.95,le:.92}};
 // atalhos: vara parada no alto (ou balançando sem olhar) e o freio posto uma vez só, no valor que mais ajuda
 const ATALHO=[];for(const tipo of['segura','solta','pulsa','balanca'])for(const f of[.32,.4,.48,.57]){const n=tipo+' '+f;ATALHO.push(n);JOG[n]={tipo,fixo:f,vara:1.2,fis:[.6,.2],ver:.3,rede:.7,atalho:1}}
 function luta({sp,kg,jog,rnd,bit=1,acao=1,mat=0,nivel=1,firme,rasgo,grava,max=480}){const J=JOG[jog],r=rnd;
@@ -24,9 +24,9 @@ function luta({sp,kg,jog,rnd,bit=1,acao=1,mat=0,nivel=1,firme,rasgo,grava,max=48
  const ra=az+(r()<.5?-1:1)*(.35+r()*.5),coisas=sp=='robalo'?[{x:Math.sin(ra)*(dist+5+r()*3),z:Math.cos(ra)*(dist+5+r()*3),r:1.8}]:[];
  let el=.7,l=0,yaw=az,elA=J.vara||.7,lA=0,rec=false,rec1=false;const mao=()=>{const a=yaw-.15+l,c=Math.cos(el),D=[Math.sin(a)*c,Math.sin(el),Math.cos(a)*c],e=.6+BRIGA.braco(el),P=[.25*Math.cos(yaw)+e*Math.sin(yaw),1.35+Math.sin(B?B.t*2.6:0)*.05,e*Math.cos(yaw)-.25*Math.sin(yaw)];return{D,R:[P[0]+D[0]*1.95,P[1]+D[1]*1.95,P[2]+D[2]*1.95]}};let B=null;
  const m0=mao(),M=MATERIA[mat],b=BITOLAS[bit];B=new Briga({sp,kg,firme:firme??J.fis[0]+(1-J.fis[0])*r(),rasgo:rasgo??J.fis[1]*r(),linha:{N:b.N,mm:b.mm,el:M.el,abr:M.abr*(.7+.3*bit)},vara:ACOES[acao],nivel,pos,R:m0.R,fundo,coisas,rnd:r});if(J.fixo)B.freio=B.lim0*J.fixo;
- const hist=[],G=[];let fase='sobe',tF=0,tFr=r(),erro=1+(r()*2-1)*(J.mira||0)*1.6,ladoOk=r()<J.lado,ladoAnt=0,arc=0,vejo=0,corr=false,sab=r()<J.corre,tRede=0,n=0,parou=0,lt=0,reto=0,retoM=0,re0=null,la0=0,el0=0;
+ const hist=[],G=[];let fase='sobe',tF=0,tFr=r(),erro=1+(r()*2-1)*(J.mira||0)*1.6,ladoOk=r()<J.lado,ladoAnt=0,arc=0,vejo=0,corr=false,sab=r()<J.corre,tRede=0,n=0,parou=0,lt=0,reto=0,retoM=0,tS=-9,serie=0,quieto=0,asp=0,ta=0,re0=null,la0=0,el0=0;
  while(!B.fim&&B.t<max){n++;
-  if(n%4==0){const o={T:B.T/B.lim0,lim:B.lim/B.lim0,lo:B.lo/B.lim0,hi:B.hi/B.lim0,fr:B.freio*B.rv/B.lim0,sai:B.sai,lat:(B.v[0]*Math.cos(B.b)-B.v[2]*Math.sin(B.b)),ar:B.ar>0||B.v[1]>1.1&&B.p[1]>-1.3,dh:B.dh,b:B.b,fora:B.fora,pega:B.fora>.55&&Math.cos(B.gir)>-.05,calmo:B.stam<.17,bolha:Math.hypot(...B.v)};hist.push(o);const k=Math.max(0,hist.length-1-Math.round((J.ver)*30)),v=hist[k];if(hist.length>60)hist.shift();const dt=4*H;
+  if(n%4==0){const o={T:B.T/B.lim0,lim:B.lim/B.lim0,lo:B.lo/B.lim0,hi:B.hi/B.lim0,fr:B.freio*B.rv/B.lim0,sai:B.sai,lat:(B.v[0]*Math.cos(B.b)-B.v[2]*Math.sin(B.b)),ar:B.ar>0||B.v[1]>1.1&&B.p[1]>-1.3,dh:B.dh,b:B.b,fora:B.fora,pega:B.fora>.55&&Math.cos(B.gir)>-.05,calmo:B.stam<.17,bolha:Math.hypot(...B.v),soco:B.t-tS,asp:B.coca||0};hist.push(o);const k=Math.max(0,hist.length-1-Math.round((J.ver)*30)),v=hist[k];if(hist.length>60)hist.shift();const dt=4*H;
    if(J.tipo=='segura')rec=true;
    else if(J.tipo=='pulsa')rec=B.t%1<.5;
    else if(J.tipo=='balanca'){rec=true;elA=.75+.5*Math.sin(B.t*2.1)}
@@ -43,12 +43,14 @@ function luta({sp,kg,jog,rnd,bit=1,acao=1,mat=0,nivel=1,firme,rasgo,grava,max=48
     else{const alvo=v.lo+(v.hi-v.lo)*J.alvo;tF+=dt;
      if(fase=='sobe'){const e=clamp((alvo-v.T)/.12,-1,1),vel=J.dose*e*1.5+(1-J.dose)*.75;elA=clamp(elA+vel*dt,.15,1.35);rec=v.T<.1||alvo<.2&&v.T<alvo;if((elA>1.25||tF>3.2)&&(v.T>.07||r()>J.dose)){fase='desce';tF=0}}
      else{elA-=dt*(1.9-.7*J.dose)*(v.T<.12?1-J.dose*.95:v.T<.2?1-J.dose*.5:1);rec=true;if(elA<.25){elA=.25;fase='sobe';tF=0}}
-     if(v.dh<3.6&&v.calmo){elA=1.1;rec=v.dh>2.6||v.T<.05}}}
+     if(v.dh<3.6&&v.calmo){elA=1.1;rec=v.dh>2.6||v.T<.05}}
+    if(J.le){ta-=dt;asp-=dt;if(v.asp>.3&&ta<0){ta=2.2;if(r()<J.le)asp=1.8}if(asp>0)rec=false;if(v.soco<.42){if(!serie){serie=1;quieto=r()<J.le}if(quieto&&arc<=0){elA=el;lA=l;rec=v.T<v.lo*.6}}else serie=0}}
    // passaguá: todos tentam quando o peixe está do lado do barco
    tRede-=dt;if(tRede<=0&&v.dh<3.2&&v.fora>.5){if(r()<J.rede?v.pega:r()<.3){tRede=1.2;B.passagua()}else tRede=.12}}
   if(rec!=rec1&&parou++>=0)rec1=rec;
   if(rec!==re0||Math.abs(lA-la0)>.15||Math.abs(elA-el0)>.2){reto=0;re0=rec;la0=lA;el0=elA}else retoM=Math.max(retoM,reto+=H);
   const q=1-Math.exp(-H*11);el+=(elA-el)*q;l+=(lA-l)*q;yaw+=gira(B.b-yaw)*(1-Math.exp(-H*1.2));B.step(H,{...mao(),el,l,rec});
+  for(const e of B.ev)if(e=='soco')tS=B.t;
   if(B.ev.length){if(grava)for(const e of B.ev)G.push({t:B.t,ev:e});B.ev.length=0}
   if(grava&&n%6==0)G.push({t:+B.t.toFixed(2),T:B.T,lo:B.lo,hi:B.hi,lim:B.lim,fr:B.freio,st:B.stam,dh:B.dh,pl:B.plano,el:+el.toFixed(2),fg:+B.folga.toFixed(2)})}
  return{fim:B.fim||'tempo',t:B.t,reto:retoM,verde:B.tV/B.t,B,G}}
