@@ -56,10 +56,12 @@ const TEMPORAL=(()=>{
 
  // ---------- O que uma tempestade faz num lugar ----------
  // Vento de Holland: sobe até o raio do vento máximo e cai devagar para fora. No olho, quase nada
+ // OLHO: quanto o vento despenca da parede para dentro. Com 0,6 ele caía devagar e a calma durava 50 s; assim passa de 80 s sem mexer no relógio. Ajuste do jogo
+ const OLHO=2.5;
  const perfil=(r,rm,B)=>{const x=Math.pow(rm/Math.max(r,1),B);return Math.sqrt(x*Math.exp(1-x))};
  // onda junto da tempestade e longe dela: Sam tinha 40,5 m/s e ondas acima de 14,2 m, aqui 40 m/s dão 10 m de altura significativa. ajuste do jogo
  const onda=(t,r)=>t.k2=='baixa'?.28*t.vm*Math.pow(420/(420+r),.8):.25*t.vm*Math.pow(130/(130+r),.72);
- const r0={vx:0,vz:0,vm:0,k:0,V:0,D:0,R:0,N:0,T:0,F:0,P:0,I:0,raj:0,h:0,t:12,d:0,fase:'',quem:null,dist:1e9,cort:null,ban:null};
+ const r0={vx:0,vz:0,vm:0,k:0,V:0,D:0,R:0,N:0,T:0,F:0,P:0,I:0,raj:0,h:0,t:12,d:0,fase:'',quem:null,dist:1e9,cen:0,cort:null,ban:null};
  function sopro(i,h,o={}){const q={...r0},[la,lo]=ONDE[i],nor=la<0?-1:1,dentro=i==2||i==3;let qual=0;
   for(const t of e?e.l:[]){const b=POR[t.b],f=vida(t,h);if(f<.02)continue;t.k2=b.k;const er=o.er?o.er*(t.er+t.e2*.4):0,p=rota(t,h+er),[x,y]=km(ate(la,lo,p),o.km),r=Math.hypot(x,y),vm=t.vm*f;
    if(b.k=='frente'){// uma linha comprida: conta a distância até ela, de frente. Antes esquenta e venta de norte; depois vira para o sul, esfria e a ondulação chega
@@ -71,14 +73,16 @@ const TEMPORAL=(()=>{
     pinta(q,p[2]+PI,.1+.42*sv(-420,-20,s),L*sv(-560,-240,s)*(1-sv(-4,16,s)));
     if(!dentro){const H=.13*vm*L*pos*1.4;if(H>q.h){q.h=H;q.t=9.5+vm*.16;q.d=p[2]+PI}}
     if(k>qual){qual=k;q.fase=pre>em&&pre>pos?'antes':em>.35?'em cima':'depois';q.quem=t;q.dist=r}continue}
-   const ci=b.k=='ciclone',rm=t.rm,B=ci?1.45:.95,w=vm*perfil(r,rm,B)*(1-sv(rm*(ci?8:4),rm*(ci?19:9),r))*(ci&&r<rm?Math.pow(r/rm,.6):1),a=Math.atan2(x,y);// a: rumo até o centro
+   const ci=b.k=='ciclone',rm=t.rm,B=ci?1.45:.95,w=vm*perfil(r,rm,B)*(1-sv(rm*(ci?8:4),rm*(ci?19:9),r))*(ci&&r<rm?Math.pow(r/rm,OLHO):1),a=Math.atan2(x,y);// a: rumo até o centro
    // gira contra o relógio no norte e a favor no sul, entrando um pouco para o centro. Quem olha para o centro sente o vento vir da esquerda, no norte
    const k=lim(w/9,0,1);junta(q,a-nor*(PI/2+(ci?.35:.5)),w,k);
    if(!dentro){// faixas de chuva em espiral, a parede e o olho
     const u=r/rm,esp=.5+.5*Math.sin((nor*a*2+Math.log(Math.max(u,.3))*7.5)+h*.35),fora=1-sv(ci?9:3.2,ci?15:5.5,u),R=ci?Math.max(sv(.62,.92,u)*(1-sv(1.5,2.3,u)),sv(1.5,2.4,u)*fora*Math.pow(esp,1.6)*.85):sv(.1,.4,u)*fora*(.3+.5*esp)*(nor*Math.sin(a-p[2])>-.4?1:.45),olho=ci?1-sv(.5,.8,u):0;
     q.R=Math.max(q.R,R*f);q.N=Math.max(q.N,f*(1-olho*.85)*(1-sv(ci?11:4,ci?20:7,u)));q.P=Math.min(q.P,-f*Math.exp(-u/(ci?5:2.2))*(ci?1.6:1.2));q.T=Math.max(q.T,ci?.5*f*R*sv(1.5,3,u):.25*f*R);q.I=Math.max(q.I,R*f*.6);q.raj=Math.max(q.raj,R*f*.6);
-    if(olho>.4)q.ban={x:0,z:0,alt:.5,f:olho};else pinta(q,a,.07+.4*(1-sv(1.5,ci?12:4,u)),f*(1-sv(ci?13:3.4,ci?24:6.5,u))*sv(.8,1.4,u));
-    if(k>qual||r<q.dist&&ci){qual=Math.max(k,qual);q.fase=ci?(olho>.5?'olho':u<1.6?'parede':u<9?'faixa':'longe'):u<1.4?'em cima':u<4?'perto':'longe';q.quem=t;q.dist=r}
+    if(ci&&u<1.3){// de dentro, a parede dá a volta inteira e é mais alta do lado que está mais perto. Ela só some quando já está em cima
+     const m=Math.min(.46,u*.75);q.ban={x:-Math.sin(a)*m,z:-Math.cos(a)*m,alt:.44+.2*sv(.45,.85,u),f:f*(1-sv(.95,1.3,u))}}
+    if(!ci||u>.95)pinta(q,a,.07+.4*(1-sv(1.5,ci?12:4,u)),f*(1-sv(ci?13:3.4,ci?24:6.5,u))*sv(.8,1.4,u));
+    if(k>qual||r<q.dist&&ci){qual=Math.max(k,qual);q.fase=ci?(olho>.5?'olho':u<1.6?'parede':u<9?'faixa':'longe'):u<1.4?'em cima':u<4?'perto':'longe';q.quem=t;q.dist=r;q.cen=a}
     // a ondulação que chega agora saiu de lá faz tempo: anda metade da velocidade da crista. Duas voltas acham a hora da partida
     let te=h,T=12,rr=r,aa=a,ff=f;for(let n=0;n<3;n++){const p2=rota(t,te+er),[x2,y2]=km(ate(la,lo,p2),o.km);rr=Math.hypot(x2,y2);aa=Math.atan2(x2,y2);ff=vida(t,te);T=lim(4.1*Math.sqrt(.25*t.vm*Math.max(ff,.2)),9,17.5);te=h-rr/(1.5613*T/2*3.6)}
     const H=onda({...t,vm:t.vm*ff},rr);if(H>q.h){q.h=H;q.t=T;q.d=aa}}}
