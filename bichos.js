@@ -164,7 +164,7 @@ const BICHOS=(()=>{
   jeito(P,s,a){const c=Math.cos(a);if(c>.3&&s>.7&&s<.92)P[1]+=.0055*Math.max(0,Math.cos((s-.7)*PI*2/.045))*c;if(s>.3)P[0]*=1+.012*Math.sin(s*190+P[1]*160)},
   peito:{s:.34,x:.078,y:-.062,P:folha(.075,.055,.026,{q:.8,r:.8})},pose:[-.6,-.7,.1],cauda:{s:.955,n:12,P:lobo(.15,.105,.07,{q:2.2,t:.3})},dorsal:[{s:.63,P:[[0,.07,-.05,.02],[.014,.036,-.036,.014],[.026,.006,-.03,.007],[.032,-.012,-.026,.003]],rijo:1}],
   pele:{c(s,v,x,y){const n=fz(x*.06,y*.09);let t=.8+v*1.2+(n-.5)*1.8;if(s>.3){const r=Math.sin(y*.95+nz(x*.09,y*.13)*9+x*.12);const g=nz(x*.13+7,y*.3);if(r>.5&&g>.36)t-=.8;else if(r<-.6&&g>.5)t+=.4}if(s<.3&&v>.72)return tom(pal('#8d857c','#c9c4b8','#e8e4d8'),.6+n*1.6,x,y);return tom(cac,t,x,y)},x:(u,c,x,y)=>u>.1&&c<.3&&x%3==0?[240,234,214]:tom(pal('#6e635b','#a89f94','#d8d2c4'),1+c,x,y),k:(u,c,b,x,y)=>tom(cac,1+fz(x*.1,y*.2)*1.6,x,y),
-   depois(T){T.riscos(40,cor('#a39a90'),77,{s:[.01,.28],v:[.05,.6],l:.05,a:.5});T.curva([[.05,.72],[.15,.74],[.25,.78]],cor('#ece8dc'),.9,2);for(let i=0;i<8;i++)T.anel(.03+hx(i,5)*.22,.2+hx(i,6)*.45,.006+hx(i,7)*.005,cor('#a39a90'),.5);T.pintas(12,cor('#b8b0a4'),9,{s:[.4,.8],v:[.7,1],r:[.006,.016],a:.6})}},
+   depois(T){T.riscos(40,cor('#a39a90'),77,{s:[.01,.28],v:[.05,.6],l:.05,a:.5});T.curva([[.05,.72],[.15,.74],[.25,.78]],cor('#ece8dc'),.9,2);for(let i=0;i<14;i++)T.anel(.03+hx(i,5)*.22,.2+hx(i,6)*.45,.0045+hx(i,7)*.0041,cor('#a39a90'),.5);T.pintas(12,cor('#b8b0a4'),9,{s:[.4,.8],v:[.7,1],r:[.006,.016],a:.6})}},
   sopro:{s:.012,x:-.03,alt:3.6,leq:.26,n:34,frente:.75,lado:-.4},salto:{v:[6.6,7.6],ang:[45,75],giro:[.4,1.8]}};
 
  // --- golfinhos e parentes
