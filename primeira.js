@@ -110,11 +110,11 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  float back=clamp(dot(normalize(vec2(-v.x,-v.z)),normalize(sd.xz+1e-4)),0.,1.);back*=back*back;body+=c0w*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
  // espuma: onde a superfície se dobra (jacobiano), nas cristas com vento e em volta do casco. A velha deixa ar na água, que clareia por baixo
  float fo=texture(T0,rp/LL.x+mt).w;if(lj>.01)fo=mix(fo,texture(T0,mat2(.8,.6,-.6,.8)*rp*.61/LL.x+.37).w,lj);fo=fo*k1+texture(T1,rp/LL.y+mt).w*.55*k2;float cf=fo;
- fo=max(max(fo,os.z),gir);if(bor>0.)fo=max(fo,bor*.62*(.4+ns(rp*.9)));body*=1.-.55*boca;fr*=1.-.45*boca;
+ fo=max(os.z,gir);if(bor>0.)fo=max(fo,bor*.62*(.4+ns(rp*.9)));body*=1.-.55*boca;fr*=1.-.45*boca;
  // no raso a crista quebra: espuma no alto da onda e um resto dela no caminho
  if(lo.z>.01)fo=max(fo,lo.z*(.22+.6*smoothstep(-.05,.45,hh/(max(hs,.05)*max(lo.x,.2)))));
  // cov: quanto da água a espuma tapa aqui. fm: branco que se vê
- float fm=0.,gr=1.,fe=max(fo,cf*2.3);if(fe>.03||ris.y>0.){
+ vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo,cf*2.-.12);if(fe>.03||ris.y>0.){
   vec4 e1=texture(esu,eu.xy,-.6),e2=texture(esu,eu.zw,-.6);float x=1.-lg;x*=x;x*=x;
   // a onda grande quebra no alto: faixa viva na frente da crista, em trechos, e um resto na descida de trás
   fe=max(fe,ris.y*clamp(hh*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));
@@ -122,7 +122,7 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
   vec3 k=clamp(vec3(fe,e2.b+ris.x,fe)*vec3(2.86,5.6,2.5)-vec3(1.43,5.7,.38),0.,1.);float cov=mix(fe*(.55+.7*e2.b)*(.6+.8*e2.a)+k.y*(.1+.45*ris.x)*(.45+.5*e2.a+.6*e1.b),.75+min(fe,1.)*.4,k.x);
   float d=mix(e1.r,e1.g,k.z)-1.+cov*1.12;cov=min(cov,1.);fm=mix(cov*min(.42+cov*.5,1.),clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+k.x*.4,0.,1.),x);
   // luz na espuma: a altura e a inclinação da onda, e o grosso dela de perto
-  gr=.84+.16*cr+(e1.g+e1.b-1.)*.17*x+.4*(dot(n,sd)-sd.y)*sI;
+  fc=vec3(.93,.97,1.)*(lit*.68+dl*.29+sunC*sI*.12)*(.84+.16*cr+(e1.g+e1.b-1.)*.17*x+.4*(dot(n,sd)-sd.y)*sI);
   body=mix(body,(c0w*1.35+.05)*(lit*.6+dl*.4),clamp(d*2.+.75,0.,1.)*min(cov,.6)*(1.-turb*.4)*(.4+.6*k2));}
  // na mancha de rajada a água arrepia: reflete menos céu e escurece
  fr*=1.-man*.34;body*=1.-man*.2;body*=1.-.2*sb;sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);vec3 c=mix(body,sk*(1.-.1*sb),min(fr*(1.+mol*.18*(1.-rain)),1.));
@@ -136,9 +136,9 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  float fur=smoothstep(16.,33.,wind);
  float hd=max(abs(q.x)-hb,max(hull.x-q.z,q.z-hull.y));float hm=0.;if(hd<.34&&q.z<hull.y+.5&&q.z>hull.x-.5)hm=smoothstep(.34,.0,hd)*step(.42,ns(rp*6.+t*.8));
  float rd=distance(wp.xz,ring.xy);float rg=ring.z>0.?smoothstep(.13,.0,abs(rd-fract(t*.7)*1.6))*(1.-fract(t*.7))*.7:0.;
- vec3 fc=vec3(.93,.97,1.)*(lit*.96+sunC*sI*.12)*gr+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*1.5);c=mix(c,fc,clamp(fm+hm*.6+rg,0.,1.));
+ fc+=vec3(.05,.5,.55)*nightK*(.12*(1.-turb)*(1.-ris.x*.9)+bio*1.5);c=mix(c,fc,clamp(fm+hm*.6+rg,0.,1.));
  // água que brilha ao ser mexida, e mar leitoso: luz própria, sem lua
- if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*smoothstep(.4,.75,ns(rp*1.7+t*.2))*1.6*k2+.2*smoothstep(.45,.85,ns(rp*.8-t*.12))+hm*1.1+rg*.9+smoothstep(.02,.5,fo)*.9);
+ if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*smoothstep(.4,.75,ns(rp*1.7+t*.2))*1.6*k2+.2*smoothstep(.45,.85,ns(rp*.8-t*.12))+hm*1.1+rg*.9+smoothstep(.02,.5,max(fo,cf))*.9);
  if(leite>.01)c=mix(c,vec3(.45,.66,.68)*(.8+.22*ns(rp*.12+t*.05)+.1*cr),leite*nightK*.82*(.35+.65*nv+.3*lg));
  if(nightK>0.){float ld=distance(wp,lampP);c+=vec3(1.,.72,.36)*nightK*(.5/(1.+ld*ld*.22))*(.35+fr*1.6+fm);}
  // a água do horizonte some no céu; diante de serra some na cor dela, senão fica um risco claro no pé do morro
@@ -366,7 +366,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  // Espuma do mar aberto: presa à água, com os riscos no rumo do vento. A direção e a força seguem o vento devagar (riscos duram minutos, a rajada não):
  // o desenho gira em volta do barco, sem escorregar por cima da água. ed: rumo, eo: quanto a água já andou, nas duas escalas, ris: quanto do mar tem riscos quanto as cristas quebram e a partir de que altura (em alturas do mar)
  const riscos={n:0,a:0,v:0,x:0,z:0,F:[0,0]},RU={ed:[0,1],eo:[0,0,0,0],ris:[0,0,0,0],esu:0};
- function rasto(dt){const s=riscos;s.n+=dt;const k=Math.min(1,dt/Math.min(60,.5+s.n*.5));s.a+=Math.atan2(Math.sin(WIND.az-s.a),Math.cos(WIND.az-s.a))*k;s.v+=(WIND.sp-s.v)*Math.min(1,k*2);const u=Math.max(0,s.v-12);RU.ris[0]=Math.min(1.1,u*.03+u*u*.0006);RU.ris[1]=CLIMA.sv(6.5,11,s.v);const h=1/Math.max(MAR.total(),.5);RU.ris[3]=h*4.55;RU.ris[2]=(.48+.13*CLIMA.sv(10,16,s.v))*4.55}
+ function rasto(dt){const s=riscos;s.n+=dt;const k=Math.min(1,dt/Math.min(60,.5+s.n*.5));s.a+=Math.atan2(Math.sin(WIND.az-s.a),Math.cos(WIND.az-s.a))*k;s.v+=(WIND.sp-s.v)*Math.min(1,k*2);const u=Math.max(0,s.v-12);RU.ris[0]=Math.min(1.1,u*.024+u*u*.0007);RU.ris[1]=CLIMA.sv(6.5,11,s.v);const h=1/Math.max(MAR.total(),.5);RU.ris[3]=h*4.55;RU.ris[2]=(.73-.1*CLIMA.sv(14,30,s.v))*4.55}
  function espumaU(x,z){const s=riscos,S=RU.ed[0]=Math.sin(s.a),K=RU.ed[1]=Math.cos(s.a),a=x-s.x,b=z-s.z,e=LEVE.ESC;s.x=x;s.z=z;s.F[0]+=a*K-b*S;s.F[1]+=a*S+b*K;for(let i=0;i<4;i++){const v=s.F[i&1]*e[i];RU.eo[i]=v-Math.floor(v)}RU.esu=leve?6:10;return RU}
  function pinta(){
   const hull=B3[S.boat],bp=[0,st.y*bal,0],lp=mv(Rb,hull.lamp);lp[1]+=bp[1];const lpG=S.lampOff||G.remoto?[0,-999,0]:lp;const un=['sink','nibble','bite','fight','haul'].includes(G.st),lu=un?lure():[0,0,0];

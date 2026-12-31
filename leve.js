@@ -89,9 +89,9 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  float cr=clamp(Q.z/max(hs,.12)*.75+.42,0.,1.),dl=dot(lit,vec3(.333)),bor=0.,nm=0.;vec3 c0w=w0,c1w=w1;if(nod.w>.01){float z=zb;nm=(1.-smoothstep(-2.5,2.5,z))*nod.w;if(nco.a<0.)nm*=.34+.3*smoothstep(19.,25.,-z)+.36*smoothstep(44.,50.,-z)-.3*smoothstep(76.,84.,-z)-.2*smoothstep(130.,142.,-z);c0w=mix(c0w,nco.rgb*1.25+.02,nm);c1w=mix(c1w,nco.rgb*.72,nm);z=clamp(z,-9.,9.);bor=abs(nco.a)*nod.w*exp(-z*z*.05);}
   vec3 body=mix(c1w,c0w,cr*.62+.1+.16*nv*nv)*mix(lit,vec3(dl),.3)*(.5+.42*max(dot(n,normalize(sd+vec3(0,.6,0))),0.)*(.35+.65*sI));
  float back=pow(clamp(dot(normalize(-v.xz+1e-3),normalize(sd.xz+1e-3)),0.,1.),3.);body+=c0w*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
-  float cf=A.z*E.w+B.z*.55*K.y,fo=max(cf,max(bor*.85*(.4+na.r),gir));body*=1.-.55*boca;fr*=1.-.45*boca;fo=max(fo,Q.w);
+  float cf=A.z*E.w+B.z*.55*K.y,fo=max(bor*.85*(.4+na.r),gir);body*=1.-.55*boca;fr*=1.-.45*boca;fo=max(fo,Q.w);
  // espuma (ver a conta em primeira.js)
- float fm=0.,gr=1.,fe=max(fo,cf*2.3);if(fe>.03||ris.y>0.){
+ vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo,cf*2.-.12);if(fe>.03||ris.y>0.){
   vec4 e1=texture2D(esu,eu),e2=texture2D(esu,nD);float x=1.-lg;x*=x;x*=x;
   // a onda grande quebra no alto: faixa viva na frente da crista, em trechos, e um resto na descida de trás
   fe=max(fe,ris.y*clamp(Q.z*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));
@@ -99,7 +99,7 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
   vec3 k=clamp(vec3(fe,e2.b+ris.x,fe)*vec3(2.86,5.6,2.5)-vec3(1.43,5.7,.38),0.,1.);float cov=mix(fe*(.55+.7*e2.b)*(.6+.8*e2.a)+k.y*(.1+.45*ris.x)*(.45+.5*e2.a+.6*e1.b),.75+min(fe,1.)*.4,k.x);
   float d=mix(e1.r,e1.g,k.z)-1.+cov*1.12;cov=min(cov,1.);fm=mix(cov*min(.42+cov*.5,1.),clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+k.x*.4,0.,1.),x);
   // luz na espuma: a altura e a inclinação da onda, e o grosso dela de perto
-  gr=.84+.16*cr+(e1.g+e1.b-1.)*.17*x+.4*(dot(n,sd)-sd.y)*sI;
+  fc=vec3(.93,.97,1.)*(lit*.68+dl*.29+sunC*sI*.12)*(.84+.16*cr+(e1.g+e1.b-1.)*.17*x+.4*(dot(n,sd)-sd.y)*sI);
   body=mix(body,(c0w*1.35+.05)*(lit*.6+dl*.4),clamp(d*2.+.75,0.,1.)*min(cov,.6)*(1.-turb*.4)*(.4+.6*K.y));}
  fr*=1.-man*.34;body*=(1.-man*.2)*(1.-.2*M.w);sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);float lv=(1.-oc)*(1.-ea);vec3 c=mix(body,sk*(1.-.1*M.w),min(fr*(1.+mol*.18*(1.-rain)),1.));
  if(rl>.01)c=mix(c,mix(bot,vec3(.5,.56,.6),.6)*mix(vec3(1.),lit,.7)*(.72+.4*na.r),rl*.6);
@@ -108,8 +108,8 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  float fur=smoothstep(16.,33.,wind);
  float hd=max(abs(Q.x)-hb,max(hull.x-Q.y,Q.y-hull.y)),hm=(Q.y<hull.y+.5&&Q.y>hull.x-.5)?smoothstep(.34,.0,hd)*step(.42,ns(Q.xy*6.+t*.8)):0.;
  float ft2=fract(t*.7),an=ring.z>0.?smoothstep(.13,.0,abs(length(rg)-ft2*1.6))*(1.-ft2)*.7:0.;
- vec3 fc=vec3(.93,.97,1.)*(lit*.96+sunC*sI*.12)*gr+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*1.5);c=mix(c,fc,clamp(fm+hm*.6+an,0.,1.));
-  if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*smoothstep(.4,.75,nc.r)*1.6*K.y+.2*smoothstep(.45,.85,nc.r)+hm*1.1+an*.9+smoothstep(.02,.5,fo)*.9);
+ fc+=vec3(.05,.5,.55)*nightK*(.12*(1.-turb)*(1.-ris.x*.9)+bio*1.5);c=mix(c,fc,clamp(fm+hm*.6+an,0.,1.));
+  if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*smoothstep(.4,.75,nc.r)*1.6*K.y+.2*smoothstep(.45,.85,nc.r)+hm*1.1+an*.9+smoothstep(.02,.5,max(fo,cf))*.9);
   if(leite>.01)c=mix(c,vec3(.45,.66,.68)*(.8+.22*gp+.1*cr),leite*nightK*.82*(.35+.65*nv+.3*lg));
  c+=vec3(1.,.72,.36)*nightK*M.z*(.35+fr*1.6+fm);vec3 hc=bot*mix(vec3(1.),lit,.35);if(K.w>.3){vec4 q=texture2D(pano,vec2(atan(-v.x,-v.z)*.159155+.5,(1.-tdo)*.59375-.002));if(q.a>.9)hc=mix(hc,q.rgb*lit,smoothstep(.3,.6,K.w)*(1.-fog)*(1.-rain*.5)*.9);}c=mix(c,hc,K.w);if(fur>.01)c=mix(c,mix(bot,vec3(.72,.76,.79),.55)*mix(vec3(1.),lit,.6),fur*(1.-K.x)*.6);gl_FragColor=outc(c+flash*.22);}`;
  const BARCO_V=`precision highp float;attribute vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp,v_lit,v_sunC,v_sd,v_md,v_lampP;uniform float v_bail,v_sunI,v_moonI,v_nightK,v_rain,v_fog,v_mol;varying vec3 cc,uv,L;varying vec4 X;
