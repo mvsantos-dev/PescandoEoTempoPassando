@@ -102,15 +102,16 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
 #endif
  sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);float lv=(1.-oc)*(1.-ea);vec3 c=mix(body,sk*(1.-.1*M.w),min(fr*(1.+mol*.18*(1.-rain)),1.));
  if(rl>.01)c=mix(c,mix(bot,vec3(.5,.56,.6),.6)*mix(vec3(1.),lit,.7)*(.72+.4*na.r),rl*.6);
- float ss=brilho(rf,sd);c+=sunC*sI*sol*lv*(exp(-ss*mix(210.,65.,lg))*mix(2.6,1.5,lg)+exp(-ss*mix(30.,17.,lg))*.42*(1.+mol*.9)+exp(-ss*6.)*.07*(1.+mol));float ms=brilho(rf,md);c+=vec3(.72,.82,1.)*moonI*lua*lv*(exp(-ms*mix(150.,45.,lg))*1.6+exp(-ms*mix(20.,8.,lg))*.36);
+ float ss=brilho(rf,sd);c+=sunC*sI*sol*lv*(exp(-ss*mix(210.,65.,lg))*mix(2.6,1.5,lg)+exp(-ss*mix(30.,17.,lg))*.42*(1.+mol*.9)+exp(-ss*6.)*.07*(1.+mol));float ms=brilho(rf,md);c+=vec3(.72,.82,1.)*moonI*lua*lv*mix(1.,.12+1.25*smoothstep(.4,.68,na.g),K.z)*(exp(-ms*mix(150.,45.,lg))*1.6+exp(-ms*mix(20.,8.,lg))*.36);
   if(nightK>.05)for(int i=0;i<4;i++){if(lz[i].w<=0.)continue;vec3 l=lz[i].xyz;vec2 a=normalize(l.xz+1e-3),b=normalize(rf.xz+1e-3);float da=(a.x*b.y-a.y*b.x)/(.022+2.2*nv*sg*lg),de=(l.y-rf.y)/(.05+1.7*sg*lg),x=lz[i].w*.26*exp(-min(da*da+de*de,20.))*step(0.,dot(a,b));c+=lzc[i].rgb*nightK*(1.-exp(-x))*(1.-oc)*(1.-ea*.6)*min(fr*2.+.12,1.);}
  float fur=smoothstep(16.,33.,wind),ner=smoothstep(7.,13.,wind),pat=nc.g*.75+na.r*.32,fm=smoothstep(.62-fo*.75,.86-fo*.55,pat)*step(.03,fo);
  if(ner>.01)fm=max(fm,smoothstep(.62,.82,texture2D(ru,nD).r)*smoothstep(.3,.62,na.a)*ner*(.8+fur*.2)*mix(K.y,E.w,fur));
   fm=max(fm,fur*(.3+.6*smoothstep(.35,.75,na.a))*(.45+.55*cr)*smoothstep(.25,.6,pat));
  float hd=max(abs(Q.x)-hb,max(hull.x-Q.y,Q.y-hull.y)),hm=(Q.y<hull.y+.5&&Q.y>hull.x-.5)?smoothstep(.34,.0,hd)*step(.42,ns(Q.xy*6.+t*.8)):0.;
  float ft2=fract(t*.7),an=ring.z>0.?smoothstep(.13,.0,abs(length(rg)-ft2*1.6))*(1.-ft2)*.7:0.;
- vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12)+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*1.5);c=mix(c,fc,clamp(fm*.88+hm*.6+an,0.,1.));
-  if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*smoothstep(.4,.75,nc.r)*1.6*K.y+.2*smoothstep(.45,.85,nc.r)+hm*1.1+an*.9+smoothstep(.02,.5,fo)*.9);
+ vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12)+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*.8);c=mix(c,fc,clamp(fm*.88+hm*.6+an,0.,1.));
+  // fios e pontos, como em primeira.js
+  if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*K.y*mix(smoothstep(.38,.72,nc.r)*(.16+smoothstep(.12,.01,abs(na.r-na.a))*1.7)+smoothstep(.62,.72,na.g)*smoothstep(.3,.6,nc.r)*1.2,.42*smoothstep(.4,.75,nc.r),min(lg*1.3,1.))+.12*smoothstep(.45,.85,nc.r)+hm*1.1+an*.9+smoothstep(.02,.5,fo)*(.16+.3*nc.r+smoothstep(.12,.01,abs(na.r-na.a))*.9*(1.-lg)));
 #ifdef JEITO
  if(par>.01)c+=(c0w*2.4+vec3(.01,.05,.06))*(moonI*nightK*.5+bio*nightK+sunI*.35)*par*(1.-fm);
 #endif

@@ -124,7 +124,7 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);vec3 c=mix(body,sk*(1.-.1*sb),min(fr*(1.+mol*.18*(1.-rain)),1.));
  // debaixo da cortina a água fica cinza e picotada
  if(rl>.01)c=mix(c,mix(bot,vec3(.5,.56,.6),.6)*mix(vec3(1.),lit,.7)*(.72+.4*ns(rp*vec2(2.1,1.7)+t*3.)),rl*.6);
- vec3 rs=normalize(vec3(rf.x,max(rf.y,.0),rf.z));float ss=max(dot(rs,sd),0.),lv=1.-oc;lv*=1.-es.a;if(ss>.5&&sI*sol*lv>.001)c+=sunC*sI*sol*lv*(pow(ss,mix(420.,130.,lg))*mix(2.6,1.5,lg)+pow(ss,mix(60.,34.,lg))*.42*(1.+mol*.9)+pow(ss,12.)*.07*(1.+mol));float ms=max(dot(rs,md),0.);if(ms>.5&&moonI*lua*lv>.001)c+=vec3(.72,.82,1.)*moonI*lua*lv*(pow(ms,mix(300.,90.,lg))*1.6+pow(ms,mix(40.,16.,lg))*.36);
+ vec3 rs=normalize(vec3(rf.x,max(rf.y,.0),rf.z));float ss=max(dot(rs,sd),0.),lv=1.-oc;lv*=1.-es.a;if(ss>.5&&sI*sol*lv>.001)c+=sunC*sI*sol*lv*(pow(ss,mix(420.,130.,lg))*mix(2.6,1.5,lg)+pow(ss,mix(60.,34.,lg))*.42*(1.+mol*.9)+pow(ss,12.)*.07*(1.+mol));float ms=max(dot(rs,md),0.);if(ms>.5&&moonI*lua*lv>.001)c+=vec3(.72,.82,1.)*moonI*lua*lv*mix(1.,.12+1.25*smoothstep(.4,.72,ns(rp*vec2(5.,4.4)+vec2(t*.9,-t*.7))),km)*(pow(ms,mix(300.,90.,lg))*1.6+pow(ms,mix(40.,16.,lg))*.36);
  // luzes do porto, do navio e das boias: o risco no mar vem da posição da lâmpada, então não some quando ela sai da tela
  if(nightK>.05)for(int i=0;i<4;i++){if(lz[i].w<=0.)continue;vec3 l=lz[i].xyz-wp;float d=length(l);l/=d;
   // o risco é comprido e estreito: a ruga inclina muito o raio para cima e para baixo e quase nada para os lados
@@ -141,9 +141,10 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  if(fur>0.)fm=max(fm,fur*(.3+.6*smoothstep(.35,.75,ns(rp*vec2(.5,.43)-wo*.2)))*(.45+.55*cr)*smoothstep(.25,.6,pat));
  float hd=max(abs(q.x)-hb,max(hull.x-q.z,q.z-hull.y));float hm=0.;if(hd<.34&&q.z<hull.y+.5&&q.z>hull.x-.5)hm=smoothstep(.34,.0,hd)*step(.42,ns(rp*6.+t*.8));
  float rd=distance(wp.xz,ring.xy);float rg=ring.z>0.?smoothstep(.13,.0,abs(rd-fract(t*.7)*1.6))*(1.-fract(t*.7))*.7:0.;
- vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12)+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*1.5);c=mix(c,fc,clamp(fm*.88+hm*.6+rg,0.,1.));
+ vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12)+vec3(.05,.5,.55)*nightK*(.12*(1.-turb)+bio*.8);c=mix(c,fc,clamp(fm*.88+hm*.6+rg,0.,1.));
  // água que brilha ao ser mexida, e mar leitoso: luz própria, sem lua
- if(bio>.01)c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*smoothstep(.4,.75,ns(rp*1.7+t*.2))*1.6*k2+.2*smoothstep(.45,.85,ns(rp*.8-t*.12))+hm*1.1+rg*.9+smoothstep(.02,.5,fo)*.9);
+ // o plâncton acende em fios finos e pontos, nunca em mancha chapada: fio é onde dois ruídos se cruzam. Ao longe, onde nada disso cabe no pixel, fica a média
+ if(bio>.01){float a=ns(rp*1.7+t*.2),fio=smoothstep(.12,.01,abs(ns(rp*2.3+t*.25)-ns(rp.yx*2.1-t*.2+7.))),pt=step(.86,h2(floor(rp*10.)+.5))*smoothstep(.46,.2,length(fract(rp*10.)-.5));c+=vec3(.03,.5,.56)*bio*nightK*(smoothstep(.45,.95,cr)*k2*mix(smoothstep(.38,.72,a)*(.16+fio*1.7)+pt*smoothstep(.3,.6,a)*1.5,.42*smoothstep(.4,.75,a),min(lg*1.3,1.))+.12*smoothstep(.45,.85,ns(rp*.8-t*.12))+hm*1.1+rg*.9+smoothstep(.02,.5,fo)*(.16+.3*a+fio*.9*(1.-lg)));}
  if(par>.01)c+=(c0w*2.4+vec3(.01,.05,.06))*(moonI*nightK*.5+bio*nightK+sunI*.35)*par*(1.-fm);
  if(leite>.01)c=mix(c,vec3(.45,.66,.68)*(.8+.22*ns(rp*.12+t*.05)+.1*cr),leite*nightK*.82*(.35+.65*nv+.3*lg));
  if(nightK>0.){float ld=distance(wp,lampP);c+=vec3(1.,.72,.36)*nightK*(.5/(1.+ld*ld*.22))*(.35+fr*1.6+fm);}
