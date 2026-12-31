@@ -365,6 +365,8 @@ const PESCA=(()=>{
   else if(/estourou|salto/.test(k)){for(let i=0;i<34;i++){const t=i/33;b.set(19+Math.sin(t*9)*(1+t*5),2+t*30,L);b.set(20+Math.sin(t*9)*(1+t*5),2+t*30,L)}arco(16,34,4,0,5.2,L,1);if(k=='salto'){for(const[x,y]of[[28,26],[31,33],[8,30]]){b.line(x,y,x,y+3,'#7db8ea',2)}}}
   else if(/puida|raiz/.test(k)){const D='#d9c9a0';b.line(17,1,18,12,L,3);b.line(18,12,19,20,'#fff6dc',2);b.line(19,20,19,27,'#fff6dc',1);b.line(16,9,13,6,D,1);b.line(20,14,24,11,D,1);b.line(17,17,13,15,D,1);b.line(20,20,24,18,D,1);b.line(19,27,14,33,'#fff6dc',1);b.line(14,33,13,39,D,1);b.line(19,27,20,42,'#fff6dc',1);b.line(19,27,25,32,D,1);b.line(25,32,27,38,'#fff6dc',1);if(k=='raiz'){b.line(6,33,31,29,'#7a5a3c',3);b.line(22,30,28,37,'#7a5a3c',2);b.line(12,32,9,40,'#5f8a45',2)}}
   else if(k=='acabou'){arco(19,24,14,0,6.3,A,2);arco(19,24,7,0,6.3,'#7c8a92',2);for(let i=0;i<8;i++){const a=i*.785;b.line(19+Math.cos(a)*8,24+Math.sin(a)*8,19+Math.cos(a)*13,24+Math.sin(a)*13,'#56666e',1)}b.set(19,24,'#26323c')}
+  // pedaço de peixe com rodelas de ventosa na pele (fundo.js)
+  else if(k=='ventosa'){b.line(6,1,6,17,L,1);for(let x=0;x<30;x++){const h=x<22?10+Math.sin(x/22*3.1)*4:11-(x-22)*.9;b.line(4+x,25-h*.75,4+x,25+h,x<2?'#f2a0a0':x<4?'#d86a70':'#6f7f88',1);b.line(4+x,25+h*.3,4+x,25+h,x<2?'#f2a0a0':'#aebcc2',1)}for(const[x,y,r]of[[11,21,3.4],[19,20,3],[15,29,3.2],[24,28,2.6],[27,20,2.1]])arco(x,y,r,0,6.3,'#f3d9cf',1),b.set(x,y,'#c9606a')}
   else{b.line(23,1,23,13,L,1);arco(23,15,1.6,0,6.3,A,1);b.line(23,17,23,29,A,2);
    if(k=='abriu'){b.line(23,29,20,36,A,2);b.line(20,36,11,42,A,2);b.line(11,42,5,42,A,1);b.line(9,41,11,38,A,1)}
    else{arco(17,29,6,0,3.14,A,2);b.line(11,29,11,22,A,1);b.line(11,23,14,26,A,1)}
