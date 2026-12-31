@@ -64,7 +64,7 @@ const BRIGA=(()=>{
    // preso: segundos dentro da toca. cola: segundos grudado. torc: 0 a 1. corte: quanto o dente já comeu da linha. mais: quantos do cardume vêm atrás deste
    this.rasante=this.tFro=this.jei=0;this.rv=1;this.ent=this.preso=this.cola=this.torc=this.corte=this.pz=this.sl=this.ic=this.nt=this.pf=this.mais=0;this.casa=A?s.casa*this.fundo:this.fundo*.7;this.toca=null;this.mi=1;this.arr=s.arranque||1;this.tin=s.tinta?1+this.rnd():1e9;
    // coca: linha torcida pela manivela, de 0 a 1. bt: a batida em curso. inch: quanto a bexiga já inchou. tb e tg: volta do corpo em que está e tempo até a próxima bolha. vw: velocidade da vara na mão. rola: voltas do corpo por segundo; o miúdo gira mais depressa e faz nó num instante. tei: peixe miúdo não aprende a se apoiar. luva: a mão de luva deixa a linha ceder um pouco, e a força sobe mais devagar. cafe: o café forte da loja faz o verde render 40% mais
-   this.coca=this.inch=this.tb=this.tg=this.vw=0;this.tei=A?clamp((o.kg-.7)/.8,0,1):0;this.bt={n:0,t:.2+this.rnd()*.4,k:0,d:.12,a:0,on:0};this.luva=o.vara.luva?1/.85:1;this.rola=s.cabF*clamp(Math.pow(1.5/o.kg,.25),.6,2);this.cafe=o.cafe?1.4:1;const D=o.real||this.fundo;this.gk=s.gas?s.gas*D/(D+10):0;
+   this.coca=this.exa=this.inch=this.tb=this.tg=this.vw=0;this.tei=A?clamp((o.kg-.7)/.8,0,1):0;this.bt={n:0,t:.2+this.rnd()*.4,k:0,d:.12,a:0,on:0};this.luva=o.vara.luva?1/.85:1;this.rola=s.cabF*clamp(Math.pow(1.5/o.kg,.25),.6,2);this.cafe=o.cafe?1.4:1;const D=o.real||this.fundo;this.gk=s.gas?s.gas*D/(D+10):0;
    if(A){if(s.cardume)this.mais=Math.round(s.cardume*(.6+.8*this.rnd()));if(s.toca)this.buraco(s.toca)}}
   // a toca: a pedra ou raiz que estiver perto; sem nenhuma, um buraco no fundo do lado de fora
   buraco(m){const p=this.p,c=this.perto();if(c&&Math.hypot(c.x-p[0],c.z-p[2])<14){this.toca=[c.x,-this.fundo+.15,c.z];return}const a=Math.atan2(p[0],p[2])+(this.rnd()-.5)*1.7,d=m*(.75+.5*this.rnd());this.toca=[p[0]+Math.sin(a)*d,-this.fundo+.15,p[2]+Math.cos(a)*d]}
@@ -134,8 +134,8 @@ const BRIGA=(()=>{
    const para=A&&(this.preso||this.cola);
    if(this.cor=='v'){this.stam-=para?-h*.25/this.Tc:h*(-.12*(1+ap*this.tei)+1.5*q*(1-.85*ap))*this.cafe/this.Tc*(A&&this.plano=='roda'?.45+Math.min(.75,1.3*mais):1-.75*this.torc)*(1+.75*mais)*(1-.6*menos)*(A&&this.plano=='dispara'?.55+.1*this.g:1);this.tV+=h;this.med.v+=h}else if(q<0)this.stam+=h*(.16+.22*clamp(-q,0,1))/this.Tc*(ativo?.5:1.2)*(1+menos)*(A&&this.mi<.06?.5:1);
    this.stam=clamp(this.stam,0,1);
-   // fôlego gasto não volta inteiro: quem já foi ao fim, ou está há muito tempo na linha, só junta força para arrancadas curtas
-   if(A){this.mi=Math.min(this.mi,this.stam);this.stam=Math.min(this.stam,.3+.9*this.mi,Math.max(.3,1.15-this.t/this.Tc/9))}
+   // fôlego gasto não volta inteiro: quem já foi ao fim, ou está há muito tempo na linha, só junta força para arrancadas curtas. Passados uns 5 minutos nem isso (exa, ajuste do jogo): ele vem de lado, sem abrir as nadadeiras, e o que falta é trazer
+   if(A){this.mi=Math.min(this.mi,this.stam);this.exa=this.mi<.05?clamp((this.t-300)/200,0,1):0;this.stam=Math.min(this.stam,.3+.9*this.mi,this.exa?.3-.2*this.exa:Math.max(.3,1.15-this.t/this.Tc/9))}
    // --- o que se estraga
    // frouxa por um instante não é nada; quanto mais tempo seguido, mais o anzol dança no furo
    if(this.cor=='a'){this.tz+=h;this.sol+=sp.solta?h*sp.solta*(.3+this.tz*1.4):h*Math.min(1.7,.1+this.tz*.75)*(.8+this.sac)/(9*this.firme*sp.furo*this.fundura)*(this.preso?.12:this.cola?.35:A&&this.plano=='entregue'?.3:1)*(i.rec?1-.24*clamp(this.g-1.5,0,1):1);this.med.f+=h}else{this.tz=Math.max(0,this.tz-h*4);if(sp.solta)this.sol=Math.max(0,this.sol-h*.6)}
@@ -168,7 +168,7 @@ const BRIGA=(()=>{
     if(p[1]<0&&v[1]<0){this.ar=0;p[1]=-.05;v[1]*=.3;this.ev.push('cai');if(sp.serie&&this.stam>.2&&this.rnd()<sp.serie){this.vai('salta');this.tp=1.4}else{this.plano='descansa';this.tp=.5+this.rnd()*.8}}}
    else{if(pi=='salta'&&p[1]>-.35&&this.stam>.1){const V=(3.8+1.4*this.rnd())*(A?clamp(.72+.16*this.g,.7,1.25):1);v[1]=V*(.75+.25*this.stam);this.ar=this.arT=2*v[1]/9.8;this.ev.push('salto');if(A)this.stam-=.03+.2/this.Tc}
     if(p[1]>-.4&&pit>0&&pi!='salta')pit=0;if(p[1]<-this.fundo+.5&&pit<0)pit=0}
-   const cw=this.ar?0:(ativo?this.cd:this.cm)*(sp.pano&&v[0]*u[0]+v[1]*u[1]+v[2]*u[2]<0?1+(sp.pano-1)*this.gasta*this.tei:1),cp=Math.cos(pit),ar2=cw?.7+.85*this.m*(ativo?.3:1):0,wx=v[0]-(i.vx||0),wz=v[2]-(i.vz||0),sv=Math.hypot(wx,v[1],wz),m=this.m;
+   const cw=this.ar?0:(ativo?this.cd:this.cm*(1-.55*this.exa))*(sp.pano&&v[0]*u[0]+v[1]*u[1]+v[2]*u[2]<0?1+(sp.pano-1)*this.gasta*this.tei:1),cp=Math.cos(pit),ar2=cw?.7+.85*this.m*(ativo?.3:1):0,wx=v[0]-(i.vx||0),wz=v[2]-(i.vz||0),sv=Math.hypot(wx,v[1],wz),m=this.m;
    v[0]+=((F*Math.sin(this.psi)*cp-cw*sv*wx-ar2*wx)-T*u[0])/m*h;v[1]+=((F*Math.sin(pit)-cw*sv*v[1]*1.4-3*v[1]*(cw?1:0))-T*u[1]*(this.ar?.35:1))/m*h+ay*h;v[2]+=((F*Math.cos(this.psi)*cp-cw*sv*wz-ar2*wz)-T*u[2])/m*h;
    // sem linha puxando para cima, ele volta para a fundura de que gosta
    if(!A){if(!this.ar&&ativo&&pi!='salta')v[1]+=(-this.fundo*.7-p[1])*.12*h}else{if(!this.ar&&ativo&&!/salta|roda|toca|gruda/.test(pi))v[1]+=clamp(-this.casa*(1-this.inch)-p[1],-6,6)*.12*h;
