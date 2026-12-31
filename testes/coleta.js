@@ -16,7 +16,7 @@ ok('o covo não muda quando se olha de novo',!pior,pior);
 {const n=i=>{let t=0;for(let s=0;s<900;s++)t+=COLETA.conteudo({e:0,h:7,s:s*31+7,i,f:3,l:.7,p:0},12).length;return t/900},a=n('sardinha'),b=n('minhoca'),c=n('colher');ok('isca de cheiro rende mais: sardinha '+a.toFixed(2)+', minhoca '+b.toFixed(2)+', colher '+c.toFixed(2),a>b*1.3&&b>c)}
 {let t=[COLETA.puxa(2,.2),COLETA.puxa(40,3),COLETA.puxa(2000,40)];ok('puxar leva de 2 a 9 s',t[0]>2&&t[0]<3&&t[2]<=9&&t[1]>t[0],t.map(v=>v.toFixed(1)).join(' '))}
 // ---------- 3. Visor ----------
-for(const e of[5,6,8,11,17]){let o=0;const n=400,P={};for(let i=0;i<n;i++){const s=COLETA.passa({env:e,noite:i%2>0,f:ENVS[e].m,prof:e==6});if(!s){P.nada=1;continue}if(s.modo=='observar'){o++;P[s.id]=1}}ok('visor em '+ENVS[e].id+': '+Math.round(o/n*100)+'% são bichos de só olhar',o/n>.12&&o/n<.5&&!P.nada,Object.keys(P).join(', '))}
+for(const e of[5,6,8,11,17]){let o=0;const n=4000,P={};for(let i=0;i<n;i++){const s=COLETA.passa({env:e,noite:i%2>0,f:ENVS[e].m,prof:e==6});if(!s){P.nada=1;continue}if(s.modo=='observar'){o++;P[s.id]=1}}ok('visor em '+ENVS[e].id+': '+Math.round(o/n*100)+'% são bichos de só olhar',o/n>.12&&o/n<.5&&!P.nada,Object.keys(P).join(', '))}
 // ---------- 4. Save ----------
 {const s=x=>{const o={balde:[],...x};COLETA.conserta(o,SP);return o},b={e:0,x:1,z:2,h:3,s:4,f:5,i:'sardinha',l:.6,p:0};
  ok('covo bom fica',s({covo:{...b}}).covo!==null);ok('covo estragado sai',[null,5,'x',{},{...b,x:NaN},{...b,e:99},{...b,e:1.5},{...b,h:null}].every(c=>s({covo:c}).covo===null));ok('isca desconhecida vira minhoca',s({covo:{...b,i:'zzz'}}).covo.i=='minhoca'&&!!BAITS.minhoca);

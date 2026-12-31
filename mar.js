@@ -48,11 +48,12 @@ const MAR=(()=>{
  // A corrente do jogo é fraca, para dar para remar (0,2 m/s; a de verdade passa de 1 m/s). A onda sente COR vezes mais, e mais ainda na boca da baía. Ajuste do jogo
  const COR=2,BOCA=1.6;
  // fora: {h, t, d, k} ondulação que uma tempestade distante manda; k de 0 a 1
+ // fora.m: altura do mar inteiro, vento e ondulação juntos (mar escolhido na tempestade livre). O vento faz a parte dele e a ondulação completa; em água abrigada chega o que o lugar deixa entrar
  // temp: {h, t, d} ondulação das tempestades que andam no mundo (temporal.js), em mar aberto. fora também pode trazer h2, t2 e d2 (mar cruzado das cenas)
  // o: {lug, ponto, U, D (de onde vem), mare [vx,vz] em m/s, boca: na saída da baía, abre: quanto da ondulação de fora entra até aqui (0 a 1), no: quanto o norte do mapa gira em relação ao rumo 0 de costume, ruido}
- function step(dt,o){const[,ond,te0]=LUG[o.lug]||LUG.baia,U=Math.max(o.U,.3),te=o.temp,perto=te&&te.k>.2&&ond>.4;
+ function step(dt,o){const[,ond,te0]=LUG[o.lug]||LUG.baia,U=Math.max(o.U,.3),te=o.temp,M=o.fora&&o.fora.k>.01&&o.fora.m||0,perto=te&&te.k>.2&&ond>.4;
   // tempestade grande por cima de lugar aberto: a onda do vento passa do teto de costume e a de fora entra quase inteira, até os recifes
-  const teto=perto?Math.max(te0,Math.min(4.6,.19*U)):te0;
+  const teto=M?Math.min(M*.9,Math.max(te0,M)):perto?Math.max(te0,Math.min(4.6,.19*U)):te0;
   // na água em que a onda passaria do teto do lugar, vale a pista que dá esse teto: altura e período continuam combinando
   const F=Math.min(util(o.D,o.lug,o.ponto),(teto*g/.0016)**2/(g*U*U)),[H,T]=pleno(U,F);
   // cresce em meio minuto e leva uns dois para baixar
@@ -60,8 +61,8 @@ const MAR=(()=>{
   const cor=o.mare||[0,0],c=-(Math.sin(m.D)*cor[0]+Math.cos(m.D)*cor[1])*COR*(o.boca?BOCA:1);m.c+=(c-m.c)*Math.min(1,dt/12);
   const r=corre(m.H0,m.T0,m.c);m.H=r[0];m.T=Math.max(.9,r[1]);m.qb=sv(.75,1.2,r[2]);
   // ondulação: nasce em tempestades longe daqui, muda em dias e não liga para o vento local
-  const n=o.ruido,alt=(o.abre===undefined?ond*(o.boca?4:1):.6*o.abre)*lim(1.15+.9*n(21,52)+.35*n(22,15),.15,2.6);const F2=o.fora&&o.fora.k>.01?o.fora:null,q=F2?F2.k:0,hf=F2?F2.h*F2.k*(o.abre===undefined?1:o.abre):0,pt=9+2.6*n(23,47),pd=-.3+(o.no||0)+1*n(24,60);
-  m.h=k(m.h,Math.hypot(alt,hf),20,20);m.t=k(m.t,F2?pt+(F2.t-pt)*q:pt,30,30);m.d+=volta((F2?pd+volta(F2.d-pd)*q:pd)-m.d)*(1-Math.exp(-dt/40));
+  const n=o.ruido,alt=(o.abre===undefined?ond*(o.boca?4:1):.6*o.abre)*lim(1.15+.9*n(21,52)+.35*n(22,15),.15,2.6);const F2=o.fora&&o.fora.k>.01?o.fora:null,q=F2?F2.k:0,hf=F2?(M?Math.sqrt(Math.max(M*M*.12,M*M-m.H*m.H)):F2.h)*F2.k*(o.abre===undefined?1:o.abre):0,pt=9+2.6*n(23,47),pd=-.3+(o.no||0)+1*n(24,60);
+  m.h=k(m.h,M?hf:Math.hypot(alt,hf),20,20);m.t=k(m.t,F2?pt+(F2.t-pt)*q:pt,30,30);m.d+=volta((F2?pd+volta(F2.d-pd)*q:pd)-m.d)*(1-Math.exp(-dt/40));
   // a segunda ondulação chega de outro lado. Entra até aqui na mesma medida da primeira
   const ab=o.abre===undefined?Math.min(1,ond*(o.boca?4:1)):o.abre,hc=F2&&F2.h2?F2.h2*q*ab:0,ht=te&&te.h?te.h*(ond>.4&&o.abre===undefined?Math.max(ab,.55+.35*te.k):ab):0,c2=hc>ht;if(m.h2<.03){m.t2=c2?F2.t2:te&&te.t||11;m.d2=c2?F2.d2:te?te.d:0}
   const X=c2?hc:ht;m.h2=k(m.h2,X>.02?X:0,20,26);if(m.h2<.004)m.h2=0;if(X>.02){m.t2=k(m.t2,c2?F2.t2:te.t,30,30);m.d2+=volta((c2?F2.d2:te.d)-m.d2)*(1-Math.exp(-dt/40))}

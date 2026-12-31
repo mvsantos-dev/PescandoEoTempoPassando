@@ -19,7 +19,7 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 | 12 | Exploração, sonar, naufrágios e mistério | `docs/exploracao-e-misterio.md` e o resumo abaixo | pronto; os sons das cenas ninguém ouviu ainda |
 | 13 | Vida a bordo | `docs/vida-a-bordo.md` e o resumo abaixo | pronto; ninguém ouviu nem jogou em TV ou celular de verdade |
 | 14 | Lições de 14 jogos: o que elas mudam nas etapas 7 a 13 e os quatro experimentos | `docs/estudo-de-14-jogos.md` e o resumo abaixo | pronto; falta gente jogar o roteiro de `docs/teste-experimentos.md` |
-| 15 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | no fim |
+| 15 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | pronto; os 28 testes passam e cada acontecimento foi montado em todos os lugares dele |
 
 ## Etapa 7: a espera, a fisgada e a briga
 

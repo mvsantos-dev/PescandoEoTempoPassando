@@ -85,3 +85,5 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Vida a bordo: dormir pula as horas até a escolhida e dá ao peixe o mesmo frescor de esperar acordado.
 - Vida a bordo: na traineira e no navio dá para pilotar de dentro da cabine. No convés continua o leme portátil, que é invenção do jogo.
 - Vida a bordo: a tela inicial mostra o barco e o lugar onde a pessoa parou, na luz daquela hora.
+- Tempestade livre: o número da tela é a altura do mar inteiro, vento e ondulação juntos, e o mar já começa formado. Dentro da baía chega só a parte que a ilha e os baixios deixam passar, e a tela avisa.
+- Navio passando na baía: ele só entra por uma reta de canal fundo que existe no mapa, a 55 m ou mais do barco, vindo de onde a pessoa não está olhando. Onde não há canal ele não aparece.

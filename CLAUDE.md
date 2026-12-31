@@ -206,6 +206,8 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Conforto: `S.sway` (balanço), `S.hor` (horizonte firme) e `S.trem` (tremor da vara) mexem só no desenho. `S.susto` limita o volume dos sustos.
 
 ## Encontros, boletim e sessões à parte
+- Na tempestade livre a altura escolhida é a do mar inteiro (`mar.tudo`, que vira `fora.m` em `mar.js`). Nas cenas prontas `h` é só a ondulação e o vento soma por cima.
+- Mudou um acontecimento? Confira que ele se monta em cada lugar de `onde`: `CENAS.agora(id)` devolve a cena, e ela some das `CENAS.ativas` no passo seguinte se não achou espaço (`o.nao`). Falha calada não dá erro.
 - Sessão à parte (cena pronta, tempestade livre, expedição): `BOLETIM.sai({...})` troca o `S` por uma cópia, liga `G.prova` (nada é gravado) e `BOLETIM.volta()` devolve o save como estava. Nela `G.relogio` manda na hora das tempestades, `G.lento` freia o sol e `G.remoto` põe a câmera no veículo sem gente.
 - Ver um: `?encontro=rajada-na-baia`, `?cena=susto` (ou `onda`, `baleia`, `furacao`, `eco`), com `&regiao= &barco= &hora= &semente=`.
 - A agenda (`S.enc`) conta segundos jogados, não relógio de verdade. Encontro severo só com contrato ou mar escolhido pela pessoa. Depois de uma emergência, 10 minutos de folga contados do fim dela.

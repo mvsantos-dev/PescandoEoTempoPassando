@@ -48,7 +48,7 @@ const ENCONTROS=(()=>{
  // linha de ondas quebrando num banco: a mesma cena que já existe, usada como pedaço de outra
  const parte=(o,id,i,...a)=>{const q=CENAS.C[id];if(typeof i=='number')q.f[i]&&q.f[i](o);else q[i]&&q[i](o,...a);if(o.nao){o.nao=0;return false}return true};
  // fora da baía há ilha e gelo: se o lugar pedido ou o caminho de 80 s não for água, procura o mais perto que seja
- const barcoDe=(o,az,d,h,v,q={})=>{if(!MARGEM.on)for(let k=0;k<80;k++){const a=az+(k%2?-1:1)*k*.03,e=d*(1-(k%3)*.12);if([0,20,40,60,80].every(t=>agua(Math.sin(a)*e+Math.sin(h)*v*t,Math.cos(a)*e+Math.cos(h)*v*t,2))){az=a;d=e;break}}return K().coisa(o,'barco',OFF.x+Math.sin(az)*d,OFF.z+Math.cos(az)*d,{g:h,vx:Math.sin(h)*v,vz:Math.cos(h)*v,vg:0,luz:[{p:[0,3,0],f:9,c:[1,.86,.6]}],...q})};
+ const barcoDe=(o,az,d,h,v,q={})=>{const{agua}=K();if(!MARGEM.on)for(let k=0;k<80;k++){const a=az+(k%2?-1:1)*k*.03,e=d*(1-(k%3)*.12);if([0,20,40,60,80].every(t=>agua(Math.sin(a)*e+Math.sin(h)*v*t,Math.cos(a)*e+Math.cos(h)*v*t,2))){az=a;d=e;break}}return K().coisa(o,'barco',OFF.x+Math.sin(az)*d,OFF.z+Math.cos(az)*d,{g:h,vx:Math.sin(h)*v,vz:Math.cos(h)*v,vg:0,luz:[{p:[0,3,0],f:9,c:[1,.86,.6]}],...q})};
  // o que está solto no barco pode ser amarrado: menos coisa escorrega e o equipamento chega inteiro
  const ja=()=>CLIMA.e?CLIMA.e.t:0;
 
