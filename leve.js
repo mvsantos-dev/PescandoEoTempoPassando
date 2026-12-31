@@ -53,7 +53,7 @@ void main(){vec2 p=a.xy;float r=distance(p,cp.xz),h2=e.w*2.55;float s0=dot(v_sw0
  vec3 wp=vec3(p.x+d.x,ow.x+d.y+(v_sw0.z*sin(s0)+v_sw1.z*sin(s1)+v_sw2.z*sin(s2)+l2.z)*h2,p.y+d.z);gl_Position=proj(wp);
  vec3 vc=cp-wp;V=vec4(vc/max(length(vc),.01),v_cort.w*smoothstep(v_cort.z-25.,v_cort.z+45.,dot(p,v_cort.xy)));
  // o que é menor que um pixel vira brilho (ver a conta em primeira.js). E: borda da mancha, quanto disso, inclinação das rugas e espuma ao longe
- float pg=r*r*v_pix/max(cp.y-wp.y+.4,.7),c0=.12+.88/sqrt(1.+pg*pg/(v_LL.x*v_LL.x*.016)),c1=.1+.9/sqrt(1.+pg*pg/(v_LL.y*v_LL.y*.05));E=vec4(v_nod.w>.01?clamp(length(p-v_nod.xy)-v_nod.z,-60.,60.):60.,1.-exp(-pg*.22),sqrt((.003+.00512*min(v_wind,30.))*(1.-.5*k1*c0-.42*k2*c1)),k1);
+ float pg=r*r*v_pix/max(cp.y-wp.y+.4,.7),c0=.12+.88/sqrt(1.+pg*pg/(v_LL.x*v_LL.x*.016)),c1=.1+.9/sqrt(1.+pg*pg/(v_LL.y*v_LL.y*.05));E=vec4(v_nod.w>.01?clamp(length(p-v_nod.xy)-v_nod.z,-200.,60.):60.,1.-exp(-pg*.22),sqrt((.003+.00512*min(v_wind,30.))*(1.-.5*k1*c0-.42*k2*c1)),k1);
  K=vec4(k1*c0,k2*c1,exp(-r/26.),clamp(1.-exp(-r/(1500./(1.+v_fog*42.+v_rain*7.))),0.,1.));float ld=distance(wp,v_lampP);
  M=vec4((v_sw0.xy*v_sw0.z*cos(s0)+v_sw1.xy*v_sw1.z*cos(s1)+v_sw2.xy*v_sw2.z*cos(s2)+l2.xy)*k1*h2+ow.yz*k1,.5/(1.+ld*ld*.22),sombra(p));
  vec3 q=(wp-v_bp)*v_Rb;Q=vec4(clamp(q.xz,-50.,50.),wp.y,max(e.z,ow.w));rg=clamp(wp.xz-v_ring.xy,-9.,9.);
@@ -73,7 +73,7 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  float ea=0.;if(esm>.5){vec2 fc=gl_FragCoord.xy*esR,f=normalize(-v.xz+1e-3);vec4 e=texture2D(esT,fc);float k=e.a>.01?max(0.,1.-.03/(gl_FragCoord.w*(1./e.a-1.)+1e-3)):.8;e=texture2D(esT,clamp(fc-vec2(dot(s,vec2(f.y,-f.x))*nv,dot(s,f)+(by(gl_FragCoord.xy)-.5)*sg)*esk*k,0.,1.));ea=step(.01,e.a)*step(.97,(1./max(e.a,.01)-1.)*gl_FragCoord.w/.03);sk=mix(sk,e.rgb*(1.+nightK*1.6*smoothstep(.55,.9,max(e.r,e.g))),ea);}
  // no vale, a crista vizinha tapa o céu baixo e o Sol. Conta aproximada: altura que falta para passar por cima da próxima crista
  float oc=hs>.15&&onl>0.?clamp((hs*.38-Q.z-rf.y/max(length(rf.xz),.05)*onl*.35)/(hs*.4+.02),0.,1.)*.7*E.w:0.;
- float cr=clamp(Q.z/max(hs,.12)*.75+.42,0.,1.),dl=dot(lit,vec3(.333)),bor=0.,nm=0.;vec3 c0w=w0,c1w=w1;if(nod.w>.01){float z=E.x+(na.g-.5)*9.+(gp-.5)*22.;nm=(1.-smoothstep(-2.5,2.5,z))*nod.w;c0w=mix(c0w,nco.rgb*1.25+.02,nm);c1w=mix(c1w,nco.rgb*.72,nm);z=clamp(z,-9.,9.);bor=nco.a*nod.w*exp(-z*z*.05);}
+ float cr=clamp(Q.z/max(hs,.12)*.75+.42,0.,1.),dl=dot(lit,vec3(.333)),bor=0.,nm=0.;vec3 c0w=w0,c1w=w1;if(nod.w>.01){float z=E.x+(na.g-.5)*9.+(gp-.5)*22.;nm=(1.-smoothstep(-2.5,2.5,z))*nod.w;if(nco.a<0.)nm*=.34+.3*smoothstep(19.,25.,-z)+.36*smoothstep(44.,50.,-z)-.3*smoothstep(76.,84.,-z)-.2*smoothstep(130.,142.,-z);c0w=mix(c0w,nco.rgb*1.25+.02,nm);c1w=mix(c1w,nco.rgb*.72,nm);z=clamp(z,-9.,9.);bor=abs(nco.a)*nod.w*exp(-z*z*.05);}
   vec3 body=mix(c1w,c0w,cr*.62+.1+.16*nv*nv)*mix(lit,vec3(dl),.3)*(.5+.42*max(dot(n,normalize(sd+vec3(0,.6,0))),0.)*(.35+.65*sI));
  float back=pow(clamp(dot(normalize(-v.xz+1e-3),normalize(sd.xz+1e-3)),0.,1.),3.);body+=c0w*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
   float fo=max(A.z*E.w+B.z*.55*K.y,bor*.62*(.4+na.r));if(Q.w>.01)fo=max(fo,Q.w*(.22+.6*smoothstep(-.05,.45,Q.z/(max(hs,.05)*max(lo.x,.2)))));body=mix(body,(c0w*1.35+.05)*mix(lit,vec3(dl),.4),smoothstep(.04,.75,fo)*.42*(1.-turb*.4)*(.4+.6*K.y));

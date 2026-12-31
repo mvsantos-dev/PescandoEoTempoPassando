@@ -82,7 +82,7 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  if(es.a>.01)sk=mix(sk,es.rgb/es.a,es.a);
  float bor=0.,cr=clamp(hh/max(hs,.12)*.75+.42,0.,1.);float dl=dot(lit,vec3(.333)),nm=0.;vec3 c0w=w0,c1w=w1;
  // mancha com borda: encontro de águas, maré vermelha, ressurgência
- if(nod.w>.01){float z=nq+(ns(rp*.06)-.5)*16.+(ns(rp*.4)-.5)*3.;nm=(1.-smoothstep(-2.5,2.5,z))*nod.w;c0w=mix(c0w,nco.rgb*1.25+.02,nm);c1w=mix(c1w,nco.rgb*.72,nm);bor=nco.a*nod.w*exp(-z*z*.05);}
+ if(nod.w>.01){float z=nq+(ns(rp*.06)-.5)*16.+(ns(rp*.4)-.5)*3.;nm=(1.-smoothstep(-2.5,2.5,z))*nod.w;if(nco.a<0.)nm*=.34+.3*smoothstep(19.,25.,-z)+.36*smoothstep(44.,50.,-z)-.3*smoothstep(76.,84.,-z)-.2*smoothstep(130.,142.,-z);c0w=mix(c0w,nco.rgb*1.25+.02,nm);c1w=mix(c1w,nco.rgb*.72,nm);bor=abs(nco.a)*nod.w*exp(-z*z*.05);}
  vec3 body=mix(c1w,c0w,cr*.62+.1+.16*nv*nv)*mix(lit,vec3(dl),.3)*(.5+.42*max(dot(n,normalize(sd+vec3(0,.6,0))),0.)*(.35+.65*sI));
  // luz do sol atravessando a crista, como em mares estilizados
  float back=pow(clamp(dot(normalize(vec2(-v.x,-v.z)),normalize(sd.xz+1e-4)),0.,1.),3.);body+=c0w*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
