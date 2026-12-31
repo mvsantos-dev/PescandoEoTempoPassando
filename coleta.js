@@ -6,15 +6,29 @@ const COLETA=(()=>{
  // número de 0 a 1 que só depende da semente e da conta: abrir o covo duas vezes dá o mesmo bicho
  const sor=(s,n)=>{let t=Math.imul(s^n*374761393,668265263)|0;t=Math.imul(t^t>>>13,1274126177);return((t^t>>>16)>>>0)/4294967296};
  const noite=h=>{h=((h%24)+24)%24;return h>18.5||h<5.5};
- // quem está ali para cada jeito de pegar. fundo: metros; prof: tem o equipamento de mar profundo
- const quem=(modo,o)=>ESPECIES.naAgua({env:o.env,noite:o.noite,fundo:o.prof,modos:[modo],lamina:o.f});
+ // de 0 (dia claro) a 1 (noite): escurece das 17 às 19 h e clareia das 5 às 7 h. É na beira da noite que os bichos de toca saem
+ const escuro=h=>{h=((h%24)+24)%24;return h<12?Math.min(1,Math.max(0,(7-h)/2)):Math.min(1,Math.max(0,(h-17)/2))};
+ // Quem mais entra no covo, por lugar: [espécie, peso]. A tabela de especies.js só guarda o lugar principal de cada bicho.
+ // Lido em fonte: Callinectes danae da Paraíba ao Rio Grande do Sul, até 75 m (Naturalis); Panulirus laevicauda até Santa Catarina, de 0 a 53 m (Plazi, SeaLifeBase); Bathynomus giganteus em covo com isca
+ // no talude do Sul, de 250 a 700 m (Soto e Mincarone, 2001); merluza-negra em covo na Geórgia do Sul, com menos captura que no espinhel (Agnew e outros, 2001). Lago, rio e peixe-gelo: estimado
+ const TOCA={2:[['lambari',58],['tilapia',34],['cascudo',34],['traira',18]],3:[['piranha',50],['pacu',30]],5:[['bathynomus-giganteus',11]],7:[['siri',12],['panulirus-laevicauda',14]],16:[['chaenocephalus-aceratus',14],['dissostichus-eleginoides',6]]},
+  // quanto cada um anda de dia em relação à noite. Lagosta: 7 vistas de dia contra 16 à noite, em Abrolhos. Siri: mais à noite em São Vicente (Nauplius, 2020), sem número aqui. Polvo: fica na toca de dia, mas sai para a isca
+  // (os 8 de um ensaio feito de manhã pegaram a isca, em 12 minutos na média; Scientia Marina 85) e usa o próprio covo de toca. Fora a lagosta, os números são ajuste do jogo
+  DEDIA=sp=>/^(panulirus|palinurus|jasus|homarus)/.test(sp.id)?.44:sp.c=='n'?.4:/^(siri|callinectes)/.test(sp.id)?.7:1,
+  FUNIL=.4,BOCA=12;                                               // o que passa na boca do covo: do peixe, só o pequeno (q); de qualquer bicho, até 12 kg. Ajuste do jogo
+ // quem está ali para cada jeito de pegar. fundo: metros; prof: tem o equipamento de mar profundo; esc: quanto está escuro (só o covo)
+ function quem(modo,o){if(modo!='armadilha')return ESPECIES.naAgua({env:o.env,noite:o.noite,fundo:o.prof,modos:[modo],lamina:o.f});
+  const k=o.esc??(o.noite===false?0:1),L=ESPECIES.naAgua({env:o.env,fundo:o.prof,modos:[modo],lamina:o.f}),T=(TOCA[o.env]||[]).map(([i,w])=>[SP[i],w]).filter(([p])=>!L.some(l=>l[0]==p));return[...L,...T].map(([p,w])=>[p,w*(DEDIA(p)+(1-DEDIA(p))*k)])}
+ // o tamanho que cabe: peixe de vara só entra pequeno
+ const cabe=(sp,q)=>{if(sp.modo=='pesca')q*=FUNIL;while(q>.01&&ESPECIES.peso(sp,q)>BOCA)q*=.85;return+q.toFixed(3)};
  // o que entrou no covo até agora: a cada hora do jogo, uma chance. De noite entram mais: quase todos saem da toca no escuro
- function conteudo(c,agora){const l=[],n=Math.min(DIA,Math.floor(agora-c.h));for(let k=1;k<=n&&l.length<MAX;k++){const h=c.h+k,no=noite(h),L=quem('armadilha',{env:c.e,noite:no,prof:c.p,f:Math.max(c.f,3)});if(!L.length)continue;
-   if(sor(c.s,k*3)>.3*(ISCA[c.i]??.6)*(.55+.75*(c.l??.6))*(no?1.45:.75))continue;const v=sor(c.s,k*3+1),t=sor(c.s,k*3+2);l.push({id:ESPECIES.escolhe(L,()=>v).id,q:+Math.pow(t,1.7).toFixed(3)})}return l}
+ function conteudo(c,agora){const l=[],n=Math.min(DIA,Math.floor(agora-c.h));for(let k=1;k<=n&&l.length<MAX;k++){const h=c.h+k,esc=escuro(h),L=quem('armadilha',{env:c.e,esc,prof:c.p,f:Math.max(c.f,3)});if(!L.length)continue;
+   if(sor(c.s,k*3)>.3*(ISCA[c.i]??.6)*(.55+.75*(c.l??.6))*(.75+.7*esc))continue;const v=sor(c.s,k*3+1),t=sor(c.s,k*3+2),sp=ESPECIES.escolhe(L,()=>v);l.push({id:sp.id,q:cabe(sp,Math.pow(t,1.7))})}return l}
  // quanto demora para puxar: fundo e peso. Mais de 60 m, o guincho do barco grande ajuda
  const puxa=(f,kg)=>Math.min(9,2.2+Math.min(f,60)/12+kg*.12);
- // o covo trabalha sozinho, por isso o bicho dele vale menos, e nunca mais do que se paga no lugar. Ajuste do jogo
- const valor=(sp,env)=>Math.min(sp.v,ENVS[env].v)*.7;
+ // o covo trabalha sozinho, por isso o bicho dele vale menos, nunca mais do que se paga no lugar e nunca mais que TETO de um peixe médio dali (ECON.ref): sem isso, no Ártico, puxar o covo a cada minuto rendia 5 vezes a pesca.
+ // Peixe que entra é pequeno: vale no máximo como um incomum. Ajuste do jogo
+ const TETO=.4,valor=(sp,env)=>Math.min(Math.min(sp.v,ENVS[env].v)*.7*(sp.modo=='pesca'?Math.min(1,2/RMUL[sp.r]):1),ECON.ref(env)*TETO/RMUL[sp.r]);
  // Catação: só na maré baixa e encostado. Cada pedra dá 3 por dia do jogo
  const POR=3;
  // Visor: de quanto em quanto tempo passa um bicho e quem é. Os de só olhar aparecem bem mais do que na natureza, senão ninguém os veria
@@ -23,14 +37,16 @@ const COLETA=(()=>{
  // ---------- Tela ----------
  const REACH=2.7,CORDA=[45,45,130,520,2600],LONGE=[0,60,240,900,3000];// CORDA: metros de cabo que cada barco leva
  let ob=null,des=null,M=null,bancos=[],bx=1e9,bz=1e9,bt=0,mt=0,alvo=null;
- const agora=()=>CLIMA.agora,prof=()=>has('fundo'),fundo=()=>MARGEM.on?Math.max(0,MARGEM.fundo(0,0)):S.env==1?Math.max(1,PESCA.fundo(0,0)):E.m;
+ const agora=()=>CLIMA.agora,prof=()=>has('fundo'),
+  // fora da baía vale o fundo do cenário: perto da ilha é mais raso, e a corda curta alcança
+  cena=()=>typeof CENARIO!='undefined'?CENARIO.fundo(OFF.x,OFF.z):null,fundo=()=>{if(MARGEM.on)return Math.max(0,MARGEM.fundo(0,0));if(S.env==1)return Math.max(1,PESCA.fundo(0,0));const f=cena();return f==null?E.m:Math.max(0,f+(tide.h||0))};
  const ocupa=()=>!!ob;
  // ponto no costado, virado para (x,z), nos eixos do barco: ali a corda sobe
  function borda(x,z){const b=B3[S.boat],h=FP.st.yaw,c=Math.cos(h),s=Math.sin(h),lx=x*c-z*s,lz=x*s+z*c,e=b.eye[2];let k=.2;for(;k<30;k+=.08){const X=lx-0,n=Math.hypot(X,lz-e)||1,px=X/n*k,pz=e+(lz-e)/n*k;if(pz>b.zf-.05||pz<b.za+.05||Math.abs(px)>hbf(b,clamp(pz,b.za,b.zf)))return[px+X/n*.22,shf(b,clamp(pz,b.za,b.zf)),pz+(lz-e)/n*.22]}return[b.b+.2,b.s0,e]}
  const doCasco=(x,z)=>{const p=borda(x,z),w=FP.casco([p[0],0,p[2]]);return Math.max(0,Math.hypot(x,z)-Math.hypot(w[0],w[2]))};
  // ---------- Covo ----------
  const temIsca=()=>S.bait=='minhoca'||S.baits[S.bait]>0;
- function porque(){if(!has('covo'))return'Compre um covo na loja, em Itens.';if(S.covo)return'O covo já está na água.';if(G.st!='idle')return'Recolha a linha antes.';const f=fundo();if(f<.7)return'Raso demais: o covo ficaria no seco.';if(f>CORDA[S.boat])return'A corda não chega neste fundo com este barco.';return''}
+ function porque(){if(!has('covo'))return'Compre um covo na loja, em Itens.';if(S.covo)return'O covo já está na água.';if(G.st!='idle')return'Recolha a linha antes.';const f=fundo();if(f<.7)return'Raso demais: o covo ficaria no seco.';if(f>CORDA[S.boat])return'A corda deste barco não chega neste fundo'+(cena()==null?'.':': perto da pedra é mais raso.');return''}
  function larga(){const w=porque();if(w){toast(w);return}let a=FP.ok?Math.atan2(Math.sin(FP.look.y),Math.cos(FP.look.y)):0;if(Math.abs(a)<1)a=a>.05?1.1:-1.1;a+=FP.ok?FP.st.yaw:0;const p=FP.ok?FP.casco(borda(Math.sin(a)*9,Math.cos(a)*9)):[2,0,2],l=MARGEM.on?MARGEM.lugar(0,0):{mangue:0,pedra:0},q=MARGEM.on?0:LUGAR.coisas.reduce((m,c)=>Math.max(m,1-clamp((Math.hypot(c.x-OFF.x,c.z-OFF.z)-4)/16,0,1)),0);
   let x=p[0],z=p[2];{const n=Math.hypot(x,z)||1;x+=x/n*.7;z+=z/n*.7}S.covo={e:S.env,x:OFF.x+x,z:OFF.z+z,h:agora(),s:Math.random()*2147483647|0,i:S.bait,f:+Math.min(fundo(),9999).toFixed(1),l:+(.4+.6*Math.max(l.mangue,l.pedra,q)).toFixed(2),p:prof()?1:0};
   useBait();if(FP.ok){SIN.anel(S.covo.x,S.covo.z,1.5,1.7,.9);for(let i=0;i<16;i++)FP.pinga([x+rnd(-.3,.3),.1,z+rnd(-.3,.3)],[rnd(-1,1),rnd(1.4,3),rnd(-1,1)],rnd(.5,.9))}SND.agua(.9);SND.plop();tiraDoConves();
@@ -119,11 +135,11 @@ const COLETA=(()=>{
  // ---------- Linhas no painel de iscas ----------
  const ondeEsta=()=>{const c=S.covo;if(c.e!=S.env)return'em '+ENVS[c.e].n;const x=c.x-OFF.x,z=c.z-OFF.z,d=Math.hypot(x,z);return d<12?'bem aqui':'a '+fmt(Math.round(d/10)*10||10)+' m, para '+['o norte','o nordeste','o leste','o sudeste','o sul','o sudoeste','o oeste','o noroeste'][((Math.round(Math.atan2(x,z)/.7854)%8)+8)%8]};
  const BUSCA=40;function linhas(){if(has('covo')){if(S.covo){const h=Math.max(0,Math.floor(agora()-S.covo.h)),perto=covoAqui()&&(!fpOn()||doCasco(S.covo.x-OFF.x,S.covo.z-OFF.z)<REACH);row(show(icon('covo'),4),'<b>Covo na água</b><p>Está '+ondeEsta()+', há '+(h<1?'menos de uma hora':h==1?'uma hora':h+' horas')+'. Isca: '+BAITS[S.covo.i].n.toLowerCase()+'.</p>',perto?'Puxar':'Mandar buscar vazio, '+BUSCA,()=>{if(perto){close_();puxaCovo()}else if(S.coins>=BUSCA){S.coins-=BUSCA;S.covo=null;SND.coin();save();render()}},!perto&&S.coins<BUSCA,false,perto)}
-   else{const w=porque();row(show(icon('covo'),4),'<b>Covo</b><p>'+(w||'Pega caranguejo, siri, lagosta e polvo. Leva a isca em uso e trabalha sozinho; à noite rende mais.')+'</p>','Largar aqui',()=>{close_();larga()},!!w,false,!w)}}
+   else{const w=porque();row(show(icon('covo'),4),'<b>Covo</b><p>'+(w||(S.env==2||S.env==3?'Aqui entra peixe pequeno de fundo.':'Pega caranguejo, siri, lagosta e polvo.')+' Leva a isca em uso e trabalha sozinho; à noite rende mais.')+'</p>','Largar aqui',()=>{close_();larga()},!!w,false,!w)}}
   if(has('visor'))row(show(icon('visor'),4),'<b>Visor de fundo</b><p>Olhe o que nada embaixo do barco.</p>','Olhar',()=>{SND.click();G.modal='visor';render()},false,false)}
  // save: o que não for do formato certo sai; bicho que ficou no meio do caminho vai para o balde
  function conserta(s,sp){const c=s.covo;if(!c||typeof c!='object'||![c.x,c.z,c.h,c.s,c.f].every(Number.isFinite)||!(c.e>=0&&c.e<ENVS.length&&c.e%1==0))s.covo=null;else{if(!BAITS[c.i])c.i='minhoca';if(!isFinite(c.l))c.l=.6}
   if(!s.cata||typeof s.cata!='object'||Array.isArray(s.cata))s.cata={};for(const k in s.cata)if(!Array.isArray(s.cata[k])||!s.cata[k].every(Number.isFinite))delete s.cata[k];
   if(Array.isArray(s.pote))for(const b of s.pote)if(b&&sp[b.id]&&isFinite(b.kg)&&b.kg>0)s.balde.push({id:b.id,q:+b.q||0,sh:false,kg:b.kg,p:b.p>0?b.p:1});s.pote=null}
- return{ISCA,MAX,DIA,POR,sor,noite,quem,conteudo,valor,puxa,passa,conserta,larga,puxaCovo,alvos,usa,quadro,desenha,tela,painel,visor,linhas,fecha,malhaItem,cachos,porque,seco,get ocupa(){return ocupa()},get V(){return V}}})();
+ return{ISCA,MAX,DIA,POR,CORDA,TOCA,TETO,sor,noite,escuro,quem,conteudo,valor,puxa,passa,conserta,larga,puxaCovo,alvos,usa,quadro,desenha,tela,painel,visor,linhas,fecha,malhaItem,cachos,porque,seco,get ocupa(){return ocupa()},get V(){return V}}})();
 if(typeof module!='undefined')module.exports=COLETA;
