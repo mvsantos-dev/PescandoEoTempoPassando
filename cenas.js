@@ -306,7 +306,7 @@ const CENAS=(()=>{
   // quanto o lugar inteiro morde mais ou menos, e quanto cada espécie pesa no sorteio
   fome(){if(!D)return 1;let k=1;for(const e of D.ativos){const p=e.d.pesca;k*=Array.isArray(p.k)?p.k[e.i]:p.k}return clamp(k,.05,1.9)},peixe:sp=>{let k=1;if(D)for(const e of D.ativos){const p=e.d.pesca;if(p.so&&e.i<4&&p.so(sp))k*=1+(p.x-1)*[.35,.7,1,.6][e.i]}return k},
   // perto do cardume morde mais; na alga e na rede a isca enrosca. x e z a partir do barco
-  isca(x,z){const X=x+OFF.x,Z=z+OFF.z;let k=1,galho=0;for(const o of V){if(o.q.enrosca)galho=Math.max(galho,o.q.enrosca(o,X,Z));if(/cardume|sardinha|aves/.test(o.id)&&o.x!==undefined&&Math.hypot(o.x-X,o.z-Z)<9)k=1.7}return{k,galho}},
+  isca(x,z){const X=x+OFF.x,Z=z+OFF.z;let k=1,galho=0;for(const o of V){if(o.q.enrosca)galho=Math.max(galho,o.q.enrosca(o,X,Z));if(o.q.isca)k*=o.q.isca(o,X,Z);if(/cardume|sardinha|aves/.test(o.id)&&o.x!==undefined&&Math.hypot(o.x-X,o.z-Z)<9)k=1.7}return{k,galho}},
   alvos(){const l=[];for(const o of V)if(o.q.alvo){const a=o.q.alvo(o);if(a)l.push({o,t:a.t,p:[a.x-OFF.x,a.y,a.z-OFF.z]})}return l},nome:a=>a.o&&a.o.t||({'rede-a-deriva':'Tirar a rede do mar','boia-de-pesquisa':'Ler a boia','embarcacao-pedindo-socorro':'Ajudar o barco'})[a.o&&a.o.o&&a.o.o.id]||'Usar',usa(a){const o=a.o&&a.o.o;if(o&&V.includes(o))o.q.usa(o)},salva:()=>D?D.salva():S.dir||null,
   // ferramentas e porta de entrada dos encontros com o tempo (encontros.js)
   encontro(d,q){if(!liga())return null;const e=D.nova(d,{...contexto()}),o=nova(e);Object.assign(o,q);V.push(o);o.q.ini&&o.q.ini(o);return o},
