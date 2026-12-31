@@ -1,31 +1,11 @@
-// A ficha de cada barco (BOATS[i].f, em dados.js) contra os números que o jogo usava quando o número do barco era comparado em cada arquivo.
+// A ficha de cada barco (BOATS[i].f, em dados.js) contra os números que o jogo usava quando cada arquivo comparava o número do barco.
+// node testes/barcos.js   (2 s). Rode sempre que mudar a ficha, B3 ou as medidas do casco.
+// testes/barcos-ouro.json foi lido do código de antes da ficha existir e não se grava de novo: mudou de propósito um número de um dos cinco barcos, troque-o lá também.
 // O ouro vazio (null) é número que o jogo nunca lia naquele barco: ali vale qualquer um.
-// node testes/barcos.js            confere com testes/barcos-ouro.json (2 s)
-// node testes/barcos.js --grava    lê os números do código de agora e grava o ouro. Só serve antes da ficha existir
 const fs=require('fs'),D=__dirname+'/../',OURO=__dirname+'/barcos-ouro.json',le=f=>fs.readFileSync(D+f,'utf8').replace(/^if\(typeof module.*$/m,'');
-const J=new Function('clamp',`let S={boat:0};${le('arte.js').split('\n').slice(1,5).join('\n')}\n`+['dados.js','especies-arte.js','especies.js','perfis.js','balde.js','coleta.js','economia.js','oceano.js','casco.js'].map(le).join('\n')+'\nreturn{ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB:typeof FB=="undefined"?null:FB}')((v,a,b)=>Math.min(b,Math.max(a,v)));
-const{ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB}=J,CINCO=[0,1,2,3,4];
+const J=new Function('clamp',`let S={boat:0};${le('arte.js').split('\n').slice(1,5).join('\n')}\n`+['dados.js','especies-arte.js','especies.js','perfis.js','balde.js','coleta.js','economia.js','oceano.js','casco.js'].map(le).join('\n')+'\nreturn{ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB,ORDEM_B,TRONCO}')((v,a,b)=>Math.min(b,Math.max(a,v)));
+const{ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB,ORDEM_B,TRONCO}=J,CINCO=[0,1,2,3,4];
 let ruim=0;const ok=(n,v,x='')=>{console.log((v?'ok    ':'ERRO  ')+n+(x?'  '+x:''));if(!v)ruim++};
-
-// ---------- De onde veio cada número: o trecho do código, com S.boat no lugar do barco ----------
-const E=(f,re)=>b=>{const m=le(f).match(re);if(!m)throw Error('não achei '+re+' em '+f);const v=new Function('S','return '+m[1])({boat:b});return v===undefined?null:v===true?1:v===false?0:v};
-const lista=(f,re)=>{const m=le(f).match(re);if(!m)throw Error('não achei '+re+' em '+f);return new Function('return '+m[1])()},L=(f,re)=>b=>{const v=lista(f,re)[b];return v===undefined?null:v},so0=(f,re)=>b=>b?null:lista(f,re);
-const DE={
- porte:b=>b,remo:E('remo.js',/pode=\(\)=>(S\.boat==0)/),vai:b=>Math.max(...ENVS.filter(e=>ECON.pode({boat:b,boats:[b],lv:99,fama:1e9},ENVS.indexOf(e))).map(e=>e.boat)),
- guarda:b=>BALDE.nivel({bcap:4,boat:b}),pe:E('namao.js',/b\.eye\[1\]\+\((S\.boat\?0:\.46)\)/),reb:E('pesca.js',/Math\.min\(B\.T,(S\.boat\?400:120)\)/),ica:b=>E('namao.js',/jeito=kg=>kg>150&&(S\.boat<3)\?'a'/)(b)?150:1e9,
- cabe:L('margem.js',/agua0\(x,z\)>(\[.*?\])\[S\.boat\]/),cala:L('margem.js',/CALA=(\[.*?\])/),raio:E('margem.js',/R=(S\.boat>3\?280:S\.boat>2\?140:70)/),
- vel:L('economia.js',/VEL=(\[.*?\])/),lkm:L('economia.js',/LKM=(\[.*?\])/),reg:b=>new Function('b','return '+le('economia.js').match(/\((b<3)\?LEVE:PESADO\)/)[1])(b)?'leve':'pesado',teto:L('economia.js',/TETO=(\[.*?\])/),
- corda:L('coleta.js',/CORDA=(\[.*?\])/),longe:L('coleta.js',/LONGE=(\[.*?\])/),passo:L('coleta.js',/PASSO=(\[.*?\])/),gancho:L('coleta.js',/REACH\+\.6\+(\[.*?\])\[S\.boat\]/),covo:L('coleta.js',/LC\.z=b\.zf-(\[.*?\])\[S\.boat\]/),
- prev:L('boletim.js',/alcance=\(\)=>(\[.*?\])\[S\.boat\]/),radio:L('boletim.js',/el\('p','',(\['O rádio.*?\])\[S\.boat\]/),baro:E('boletim.js',/\((S\.boat>=3)&&q\.P<-\.25/),rotas:E('boletim.js',/rotas=(S\.boat>=4)/),
- mad:E('primeira.js',/if\(\((S\.boat==0\|\|S\.boat==3)\)&&Math\.abs\(st\.r\)/),bomba:E('jogo.js',/\((S\.boat==2)\?\.005:0\)/),trilho:E('coleta.js',/y1=FP\.campo\.olho\[1\]-\((S\.boat==4)\?/),gui:E('namao.js',/modo=='c'&&(S\.boat>2)&&fase=='vai'/),
- guina:L('orcas.js',/GUINA=(\[.*?\])/),tona:L('orcas.js',/b\.s0\)\+(\[.*?\])\[S\.boat\]/),onO:L('orcas.js',/dir:h,H:(\[.*?\])\[S\.boat\]/),abafa:L('ambiente.js',/BORDO\.dentro\?\.95:(\[.*?\])\[S\.boat\]/),
- tapaB:L('baleias.js',/g=(\[.*?\])\[S\.boat\]\*k/),molhaB:L('baleias.js',/G\.bail\|\|0\)\+(\[.*?\])\[S\.boat\]/),passaB:L('baleias.js',/\(1-d\/34\)\*(\[.*?\])\[S\.boat\]/),
- mf:L('fundo.js',/Math\.sqrt\((\[.*?\])\[S\.boat\]\)/),espia:L('fundo.js',/alto:(\[.*?\])\[S\.boat\]/),bate:L('fundo.js',/f=(\[.*?\])\[S\.boat\],a=K\.alto/),
- zb:L('namao.js',/zb=z\+(\[.*?\])\[S\.boat\]/),es:L('fisica.js',/s=(\[.*?\])\[S\.boat\]/),zx:L('fisica.js',/zx=b\.eye\[2\]\+(\[.*?\])\[S\.boat\]/),
- sup:b=>[L('bordo.js',/hbf\(b,o\.z\)-(\[.*?\])\[S\.boat\]/)(b),L('bordo.js',/shf\(b,o\.z\)\+(\[.*?\])\[S\.boat\]/)(b)],
- cego:b=>E('baleias.js',/if\((S\.boat>2)&&r<\.4&&i<10/)(b)*.4,vira:()=>0,ruido:()=>1,zd:()=>+le('namao.js').match(/z=b\.eye\[2\]\+(\.95),cabe/)[1],
- beira:b=>E('pesca.js',/let casco=false;if\((S\.boat)\)/)(b)?1:0,bola:b=>+le('coisas.js').match(/c\.e:1\)\+\(S\.boat\?B\.b\.b:(1\.3)\)/)[1]*!b,
- ent:so0('remo.js',/for\(const z of(\[.*?\])\)\{const p=noMundo/),pes:so0('margem.js',/PES=(\[\[.*?\]\])/),cir:so0('margem.js',/BOTE=(\[\[.*?\]\])/),cirp:b=>b?null:lista('pontos.js',/for\(const o of C\)for\(const f of(\[.*?\])\)/).map(f=>[f,+le('pontos.js').match(/m=o\.rc\+(\.6)/)[1]])};
 
 // ---------- As contas que saem dos números: viagem, balde e casco ----------
 const LUG_=[[{e:0,x:0,z:0},{e:0,x:-14e3,z:6e3}],[{e:0,x:0,z:0},{e:2,x:0,z:0}],[{e:1,x:0,z:0},{e:0,x:0,z:0}],[{e:4,x:0,z:0},{e:0,x:0,z:0}],[{e:0,x:0,z:0},{e:12,x:0,z:0}],[{e:6,x:0,z:0},{e:0,x:9e3,z:0}]],LISTAS=[[0],[0,1],[0,2],[0,1,3],[0,1,2,3,4]];
@@ -38,9 +18,20 @@ const CONTAS={viaja,barcoMax:b=>LISTAS.map(l=>ECON.barcoMax({boat:b,boats:l})),p
  solto:b=>boia(b,true),preso:b=>boia(b,false),malha:b=>soma(boatMesh(b)),
  medidas:b=>[.0,.25,.5,.75,.99].map(u=>{const k=B3[b],z=k.za+(k.zf-k.za)*u;return[hbf(k,z),shf(k,z)].map(v=>+v.toPrecision(10))})};
 
-if(process.argv[2]=='--grava'){const o={campos:{},contas:{}};for(const k in DE)o.campos[k]=CINCO.map(DE[k]);for(const k in CONTAS)o.contas[k]=CINCO.map(CONTAS[k]);
- const j=(q,n=1)=>'{\n'+Object.entries(q).map(([k,v])=>' '.repeat(n)+JSON.stringify(k)+': '+JSON.stringify(v)).join(',\n')+'\n'+' '.repeat(n-1)+'}';fs.writeFileSync(OURO,'{\n "campos": '+j(o.campos,2)+',\n "contas": '+j(o.contas,2)+'\n}\n');console.log('gravado: '+Object.keys(o.campos).length+' campos e '+Object.keys(o.contas).length+' contas, 5 barcos');process.exit()}
+const O=JSON.parse(fs.readFileSync(OURO,'utf8')),igual=(a,b)=>JSON.stringify(a)==JSON.stringify(b),cinco=(q,f)=>{const e=[];for(const k in O[q])CINCO.forEach(b=>{if(O[q][k][b]!==null&&!igual(f(k,b),O[q][k][b]))e.push(k+' do barco '+b)});ok(q+' iguais aos de ouro, nos 5 barcos ('+Object.keys(O[q]).length+')',!e.length,e.slice(0,8).join(', '))};
+cinco('campos',(k,b)=>FB(b)[k]);cinco('contas',(k,b)=>CONTAS[k](b));
 
-const O=JSON.parse(fs.readFileSync(OURO,'utf8')),igual=(a,b)=>JSON.stringify(a)==JSON.stringify(b);
-for(const[q,l]of[['campos',DE],['contas',CONTAS]]){const e=[];for(const k in O[q])CINCO.forEach(b=>{const v=l[k](b);if(O[q][k][b]!==null&&!igual(v,O[q][k][b]))e.push(k+' do barco '+b)});ok(q+' iguais aos de ouro, nos 5 barcos ('+Object.keys(O[q]).length+')',!e.length,e.slice(0,8).join(', '))}
+// ---------- Vale para qualquer barco, também os que vierem ----------
+const TODOS=BOATS.map((_,i)=>i),ATE=Math.max(...ENVS.map(e=>e.boat)),K=Object.keys(FB(0));
+{const e=[];for(const b of TODOS)for(const k of new Set([...K,...Object.keys(BOATS[b].f||{})]))if(!(k in FB(b))||!(k in FB(0)))e.push(k+' do barco '+b);ok('todo barco tem a ficha inteira',!e.length,e.join(', '))}
+{const e=[];for(const b of TODOS)for(const k of K){const v=FB(b)[k];if(k=='reg'?!ECON.REG[v]:k=='radio'?!v:!['ent','pes','cir','cirp','sup','covo'].includes(k)&&!(isFinite(v)&&v!==null))e.push(k+' do barco '+b)}ok('nenhum número quebrado',!e.length,e.join(', '))}
+ok('a loja mostra cada barco uma vez',igual([...ORDEM_B].sort((a,b)=>a-b),TODOS));
+ok('o caminho principal abre um lugar novo por vez, até o último',TRONCO.every((b,i)=>FB(b).vai==i)&&TRONCO.length==ATE+1,TRONCO.join(' '));
+ok('quem anda a remo não tem litro nem fiado, e tem por onde a água entra',TODOS.every(b=>FB(b).remo?!FB(b).lkm&&!FB(b).teto&&FB(b).ent&&FB(b).pes&&FB(b).cir&&FB(b).cirp:FB(b).lkm>0&&FB(b).teto>0));
+// tabelas com nome, uma posição por barco. Conta as posições no texto, sem rodar o arquivo
+const posicoes=(f,n)=>{const t=le(f),m=t.match(new RegExp('\\b'+n+'=\\['));if(!m)return-1;let i=m.index+m[0].length,p=0,v=0,q='',cheio=false;for(;;i++){const c=t[i];if(q){if(c==q)q='';continue}if(c=='/'&&t[i+1]=='/'){i=t.indexOf('\n',i);continue}if("'`\"".includes(c)){q=c;cheio=true}else if('[({'.includes(c)){p++;cheio=true}else if('])}'.includes(c)){if(!p)return v+(cheio?1:0);p--}else if(c==','&&!p){v++;cheio=false}else if(c.trim())cheio=true}};
+{const T=[['oceano.js','B3'],['oceano.js','CABINE'],['casco.js','FIS'],['casco.js','ZETA'],['leme.js','B4'],['ambiente.js','MOTOR'],['som.js','CASCO'],['bordo.js','LUG'],['bordo.js','POSTOS'],['bordo.js','PAREDE'],['bordo.js','NOS'],['bordo.js','SUP'],['bordo.js','LONGE_'],['bordo.js','AJ'],['bordo.js','RADIO'],['bordo.js','MOVEL'],['hidrofone.js','ONDE']].map(([f,n])=>[n,posicoes(f,n)]);ok('uma posição por barco em cada tabela com nome ('+T.length+')',T.every(t=>t[1]==BOATS.length),T.filter(t=>t[1]!=BOATS.length).map(t=>t.join(' ')).join(', '))}
+{const e=[];for(const b of TODOS){const m=boatMesh(b);if(m.length<12*900||[...m].some(v=>!isFinite(v)))e.push('malha '+b);const c=CASCO.novo(B3[b],b,hbf,shf);if(!(c.T>0&&isFinite(c.m0+c.I4+c.I5+c.I6)))e.push('casco '+b)}ok('malha e casco sem número quebrado',!e.length,e.join(', '))}
+{let e='';const F=new Function('document',le('arte.js')+'\n'+le('barcos.js')+'\nreturn boatSprite'),tela=()=>({width:1,height:1,getContext:()=>new Proxy({},{get:(o,k)=>k in o?o[k]:()=>new Proxy({},{get:()=>()=>{}}),set:(o,k,v)=>{if(/undefined|NaN/.test(v))throw Error(k+'='+v);return true}}),toDataURL:()=>''});try{const f=F({createElement:tela});for(const b of TODOS){const q=f(b,'#3a6f8a');if(!q)e+=' '+b}}catch(x){e=x.message}ok('desenho de lado de todo barco',!e,e)}
+
 console.log(ruim?ruim+' com erro':'tudo certo');process.exit(ruim?1:0);

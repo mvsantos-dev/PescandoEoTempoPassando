@@ -5,8 +5,8 @@ const ECON=(()=>{
  const cl=(v,a,b)=>v<a?a:v>b?b:v,num=Number.isFinite,LIM=40;
  const agora=()=>typeof CLIMA!='undefined'&&CLIMA.e?CLIMA.agora:0,
   // horas jogadas: a viagem adianta o relógio, mas não faz o mercado esquecer. Senão bastaria ir e voltar de graça para vender caro de novo
-  jogadas=(s,h=agora())=>h-(s.pulo||0),barcoMax=s=>Math.max(s.boat|0,...(s.boats||[0]));
- const pode=(s,i,b=barcoMax(s))=>{const e=ENVS[i];return b>=e.boat&&(e.fama?s.fama>=e.fama:s.lv>=e.lv)};
+  jogadas=(s,h=agora())=>h-(s.pulo||0),meus=s=>(s.boats||[]).filter(b=>BOATS[b]),barcoMax=s=>Math.max(FB(s.boat|0).vai,...meus(s).map(b=>FB(b).vai));   // até que lugar a pessoa chega com o melhor barco dela
+ const pode=(s,i,b)=>{const e=ENVS[i];return(b===undefined?barcoMax(s):FB(b).vai)>=e.boat&&(e.fama?s.fama>=e.fama:s.lv>=e.lv)};
 
  // ---------- Quanto vale um lugar ----------
  // preço médio de um peixe dali. KQ: média do tamanho sorteado (especies.js) na conta de preço de jogo.js. É a régua de todo pagamento que não é venda
@@ -45,28 +45,28 @@ const ECON=(()=>{
  // paga na hora o que foi entregue, mesmo que não complete
  function entrega(s,o){let f0=o.f,n=0;for(const f of serve(s,o)){if(o.f>=o.n-1e-9)break;s.balde.splice(s.balde.indexOf(f),1);o.f=+(o.f+(o.k=='kg'?f.kg:1)).toFixed(3);n++}if(!n)return{n,c:0};const c=Math.floor(o.paga*Math.min(1,o.f/o.n)+1e-6)-Math.floor(o.paga*Math.min(1,f0/o.n)+1e-6),fim=o.f>=o.n-1e-9;recebe(s,c,'v');if(fim)s.enco.l=s.enco.l.filter(x=>x!=o);return{n,c,fim}}
  // o que atrapalha esta encomenda com o barco e o balde de agora, dito antes de sair
- function aviso(s,o){const T=BALDE.tipo(s),a=[];if(!pode(s,o.e,s.boat)){const b=(s.boats||[]).filter(b=>pode(s,o.e,b)).sort((a,b)=>a-b)[0];if(b!=null)a.push('Este barco não chega lá: vá com o barco '+BOATS[b].n+'.')}
+ function aviso(s,o){const T=BALDE.tipo(s),a=[];if(!pode(s,o.e,s.boat)){const b=meus(s).filter(b=>pode(s,o.e,b)).sort((a,b)=>FB(a).vai-FB(b).vai)[0];if(b!=null)a.push('Este barco não chega lá: vá com o barco '+BOATS[b].n+'.')}
   const falta=o.n-o.f;if(o.k=='kg'?falta>T.kg:falta>T.un)a.push('Não cabe tudo '+T.de+' de uma vez: entregue em partes.');return a.join(' ')}
 
  // ---------- Viagem ----------
  // Baía: distância de verdade entre os pontos, com uma folga para contornar ilha (estimado). Fora dela: quilômetros de consumo por região, encurtados para o jogo
  const VOLTAS=1.15,KM=[0,8,25,40,160,100,260,50,320,340,420,460,520,560,460,640,480,600],
-  // velocidade no cruzeiro (km/h). A da voadeira vem do ensaio de docs/progressao-economia.md; a do remo e as outras são estimadas
-  VEL=[4.5,29.6,38,15,22],LKM=[0,.205,.37,.7,1.23],MOEDA=2,         // litros por quilômetro no cruzeiro; moedas por litro
+  // velocidade e litros por quilômetro no cruzeiro são de cada barco: vel e lkm, na ficha (dados.js). A velocidade da voadeira vem do ensaio de docs/progressao-economia.md; a do remo e as outras são estimadas
+  MOEDA=2,                                                          // moedas por litro
   // [velocidade, litros por quilômetro] em relação ao cruzeiro. Casco leve: ensaio de 13,4, 29,6 e 51,0 km/h, com 6,44, 6,06 e 15,90 L/h. Abaixo do planeio ele empurra água e gasta mais
-  LEVE=[[.45,2.36],[1,1],[1.72,1.52]],PESADO=[[.6,1.3],[1,1],[1.35,1.7]],PASSO=['Devagar','Cruzeiro','Pressa'],TETO=[0,80,250,900,1700];
+  REG={leve:[[.45,2.36],[1,1],[1.72,1.52]],pesado:[[.6,1.3],[1,1],[1.35,1.7]]},PASSO=['Devagar','Cruzeiro','Pressa'];
  // dentro da mesma região, só o que separa os dois pontos
  const km=(de,pa)=>de.e!=pa.e?Math.max(KM[de.e],KM[pa.e]):Math.hypot(de.x-pa.x,de.z-pa.z)/1000*VOLTAS;
  // de e pa: {e, x, z} em metros reais. Devolve os três passos do barco b
- function passos(d,b){return b?(b<3?LEVE:PESADO).map(([v,l],k)=>({k,n:PASSO[k],h:d/(VEL[b]*v),l:d*LKM[b]*l,c:Math.max(1,Math.ceil(d*LKM[b]*l*MOEDA))})):[{k:1,n:'Remando',h:d/VEL[0],l:0,c:0}]}
+ function passos(d,b){const f=FB(b);return!f.remo?REG[f.reg].map(([v,l],k)=>({k,n:PASSO[k],h:d/(f.vel*v),l:d*f.lkm*l,c:Math.max(1,Math.ceil(d*f.lkm*l*MOEDA))})):[{k:1,n:'Remando',h:d/f.vel,l:0,c:0}]}
  const deBote=(de,pa)=>!ENVS[de.e].boat&&!ENVS[pa.e].boat;
  // tudo que se pode fazer para ir. Voltar para casa e andar na baía de bote nunca ficam presos por falta de dinheiro
- // terra: o Lago da Serra não tem caminho por água, o bote vai na carreta. Trocar de barco lá fora não faz ninguém voltar remando do alto-mar: volta o menor barco comprado que chega lá
- function rotas(s,de,pa){const d=km(de,pa),ao=Math.max(ENVS[de.e].boat,ENVS[pa.e].boat),b=(s.boat|0)>=ao?s.boat|0:Math.min(...(s.boats||[]).filter(b=>b>=ao),9)%9,casa=!pa.e,terra=de.e!=pa.e&&(de.e==2||pa.e==2),rema=()=>({...passos(d,0)[0],b:0,ok:true,fiado:0,...(terra?{terra,h:d/35}:{})}),o=b?passos(d,b).map(p=>({...p,b,ok:s.coins>=p.c,fiado:0})):[rema()];
-  if(b&&casa&&!o[1].ok){o[1].ok=true;o[1].fiado=o[1].c-Math.max(0,s.coins)}if(b&&deBote(de,pa))o.push(rema());return{km:d,l:o}}
+ // terra: o Lago da Serra não tem caminho por água, o bote vai na carreta. Trocar de barco lá fora não faz ninguém voltar remando do alto-mar: volta o barco comprado que chega lá e gasta menos
+ function rotas(s,de,pa){const d=km(de,pa),ao=Math.max(ENVS[de.e].boat,ENVS[pa.e].boat),a=s.boat|0,b=FB(a).vai>=ao?a:meus(s).filter(b=>FB(b).vai>=ao).sort((a,b)=>FB(a).vai-FB(b).vai||FB(a).lkm-FB(b).lkm)[0]||0,casa=!pa.e,terra=de.e!=pa.e&&(de.e==2||pa.e==2),rema=(b=0)=>({...passos(d,b)[0],b,ok:true,fiado:0,...(terra?{terra,h:d/35}:{})}),o=!FB(b).remo?passos(d,b).map(p=>({...p,b,ok:s.coins>=p.c,fiado:0})):[rema(b)];
+  if(o[1]&&casa&&!o[1].ok){o[1].ok=true;o[1].fiado=o[1].c-Math.max(0,s.coins)}if(o[1]&&deBote(de,pa))o.push(rema());return{km:d,l:o}}
  function cobra(s,p){if(p.fiado){deve(s,p.b,p.fiado);s.coins=0}else s.coins-=p.c;return s.coins}
  // o teto é do barco que está gastando: ele para de somar, mas nunca apaga o que já se devia com um barco maior
- function deve(s,b,c){const f=s.fiado||0;s.fiado=Math.max(f,Math.min(TETO[b],f+c))}
+ function deve(s,b,c){const f=s.fiado||0;s.fiado=Math.max(f,Math.min(FB(b).teto,f+c))}
 
  // ---------- Quatro caminhos ----------
  // Venda está no mercado. Os outros três usam a mesma régua: ref(lugar). Repetir a mesma espécie rende cada vez menos e volta com as horas jogadas
@@ -117,7 +117,7 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
    const lin=L<=V,j=(lin?s.line:s.rod)+1;if(q<=(lin?s.line:s.rod)||j>5)continue;const A=lin?LINES:RODS;
    return{aba:lin?'linha':'vara',i:j,n:A[j].n,c:A[j].cost,t:n+(f.m=='acabou'?' levou o carretel inteiro. ':' foi mais forte que a '+(lin?'linha':'vara')+'. ')+(f.m=='acabou'&&lin?A[j].n+' traz '+PERFIL.CARRETEL[j]+' m, contra '+PERFIL.CARRETEL[s.line]+' m da sua.':'Com '+A[j].n.toLowerCase()+', ela '+ate(j)+((lin?V:L)<j?'; '+(lin?'a vara':'a linha')+' ainda fica em '+peixeDa(lin?V:L):'')+'.')}}
   const T=BALDE.tipo(s),k=(s.bcap|0)+1,N=BALDE.TIPOS[k];
-  if(N&&s.boat>=N.barco&&(s.sinais.cheio!=null&&Math.abs(jogadas(s,h)-s.sinais.cheio)<72||s.balde.length>=T.un||BALDE.peso(s)>T.kg*.9))return{aba:'guardar',i:k,n:N.n,c:N.cost,t:'Não coube mais peixe '+T.de+'. '+N.n+' leva '+N.un+' peixes e '+N.kg+' kg, e o frescor dura '+(N.dura/T.dura>=1.8?Math.round(N.dura/T.dura)+' vezes mais':'mais')+'.'};
+  if(N&&FB(s.boat).guarda>=k&&(s.sinais.cheio!=null&&Math.abs(jogadas(s,h)-s.sinais.cheio)<72||s.balde.length>=T.un||BALDE.peso(s)>T.kg*.9))return{aba:'guardar',i:k,n:N.n,c:N.cost,t:'Não coube mais peixe '+T.de+'. '+N.n+' leva '+N.un+' peixes e '+N.kg+' kg, e o frescor dura '+(N.dura/T.dura>=1.8?Math.round(N.dura/T.dura)+' vezes mais':'mais')+'.'};
   if(!barcoMax(s)){const o={e:0,...CASA},p=s.pontos.filter(p=>!p.e).map(p=>[km(o,{e:0,x:p.x*5,z:p.z*5}),p]).sort((a,b)=>b[0]-a[0])[0];if(p&&p[0]>7)return{aba:'barco',i:1,n:BOATS[1].n,c:BOATS[1].cost,t:'O ponto “'+NOTAS[p[1].n]+'” fica a '+Math.round(p[0])+' km do Rocio. Remando são '+horas(passos(p[0],0)[0].h)+'; com a voadeira, '+horas(passos(p[0],1)[1].h)+'.'}}
   for(const c of Object.keys(s.merc).filter(c=>c.startsWith('o:')).map(c=>[s.merc[c].t,c.slice(2)]).sort((a,b)=>b[0]-a[0]).slice(0,8)){const p=SP[c[1]];if(!p||s.album[p.id])continue;
    if(p.modo=='armadilha'&&!s.gear.covo)return{aba:'item',i:'covo',n:GEAR.covo.n,c:GEAR.covo.cost,t:p.n+' passou no visor, mas não morde anzol. O covo pega.'};
@@ -131,17 +131,17 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
  function limita(s){const L=usa(s,s.line),V=usa(s,s.rod),T=BALDE.tipo(s),m=Math.min(L,V),fu=s.fuga.slice(0,3).filter(f=>f.n>0&&f.e==s.env&&SP[f.sp]&&PERFIL.classe(f.sp,f.kg)>m).map(f=>f.kg),g=Math.max(grande(s.env),...fu),leve=Number.isInteger(s.cl)&&s.cl<Math.max(s.line,s.rod)?' Você escolheu um conjunto mais leve em Tralha.':'';
   if(peixeDa(m)<g||Math.abs(L-V)>1)return{q:L<=V?'linha':'vara',t:(L==V?'Hoje quem limita são a linha e a vara: o conjunto ':'Hoje quem limita é a '+(L<=V?'linha':'vara')+': ela ')+ate(m)+(peixeDa(m)<g?fu.length&&g==Math.max(...fu)?', e aqui você já perdeu um de '+kgs(g):', pouco para esta região':', e a '+(L<=V?'vara':'linha')+' aguenta mais que isso')+'.'+leve};
   if(BALDE.nivel(s)<4&&(T.kg<g*3||T.un<=5))return{q:'balde',t:'Linha e vara dão conta daqui. Quem limita é '+T.o+': cabem '+T.un+' peixes e '+T.kg+' kg por saída.'};
-  const b=barcoMax(s),e=ENVS.findIndex((e,i)=>e.boat>b&&e.boat<=b+1);if(b<4&&e>=0)return{q:'barco',t:'Linha, vara e '+T.n.toLowerCase()+' dão conta daqui. Quem limita é o barco: para '+ENVS[e].n+' precisa do barco '+BOATS[b+1].n+'.'};
+  const b=barcoMax(s),j=TRONCO.find(i=>FB(i).vai>b),e=j?ENVS.findIndex(e=>e.boat>b&&e.boat<=FB(j).vai):-1;if(e>=0)return{q:'barco',t:'Linha, vara e '+T.n.toLowerCase()+' dão conta daqui. Quem limita é o barco: para '+ENVS[e].n+' precisa do barco '+BOATS[j].n+'.'};
   if(L!=V)return{q:L<V?'linha':'vara',t:'Hoje quem limita é a '+(L<V?'linha':'vara')+': ela '+ate(m)+'.'+leve};
   return{q:'',t:'Nada no conjunto limita aqui: linha, vara, '+T.n.toLowerCase()+' e barco dão conta.'+leve}}
  // o que cada item muda na prática, em uma linha
  function pratica(q,i){if(q=='vara')return mai(ate(i))+(i?' e recolhe '+Math.round((PERFIL.MANIVELA[i]-1)*100)+'% mais rápido que a de bambu.':'.');if(q=='linha')return mai(ate(i))+', com '+PERFIL.CARRETEL[i]+' m no carretel.';
-  if(q=='barco'){if(!i)return'Viaja de graça e entra no mangue e no raso, onde os outros encalham.';const p=passos(21,i)[1];return'Do Rocio a Antonina em '+horas(p.h)+', com '+p.c+' moedas de combustível. Precisa de água funda: para o mangue, leve o bote.'}
+  if(q=='barco'){if(FB(i).remo)return'Viaja de graça e entra no mangue e no raso, onde os outros encalham.';const p=passos(21,i)[1];return'Do Rocio a Antonina em '+horas(p.h)+', com '+p.c+' moedas de combustível. Precisa de água funda: para o mangue, leve o bote.'}
   return''}
 
  // ---------- Save ----------
  const obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{};
- function conserta(s,sp){const n0=k=>s[k]=num(s[k])&&s[k]>0?s[k]:0;['fiado','pulo'].forEach(n0);s.fiado=Math.min(Math.round(s.fiado),TETO[4]);s.troco=num(s.troco)&&s.troco>=0&&s.troco<1?s.troco:0;
+ function conserta(s,sp){const n0=k=>s[k]=num(s[k])&&s[k]>0?s[k]:0;['fiado','pulo'].forEach(n0);s.fiado=Math.min(Math.round(s.fiado),Math.max(...BOATS.map(b=>b.f.teto)));s.troco=num(s.troco)&&s.troco>=0&&s.troco<1?s.troco:0;
   s.pontos=(Array.isArray(s.pontos)?s.pontos:[]).filter(p=>p&&num(p.x)&&num(p.z)&&ENVS[p.e]).slice(0,LIM);for(const p of s.pontos){p.s=cl(p.s|0,0,3);p.n=cl(p.n|0,0,NOTAS.length-1);p.f=num(p.f)?p.f:9;p.h=num(p.h)?cl(p.h,0,24):0;p.m=cl(p.m|0,-1,1);if(!p.u||!sp[p.u.id]||!num(p.u.kg)||!num(p.u.h))p.u=null}
   s.merc=obj(s.merc);for(const k in s.merc){const q=s.merc[k];if(!q||!num(q.u)||!num(q.t)||q.u<=0||!sp[k]&&!/^[eogcrk]:/.test(k))delete s.merc[k]}
   const E=obj(s.enco);s.enco={l:(Array.isArray(E.l)?E.l:[]).filter(o=>o&&sp[o.id]&&ENVS[o.e]&&[o.n,o.f,o.q,o.ate,o.paga].every(num)&&o.n>0&&o.f>=0&&o.paga>0).slice(0,3),p:num(E.p)?E.p:0};
@@ -173,7 +173,7 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
  function cena(id,tam){if(CENAS.quieto<.3||!ha())return;const c=presencia(S,id,tam,S.env,agora());if(c){ultima='Acontecimento no mar: '+fmt(c)+' moedas.';SND.coin();save()}}
  const ajuda=(v,e=S.env)=>recebe(S,apoio(v,e),'x');
  // andar a motor por conta própria gasta igual: a conta corre devagar e nunca para o barco
- let gota=0;function motor(){const a=typeof NAV!='undefined'&&NAV.andou;if(!num(a))return;const d=a-roda;roda=a;if(!(d>0)||!S.boat||G.prova)return;gota+=d/BAIA.ESCALA/1000*LKM[S.boat]*MOEDA;const c=Math.floor(gota);if(c<1)return;gota-=c;const p=Math.min(c,S.coins);S.coins-=p;deve(S,S.boat,c-p)}
+ let gota=0;function motor(){const a=typeof NAV!='undefined'&&NAV.andou;if(!num(a))return;const d=a-roda;roda=a;if(!(d>0)||FB().remo||G.prova)return;gota+=d/BAIA.ESCALA/1000*FB().lkm*MOEDA;const c=Math.floor(gota);if(c<1)return;gota-=c;const p=Math.min(c,S.coins);S.coins-=p;deve(S,S.boat,c-p)}
 
  // ---------- Viagem ----------
  const seta3=n=>{const c=mk(15,11),x=c.getContext('2d');if(!n){x.fillStyle='#8a5a34';for(let i=0;i<11;i++)x.fillRect(i+1,9-i*.8|0,2,2);x.fillStyle='#ff5d4a';x.fillRect(0,6,5,4);return c}for(let k=0;k<3;k++)for(let y=0;y<9;y++){const d=4-Math.abs(4-y);x.fillStyle=k<n?['#4fbf67','#ffd23f','#ff5d4a'][n-1]:'#b4cfc2';x.fillRect(k*4+d*.6|0,y+1,3,1)}return c};
@@ -184,13 +184,13 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
  function navega(){const o=via;if(!o)return;cobra(S,o);if(o.b!=S.boat){trocaBarco(o.b);if(!o.i&&!alvo)S.pos=MARGEM.comeco(S.spot)}BALDE.passa(S,agora(),BALDE.calor(ENVS[S.env].id,S.hour));const h=o.h;for(let s=h*330/24;s>0;s-=90)CLIMA.step(Math.min(90,s)/CLIMA.vel);S.pulo+=h;S.hour=(S.hour+h)%24;S.moon=(S.moon+h/24*1.3)%29.53;CLIMA.sinc(S.hour);CLIMA.pega();BALDE.passa(S,agora(),BALDE.calor(ENVS[S.env].id,S.hour))}
  // antes de carregar o mapa: ir a um ponto marcado é a mesma viagem, com outra chegada
  const poe=()=>{if(!alvo||alvo.e)return false;S.pos=[alvo.x,alvo.z,S.pos?S.pos[2]:0];return true};
- function chegou(){const a=alvo;alvo=null;via=null;if(a&&(a.e||!MARGEM.on)&&!S.boat){const z=zero();NAV.poe(a.x-z[0],a.z-z[1],0)}}
+ function chegou(){const a=alvo;alvo=null;via=null;if(a&&(a.e||!MARGEM.on)&&FB().remo){const z=zero();NAV.poe(a.x-z[0],a.z-z[1],0)}}
  function painel(B,ti){const v=vez;if(!v){G.modal='mapa';render();return}const r=rotas(S,v.de,v.pa),b=BOATS[S.boat].n;ti.textContent='Ir para '+v.nome;
-  B.append(el('p','','São '+(r.km<10?r.km.toFixed(1).replace('.',','):Math.round(r.km))+' km. Agora são '+relogio(S.hour)+'. Você tem '+fmt(S.coins)+' moedas'+(S.fiado?' e '+fmt(S.fiado)+' fiadas':'')+'.'+(alvo&&!alvo.e&&S.boat&&BAIA.pronto&&alvo.f<3.4?' O ponto é raso para este barco: ele para na água funda mais perto.':'')));
+  B.append(el('p','','São '+(r.km<10?r.km.toFixed(1).replace('.',','):Math.round(r.km))+' km. Agora são '+relogio(S.hour)+'. Você tem '+fmt(S.coins)+' moedas'+(S.fiado?' e '+fmt(S.fiado)+' fiadas':'')+'.'+(alvo&&!alvo.e&&!FB().remo&&BAIA.pronto&&alvo.f<3.4?' O ponto é raso para este barco: ele para na água funda mais perto.':'')));
   const cr=r.l[1]&&r.l[1].b?r.l[1]:r.l[0],bom=cr.ok?cr:r.l.find(o=>o.ok);
   for(const o of r.l){const h=S.hour+o.h,outro=o.b!=S.boat,dia=Math.floor(h/24),nada=!o.ok,L=S.enco.l.filter(e=>e.e==v.pa.e&&e.ate<agora()+o.h);
-   const t=(o.b?o.n:o.terra?'Bote na carreta':outro?'Deixar o barco '+b+' e ir de bote':'Remando')+', '+(o.c?fmt(o.c)+(o.c==1?' moeda':' moedas'):'de graça');
-   row(show(seta3(o.b?o.k+1:0),3),'<b>'+t+'</b><p>Chega às '+relogio(h)+(dia?dia==1?' de amanhã':', '+dia+' dias depois':'')+', em '+horas(o.h)+'.'+(o.fiado?' Faltam '+fmt(o.fiado)+': ficam fiadas, sem juros, até a próxima venda.':'')+(o.k==1&&o.b?' É onde o motor gasta menos.':'')+(L.length?' A encomenda daqui vence antes.':'')+'</p>',nada?'Faltam '+fmt(o.c-S.coins):'Ir',()=>escolhe(o),nada,o==bom,o==bom)}
+   const t=(o.l?o.n:o.terra?'Bote na carreta':outro?'Deixar o barco '+b+' e ir de bote':'Remando')+', '+(o.c?fmt(o.c)+(o.c==1?' moeda':' moedas'):'de graça');
+   row(show(seta3(o.l?o.k+1:0),3),'<b>'+t+'</b><p>Chega às '+relogio(h)+(dia?dia==1?' de amanhã':', '+dia+' dias depois':'')+', em '+horas(o.h)+'.'+(o.fiado?' Faltam '+fmt(o.fiado)+': ficam fiadas, sem juros, até a próxima venda.':'')+(o.k==1&&o.l?' É onde o motor gasta menos.':'')+(L.length?' A encomenda daqui vence antes.':'')+'</p>',nada?'Faltam '+fmt(o.c-S.coins):'Ir',()=>escolhe(o),nada,o==bom,o==bom)}
   const E0=encomendas(S).filter(e=>e.e==v.pa.e);if(E0.length)B.append(el('p','','<b>Encomendas de lá:</b> '+E0.map(pedido).join('; ')+'.'));
   const n=S.balde.length;if(n)B.append(el('p','',n==1?'Há um peixe '+BALDE.tipo(S).de+': ele perde frescor na viagem.':'Há '+n+' peixes '+BALDE.tipo(S).de+': eles perdem frescor na viagem.'));
   const c=el('button','','Ficar aqui');c.onclick=()=>{SND.click();vez=alvo=null;G.modal='mapa';render()};B.append(c)}
@@ -242,5 +242,5 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
   addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!k||!G.modal||G.modal=='card'||e.target.matches&&e.target.matches('textarea,input,select')||$('#sheet').hidden)return;e.preventDefault();seta(...k)})}
 
  const T=typeof document=='undefined'?{}:{aqui,fisgou,valeSolto,solto,fotografou,viu,cena,presenca,ha,ajuda,motor,segura,navega,poe,chegou,painel,escolheNota,linhaMarcar,pinos,lista,mercado,encs,fala,recado,topo,missoes,seta,get vez(){return vez},get ultima(){return ultima},set aba(v){abaM=v}};
- return Object.assign(T,{M,ME,MO,MG,MR,P,KM,VEL,LKM,PASSO,TETO,LIM,NOTAS,NR,ref,agora,jogadas,barcoMax,pode,area,cheio,cotacao,quanto,recebe,vende,encomendas,novaEncomenda,serve,entrega,aviso,km,passos,rotas,cobra,valeEsporte,esporte,devolve,pesquisa,recaptura,respeito,avista,doBando,presencia,apoio,marca,pescou,usa,peixeDa,motivo,grande,limita,pratica,horas,conserta,NOVO})})();
+ return Object.assign(T,{M,ME,MO,MG,MR,P,KM,REG,PASSO,LIM,NOTAS,NR,ref,agora,jogadas,barcoMax,pode,area,cheio,cotacao,quanto,recebe,vende,encomendas,novaEncomenda,serve,entrega,aviso,km,passos,rotas,cobra,valeEsporte,esporte,devolve,pesquisa,recaptura,respeito,avista,doBando,presencia,apoio,marca,pescou,usa,peixeDa,motivo,grande,limita,pratica,horas,conserta,NOVO})})();
 if(typeof module!='undefined')module.exports=ECON;

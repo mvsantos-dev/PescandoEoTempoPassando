@@ -10,7 +10,7 @@ const BALDE=(()=>{
   {n:'Porão com gelo',de:'no porão',o:'o porão',cost:12500,kg:1200,un:90,dura:600,barco:3,txt:'Um porão inteiro de gelo picado. Só na traineira e no navio.'}];
  const MIN=.4,cl=(v,a,b)=>v<a?a:v>b?b:v;
  // barco menor que o pedido: vale o maior que couber nele. O que já está guardado continua guardado
- const nivel=s=>{let k=cl(s.bcap|0,0,4);while(k&&TIPOS[k].barco>s.boat)k--;return k};
+ const nivel=s=>{let k=cl(s.bcap|0,0,4);while(k&&k>FB(s.boat).guarda)k--;return k};
  const tipo=s=>TIPOS[nivel(s)],peso=s=>s.balde.reduce((a,f)=>a+(+f.kg||0),0);
  // por que não cabe: '' (cabe), 'peso' ou 'conta'
  const falta=(s,kg)=>{const t=tipo(s);return s.balde.length>=t.un?'conta':peso(s)+kg>t.kg+1e-9?'peso':''},cabe=(s,kg)=>!falta(s,kg);
@@ -29,8 +29,8 @@ const BALDE=(()=>{
  const tira=(s,i)=>s.balde.splice(i,1)[0]||null;
  function vende(s,i){const f=tira(s,i);if(!f)return 0;if(praca(s))return ECON.vende(s,[it(f)]);const v=vale(f);s.coins+=v;return v}
  function vendeTudo(s){if(praca(s)){const l=s.balde.map(it);s.balde=[];return l.length?ECON.vende(s,l):0}const v=total(s);s.balde=[];s.coins+=v;return v}
- const pode=(s,k)=>k==(s.bcap|0)+1||k>(s.bcap|0)?s.boat>=TIPOS[k].barco:false;
- function compra(s,k){const t=TIPOS[k];if(!t||k<=(s.bcap|0)||s.boat<t.barco||s.coins<t.cost)return false;s.coins-=t.cost;s.bcap=k;return true}
+ const pode=(s,k)=>k==(s.bcap|0)+1||k>(s.bcap|0)?FB(s.boat).guarda>=k:false;
+ function compra(s,k){const t=TIPOS[k];if(!t||k<=(s.bcap|0)||FB(s.boat).guarda<k||s.coins<t.cost)return false;s.coins-=t.cost;s.bcap=k;return true}
  // save: joga fora só o que não é peixe e completa o que faltar
  function conserta(s,sp){s.balde=(Array.isArray(s.balde)?s.balde:[]).filter(f=>f&&typeof f=='object'&&sp[f.id]&&isFinite(f.kg)&&f.kg>0);if(s.mao&&sp[s.mao.id]&&isFinite(s.mao.kg)){s.balde.push(s.mao);
    // ficou com ele: se é espécie de uma por saída, a de hoje já foi
