@@ -22,6 +22,8 @@ Contagem de peixes, gigantes e eventos: `docs/progresso.md`. Escolhas feitas no 
 | 15 | Bateria completa de testes, contagem 300, 42 e 48 e folha dos peixes | todos | pronto; os 28 testes passam e cada acontecimento foi montado em todos os lugares dele |
 | 16 | Mais tipos de embarcação | `docs/embarcacoes.md` | estudo pronto; falta escolher quais construir |
 | 17 | Mais encontros, com climas diferentes | `docs/encontros-climas.md` | estudo pronto; falta escolher quais construir |
+| 18 | Grandes encontros: orcas, baleias, cachalotes, tubarões, lulas, botos e bichos do gelo | `docs/bichos-grandes.md` e o resumo abaixo | em construção |
+| 19 | Pontos fracos do último resumo: briga, dinheiro, mundo, imagem e as cores dos peixes | resumo abaixo | em andamento |
 
 ## Etapa 7: a espera, a fisgada e a briga
 
@@ -141,3 +143,31 @@ O documento cita jogos só como estudo. Nada de arte, nome, som, texto ou cena d
 - **Destino depois da captura:** vender, relatar, fotografar ou pesquisar, sempre com saída rápida.
 
 Quatro experimentos prontos para gente jogar, com roteiro em `docs/teste-experimentos.md`: pesca na baía (12 min), robalo da passagem (25 min), porto distante (35 min) e a volta (10 min). Diversão e cansaço só gente jogando diz: o computador confere apenas que cada um abre, termina e grava o que aconteceu.
+
+## Etapa 18: grandes encontros
+
+Pedido: "Não só baleia mas orcas, animais maiores, estude mais eventos para colocar". O estudo tem 65 fichas e 352 números com a página de onde vieram.
+
+O que o jogo já tem e fica: os 48 acontecimentos, as visitas dos 42 gigantes, os 14 encontros com o tempo e as cenas de mistério. Os novos ficam numa lista própria (`GRANDES`), com agenda própria, e não mudam a conta dos 48.
+
+O que entra:
+
+1. **Orcas que fazem coisa de orca.** Brincam com o leme em Gibraltar, esperam o peixe subir para roubar, largam tudo quando as baleias-piloto chegam, oferecem um peixe e esperam a reação.
+2. **Bicho que usa o barco.** A foca que se esconde no casco, o cardume que foge para a sombra dele, o leão-marinho que aprende o caminho.
+3. **O barulho da pessoa conta.** Motor ligado cala o canto da jubarte, chama o cachalote que rouba peixe e acorda o grupo que dorme em pé. Quieto, tudo chega mais perto.
+4. **A luz do barco conta.** De noite ela junta tubarão-baleia, manta e filhote de tartaruga. Apagar muda o que acontece.
+5. **Sinal que se aprende.** Cada encontro avisa pela água, pelo som ou pela linha, sempre do mesmo jeito. Nunca há texto.
+6. **Cartão no álbum.** Aba "Grandes encontros", com o que já se viu.
+7. **Conferir com conta:** `testes/grandes.js` confere lugar, época, tempo, textos e a agenda. O que se vê é conferido no navegador, em cada lugar, nas duas imagens.
+
+## Etapa 19: pontos fracos
+
+Pedido: "o que tá fraco você melhora". Metas de cada frente:
+
+- **Briga:** nenhum estilo com menos do dobro do acaso para ser reconhecido, balançar às cegas até 15% nos fortes, linha puída até 15% das perdas do mais veloz. Luvas, lanterna e linha reserva valendo na pesca nova. Barco na lama não arremessa em seco.
+- **Dinheiro:** os quatro caminhos a menos de 30% da média nas três habilidades, sem mudar o mediano em mais de 10%. Covo que rende também de dia, com as mãos na corda.
+- **Mundo:** olho do furacão de 70 a 110 s, relógio do sol mais lento nos encontros longos, fundo sem degrau na Galheta, Índico com cara própria, morro sem tapar navio.
+- **Imagem:** bicho visível de noite, acontecimentos discretos mais claros, neblina no reflexo. No máximo 8% mais lento que a versão anterior às etapas 15 a 17, e chegada de viagem sem engasgo.
+- **Cores:** as 300 cores que faltavam comparadas com descrição publicada.
+
+O que o computador não resolve: testar na TV e no iPhone de verdade, medir com placa de vídeo e ouvir os sons.
