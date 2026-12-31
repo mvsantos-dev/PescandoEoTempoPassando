@@ -66,13 +66,16 @@ void main(){vec2 p=a.xy;float r=distance(p,cp.xz),h2=e.w*2.55;float s0=dot(v_sw0
 float fres(float c,float sg){float g=sqrt(.777+c*c),a=(g-c)/(g+c),b=(c*(g+c)-1.)/(c*(g-c)+1.),x=1.-c;return .5*a*a*(1.+b*b)*(.02+.98*pow(x,5.*exp(-2.69*sg))/(1.+22.7*sg*sqrt(sg)))/(.02+.98*x*x*x*x*x);}
 void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(max(0.,zz),2.1)),.72);if(Q.y>hull.x&&Q.y<hull.y&&abs(Q.x)<hb*.97)discard;
  vec4 A=texture2D(M0,uv0),B=texture2D(M1,uv1),na=texture2D(ru,nA),nc=texture2D(ru,nC);float sI=sunI*(1.-.88*M.w),rl=V.w,gp=texture2D(ru,nB).g,man=smoothstep(.5,.72,gp)*smoothstep(1.2,4.5,wind)*(.55+.45*raj);
- // jeito da mancha (ver primeira.js). A espiral e as fileiras são contadas em raios da mancha, para caber na pouca precisão
+ // jeito da mancha (ver primeira.js), só no segundo programa do mar (JEITO), usado enquanto há mancha assim: o de sempre continua do mesmo tamanho para a TV. A espiral e as fileiras são contadas em raios da mancha, para caber na pouca precisão
  float zb=60.,liz=0.,rug=0.,gir=0.,boca=0.;if(nod.w>.01){zb=E.x+((na.g-.5)*9.+(gp-.5)*22.)*min(1.,nod.z*.04);
+#ifdef JEITO
   if(nog.y>.01){float x=nog.y*nod.w;liz=x*max(smoothstep(-13.,-5.,zb)*(1.-smoothstep(-1.,2.,zb)),.75*smoothstep(-16.,-30.,zb)*smoothstep(.35,.85,sin(max(zb,-59.)*.17+gp*5.)));rug=x*smoothstep(0.,2.5,zb)*(1.-smoothstep(5.,13.,zb));}
   if(nog.x!=0.){vec2 d=W;float q=length(d);d/=max(q,.02);float ph=5.*log(q+.08)+fract(t*.125)*6.2832,ar=(d.x*d.x-d.y*d.y)*cos(ph)-2.*d.x*d.y*sign(nog.x)*sin(ph),pf=nod.w*abs(nog.x);
   gir=(smoothstep(.0,.95,ar+(nc.g-.5)*1.1)*smoothstep(1.55,.85,q)*smoothstep(.14,.32,q)*.82+exp(-(q-1.)*(q-1.)*16.)*(.35+.6*na.r))*pf;boca=(1.-smoothstep(.04,.42,q))*pf;}
   float ba=length(nog.zw);if(ba>.01){vec2 dr=nog.zw/ba,d=W*nod.z;float u=dot(d,dr),la=dot(d,vec2(dr.y,-dr.x)),f=(u+(ns(vec2(la*.07,3.))-.5)*9.)/26.-t*.125,id=mod(floor(f),5.);f=fract(f);
-  gir=max(gir,(smoothstep(.86,.95,f)*(1.-smoothstep(.985,1.,f))+.62*f*f*f)*smoothstep(.2,.5,ns(vec2(la*.075+id*3.7,id*1.7)))*(1.-smoothstep(.6,1.,length(vec2(u*1.15,la))/nod.z))*ba*nod.w);}}
+  gir=max(gir,(smoothstep(.86,.95,f)*(1.-smoothstep(.985,1.,f))+.62*f*f*f)*smoothstep(.2,.5,ns(vec2(la*.075+id*3.7,id*1.7)))*(1.-smoothstep(.6,1.,length(vec2(u*1.15,la))/nod.z))*ba*nod.w);}
+#endif
+ }
  vec2 s=((A.xy-.5)*es.x*K.x*(1.-.3*liz)+(B.xy-.5)*es.y*K.y*(1.-.7*liz+.35*rug))*amp*lo.x;s+=ven*dot(s,ven)*lo.y+M.xy;float mi=(.007+wind*.0145)*(.4+1.1*gp+man*.7)*(1.-.85*liz+rug)+max(rain,rl)*.05;s+=(na.ra-.5)*mi*2.6*K.z+(nc.ra-.5)*mi*1.9*K.y;
  vec3 n=normalize(vec3(-s.x,1.,-s.y)),v=normalize(V.xyz);float nv=max(dot(n,v),.02),lg=E.y,sg=E.z*(.4+.62*gp)*(1.+max(rain,rl)*.25)*(1.-.62*liz+.4*rug),fr=fres(nv,sg);vec3 rf=reflect(-v,n);float lis=1.-smoothstep(.5,4.,wind);rf.y=abs(rf.y)+.012*(1.-lis)+sg*lg*.9;rf=normalize(rf);bl=clamp(sg*3.2+lg*.4,0.,1.);
  vec3 sk=sky(rf,false);float y=asin(clamp(rf.y*mix(.62,1.,lis*(1.-lg)),0.,1.))/.2332+tdo;if(y<1.){vec4 sc=texture2D(pano,vec2(atan(rf.x,rf.z)*.159155+.5,(1.-y)*.59375));if(sc.a>mix(.4,.5,esm))sk=mix(sk,(esm<.5&&abs(sc.a-.95)<.02?vec3(.24,.42,.26):sc.rgb)*mix(lit,vec3(2.4),step(sc.a,.9)*step(.5,sc.a)*nightK)*.8,(1.-fog)*(1.-fog)*.85);}
