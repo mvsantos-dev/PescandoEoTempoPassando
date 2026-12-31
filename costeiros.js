@@ -65,5 +65,61 @@
   // a boca leva o que estiver na frente, linha também: pesa e solta
   enrosca:(o,x,z)=>o.foi&&o.i==2&&Math.hypot(x-o.wx,z-o.wz)<5?1:0,
   fim(o){if(o.w)o.w.t=o.w.dura}});
+ // leva um bicho até um ponto sem refazer a cena dele a cada passo
+ function guia(b,X_,Z_,v,f){if(b.nome=='respira'&&!b.livre||b.nome=='salta'&&!b.livre)return;const q=b.gu||(b.gu={});q.rumo=Math.atan2(X_-b.E[X],Z_-b.E[Z]);q.fundo=f;if(b.nome!='nada'||b.livre||b.meu!=q){q.vel=v;b.faz('nada',q);b.meu=q}b.c.vel=v}
+
+ // ---------- 2. O boto-cinza na beira ----------
+ // De 2 a 9 botos encurralam o cardume no raso e um fica de tocaia a 1 m da terra por até 10 s (Cananéia, estuário vizinho; nunca se jogam na praia). Aves junto: média de 5 botos e 17 aves na Ilha das Peças, mais na enchente.
+ // No jogo: a beira de verdade da baía. Vem do canal, ataca, vira em U, descansa e repete. Remar depressa para cima acaba com tudo
+ // O barranco: onde a lama acaba e a água fica funda, no mapa de verdade. No mangue sem mapa vale a ilha de raízes (pontos.js). longe: até onde procura
+ let bar=null,barT=-99;
+ function barranco(longe=0){if(!MARGEM.on)return ilhota(longe||46);if(G.t-barT<12&&G.t>=barT&&bar&&Math.hypot(bar.ox-OFF.x,bar.oz-OFF.z)<4)return bar.x?bar:null;barT=G.t;bar={ox:OFF.x,oz:OFF.z};if(BAIA.dist(OFF.x,OFF.z)>75)return null;
+  let m=1e9;const q=S.boat?20:11,h0=K.olhar(),fu=(x,z)=>MARGEM.fundo(x-OFF.x,z-OFF.z);
+  for(let r=S.boat>2?17:9.5;r<52;r+=1.5)for(let k=0;k<32;k++){const a=k*PI/16,x=OFF.x+S_(a)*r,z=OFF.z+C_(a)*r,n=Math.abs(r-q)+Math.abs(gira(a-h0))*5;if(n>=m||BAIA.dist(x,z)>27)continue;const f=fu(x,z);if(f<.55||f>1.5)continue;
+   let nx=BAIA.dist(x+3,z)-BAIA.dist(x-3,z),nz=BAIA.dist(x,z+3)-BAIA.dist(x,z-3);const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;if(fu(x-nx*13,z-nz*13)>f-.4||fu(x+nx*12,z+nz*12)<f+.25||fu(x+nz*5+nx,z-nx*5+nz)<.4||fu(x-nz*5+nx,z+nx*5+nz)<.4)continue;
+   let ok=1;for(let u=.15;u<.95;u+=.12)if(MARGEM.fundo(S_(a)*r*u,C_(a)*r*u)<.3)ok=0;if(!ok)continue;m=n;bar.x=x;bar.z=z;bar.n=[nx,nz];bar.r=r;bar.a=a}
+  return bar.x?bar:null}
+ function ilhota(L){let m=null,r=L;for(const c of LUGAR.coisas||[])if(c.k=='mangue'){const d=K.dist(c.x,c.z);if(d<r&&d>10){r=d;m=c}}if(!m)return null;const a=K.rumo(m.x,m.z);return{x:m.x-S_(a)*3.4,z:m.z-C_(a)*3.4,n:[-S_(a),-C_(a)],r:r-3.4,a,ilha:1}}
+ const daBeira=sp=>/^(tainha|parati|robalo|peva)/.test(sp.id)||/tainha|parati|robalo/i.test(sp.n);
+ nova({id:'boto-cinza-na-beira',n:'Boto-cinza na beira',tam:'m',s:[18,20,66,22,22],onde:[0,1],hora:9,h:1,arte:'fvb sotalia-guianensis',quando:c=>dia(c)&&!c.vaza&&c.vento<9&&!!barranco(),pesca:{k:[1,1.2,1.4,1.2,1],so:daBeira,x:2.4}},{
+  ini(o){K.chama(o,'sotalia-guianensis')},
+  f:[o=>{const q=barranco(75);if(!q){o.nao=1;return}o.P=[q.x,q.z];o.n=q.n;o.x=q.x+q.n[0]*2;o.z=q.z+q.n[1]*2;o.az=q.a;o.d=q.r;o.medo=0;o.cal=0;{// o canal fica do lado: o caminho deles entorta para não passar por dentro do barco
+     const l=(OFF.x-q.x)*q.n[1]-(OFF.z-q.z)*q.n[0]>0?-1:1;o.em=(t,u)=>{u+=l*Math.max(0,t-7)*.75;return[o.P[0]+o.n[0]*t+o.n[1]*u,o.P[1]+o.n[1]*t-o.n[0]*u]}}
+    // o descanso é no fundo, entre o barranco e o barco: ali se vê cada um deles
+     const fd=l=>K.agua(S_(o.az+l*.65)*11,C_(o.az+l*.65)*11,1)?MARGEM.fundo(S_(o.az+l)*14,C_(o.az+l)*14):0;o.ld=fd(1)>fd(-1)?1:-1;o.re=(j,k=.62,r=8.2)=>{const a=o.az+o.ld*(k+(j-2)*.09),q=r+(j%3)*1.3+(S.boat==4?14:S.boat==3?5:0);return[OFF.x+S_(a)*q,OFF.z+C_(a)*q]};
+    // atobá-pardo perto das ilhas de fora, biguá preto lá para dentro
+    const pr=OFF.z>1100||OFF.x<-1500||S.env==1;o.av=fila(o,7,...o.em(6,-46),Math.atan2(o.n[1],-o.n[0]),pr?{cor:'#23262b',ponta:'#15171b',asa:.8,alt:4}:{cor:'#5b4637',ponta:'#33261d',asa:.85,alt:4});o.h0=Math.atan2(o.n[1],-o.n[0]);
+    // um já está de tocaia, quase na terra
+    const t=o.em(.9,1.5);o.g=[K.bicho(o,'sotalia-guianensis',{x:t[0],z:t[1],rumo:o.h0,fundo:.4})];o.g[0].faz('fica',{x:t[0],z:t[1],h:o.h0,t:15,funda:1.1})},
+   o=>{roda(o.av,5,6);for(let j=1;j<5;j++){const p=o.re(j,1.5,25),b=K.bicho(o,'sotalia-guianensis',{x:p[0],z:p[1],rumo:o.az-o.ld*1.6,fundo:.8,...(j==4?{escala:.62}:{})});o.g.push(b)}},
+   o=>{o.av.merg=.3;o.cy=0},o=>{o.av.merg=.04},o=>{if(o.av.fica){K.solta(o.av)}for(const b of o.g){const p=o.re(0,1.4,70);b.nada(Math.atan2(p[0]-b.E[X],p[1]-b.E[Z]),1.8,.8)}}],
+  p(o,dt,i,u){if(!o.g)return;const d=K.dist(o.x,o.z),e=o.em,vem=corre(.75)||S.boat&&NAV.movel&&NAV.vel>1.2;
+   if(vem&&d<(S.boat?36:26)&&!o.foi)o.medo+=dt*(S.boat?.4:.3);else o.medo=Math.max(0,o.medo-dt*.08);if(!vem)o.cal+=dt;
+   // assustou: para tudo de uma vez, as aves sobem e a água fica lisa
+   if(o.medo>1&&!o.foi){o.foi=1;o.av.merg=0;o.av.alt=16;for(const b of o.g){const p=o.re(rd(5)|0,1.5,50);b.nada(Math.atan2(p[0]-b.E[X],p[1]-b.E[Z]),4.2,1.1)}K.depois(5,()=>{K.solta(o.av);if(o.e.i<4)CENAS.diretor.pula(o.e,4)})}
+   if(o.foi)return;
+   if(i<1){const q=mi(-46,0,u);[o.av.x,o.av.z]=e(6,q)}
+   // cada volta: junta no canal, encosta, dá o bote no barranco, vira em U e descansa
+   const T=22,c=i==2?(o.cy+=dt)%T:0,vo=i==2?Math.floor(o.cy/T):0,bote=i==2&&c>7&&c<12.5;
+   if(i==1||i==2)for(const[j,b]of o.g.entries()){const w=(j-2)*1.7+S_(vo*2.1)*2.5,cria=j==4;let out=0,v,f=-.08,p;
+     if(i==1){if(j&&u<.62)p=o.re(j,u<.45?.8:.4);else out=j?5:4;v=j?2.6:1;f=-.06}else if(c<7){out=mi(8,4.4,c/7);v=2.6}else if(c<10.2){out=cria?6:.8+j%2*.7;v=4.4;f=cria?.05:-.17}else{p=o.re(j,.6+.2*S_(o.t*.25+j));v=c<15?3.4:1.3;f=c<15?-.12:-.05}
+     p=p||e(out,w);const n=Math.hypot(p[0]-b.E[X],p[1]-b.E[Z]),fu=K.agua(b.nx[0]-OFF.x,b.nx[2]-OFF.z,.42);
+     if(!fu){const q=o.re(j);guia(b,q[0],q[1],2.4,.1)}else guia(b,p[0],p[1],cl(n*1.1,.5,v),f);b.c.rol=bote&&!cria&&c<10&&n<4?(j%2?1.2:-1.2):0;
+     // na volta para o canal um deles salta
+     if(i==2&&c>12&&c<16&&j==1+vo%3&&b.sv!=vo){b.sv=vo;b.salta({rumo:b.gu.rumo})}
+     if(b.U>1.6&&(b.es0=(b.es0||0)-dt)<0){b.es0=.2;const s=b.nx[24],q=b.nx[26];SIN.espuma(s,q,rd(.14,.28)*(1+b.U*.15),rd(1,1.8),.7);if(b.U>3)K.gotas(b.nx[3],b.nx[5],4,1.8)}
+     b.sop=(b.sop===undefined?rd(2,6):b.sop)-dt;if(b.sop<0&&!bote&&b.nome!='respira'){b.sop=rd(4,8);b.respira({rumo:b.gu?b.gu.rumo:b.E[H],vel:Math.min(v,1.8),depois:.05,fundo:.45})}}
+   else if(i==3){const b=o.g;for(const[j,q]of b.entries()){
+     // quem ficou quieto vê a mãe e o filhote passarem perto, a caminho do canal
+     const per=o.cal>40&&(j==3||j==4),l=o.l||(o.l=rd()<.5?1:-1),a=o.az+PI/2*l,pp=B3[S.boat].zf*.6+6.5,Q=per?(u<.55?[OFF.x+S_(a)*pp,OFF.z+C_(a)*pp]:[OFF.x+S_(a)*pp-S_(o.az)*40,OFF.z+C_(a)*pp-C_(o.az)*40]):o.re(j,1.3,24);
+     guia(q,Q[0]+(j==4?1.1:0),Q[1]+(j==4?.8:0),per?2.3:1.4,.3);q.sop-=dt;if(q.sop<0&&q.nome!='respira'){q.sop=rd(3,6);q.respira({rumo:q.gu.rumo,vel:per?2.2:1.4,depois:.05,fundo:.5})}}}
+   // o cardume na frente deles: um arrepio que anda para a beira, e na hora do bote a água estoura
+   const fo=i==1?mi(20,5,u):i==2?(c<7?mi(7,2.2,c/7):c<12.5?1.6:3.5):2.5,k=[.1,.3,bote?1:c<7?.4:.16,.14,0][i],[X_,Z_]=e(fo,i==2?S_(vo*2.1)*2.5:0);K.ferve(X_,Z_,bote?3.4:2,k,dt,bote?.16:.05);o.av.merg=i==2?(bote?.75:.12):i==3?.04:0;
+   if(bote){if(rd()<dt*(c<11?11:3)){const a=rd(-3.5,3.5),[x,z]=e(rd(-.2,2),a+S_(vo*2.1)*2.5);SIN.espuma(x,z,rd(.7,1.5),rd(1.8,3.4),1);K.gotas(x,z,12,rd(3,5.2));if(rd()<.5)NEVOA.sopra(x,.2,z,{vy:rd(1,2.4),r:rd(.25,.5),dr:.9,d:rd(.5,.9),a:.8,c:[1,1,1],g:3,ar:.2})}if(o.vb!=vo){o.vb=vo;const[x,z]=e(1.6,0);K.ouve(x,z,v=>SND.tapa(K.vol(v,16)*.8));if(d<34)FP.oc.solta({x,z,H:.12,fr:2.4,fi:.6})}}
+   if(i>=2)K.mancha(o,...e(1.4,0),5.5,K.rampa(o,[0,0,.75,.6,0])*(o.cy>8?1:0),[.42,.34,.2,.05]);
+   // na borda do lado do canal o peixe de boca que veio atrás pega; no meio do rebuliço a isca só leva pancada
+   if((i==1||i==2||i==3)&&PESCA.I&&!PESCA.B){const I=PESCA.I,x=I.x+OFF.x-o.P[0],z=I.z+OFF.z-o.P[1],t=x*o.n[0]+z*o.n[1],l=Math.abs(x*o.n[1]-z*o.n[0]);if(t>3.6&&t<13&&l<9){o.pe=(o.pe||0)+dt;if(o.pe>3.5){o.pe=-7;if(rd()<.7)morde(daBeira)}}}},
+  enrosca:(o,x,z)=>o.i==2&&!o.foi&&Math.hypot(x-o.x,z-o.z)<2.4?.4:0}); // põe um peixe da casa, já com vontade, na isca que está na água
+ function morde(so,k=1){const l=ESPECIES.naAgua({env:S.env}).filter(q=>so(q[0]));if(!l.length)return 0;const sp=ESPECIES.escolhe(l);PESCA.oferece([{sp,kg:ESPECIES.peso(sp,ESPECIES.sorteia())*k,env:S.env,fuga:null}]);return 1}
  function mi(a,b,t){return a+(b-a)*t}
 })();
