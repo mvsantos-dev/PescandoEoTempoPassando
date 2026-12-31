@@ -583,7 +583,7 @@ precision highp float;in vec3 p;in vec2 q;in vec4 i;in vec2 e;${P}out vec3 wp;ou
 vec4 m(vec2 p){return ${tx()}(pel,p);}
 void main(){vec3 v=normalize(olho-wp);float nv=max(v.y,0.),b=by(gl_FragCoord.xy),r=length(uv),fr=.02+.9*pow(1.-nv,5.),A=0.;vec3 es=lit*.92+sunC*sunI*.1+vec3(.5,.62,1.)*moonI*.14,c;es=mix(es,vec3(dot(es,vec3(.3,.45,.2))),.45*nightK);c=es;
  if(f.x<-.5){vec2 w=vec2(ns(uv*vec2(420.,315.)+t*1.3)-.5,ns(uv*vec2(420.,315.)+9.-t*1.1)-.5)*g.x*vec2(.5,.667)*(1.-.45*nightK),d=g.x*vec2(.5,.667),p=uv+w;vec4 s=m(p)*2.;s+=m(p+d*vec2(1.,.1))+m(p-d*vec2(1.,.1))+m(p+d*vec2(.1,1.))+m(p-d*vec2(.1,1.));s+=(m(p+d*.7)+m(p-d*.7)+m(p+d*vec2(.7,-.7))+m(p-d*vec2(.7,-.7)));float co=s.a*.1;if(co<.02)discard;float dp=s.g/s.a*16.,al=s.b/s.a;
-  float x=exp(-dp*(2.3-nightK)/g.y);A=smoothstep(0.,.75,co)*x*(1.-al)*(1.-(.5-.3*nightK)*fr)*f.z*(1.1+.2*nightK);
+  float x=exp(-dp*(2.3-nightK)/g.y);A=smoothstep(0.,.75-.25*nightK,co)*x*(1.-al)*(1.-(.5-.4*nightK)*fr)*f.z*(1.1+.2*nightK);
   // barriga e nadadeira brancas viram um brilho verde-azulado
   float cl=smoothstep(mix(.12,.36,clamp(dp*.5,0.,1.)),.76,s.r/s.a);vec3 fu=mix(w1,w0,.12)*(lit*(.34-.14*nightK-.1*moonI)+sunC*sunI*.05)+vec3(.0,.006,.012);c=mix(fu,(mix(w0,vec3(.55,.86,.8),.45)*.95+.05)*(lit*.8+sunC*sunI*.2+moonI*.3),cl*.85);A*=mix(1.,.8,cl);
   // à noite, o que chega perto da lâmpada clareia embaixo d'água: a água devolve pouco, a pele devolve mais, até a escura
@@ -647,7 +647,7 @@ precision highp float;in vec3 p,v;in vec4 h;in vec4 q;${P}uniform vec4 v_ve;unif
  const ve=(U,x,y,z,r)=>{const C=U.C,e=U.cp,a=x-e[0],b=y-e[1],c=z-e[2],zz=a*C[6]+b*C[7]+c*C[8];if(zz<-r)return-1;const xx=Math.abs(a*C[0]+b*C[1]+c*C[2]),yy=Math.abs(a*C[3]+b*C[4]+c*C[5]),kx=U.ft*U.asp,ky=U.ft;if(xx>zz*kx+r*1.5*Math.sqrt(1+kx*kx)||yy>zz*ky+r*1.5*Math.sqrt(1+ky*ky))return-1;return Math.max(zz,.1)};
  // Plâncton que acende sozinho quando é remexido: existe em quase todo mar, some com Lua forte e não existe em água doce. Quanto (0 a 1): ajuste do jogo
  // O0: lugar do barco na conta do grão, para ele ficar parado no mundo. Na imagem leve volta a cada 64, o tamanho do ruído pronto
- const plancton=()=>typeof sky!='object'||/rio|lago/.test(E.id)?0:.6*sky.night*(1-.7*sky.moonI),mexe=b=>cl(.25+b.U*.4,0,1),O0=v=>{const m=FP.leve?64:4096;return(v%m+m)%m-m/2};
+ const plancton=()=>typeof sky!='object'||/rio|lago/.test(E.id)?0:.6*sky.night*(1-Math.min(1,1.05*sky.moonI)),mexe=b=>cl(.25+b.U*.4,0,1),O0=v=>{const m=FP.leve?64:4096;return(v%m+m)%m-m/2};
  // rastro que a cauda deixa aceso por um instante, só de noite e perto do barco
  let rasT=0;function rastro(dt){if((rasT-=dt)>0)return;rasT=.16;const p=plancton(),v=some();for(const b of L0){if(b.ar||b.solto||b.fim||!b.vis||b.U<.5)continue;const x=b.nx[24],z=b.nx[26],h=b.ha[8]-b.nx[25],D=perto(x,z);
   // cada batida da cauda manda água para cima e deixa uma mancha lisa, sem ruga, que reflete o céu por inteiro
