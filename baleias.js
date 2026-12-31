@@ -11,8 +11,9 @@
  const anda=()=>S.boat?NAV.movel?NAV.vel:0:NAV.remo?NAV.vel:0;
  // barulho da pessoa: remando depressa ou com o motor empurrando. o.bar sobe em 3 s e desce em 20
  const barulho=(o,dt)=>{const v=anda(),m=LEME.liga>.5&&S.boat>0;return o.bar=cl((o.bar||0)+(v>.7||m?dt/3:-dt/20),0,1)};
- // barco andando em cima de quem nada: ela afunda e abre para o lado. Devolve true enquanto foge
- const cede=(w,dt,parada)=>{if((w.ced=(w.ced||0)-dt)>0)return true;if(w.fim||(parada?w.modo!='nado'&&w.modo!='pose':w.modo!='nado'||w.preso)||anda()<.6)return false;const d=Math.min(BICHOS.doCasco(w.nx[0],w.nx[2]),BICHOS.doCasco(w.nx[12],w.nx[14]))-w.wn[3];if(d>19)return false;const a=CENAS.kit.rumo(w.E[0],w.E[2]);w.ced=5;w.nada(a+cl(gira(w.E[3]-a),-1,1),w.e.v*1.5,Math.max(8,B3[S.boat].s0+w.wn[3]*2+2));return true};
+ // barco andando em cima de quem nada, ou quem vem respirando perto demais do casco parado: ela afunda e abre para o lado. Devolve true enquanto foge. parada: 1 vale também para quem está na pose, 2 deixa o filhote curioso encostar
+ const cede=(w,dt,parada)=>{if((w.ced=(w.ced||0)-dt)>0)return true;if(w.fim||(parada?w.modo!='nado'&&w.modo!='pose':w.modo!='nado'||w.preso))return false;const v=anda(),s0=B3[S.boat].s0;if(v<.6&&(parada==2||w.nome!='respira'||w.nx[10]<-s0-w.rn[3]))return false;
+  const d=Math.min(...[0,3,6].map(i=>BICHOS.doCasco(w.nx[i*3],w.nx[i*3+2])))-w.wn[3];if(d>(v<.6?1.2:11+v*5))return false;const a=CENAS.kit.rumo(w.E[0],w.E[2]);w.ced=5;w.nada(a+cl(gira(w.E[3]-a),-1,1),w.e.v*1.5,Math.max(8,s0+w.wn[3]*2+2));return true};
  // quem já está subindo de boca aberta não atravessa o casco: a de pé sobe mais para lá, a deitada desiste e afunda
  const guarda=(w,dt)=>{if(!w||w.fim||w.nome!='engole')return;const c=w.c,a=CENAS.kit.rumo(w.E[0],w.E[2]);if(w.modo=='pose'){const nd=BICHOS.doCasco(w.E[0],w.E[2])-w.wn[3];if(nd<2.4&&c.px!==undefined){const v=Math.min(4.5,(2.4-nd)*4)*dt;c.px+=Math.sin(a)*v;c.pz+=Math.cos(a)*v;w.E[0]+=Math.sin(a)*v;w.E[2]+=Math.cos(a)*v}}
   else if(anda()>.6&&Math.min(...[0,3,5].map(i=>BICHOS.doCasco(w.nx[i*3],w.nx[i*3+2])))-w.wn[3]<17){w.ced=7;w.nada(a+cl(gira(w.E[3]-a),-.9,.9),w.e.v*1.7,12)}};
@@ -236,8 +237,10 @@
  // Borrifo de 6 a 12 m, 8 a 15 sopros a cada 10 a 20 s e um mergulho (10 a 20 min de verdade, encurtado). Perto da superfície ela vira mais para a ESQUERDA (Current Biology 2017, 10.1016/j.cub.2017.10.023): a barriga fica à direita dela.
  // Até 110 t de água numa bocada, e depois ela quase para. Os meses são estimativa: verão e outono de cada lado.
  const AZUL='balaenoptera-musculus',LADO=-1;
- // rumo para passar a D metros do barco sem virar para ele. s: 1 se passa da esquerda para a direita de quem olha
- const passa=(K,b,D,s)=>{const a=K.rumo(b.E[0],b.E[2]),d=K.dist(b.E[0],b.E[2]);return d>D*1.02?a+PI-s*Math.asin(D/d):a+s*(PI/2-cl((D-d)/D*1.6,0,.8))};
+ // rumo para passar a D metros do meio do barco sem virar para ele. s: 1 se passa da esquerda para a direita de quem olha. Barco comprido: olha o caminho à frente e abre até ele livrar proa e popa
+ const passa=(K,b,D,s)=>{if(b.pt0!==undefined&&b.T-b.pt0<.25&&b.ps==s)return b.ph;const X=b.E[0],Z=b.E[2],a=K.rumo(X,Z),g=D-borda(a),d=BICHOS.doCasco(X,Z),n=(K.dist(X,Z)+45)/18,q=Math.min(g,d)-.6;let h=0;
+  for(;h<PI-.2;h+=.09){const w=a+PI-s*h;let k=1;while(k<19&&BICHOS.doCasco(X+Math.sin(w)*n*k,Z+Math.cos(w)*n*k)>=q)k++;if(k>18)break}
+  b.pt0=b.T;b.ps=s;return b.ph=a+PI-s*(h+cl((g-d)/g*1.6,0,.8))};
  GRANDES.nova({id:'azul-de-lado',n:'Baleia-azul comendo de lado',tam:'g',s:[38,32,25,46,34],onde:[11,12,16,17],mes:{11:[12,1,2,3,4],12:[1,2,3,7,8,9],16:[12,1,2,3],17:[11,12,1,2,3,4,5]},quando:c=>c.hora>5&&c.hora<10.5&&c.vento<10&&c.mar<2.8&&c.chuva<.4&&c.neblina<.35,pesca:{k:[1.15,1.3,.7,1.05,1]},h:1.7,hora:6.6,arte:'sb '+AZUL},{
   ini(o){o.kit=CENAS.kit;o.kit.chama(o,AZUL)},
   f:[o=>{const K=o.kit,q=CENAS.quieto,D=S.bl?64:mi(34,22,q);let ok=0;for(let k=0;k<40&&!ok;k++){if(!acha(o,K,D,D+5,.4+k*.02,16,14)){return}o.nao=0;const h=o.az+PI/2;ok=1;for(let u=-70;u<=50;u+=15)if(!K.agua(o.x-OFF.x+Math.sin(h)*u,o.z-OFF.z+Math.cos(h)*u,16)){ok=0;break}}if(!ok){o.nao=1;return}
@@ -336,7 +339,7 @@
    // com vento ela afunda a cabeça e põe a cauda no ar; sem vento, acena com a nadadeira. É a hora em que o filhote escapa
    o=>{const K=o.kit,m=o.m;o.ve=WIND.sp>5.5;if(m&&!m.fim&&!(m.ced>0))m.faz(o.ve?'vela':'nadadeira',{t:36,alto:.12,anda:1,rumo:face(K,m)});o.vi=!S.bl&&o.bar<.2?1:0;o.tw=2},
    o=>{o.tm=0;o.vi=0},o=>{o.tm=0}],
-  p(o,dt,i,u){const K=o.kit,m=o.m,w=o.w;if(!m||!w)return;quebra(o,dt,K);const r=barulho(o,dt),fm=cede(m,dt,1),fw=cede(w,dt,1);if(fm||fw){o.ru=1;o.vi=0;for(const[b,f]of[[m,fm],[w,fw]])if(f)b.vo=1;o.x=m.E[0];o.z=m.E[2];return}
+  p(o,dt,i,u){const K=o.kit,m=o.m,w=o.w;if(!m||!w)return;quebra(o,dt,K);const r=barulho(o,dt),fm=cede(m,dt,1),fw=cede(w,dt,2);if(fm||fw){if(anda()>.6)o.ru=1;o.vi=0;for(const[b,f]of[[m,fm],[w,fw]])if(f)b.vo=1;o.x=m.E[0];o.z=m.E[2];return}
    // passado o susto, elas param de novo mais adiante
    if(m.vo){m.vo=0;if(i<3)m.faz('fica',{x:m.E[0],z:m.E[2],h:m.E[3],t:80,funda:1.15,emp:.15})}if(w.vo){w.vo=0;w.respira({rumo:w.E[3],vel:2})}
    const e=borda(K.rumo(m.E[0],m.E[2])),dm=K.dist(m.E[0],m.E[2]);
