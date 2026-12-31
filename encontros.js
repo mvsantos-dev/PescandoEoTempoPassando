@@ -107,11 +107,11 @@ const ENCONTROS=(()=>{
    for(const c of o.l)if(c.k=='caixa'){const d=dist(c.x,c.z);if(d>6&&d<40&&!S.boat){}else if(d<34&&S.boat){c.x+=(OFF.x-c.x)/d*dt*.3;c.z+=(OFF.z-c.z)/d*dt*.3}}},
   enrosca:(o,x,z)=>o.l.some(c=>c.k!='conteiner'&&c.vai!=2&&Math.hypot(c.x-x,c.z-z)<1.4)?.7:0,
   alvo(o){if(o.k&&!o.marcado&&dist(o.k.x,o.k.z)<70)return{x:o.k.x,z:o.k.z,y:1.4,t:'Marcar a posição'};const c=o.l.filter(c=>c.k=='caixa'&&c.vai!=2).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))[0];return c&&dist(c.x,c.z)<(S.boat?16:5)?{x:c.x,z:c.z,y:.4,t:'Puxar a caixa',c}:null},
-  usa(o){const a=this.alvo(o);if(!a)return;SND.grab();if(!a.c){o.marcado=1;SND.radio(.4);S.marca={e:S.env,h:ja()};VIDA.ganha(5);registra('marca');return}a.c.vai=2;SND.agua(1);o.n++;S.coins+=40;toast('Uma caixa a bordo: 40 moedas pelo resgate.','hot')},fim(){fora.k=0}});
+  usa(o){const a=this.alvo(o);if(!a)return;SND.grab();if(!a.c){o.marcado=1;SND.radio(.4);S.marca={e:S.env,h:ja()};VIDA.ganha(5);registra('marca');return}a.c.vai=2;SND.agua(1);o.n++;toast('Uma caixa a bordo: '+fmt(ganhou(vale(40,S.env)))+' moedas pelo resgate.','hot')},fim(){fora.k=0}});
  // na saída seguinte, quem marcou pode procurar
  cena('busca-da-carga',{f:[o=>{o.dist=0;for(let k=0;k<40;k++){const a=rd(6.283),d=rd(34,58),x=Math.sin(a)*d,z=Math.cos(a)*d;if(!agua(x,z,3))continue;o.k=coisa(o,'conteiner',x+OFF.x,z+OFF.z,{y:-.8,vg:.01,tomba:.14});S.marca=null;return}o.nao=1}],
   p(o,dt){if(o.k&&Math.random()<dt*.25)ouve(o.k.x,o.k.z,d=>SND.metal(vol(d,24)))},alvo:o=>o.k&&!o.ok&&dist(o.k.x,o.k.z)<(S.boat?62:11)?{x:o.k.x,z:o.k.z,y:1.4,t:'Prender um cabo'}:null,
-  usa(o){o.ok=1;SND.grab();SND.metal(.6);SND.radio(.5);S.coins+=260;VIDA.ganha(10);toast('Carga encontrada. O rebocador vem buscar: 260 moedas e fama +10.','hot')}});
+  usa(o){o.ok=1;SND.grab();SND.metal(.6);SND.radio(.5);VIDA.ganha(10);toast('Carga encontrada. O rebocador vem buscar: '+fmt(ganhou(vale(260,S.env)))+' moedas e fama +10.','hot')}});
 
  // ---------- Cenas prontas ----------
  // tempos de docs/oceano-mundial.md. Elas rodam numa sessão à parte (boletim.js): repetir não mexe no progresso
@@ -168,9 +168,11 @@ const ENCONTROS=(()=>{
 
  // ---------- Contratos ----------
  // C: {t tipo, e região, enc encontro, ate (hora do clima), paga, n feito, m meta, foi, esp}. Ficam em S.contr
+ // economia.js: longe de casa o apoio acompanha o que se ganha por lá. Sem ele (nos testes do node), o valor de sempre
+ const vale=(v,e)=>typeof ECON=='undefined'?v:ECON.apoio(v,e),ganhou=v=>{typeof ECON=='undefined'?S.coins+=v:ECON.recebe(S,v,'x');return v};
  const SEVERO=['mar'],C0=()=>S.contr||null;let C=null;
  const pega=()=>{C=C0()};
- function oferta(){const h=ja();if(S.ofe&&h<S.ofe.a&&Array.isArray(S.ofe.l))return S.ofe.l;const V=ENVS.map((e,i)=>i).filter(i=>VIDA.pode(i)),l=[],de=(t,q)=>l.push({t,ate:h+rd(40,64),n:0,...q}),mar=V.filter(i=>i>3);
+ function oferta(){const h=ja();if(S.ofe&&h<S.ofe.a&&Array.isArray(S.ofe.l))return S.ofe.l;const V=ENVS.map((e,i)=>i).filter(i=>VIDA.pode(i)),l=[],de=(t,q)=>l.push({t,ate:h+rd(40,64),n:0,...q,paga:vale(q.paga,q.e)}),mar=V.filter(i=>i>3);
   {const i=pick(V.filter(i=>LISTA.some(e=>e.tipo=='l'&&e.onde.includes(i)))),e=pick(LISTA.filter(e=>e.tipo=='l'&&e.onde.includes(i)));de('registro',{e:i,enc:e.id,paga:140+VIDA.ORDEM.indexOf(i)*22,m:5})}
   {const p=[0,1,2,3].filter(i=>S.lv>=SPOTS[i].lv),q=p.filter(i=>S.env||i!=S.spot),i=pick(q.length?q:p);de('entrega',{e:0,sp:i,m:3+(S.boat>1?2:0),paga:90+S.boat*70+S.lv*6})}
   // na baía a volta é para o Rocio, vindo de qualquer outro lugar dela
@@ -183,7 +185,7 @@ const ENCONTROS=(()=>{
  function aceita(c){S.contr={...c,foi:0,esp:rd(50,100),q:0};pega();S.ofe.l=S.ofe.l.filter(x=>x!=c);if(c.t=='entrega'||c.t=='volta')TEMPORAL.nasce('frente-sul',{em:TEMPORAL.POR['frente-sul'].em.includes(c.e)?c.e:0,d:rd(-60,60),falta:c.t=='entrega'?44:30,id:'contr'});return C}
  function larga(){if(C&&C.t=='mar')A.m=0;S.contr=null;C=null}
  // quem viu uma fase inteira recebe por ela. perdas: linha partida ou barco alagado tiram o prêmio do equipamento
- function paga(k,q){if(!C||!(k>0))return;const inteiro=!C.q,v=Math.round(C.paga*Math.min(1,k)*(inteiro?1.2:1)*(q||1));S.coins+=v;VIDA.ganha(Math.round(8*k));SND.coin();toast('Contrato '+(k>=1?'cumprido':'entregue em parte')+': '+fmt(v)+' moedas'+(inteiro?', com o prêmio do equipamento inteiro':'')+'.','hot');larga();save();hud()}
+ function paga(k,q){if(!C||!(k>0))return;const inteiro=!C.q,v=Math.round(C.paga*Math.min(1,k)*(inteiro?1.2:1)*(q||1));ganhou(v);VIDA.ganha(Math.round(8*k));SND.coin();toast('Contrato '+(k>=1?'cumprido':'entregue em parte')+': '+fmt(v)+' moedas'+(inteiro?', com o prêmio do equipamento inteiro':'')+'.','hot');larga();save();hud()}
  function perdeu(){if(C)C.q=1}
  function registra(k){if(C&&k=='marca'&&C.t=='mar')C.n+=.5}
  function contrato(h,c){if(C0()!=C)pega();if(!C)return;if((G.bail||0)>.9)C.q=1;

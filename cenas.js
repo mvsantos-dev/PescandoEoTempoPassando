@@ -219,7 +219,7 @@ const CENAS=(()=>{
   p(o){if(!o.N)return;const d=dist(o.N.x,o.N.z);SND.laco('motor',vol(d,70)*1.3,o.N.x,o.N.z,{rpm:640,cil:6,red:4,pas:5,corte:210});if(d<o.dn*1.35&&!o.av1){o.av1=1;treme('O')}},fim(o){if(o.N)o.N.vai=1}});
  cena('rede-a-deriva',{f:[o=>{if(!frente(o,14,24,.45,1.5))return;const h=rnd(6.283);o.l=[];for(let k=-6;k<=6;k++){const x=o.x+Math.sin(h)*k*1.7+Math.sin(k*1.3)*.8,z=o.z+Math.cos(h)*k*1.7+Math.cos(k)*.8;o.l.push(SIN.poe(SIN.REDEP,x,z,{r:1.25,d:900,a:.9,giro:rnd(6.28),...deriva(.5)}));coisa(o,Math.abs(k)==6?'baliza':'bolinha',x,z,{...deriva(.5),mole:1,e:Math.abs(k)==6?1:1.7})}}],p(o,dt){if(!o.l)return;if(o.pego){for(const m of o.l)m.a=Math.max(0,m.a-dt);return}o.x=o.l[6].x;o.z=o.l[6].z},
   enrosca:(o,x,z)=>!o.pego&&(o.l||[]).some(m=>Math.hypot(m.x-x,m.z-z)<1.3)?1:0,alvo:o=>o.l&&!o.pego&&dist(o.x,o.z)<(S.boat?26:7.5)?{x:o.x,z:o.z,y:.2}:null,
-  usa(o){o.pego=1;o.c.forEach(c=>c.vai=2);SND.agua(1);SND.grab();VIDA.ganha(6);S.coins+=30;toast('Você tirou a rede do mar. Fama +6 e 30 moedas pela rede.','hot');D.pula(o.e,4)}});
+  usa(o){o.pego=1;o.c.forEach(c=>c.vai=2);SND.agua(1);SND.grab();VIDA.ganha(6);toast('Você tirou a rede do mar. Fama +6 e '+fmt(ECON.ajuda(30))+' moedas pela rede.','hot');D.pula(o.e,4)}});
  cena('destroco-flutuante',{f:[o=>{if(!frente(o,10,22,.55,1))return;o.k=coisa(o,'toras',o.x,o.z,{e:rnd(.8,1.3)})}],p(o,dt,i){if(o.k&&Math.random()<dt*.5){const a=rnd(6.283);SIN.anel(o.k.x+Math.sin(a)*2.4,o.k.z+Math.cos(a)*2.4,.7,1.5,.7);if(rnd()<.12)SIN.salto(o.k.x+rnd(-3,3),o.k.z+rnd(-3,3))}}});
  cena('conteiner-a-deriva',{f:[o=>{if(!frente(o,18,34,.45,3))return;o.k=coisa(o,'conteiner',o.x,o.z,{y:-.75,vg:.01,tomba:rnd(-.12,.12)})}],p(o,dt){if(o.k&&Math.random()<dt*.22)ouve(o.k.x,o.k.z,d=>SND.metal(vol(d,22)));if(o.k&&Math.random()<dt*.35)SIN.anel(o.k.x+rnd(-4,4),o.k.z+rnd(-4,4),1,1.7,.6)}});
  // o mastro só aparece onde é raso. No fundo, o que se vê são bolhas e uma película na água
@@ -233,7 +233,7 @@ const CENAS=(()=>{
     if(S.boat&&i<3){const d=dist(k.x,k.z);if(d>15){k.x+=(OFF.x-k.x)/d*dt*.35;k.z+=(OFF.z-k.z)/d*dt*.35}}o.segura=i==2&&o.t<240&&S.boat==0&&remada>.2?1:0}
    else{SND.laco('motor',vol(dist(k.x,k.z),16),k.x,k.z,{rpm:900+(o.vv||0)*500,cil:2});const v=Math.min(3.2,(o.vv=(o.vv||0)+dt*.5));k.vx=Math.sin(k.g)*v;k.vz=Math.cos(k.g)*v;if(Math.random()<dt*8)SIN.espuma(k.x-Math.sin(k.g)*3.6,k.z-Math.cos(k.g)*3.6,.5,2.6,.8)}},
   alvo:o=>o.k&&!o.ok&&dist(o.k.x,o.k.z)<(S.boat?20:8)?{x:o.k.x,z:o.k.z,y:1.4}:null,
-  usa(o){o.ok=1;o.k.vg=.05;SND.coin();S.coins+=120;VIDA.ganha(12);toast('Você ajudou o barco a voltar para casa. Fama +12 e 120 moedas de agradecimento.','hot');depois(4,()=>{o.k.vg=0;SND.buzina(.3,0)});D.pula(o.e,3);save();hud()}});
+  usa(o){o.ok=1;o.k.vg=.05;SND.coin();VIDA.ganha(12);toast('Você ajudou o barco a voltar para casa. Fama +12 e '+fmt(ECON.ajuda(120))+' moedas de agradecimento.','hot');depois(4,()=>{o.k.vg=0;SND.buzina(.3,0)});D.pula(o.e,3);save();hud()}});
 
  // ---------- Visitas: os gigantes que não têm um acontecimento só deles ----------
  // e: onde vive; m: meses. n: quantos juntos; faz: o que mostra; d: distância; esc: tamanho. Lugar e época aproximados a partir de docs/gigantes.json
@@ -258,7 +258,7 @@ const CENAS=(()=>{
 
  // ---------- Quem viu, viu ----------
  // bicho perto e dentro da vista por um segundo e meio entra no álbum
- function repara(dt){for(const b of BICHOS.lista||[]){if(b.so||b.fim)continue;const d=dist(b.E[0],b.E[2]),a=Math.abs(Math.atan2(Math.sin(rumo(b.E[0],b.E[2])-olhar()),Math.cos(rumo(b.E[0],b.E[2])-olhar())));if(d<26+b.L*7&&a<.75&&(b.ar||b.E[1]>-b.L*.16-.5)){const t=(visto.get(b)||0)+dt;visto.set(b,t);if(t>1.5&&t<99){visto.set(b,999);VIDA.avistou(b.id);if(b.id=='rhincodon-typus')LENDAS.fotografa(b)}}}
+ function repara(dt){for(const b of BICHOS.lista||[]){if(b.so||b.fim)continue;const d=dist(b.E[0],b.E[2]),a=Math.abs(Math.atan2(Math.sin(rumo(b.E[0],b.E[2])-olhar()),Math.cos(rumo(b.E[0],b.E[2])-olhar())));if(d<26+b.L*7&&a<.75&&(b.ar||b.E[1]>-b.L*.16-.5)){const t=(visto.get(b)||0)+dt;visto.set(b,t);if(t>1.5&&t<99){visto.set(b,999);VIDA.avistou(b.id);if(b.id=='rhincodon-typus')LENDAS.fotografa(b);ECON.viu(b,d)}}}
   for(const b of visto.keys())if(b.fim)visto.delete(b)}
 
  // ---------- O passo ----------
@@ -285,7 +285,7 @@ const CENAS=(()=>{
    if(cx.briga&&G.F){G.lT=(G.lT||0)+h;if(!G.lS&&G.lT>7&&(G.F.stam||1)<.75){G.lS=1;const kg=PESCA.on&&PESCA.B?PESCA.B.kg:G.f?G.f.kg||4:4,n=D.ladrao(cx,kg);if(n)comeca(n)}}else{G.lT=0;G.lS=0}
    if(!cx.ocupado&&!visita&&RITMO.livre('m')&&!V.some(o=>o.e.d.tam!='p')&&(vT-=h*RITMO.vezes)<0){const l=Object.keys(VIS).filter(id=>vive(id,cx)&&(!VIS[id].raro||rnd()<1/VIS[id].raro));if(l.length){const nv=l.filter(id=>!S.visto[id]),id=C._prox&&vive(C._prox,cx)?C._prox:LENDAS.quer()&&l.includes('rhincodon-typus')?'rhincodon-typus':pick(nv.length&&rnd()<.6?nv:l),o=chega(id);if(o){visita=o;C._prox=null;vT=rnd(260,520)}else{C._prox=id;vT=rnd(2,5)}}else vT=60}
    for(const r of resto){r.t+=h;const c=r.c,d=dist(c.x,c.z),a=Math.abs(Math.atan2(Math.sin(rumo(c.x,c.z)-olhar()),Math.cos(rumo(c.x,c.z)-olhar())));if(c.vai==2||d>420||d>25&&a>1.25&&r.t>4||r.t>400&&d>120){COISAS.tira(c);r.f=1}}resto=resto.filter(r=>!r.f);LENDAS.passo(h)}
-  for(const o of V){if(o.pede.length&&(o.pede=o.pede.filter(id=>!BICHOS.pronto(id))).length){o.e.tf=0;continue}o.t+=dt;o.e.presa=!!o.segura;while(o.i<o.e.i&&!o.nao){o.i++;o.ti=0;const f=o.q.f&&o.q.f[o.i];f&&f(o)}if(o.nao){D.acaba(o.e);o.e.fim=true;D.livre[o.e.d.tam]=Math.min(D.livre[o.e.d.tam],12);continue}o.ti+=dt;o.u=clamp(o.e.tf/o.e.s[o.i],0,1);o.q.p&&o.q.p(o,dt,o.i,o.u);if(o.i==2&&!o.conta){o.conta=1;RITMO.viu(S.saida,o.id);const v=S.viu[o.id];S.viu[o.id]={n:(v?v.n:0)+1,d:v?v.d:Date.now(),l:v?v.l:VIDA.lugar()};if(!v)VIDA.ganha({p:3,m:6,g:15}[o.e.d.tam])}
+  for(const o of V){if(o.pede.length&&(o.pede=o.pede.filter(id=>!BICHOS.pronto(id))).length){o.e.tf=0;continue}o.t+=dt;o.e.presa=!!o.segura;while(o.i<o.e.i&&!o.nao){o.i++;o.ti=0;const f=o.q.f&&o.q.f[o.i];f&&f(o)}if(o.nao){D.acaba(o.e);o.e.fim=true;D.livre[o.e.d.tam]=Math.min(D.livre[o.e.d.tam],12);continue}o.ti+=dt;o.u=clamp(o.e.tf/o.e.s[o.i],0,1);o.q.p&&o.q.p(o,dt,o.i,o.u);if(o.i==2&&!o.conta){o.conta=1;RITMO.viu(S.saida,o.id);const v=S.viu[o.id];S.viu[o.id]={n:(v?v.n:0)+1,d:v?v.d:Date.now(),l:v?v.l:VIDA.lugar()};if(!v)VIDA.ganha({p:3,m:6,g:15}[o.e.d.tam]);ECON.cena(o.id,o.e.d.tam)}
    if(o.pula&&o.i<2){o.pula=0;D.pula(o.e,1);o.i=0;if(o.id=='jubarte-salta')o.e.tf=o.e.s[1]*.15}}
   const f=V.filter(o=>o.e.fim||!D.ativos.includes(o.e));if(f.length){for(const o of f)acaba(o);V=V.filter(o=>!f.includes(o))}
   if(visita&&acompanha(visita,dt))visita=null;voa(dt)}

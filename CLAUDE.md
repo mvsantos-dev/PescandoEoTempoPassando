@@ -13,6 +13,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `namao.js`: o peixe na mão (`NAMAO`): levantar, girar, guardar, soltar, foto, ficha da vista de lado, lista do balde e a parte da loja.
 - `vida.js`: fama, cota por saída, pegar e soltar, álbum por região e lista de lugares (`VIDA`).
 - `coleta.js`: bicho que não morde anzol (`COLETA`): covo, catação na maré baixa e visor de fundo. As contas rodam no node; a tela fica na segunda metade.
+- `economia.js`: o dinheiro do jogo (`ECON`): motivo antes da loja, meus pontos, custo da viagem, mercado e encomendas, os quatro caminhos que rendem e a linha do balcão. As contas rodam no node; a tela fica na segunda metade.
 - `baia.js`: o mapa de verdade da Baía de Paranaguá (`BAIA`): costa, fundo, altura, maré, corrente e regiões, lidos de `baia/`. Não usa tela; roda no node.
 - `moldes.js` e `especies-arte.js`: 96 moldes de corpo e a cor, o desenho e a curiosidade de cada um dos 300 bichos e 42 gigantes. Rodam no node.
 - `arte.js`: sprites dos peixes, ícones, panoramas e mapa, tudo desenhado por código.
@@ -69,6 +70,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/lendas.js`: um indivíduo nunca em dois lugares, marcas iguais ao recarregar, os cinco estados, fotos, e a chance de achar e pegar em 10.000 saídas (cerca de 20 s). Rode sempre que mudar `lendas.js` ou `mordida.js`.
 - `node testes/som.js`: atraso, perda por distância, lado, motor, camadas e fontes vivas, com áudio de mentira; `--picos` grava os quatro sons mais fortes no navegador. Rode sempre que mudar `som.js`, `ambiente.js` ou `hidrofone.js`. Roteiro para ouvir de verdade: `docs/teste-imersao.md`.
 - `node testes/coleta.js`: quem se alcança com covo, mão e visor, quanto entra e quanto rende, e o conserto do save. Rode sempre que mudar `coleta.js` ou `especies.js`.
+- `node testes/economia.js`: regras do dinheiro e 200 partidas por caso, nos quatro caminhos e com três habilidades: moedas por minuto, tempo entre compras, falta de dinheiro sem saída e recuperação do preço (cerca de 1 minuto). `--regras` roda só as regras; `--mede` mede de novo as brigas que servem de entrada (3 minutos). Rode sempre que mudar `economia.js`, preços em `dados.js` ou espécies.
 - `node testes/progresso.js`: conta pelo código quantos bichos, gigantes e acontecimentos o jogo entrega (300, 42 e 48) e reescreve `docs/progresso.md`. Rode sempre que mudar espécies, gigantes, cenas ou `coleta.js`.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
@@ -210,6 +212,17 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Modos: `pesca` vende; `solta` só rende fama; `armadilha` e `coleta` nunca mordem anzol; `observar` nunca se pega. `cota` é uma por saída.
 - Rode `node testes/especies.js` sempre que mudar `especies.js` ou `ENVS`.
 - FishBase não permite uso comercial: antes de vender o jogo ou pôr anúncio, pedir autorização ou trocar a fonte dos números.
+
+## Dinheiro
+- Toda venda passa por `ECON.vende` e todo valor mostrado sai de `ECON.quanto`: as duas usam a mesma curva, então vender um por um ou tudo de uma vez dá a mesma soma. Outro pagamento entra por `ECON.recebe(S, moedas, caminho)`, com `v` venda, `e` esporte, `o` observação e `x` exploração. Nunca some direto em `S.coins`, senão a aba Caminhos não conta (só o prêmio de missão e a coleta do aquário ficam de fora).
+- A régua de tudo que não é venda é `ECON.ref(lugar)`, o preço médio de um peixe dali. Os quatro caminhos têm de render parecido (até 25% da média, jogador mediano): os pesos ficam em `P` e quem confere é o teste.
+- `S.merc` guarda quanto já se vendeu, soltou ou fotografou de cada espécie (`e:`, `o:`, `g:` e `c:` são os outros caminhos). Volta com horas jogadas, e hora de viagem não conta (`S.pulo`).
+- Viagem: `travel()` passa por `ECON.segura`, que abre o painel e só cobra na escolha. Só vale com uma janela aberta e fora de `G.prova`. A cobrança, as horas e o lugar novo entram juntos no save, na chegada (`navega`): no escuro da viagem (`G.st` em `trip`) `save()` não grava. O consumo menor é no cruzeiro. Sem dinheiro, volta fiado (`S.fiado`, sem juros, com teto por barco; barco menor nunca apaga a dívida do maior) ou vai de bote. Ninguém pode ficar preso.
+- Barco a motor que anda sozinho: `ECON.motor()` cobra os metros de `NAV.andou`, se existir.
+- `S.pontos` só tem o que a pessoa marcou. O jogo nunca aponta peixe, e o motivo da loja (`ECON.motivo`) só fala do que ela viveu, um item por vez.
+- Bicho grande paga por distância e calma (`ECON.avista`). Quem anda atrás dele não recebe. No visor, cada bicho que passa paga uma foto só. O peixe dourado (`sh`) paga cheio e fica fora da cotação.
+- `testes/economia.js` usa as contas do jogo: carrega os arquivos que rodam no node e lê do texto de `jogo.js` e `encontros.js` o preço, o nível e os contratos. Estimados ali são só os tempos e as habilidades. O relógio do jogo para com janela aberta: na simulação, use `parado`.
+- Nada de cota diária, prêmio por voltar no dia seguinte ou contador do mundo real.
 
 ## Covo, catação e visor
 - `S.covo` é um só. O que entra sai de `COLETA.conteudo(covo, agora)`, que depende só da semente e do tempo: abrir duas vezes dá o mesmo bicho. `S.pote` guarda o que já subiu e ainda não foi escolhido; se o jogo fechar ali, vai para o balde.

@@ -20,13 +20,15 @@ const BALDE=(()=>{
  const fresco=f=>{const g=cl(+f.g||0,0,1);return 1-(1-MIN)*(g*g*(3-2*g)*.65+g*.35)};
  // conta o tempo que passou para todos. calor: o de agora
  function passa(s,agora,c=1){if(!isFinite(agora))return;const t=tipo(s);for(const f of s.balde){if(!isFinite(f.u)||f.u>agora){f.u=agora;continue}f.g=cl((+f.g||0)+Math.min(agora-f.u,240)*c/t.dura,0,1);f.u=agora}}
- const vale=f=>Math.max(1,Math.min(Math.round(+f.p||0)||1,Math.round((+f.p||0)*fresco(f)))),total=s=>s.balde.reduce((a,f)=>a+vale(f),0);
+ // vale: preço da captura com o frescor. paga e total: o que entra de verdade agora, já com o mercado (economia.js), se ele estiver carregado
+ const vale=f=>Math.max(1,Math.min(Math.round(+f.p||0)||1,Math.round((+f.p||0)*fresco(f)))),praca=s=>typeof ECON!='undefined'&&s.merc,it=f=>({id:f.id,v:Math.max(1,(+f.p||0)*fresco(f)),sh:f.sh}),
+  paga=(s,f)=>praca(s)?ECON.quanto(s,[it(f)]):vale(f),total=s=>praca(s)?s.balde.length?ECON.quanto(s,s.balde.map(it)):0:s.balde.reduce((a,f)=>a+vale(f),0);
  // ainda vivo: só no balde com água, e por pouco tempo. Depois disso não dá para soltar nem pôr no aquário
  const vivo=(s,f,agora)=>nivel(s)==0&&agora-f.h<4&&agora>=f.h-1e-6;
  function guarda(s,f,agora){if(!cabe(s,f.kg))return false;if(!isFinite(f.h))f.h=agora;if(!isFinite(f.g))f.g=0;f.u=agora;s.balde.push(f);return true}
  const tira=(s,i)=>s.balde.splice(i,1)[0]||null;
- function vende(s,i){const f=tira(s,i);if(!f)return 0;const v=vale(f);s.coins+=v;return v}
- function vendeTudo(s){const v=total(s);s.balde=[];s.coins+=v;return v}
+ function vende(s,i){const f=tira(s,i);if(!f)return 0;if(praca(s))return ECON.vende(s,[it(f)]);const v=vale(f);s.coins+=v;return v}
+ function vendeTudo(s){if(praca(s)){const l=s.balde.map(it);s.balde=[];return l.length?ECON.vende(s,l):0}const v=total(s);s.balde=[];s.coins+=v;return v}
  const pode=(s,k)=>k==(s.bcap|0)+1||k>(s.bcap|0)?s.boat>=TIPOS[k].barco:false;
  function compra(s,k){const t=TIPOS[k];if(!t||k<=(s.bcap|0)||s.boat<t.barco||s.coins<t.cost)return false;s.coins-=t.cost;s.bcap=k;return true}
  // save: joga fora só o que não é peixe e completa o que faltar
@@ -34,5 +36,5 @@ const BALDE=(()=>{
    // ficou com ele: se é espécie de uma por saída, a de hoje já foi
    if(sp[s.mao.id].cota){const d=Math.floor((+s.mao.h||0)/24);if(!s.cota||s.cota.d!=d||!s.cota.l)s.cota={d,l:{}};s.cota.l[s.mao.id]=1}}s.mao=null;
   for(const f of s.balde){f.q=cl(+f.q||0,0,1);f.sh=!!f.sh;f.g=cl(+f.g||0,0,1);if(!isFinite(f.h))f.h=0;if(!(f.p>0&&isFinite(f.p)))f.p=Math.max(1,Math.round((sp[f.id].v||1)*(.7+.9*f.q)))}if(!s.foto||typeof s.foto!='object'||Array.isArray(s.foto))s.foto={};for(const k in s.foto)if(!sp[k]||!s.foto[k]||!isFinite(s.foto[k].k))delete s.foto[k]}
- return{TIPOS,MIN,nivel,tipo,peso,falta,cabe,calor,fresco,passa,vale,total,vivo,guarda,tira,vende,vendeTudo,pode,compra,conserta}})();
+ return{TIPOS,MIN,nivel,tipo,peso,falta,cabe,calor,fresco,passa,vale,paga,total,vivo,guarda,tira,vende,vendeTudo,pode,compra,conserta}})();
 if(typeof module!='undefined')module.exports=BALDE;

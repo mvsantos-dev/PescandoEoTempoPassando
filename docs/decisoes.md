@@ -70,3 +70,5 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Lendários: nenhuma aparência rara nova entrou. O único registro que o documento traz (tubarão-tigre com pouca cor) é um estudo ainda não revisado. O peixe "dourado" antigo continua, e é fantasia do jogo.
 - Lendários: na ficha do peixe da história, soltar vem primeiro. Ficar com ele é permitido e encerra a história.
 - Lendários: quem escapou agora desconfia mais só da mesma isca, e quase nada de outra. Antes desconfiava igual de todas.
+- Economia: combustível, fiado, encomendas e cotação são ajuste do jogo. Nada depende do dia real; o único contador de tempo de verdade é o do aquário, que já existia e ficou.
+- Economia: luvas, lanterna e linha reserva só agem na vista de lado e na pesca antiga. A loja agora diz isso, em vez de prometer o que não faz.
