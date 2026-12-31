@@ -320,9 +320,11 @@ const COLOSSO3D=(()=>{
  const ondula=(a)=>1-Math.abs(2*a-1);// crista fina: dobra de couro
  function peleCorpo(){const R=sorteio(417),w=PW,h=PW,T=tela(w,h),n1=ruido(w,h,7,8,R),n2=ruido(w,h,34,38,R),d1=ruido(w,h,5,26,R),d2=ruido(w,h,14,60,R),d3=ruido(w,h,40,16,R),fr=ruido(w,h,64,7,R),br=ruido(w,h,60,60,R);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let H,r;const m=n1(x,y);if(y<CP){const c=Math.cos(y/(CP-2)*2*PI);// dobras compridas da ponta à cabeça, cortadas por rugas miúdas
-    const A=ondula(d1(x+m*14,y+m*9)),B=ondula(d2(x,y+m*6)),C=ondula(d3(x+m*8,y));H=.5*A*A+.27*B*B+.23*C*C*sv(60,170,x)+.16*(n2(x,y)-.5);r=.16+.62*H+(m-.5)*.36-.07*c+(n2(x,y)-.5)*.16;if(x>146&&x<153){r*=.4;H*=.4}}
+    const A=ondula(d1(x+m*14,y+m*9)),B=ondula(d2(x,y+m*6)),C=ondula(d3(x+m*8,y));const g=.75-.45*sv(8,70,x)*(1-sv(120,176,x));H=g*(.4*A*A+.2*B*B)+.34*C*C*sv(40,150,x)+.3*(n2(x,y)-.35);r=.2+.45*H+(m-.5)*.62-.07*c+(n2(x,y)-.5)*.3;if(x>146&&x<153){r*=.4;H*=.4}}
    else{const u=(y-CP)/(h-CP),f=ondula(fr(x+u*9,y));H=.55*f*f+.3*n2(x,y);r=.2+.45*H+(m-.5)*.3+.12*u*u}
    T.bota(x,y,r,H,br(x,y)*.6+H*.5,255)}
+  // manchas de pele viva: pintas escuras de vários tamanhos, juntas em nuvens. É o que diz bicho, e não casca de árvore
+  for(let i=0;i<2600;i++){const x=R()*w,y=R()*h,q=n1(x+90,y+40);if(R()>q*q*2.2)continue;const s=R();let a=x,b=y,k=s<.55?1:s<.88?3:7;while(k--){T.bota(a,b,.04+.1*R(),.28);if(R()<.5)a+=R()<.5?1:-1;else b+=R()<.5?1:-1}}
   // verrugas: ponta clara, sombra embaixo
   for(let i=0;i<620;i++){const x=R()*w,y=R()*CP,k=x>140||R()<.4;if(R()<.3&&!k)continue;T.bota(x,y,.85,1,.9);T.bota(x+1,y,.6,.8);T.bota(x,y+1,.06,.1);T.bota(x+1,y+1,.05,.1)}
   // riscos paralelos de dente e duas fileiras de furos, à distância dos dentes de um cachalote
@@ -369,7 +371,7 @@ void main(){vec3 P=p,N=n;float k=a.y;
 void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);vec3 n=normalize(wn),v=vv/max(D,.01);if(dot(n,v)<0.)n=-n;float b=by(gl_FragCoord.xy)-.5,k=ex.x,rel=0.,mol=1.,vei=0.;
  // o lampião alcança uns 8 m, e cai depressa: o que está perto se vê, o alto do corpo já é só escuro
  vec3 ld=lamp-wp;float l=length(ld);ld/=max(l,.01);l*=cfg.w;float lu=clamp((8.2-l)/6.4,0.,1.);lu*=lu*(.35+.65*lu)*nightK;
- vec4 q=vec4(.5,.5,.5,1.);vec3 E=vec3(.07,.043,.063),L=vec3(.478,.298,.243);bool ol=k>3.5&&k<4.5;
+ vec4 q=vec4(.5,.5,.5,1.);vec3 E=vec3(.07,.043,.063),L=vec3(.46,.262,.225);bool ol=k>3.5&&k<4.5;
  if(k<.5&&uv.y>.985-.09*ns(vec2(uv.x*46.,3.)))discard;
  if(k<1.5||k>4.5&&k<7.5){q=${tx()}(pel,uv);rel=(q.g-${tx()}(pel,uv+vec2(k>.5&&k<1.5||k>4.5&&k<5.5?.0078:.0039)).g);}
  if(k>.5&&k<1.5){float i=smoothstep(.42,.24,abs(uv.x-.5)*2.);L=mix(L*.8,vec3(.353,.2,.169),i);E=mix(vec3(.086,.047,.067),vec3(.102,.047,.063),i);}
@@ -394,19 +396,21 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
     // sombra da pálpebra em cima do globo
     ger*=mix(.35,1.,smoothstep(0.,.3,yt-hv.y));}}}
  float df=clamp(dot(n,ld)*.74+.26+rel*1.5,0.,1.);df=floor(df*6.+b*.9+.5)/6.;vec3 nn=normalize(n+vec3(rel*.9,rel*-.7,rel*.8)),c=E*(.3+1.25*q.r)*(.62+.75*nn.y*nn.y*step(0.,nn.y))+nvc*(.05+.08*max(nn.y,0.))*q.r*(ol?.35:1.)+L*ger*df*lu;
+ // longe do lampião a noite tira a cor: vira couro cinza, e não roxo
+ c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,.5+.5*min(lu*3.,1.));
  // sombra que corre da cabeça para as pontas, como em sépia e polvo vivos
  {float s=fract(ex.y*1.3-ani.x),f=smoothstep(0.,.14,s)*(1.-smoothstep(.3,.52,s));c*=1.-.6*vul.w*step(.34+.5*q.g,f)*(ol?.0:1.);}
  ${fundo?`// debaixo d'água: perto da luz ainda é pele; mais fundo, só um escuro mais escuro que a água
  float dp=max(-ex.w,0.),x=exp(-dp*1.5/vis);vec3 a=c*exp(-dp*.45)*mix(vec3(1.),w0*1.5+.2,clamp(dp*.3,0.,.8));a=mix(a,w1*.05,clamp(dp*.12,0.,.6));o=vec4(a*x,x*.97);}`:`// pele molhada: só pontos, onde a dobra vira para a luz
  vec3 es=vec3(.79,.66,.494);float nv=max(dot(n,v),0.),ri=1.-nv,co=0.;
- if(cfg.y>.01&&!ol){co=step(.86-.12*cfg.y,ns(vec2((k<.5?uv.y*120.:k>5.5?uv.y*9.:uv.x*44.)+cfg.z,k>5.5?uv.x*30.+t:wp.y*1.3+t*2.1)));q.b+=co*.5;if(k<5.5)c+=(es*lu*.3+nvc*.07*(1.-vul.x)*(.3+moonI))*co*mol;}
- float mo=clamp(q.b*2.1-.85,0.,1.)*mol,sp=pow(max(dot(nn,normalize(v+ld)),0.),34.)*sqrt(lu);c=mix(c,es,step(.4,sp*mo+b*.08)*.8);
+ if(cfg.y>.01&&!ol){co=step(.9-.12*cfg.y,ns(vec2((k<.5?uv.y*120.:k>5.5?uv.y*9.:uv.x*44.)+cfg.z,k>5.5?uv.x*30.+t:wp.y*1.3+t*2.1)));q.b+=co*.5;if(k<5.5)c+=(es*lu*.16+nvc*.05*(1.-vul.x)*(.3+moonI))*co*mol;}
+ float mo=clamp(q.b*2.6-1.15+(ns(uv*vec2(170.,230.))-.55)*1.5,0.,1.)*mol,sp=pow(max(dot(nn,normalize(v+ld)),0.),34.)*sqrt(lu);c=mix(c,es,step(.4,sp*mo+b*.08)*.8);
  float sm=pow(max(dot(nn,normalize(v+md)),0.),16.)*moonI;c+=vec3(.37,.435,.525)*step(.4,sm*mo+b*.08)*.45*(1.-vul.x);
  // a névoa acesa passa pela teia fina e mostra a veia
  if(vei>.5||k>4.5&&k<5.5){float T=nvd.z*smoothstep(-1.9,.9,wp.y)*(.35+.65*smoothstep(-.4,.7,dot(normalize(wp.xz-olho.xz+.001),nvd.xy)));c+=mix(vec3(.29,.172,.165),vec3(.478,.298,.243),smoothstep(-1.2,.6,wp.y))*T*(1.-.8*vei)*(.35+.85*q.r)*(1.-.5*df*lu);}
  // relâmpago: acende a beirada do que está molhado
- float be=vul.z*step(.8,ri+b*.18+q.b*.06)*mol;vec3 bc=vec3(.435,.486,.549);
- c=mix(min(c,vec3(.72,.65,.533)),vec3(.043,.035,.047),vul.x);c=mix(c,bc,be*.8);
+ float be=vul.z*step(.86,ri+b*.16+(ns(uv*vec2(60.,90.))-.5)*.3)*mol;vec3 bc=vec3(.435,.486,.549);
+ c=mix(min(c,vec3(.72,.65,.533)),vec3(.043,.035,.047),vul.x);c=mix(c,bc,be*.6);
  // onde corta a água, uma linha fina; o vulto se desfaz na névoa rasteira
  float a=ex.w,cz=cfg.x*sqrt(max(1.-n.y*n.y,0.))+.003;if(a<cz*3.&&a>-.06-cz&&vul.x<.5){float g=ns(vec2((wp.x+wp.z*.6)*13.+cfg.z,(wp.x*.6-wp.z)*13.-t*.7));c=mix(c,vec3(.42,.42,.42)*(lu*.7+.05)+nvc*.2,step(a/cz+b*.35,g*4.2-2.3)*.6);}
  if(vul.x>.01){float f=smoothstep(vul.y,vul.y*.12,a+(ns(vec2(wp.x-wp.z,a*1.6)*.9+ani.y+t*.05)-.5)*1.3);c=mix(c,nvc,f*.97*vul.x);}
