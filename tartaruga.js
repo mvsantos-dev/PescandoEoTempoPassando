@@ -107,7 +107,11 @@ if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist
  // o lugar do sinal: de 10 a 20 m do barco, de 4 a 9 m da isca se houver, com água em volta e à vista de quem está a bordo
  function acha(o,I){for(let i=0;i<240;i++){const q=i/240;let x,z;if(I){const a=rd(2*PI),d=rd(4,9);x=I.x+Math.sin(a)*d;z=I.z+Math.cos(a)*d}else{const a=olhar()+rd(-1,1)*(.4+1.2*q),d=rd(10,13+9*q);x=Math.sin(a)*d;z=Math.cos(a)*d}
    const D=Math.hypot(x,z);if(D<9.5||D>(q<.4?S.boat>3?19:13:22)||BICHOS.doCasco(x+OFF.x,z+OFF.z)<5||q<.85&&!seve(x,z)||!agua(x,z,1.6)||I&&Math.abs(gira(Math.atan2(x,z)-Math.atan2(I.x,I.z)))>.75)continue;o.x=x+OFF.x;o.z=z+OFF.z;o.az=Math.atan2(x,z);return true}return false}
- GRANDES.nova({id:ID,n:'A mordida que não era peixe',tam:'m',s:[15,34,64,34,22],onde:[5,7,10,14,17,0,4],hora:10,barco:2,h:3,arte:'b '+CAB,quando:c=>c.mar<2.2&&c.vento<11&&c.prof>(c.env?2.6:1.6)&&ve(),
+ // tartaruga demais viraria castigo por pescar. Em muito lugar ela é a única desta lista, e aí o peso h não segura nada: por isso há horas em que ela anda por ali e horas em que não, sorteadas de 40 em 40 horas do mundo (9 minutos de jogo).
+ // Depois de uma na linha, por 330 horas (75 minutos): no mesmo ponto pode voltar; quem mudou de ponto quase não a vê (ajustes do jogo)
+ const recente=()=>{const t=igual();return t&&typeof CLIMA!='undefined'&&CLIMA.agora-t.h<330?dist(t.x,t.z)<130?1:2:0},
+  anda=()=>{if(typeof CLIMA=='undefined'||!CLIMA.e)return true;const u=Math.sin(Math.floor(CLIMA.agora/40)*127.1+S.env*311.7+(CLIMA.e.s||0)%997)*43758.5;return u-Math.floor(u)<[.25,.4,.08][recente()]};
+ GRANDES.nova({id:ID,n:'A mordida que não era peixe',tam:'m',s:[15,34,64,34,22],onde:[5,7,10,14,17,0,4],hora:10,barco:2,h:3,arte:'b '+CAB,quando:c=>c.mar<2.2&&anda()&&c.vento<11&&c.prof>(c.env?2.6:1.6)&&ve(),
   pesca:{k:[1,1,.7,.7,1]}},{
   ini(o){o.id2=qual();chama(o,o.id2);o.como='';o.tem=o.puxa=o.sumiu=0;o.m='sobe';o.tm=0;const t=igual();
    // em outra saída, a que já esteve na linha pode só subir ao lado do barco e respirar
@@ -167,7 +171,9 @@ if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist
     if(o.pu2){o.pu2.vai=2;o.pu2=null}
     if(o.leva&&!o.fi)o.fi=coisa(o,'fio',q.x,q.z,{y:-.02,e:1,vx:0,vz:0,vg:0,mole:1})}
    if(o.fi){const c=o.fi,s=.42;c.x=q.x+Math.sin(q.h)*s;c.z=q.z+Math.cos(q.h)*s;c.g=q.h;c.y=FP.height(c.x-OFF.x,c.z-OFF.z)+.03-Math.max(0,q.y-.5)}},
-  fim(o){if(o.B&&PESCA.B===o.B){const B=o.B;o.m='fim';B.acaba('soltou')}for(const k of['mk','pu2','fi'])if(o[k])o[k].vai=2}});
- // tartaruga demais viraria castigo por pescar. Com a isca na água e sem peixe ela aparece um pouco mais; no mesmo ponto de há pouco pode voltar; quem mudou de ponto fica livre por mais de um dia (ajustes do jogo)
- Object.defineProperty(GRANDES.POR[ID],'h',{enumerable:true,get(){let h=3;if(PESCA.on&&PESCA.I&&G.st=='sink')h=2.2;const t=S.tart;if(t&&t.e==S.env&&typeof CLIMA!='undefined'&&CLIMA.agora-t.h<30)h*=dist(t.x,t.z)<130?.6:1.8;return h}});
- Object.assign(TARTARUGA,{ID,CHANCE,CIRC,ENGOLE})}
+  fim(o){if(o.B&&PESCA.B===o.B){const B=o.B;o.m='fim';B.acaba('soltou')}for(const k of['mk','pu2','fi'])if(o[k])o[k].vai=2;
+   // a agenda não repete a última cena. Onde só existe esta, ela nunca mais voltaria
+   const A=S.gra;if(A&&A.u==ID){const c=CENAS.contexto();if(!GRANDES.LISTA.some(e=>e.id!=ID&&!e.linha&&GRANDES.pode(e.id,c)))A.u=''}}});
+ // com a isca na água e sem peixe ela entra um pouco mais no sorteio; com ela já conhecida dali, o lugar conta outra vez
+ Object.defineProperty(GRANDES.POR[ID],'h',{enumerable:true,get(){return(PESCA.on&&PESCA.I&&G.st=='sink'?2.2:3)*[1,.6,1.8][recente()]}});
+ Object.assign(TARTARUGA,{ID,CHANCE,CIRC,ENGOLE,anda})}
