@@ -61,6 +61,8 @@ const QUEDA=(()=>{
   [[.8,0,11,7,0,3,1,0],[.8,0,12,8,0,3,1.2,0],[.9,0,14,10,0,3,1.5,0],[1.1,0,22,16,0,3,2.5,0],[1.3,0,50,36,0,3,6,0]],
   [[.9,1.5,11,7,.45,1,1,0],[1,1.6,12,8,.45,1,1.2,0],[1.2,1.8,14,10,.5,1,1.5,0],[1.5,2.3,22,16,.6,1.05,2.5,0],[1.8,2.8,50,36,.7,1.05,6,0]],
   [[2,2.8,13,9,.6,1.3,1.6,2.2],[2,3,14,10,.62,1.3,1.8,2.2],[2.2,3.6,16,12,.72,1.35,2.2,2.4],[2.6,5,24,18,.85,1.4,3.5,2.6],[3,6,52,40,.95,1.5,9,3]]];
+ // borda levantada em volta do buraco (parte da fundura): maior nos barcos altos, para a parede passar dos olhos também lá em cima
+ const BORDA=[.22,.22,.25,.32,.42];
  // segundos: subindo, parado no alto, parado no fundo, enchendo
  const TEMPO=[[5,1,0,0],[4.5,.5,.6,2.4],[7,.8,2.2,3]];
  const co=q=>q<=0?0:q>=1?1:.5-.5*Math.cos(Math.PI*q);
@@ -70,21 +72,21 @@ const QUEDA=(()=>{
  function nova(oc,{n=1,barco=0,rumo=0,k=1,avisa}={}){
   const[H,C,R,r,T1,T2,fx,gi]=TAB[n][barco],[ts,tp,tf,te]=TEMPO[n],cai=ts+tp,fundo=cai+T1+T2,enche=fundo+tf,fim=enche+te+.001,lx=Math.sin(rumo)*fx,lz=Math.cos(rumo)*fx;
   if(oc.qd)oc.qd.corta();let esp=oc.vaga(C?2:1),m=null,v=null,a=0,b=0,va=0,vb=0,x=OFF.x,z=OFF.z,w=0;
-  const q={n,k,barco,t:0,cai,fundo,enche,fim,T1,T2,fx,funda:C*k,avisa,fase:'',vivo:true,get altura(){return a},get cava(){return b},get raio(){return r},rumo,
+  const q={n,k,barco,t:0,cai,fundo,enche,fim,T1,T2,fx,funda:C*k,avisa,fase:'',vivo:true,get altura(){return a},get cava(){return b},raio:r,morro:R,rumo,
    // acaba macio, de onde estiver: as duas alturas voltam a zero como uma mola sem repique, com no máximo 0,4 g
    corta(){if(!q.vivo||w)return;w=Math.min(2.6,2/Math.sqrt(Math.abs(a)+Math.abs(b)+.01));if(oc.qd==q)oc.qd=null},
    passo(h){if(!q.vivo)return;q.t+=h;const t=q.t;
     if(w){va+=(-w*w*a-2*w*va)*h;a+=va*h;vb+=(-w*w*b-2*w*vb)*h;b+=vb*h;if(Math.abs(a)+Math.abs(b)<.002&&Math.abs(va)+Math.abs(vb)<.004)return q.tira()}
     else{const d=desce(t-cai,T1,T2),a1=H*k*co((t-esp)/(ts-esp))*(1-d),b1=C*k*d*(1-(te?co((t-enche)/te):0));va=(a1-a)/h;vb=(b1-b)/h;a=a1;b=b1;
      const f=t<ts?'sobe':t<cai?'para':t<fundo?'cai':t<enche?'fundo':t<fim?'enche':'fim';if(f!=q.fase){q.fase=f;avisa&&avisa(f)}if(f=='fim')return q.tira()}
-    if(!m&&t>=esp){m=oc.solta({tipo:3,x:OFF.x,z:OFF.z,H:0,r0:R,pu:.6,fixa:1,dura:1e6});if(C)v=oc.solta({tipo:4,x:OFF.x,z:OFF.z,H:0,r0:r,pu:.6,fixa:1,dura:1e6})}
+    if(!m&&t>=esp){m=oc.solta({tipo:3,x:OFF.x,z:OFF.z,H:0,r0:R,pu:.6,fixa:1,dura:1e6});if(C)v=oc.solta({tipo:4,x:OFF.x,z:OFF.z,H:0,r0:r,be:BORDA[barco],pu:.6,fixa:1,dura:1e6})}
     // o meio segue o barco. mx e mz: a velocidade dele, para o desenho entre dois passos
     let ux=(OFF.x-x)/h,uz=(OFF.z-z)/h;x=OFF.x;z=OFF.z;if(ux*ux+uz*uz>900)ux=uz=0;
     for(const o of[m,v])if(o){o.x=x-oc.der.x+lx;o.z=z-oc.der.z+lz;o.mx=ux;o.mz=uz}
     if(m){m.A=a;m.va=va}if(v){v.A=b;v.va=vb;v.gi=C?gi*b/C:0;v.fi=Math.min(1,b*.6)*.52}},
    tira(){q.vivo=false;oc.on=oc.on.filter(o=>o!=m&&o!=v);if(oc.qd==q)oc.qd=null}};
   oc.qs.push(q);return oc.qd=q}
- return{TAB,TEMPO,co,desce,nova}})();
+ return{TAB,TEMPO,BORDA,co,desce,nova}})();
 class Ocean{
  constructor(N){this.N=N;this.c=[0,1].map(()=>({L:1,h0:new Float32Array(N*N*4),w:new Float32Array(N*N),kx:new Float32Array(N*N),kz:new Float32Array(N*N),ki:new Float32Array(N*N),A:new Float32Array(N*N*2),tx:new Float32Array(N*N*4),sl:new Float32Array(N*N*2),ms:0,fo:new Float32Array(N*N)}));
   // três estados em rodízio: ea (passou), eb (vem aí) e ec (sendo calculado). tx e sl são a mistura que vai para o desenho

@@ -72,7 +72,7 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
 #ifdef JEITO
   // cava (nog.y negativo): a água desce pela parede do buraco em fios, que giram com nog.x, e perto da borda deixa a luz passar. Não há ângulo na conta, para não aparecer uma emenda
   if(nog.y<-.01){vec2 d=W;float u=length(d)*1.25;d/=max(u*.8,.02);float a=(fract(t*.0125*max(1.,floor(30./nod.z+.5)))*6.2832+1.3*log(u+.2))*nog.x,ca=cos(a),sa=sin(a);d=vec2(d.x*ca-d.y*sa,d.x*sa+d.y*ca);
-  float f1=ns(d*nod.z*.9),f2=ns(vec2(u*4.+t*1.6,f1*9.+d.x*3.)),x=-nog.y*nod.w*smoothstep(1.6,1.28,u);par=x*smoothstep(.4,.95,u)*(.45+.9*f2);gir=x*smoothstep(.5,1.1,u)*smoothstep(.4,.85,f1*.6+f2*.45);}else{
+  float f1=ns(d*min(nod.z*.9,15.)),f2=ns(vec2(u*4.+t*1.6,f1*9.+d.x*3.)),x=-nog.y*nod.w*smoothstep(1.6,1.28,u);par=x*smoothstep(.4,.95,u)*(.45+.9*f2);gir=x*smoothstep(.5,1.1,u)*smoothstep(.4,.85,f1*.6+f2*.45);}else{
   if(nog.y>.01){float x=nog.y*nod.w;liz=x*max(smoothstep(-13.,-5.,zb)*(1.-smoothstep(-1.,2.,zb)),.75*smoothstep(-16.,-30.,zb)*smoothstep(.35,.85,sin(max(zb,-59.)*.17+gp*5.)));rug=x*smoothstep(0.,2.5,zb)*(1.-smoothstep(5.,13.,zb));}
   if(nog.x!=0.){vec2 d=W;float q=length(d);d/=max(q,.02);float ph=5.*log(q+.08)+fract(t*.125)*6.2832,ar=(d.x*d.x-d.y*d.y)*cos(ph)-2.*d.x*d.y*sign(nog.x)*sin(ph),pf=nod.w*abs(nog.x);
   gir=(smoothstep(.0,.95,ar+(nc.g-.5)*1.1)*smoothstep(1.55,.85,q)*smoothstep(.14,.32,q)*.82+exp(-(q-1.)*(q-1.)*16.)*(.35+.6*na.r))*pf;boca=(1.-smoothstep(.04,.42,q))*pf;}

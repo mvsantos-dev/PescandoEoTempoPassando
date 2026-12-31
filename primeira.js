@@ -83,7 +83,7 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  float zb=300.,liz=0.,rug=0.,gir=0.,boca=0.,par=0.;if(nod.w>.01){zb=nq+((ns(rp*.06)-.5)*16.+(ns(rp*.4)-.5)*3.)*min(1.,nod.z*.04);
   // cava (nog.y negativo): a água desce pela parede do buraco em fios, que giram com nog.x, e perto da borda deixa a luz passar. Não há ângulo na conta, para não aparecer uma emenda
   if(nog.y<-.01){vec2 d=(pp-nod.xy)/nod.z;float u=length(d)*1.25;d/=max(u*.8,.02);float a=(fract(t*.0125*max(1.,floor(30./nod.z+.5)))*6.2832+1.3*log(u+.2))*nog.x,ca=cos(a),sa=sin(a);d=vec2(d.x*ca-d.y*sa,d.x*sa+d.y*ca);
-  float f1=ns(d*nod.z*.9),f2=ns(vec2(u*4.+t*1.6,f1*9.+d.x*3.)),x=-nog.y*nod.w*smoothstep(1.6,1.28,u);par=x*smoothstep(.4,.95,u)*(.45+.9*f2);gir=x*smoothstep(.5,1.1,u)*smoothstep(.4,.85,f1*.6+f2*.45);}else{
+  float f1=ns(d*min(nod.z*.9,15.)),f2=ns(vec2(u*4.+t*1.6,f1*9.+d.x*3.)),x=-nog.y*nod.w*smoothstep(1.6,1.28,u);par=x*smoothstep(.4,.95,u)*(.45+.9*f2);gir=x*smoothstep(.5,1.1,u)*smoothstep(.4,.85,f1*.6+f2*.45);}else{
   if(nog.y>.01){float x=nog.y*nod.w;liz=x*max(smoothstep(-13.,-5.,zb)*(1.-smoothstep(-1.,2.,zb)),.75*smoothstep(-16.,-30.,zb)*smoothstep(.35,.85,sin(zb*.17+ns(rp*.021)*5.)));rug=x*smoothstep(0.,2.5,zb)*(1.-smoothstep(5.,13.,zb));}
   if(nog.x!=0.){vec2 d=(pp-nod.xy)/nod.z;float q=length(d);d/=max(q,.02);float ph=5.*log(q+.08)+fract(t*.125)*6.2832,ar=(d.x*d.x-d.y*d.y)*cos(ph)-2.*d.x*d.y*sign(nog.x)*sin(ph),pf=nod.w*abs(nog.x);
   gir=(smoothstep(.0,.95,ar+(ns(rp*1.1)-.5)*1.1)*smoothstep(1.55,.85,q)*smoothstep(.14,.32,q)*.82+exp(-(q-1.)*(q-1.)*16.)*(.35+.6*ns(rp*.8)))*pf;boca=(1.-smoothstep(.04,.42,q))*pf;}
@@ -243,6 +243,8 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   // a parede escura, com fios de água que escorrem e giram: usa a mancha do mar (EFE.nod) enquanto há buraco e depois devolve a que estava
   if(k>.01){if(!pa){pa={nod:EFE.nod,nco:EFE.nco,nog:EFE.nog}}PA.nod[0]=OFF.x+Math.sin(q.rumo)*q.fx;PA.nod[1]=OFF.z+Math.cos(q.rumo)*q.fx;PA.nod[2]=q.raio*1.25;PA.nod[3]=k;PA.nog[0]=q.n>1?-q.lado:0;PA.nog[1]=-1;EFE.nod=PA.nod;EFE.nco=PA.nco;EFE.nog=PA.nog}
   else if(pa){if(EFE.nod==PA.nod)Object.assign(EFE,pa);pa=null}
+  // subindo: a água brota embaixo do barco e escorre para os lados da corcova
+  if(q&&q.altura>.15&&q.t<q.cai&&Math.random()<dt*7){const a=rnd(6.283),d=q.morro*rnd(.25,.7),v=rnd(.35,.8);SIN.espuma(OFF.x+Math.sin(a)*d,OFF.z+Math.cos(a)*d,rnd(.25,.6),rnd(2.5,4),.4,{vx:Math.sin(a)*v,vz:Math.cos(a)*v})}
   if(!q||!(q.cava>.3))return;
   const r=q.raio,n=Math.min(26,q.cava*r*.9)*(q.fase=='enche'?1.6:1);for(let c=n*dt*8;c>0;c--)if(Math.random()<c){const a=rnd(6.283),d=r*rnd(1.05,1.35),X=Math.sin(q.rumo)*q.fx+Math.sin(a)*d,Z=Math.cos(q.rumo)*q.fx+Math.cos(a)*d,v=rnd(.6,2);pinga([X,height(X,Z)+.05,Z],[-Math.sin(a)*v,rnd(.2,1.1),-Math.cos(a)*v],rnd(.5,1.1))}}
  // ---- luz: nuvem na frente do sol, cortina de chuva e arco-íris
@@ -454,7 +456,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
    else if(lp2&&G.st!='fight'){const b=Math.max(2,Math.round(lp2[3]/lp2[2]*.09)),dn=G.st=='bite'?b*(G.bw-G.nt<.12?1.2:3.4):G.st=='nibble'?(G.nj>0?b*1.3:(Math.sin(G.t*22)>0?b*.5:0)):0;if(G.st=='nibble')lp2[0]+=Math.sin(G.t*31)*b*.22;if(dn<b*3){g.save();g.beginPath();g.rect(0,0,W,lp2[1]+1);g.clip();px(lp2[0]-b,lp2[1]-b*2+dn,sh('#ff5d4a'),b*2,b);px(lp2[0]-b,lp2[1]-b+dn,sh('#ffffff'),b*2,Math.max(1,b-dn*.5));px(lp2[0],lp2[1]-b*3+dn,sh('#ffd23f'),Math.max(1,b*.3),b);g.restore()}}}
   g.restore();
   // gotas no ar
-  for(const p of fpP){const q=proj(p.p);if(q)px(q[0],q[1],p.l<.3?sh('#a9ccd8'):sh('#f2fbff'),clamp(q[3]/q[2]*.035,1,4),clamp(q[3]/q[2]*.045,1,5))}
+  for(const p of fpP){const q=proj(p.p);if(q&&(!qa||!some(...p.p)))px(q[0],q[1],p.l<.3?sh('#a9ccd8'):sh('#f2fbff'),clamp(q[3]/q[2]*.035,1,4),clamp(q[3]/q[2]*.045,1,5))}
   // brilho da lanterna
   if(sky.night>.1&&!S.lampOff&&!G.remoto){const q=proj(lp);if(q){g.globalCompositeOperation='lighter';const R=clamp(q[3]/q[2]*.5,6,90),v=nm_?clamp(Math.max(Math.abs(q[0]-nm_[0])-nm_[2],nm_[1]-nm_[3]-q[1])/R,0,1):1;// lampião atrás do peixe ou da mão não brilha na frente deles
    for(const[k,a]of[[1,.08],[.55,.12],[.22,.3]]){g.fillStyle='rgba(255,196,104,'+a*v*sky.night*(.92+.08*Math.sin(G.t*9))+')';g.beginPath();g.arc(q[0],q[1],R*k,0,7);g.fill()}g.globalCompositeOperation='source-over'}}
