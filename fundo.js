@@ -89,8 +89,8 @@
  CENA.goles=function*(b,o){const{E,c,L}=b;larga(b);c.curva=.55;let t=0;while(t<26&&!b.larga){t+=DT;const q=o.em(),x=q[0]-E[X],z=q[1]-E[Z],d=Math.hypot(x,z);if(d<L*.3)break;c.rumo=Math.atan2(x,z);c.vel=cl(d*.3,.9,1.7);c.y=-cl(1.6+d*.12,1.8,3.6);yield}
   F.naPose(b,1);b.preso=1;c.k=.55;c.kv=3;c.incl=0;c.onda=1;b.forca=.09;b.frq=.24;b.fd=[-.25,0,-.2];b.fe=b.fd;const T1=o.t||30,nz=L*.125*Math.sin(.92);let g=0;
   for(t=0;t<T1&&!b.larga;t+=DT){const q=o.em(),w=t<3?0:Math.max(0,Math.sin((t-3)*o.pr));c.px=q[0];c.pz=q[1];c.h=q[2]+.95*Math.sin(t*.2);c.p=.92+.05*Math.sin(t*.4);c.dy=.62-nz-.15*w;b.boca=.8*w;if(w>.5)g=1;else if(g&&w<.12){g=0;o.aoGole&&o.aoGole(b)}yield}
-  // afunda de costas, sem pressa, e só depois nada
-  b.boca=0;c.dy=-L*.5;c.kv=.35;yield*F.esp(4.5);larga(b);c.y=-4.5;c.pit=-.35;c.vel=1.3;yield*F.esp(2);c.pit=null};
+  // afunda de costas, sem pressa, abrindo distância do casco, e só depois nada para fora
+  b.boca=0;const fo=Math.atan2(E[X]-OFF.x,E[Z]-OFF.z);c.px+=Math.sin(fo)*5;c.pz+=Math.cos(fo)*5;c.k=.45;c.dy=-L*.5;c.kv=.35;yield*F.esp(4.5);larga(b);c.rumo=E[H]+cl(gira(fo-E[H]),-1.2,1.2);c.y=-4.5;c.pit=-.35;c.vel=1.3;yield*F.esp(2);c.pit=null};
  // manta dando cambalhotas para trás embaixo da luz: no alto de cada volta a barriga branca fica para cima. em() devolve [x,z,metros de água em cima]; r: raio da volta; n: voltas seguidas; aoVirar(b) no alto
  CENA.cambalhota=function*(b,o){const{E,c}=b,r=o.r||1.25;larga(b);b.preso=1;while(1){let t=0;c.curva=.5;c.R=2.2;
    while(t<30){t+=DT;const q=o.em(),x=q[0]-E[X],z=q[1]-E[Z],d=Math.hypot(x,z);F.bateAsas(b,.38,.5,.46);if(d<.7&&!b.larga)break;c.rumo=b.larga?b.larga:Math.atan2(x,z);c.vel=1.6;c.y=-(b.larga?3:2*r+q[2]);yield}
