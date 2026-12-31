@@ -46,6 +46,11 @@ const noBarco=(x,y,z)=>{const B=C.barco,m=B.M;y-=B.y;return[m[0]*x+m[1]*y+m[2]*z
  ok('salto: sai e cai',saiu>0&&caiu>saiu,f(caiu-saiu)+' s no ar');ok('salto: só a gravidade no ar',g<.01);ok('salto: sobe 7,6 m e anda perto de 17 m',Math.abs(topo-y0-7.6)<.6&&D>14&&D<20,'sobe '+f(topo-y0)+' m, a cabeça passa a '+f(topo)+' m da água, '+f(D)+' m para a frente até o nariz bater');ok('salto: nada quebra',!nan)}
 {const p=Math.min(...Object.values(PULSO));ok('nenhuma luz pisca mais de uma vez por segundo',p>=1,'a mais rápida leva '+f(p,1)+' s')}
 
-// 5. custo de um quadro: 6 braços e a neta
+// 5. barco longe da origem do mundo e à deriva: a água tem de ser a do lugar do braço, e quem passa por baixo tem de passar por baixo
+{barco(0,0,0);C.limpa();global.OFF={x:430,z:-220};const mar=(X,Z)=>.6*Math.sin(X*.31+Z*.17);global.FP={ok:true,st:{yaw:0},casco:p=>p.slice(),agua:(x,z)=>({y:mar(x+OFF.x,z+OFF.z),ix:0,iz:0})};
+ const b=C.braco({lado:1,z:0});b.sobe({t:2});anda(6,i=>{if(i%4==0){b.dq=DT*4;C.arruma(1)}});ok('altura da água no lugar do braço',Math.abs(b.agy-mar(b.agx+OFF.x,b.agz+OFF.z))<1e-6&&b.cruza==1);C.limpa();
+ const n=C.nasce({}).passa();let m=1e9;anda(40,()=>{OFF.x+=.7*DT;OFF.z+=.3*DT;m=Math.min(m,Math.hypot(n.E[0]-OFF.x,n.E[2]-OFF.z))});ok('passa por baixo mesmo com o barco à deriva',m<1,'cabeça a '+f(m)+' m do meio do barco');C.limpa();delete global.FP;delete global.OFF}
+
+// 6. custo de um quadro: 6 braços e a neta
 {C.limpa();barco(3,1,1);C.nasce({x:9,z:0,fundo:2}).nada({rumo:1});for(let i=0;i<6;i++)C.braco({lado:i%2?1:-1,z:i-2}).pega();anda(2);const t=[];for(let i=0;i<400;i++){const a=performance.now();C.passo(DT);C.passo(DT);C.arruma(.5);t.push(performance.now()-a)}t.sort((a,b)=>a-b);ok('custo por quadro, com 6 braços e a neta',t[200]<1.5,'mediana '+f(t[200],3)+' ms')}
 console.log(ruim?ruim+' erro(s)':'tudo certo');

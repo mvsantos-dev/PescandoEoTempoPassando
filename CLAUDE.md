@@ -28,6 +28,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
 - `leve.js`: imagem leve (`LEVE`): shaders, malha do mar e ruído para WebGL 1 com pouca precisão. Só entra se a completa não abrir ou se for escolhida em Ajustes. Mudou algo visual em `primeira.js`? Mude aqui também.
 - `bichos.js`: os 42 gigantes em 3D (`BICHOS`): corpo, nado, sopro, salto e sombra.
+- `colosso3d.js`: o corpo da lula pré-histórica do super evento (`COLOSSO3D`): a neta inteira e os braços da avó, pele, cor que corre, luzes e o que se vê debaixo d'água. Só o bicho; quem conta a história é a cena. As contas rodam no node.
 - `ritmo.js`: diz se cabe coisa nova agora e conta a história da saída (`RITMO`). Não usa tela; roda no node.
 - `saidas.js`: saídas prontas, plano da saída e o resumo de quem para (`SAIDAS`).
 - `grandes.js`: base dos grandes encontros (`GRANDES`): a lista própria, a agenda (`S.gra`), os movimentos novos do corpo e o atalho `?grande=nome`. As cenas ficam em `perto.js` (noite em volta do barco), `raros.js`, `orcas.js`, `fundo.js` (cachalote, lula, tubarão), `baleias.js`, `costeiros.js`, `tartaruga.js` e `pinguim.js`.
@@ -84,6 +85,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/progresso.js`: conta pelo código quantos bichos, gigantes e acontecimentos o jogo entrega (300, 42 e 48) e reescreve `docs/progresso.md`. Rode sempre que mudar espécies, gigantes, cenas ou `coleta.js`.
 - `node testes/sonar.js`: tempo do eco e largura do feixe contra as tabelas do documento, arco, risco comprido, cone, estrutura parada e cardume que anda (poucos segundos). `--mostra mar 0` desenha a passada em letras. Rode sempre que mudar `sonar.js` ou `relevo.js`.
 - `node testes/bichos.js`: malha e medida dos 42 gigantes, movimento, salto da jubarte e distância do barco (cerca de 10 s). Rode sempre que mudar `bichos.js`.
+- `node testes/colosso.js`: triângulos, medidas, braços nos 5 barcos com o casco balançando (dobra, parede, borda, ponta), olho, salto e custo (cerca de 10 s). Rode sempre que mudar `colosso3d.js` ou as medidas em `B3`.
 - `node testes/bordo.js`: gelo contra a tabela da FAO, peso que anda contra a inclinação do barco, convés preso no mar grosso, save estragado, caminhos entre os postos e troca dos 5 barcos (cerca de 20 s). Rode sempre que mudar `bordo.js`, `LOOSE` ou as medidas em `B3`.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
@@ -124,6 +126,13 @@ Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca
 - Nada de texto de comando na briga. Corrida, salto e cansaço se leem na vara, na linha, na água, no som e no celular.
 - Números marcados como "ajuste do jogo" em `dados.js` não vieram de fonte. Não apresente como dado real.
 - Save: `pesca`, `pn`, `cl` (conjunto mais leve, pode faltar), `eq` (linha, vara, chumbo), `nivel`, `fuga` (peixes que escaparam) e `diario`. `fix()` conserta o que vier estragado.
+
+## Colosso
+- API no cabeçalho de `colosso3d.js`. `chama()` uns segundos antes (monta um pedaço por quadro); `COLOSSO3D.pronto` diz se já dá para mostrar. `COLOSSO3D.volta({n,clava,t})` põe os braços em volta do barco e serve de exemplo.
+- Ver: `?colosso=corpo`, `olho`, `bracos`, `vulto`, `salto`, `leque` ou `sobe`, com `&barco= &hora= &luz=pulsa &cor=irritada &ja`. Não grava o save.
+- O que está debaixo d'água sai numa imagem à parte (`antes`), que o mar lê e entorta (`colT`, `colk` em `SEA_F` e, na leve, em `MAR_F` com `#ifdef COLOSSO`; quem escolhe o programa é `COLOSSO3D.mar`). Sem colosso na água nada disso roda.
+- `x` e `z` são do MUNDO; braço com `lado` e `z` anda com o barco, e `aponta`, `toque` são nos eixos do barco. Braço nunca atravessa o costado: `parede` e a ordem dos movimentos (sobe reto, debruça, encosta; escorrega por cima, larga antes de descer). Mudou a curva? Rode o teste.
+- Os braços do barco na placa: até 259 triângulos na leve; na completa, a menos de 13 m, entra a malha com ventosas em relevo (2.781).
 
 ## Celular como vara
 Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
