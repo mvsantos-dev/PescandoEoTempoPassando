@@ -64,7 +64,9 @@ const GRANDES=(()=>{
  // d: {id,n nome,tam p|m|g,s 5 fases,onde,quando(cx),pesca,h de quanto em quanto tempo ele entra no sorteio (peso),gr 1 se é bicho grande de perto}
  const nova=(d,q)=>{d={quando:()=>true,pesca:{k:1},h:1,...d};LISTA.push(d);POR[d.id]=d;FILA.push([d.id,q])};
  const prepara=()=>{if(!montou&&FP.ok&&CENAS.diretor){montou=true;for(const[id,q]of FILA)K().cena(id,q)}return montou};
- const pode=(id,c)=>{const e=POR[id];return!!e&&e.onde.includes(c.env)&&(!e.mes||(e.mes[c.env]||e.mes).includes(c.mes))&&!!e.quando(c)};
+ // mes: uma lista para todos os lugares ou {lugar:[meses]}. Lugar fora da tabela vale o ano todo
+ const meses=(e,v)=>Array.isArray(e.mes)?e.mes:e.mes&&e.mes[v]||null;
+ const pode=(id,c)=>{const e=POR[id];if(!e||!e.onde.includes(c.env))return false;const m=meses(e,c.env);return(!m||m.includes(c.mes))&&!!e.quando(c)};
  function chama(id,q={}){if(!prepara()||!POR[id])return null;const o=CENAS.encontro(POR[id],q);if(o&&S.gra){S.gra.u=id;S.gra.n[id]=(S.gra.n[id]||0)+1}return o}
  const novo=()=>({l:Math.round(rd(300,520)),u:'',n:{}});
  function conserta(A){if(!A||typeof A!='object'||!isFinite(A.l)||!A.n||typeof A.n!='object')return novo();for(const k in A.n)if(!POR[k]||!isFinite(A.n[k]))delete A.n[k];return A}
@@ -77,8 +79,8 @@ const GRANDES=(()=>{
   const o=chama(l[0].e.id);A.l=o&&!o.nao?Math.round(rd(620,1050)):rd(15,40)}
  // pelo endereço
  const NOITE=/noite|lula|luz/;
- function atalho(q){const id=q.get('grande'),e=POR[id];if(!e){console.warn('Bichos grandes: '+LISTA.map(e=>e.id).join(' '));return}G.prova=1;const env=q.has('regiao')?ENVS.findIndex(e=>e.id==q.get('regiao')):e.onde.includes(S.env)&&S.env?S.env:e.onde[0],mm=e.mes&&(e.mes[env]||e.mes),mes=+q.get('mes')||(Array.isArray(mm)?mm[mm.length>>1]:0),hora=q.has('hora')?+q.get('hora'):e.hora!==undefined?e.hora:NOITE.test(id)?22:10;
+ function atalho(q){const id=q.get('grande'),e=POR[id];if(!e){console.warn('Bichos grandes: '+LISTA.map(e=>e.id).join(' '));return}G.prova=1;const env=q.has('regiao')?ENVS.findIndex(e=>e.id==q.get('regiao')):e.onde.includes(S.env)&&S.env?S.env:e.onde[0],mm=meses(e,env),mes=+q.get('mes')||(mm?mm[mm.length>>1]:0),hora=q.has('hora')?+q.get('hora'):e.hora!==undefined?e.hora:NOITE.test(id)?22:10;
   if($('#start')&&!$('#start').hidden)$('#play').onclick();if(G.modal)close_();TEMPORAL.poe({mudo:true});S.catches=Math.max(S.catches,3);S.hour=hora;CLIMA.e.h=hora;if(q.has('lua')||e.lua!==undefined)S.moon=q.has('lua')?+q.get('lua'):e.lua;if(mes)CLIMA.e.t=CLIMA.e.t%120+(mes+4)%12*120;for(const k in CLIMA.forca)delete CLIMA.forca[k];Object.assign(CLIMA.forca,{N:.25,R:0,F:0,T:0,V:q.has('vento')?+q.get('vento'):4});
   S.boat=q.has('barco')?cl(+q.get('barco'),0,4):e.barco!==undefined?e.barco:env<2?S.boat:Math.max(S.boat,env>3?3:1);if(env!=S.env){S.env=env;S.spot=0}reset();buildEnv();hud();CENAS.limpa();let n=0;const vai=()=>{if(!prepara()||n++<8){setTimeout(vai,250);return}GRANDES.o=chama(id,{dist:+q.get('d')||0});if(q.has('auge')&&GRANDES.o)GRANDES.o.pula=1};setTimeout(vai,500)}
  {const q=new URLSearchParams(typeof location=='undefined'?'':location.search);if(q.has('grande'))setTimeout(()=>atalho(q),1400)}
- return{LISTA,POR,nova,pode,chama,passo,prepara,novo,conserta,leva,anelBolhas,longe,rd,cl,gira,atalho,get forcas(){return forcas.length}}})();
+ return{LISTA,POR,nova,pode,meses,chama,passo,prepara,novo,conserta,leva,anelBolhas,longe,rd,cl,gira,atalho,get forcas(){return forcas.length}}})();
