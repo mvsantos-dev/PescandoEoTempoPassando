@@ -28,8 +28,10 @@ const COLOSSO3D=(()=>{
  const AVO=62/18.6,MED={total:18.6,manto:4.43,largura:1.4,nadadeira:[2.5,2.1],cabeca:[1.1,.95],olho:.4,funil:.7,bico:.12,bracos:[5,5.8],base:.22,ponta:.02,tentaculo:13,grossoT:.07,clava:[1.9,.26]};
  // braço da avó fora da água, por barco (0 a 4): altura máxima e grossura na linha d'água
  const ALT=[3.5,4,5,8,14],LINHA=[.34,.38,.48,.7,1.15];
+ // onde segurar em cada barco, longe da cabine e do posto da pessoa: [lado, z]. Na ordem em que chegam
+ const PEGA=[[[-1,.4],[1,1],[-1,-1.2]],[[-1,.6],[1,1.4],[-1,-1.5]],[[-1,-.4],[1,.4],[-1,-2.5]],[[-1,.6],[1,3.1],[1,-1.3]],[[-1,8.4],[1,4.2],[1,-.4],[-1,1.8]]];
  // diâmetro do braço da avó a s metros da ponta. A ponta é um pouco rombuda, para o braço ainda ser grosso na borda do bote
- const grossura=s=>.03*(1-Math.exp(-6*s))+.113*Math.pow(Math.max(s,0),.876);
+ const grossura=s=>.03*(1-Math.exp(-6*s))+.09*Math.pow(Math.max(s,0),.876),rClava=(s,g)=>{const c=cl(1-s/2.6,0,1);return .12*g+.2*g*Math.sin(PI*Math.pow(c,.75))*sv(0,.12,s)},raio=(b,s)=>b.clava?rClava(s,b.grosso):grossura(s)*.5*b.grosso;
  // os nós ficam mais juntos perto da ponta, onde a curva é fechada. v: 0 raiz, 1 ponta. Devolve metros até a ponta
  const S0=1.3,sDe=(v,L)=>S0*(Math.pow((L+S0)/S0,1-v)-1),vDe=(s,L)=>1-Math.log((s+S0)/S0)/Math.log((L+S0)/S0);
  // cores: escuro e claro de cada humor. Do roteiro: vinho no repouso, prata e ouro curiosa (lula-gigante viva é assim), vermelho irritada
@@ -58,28 +60,31 @@ const COLOSSO3D=(()=>{
  function reparte(N){LC[0]=0;for(let i=1;i<nl;i++){const a=i*3;LC[i]=LC[i-1]+Math.hypot(LP[a]-LP[a-3],LP[a+1]-LP[a-2],LP[a+2]-LP[a-1])}const L=LC[nl-1];let j=1;for(let i=0;i<NV;i++){const s=i==NV-1?0:sDe(i/(NV-1),L),q=L-s;while(j<nl-1&&LC[j]<q)j++;const f=cl((q-LC[j-1])/Math.max(LC[j]-LC[j-1],1e-9),0,1),a=j*3,o=i*4;for(let k=0;k<3;k++)N[o+k]=mi(LP[a-3+k],LP[a+k],f);N[o+3]=s}return L}
  // canais do braço: o que a cena manda. alvo, agora e antes (para o quadro cair entre dois passos)
  const AL=0,INC=1,DOB=2,TOR=3,AMP=4,SAI=5,PEG=6,GZ=7,DIS=8,DEN=9,COR=10,TX=11,TY=12,TZ=13,TK=14,APE=15,ESC=16,AZ=17,CX=18,CZ=19,GX=20,NC=21;
- // braço solto no ar. O ângulo com a vertical cresce da água à ponta, e quase toda a dobra fica no fim. Três ondas somadas, com atraso da base para a ponta (4,2, 6,7 e 1,9 s)
+ // braço solto no ar. Sobe reto e só se debruça depois de alto. O ângulo com a vertical cresce da água à ponta, e quase toda a dobra fica no fim. Três ondas somadas, com atraso da base para a ponta (4,2, 6,7 e 1,9 s)
  const V=new Float64Array(NC);
- function solto(b,t){const alt=Math.max(V[AL],.05),sai=V[SAI],inc=V[INC],dob=V[DOB]*(.35+.65*Math.min(1,sai)),am=V[AMP],f=b.fase,m=46,az=V[AZ],Fs=Math.sin(az),Fc=Math.cos(az);
+ function solto(b,t){const alt=Math.max(V[AL],.05),sai=V[SAI],er=sv(.35,1,sai),inc=mi(-.1,V[INC],er),dob=V[DOB]*(.2+.8*er),am=V[AMP],f=b.fase,m=46,az=V[AZ],Fs=Math.sin(az),Fc=Math.cos(az);
   const ang=u=>inc*(.12+.88*u)+dob*u*u*u*(1.35-.35*u)+am*u*(.13*Math.sin(t*1.496-2.1*u+f)+.09*Math.sin(t*.938-3.1*u+f*2.3))+am*.42*sv(.7,1,u)*Math.sin(t*3.307-5*u+f*1.7),lad=u=>am*u*(.2*Math.sin(t*.938-2.6*u+f*3.1)+.1*Math.sin(t*1.496-3.4*u+f))+V[TOR]*.35*u*u;
   let y=0,top=.01;for(let i=0;i<m;i++){const u=(i+.5)/m;y+=Math.cos(ang(u))*Math.cos(lad(u))/m;if(y>top)top=y}const L=alt/Math.max(top,.22),d=L/m,X=V[CX],Z=V[CZ],Y0=agua(X+OF().x,Z+OF().z).y-(1-sai)*(alt+1.4);
   nl=0;const r=Math.hypot(X,Z)||1,k=Math.min(1,3/r);
   // a parte de baixo vem do fundo, do meio do barco: é dali que ela é
   Bz[0]=X*k;Bz[1]=Y0-13;Bz[2]=Z*k;Bz[3]=X*.9;Bz[4]=Y0-9.5;Bz[5]=Z*.9;const a0=ang(0),px=X-Math.sin(a0)*Fs*2.4,pz=Z-Math.sin(a0)*Fc*2.4;Bz[6]=px-Math.sin(a0)*Fs*2;Bz[7]=Y0-5;Bz[8]=pz-Math.sin(a0)*Fc*2;Bz[9]=px;Bz[10]=Y0-2.4;Bz[11]=pz;poe(Bz[0],Bz[1],Bz[2]);bez(14);
-  poe((px+X)/2,Y0-1.2,(pz+Z)/2);let x=X,z=Z;y=Y0;poe(x,y,z);for(let i=0;i<m;i++){const u=(i+.5)/m,A=ang(u),B=lad(u),h=Math.sin(A)*Math.cos(B)*d,l=Math.sin(B)*d;x+=Fs*h+Fc*l;z+=Fc*h-Fs*l;y+=Math.cos(A)*Math.cos(B)*d;poe(x,y,z)}return reparte(NA)}
+  poe((px+X)/2,Y0-1.2,(pz+Z)/2);let x=X,z=Z;y=Y0;poe(x,y,z);for(let i=0;i<m;i++){const u=(i+.5)/m,A=ang(u),B=lad(u),h=Math.sin(A)*Math.cos(B)*d,l=Math.sin(B)*d;x+=Fs*h+Fc*l;z+=Fc*h-Fs*l;y+=Math.cos(A)*Math.cos(B)*d;poe(x,y,z)}
+  if(b.noBarco)for(let i=0;i<nl;i++)parede(LP,i*3,b.lado,raio(b,Math.max(nl-1-i,0)*d),1);return reparte(NA)}
+ // o costado é parede: abaixo da borda ninguém passa, e quanto mais alto o braço, mais ele pode se debruçar. Conta contínua, para nada pular quando ele desce
+ function parede(A,o,l,rr,q){const c=BC.b;if(!c)return;const M=BC.M,x=A[o],y=A[o+1]-BC.y,z=A[o+2],qz=M[6]*x+M[7]*y+M[8]*z,f=sv(c.za-.9,c.za,qz)*(1-sv(c.zf,c.zf+.9,qz))*q;if(f<=0)return;const a=l*(M[0]*x+M[1]*y+M[2]*z),qy=M[3]*x+M[4]*y+M[5]*z,h=qy-alto(qz)-rr,m=larg(qz)+rr+.03-2.2*Math.max(h,0),d=(.5*(a+m+Math.sqrt((a-m)*(a-m)+.004))-a)*f*l;A[o]+=M[0]*d;A[o+1]+=M[3]*d;A[o+2]+=M[6]*d}
  // braço na borda: sobe por fora, passa por cima e deita para dentro. A ponta vai aonde mandarem
  const P1=new Float64Array(3),P2=new Float64Array(3);
- function preso(b,t){const l=b.lado,z=V[GZ],hb=larg(z),sh=alto(z),esc=V[ESC],den=V[DEN]*(1-esc),co=V[COR]*(1-esc),dis=V[DIS],n0=Math.max(den+Math.abs(co)*.6,.2),rg=grossura(n0)*.5*b.grosso,am=V[AMP];
+ function preso(b,t){const l=b.lado,z=V[GZ],hb=larg(z),sh=alto(z),e1=cl(V[ESC]/.7,0,1),e2=cl(V[ESC]/.3-7/3,0,1),den=mi(V[DEN],.05,e1)-.3*e2,co=V[COR]*(1-e1),dis=V[DIS],n0=Math.max(den+Math.abs(co)*.6,.2),rg=raio(b,n0),rt=raio(b,.02),am=V[AMP];// escorregar: primeiro a ponta volta por cima da madeira, depois tudo cai por fora
   // T: onde encosta (eixos do barco). Fica do lado de fora da quina, com a grossura do braço por cima da madeira
-  const gx=l*(hb-.02+esc*.5),gy=sh+rg*.8-esc*.25;b.toque[0]=gx;b.toque[1]=gy;b.toque[2]=z;
-  const X=V[CX],Z=V[CZ],w=.42+.2*dis,arc=.3+.32*dis+rg;doBarco(gx,gy,z,P1,0);
+  const gx=l*(hb-.02+e2*.5),gy=sh+rg*.8-e2*.3;b.toque[0]=gx;b.toque[1]=gy;b.toque[2]=z;
+  const X=V[CX],Z=V[CZ],gr=b.clava?rg*2+e1*.25:0,w=.42+.2*dis+gr,arc=.3+.32*dis+rg+gr;doBarco(gx,gy,z,P1,0);
   const Y0=agua(X+OF().x,Z+OF().z).y,r=Math.hypot(X,Z)||1,k=Math.min(1,3/r),sw=am*.12*Math.sin(t*1.1+b.fase);nl=0;
   Bz[0]=X*k;Bz[1]=Y0-13;Bz[2]=Z*k;Bz[3]=X*.9;Bz[4]=Y0-9.5;Bz[5]=Z*.9;Bz[6]=X;Bz[7]=Y0-5;Bz[8]=Z;Bz[9]=X;Bz[10]=Y0-1.6;Bz[11]=Z;poe(Bz[0],Bz[1],Bz[2]);bez(14);
   // de fora: da água até a borda, num arco que passa por cima
   Bz[0]=X;Bz[1]=Y0-1.6;Bz[2]=Z;Bz[3]=X;Bz[4]=Math.max(P1[1]+arc*.9,Y0+.4);Bz[5]=Z;doBarco(gx+l*w*.93,gy+w*(.3+.5*Math.min(1,arc)),z+sw,Bz,6);Bz[9]=P1[0];Bz[10]=P1[1];Bz[11]=P1[2];bez(24);
   // de dentro: da borda até a ponta. Se a cena apontou para um lugar, a ponta é ele
-  const chao=(BC.b?BC.b.fy:0)+.05,k2=V[TK],tx=mi(l*(hb-den),V[TX],k2),ty=mi(Math.max(chao,sh-.1-.22*den+am*.05*Math.sin(t*1.5+b.fase)),V[TY],k2),tz=mi(z+co,V[TZ],k2),D=Math.max(.15,Math.hypot(tx-gx,ty-gy,tz-z));
-  doBarco(gx,gy,z,Bz,0);doBarco(gx-l*D*.36,gy-D*(.36*(.3+.5*Math.min(1,arc))/.93)*.8,z,Bz,3);doBarco(tx+l*D*.12*(1-k2)-(tx-gx)*.2*k2,ty+D*mi(.16,.34,k2),tz-(tz-z)*.42,Bz,6);doBarco(tx,ty,tz,Bz,9);bez(22);
+  const chao=(BC.b?BC.b.fy:0)+.05,k2=V[TK]*(1-e1),tx=mi(l*(hb-den),V[TX],k2),tq=1-sv(rt+.04,rt+.36,den),ty=mi(mi(Math.max(chao+rt,sh-.1-.22*den+am*.05*Math.sin(t*1.5+b.fase)),sh+rt+.05-e2*.22,tq),V[TY],k2),tz=mi(z+co,V[TZ],k2),D=Math.max(.15,Math.hypot(tx-gx,ty-gy,tz-z));
+  doBarco(gx,gy,z,Bz,0);doBarco(gx-l*D*.36,gy-D*(.36*(.3+.5*Math.min(1,arc))/.93)*.8*(1-tq),z,Bz,3);doBarco(tx+l*D*.12*(1-k2)-(tx-gx)*.2*k2,ty+D*mi(.16,.34,k2),tz-(tz-z)*.42,Bz,6);doBarco(tx,ty,tz,Bz,9);bez(22);
   return reparte(NB)}
  // o casco é parede: nó que entrou volta para fora ou para cima da borda. N: nós já no lugar (x,y,z,r)
  function foraDoCasco(N,b){const c=BC.b;if(!c)return;const M=BC.M;for(let i=0;i<NV;i++){const o=i*4,x=N[o],y=N[o+1]-BC.y,z=N[o+2],r=N[o+3];let qx=M[0]*x+M[1]*y+M[2]*z,qy=M[3]*x+M[4]*y+M[5]*z,qz=M[6]*x+M[7]*y+M[8]*z;if(qz<c.za-r||qz>c.zf+r)continue;const hb=larg(qz),top=alto(qz)+r*.8,a=Math.abs(qx),l=qx<0?-1:1;let mx=0,my=0;
@@ -95,7 +100,7 @@ const COLOSSO3D=(()=>{
  function naCurva(P,v,o){const q=cl(v,0,1)*(NV-1),i=Math.min(NV-2,Math.floor(q)),f=q-i,a=i*4;for(let k=0;k<4;k++){const A=P[a+k],B=P[a+4+k],C=P[a+8+k],D=P[a+12+k];o[k]=B+.5*f*(C-A+f*(2*A-5*B+4*C-D+f*(3*(B-C)+D-A)))}return o}
 
  // ---------- Cor e luz: o que os dois têm ----------
- const JEITO={nada:0,pulsa:1,corre:2,pisca:3,acesa:4};
+ const JEITO={nada:0,pulsa:1,corre:2,pisca:3,acesa:4},PULSO={pulsa:3.5,corre:1.9,pisca:2.8};// segundos de cada volta da luz
  const pele=c=>{c.hA=c.hB=HUMOR.repouso;c.fd=.35;c.ft=9;c.fT=1.2;c.lj=0;c.lf=0;c.la=0;c.t=rd(40);
   c.cor=(h,{t=1.2,de}={})=>{const q=Array.isArray(h)?h:HUMOR[h];if(!q||q==c.hB)return c;
    // se a mudança de antes não acabou, a cor de base passa a ser a dela: a frente nova corre por cima
@@ -108,22 +113,22 @@ const COLOSSO3D=(()=>{
  const MOLA_=new Float64Array(NV);
  function braco(q={}){const b=pele({k:'braco',num:num++,meio:0,clava:q.clava?1:0,grosso:q.grosso||1,lado:q.lado||1,noBarco:q.noBarco||q.x===undefined?1:0,fase:rd(6.28),alvo:new Float64Array(NC),E:new Float64Array(NC),A:new Float64Array(NC),vel:new Float64Array(NC),P:new Float32Array(GH*4),B:new Float32Array(GH*4),N:new Float64Array(NV*4),de:new Float64Array(NV*3),dv:new Float64Array(NV*3),ant:new Float64Array(NV*3),novo:1,L:8,dq:0,toque:[0,0,0],ponta:[0,0,0],cruza:null,b0:[0,0,1],mar:0,fim:0,lisa:0,cabo:q.cabo||0});
   const i=typeof S=='object'?S.boat:BC.i,a=b.alvo,B=typeof B3!='undefined'?B3[i]:BC.b;b.bx=0;b.bz=0;b.x=q.x||0;b.z=q.z||0;
-  a[AL]=q.alt||ALT[i];a[INC]=q.inclina===undefined?.1:q.inclina;a[DOB]=q.dobra===undefined?1.9:q.dobra;a[TOR]=q.torce||0;a[AMP]=q.onda===undefined?1:q.onda;a[SAI]=-.02;a[GZ]=q.z===undefined||!b.noBarco?.3:q.z;a[DIS]=q.dist||[1.5,1.6,1.8,2.4,3.4][i];a[DEN]=q.dentro||[.62,.7,.9,.9,.9][i];a[COR]=q.corre===undefined?[.5,.5,.4,.3,.3][i]:q.corre;a[TK]=0;
+  a[AL]=q.alt||ALT[i];a[INC]=q.inclina===undefined?.1:q.inclina;a[DOB]=q.dobra===undefined?1.9:q.dobra;a[TOR]=q.torce||0;a[AMP]=q.onda===undefined?1:q.onda;a[SAI]=-.02;a[GZ]=q.z===undefined||!b.noBarco?.3:q.z;a[DIS]=q.dist||[1.5,1.6,1.8,2.4,3.4][i]+(b.clava?.8:0);a[DEN]=q.dentro||[.62,.7,.9,.9,.9][i]*(b.clava?1.6:1);a[COR]=q.corre===undefined?[.5,.5,.4,.3,.3][i]:q.corre;a[TK]=0;
   if(b.noBarco){const hb=B?hbf(B,cl(a[GZ],B.za,B.zf)):.7;b.bx=b.lado*(hb+a[DIS]);b.bz=a[GZ]}b.az=q.az;b.E.set(a);b.A.set(a);
   // quanto cada canal pode andar por segundo, e quão macio ele chega
   const V0=b.W=new Float64Array(NC).fill(1.6);V0[SAI]=.9;V0[PEG]=1.1;V0[TX]=V0[TY]=V0[TZ]=2.2;V0[TK]=1.2;V0[ESC]=1.1;V0[APE]=2.5;
   const eh=(o)=>{for(const[k,c]of[['alt',AL],['inclina',INC],['dobra',DOB],['torce',TOR],['onda',AMP],['dentro',DEN],['corre',COR],['dist',DIS]])if(o[k]!==undefined)a[c]=o[k]},ritmo=(c,t)=>{if(t)V0[c]=4.6/t};
   b.pose=o=>{eh(o);return b};
   b.sobe=(o={})=>{eh(o);ritmo(SAI,o.t||5);a[SAI]=1;return b};
-  b.pega=(o={})=>{if(o.lado&&!(b.E[PEG]>.05))b.lado=o.lado;if(o.z!==undefined)a[GZ]=o.z;eh(o);ritmo(PEG,o.t||4.5);a[SAI]=1;a[PEG]=1;a[ESC]=0;return b};
+  b.pega=(o={})=>{if(o.lado&&!(b.E[PEG]>.05))b.lado=o.lado;if(o.z!==undefined)a[GZ]=o.z;eh(o);ritmo(PEG,o.t||4.5);a[SAI]=1;a[PEG]=1;a[ESC]=0;b.vai=0;return b};
   b.aponta=p=>{if(p){a[TX]=p[0];a[TY]=p[1];a[TZ]=p[2];if(b.E[TK]<.02)for(const k of[TX,TY,TZ])b.E[k]=b.A[k]=a[k]}a[TK]=p?1:0;return b};
-  b.aperta=k=>{a[APE]=k;return b};b.solta=(o={})=>{ritmo(PEG,o.t||2);a[PEG]=0;a[TK]=0;return b};b.escorrega=(o={})=>{ritmo(ESC,o.t||4);a[ESC]=1;return b};
-  b.desce=(o={})=>{ritmo(SAI,o.t||4);a[SAI]=-.05;a[TK]=0;b.vai=1;if(a[PEG]){ritmo(PEG,(o.t||4)*.6);a[PEG]=0}return b};b.tira=()=>{b.fim=1};
+  b.aperta=k=>{a[APE]=k;return b};b.solta=(o={})=>{ritmo(PEG,o.t||2);a[PEG]=0;a[TK]=0;return b};b.escorrega=(o={})=>{ritmo(ESC,o.t||4);a[ESC]=1;a[TK]=0;return b};
+  b.desce=(o={})=>{const t=o.t||[4,4,4.5,5.5,7][i];ritmo(SAI,t);a[TK]=0;b.vai=1;a[INC]=-.12;a[DOB]*=.5;if(a[PEG]){ritmo(PEG,t*.5);a[PEG]=0}return b};b.tira=()=>{b.fim=1};
   Object.defineProperty(b,'pega_',{get:()=>b.E[PEG]});BR.push(b);return b}
  // canais: molas sem repique. Cada um chega macio aonde a cena mandou
- function bracoPassa(b,dt){pelePassa(b,dt);const{alvo:a,E,A,vel:v,W}=b;for(let i=0;i<NC;i++){A[i]=E[i];const w=W[i],d=a[i]-E[i];v[i]+=(w*w*d-2*w*v[i])*dt;E[i]+=v[i]*dt}if(b.vai&&E[SAI]<0&&E[PEG]<.03)b.fim=1}
+ function bracoPassa(b,dt){pelePassa(b,dt);const{alvo:a,E,A,vel:v,W}=b;for(let i=0;i<NC;i++){A[i]=E[i];const w=W[i],d=a[i]-E[i];v[i]+=(w*w*d-2*w*v[i])*dt;E[i]+=v[i]*dt}if(b.vai){if(E[PEG]<.12||E[ESC]>.9)a[SAI]=-.05;if(E[SAI]<0&&E[PEG]<.03)b.fim=1}}// larga a borda antes de descer
  // os nós do quadro. k: entre o penúltimo e o último passo
- function bracoArruma(b,k){for(let i=0;i<NC;i++)V[i]=mi(b.A[i],b.E[i],k);const t=b.t-(1-k)*DT,O=OF(),pg=cl(V[PEG],0,1),pe=pg*pg*(3-2*pg);
+ function bracoArruma(b,k){for(let i=0;i<NC;i++)V[i]=mi(b.A[i],b.E[i],k);const t=b.t-(1-k)*DT,O=OF(),pg=cl(V[PEG],0,1)*Math.max(sv(.45,.95,V[SAI]),sv(.6,1,V[ESC])),pe=pg*pg*(3-2*pg);// só deita na borda depois de estar alto
   if(b.noBarco){const lx=b.lado*(larg(V[GZ])+V[DIS]),lz=mi(b.bz,V[GZ],pe);V[CX]=lx*BC.c+lz*BC.s;V[CZ]=lz*BC.c-lx*BC.s}else{let x=b.x-O.x,z=b.z-O.z;if(pe>0){const lx=b.lado*(larg(V[GZ])+V[DIS]),lz=V[GZ];x=mi(x,lx*BC.c+lz*BC.s,pe);z=mi(z,lz*BC.c-lx*BC.s,pe)}V[CX]=x;V[CZ]=z}
   // inclina para o barco, a menos que a cena diga outro rumo
   V[AZ]=b.az!==undefined?b.az:Math.atan2(-V[CX],-V[CZ]);
@@ -131,12 +136,12 @@ const COLOSSO3D=(()=>{
   const ap=V[APE],am=V[AMP];for(let i=0;i<NV;i++){const o=i*4,u=i/(NV-1);for(let c=0;c<4;c++)N[o+c]=pe>=1?NB[o+c]:pe<=0?NA[o+c]:mi(NA[o+c],NB[o+c],pe);
    // ao deitar, a ponta passa por cima antes de encostar
    if(pe>0&&pe<1)N[o+1]+=Math.sin(PI*pe)*.16*V[AL]*u*u;
-   const s=N[o+3];let r=grossura(s)*.5*b.grosso;if(b.clava){const c=cl(1-s/2.6,0,1);r=.055*b.grosso*2.2+.2*b.grosso*Math.sin(PI*Math.pow(c,.75))*sv(0,.12,s)}
+   const s=N[o+3];let r=raio(b,s);
    // aperto: o músculo incha em ondas que descem até a ponta
-   r*=1+ap*.09*Math.sin(t*2.2+u*11)+.02*am*Math.sin(t*1.3+u*17);N[o+3]=Math.max(r,.007)}
+   r*=1+ap*.09*Math.sin(t*2.2+u*11)+.02*am*Math.sin(t*1.3+u*17);N[o+3]=Math.max(r,.007);}
   // atraso: cada nó corre atrás do lugar dele, e a ponta demora mais. Preso na borda, quase nada
   const h=Math.min(b.dq,.1);b.dq=0;const de=b.de,dv=b.dv,an=b.ant,n=Math.max(1,Math.ceil(h/.012)),hh=h/n;
-  for(let i=0;i<NV;i++){const u=i/(NV-1),o=i*4,q=i*3,w=5.6-2.6*u,ce=(.15+.75*u)*(1-pe*.94),z=.55;for(let c=0;c<3;c++){const p=N[o+c]+(c==0?O.x:c==2?O.z:0),d=p-an[q+c];an[q+c]=p;if(b.novo||Math.abs(d)>2.5){de[q+c]=dv[q+c]=0;continue}let x=cl(de[q+c]-d*ce,-1.2,1.2),y=dv[q+c];for(let j=0;j<n;j++){y+=(-w*w*x-2*z*w*y)*hh;x+=y*hh}de[q+c]=x;dv[q+c]=y;N[o+c]+=x}}b.novo=0;
+  for(let i=0;i<NV;i++){const u=i/(NV-1),o=i*4,q=i*3,w=5.6-2.6*u,ce=(.15+.75*u)*(1-pe*.94),z=.55;for(let c=0;c<3;c++){const p=N[o+c]+(c==0?O.x:c==2?O.z:0),d=p-an[q+c];an[q+c]=p;if(b.novo||Math.abs(d)>2.5){de[q+c]=dv[q+c]=0;continue}let x=cl(de[q+c]-d*ce,-1.2,1.2),y=dv[q+c];for(let j=0;j<n;j++){y+=(-w*w*x-2*z*w*y)*hh;x+=y*hh}de[q+c]=x;dv[q+c]=y;N[o+c]+=x}if(b.noBarco){const q=Math.max(1-sv(.1,.6,pe),sv(.7,1,V[ESC]));if(q>0)parede(N,o,b.lado,N[o+3]+(i?.22*Math.hypot(N[o]-N[o-4],N[o+1]-N[o-3],N[o+2]-N[o-2]):0),q)}}b.novo=0;
   foraDoCasco(N,b);const P=b.P;for(let i=0;i<NV;i++)for(let c=0;c<4;c++)P[(i+1)*4+c]=N[i*4+c];
   b.b0[0]=Math.sin(V[AZ]);b.b0[1]=0;b.b0[2]=Math.cos(V[AZ]);eixos(P,b.B,b.b0,V[TOR]);b.L=L;b.ponta[0]=N[NV*4-4];b.ponta[1]=N[NV*4-3];b.ponta[2]=N[NV*4-2];
   // onde corta a água: dali saem a espuma do pé, as gotas e os anéis
@@ -255,9 +260,9 @@ const COLOSSO3D=(()=>{
  function malhaVeu(nx,nl){const o=saco();for(let i=0;i<8;i++){const y0=o.n;for(let j=0;j<=nl;j++)for(let k=0;k<=nx;k++)pt(o,[i,k/nx,j/nl],[0,1,0],[.4+.2*j/nl,5,0,k/nx],[(i+k/nx)/8,j/nl*.6]);for(let j=0;j<nl;j++)for(let k=0;k<nx;k++){const a=y0+j*(nx+1)+k,b=a+1,c=a+nx+1,d=c+1;o.I.push(a,b,c,b,d,c)}}return o}
  // níveis. p: perto na imagem completa; o resto obedece ao roteiro (corpo até 1.500 triângulos, braço até 260)
  const FORMA={
-  bracoP:()=>malhaBraco({an:34,la:9,ve:[.18,.97,6],ga:[.38,.8,13]}),braco:()=>malhaBraco({an:15,la:6,di:[.3,.97,2],ga:[.42,.76,5],gf:.5}),bracoL:()=>malhaBraco({an:10,la:4}),
-  clavaP:()=>malhaBraco({an:34,la:8,ve:[.72,.99,6],ga:[.78,.95,10]}),clava:()=>malhaBraco({an:15,la:6,di:[.76,.99,1],ga:[.8,.94,4],gf:.5}),
-  finoP:()=>malhaBraco({an:18,la:7,ve:[.03,.8,5]}),fino:()=>malhaBraco({an:7,la:5}),finoL:()=>malhaBraco({an:6,la:3}),tentP:()=>malhaBraco({an:24,la:6,ve:[.84,.99,5],ga:[.86,.96,6]}),tent:()=>malhaBraco({an:10,la:5}),
+  bracoP:()=>malhaBraco({an:34,la:9,ve:[.18,.97,6],ga:[.38,.8,13]}),braco:()=>malhaBraco({an:16,la:5,di:[.4,.97,2],ga:[.44,.76,5],gf:.5}),bracoL:()=>malhaBraco({an:10,la:4}),
+  clavaP:()=>malhaBraco({an:34,la:8,ve:[.72,.99,6],ga:[.78,.95,10]}),clava:()=>malhaBraco({an:17,la:5,di:[.76,.99,1],ga:[.8,.94,4],gf:.5}),
+  finoP:()=>malhaBraco({an:18,la:7,di:[.03,.86,1]}),fino:()=>malhaBraco({an:7,la:5}),finoL:()=>malhaBraco({an:6,la:3}),tentP:()=>malhaBraco({an:24,la:6,di:[.84,.99,1],ga:[.86,.96,6]}),tent:()=>malhaBraco({an:10,la:5}),
   corpoP:()=>malhaCorpo(0),corpo:()=>malhaCorpo(1),corpoL:()=>malhaCorpo(2),veuP:()=>malhaVeu(4,5),veu:()=>malhaVeu(2,3),cabo:()=>malhaCabo()};
  // quantos triângulos por peça e no bicho inteiro. perto: o nível só da imagem completa
  const conta=()=>{const T=k=>FORMA[k]().I.length/3,o={};for(const k in FORMA)o[k]=T(k);o.corpoInteiro=o.corpo+o.veu+8*o.fino+2*o.tent;o.corpoInteiroPerto=o.corpoP+o.veuP+8*o.finoP+2*o.tentP;o.corpoInteiroLonge=o.corpoL+8*o.finoL+2*o.finoL;return o};
@@ -340,13 +345,13 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
     gl=step(length(p-vec2(-.34,.4)),.13)+.5*step(length(p-vec2(.3,-.36)),.07);}}
   // embaixo do olho, um crescente de luz, como na lula-colossal
   float cr=length(uv-vec2(0.,.12));lu=step(1.12,length(uv))*step(uv.y,-.4)*smoothstep(1.5,1.3,cr);}
- float e=lum.x>.003?lu*lum.x*(lum.z>.01?pow(.5+.5*cos(6.2832*(al*lum.z-lum.y)),lum.w):1.):0.;
+ float e0=lum.x>.003?lum.x*(lum.z>.01?pow(.5+.5*cos(6.2832*(al*lum.z-lum.y)),lum.w):1.):0.,e=lu*e0;
  vec3 ld=lamp-wp;float l2=dot(ld,ld);
  ${fundo?`// debaixo d'água: de perto se vê a pele, mais fundo só o vulto escuro, na cor e na distância dos outros bichos
  float dp=max(-ex.w,0.),x=exp(-dp*(2.3-nightK)/vis),cla=exp(-dp*3.4/vis);vec3 fu=mix(w1,w0,.12)*(lit*(.34-.14*nightK-.1*moonI)+sunC*sunI*.05)+vec3(0.,.006,.012),L=(lit*(.62+.34*n.y)+sunC*sunI*.4*max(dot(n,sd),0.)+vec3(.5,.62,1.)*moonI*(.1+.16*max(n.y,0.)))*exp(-dp*.1);
- vec3 a=c*L*mix(vec3(1.),w0*1.7+.22,clamp(.25+dp*.2,0.,.85));a=mix(fu,a,cla);a+=c*mix(vec3(1.,.74,.42),w0+.25,clamp(.2+dp*.12,0.,.7))*nightK*exp(-dp*.3)*(3.4/(1.+l2*.07))*clamp(dot(n,ld)/sqrt(l2+.01)*.6+.45,0.,1.);a+=gl*(.35*lit+vec3(.5,.42,.3)*nightK*exp(-dp*.3));
+ vec3 a=c*L*mix(vec3(1.),w0*1.7+.22,clamp(.25+dp*.2,0.,.85));a=mix(fu,a,cla);a+=c*mix(vec3(.9,.72,.46),w0*1.3+.12,clamp(.35+dp*.14,0.,.8))*nightK*exp(-dp*.34)*(2.1/(1.+l2*.09))*clamp(dot(n,ld)/sqrt(l2+.01)*.7+.35,0.,1.);a+=gl*(.35*lit+vec3(.5,.42,.3)*nightK*exp(-dp*.3));
  float ri=1.-max(dot(n,v),0.),gr=smoothstep(.4,.8,ns(wp.xz*3.1+ani)*.5+ns(wp.zy*7.-ani)*.5);a+=vec3(.2,.6,.7)*pla*(ri*ri*1.2+.1)*gr*exp(-dp*.22);
- o=vec4(a*x+luc*e*exp(-dp*.09)*1.15,x*.98);}`:`// a luz cai em degraus, com pontilhado entre eles, como nos outros bichos
+ float br=min(e*2.6+(k<.5||k>4.5?.06:.3)*e0*smoothstep(1.5,11.,dp),1.);o=vec4(a*x*(1.-.6*br)+(luc*br+vec3(.25)*br*br*br)*exp(-dp*.06),x*.98);}`:`// a luz cai em degraus, com pontilhado entre eles, como nos outros bichos
  float df=clamp(floor(max(dot(n,sd),0.)*6.+b*.9+.5)/6.,0.,1.),mf=max(dot(n,md),0.);vec3 L=lit*(.6+.26*n.y)+sunC*sunI*df*.66+vec3(.5,.62,1.)*moonI*mf*.24+vec3(1.,.74,.42)*nightK*clamp(dot(n,ld)/sqrt(l2+.01)*.62+.38,0.,1.)*1.7/(1.+l2*.26);
  float w=cfg.x;vec3 s=c*L*(1.-.1*w);
  // pele molhada: céu na beirada e brilho duro, quebrado, do Sol, da Lua e da lâmpada
@@ -354,8 +359,8 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  // água que ainda escorre, e a espuma onde o corpo corta a água
  float a=ex.w;vec3 es=(lit*.9+sunC*sunI*.12+vec3(.5,.62,1.)*moonI*.12);es=mix(es,vec3(dot(es,vec3(.3,.45,.2))),.45*nightK)+vec3(1.,.74,.42)*nightK*.5/(1.+l2*.3);
  if(cfg.y>.02&&a>-.05&&(k<3.5||k>4.5)){float g=ns(vec2((wp.x+wp.z*.7)*31.+cfg.w,a*2.3+t*4.))*.6+ns(vec2((wp.x*.8-wp.z)*47.,a*1.5+t*2.4))*.4;s=mix(s,es,smoothstep(.8-.12*cfg.y,.9-.12*cfg.y,g)*.34*cfg.y);}
- if(a<cfg.z*3.){float g=ns(vec2((wp.x+wp.z*.6)*13.+cfg.w,(wp.x*.6-wp.z)*13.-t*.9))*.65+ns(vec2((wp.x-wp.z)*31.+t*.5,a*20.))*.35;s=mix(s,es*.94,step(a/max(cfg.z,.01)+b*.35,g*3.6-.9)*.9);}
- s=s*(1.-.45*min(e,1.))+luc*e*(.4+.75*nightK)+vec3(.28)*smoothstep(.72,1.,e)*nightK;
+ float cz=cfg.z*sqrt(max(1.-n.y*n.y,0.))+.003;if(a<cz*3.&&a>-.06-cz){float g=ns(vec2((wp.x+wp.z*.6)*13.+cfg.w,(wp.x*.6-wp.z)*13.-t*.9))*.65+ns(vec2((wp.x-wp.z)*31.+t*.5,a*20.))*.35;s=mix(s,es*.94,step(a/cz+b*.35,g*3.6-.9)*.9);}
+ {float br=min(e*1.9,1.);s=s*(1.-.6*br)+luc*br*(.45+.7*nightK)+vec3(.3)*br*br*br*nightK;}
  s=mix(s,bot*mix(vec3(1.),lit,.35),1.-exp(-D/(1500./(1.+fog*42.+rain*7.))));o=outc(s*(1.+flash));}`}`;
 
  // ---------- Placa ----------
@@ -380,7 +385,8 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
     // pinga mais quando acabou de sair
     b.mo=b.mo===undefined?1:Math.max(.12,b.mo-dt*.12);if(sai>.08)b.mo=1;const n=dt*(6+40*b.mo)*(FP.leve?.5:1);for(let q=n;q>0;q--)if(rd()<q){const v=rd(.35,1),p=PT;naCurva(b.P,v,p);const y=agua(p[0]+O.x,p[2]+O.z).y;if(p[1]>y+.15)FP.pinga([p[0]+rd(-1,1)*p[3],p[1]-p[3]*.8,p[2]+rd(-1,1)*p[3]],[rd(-.2,.2),rd(-.3,.1),rd(-.2,.2)],rd(.5,1.4))}}}
   for(const n of NT){if(n.lisa)continue;n.ef=(n.ef||0)-dt;const E=n.E,y=agua(E[X],E[Z]).y;if(n.modo=='salto'&&E[Y]>y){for(let q=dt*70;q>0;q--)if(rd()<q){const l=n.L[rd(8)|0].P,i=(1+(rd(NV)|0))*4;FP.pinga([l[i],l[i+1],l[i+2]],[n.v[0]*.75+rd(-.5,.5),n.v[1]*.6+rd(-.5,.5),n.v[2]*.75+rd(-.5,.5)],rd(.6,1.5))}}
-   else if(n.ef<0&&E[Y]>y-1.7*n.esc){n.ef=.8;SIN.anel(E[X]+rd(-1,1)*n.esc,E[Z]+rd(-1,1)*n.esc,rd(1.5,3)*n.esc,2.6,.5)}}}
+   // corpo perto da flor d'água: marolas só quando ele se mexe, e do lado do manto, para não riscar o olho
+   else if(n.ef<0&&E[Y]>y-1.7*n.esc){const v=Math.hypot(n.v[0],n.v[1],n.v[2]);n.ef=v>.4?.7:2.4;const k=rd(1.6,4.4)*n.esc,M=n.M;if(v>.1||rd()<.5)SIN.anel(E[X]+M[6]*k,E[Z]+M[8]*k,rd(.7,1.3)*n.esc,2.4,cl(.16+v*.3,0,.6))}}}
  const PT=new Float64Array(4);
 
  // ---------- Desenho ----------
@@ -391,11 +397,11 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  // cor e luz de quem vai ser desenhado agora
  function poePele(c,corpo){const u=cl(c.ft/c.fT,0,1);FR[0]=c.fd;FR[1]=u>=1?9:-.12+u*1.25;FR[2]=corpo?0:3;FR[3]=corpo?4.41:0;AN[0]=-(c.t*.31)%64;AN[1]=(c.num*7.3)%19;X_.cA0=c.hA[0];X_.cA1=c.hA[1];X_.cB0=c.hB[0];X_.cB1=c.hB[1];X_.fre=FR;X_.ani=AN;
   // pulsa: uma onda larga do meio para a ponta a cada 3,5 s. corre: um risco de luz. pisca: 1,4 s aceso, 1,4 s apagado. Nada pisca mais de uma vez por segundo
-  const j=c.lj,t=c.t;let f=c.lf,p=0,o=0,s=1;if(j==1){p=t/3.5;o=1.1;s=2;f*=.35+.65*(.5+.5*Math.cos(t/3.5*2*PI))}else if(j==2){p=t/1.9;o=1.6;s=9}else if(j==3)f*=.08+.92*sv(-.25,.25,Math.sin(t*2*PI/2.8));LU[0]=f;LU[1]=p%64;LU[2]=o;LU[3]=s;X_.lum=LU;X_.luc=LUZ}
+  const j=c.lj,t=c.t;let f=c.lf,p=0,o=0,s=1;if(j==1){p=t/PULSO.pulsa;o=1.1;s=2;f*=.55+.45*(.5+.5*Math.cos(t/PULSO.pulsa*2*PI))}else if(j==2){p=t/PULSO.corre;o=1.6;s=9}else if(j==3)f*=.08+.92*sv(-.25,.25,Math.sin(t*2*PI/PULSO.pisca));LU[0]=f;LU[1]=p%64;LU[2]=o;LU[3]=s;X_.lum=LU;X_.luc=LUZ}
  function manda(x,pr,m,tex){const{gl,set}=x;set(pr,X_);if(tex)gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindVertexArray(m.va);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)}
  const alt=(P)=>{let a=-1e9;for(let i=1;i<=NV;i++)a=Math.max(a,P[i*4+1]);return a},bai=(P)=>{let a=1e9;for(let i=1;i<=NV;i++)a=Math.min(a,P[i*4+1]);return a};
  // qual: 0 na tela, 1 debaixo d'água, 2 no espelho
- function risca(x,U,pr,qual){const{gl,set}=x,leve=FP.leve;let k=0;gl.activeTexture(gl.TEXTURE7);const base=()=>{if(!k++){U.olho=U.cp;U.lamp=U.lampP;U.pel=7;U.vis=some();U.pla=planc();set(pr,U)}};
+ function risca(x,U,pr,qual){const{gl,set}=x,leve=FP.leve;let k=0;gl.activeTexture(gl.TEXTURE7);const base=()=>{if(!k++){U.olho=U.cp;U.lamp=U.lampP;U.pel=7;U.vis=some()*1.45;U.pla=planc();set(pr,U)}};
   for(const b of BR){const y=b.agy;if(qual!=1&&!(b.cruza||bai(b.P)>y))continue;const d=naTela(U,b.P,GH);if(d<0)continue;base();poePele(b,0);const pt=!leve&&qual==0&&d<13,m=b.clava?pt?MM.clavaP:MM.clava:d>42||qual==2?MM.bracoL:pt?MM.bracoP:MM.braco;AG[0]=y;AG[1]=b.aix;AG[2]=b.aiz;AC[0]=b.agx;AC[1]=b.agz;AO[0]=0;AO[1]=1;CF[0]=1;CF[1]=b.mo===undefined?.5:b.mo;CF[2]=.02+b.agr*.16;CF[3]=b.num*3.7;Object.assign(X_,{p:b.P,b:b.B,q:1,ag:AG,ac:AC,ao:AO,cfg:CF,esc:1,cx:b.cx});if(qual==2)X_.esp=[U.esp[0],y];manda(x,pr,m,TEX.braco);if(b.cabo&&qual!=2)manda(x,pr,MM.cabo)}
   for(const n of NT){const e=n.esc,T=n.TL||(n.TL=new Float32Array(28)),M=n.M;for(let i=0;i<5;i++){const z=(i*1.25-.4)*e;T[i*4]=n.pos[0]+M[6]*z;T[i*4+1]=n.pos[1]+M[7]*z;T[i*4+2]=n.pos[2]+M[8]*z;T[i*4+3]=e}let alto=-1e9;for(let i=0;i<5;i++)alto=Math.max(alto,T[i*4+1]+.7*e);for(let i=0;i<LIM;i+=3)alto=Math.max(alto,alt(n.L[i].P)+.1);n.alto=alto;const y=n.ag[0];if(qual!=1&&alto<y-.4)continue;let d=naTela(U,T,5);for(let i=0;i<LIM;i++){const q=naTela(U,n.L[i].P,GH);if(q>=0&&(d<0||q<d))d=q}if(d<0)continue;
    base();poePele(n,1);const nv=!leve&&qual<2&&d<20*e?'P':d>38*e||qual==2?'L':'';AG[0]=y;AG[1]=n.ag[1];AG[2]=n.ag[2];AC[0]=n.pos[0];AC[1]=n.pos[2];AO[0]=0;AO[1]=1;CF[0]=1;CF[1]=n.modo=='salto'?1:.35;CF[2]=.05*Math.sqrt(e);CF[3]=n.num*5.1;PP[0]=n.co[2];PP[1]=n.co[3];for(let i=0;i<4;i++)OH[i]=n.oh[i];Object.assign(X_,{q:0,Rb:n.MF,bp:n.pos,esc:e,mo:n.mo,co:n.co,ag:AG,ac:AC,ao:AO,cfg:CF,ppl:PP,olh:OH,cx:2});if(qual==2)X_.esp=[U.esp[0],y];manda(x,pr,MM['corpo'+nv],TEX.corpo);
@@ -415,7 +421,7 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
 
  // ---------- Teste no jogo ----------
  // Seis braços em volta do barco: os que seguram (três; no navio, quatro) e os que só se erguem. Serve de exemplo para a cena
- function volta(q={}){const i=S.boat,B=B3[i],L=B.zf-B.za,n=q.n||6,pega=q.pega===undefined?i>3?4:3:q.pega,Zs=i>3?[8,2,-4,11,5,-1]:[.36,.62,.16,.82,.02,.5].map(k=>B.za+L*(.12+k*.72)),l=[];for(let k=0;k<n;k++){const b=braco({lado:(k%2?-1:1)*(q.lado||1),z:Zs[k%6],alt:ALT[i]*(k<pega?.8:.86+.14*((k*7)%5)/4),dobra:k<pega?1.7:1.5+(k*3%4)*.35,inclina:k<pega?.12:-.06+.1*(k%3),dist:k<pega?undefined:[1.9,2,2.2,3,4.2][i]+(k%3)*.3,clava:q.clava&&k==n-1?1:0,cabo:k==0?1:0});b.sobe({t:q.t||4});if(k<pega)b.pega({t:q.t||4});l.push(b)}return l}
+ function volta(q={}){const i=S.boat,B=B3[i],n=q.n||6,m=PEGA[i].length,pega=Math.min(q.pega===undefined?m:q.pega,m),l=[];for(let k=0;k<n;k++){const g=k<pega,p=g?PEGA[i][k]:[k%2?-1:1,mi(B.za+.8,B.zf*.75,((k*5+1)%7)/6)],b=braco({lado:p[0]*(q.lado||1),z:p[1],alt:ALT[i]*(g?.8:.84+.16*((k*7)%5)/4),dobra:g?1.7:1.3+(k*3%4)*.4,inclina:g?.12:-.1+.12*(k%3),dist:g?undefined:[2,2.1,2.3,3.2,4.6][i]+(k%3)*.35,clava:q.clava&&k==n-1?1:0,cabo:k==0?1:0});b.sobe({t:q.t||4});if(g)b.pega({t:q.t||4});l.push(b)}return l}
  function teste(q){const c=q.get('colosso'),num=(k,d)=>q.has(k)?+q.get(k):d,lad=num('lado',1);if(!ATALHO.vai({regiao:q.get('regiao')||'mar',hora:q.get('hora')||'10',barco:q.get('barco')||'0',mes:q.get('mes')||'8',clima:'limpo'}))return;chama();
   const vai=()=>{limpa();const O=OF(),y=rumoB(),d=num('d',c=='salto'?34:9),x=O.x+Math.sin(y+num('az',.5))*d,z=O.z+Math.cos(y+num('az',.5))*d;let l=[];const n=o=>{const a=nasce({escala:num('escala',1),...o});l=[a];return a};
    if(c=='bracos')l=volta({n:num('n',6),pega:q.has('pega')?num('pega'):undefined,lado:lad,clava:q.has('clava')});else if(c=='olho')n().mostra({lado:lad,z:num('z',B3[S.boat].eye[2]+.6),dist:num('dist'),fundo:num('fundo'),ja:q.has('ja')}).pose({palpebra:0}).olha('voce');else if(c=='vulto')n().passa({desvio:num('desvio',0),fundo:num('fundo')});
@@ -425,6 +431,6 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  if(typeof window!='undefined'&&typeof location!='undefined'&&/[?&]colosso=/.test(location.search))addEventListener('load',()=>setTimeout(()=>teste(new URLSearchParams(location.search)),900));
 
  function limpa(){NT=[];BR=[];fora=false}
- const API={chama,get pronto(){return pronto()},nasce,braco,volta,passo,quadro,arruma,antes,desenha,espelho,mar,limpa,abre:q=>teste(new URLSearchParams(q)),barco:BC,AVO,MEDIDA:{neta:MED,alt:ALT,linha:LINHA,ganchos:[.38,.8]},HUMOR,grossura,naCurva,get lista(){return NT},get bracos(){return BR},get fora(){return fora},_:{FORMA,conta,malhaBraco,malhaCorpo,peleCorpo,peleBraco,NV,GH,sDe,E:{X,Y,Z,H,P_,R_,AB},C:{AL,PEG,SAI,ESC},VS,FS}};
+ const API={chama,get pronto(){return pronto()},nasce,braco,volta,passo,quadro,arruma,antes,desenha,espelho,mar,limpa,abre:q=>teste(new URLSearchParams(q)),barco:BC,AVO,MEDIDA:{neta:MED,alt:ALT,linha:LINHA,pega:PEGA,ganchos:[.38,.8]},HUMOR,grossura,naCurva,get lista(){return NT},get bracos(){return BR},get fora(){return fora},_:{FORMA,conta,malhaBraco,malhaCorpo,peleCorpo,peleBraco,NV,GH,sDe,PULSO,E:{X,Y,Z,H,P_,R_,AB},C:{AL,PEG,SAI,ESC},VS,FS}};
  return API})();
 if(typeof module!='undefined')module.exports=COLOSSO3D;
