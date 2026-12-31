@@ -36,7 +36,7 @@ const COLOSSO3D=(()=>{
  const ESC=[1,1,22/18,26/18,30/18],T_=(...l)=>l;
  const MED=ESC.map((esc,i)=>{const p=l=>l[i];return{esc,total:p([18,18,22,26,30]),manto:p([[4.8,2.2],[4.8,2.2],[5.9,2.7],[6.9,3.2],[8,3.7]]),cabeca:p([[1.5,2],[1.5,2],[1.8,2.4],[2.2,2.9],[2.5,3.3]]),braco:p([11,11,13.4,16,18.3]),olho:p([.85,.85,.95,1.1,1.25]),ventosa:p([.14,.14,.17,.2,.23]),labio:p([.9,.9,1.1,1.3,1.5]),
   pedra:{dist:p([46,46,54,64,78]),alto:p([4.5,4.5,5.5,6.5,7.5])},reflexo:p([5,5,6,8,12]),roda:{n:p([8,8,8,5,5]),abre:p([7,7.5,9,12,20]),fecha:p([4.3,4.8,5.8,9.5,17]),alto:p([3.1,3.3,4,6,10])},cava:{funda:p([2.4,2.6,3,3.8,4.6]),raio:p([7,8,10,16,36])},
-  parede:{alto:p([5,5,5.5,5,6]),oposto:p([1.9,1,1.2,0,0]),teia:p([2.7,2.7,3.1,3.2,4])},boca:p([1.7,1.8,2.2,4,8]),vulto:{dist:p([24,24,28,34,42]),alto:p([9,9,11,13,15])},encosta:{dist:p([2.2,2.2,2.3,2.4,4]),olho:p([1,1.5,2.2,3,6])},
+  parede:{alto:p([5,5,5.5,5,6]),oposto:p([1.9,1,1.2,0,0]),teia:p([2.7,2.7,3.1,3.2,4])},boca:p([1.7,1.8,2.2,4,8]),vulto:{dist:p([24,24,28,34,42]),alto:p([9,9,11,13,15])},encosta:{dist:p([1.7,1.7,2,2.3,3.6]),olho:p([1,1.5,2.2,3,6])},
   mar:p([.2,.5,.7,1.1,1.6]),alcance:p([1,1,.82,.6,.42]),meio:p([.4,.6,.4,1.2,6.4]),
   // braço que entra no barco: altura fora da água, a que distância da borda ele sobe, quanto entra, quanto corre pela borda e quanto demora a descer. mao: os dois que seguram a borda quando ele encosta
   bordo:{alt:p([3.5,4,5,8,14]),dist:p([1.5,1.6,1.8,2.4,3.4]),dentro:p([.62,.7,.9,.9,.9]),corre:p([.5,.5,.4,.3,.3]),desce:p([4,4,4.5,5.5,7]),mao:p([[1.05,2.2],[1.1,2.6],[1.2,3.2],[1.5,5],[2.4,8.5]])}}});
@@ -177,8 +177,9 @@ const COLOSSO3D=(()=>{
   n.pisca=({fecha=.6,fica=.3,abre=.9}={})=>{n.pi={t:0,a:fecha,b:fica,c:abre,de:n.E[PL],p:n.al.palpebra};return n};
   n.pedra=({x=0,z=0,alto,ja=1,t=20}={})=>{const O=OF(),h=alto||m.pedra.alto,p=.8,az=Math.atan2(x,z);Object.assign(n.al,{pedra:1,palpebra:0,tomba:-.06,barba:0});return vai('pedra',0,[O.x+x,h-(TOPO*Math.sin(p)-.15)*n.esc,O.z+z,az+2.9,p,.35],t,ja)};
   n.desce=({vel=.16}={})=>{muda(n,0);n.modo='desce';n.livre=false;n.T=0;n.f=dt=>{n.v+=(vel-n.v)*Math.min(1,dt*1.6);n.q[1]-=n.v*dt;if(topo(n)<-.5){n.livre=true;if(topo(n)<-6){n.some=1;n.f=null}}};return n};
-  n.tona=({x=0,z=0,ja,brilho=1,t=4}={})=>{const O=OF();Object.assign(n.al,{palpebra:1,pupila:.8,pedra:0,barba:0,brilho});const a=Math.atan2(z,-x),R=.5;n.so=1;n.ny=agua(O.x+x,O.z+z).y;// a origem do corpo fica embaixo: o centro do olho é que vai à flor da água
-   vai('tona',0,[O.x+x-Math.cos(a)*OLHO[0]*n.esc*Math.cos(R),.05*n.esc-OLHO[0]*n.esc*Math.sin(R),O.z+z+Math.sin(a)*OLHO[0]*n.esc*Math.cos(R),a,0,R],t,1);if(!ja)n.E[PL]=n.A[PL]=0;return n};
+  n.tona=({x=0,z=0,ja,brilho=1,t=1.8}={})=>{const O=OF();Object.assign(n.al,{palpebra:1,pupila:.8,pedra:0,barba:0,brilho});const a=Math.atan2(z,-x),R=.5;n.so=1;n.ny=agua(O.x+x,O.z+z).y;// a origem do corpo fica embaixo: o centro do olho é que vai à flor da água
+   const pa=[O.x+x-Math.cos(a)*OLHO[0]*n.esc*Math.cos(R),.05*n.esc-OLHO[0]*n.esc*Math.sin(R),O.z+z+Math.sin(a)*OLHO[0]*n.esc*Math.cos(R),a,0,R];// ele vem de baixo, de olho fechado, e só depois abre
+   if(!ja){muda(n,0);n.q=pa.slice();n.q[1]-=1.5*n.esc;poeE(n);n.E[PL]=0;n.A.set(n.E)}return vai('tona',0,pa,t,ja)};
   n.vai=({x=0,z=0,vel=.3}={})=>{const O=OF(),p=n.q.slice(),X_=O.x+x,Z_=O.z+z,d=Math.hypot(X_-p[0],Z_-p[2]);p[0]=X_;p[2]=Z_;p[3]=Math.atan2(z,-x);return vai(n.modo,0,p,d/vel+1.75)};
   n.depe=({x=0,z=0,alto,h=1.2,tomba=.1,t=9,ja}={})=>{const O=OF(),A=alto||m.vulto.alto,az=Math.atan2(x,z);n.so=0;Object.assign(n.al,{pedra:0,barba:.6,tomba:.13});const g=vira(x,z,h,az+(tomba<0?PI:0)+.5,Math.abs(tomba)+.03),y=A-TOPO*n.esc*Math.sin(g[1]),pa=[O.x+x,y,O.z+z,...g];if(!ja&&(n.some||n.modo!='depe')){muda(n,0);n.q=[pa[0],-(TOPO+1.5)*n.esc,pa[2],...g];poeE(n);n.A.set(n.E)}return vai('depe',0,pa,t,ja)};
   n.encosta=({lado=n.lado,z,dist,olho,t=7,ja,maos=1,tomba=-.05}={})=>{const zz=z===undefined?(typeof B3!='undefined'?B3[i].eye[2]:0)+.3:z,b=typeof B3!='undefined'?B3[i]:BC.b,hb=b?hbf(b,cl(zz,b.za,b.zf)):.7,xb=lado*(hb+(dist||m.encosta.dist)+OLHO[0]*n.esc+n.eo*.6),yo=olho===undefined?m.encosta.olho:olho;n.lado=lado;n.so=0;n.zv=b?b.eye[2]:0;Object.assign(n.al,{pedra:0,barba:.2,tomba:.02,vulto:0,palpebra:n.al.palpebra});
@@ -386,11 +387,11 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  float ger=.1+1.15*q.r*q.r+.22*q.r,gl=0.,pu=0.;
  // o olho, em pontos grandes: dobra de pele, pálpebra, globo escuro, íris de cobre velho e a pupila deitada, sempre no nível do mar
  if(ol){float r=length(uv),w=ns(vec2(atan(uv.y,uv.x)*5.3,r*7.+3.)),w2=ns(vec2(atan(uv.y,uv.x)*2.,r*13.));q=vec4(.1+.45*w+.35*w2,w2,w,1.);rel=(w2-.5)*.5;ger=(.14+.8*q.r)*(1.-.75*exp(-(r-1.2)*(r-1.2)*90.))*mix(.3,1.,smoothstep(1.,1.14,r))*(1.-.45*smoothstep(.2,-.9,uv.y/max(r,.01)));
-  if(r<1.04){vec2 p=floor(uv*24.+.5)/24.,hv=vec2(p.y*lev.x-p.x*lev.y,dot(p,lev)),g=olh.xy*.44,i=p-g;i=vec2(i.y*lev.x-i.x*lev.y,dot(i,lev));float cu=sqrt(max(1.-hv.x*hv.x*.7,0.)),yt=mix(-.12,.5-.11*hv.x+.1*hv.x*hv.x,olh.z)*cu,yb=mix(-.18,-.66,olh.z)*cu,ri=length(i);
+  if(r<1.04){vec2 p=floor(uv*24.+.5)/24.,hv=vec2(p.y*lev.x-p.x*lev.y,dot(p,lev)),g=olh.xy*.3,i=p-g;i=vec2(i.y*lev.x-i.x*lev.y,dot(i,lev));float cu=sqrt(max(1.-hv.x*hv.x*.7,0.)),yt=mix(-.12,.5-.11*hv.x+.1*hv.x*hv.x,olh.z)*cu,yb=mix(-.18,-.66,olh.z)*cu,ri=length(i);
    if(hv.y>yt||hv.y<yb){float f=hv.y>yt?hv.y-yt:yb-hv.y,ru=ns(vec2(hv.x*3.,f*11.+2.));ger=(.1+.62*ru)*(.4+.6*smoothstep(0.,.12,f));q.b=ru;rel=(ru-.5)*.6;}
    else{mol=0.;rel=0.;E=vec3(.03,.024,.032);L=vec3(.17,.12,.11);ger=1.;
-    if(ri<.66){float an=h2(floor(vec2(atan(i.y,i.x)*8.,ri*3.))+3.),f=smoothstep(.66,.2,ri);E=vec3(.13,.095,.1);L=mix(vec3(.15,.08,.055),vec3(.6,.36,.18),clamp(f*.5+an*.65-.12,0.,1.));if(ri>.59){L*=.4;E*=.5;}}
-    float x2=i.x/mix(.5,.54,olh.w),hh=mix(.07,.42,olh.w)*pow(max(1.-x2*x2,0.),mix(.75,.42,olh.w));
+    if(ri<.84){float an=h2(floor(vec2(atan(i.y,i.x)*10.,ri*2.4))+3.),f=smoothstep(.84,.25,ri);E=vec3(.11,.082,.088);L=mix(vec3(.13,.075,.055),vec3(.52,.32,.17),clamp(f*.55+an*.6-.14,0.,1.));if(ri>.75){L*=.4;E*=.5;}}
+    float x2=i.x/mix(.66,.7,olh.w),hh=mix(.075,.54,olh.w)*pow(max(1.-x2*x2,0.),mix(.75,.42,olh.w));
     if(abs(i.y+.05*i.x*i.x)<hh){E=vec3(.006,.006,.01);L=vec3(.012);pu=1.;gl=bri*smoothstep(.5,.0,ri)*olh.w*.5;}
     // sombra da pálpebra em cima do globo
     ger*=mix(.35,1.,smoothstep(0.,.3,yt-hv.y));}}}

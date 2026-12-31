@@ -112,12 +112,12 @@ const COLOSSO=(()=>{
   [255,o=>{o.ol=2;if(vivo(o.n))o.n.pose({palpebra:0})}],
   [262,o=>{COLOSSO3D.quieto(0,1);o.final=o.pede2 in FINAIS?o.pede2:o.deu?'comeu':o.brigou?'apertou':'olhou';if(o.final=='apertou')for(const m of marcas)if(m.o===o)m.e=1}],
   // ---- o mundo volta na ordem contrária
-  [263,o=>{FP.noite(0,{t:11});SND.some({madeira:0});if(o.ferro){o.ferro=0;if(!NAV.anc&&!S.boat)NAV.ancora()}}],[266,o=>SND.some({casco:0})],
-  [268,o=>{if(o.final!='olhou'||o.bl)return;const a=FP.st.yaw+o.l*PI/2,b=a+cl(vira(olhar()-a),-1.2,1.2)*.9,d=12+B_().b;o.r=COLOSSO3D.nasce({lado:o.l}).tona({x:Math.sin(b)*d,z:Math.cos(b)*d,brilho:1}).olha('voce',{atraso:.9})}],
+  [263,o=>{const f=o.final=='olhou'&&!o.bl;FP.noite(f?.72:0,{t:f?7:11});/* ainda há escuro bastante para o olho acender mais uma vez */SND.some({madeira:0});if(o.ferro){o.ferro=0;if(!NAV.anc&&!S.boat)NAV.ancora()}}],[266,o=>SND.some({casco:0})],
+  [268,o=>{if(o.final!='olhou'||o.bl)return;const a=FP.st.yaw+o.l*PI/2,b=a+cl(vira(olhar()-a),-1.2,1.2)*.9,d=9.5+B_().b;o.r=COLOSSO3D.nasce({lado:o.l}).tona({x:Math.sin(b)*d,z:Math.cos(b)*d,brilho:1}).olha('voce',{atraso:.9})}],
   [269,o=>SND.some({mar:0})],
   [272,o=>{if(vivo(o.r))o.r.pose({palpebra:0});if(o.final=='apertou'&&!o.bl){const q=BORDO.dentro?0:olhos()[2];SND.em(...lugar(-o.l*B_().b,q),()=>BI.toc(.9*alto(),q));treme('u');FP.prende(1,{t:.8,leva:para(o,2)})}}],
   [272.6,o=>SND.some({ar:0})],
-  [274.6,o=>vivo(o.r)&&o.r.desce({vel:.5})],
+  [273.6,o=>FP.noite(0,{t:6})],[274.6,o=>vivo(o.r)&&o.r.desce({vel:.5})],
   [276,o=>{if(o.final=='apertou')FP.prende(0,{t:3});conta(o)}],
   [277.4,o=>{if(vivo(o.r))o.r.tira();o.r=null}]];
  // a névoa vai atrás de quem olha para outro lado, devagar: a coisa tem de estar onde uma pessoa olharia
@@ -140,7 +140,8 @@ const COLOSSO=(()=>{
   if(o.bl||!janela(T)||!vivo(o.n))return l;const bate_=S.boat?'Bater com o gancho':'Bater com o remo';
   if(T<206){const pt=o.d&&vivo(o.d)&&o.d.pega_>.7?[...o.d.ponta]:null,bo=naBoca(o);if(!o.deu&&S.balde.length){em(bo,'Largar um peixe',()=>da(o),.8);if(pt)em(pt,'Largar um peixe',()=>da(o),.6)}else if(pt&&!(o.hit>0))em(pt,bate_,()=>bate(o,pt));
    if(!(o.hit>0)){let m=null,k=.6;for(const r of o.n.R)if(r)for(let i=3;i<r.P.length/4-1;i+=2){const q=[r.P[i*4],r.P[i*4+1],r.P[i*4+2]],d=ang(q);if(q[1]>E_[1]-1.2&&d<k){k=d;m=q}}if(m)em(m,bate_,()=>bate(o,m))}}
-  else if(!(o.hit>0)){const q=o.n.olho();em([q[0]-OFF.x,q[1],q[2]-OFF.z],bate_,()=>bate(o,FP.casco([o.l*hbf(B_(),o.ez),shf(B_(),o.ez),o.ez])),.7)}return l}
+  // no encosto quem leva a pancada são os braços na borda: nenhuma marca da tela fica em cima do olho
+  else if(!(o.hit>0))for(const b of o.n.maos)if(b.pega_>.5){const q=FP.casco([b.toque[0],b.toque[1]+.1,b.toque[2]]);em(q,bate_,()=>bate(o,q),.55)}return l}
  // o peixe mais barato do balde, um só. A ponta vem buscar e leva; sem ponta a bordo, vai direto para a boca, que abre fora de hora
  function da(o){let k=0;S.balde.forEach((f,i)=>{if(BALDE.vale(f)<BALDE.vale(S.balde[k]))k=i});const f=BALDE.tira(S,k);if(!f)return;o.deu=1;SND.grab();treme('c');const b=o.d&&vivo(o.d)&&o.d.pega_>.7&&o.T<195?o.d:null;o.pe={f,t:0,b,sp:SP[f.id],T:b?4.4:1.5};if(b){const e=olhos();b.aponta([mi(e[0],b.toque[0],.4),e[1]-.4,mi(e[2],b.toque[2],.45)])}else depois(.2,()=>o.vai&&abre(o,.6))}
  function bate(o,p){o.hit=2.6;SND.bate(1);SND.pancada();treme('P');gotas(p[0]+OFF.x,p[2]+OFF.z,12,2.2);reage(o)}
