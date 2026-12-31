@@ -35,14 +35,14 @@ vec3 sky(vec3 d,bool full){return cortina(banco(ceu(d),d),d)+flash*.5;}
 vec4 outc(vec3 c){if(esl>.5)return vec4(c,1./(1.+.03/gl_FragCoord.w));float N=34.;return vec4(floor(clamp(c,0.,1.)*N+by(gl_FragCoord.xy)*.92)/N,1.);}
 `;
  const PROJ=`uniform mat3 C;uniform vec3 cp;uniform float ft,asp;uniform vec2 esp;vec4 proj(vec3 w){float h=w.y-esp.y;if(esp.x>0.)w.y=esp.y-h;vec3 v=(w-cp)*C;const float n=.08,f=6000.;return vec4(v.x/(ft*asp),v.y/ft,esp.x>0.?esp.x*h-v.z:(v.z*(f+n)-2.*f*n)/(f-n),v.z);}`;
- const CEU_V=`precision highp float;attribute vec2 a;uniform mat3 C;uniform float ft,asp;varying vec3 d;void main(){d=C*vec3(a.x*ft*asp,a.y*ft,1.);gl_Position=vec4(a,0.,1.);}`;
+ const CEU_V=`precision highp float;attribute vec2 a;uniform mat3 C;uniform float ft,asp;varying vec3 d;void main(){d=C*vec3(a.x*ft*asp,a.y*ft,1.);gl_Position=vec4(a,1.,1.);}`;
  const CEU_F=COMUM+`varying vec3 d;void main(){vec3 D=normalize(d);vec3 c=ceu(D);float s=brilho(D,sd);c+=sunC*sunI*smoothstep(.0015,.001,s)*1.5;
  if(nightK>.02&&D.y>.03){vec2 q=vec2(atan(D.x,D.z),asin(D.y))*.75;c+=smoothstep(.35,.8,texture2D(ru,q).b)*nightK*(1.-cover)*(.6+.4*sin(t*1.9635+q.x*90.));}
  float m=brilho(D,md);c+=vec3(.55,.66,1.)*moonI*(exp(-m*20.)*.22+exp(-m*200.)*.3);
  if(m<.0024&&nightK>.02&&md.y>-.05){vec3 r=normalize(cross(vec3(0,1,0),md)),u=cross(md,r);vec2 p=vec2(dot(D,r),dot(D,u))/.049;float l=dot(p,p);if(l<1.){vec3 n=vec3(p,sqrt(1.-l));float li=smoothstep(-.08,.16,dot(n,vec3(sin(mph),0.,-cos(mph))));float cr=ns(p*4.+3.);c=mix(c,vec3(.95,.95,.87)-smoothstep(.55,.7,cr)*.17,(li*.95+.05)*nightK*(1.-cover*.8));}}
  c=iris(cortina(banco(c,D),D),D)+flash*(.35+.4*fb(D.xz*3.));gl_FragColor=outc(c);}`;
  // costa e serra: um cilindro com a imagem já no lugar, em vez de procurar o ângulo em cada pixel
- const COSTA_V=`precision highp float;attribute vec2 a;${PROJ}uniform float v_tdo;varying vec2 u;varying vec3 d;void main(){float h=mix(v_tdo-.02,1.,a.y),g=(a.x-.5)*6.28318;d=vec3(sin(g),tan((h-v_tdo)*.2332),cos(g));u=vec2(a.x,(1.-max(h,v_tdo))*.59375-.002);gl_Position=proj(cp+d*900.);}`;
+ const COSTA_V=`precision highp float;attribute vec2 a;${PROJ}uniform float v_tdo;varying vec2 u;varying vec3 d;void main(){float h=mix(v_tdo-.02,1.,a.y),g=(a.x-.5)*6.28318;d=vec3(sin(g),tan((h-v_tdo)*.2332),cos(g));u=vec2(a.x,(1.-max(h,v_tdo))*.59375-.002);gl_Position=proj(cp+d*900.);gl_Position.z=gl_Position.w;}`;
  const COSTA_F=COMUM+`uniform sampler2D pano;varying vec2 u;varying vec3 d;void main(){vec4 s=texture2D(pano,u);if(s.a<=.5)discard;vec3 D=normalize(d);float em=step(s.a,.9)*nightK;vec3 c=mix(s.rgb*mix(lit,vec3(1.25),em)*(1.+flash),bot*mix(vec3(1.),lit,.5),clamp((.1+.87*(1.-exp(-fog*4.5))+rain*.3)*(1.-em*.6),0.,.97));gl_FragColor=outc(iris(cortina(c,D),D));}`;
  const MAR_V=`precision highp float;attribute vec3 a,d;attribute vec4 e;${PROJ}uniform vec2 v_off,v_wo,v_wv,v_LL,v_vn;uniform float v_mt;uniform vec3 v_swk,v_swq;uniform float v_tv,v_fog,v_rain,v_som[16];uniform vec4 v_sw0,v_sw1,v_sw2,v_sw3,v_sw4,v_sw5,v_cort,v_nod;uniform float v_pix,v_wind;uniform mat3 v_Rb;uniform vec3 v_bp,v_ring,v_lampP;
 varying vec2 uv0,uv1,nA,nB,nC,nD,rg,lo,W;varying vec4 V,K,Q,M,E;
