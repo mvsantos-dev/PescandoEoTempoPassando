@@ -81,9 +81,9 @@
   while(t<16){t+=DT;const h=FP.st.yaw,C=Math.cos(h),n=Math.sin(h);d=D(b.nx[0],b.nx[2]);c.rumo=Math.atan2(OFF.x+C*l*k.b*.3+n*o.z-E[X],OFF.z-n*l*k.b*.3+C*o.z-E[Z]);c.vel=d<3?1.15:1.9;c.ac=1.4;c.y=-(d<5?.5:.62);if(d<.16)break;yield}
   const v=b.U;o.aoBater&&o.aoBater(b,v);const h=FP.st.yaw,f=Math.cos(E[H]-h)<0?PI:0,s=f?-l:l;b.agil=2.6;c.curva=.13;c.vel=.45;c.ac=7;c.kr=2;c.rol=s*.35;
   for(t=0;t<1.7;t+=DT){c.rumo=FP.st.yaw+f+s*.22;yield}c.rol=0;c.curva=.4;c.vel=1.7;c.ac=1;for(t=0;t<3;t+=DT){c.rumo=FP.st.yaw+f+s*(.3+t*.25);c.y=-.9;yield}b.agil=1;b.preso=0};
- // chega por baixo, sobe devagar de pé e deixa a cabeça de fora ao lado do barco, sem barulho. o.x,o.z: onde; o.h: para onde vira a barriga; o.alto: metros de focinho fora
- CENA.espreita=function*(b,o){const{E,c,L}=b;larga(b);c.curva=.5;let t=0;while(t<14){t+=DT;const x=o.x-E[X],z=o.z-E[Z],d=Math.hypot(x,z);if(d<L*.55)break;c.rumo=Math.atan2(x,z);c.vel=cl(d*.4,.9,2.2);c.y=-cl(L*.5-d*.05,1.3,2.6);yield}
-  F.naPose(b,3);b.preso=1;c.k=.75;c.kv=.8;c.incl=0;c.onda=.7;c.px=o.x;c.pz=o.z;c.p=1.18;c.dy=o.alto-L*.375*Math.sin(1.18);c.h=o.h;b.forca=.05;b.frq=.35;b.fd=[-.35,0,-.15];b.fe=b.fd;const T1=o.t||8;for(t=0;t<T1;t+=DT){c.h=o.h+(o.gira||0)*cl((t-2.5)/3.5,0,1);b.boca=t>3&&t<7?.16+.08*Math.sin(t*1.8):0;yield}
+ // chega por baixo, sobe devagar de pé e deixa a cabeça de fora ao lado do barco, sem barulho. o.x,o.z: onde (vai junto com o bote que escorrega, e abre se ele chegar perto demais); o.h: para onde vira a barriga; o.alto: metros de focinho fora
+ CENA.espreita=function*(b,o){const{E,c,L}=b;let rx=o.x-OFF.x,rz=o.z-OFF.z;const vai=()=>{if(BICHOS.doCasco(OFF.x+rx,OFF.z+rz)<1.9){const a=Math.atan2(rx,rz);rx+=Math.sin(a)*DT*1.5;rz+=Math.cos(a)*DT*1.5}};larga(b);c.curva=.5;let t=0;while(t<14){t+=DT;vai();const x=OFF.x+rx-E[X],z=OFF.z+rz-E[Z],d=Math.hypot(x,z);if(d<L*.55)break;c.rumo=Math.atan2(x,z);c.vel=cl(d*.4,.9,2.2);c.y=-cl(L*.5-d*.05,1.3,2.6);yield}
+  F.naPose(b,3);b.preso=1;c.k=.75;c.kv=.8;c.incl=0;c.onda=.7;c.p=1.18;c.dy=o.alto-L*.375*Math.sin(1.18);c.h=o.h;b.forca=.05;b.frq=.35;b.fd=[-.35,0,-.15];b.fe=b.fd;const T1=o.t||8;for(t=0;t<T1;t+=DT){vai();c.px=OFF.x+rx;c.pz=OFF.z+rz;c.h=o.h+(o.gira||0)*cl((t-2.5)/3.5,0,1);b.boca=t>3&&t<7?.16+.08*Math.sin(t*1.8):0;yield}
   b.boca=0;c.dy=-L*.95;c.kv=.7;yield*F.esp(3);larga(b);c.pit=-.3;c.y=-1.6;yield*F.esp(1);c.pit=null};
 
  // tubarão-baleia comendo de pé: chega por baixo, para com a boca na superfície e engole aos goles. em() devolve [x,z,rumo]; aoGole(b) a cada boca que fecha; dura o.t segundos ou até b.larga
