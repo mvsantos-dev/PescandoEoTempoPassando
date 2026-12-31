@@ -1,7 +1,7 @@
 // Confere a onda em anel de um bicho grande que cai na água (ONDA, em oceano.js) e o que ela faz com os barcos.
 // node testes/onda.js                    (poucos segundos)
 // node testes/onda.js --grafico x.svg    desenha a altura da água e a inclinação do bote a 12, 20 e 50 m
-const J=require('./barco.js'),MAR=require('../mar.js'),{B3,OFF,FP,novo,passo,mar}=J,dt=1/120,GR=57.2958,NOME=['bote','lancha de alumínio','lancha','traineira','arrastão'];
+const J=require('./barco.js'),MAR=require('../mar.js'),{B3,OFF,FP,novo,passo,mar}=J,dt=1/120,GR=57.2958,NOME=J.BOATS.map((b,i)=>['bote','lancha de alumínio','lancha','traineira','arrastão'][i]||b.n.toLowerCase());
 let ruim=0;const ok=(n,c,x='')=>{console.log((c?'ok    ':'ERRO  ')+n,x);if(!c)ruim++},br=(x,n=2)=>x.toFixed(n).replace('.',',');
 // mar liso: só sobra a onda solta
 const liso=()=>{mar('baia',.5);J.oc.amp=0;MAR.m.h=0};
