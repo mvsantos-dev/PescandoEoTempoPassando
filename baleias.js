@@ -255,5 +255,42 @@
    for(let j=0;j<20;j++){const l=rd(-.05,.45)*b.L,g=rd(-3.5,3.5);NEVOA.sopra(x-Math.sin(o.h)*l+Math.cos(o.h)*g,.4,z-Math.cos(o.h)*l-Math.sin(o.h)*g,{vx:Math.sin(o.h)*2+rd(-1,1),vy:rd(1.5,4),vz:Math.cos(o.h)*2+rd(-1,1),r:.5,dr:1,d:rd(1,1.8),a:.36,g:5,ar:.8})}
    // cem toneladas de água mudaram de lugar: a onda abre em anel e levanta o barco
    FP.oc.solta({x,z,H:.62,fr:16,fi:.6});K.depois(d0/7,()=>K.treme('O'));K.gotas(x,z,8,3)}});
+ // ---------- 6. O canto que entra pelo casco ----------
+ // O macho fica parado de cabeça para baixo. Cada volta da canção dura de 6 a 35 min (Abrolhos); a frase se repete e a de um ano é quase igual o ano todo. Pelo casco, sem aparelho, é relato de quem estava no Banco da Prata e no Havaí;
+ // o canto fica picado 1 min antes de ele subir. Navio a 1.200 m cala por mais de 30 min (Ogasawara); para motor pequeno e nos tempos daqui é ajuste do jogo.
+ // O relógio do jogo anda uma hora a cada 14 s: quem começa a ouvir no escurecer atravessa a noite e vê o dorso subir na luz da manhã.
+ // a canção sai da semente do mundo e do ano: três temas, cada um repetido
+ function cancao(){let n=((CLIMA.e.s||1)*2654435761+Math.floor(CLIMA.e.t/1440)*97531)>>>0;const r=(a,b)=>{n=(n*1664525+1013904223)>>>0;return a+n/4294967296*(b-a)},U=[()=>[r(88,120),r(70,92),r(1.8,3),1],()=>[r(130,190),r(260,420),r(1.2,2),0],()=>[r(420,620),r(170,250),r(1.4,2.4),0],()=>[r(110,150),r(98,130),r(.8,1.4),.6],()=>[r(560,760),r(900,1250),r(.45,.8),0],()=>[r(240,330),r(200,280),r(1.6,2.6),.25]],L=[];
+  for(let q=0;q<3;q++){const f=[];for(let i=0,k=3+r(0,3)|0;i<k;i++)f.push(U[q||i?r(0,U.length)|0:0]());for(let v=0;v<(q?2:3);v++)for(const x of f)L.push([...x,r(.35,.9)]);L[L.length-1][4]+=1.1}return L}
+ // a voz contínua: três senoides, um tremor que faz o ranger e o eco do fundo. q: {f,e volume da nota,a ranger}
+ if(typeof SND!='undefined')SND.tijolo.FAZ.canto=g=>{const{osc}=SND.tijolo,A=SND.ac,a=osc('sine',120,.8),b=osc('triangle',240,.2),c=osc('sine',361,.09),m=A.createGain(),l=osc('sawtooth',21,0),e=A.createDelay(1),h=A.createGain();for(const n of[a,b,c])n.connect(m);m.gain.value=0;l.connect(m.gain);m.connect(g);m.connect(e);e.delayTime.value=.47;e.connect(h);h.gain.value=.38;h.connect(g);
+  return(k,t,o)=>{const q=o.q||{},f=q.f||120,v=q.e||0;a.o.frequency.setTargetAtTime(f,t,.04);b.o.frequency.setTargetAtTime(f*2.01,t,.04);c.o.frequency.setTargetAtTime(f*3.02,t,.04);l.o.frequency.setTargetAtTime(14+f*.09,t,.1);l.gain.setTargetAtTime(v*(q.a||0)*.55,t,.05);m.gain.setTargetAtTime(v,t,.045);return k*.62}};
+ GRANDES.nova({id:'canto-pelo-casco',n:'O canto que entra pelo casco',tam:'m',s:[38,58,46,46,40],onde:[7,4,8,12,17],mes:{7:[6,7,8,9,10,11],4:[7,8,9,10,11],8:[1,2,3,4],12:[12,1,2,3,4],17:[6,7,8,9,10,11]},quando:c=>(c.hora>18||c.hora<1||c.hora>4&&c.hora<6.5&&c.vento<3.5)&&c.vento<6&&c.mar<2.2&&c.chuva<.15,pesca:{k:[1,1,1,1,1]},h:1.6,hora:18.6,arte:'nb '+JU},{
+  ini(o){o.kit=CENAS.kit;o.kit.chama(o,JU)},
+  f:[o=>{const K=o.kit;if(!acha(o,K,40,46,.8,14,12))return;o.pc={x:o.x,z:o.z};o.L=cancao();o.n=0;o.tn=-2.5;o.k=0;o.cal=0;o.ru=0;
+    // parado de cabeça para baixo, com a cauda alguns metros abaixo da superfície
+    const b=o.w=K.bicho(o,JU,{x:o.x,z:o.z,rumo:rd(6.283),fundo:12});if(b){b.calado=1;b.faz('vela',{alto:-.55,t:400})}},
+   null,null,
+   // ele sobe para respirar no mesmo ponto
+   o=>{const K=o.kit,b=o.w;if(!b||b.fim)return;const x=o.pc.x,z=o.pc.z;o.sil=1;for(let j=0;j<4;j++)K.depois(j*1.2,()=>F.marca(3,x+rd(-1.5,1.5),z+rd(-1.5,1.5),rd(2,3.4),13,{c:.12}));K.depois(4.5,()=>{if(b.fim)return;const h=K.rumo(b.E[0],b.E[2])+PI/2*(rd()<.5?1:-1);b.E[3]=h;o.h=h;o.sob=1;b.nada(h,2.8,4)})},
+   o=>{const b=o.w;if(b&&!b.fim)b.respira({rumo:o.h===undefined?b.E[3]:o.h,vel:1.5,cauda:1,fundo:16})}],
+  p(o,dt,i,u){const K=o.kit,c=o.pc,b=o.w;if(!c||!b)return;const r=barulho(o,dt),d=K.dist(c.x,c.z),a=K.rumo(c.x,c.z),e=borda(a);
+   // barulho cala. Só volta depois de um bom tempo quieto, e mais longe
+   if(r>.34)o.cal=26;else if(o.cal>0)o.cal-=dt;if(r>.34)o.ru=Math.min(1,o.ru+dt/30);
+   if(i<3&&b.nome=='vela'){const v=o.cal>0?.55:d>e+(S.bl?42:i>1?7:15)?-(d>e+30?.42:.26):d<e+(i>1?5.5:11)?.4:0,x=c.x+Math.sin(a)*v*dt,z=c.z+Math.cos(a)*v*dt;if(d<74&&K.agua(x-OFF.x,z-OFF.z,9)){c.x=x;c.z=z;b.c.px=x;b.c.pz=z}o.x=c.x;o.z=c.z}
+   const voz=i<3?1:i==4?sv(.45,.7,u)*(1-sv(.82,1,u))*.5:0;o.k+=((o.cal>0?0:voz)-o.k)*dt*(o.cal>0?3:.5);
+   if((o.tn+=dt)>=0&&o.k>.01){const n=o.L[o.n%o.L.length],q=o.tn/n[2];if(q>=1){o.tn=-n[4]*(o.n%9==8?2:1);o.n++;if(o.n%6==2)LEGENDA.diz(i?'canto de baleia, pelo casco':'gemido comprido no casco',undefined,undefined,24)}
+     else{// quase subindo, o canto fica picado
+      const pic=i==2&&u>.68?(Math.sin(o.tn*19)>.1?1:.06):1,ev=Math.pow(Math.sin(PI*Math.min(1,q*(q<.3?1:1))),.55)*pic,f=n[0]+(n[1]-n[0])*sv(0,1,q)+Math.sin(o.tn*31)*1.4;const l=o.k*K.vol(d,26)*1.8*K.alto()*mi(.45,1,Math.min(1,o.ti/20+(i>0?1:0)));o.f={f,e:ev,a:i==0?Math.max(n[3],.5):n[3]};
+      SND.laco('canto:casco',l*(HIDRO.on?.35:1),undefined,undefined,{via:'casco',...o.f});if(HIDRO.on)SND.laco('canto:agua',l*1.3,c.x,c.z,{via:'agua',...o.f});
+      // de perto treme na mão e na vara
+      if(d<e+22&&i>0&&f<330&&ev>.5&&(o.tr=(o.tr||0)-dt)<0){o.tr=rd(2.2,3.4);K.treme('S');FP.vibra&&FP.vibra(.3)}}}
+   // a água em cima dele fica lisa
+   if(i==2&&(o.tb=(o.tb||0)-dt)<0){o.tb=2.6;F.marca(3,c.x+rd(-1,1),c.z+rd(-1,1),rd(2,3),6,{c:.07})}
+   if(b.fim)return;
+   // sobe de uma vez, em pé, e só sopra em cima
+   if(o.sob&&b.modo=='nado'){if(b.E[1]<-b.L*.45)b.c.pit=.85;else{o.sob=0;o.t3=7;b.respira({rumo:o.h,vel:1.7,depois:0,fundo:3})}}
+   if(i==3&&o.t3!==undefined&&(o.t3-=dt)<0&&b.livre){o.t3=rd(6,8);b.respira({rumo:o.h,vel:1.3,depois:0,fundo:3})}
+   if(i==3&&b.modo=='nado'&&o.h!==undefined){const D=(S.bl?44:15)+borda(K.rumo(b.E[0],b.E[2]))+b.wn[3];b.c.rumo=o.h=passa(K,b,D,Math.sign(Math.sin(o.h-K.rumo(b.E[0],b.E[2])))||1)}}});
  function mi(a,b,t){return a+(b-a)*t}
 })();
