@@ -94,6 +94,8 @@ void main(){float hb=0.;if(abs(Q.x)<hull.z+.5&&Q.y>hull.x-.6&&Q.y<hull.y+.6){hb=
  // espuma (ver a conta em primeira.js)
  vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo*1.5,cf*5.-.14);if(fe>.03||ris.y>0.){
   vec4 e1=texture2D(esu,eu),e2=texture2D(esu,nD);float x=1.-lg;x*=x;x*=x;
+  // espuma jogada na água de uma vez (rabada, raso) abre em buracos, senão vira um prato branco
+  fe-=max(fo*1.5-.3,0.)*clamp(1.3-2.*e2.a,0.,.85);
   // a onda grande quebra no alto: faixa viva na frente da crista, em trechos, e um resto na descida de trás
   fe=max(fe,ris.y*clamp(Q.z*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));
   // k: quanto é espuma nova, risco do vento e renda miúda. A velha se junta nos riscos e some entre eles; a nova tapa tudo

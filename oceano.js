@@ -144,7 +144,7 @@ class Ocean{
   {const d=Math.hypot(o.x-OFF.x,o.z-OFF.z);w.fa=(w.w*d/w.v-w.k*d)%(2*Math.PI)}
   if(tipo==1&&!o.mx){const u=3*w.v;w.mx=w.dx*u;w.mz=w.dz*u}if(this.on.length>=ONDA.N){let j=0;this.on.forEach((q,i)=>{if(ONDA.forca(q,q.t)<ONDA.forca(this.on[j],this.on[j].t))j=i});this.on.splice(j,1)}this.on.push(w);return w}
  // o que vai para a placa: as ondas soltas no instante do desenho
- ondaU(){const{oa,ob,od}=this.oU,ex=OFF.x-this.der.x,ez=OFF.z-this.der.z,a=this.atr;for(let i=0;i<4;i++){const o=this.on[i],j=i*4;if(!o||o.t-a<=0){od[j]=-1;continue}const t=o.t-a;oa[j]=o.x-ex-o.mx*a;oa[j+1]=o.z-ez-o.mz*a;oa[j+2]=t;oa[j+3]=ONDA.forca(o,t);ob[j]=o.k;ob[j+1]=o.w;ob[j+2]=o.v;ob[j+3]=o.r0;od[j]=o.tipo;const f=o.tipo==0||o.tipo==3;od[j+1]=f?o.fi:o.dx;od[j+2]=o.tipo==0?o.fa:o.dz;od[j+3]=o.fr}return this.oU}
+ ondaU(){const{oa,ob,od}=this.oU,ex=OFF.x-this.der.x,ez=OFF.z-this.der.z,a=this.atr;for(let i=0;i<4;i++){const o=this.on[i],j=i*4;if(!o||o.t-a<=0){od[j]=-1;continue}const t=o.t-a;oa[j]=o.x-ex-o.mx*a;oa[j+1]=o.z-ez-o.mz*a;oa[j+2]=t;oa[j+3]=ONDA.forca(o,t);ob[j]=o.k;ob[j+1]=o.w;ob[j+2]=o.v;ob[j+3]=o.r0;od[j]=o.tipo;const f=o.tipo==0||o.tipo==3;/* a espuma da pancada se abre e some em meio minuto (ajuste do jogo) */const vel=o.tipo==0?Math.max(0,t-4):0;od[j+1]=f?o.fi*Math.exp(-vel/14):o.dx;od[j+2]=o.tipo==0?o.fa:o.dz;od[j+3]=o.fr*(1+Math.min(vel,24)*.018)}return this.oU}
 
  // ---------- Relógio do mar ----------
  // começa do zero com dois estados prontos. antes: segundos simulados para a espuma já existir
