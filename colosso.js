@@ -107,7 +107,7 @@ const COLOSSO=(()=>{
     n.salta({x:p[0],z:p[1],rumo:h,v:18.5,ang:62,giro:o.l*.9})}],
   // ---- a virada: o braço continua na borda
   [250,o=>{if(vivo(o.fica)){o.fica.aperta(1).luz('pulsa',1);treme('P');SOM.ventosa(alto(),3);range(.45,1);depois(1.6,()=>vivo(o.fica)&&o.fica.aperta(.1))}}],
-  [252,o=>{if(o.ferro){o.ferro=0;if(!NAV.anc&&!S.boat)NAV.ancora()}FIM[o.final||'calmo'](o)}],
+  [252,o=>{if(o.final!='duas'&&vivo(o.neta))o.neta.luz('nada');if(o.ferro){o.ferro=0;if(!NAV.anc&&!S.boat)NAV.ancora()}FIM[o.final||'calmo'](o)}],
   [277,o=>{if(vivo(o.fica)){marca(o.fica,180,.17);o.fica.luz('nada').escorrega({t:4});SOM.couro(.6*alto());depois(3.6,()=>larga(o,o.fica,4))}o.volta=1;o.som=0}],
   [285,o=>{const p=a_(olhar()+rd(-.5,.5),190);no(p[0],p[1],120,v=>SND.sopro(15,v));NEVOA.sopra(p[0],1.5,p[1],{vy:2.4,r:1.2,dr:1.1,d:4,a:.5,c:[.8,.87,.95]});conta(o)}]];
  // onde os três seguram: o mais perto da vista fica do lado de o.l
@@ -121,8 +121,8 @@ const COLOSSO=(()=>{
   // ela solta: a ponta passa pela madeira, como quem lê, e um arco de luz apaga lá embaixo, de fora para dentro
   calmo(o){if(o.fica){o.fica.cor('curiosa').luz('pulsa',1);o.le=1}o.arco=1;SOM.nota(.7*alto())},
   // cabo de guerra: um tapa na água, tinta, e o barco gira devagar
-  tenso(o){const p=lugar(-o.l*[4.6,5,6,8,14][S.boat],B_().eye[2]+[4.5,5,5.5,7,16][S.boat]);if(!o.bl){if(vivo(o.fica))o.fica.cor('irritada',{t:.7}).aperta(1);const b=o.bate=sobe(o,{x:p[0],z:p[1],alt:AL[S.boat]*1.1,grosso:1.7,dobra:.9},1.9);b.cor('irritada',{t:.6}).luz('nada')}
-   depois(3.6,()=>{if(vivo(o.bate))o.bate.pose({inclina:1.5,dobra:.1,alt:AL[S.boat]*.9});treme('d')});depois(4.35,()=>{if(!o.vai)return;const e=lugar(-o.l*[3,3.2,4,5,10][S.boat],B_().eye[2]+3);BICHOS._.fer.pancada(e[0],e[1],FP.st.yaw,6,1.2,6,.5);no(e[0],e[1],40,v=>SND.queda(.5,v));treme('Q');FP.oc.solta({x:e[0],z:e[1],H:.35,fr:4,fi:.9});if(S.agua!==0)FP.molha(24,1);o.tinta={x:p[0],z:p[1],k:0};o.gira=1});
+  tenso(o){const p=lugar(-o.l*[4.6,5,6,8,14][S.boat],B_().eye[2]+[4.5,5,5.5,7,16][S.boat]);if(!o.bl){if(vivo(o.fica))o.fica.cor('irritada',{t:.7}).aperta(1);const b=o.bate=sobe(o,{x:p[0],z:p[1],alt:AL[S.boat]*1.1,grosso:1.7,dobra:.9},1.9);b.az=FP.st.yaw+o.l*.3;b.cor('irritada',{t:.6}).luz('nada')}
+   depois(3.6,()=>{if(vivo(o.bate)){o.bate.W.fill(3.4);o.bate.pose({alt:AL[S.boat]*.33,inclina:2.7,dobra:0,torce:0,onda:.25})}treme('d')});depois(4.95,()=>{if(!o.vai)return;const L=AL[S.boat]*.62,a=FP.st.yaw+o.l*.3,e=[p[0]+Math.sin(a)*L,p[1]+Math.cos(a)*L];BICHOS._.fer.pancada(e[0],e[1],FP.st.yaw,6,1.2,6,.5);no(e[0],e[1],40,v=>SND.queda(.5,v));treme('Q');FP.oc.solta({x:e[0],z:e[1],H:.35,fr:4,fi:.9});if(S.agua!==0)FP.molha(24,1);o.tinta={x:p[0],z:p[1],k:0};o.gira=1});
    depois(7,()=>{if(vivo(o.bate))larga(o,o.bate,3);if(vivo(o.fica)){marca(o.fica,180,.17);larga(o,o.fica,2.6)}})},
   // as duas: a neta passa e abre o olho; embaixo dela, do barco e muito além, acendem as luzes da avó
   duas(o){const b=S.boat;if(vivo(o.neta))o.neta.tira();if(!o.bl){const n=o.neta=COLOSSO3D.nasce({escala:[1,1.1,1.2,1.5,2.6][b]});n.mostra({lado:o.l,z:[2.9,3.4,4.4,6.4,18][b],dist:[2,2.1,2.4,3,10][b],fundo:.14,t:3.5}).pose({palpebra:1,pupila:.6}).cor('palida').luz('acesa',.8).olha('voce');SOM.respira(.6*alto())}
@@ -186,10 +186,10 @@ const COLOSSO=(()=>{
    if(T>184&&!o.apagou&&!S.lampOff&&!o.bravo&&o.briga<2){o.apagou=1;S.lampOff=1;SND.click();SND.toc(.2);o.hu=''}}
   if(o.le&&vivo(o.fica)){const t=T-252,e=olhos(),z=o.fica.toque[2];if(t<18)o.fica.aponta([o.fica.toque[0]*mi(.86,.55,sv(0,14,t)),B_().s0+.06+.05*Math.sin(t*1.3),mi(z+.2,e[2]+.9,sv(1,15,t))]);else{o.le=0;o.fica.aponta(null)}if(Math.random()<dt*1.1)SOM.ventosa(.22*alto(),t|0)}
   // luzes embaixo: um anel antes da segunda queda; no fundo dela, na parede
-  if(o.anel){const k=sv(226,231,T)*(1-sv(241,244,T)),R=T<238?14*[.75,.8,.9,1.1,2][b]:o.qd&&o.qd.raio?o.qd.raio*1.12:9;for(let m=dt*46*k;m>0;m--){if(Math.random()>m)continue;const a=rd(6.283)+o.t*.1,r=R*rd(.92,1.1),p=a_(a,r);luz(p[0],p[1],rd(.3,.75)*(b>3?1.8:1),rd(.6,1)*k,rd(1,2),{c:.1,vx:Math.cos(a)*.8,vz:-Math.sin(a)*.8})}}
+  if(o.anel){const k=sv(226,231,T)*(1-sv(241,244,T)),R=T<238?14*[.75,.8,.9,1.1,2][b]:o.qd&&o.qd.raio?o.qd.raio*1.12:9;for(let m=dt*46*k;m>0;m--){if(Math.random()>m)continue;const a=rd(6.283)+o.t*.1,r=R*rd(.92,1.1),p=a_(a,r);luz(p[0],p[1],rd(.7,1.4)*(b>3?1.8:1),rd(.6,1)*k,rd(1,2),{c:-.2,vx:Math.cos(a)*.8,vz:-Math.sin(a)*.8})}}
   if(o.sa&&T>243.6&&T<246&&Math.random()<dt*34){const r=rd(5)*(1-(T-243.6)/3.2)+.6,a=rd(6.28);luz(o.sa[0]+Math.sin(a)*r,o.sa[1]+Math.cos(a)*r,rd(.4,1.1),1,1.1,{c:.4})}
-  if(o.arco){const t=T-252;if(t<17){const k=1-sv(9,17,t),R=mi(30,7,sv(3,16,t));for(let m=dt*70*k;m>0;m--){if(Math.random()>m)continue;const a=olhar()+rd(-1.4,1.4),r=R*rd(.94,1.05),p=a_(a,r);luz(p[0],p[1],rd(.4,1)*(R/20),k*rd(.6,1),rd(1.4,2.6),{c:.1})}}}
-  if(o.tinta){const q=o.tinta,t=T-256.3;q.k=sv(0,2.5,t)*(1-sv(13,20,t));mancha(o,q.x,q.z,mi(3,[15,15,17,20,30][b],sv(0,7,t)),q.k,[.004,.006,.016,0],[.5,1,0,0]);if(o.gira&&t<12){const B=FP.barco;const w=.75/12*o.l*sv(0,2,t)*(1-sv(9,12,t));if(!(b&&LEME.preso)){B.w+=(w-B.w)*Math.min(1,dt*1.6)}}if(q.k<=0&&t>14)o.tinta=null}
+  if(o.arco){const t=T-252;if(t<17){const k=1-sv(9,17,t),R=mi(22,4.2,sv(2,16,t))*[1,1,1.1,1.4,2.4][b];for(let m=dt*70*k;m>0;m--){if(Math.random()>m)continue;const a=olhar()+rd(-1.4,1.4),r=R*rd(.94,1.05),p=a_(a,r);aqui(p[0],p[1],rd(.7,1.4)*(.4+R/16),k*rd(.6,1),rd(1.4,2.4))}}}
+  if(o.tinta){const q=o.tinta,t=T-256.3;q.k=sv(0,2.5,t)*(1-sv(13,20,t));mancha(o,q.x,q.z,mi(3,[15,15,17,20,30][b],sv(0,7,t)),q.k,[.004,.005,.012,0],[0,.8,0,0]);if(o.gira&&t<12){const B=FP.barco;const w=.75/12*o.l*sv(0,2,t)*(1-sv(9,12,t));if(!(b&&LEME.preso)){B.w+=(w-B.w)*Math.min(1,dt*1.6)}}if(q.k<=0&&t>14)o.tinta=null}
   if(o.avo&&vivo(o.avo)&&o.avo.modo=='leque'){o.avo.alvo.abre=mi(.5,1,sv(256,264,T))}
   if(o.ave)voa(o,dt,T);if(o.mao&&(o.mao.t+=dt)>(o.mao.k=='toca'?6.6:T<191.5||T>227?1e3:2))o.mao=null;if(o.mao&&o.mao.k=='firme'&&T>197&&T<226)o.mao=null;
   if(o.pe){const q=o.pe;q.t+=dt;if(q.t>1.9&&!q.tem){q.tem=1;treme('c');SOM.ventosa(.7*alto(),2)}if(q.t>2.6&&!q.vai){q.vai=1;const t=q.b.toque;q.b.aponta([t[0]*1.5,t[1]+.55,t[2]+.1])}if(q.t>5.4){const p=FP.casco([q.b.toque[0]*1.7,0,q.b.toque[2]]);SND.plop();SIN.anel(p[0]+OFF.x,p[2]+OFF.z,1.4,2,.9);gotas(p[0]+OFF.x,p[2]+OFF.z,6,1.6);q.b.aponta(null);o.pe=null}}}
