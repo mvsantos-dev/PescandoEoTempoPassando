@@ -20,6 +20,8 @@ for(const[e,f]of[[0,3],[1,2],[4,26],[7,20],[8,22],[10,240],[14,300]]){const m=[]
  console.log('      bichos das 7 às 17 h / quantos peixes médios vale o covo de um dia: '+t);ok('o covo de um dia claro traz bicho em todo lugar onde a corda chega',!vazio,vazio);ok('o covo de um dia inteiro vale ao menos meio peixe de vara, e nunca mais de três',!pobre&&!rico,pobre+rico);
  const f=ESPECIES.base.filter(s=>s.modo=='armadilha'&&!pega.has(s.id));ok('toda espécie de armadilha entra em algum covo que se pode mesmo largar',!f.length,f.map(s=>s.id).join(', '))}
 ok('o covo não muda quando se olha de novo',!pior,pior);
+// quem diz se é noite é o sol, e não o relógio do mundo: 'o' guarda a diferença entre os dois na hora em que o covo caiu
+{const n=(h,o)=>{let t=0;for(let s=0;s<900;s++)t+=COLETA.conteudo({e:0,h,o,s:s*31+7,i:'sardinha',f:3,l:.7,p:0},h+5).length;return t/900},noite=n(19),torto=n(0,19),dia=n(0,8);ok('covo: a noite é a do sol, com o relógio do mundo em outra hora: '+torto.toFixed(2)+' contra '+noite.toFixed(2)+' à noite e '+dia.toFixed(2)+' de dia',Math.abs(torto-noite)<.35&&torto>dia*1.3)}
 {const n=i=>{let t=0;for(let s=0;s<900;s++)t+=COLETA.conteudo({e:0,h:7,s:s*31+7,i,f:3,l:.7,p:0},12).length;return t/900},a=n('sardinha'),b=n('minhoca'),c=n('colher');ok('isca de cheiro rende mais: sardinha '+a.toFixed(2)+', minhoca '+b.toFixed(2)+', colher '+c.toFixed(2),a>b*1.3&&b>c)}
 {let t=[COLETA.puxa(2,.2),COLETA.puxa(40,3),COLETA.puxa(2000,40)];ok('puxar leva de 2 a 9 s',t[0]>2&&t[0]<3&&t[2]<=9&&t[1]>t[0],t.map(v=>v.toFixed(1)).join(' '))}
 // mão sobre mão: a corda nunca volta, cada puxão traz um passo inteiro, alterna de mão e no fim entrou tudo

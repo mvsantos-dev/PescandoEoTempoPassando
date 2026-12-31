@@ -1,6 +1,6 @@
 // Bicho que não morde anzol (COLETA): covo (caranguejo, siri, lagosta, polvo), catação na maré baixa (ostra, mexilhão, vieira) e visor de fundo (os que só se olham).
 // A parte de cima são contas e roda no node; a de baixo é tela. Números sem fonte: ajuste do jogo.
-// Covo em S.covo: {e, x, z (mundo), h (hora em que caiu), s (semente), i (isca), f (metros de fundo), l (qualidade do lugar), p (vara do anzol profundo), g (0 a 1: quanto bicho sobra ali depois do que já se tirou)}. Só um por vez.
+// Covo em S.covo: {e, x, z (mundo), h (hora em que caiu), s (semente), i (isca), f (metros de fundo), l (qualidade do lugar), p (vara do anzol profundo), g (0 a 1: quanto bicho sobra ali depois do que já se tirou), o (horas entre o relógio do sol e o do mundo quando ele caiu: é o do sol que diz se é noite)}. Só um por vez.
 const COLETA=(()=>{
  const ISCA={sardinha:1.35,lula:1.2,camarao:1.1,massa:.75,minhoca:.7,colher:.3,lume:.55},MAX=5,DIA=30;
  // número de 0 a 1 que só depende da semente e da conta: abrir o covo duas vezes dá o mesmo bicho
@@ -22,7 +22,7 @@ const COLETA=(()=>{
  // o tamanho que cabe: peixe de vara só entra pequeno
  const cabe=(sp,q)=>{if(sp.modo=='pesca')q*=FUNIL;while(q>.01&&ESPECIES.peso(sp,q)>BOCA)q*=.85;return+q.toFixed(3)};
  // o que entrou no covo até agora: a cada hora do jogo, uma chance. De noite entram mais: quase todos saem da toca no escuro
- function conteudo(c,agora){const l=[],n=Math.min(DIA,Math.floor(agora-c.h));for(let k=1;k<=n&&l.length<MAX;k++){const h=c.h+k,esc=escuro(h),L=quem('armadilha',{env:c.e,esc,prof:c.p,f:Math.max(c.f,3)});if(!L.length)continue;
+ function conteudo(c,agora){const l=[],n=Math.min(DIA,Math.floor(agora-c.h));for(let k=1;k<=n&&l.length<MAX;k++){const h=c.h+k,esc=escuro(h+(c.o||0)),L=quem('armadilha',{env:c.e,esc,prof:c.p,f:Math.max(c.f,3)});if(!L.length)continue;
    if(sor(c.s,k*3)>.3*(ISCA[c.i]??.6)*(.55+.75*(c.l??.6))*(.75+.7*esc)*(c.g??1))continue;const v=sor(c.s,k*3+1),t=sor(c.s,k*3+2),sp=ESPECIES.escolhe(L,()=>v);l.push({id:sp.id,q:cabe(sp,Math.pow(t,1.7))})}return l}
  // Quem morava ali perto já foi pego: covo que volta logo ao mesmo lugar acha menos bicho, e isso passa em cerca de um dia do jogo. Sem isso, puxar a cada minuto rendia mais que pescar. Ajuste do jogo.
  // k: conta em merc (economia.js), a mesma que esquece com as horas jogadas. O fator vai em c.g quando o covo cai
@@ -56,7 +56,7 @@ const COLETA=(()=>{
  const temIsca=()=>S.bait=='minhoca'||S.baits[S.bait]>0;
  function porque(){if(!has('covo'))return'Compre um covo na loja, em Itens.';if(S.covo)return'O covo já está na água.';if(G.st!='idle')return'Recolha a linha antes.';if(preso())return preso();const f=fundo();if(f<.7)return'Raso demais: o covo ficaria no seco.';if(f>CORDA[S.boat])return'A corda deste barco não chega neste fundo'+(cena()==null?'.':': perto da pedra é mais raso.');return''}
  function larga(){const w=porque();if(w){toast(w);return}let a=FP.ok?Math.atan2(Math.sin(FP.look.y),Math.cos(FP.look.y)):0;if(Math.abs(a)<1)a=a>.05?1.1:-1.1;a+=FP.ok?FP.st.yaw:0;const p=FP.ok?FP.casco(borda(Math.sin(a)*9,Math.cos(a)*9)):[2,0,2],l=MARGEM.on?MARGEM.lugar(0,0):{mangue:0,pedra:0},q=MARGEM.on?0:LUGAR.coisas.reduce((m,c)=>Math.max(m,1-clamp((Math.hypot(c.x-OFF.x,c.z-OFF.z)-4)/16,0,1)),0);
-  let x=p[0],z=p[2];{const n=Math.hypot(x,z)||1;x+=x/n*.7;z+=z/n*.7}S.covo={e:S.env,x:OFF.x+x,z:OFF.z+z,h:agora(),s:Math.random()*2147483647|0,i:S.bait,f:+Math.min(fundo(),9999).toFixed(1),l:+(.4+.6*Math.max(l.mangue,l.pedra,q)).toFixed(2),p:prof()?1:0,g:sobra(S,S.env,agora())};
+  let x=p[0],z=p[2];{const n=Math.hypot(x,z)||1;x+=x/n*.7;z+=z/n*.7}S.covo={e:S.env,x:OFF.x+x,z:OFF.z+z,h:agora(),s:Math.random()*2147483647|0,o:+(S.hour-agora()%24).toFixed(2),i:S.bait,f:+Math.min(fundo(),9999).toFixed(1),l:+(.4+.6*Math.max(l.mangue,l.pedra,q)).toFixed(2),p:prof()?1:0,g:sobra(S,S.env,agora())};
   useBait();if(FP.ok){SIN.anel(S.covo.x,S.covo.z,1.5,1.7,.9);for(let i=0;i<16;i++)FP.pinga([x+rnd(-.3,.3),.1,z+rnd(-.3,.3)],[rnd(-1,1),rnd(1.4,3),rnd(-1,1)],rnd(.5,.9))}SND.agua(.9);SND.plop();tiraDoConves();
   if(!S.covoN){S.covoN=1;toast('Covo na água. A boia laranja marca o lugar: volte daqui a algumas horas.','hot')}save();dock()}
  // a isca atrai aos poucos; quem abre cedo acha pouco. Preço como o do peixe, sem a sequência
@@ -180,7 +180,7 @@ const COLETA=(()=>{
    else{const w=porque();row(show(icon('covo'),4),'<b>Covo</b><p>'+(w||(S.env==2||S.env==3?'Aqui entra peixe pequeno de fundo.':'Pega caranguejo, siri, lagosta e polvo.')+' Leva a isca em uso e trabalha sozinho; à noite rende mais.')+'</p>','Largar aqui',()=>{close_();larga()},!!w,false,!w)}}
   if(has('visor'))row(show(icon('visor'),4),'<b>Visor de fundo</b><p>Olhe o que nada embaixo do barco.</p>','Olhar',()=>{SND.click();G.modal='visor';render()},false,false)}
  // save: o que não for do formato certo sai; bicho que ficou no meio do caminho vai para o balde
- function conserta(s,sp){const c=s.covo;if(!c||typeof c!='object'||![c.x,c.z,c.h,c.s,c.f].every(Number.isFinite)||!(c.e>=0&&c.e<ENVS.length&&c.e%1==0))s.covo=null;else{if(!BAITS[c.i])c.i='minhoca';if(!isFinite(c.l))c.l=.6;if(!(c.g>0&&c.g<=1))c.g=1}
+ function conserta(s,sp){const c=s.covo;if(!c||typeof c!='object'||![c.x,c.z,c.h,c.s,c.f].every(Number.isFinite)||!(c.e>=0&&c.e<ENVS.length&&c.e%1==0))s.covo=null;else{if(!BAITS[c.i])c.i='minhoca';if(!isFinite(c.l))c.l=.6;if(!(c.g>0&&c.g<=1))c.g=1;if(!Number.isFinite(c.o))delete c.o}
   if(!s.cata||typeof s.cata!='object'||Array.isArray(s.cata))s.cata={};for(const k in s.cata)if(!Array.isArray(s.cata[k])||!s.cata[k].every(Number.isFinite))delete s.cata[k];
   if(Array.isArray(s.pote))for(const b of s.pote)if(b&&sp[b.id]&&isFinite(b.kg)&&b.kg>0)s.balde.push({id:b.id,q:+b.q||0,sh:false,kg:b.kg,p:b.p>0?b.p:1});s.pote=null}
  return{ISCA,MAX,DIA,POR,CORDA,TOCA,TETO,PUXO,PASSO,veio,sor,noite,escuro,quem,conteudo,sobra,tirou,MOM,momento,valor,puxa,passa,conserta,larga,puxaCovo,alvos,usa,quadro,desenha,tela,painel,visor,linhas,fecha,malhaItem,cachos,porque,seco,get ocupa(){return ocupa()},get maos(){return!!ob&&ob.k=='covo'},get ob(){return ob},get V(){return V}}})();

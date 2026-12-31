@@ -291,7 +291,8 @@ const BORDO=(()=>{
  const daqui=(p,U)=>mt3(U.C,V.sub(FP.casco(p),U.cp)),mt3=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
  // Na tela em pé tudo fica mais perto do meio e mais longe dos olhos (w); W é a medida crua.
  // Cada ritual: d(F, u, r) desenha com u de 0 a 1; duas: precisa das duas mãos (a vara desce); some: coisa que sai do lugar; sons: [quando, o quê]
- const ouve=()=>{const c=casa(S),i=fala(S);SND.radio(.5);c.r.push({i,h:+(CLIMA.agora||0).toFixed(2)});if(c.r.length>20)c.r.shift();diz(FALAS[i])};
+ // o dia vem do relógio do mundo e a hora, do sol: o do mundo começa em 0 com o sol às 7h30, e o sol anda mais devagar durante um encontro
+ const ouve=()=>{const c=casa(S),i=fala(S),a=CLIMA.agora||0;SND.radio(.5);c.r.push({i,h:+Math.max(0,24*Math.round((a-S.hour)/24)+S.hour).toFixed(2)});if(c.r.length>20)c.r.shift();diz(FALAS[i])};
  const CENA={
   cafe:{some:'caneca',sons:[[.03,()=>SND.grab()],[.08,()=>SND.agua(.18)],[.44,()=>SND.lambe(.5)],[.72,()=>SND.lambe(.5)],[.97,()=>SND.toc(.15)]],
    anda(r,dt){if((r.vp=(r.vp||0)-dt)<0&&r.P&&r.u>.12&&r.u<.94&&r.lg>.38){r.vp=.13;vapor(r.P)}},
