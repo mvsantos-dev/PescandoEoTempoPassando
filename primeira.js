@@ -192,18 +192,18 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  // ---- movimento do casco: um corpo rígido (casco.js) empurrado pela água, pelo vento e pelas forças que remo.js junta
  // O resultado vira st, que o desenho e o resto do jogo leem. O bote e o barco a motor com alguém no leme andam; parado, o barco grande está amarrado e balança pela mesma física.
  let barco=null,firme=0;const ar={x:0,z:0};
- function motion(dt){if(!barco||barco.i!=S.boat)setBoat();const b=B3[S.boat],c=barco,solto=NAV.movel,k=Math.sqrt(1-.65*LUGAR.abrigo),m=S.boat?1:.25,P_=BORDO.soma(PESCA.Q);
+ function motion(dt){if(!barco||barco.i!=S.boat)setBoat();const b=B3[S.boat],c=barco,solto=NAV.movel,k=Math.sqrt(1-.65*LUGAR.abrigo),m=!FB().remo?1:.25,P_=BORDO.soma(PESCA.Q);
   // quem pesca em pé pesa mais alto do que quem rema sentado. No bote, quem debruça a cabeça leva o quadril para o outro lado (o peso anda 1/4 do que o olho anda)
   // e, com o peixe puxando de lado, se apoia para trás e segura parte da inclinação: ajuste do jogo
-  const lado=puxa(c);firme+=((S.boat?0:clamp(lado*.6/(CASCO.GENTE*9.81),-.16,.16))-firme)*Math.min(1,dt*3);
-  c.ag=G.bail||0;c.gente(P_[0]*m-firme,b.eye[1]+(S.boat?0:.46*(1-NAV.e))-.6,b.eye[2]+NAV.corpo+P_[2]*m);ar.x=WIND.x*k;ar.z=WIND.z*k;
+  const lado=puxa(c);firme+=((!FB().remo?0:clamp(lado*.6/(CASCO.GENTE*9.81),-.16,.16))-firme)*Math.min(1,dt*3);
+  c.ag=G.bail||0;c.gente(P_[0]*m-firme,b.eye[1]+FB().pe*(1-NAV.e)-.6,b.eye[2]+NAV.corpo+P_[2]*m);ar.x=WIND.x*k;ar.z=WIND.z*k;
   // barco grande parado: a proa passeia devagar, presa pela âncora
-  if(S.boat&&!solto){const w=st.w;st.w+=(Math.sin(G.t*.11)*.05+Math.sin(G.t*.043+1)*.07+WIND.gust*.018*(WIND.sp/6)-st.w)*Math.min(1,dt*.6);c.h=gira(c.h+st.w-w);c.gira()}
+  if(!FB().remo&&!solto){const w=st.w;st.w+=(Math.sin(G.t*.11)*.05+Math.sin(G.t*.043+1)*.07+WIND.gust*.018*(WIND.sp/6)-st.w)*Math.min(1,dt*.6);c.h=gira(c.h+st.w-w);c.gira()}
   c.passo(dt,agua,ar,solto);if(solto)NAV.anda(dt);st.y=c.y;st.vy=c.vy;st.p=c.p;st.vp=c.vp;st.r=c.r;st.vr=c.vr;st.yaw=c.h;
   const ch=Math.cos(c.h),sh=Math.sin(c.h);
   // proa batendo na água
-  st.sl-=dt;const bow=height(b.zf*sh,b.zf*ch)-(st.y+b.zf*Math.sin(st.p));if(bow>.08+b.s0*.14&&st.vp<-.05&&st.sl<0){st.sl=1.6;const f=clamp(bow/(b.s1+.2),.15,1);SND.slap(f);baque(f);for(let i=0;i<14+f*46;i++){const x=rnd(-b.b,b.b),z=b.zf*.9,a=rnd(-1.6,1.6),c=rnd(-1.8,.8);fpP.push({p:[x*ch+z*sh,b.s1*.3+st.y,z*ch-x*sh],v:[a*ch+c*sh,rnd(1.4,3.6)*(.6+f),c*ch-a*sh],l:rnd(.7,1.4)})}if(f>.35){for(let i=0;i<5*f;i++)drops.push({x:rnd(W),y:rnd(H*.7),r:rnd(1,3),l:rnd(1,2.6)});if(S.boat<3)G.bail=Math.min(1,(G.bail||0)+.025*f)}}
-  if((S.boat==0||S.boat==3)&&Math.abs(st.r)>.035&&Math.sign(st.vr)!=st.sg){st.sg=Math.sign(st.vr);if(Math.random()<.5)SND.creak()}}
+  st.sl-=dt;const bow=height(b.zf*sh,b.zf*ch)-(st.y+b.zf*Math.sin(st.p));if(bow>.08+b.s0*.14&&st.vp<-.05&&st.sl<0){st.sl=1.6;const f=clamp(bow/(b.s1+.2),.15,1);SND.slap(f);baque(f);for(let i=0;i<14+f*46;i++){const x=rnd(-b.b,b.b),z=b.zf*.9,a=rnd(-1.6,1.6),c=rnd(-1.8,.8);fpP.push({p:[x*ch+z*sh,b.s1*.3+st.y,z*ch-x*sh],v:[a*ch+c*sh,rnd(1.4,3.6)*(.6+f),c*ch-a*sh],l:rnd(.7,1.4)})}if(f>.35){for(let i=0;i<5*f;i++)drops.push({x:rnd(W),y:rnd(H*.7),r:rnd(1,3),l:rnd(1,2.6)});if(FB().porte<3)G.bail=Math.min(1,(G.bail||0)+.025*f)}}
+  if(FB().mad&&Math.abs(st.r)>.035&&Math.sign(st.vr)!=st.sg){st.sg=Math.sign(st.vr);if(Math.random()<.5)SND.creak()}}
  // o peixe puxa o barco pela ponta da vara. Na pesca antiga ele só inclina o casco, sem arrastar. Devolve o quanto isso deita o barco para a direita (N·m)
  function puxa(c){if(G.st!='fight'||!ROD.ok)return 0;const t=ROD.tip(),x=t[0],y=t[1]-st.y,z=t[2],f=PESCA.reboca(t),ch=Math.cos(c.h),sh=Math.sin(c.h);if(f){c.forca(x,y,z,f[0],f[1],f[2]);return(f[0]*ch-f[2]*sh)*y-(x*ch-z*sh)*f[1]}
   if(!PESCA.ativa&&G.F){const n=G.F.T*45,a=Math.sin(G.az||0)*n,e=Math.cos(G.az||0)*n;c.forca(x,y,z,a,-n*.3,e);if(NAV.movel)c.forca(0,0,0,-a,0,-e);return(a*ch-e*sh)*y+(x*ch-z*sh)*n*.3}return 0}
@@ -264,7 +264,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  const CABECA=.74,HOR=[1,.5,0];let bal=1,hz=1;const balanco=()=>S.sway===undefined?1:S.sway;
  function pose(q=1,h=1){bal=q;hz=h;const b=B3[S.boat],Rf=mul(ry(st.yaw),mul(rx(st.p*q),rz(st.r*q)));for(let i=0;i<9;i++)Rb[i]=Rf[i];
   // de pé para pescar, sentado para remar: em pé se vê melhor a água
-  const pe=S.boat==0?.46*(1-NAV.e):0,p=BORDO.soma(PESCA.Q),e=mv(Rb,G.remoto?[0,2.35,-1.1]:V.add(b.eye,[p[0],p[1]+pe,NAV.corpo+p[2]]));   // veículo sem gente: a câmera fica no mastro
+  const pe=FB().pe*(1-NAV.e),p=BORDO.soma(PESCA.Q),e=mv(Rb,G.remoto?[0,2.35,-1.1]:V.add(b.eye,[p[0],p[1]+pe,NAV.corpo+p[2]]));   // veículo sem gente: a câmera fica no mastro
   eye=BORDO.capa()||[e[0],e[1]+st.y*q+Math.sin(G.t*1.4)*.006,e[2]];if(BORDO.capa())hz=0;mira3()}
  function mira3(){const k=bal*CABECA*hz;C=mul(mul(ry(st.yaw),mul(rx(st.p*k),rz(st.r*k))),mul(ry(look.y),rx(look.p-(H>W?.02:.11))));ft=Math.tan([.5,.62,.78][S.fov]*(H>W?1.12:1)*zoom)}
  // ---- corpo e vara, só no desenho
@@ -308,7 +308,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   const inW=['sink','nibble','bite','haul','fight'].includes(G.st);G.fundo=(G.fundo||0)+((G.st=='sink'&&!G.held&&noFundo()?1:0)-(G.fundo||0))*Math.min(1,dt*(G.held?9:3.2));if(PESCA.ativa&&inW){const l=PESCA.B&&PESCA.B.ar?PESCA.B.p:lure(),D=V.len(V.sub(l,T));rope.step(dt,{a:T,b:[l[0],l[1]+.02,l[2]],L:D*(1.0006+.05*Math.min(1,PESCA.folga()*1.4))+Math.min(1.5,PESCA.folga()*.5),cd:1.2,sea:agua,it:10})}
   else if(inW){const l=lure(),D=V.len(V.sub(l,T)),tight=G.st=='fight'?.88+.12*G.F.T:G.held?.95:G.st=='bite'||G.st=='haul'?.95:.1;rope.step(dt,{a:T,b:[l[0],l[1]+.03,l[2]],L:D*(1+(1-tight)*.022+G.fundo*.085),cd:1.5,sea:agua,it:10})}
   else if(fl)rope.step(dt,{a:T,b:fl.p,L:V.len(V.sub(fl.p,T))*1.035,cd:1.1,it:8});else{if(V.len(V.sub(rope.p[0],T))>1.2)rope.put(T,V.add(T,[0,-.6,0]));rope.step(dt,{a:T,b:null,L:.5,w:.16,cd:2.2,cdEnd:.42,it:13,da:.986})}
-  const lb=mv(Rb,[b.lamp[0],b.lamp[1]+.13,b.lamp[2]]);lb[1]+=st.y;if(V.len(V.sub(fita.p[0],lb))>1)fita.put(lb,V.add(lb,[.3,0,-.3]));fita.step(dt,{a:lb,b:null,L:.5+S.boat*.12,w:1,cd:3.4,it:6});
+  const lb=mv(Rb,[b.lamp[0],b.lamp[1]+.13,b.lamp[2]]);lb[1]+=st.y;if(V.len(V.sub(fita.p[0],lb))>1)fita.put(lb,V.add(lb,[.3,0,-.3]));fita.step(dt,{a:lb,b:null,L:.5+FB().porte*.12,w:1,cd:3.4,it:6});
   // linha no mundo
   if(!PESCA.ativa&&!(PESCA.on&&G.st=='fly')&&['fly','sink','nibble','bite','haul','fight'].includes(G.st)){const tp=tip(),q0=clamp((G.hx-tp.x)/Math.max(10,(G.fx1||W)-tp.x),0,1.35);G.D=b.zf*.55+2+(G.D0||12)*q0;if(G.st=='fight'){const F=G.F;G.az=(G.az||0)+((F.mode=='pull'?F.side:-gira(G.az-st.yaw-look.y)*.8)*.16*dt)*(F.stam+.2);look.ty+=(clamp(gira(G.az-st.yaw-look.base),-1.2,1.2)-look.ty)*dt*.8}}}
  // voo da isca: o mesmo cálculo para o arremesso e para o alvo que aparece na água. O alvo também para no pé do rochedo
@@ -469,7 +469,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  let foc=null;function focus(){foc=BORDO.foco();if(foc||G.st=='menu'||G.modal||NAMAO.on)return;const b=B3[S.boat],tch=G.touch,cx=tch?W/2:clamp(G.mx??W/2,0,W),cy=tch?H*.5:clamp(G.my??H/2,0,H);let best=(tch?.3:.15)*Math.min(W,H)+6;const sy=bal,cand=(w,o)=>{const q=(PESCA.marca(o.k)||BORDO.marca(o.k))&&!BORDO.tapado(o.k)&&proj(w);if(!q)return;const d=Math.min(Math.hypot(q[0]-cx,q[1]-cy),o.k=='item'?Math.hypot(q[0]-W/2,q[1]-H/2)*1.15:1e9);if(d<best){best=d;foc={...o,x:q[0],y:q[1]}}};
   if(HIDRO.onde&&!G.remoto){const p=HIDRO.onde;cand(casco([p[0],p[1]+.1,p[2]]),{k:'hidrofone'})}
   if(!G.remoto){for(const o of LOOSE.list){const w=mv(Rb,[o.x,b.fy+.16,o.z]);w[1]+=st.y*sy;cand(w,{k:o.k})}for(const[k,p]of[...NAV.alvos(),...SONAR.alvo()])cand(casco(p),{k})}for(const a of CENAS.alvos())cand(a.p,{k:'cena',o:a});if(!G.remoto)for(const[k,p,o]of COLETA.alvos())cand(p,{k,o});for(const[k,p,o,r]of BORDO.alvos()){const a=best,f=foc;best=Math.min(best,r*(tch?1.3:1)*Math.min(W,H)/281);cand(p,{k,o});if(foc==f)best=a}const l=mv(Rb,b.lamp);l[1]+=st.y*sy;{const bb=best;best=Math.min(best,tch?12:11);const f0=foc;cand(l,{k:'lampiao'});if(foc==f0)best=bb}
-  if(!G.remoto)for(const o of FLOATS.list){const d=Math.hypot(o.x-eye[0],o.z-eye[2]);if(d<b.b+4.2+S.boat*.4)cand([o.x,(o.y||0)+.15,o.z],{k:'item',o});else if(d<16){const q=proj([o.x,(o.y||0)+.7,o.z]);if(q&&Math.sin(G.t*5)>-.3){px(q[0]-2,q[1]-6,INK,5,7);px(q[0]-1,q[1]-5,'#ffd23f',3,3);px(q[0],q[1]-2,'#ffd23f',1,2)}}}
+  if(!G.remoto)for(const o of FLOATS.list){const d=Math.hypot(o.x-eye[0],o.z-eye[2]);if(d<b.b+4.2+FB().porte*.4)cand([o.x,(o.y||0)+.15,o.z],{k:'item',o});else if(d<16){const q=proj([o.x,(o.y||0)+.7,o.z]);if(q&&Math.sin(G.t*5)>-.3){px(q[0]-2,q[1]-6,INK,5,7);px(q[0]-1,q[1]-5,'#ffd23f',3,3);px(q[0],q[1]-2,'#ffd23f',1,2)}}}
   if(foc){const x=foc.x,y=foc.y,r=9+Math.sin(G.t*6),c='#ffd23f';for(const[a,e]of[[-1,-1],[1,-1],[-1,1],[1,1]]){px(x+a*r-(a>0?3:0),y+e*r,c,4,1);px(x+a*r,y+e*r-(e>0?3:0),c,1,4)}}}
  // aves pequenas e peixes-voadores dos acontecimentos: poucos pontos, sem malha
  function aves(sh,shd,nv){for(const b of[...CENAS.aves(),...CENARIO.aves()]){const q=proj([b.x,b.y,b.z]);if(!q||q[2]<1||nv(q[2])>.93||some(b.x,b.y+(b.agua?.1:0),b.z))continue;if(b.ps){const u=q[3]/q[2]*b.asa,k=(x,y,w,h,z)=>px(q[0]+(b.ps>0?x:-x-w)*u,q[1]-y*u,shd(z,q[2]),Math.max(1,w*u),Math.max(1,h*u));k(-.02,.06,.03,.06,'#d99a3c');k(.05,.06,.03,.06,'#d99a3c');k(-.16,.27,.28,.22,b.cor);k(-.2,.35,.36,.2,b.cor);k(.03,.46,.14,.14,b.cor);k(-.46,.26,.22,.05,b.ponta);k(-.32,.33,.3,.09,b.ponta);k(-.24,.38,.3,.1,b.ponta);k(.02,.57,.18,.14,b.ponta);k(.13,.53,.03,.03,'#ffffff');k(.2,.51,.13,.045,'#d99a3c');continue}const w=clamp(q[3]/q[2]*b.asa,1.6,60),e=Math.max(1,Math.round(w*.16)),c=shd(b.cor,q[2]),d=shd(b.ponta,q[2]);if(b.fe){if(w>9){const n=Math.ceil(w*1.2);for(let k=0;k<n;k++){const u=k/n,h=Math.ceil(w*.34*(u<.55?.3+u*1.27:1-Math.pow((u-.55)/.45,1.6)));px(q[0]-h/2,q[1]-w*.7+k,u<.2||u>.93?d:c,h||1,1)}continue}px(q[0]-e/2,q[1]-w*.7,c,e,Math.ceil(w*1.2));px(q[0]-e,q[1]-w*.6,d,e*2,e);continue}

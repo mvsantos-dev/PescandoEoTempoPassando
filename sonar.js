@@ -97,7 +97,7 @@ const SONAR=(()=>{
  // ---------- Telinha no barco ----------
  // num pé, à esquerda da pessoa, virada para ela. A caixa é 3D; a imagem é a mesma do painel, colada nos cantos da tela
  let mC=null,P0=null,pB=-1;
- function lugar(){if(pB==S.boat)return P0;pB=S.boat;const b=B3[S.boat],z=b.eye[2]+1.12,l=Math.min(hbf(b,z)-.1,.92),y=(S.boat?b.fy+1.02:.66),g=Math.atan2(l*.75,-(z-b.eye[2])),r=-.32,s=Math.sin(g),c=Math.cos(g),cr=Math.cos(r),sr=Math.sin(r);
+ function lugar(){if(pB==S.boat)return P0;pB=S.boat;const b=B3[S.boat],z=b.eye[2]+1.12,l=Math.min(hbf(b,z)-.1,.92),y=(!FB().remo?b.fy+1.02:.66),g=Math.atan2(l*.75,-(z-b.eye[2])),r=-.32,s=Math.sin(g),c=Math.cos(g),cr=Math.cos(r),sr=Math.sin(r);
    // eixos da caixa: u para a direita de quem lê, v para cima, n para a pessoa
    const n=[s*cr,-sr,c*cr],u=[-c,0,s],v=[s*sr,cr,c*sr];return P0={o:[-l,y,z],u,v,n,b}}
  const em=(p,a,b,n)=>p.o.map((q,i)=>q+p.u[i]*a+p.v[i]*b+p.n[i]*n);
