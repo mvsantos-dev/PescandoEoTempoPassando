@@ -198,6 +198,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 ## Imagem da água
 - Plano: `docs/oceano-mundial.md`. O Fresnel é o exato da água (n = 1,333) e o que é menor que um pixel vira brilho em vez de piscar (`pg`, `sg`, `lg` em `SEA_F` e em `LEVE`). Mudou uma imagem, mude a outra.
 - Efeitos que os acontecimentos ligam ficam em `FP.EFE`: `bio` e `leite` (0 a 1), `aur` (aurora), `nod` (mancha: x, z, raio, força) e `nco` (cor e espuma da borda).
+- Espuma: a textura é uma só para as duas imagens, feita em `LEVE.renda` (rendas, riscos do vento e manchas), e o uniform `ris` traz o vento. A conta existe em `SEA_F` e em `MAR_F`: mudou uma, mude a outra. A quantidade segue o vento (Monahan 1980). Pancada na água abre em buracos e some em cerca de meio minuto.
 - Lâmpada que risca o mar à noite: entra na lista `luzes` de `TERRA` ou de `COISAS`. Só as quatro mais fortes aparecem.
 - Espelho (`espelha`, `primeira.js`): antes do mar, terra, bichos e coisas são desenhados de cabeça para baixo numa imagem à parte, e a água a lê no próprio ponto da tela, entortada pela inclinação da onda. `esp` liga o espelho no vértice e diz a altura da água onde a coisa boia; `esl` avisa o fragmento; o alfa guarda a distância, para a água de trás não refletir o que está na frente. Coisa nova que aparece acima da água entra por `COISAS.desenha`, `TERRA.espelho` ou `BICHOS.espelho`.
 - O próprio barco, mãos, vara e linha ficam fora do espelho: de dentro do barco nenhum raio refletido chega neles. Faltou desempenho, cai a resolução do espelho, nunca a frequência. Não há reflexo por espaço de tela.
@@ -228,6 +229,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 
 ## Encontros, boletim e sessões à parte
 - Na tempestade livre a altura escolhida é a do mar inteiro (`mar.tudo`, que vira `fora.m` em `mar.js`). Nas cenas prontas `h` é só a ondulação e o vento soma por cima.
+- Acontecimento que se vê de perto nasce por `perto` (`cenas.js`): conta a distância da borda do casco, prefere o lado para onde se olha, confere se a amurada não tapa e respeita `S.bl`. No navio vale o primeiro ponto do mar que aparece por cima da borda.
 - Mudou um acontecimento? Confira que ele se monta em cada lugar de `onde`: `CENAS.agora(id)` devolve a cena, e ela some das `CENAS.ativas` no passo seguinte se não achou espaço (`o.nao`). Falha calada não dá erro.
 - Sessão à parte (cena pronta, tempestade livre, expedição): `BOLETIM.sai({...})` troca o `S` por uma cópia, liga `G.prova` (nada é gravado) e `BOLETIM.volta()` devolve o save como estava. Nela `G.relogio` manda na hora das tempestades, `G.lento` freia o sol e `G.remoto` põe a câmera no veículo sem gente.
 - Ver um: `?encontro=rajada-na-baia`, `?cena=susto` (ou `onda`, `baleia`, `furacao`, `eco`), com `&regiao= &barco= &hora= &semente=`.
