@@ -107,8 +107,9 @@
  // Os estalos que param são dedução. Tempos, distâncias e o que o motor faz são ajuste do jogo.
  nova({id:'roda-dos-cachalotes',n:'A roda dos cachalotes',tam:'g',s:[16,32,62,30,44],onde:[5,6,12,17],mes:{5:[11,12,1,2,3],6:[11,12,1,2,3],12:[9,10,11],17:[2,3,4]},hora:16,h:2,arte:'sb physeter-macrocephalus',quando:c=>c.hora>5.8&&c.hora<16.8&&c.vento<9&&c.mar<(S.boat?2.4:1)&&c.neblina<.4,pesca:{k:[.9,.3,.1,.4,1.5]}},{
   ini(o){K.chama(o,CACHA);K.chama(o,ORCA);o.fila=S.env<7;o.medo=0;o.tc=2;o.r=0;o.nk=0},
-  f:[o=>{if(!K.frente(o,26+(S.boat>3?14:S.boat>2?3:0),30+(S.boat>3?14:S.boat>2?3:0),.5,40,24))return;o.g=o.fila?o.az+PI+(rd()<.5?-1:1)*rd(.75,1):rd(6.28);o.w=[];const h=rd(6.28);
-    for(let i=0;i<5;i++){const a=i*1.257+rd(.5),r=i?rd(17,25):6,b=K.bicho(o,CACHA,{x:o.x+Math.sin(a)*r,z:o.z+Math.cos(a)*r,rumo:h+rd(-.5,.5),fundo:2.5,escala:i?rd(.74,.82):.36});if(!b){o.nao=1;return}o.w.push(b);b.i=i;b.faz('respira',{rumo:h,depois:rd(1,4)})}o.fala=4},
+  f:[o=>{if(!K.frente(o,26+(S.boat>3?14:S.boat>2?3:0),30+(S.boat>3?14:S.boat>2?3:0),.5,40,24))return;o.g=o.fila?o.az+PI+(rd()<.5?-1:1)*rd(.75,1):rd(6.28);o.w=[];const h=o.az+(rd()<.5?-1:1)*rd(1.2,1.9);
+    // espalhados do lado de lá: para se juntar, ninguém precisa passar pelo barco
+    for(let i=0;i<5;i++){const a=o.az+(i-2.5)*.95+rd(-.2,.2),r=i?rd(15,24):6,b=K.bicho(o,CACHA,{x:o.x+Math.sin(a)*r,z:o.z+Math.cos(a)*r,rumo:h+rd(-.5,.5),fundo:2.5,escala:i?rd(.74,.82):.36});if(!b){o.nao=1;return}o.w.push(b);b.i=i;b.faz('respira',{rumo:h,depois:rd(1,4)})}o.fala=4},
    // juntam-se e as orcas aparecem do outro lado
    o=>{o.w.forEach((b,i)=>{b.mudo=1;b.faz('posto',{em:()=>o.q.lugar(o,i),vel:i?2.6:2})});const a=o.fila?o.g+PI+.5:o.az+rd(-.4,.4);o.k=[];for(let i=0;i<3;i++){const l=i%2?1:-1,b=K.bicho(o,ORCA,{x:o.x+Math.sin(a)*(46+i*5)+Math.cos(a)*(i-1)*6,z:o.z+Math.cos(a)*(46+i*5)-Math.sin(a)*(i-1)*6,rumo:a+PI,fundo:1.4,escala:[1.02,.84,.8][i]});if(!b)continue;o.k.push(b);b.faz('rodeia',{em:o,r:17.5+i*2,lado:l,vel:2.7,perto:()=>(o.fila?9:15)+o.nk*7,costas:o.fila?()=>o.g:null,aoVirar:b=>o.q.virou(o,b)})}o.tv=5},
    null,
@@ -362,7 +363,7 @@
  // ---------- 7. Os gigantes na luz do barco ----------
  // Tubarão-baleia em São Pedro e São Paulo (5): visto comendo 5 vezes em 555 dias, 2 delas à noite, junto dos barcos, de fevereiro a junho (tese de B. Macena, UFPE). Parado de pé: 7 a 28 goles por minuto, média 17, em filhotes de La Paz;
  // para um adulto usamos 11 (estimado). À noite no 8 é suposição do jogo: lá o que se conhece é a manhã, de maio a setembro. Manta: em Kona (12) ela vem à luz em 90% das noites (Scientific American, blog convidado), o ano todo.
- // A manta de Kona e das Maldivas é a manta-de-recife (Mobula alfredi), menor. O jogo só tem o corpo da gigante: aqui ela tem uns 4 m de largura, e nada na tela diz o nome. A âncora presa na manta ficou de fora: os relatos não abriram.
+ // A manta de Kona e das Maldivas é a manta-de-recife (Mobula alfredi), menor. O jogo só tem o corpo da gigante: aqui ela tem uns 4 m de largura. Na hora nada diz o nome; no álbum ela conta como a manta do jogo. A âncora presa na manta ficou de fora: os relatos não abriram.
  const TUBA='rhincodon-typus',MANTA='mobula-birostris',ANO=[1,2,3,4,5,6,7,8,9,10,11,12];
  nova({id:'gigantes-na-luz',n:'Os gigantes na luz do barco',tam:'g',s:[24,34,78,22,38],onde:[5,8,11,12,17],mes:{5:[2,3,4,5,6],8:[5,6,7,8,9],11:ANO,12:ANO,17:ANO},barco:1,hora:22,h:1.5,arte:'nb '+TUBA,quando:c=>(c.hora>19.4||c.hora<2)&&!S.bl&&acesa()&&S.boat<4&&c.mar<(S.boat?1.7:.9)&&c.vento<9&&c.chuva<.4&&c.prof>12&&CENAS.quieto>.3,pesca:{k:[1.4,.6,.3,.7,1.6]}},{
   ini(o){o.tb=S.env<9;K.chama(o,o.tb?TUBA:MANTA);o.esc=0;o.sus=0;o.s=3.4},
