@@ -158,7 +158,7 @@ const ECON=(()=>{
 
  // peixe que acabou de subir
  function fisgou(o){if(o.item||o.treino)return;pescou(S,{...aqui(),id:o.sp.id,kg:+(+o.kg).toPrecision(3)});if(!VIDA.destino(o.sp).solta&&!BALDE.cabe(S,o.kg))S.sinais.cheio=+jogadas(S).toFixed(1);const c=recaptura(S,o.fuga,S.env);if(c){o.reg=c;ultima=o.sp.n+' que voltou depois de escapar: '+fmt(c)+' moedas.'}}
- const valeSolto=o=>o.ft&&!o.item&&!o.treino&&(o.sp.modo=='pesca'||o.sp.modo=='solta')?esporte(S,o.sp,o.q,S.env,agora(),o.cb||1):0;
+ const valeSolto=o=>o.ft&&!o.item&&!o.treino&&!o.dado&&(o.sp.modo=='pesca'||o.sp.modo=='solta')?esporte(S,o.sp,o.q,S.env,agora(),o.cb||1):0;
  function solto(o){if(!valeSolto(o))return;const r=devolve(S,o.sp,o.q,S.env,agora(),o.cb||1);SND.coin();toast('Fotografado e devolvido: '+fmt(r.c)+' moedas. '+(r.fim?'Rodada de cinco: '+r.p+' pontos'+(r.rec?r.antes?', seu novo recorde. Mais ':'. Mais ':', seu recorde é '+S.torn.r+'. Mais ')+fmt(r.b)+' moedas.':'Rodada: '+r.n+' de '+NR+'.'),r.fim?'hot':'')}
  function fotografou(sp,boa){const c=pesquisa(S,sp,S.env,agora(),boa);if(c){ultima=sp.n+', pelo visor: '+fmt(c)+' moedas.';SND.coin();hud();save()}return c}
  // há alguém jogando? Se em 3 minutos a pessoa não olhou para outro lado, não mexeu na vara nem no barco, o que passa não rende: moeda parada não existe
