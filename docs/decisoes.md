@@ -30,7 +30,9 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Mergulho sob o casco: um em cada cinco peixes grandes, com mais de 2,6 m de fundo.
 - O nome do peixe só aparece se ele foi visto. No diário, peixe que ninguém viu fica como vulto, com o peso que a mão sentiu, e a causa pode ficar incerta.
 - Nada de mordida falsa para quebrar o silêncio. Se há peixe em outra altura, ele se mostra na água.
-- Balançar a vara às cegas ainda ganha perto de 40% dos peixes pequenos de cabeçada e de peso morto. Aceito: nos fortes não funciona.
+- Balançar a vara às cegas ganha no máximo 14% dos peixes fortes. Bombear num ritmo fixo ainda pega cerca de 90% dos que só pesam (peso morto e colado): é a técnica certa para eles, e mexer nisso pioraria para quem está aprendendo.
+- Manivela forçada torce a linha antes de gastá-la, e dá para destorcer soltando. Antes ela se gastava calada, e o peixe do estilo trem tomava um terço das brigas assim.
+- Luvas, café, linha reserva e lanterna passam a valer na pesca nova. O sonar da loja não promete mais o nome do peixe, que a pesca nova nunca diz.
 
 ## O ritmo da pescaria
 - Com peixe na linha ou na mão, ou numa emergência (água alta no barco, vento acima de 18 m/s, encontro forte em cima), nada novo começa. O que já estava acontecendo segue. O tubarão ladrão continua valendo, porque faz parte da briga.
@@ -55,6 +57,14 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Nas sessões à parte (cena pronta, tempestade livre, expedição) nada é gravado e o sol anda a 5% da velocidade.
 - A lancha tem bomba de porão, fraca.
 
+## Encontros com bichos grandes
+- São uma terceira lista (`grandes.js`), fora dos 48 acontecimentos e dos 14 encontros com o tempo, com agenda própria. O álbum mostra os três grupos.
+- Cada cena saiu de uma ficha com fonte (`bichos-grandes.md`). O que a fonte não diz é ajuste do jogo, e o comentário do código diz isso.
+- Nenhuma tem texto que explique. O que se vê, se ouve e o que a pessoa faz decide o desfecho. Nada estraga barco, item comprado nem o save.
+- Sem sangue e sem presa sofrendo de perto. Ajustes, Bichos grandes, afasta os encontros de contato.
+- O olho do furacão agora dura de 85 a 89 s nas sessões de tempestade. Na pescaria comum nenhum ciclone passa perto o bastante para se ver o olho.
+- O sol anda a um quinto da velocidade durante um encontro com o tempo, para a tarde não virar noite no meio dele.
+
 ## Imagem e conforto
 - A câmera nunca treme por conta própria.
 - O espelho da água não desenha o próprio barco, as mãos, a vara e a linha. De dentro do barco nenhum raio refletido chega neles.
@@ -71,7 +81,10 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Lendários: na ficha do peixe da história, soltar vem primeiro. Ficar com ele é permitido e encerra a história.
 - Lendários: quem escapou agora desconfia mais só da mesma isca, e quase nada de outra. Antes desconfiava igual de todas.
 - Economia: combustível, fiado, encomendas e cotação são ajuste do jogo. Nada depende do dia real; o único contador de tempo de verdade é o do aquário, que já existia e ficou.
-- Economia: luvas, lanterna e linha reserva só agem na vista de lado e na pesca antiga. A loja agora diz isso, em vez de prometer o que não faz.
+- Economia: os quatro caminhos ficam a até 30% da média para o iniciante, o mediano e o experiente, na média dos lugares. No Manguezal a exploração passa disso, porque o contrato tem pagamento mínimo.
+- Economia: o lugar descansa depois de puxado o covo, por cerca de um dia do jogo. Sem isso, puxar sem parar rendia mais que pescar.
+- Economia: o covo vale também de dia, em todo lugar onde a corda chega. Quem entra nele no lago, no rio e no gelo é estimativa.
+- Economia: depois de comprar tudo (cerca de 5 h), sobra dinheiro. Quem puxa o jogo daí em diante é o álbum. A ideia de uma estação de pesquisa que gasta moedas ficou guardada, sem construir.
 - Sonar: o arco do peixe é aumentado 5 vezes no desenho. Na escala real ele teria menos de uma linha na tela e ninguém o veria.
 - Sonar: os naufrágios e as posições são inventados, e a aba Achados diz isso. Dois são sítios fechados, só para olhar.
 - Mistério: cinco cenas novas ficaram fora da conta dos 48, com agenda própria. Elas esperam o mesmo descanso das outras (`RITMO.livre`).

@@ -30,6 +30,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `bichos.js`: os 42 gigantes em 3D (`BICHOS`): corpo, nado, sopro, salto e sombra.
 - `ritmo.js`: diz se cabe coisa nova agora e conta a história da saída (`RITMO`). Não usa tela; roda no node.
 - `saidas.js`: saídas prontas, plano da saída e o resumo de quem para (`SAIDAS`).
+- `grandes.js`: base dos grandes encontros (`GRANDES`): a lista própria, a agenda (`S.gra`), os movimentos novos do corpo e o atalho `?grande=nome`. As cenas ficam em `perto.js` (noite em volta do barco), `raros.js`, `orcas.js`, `fundo.js` (cachalote, lula, tubarão), `baleias.js`, `costeiros.js`, `tartaruga.js` e `pinguim.js`.
 - `provas.js`: os quatro experimentos em duas versões (`PROVAS`), com roteiro em `docs/teste-experimentos.md`. A primeira metade roda no node.
 - `eventos.js`: os 48 acontecimentos e o diretor que escolhe a hora (`EVENTOS`). Não usa tela; roda no node.
 - `cenas.js`: mostra os acontecimentos e as visitas (`CENAS`). Cada cena tem cinco fases.
@@ -73,6 +74,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/cenarios.js`: marcos próprios de cada lugar, distância do barco, degrau do fundo, pedras, espaço para os acontecimentos e triângulos (cerca de 30 s). Rode sempre que mudar `cenarios.js`.
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
 - `node testes/encontros.js`: de quanto em quanto tempo o mar muda, folga depois de uma emergência, onda anômala e contratos, em 5 processos (cerca de 1 minuto). Rode sempre que mudar `encontros.js`. `node testes/temporal.js` confere as tempestades e `node testes/eventos.js 400` o diretor.
+- `node testes/grandes.js 40`: fichas, textos, lugares e meses das cenas de `GRANDES`, e a agenda delas (poucos segundos). Rode sempre que mudar `grandes.js` ou um arquivo de cena dele.
 - `node testes/ritmo.js`: três saídas com gente de mentira, com e sem espera dos convites (cerca de 20 s). Rode sempre que mudar `ritmo.js`, `eventos.js` ou `encontros.js`. Roteiro para gente: `docs/teste-ritmo.md`.
 - `node testes/provas.js`: mesma oferta de peixe nas duas versões, rotas e valores dos experimentos (1 s). Rode sempre que mudar `provas.js`.
 - `node testes/lendas.js`: um indivíduo nunca em dois lugares, marcas iguais ao recarregar, os cinco estados, fotos, e a chance de achar e pegar em 10.000 saídas (cerca de 20 s). Rode sempre que mudar `lendas.js` ou `mordida.js`.
@@ -200,6 +202,10 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - O próprio barco, mãos, vara e linha ficam fora do espelho: de dentro do barco nenhum raio refletido chega neles. Faltou desempenho, cai a resolução do espelho, nunca a frequência. Não há reflexo por espaço de tela.
 - Linha e isca debaixo d'água passam por `dentro` (`primeira.js`): refração, reflexo da superfície e cor da água na ida e na volta da luz. `LIMPIDO` diz a transparência de cada lugar.
 - `oc` em `SEA_F` e em `MAR_F`: a crista vizinha tapa o céu baixo, o Sol, a Lua e o reflexo no vale da onda. `livre` (`primeira.js`) diz quanto do Sol e da Lua passa por cima da serra. `FP.espelho.on` e `FP.espelho.crista` em falso desligam cada parte, para comparar.
+- Mancha com jeito (`FP.EFE.nog`: espiral, faixa lisa, fileiras de arrebentação) usa na imagem leve um segundo programa do mar, só enquanto ela existe.
+- `FP.tapa(ponto)` diz se o próprio casco esconde aquele ponto. O que é pintado por cima da imagem (aves, pingos) pergunta a ele.
+- `NEVOA.fita` faz nuvem comprida e contínua (base da tromba, rolo de nuvem). `sinais.js` desenha direto numa lista que só cresce: não crie listas por quadro ali.
+- Dentro de `fer` (`primeira.js`) use `pinta` e `outra`, nunca `set(P.boat,...)`: as entradas lembram o último valor mandado.
 - No fragmento de `leve.js`, nunca repita o nome de um uniform do vértice com outra precisão: a TV não junta o programa.
 
 ## Som e conforto
@@ -207,6 +213,14 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Som contínuo é `SND.laco(nome,k,x,z,q)`, chamado a cada quadro; sem chamada ele some sozinho. Com menu aberto o quadro chama `SND.segue`.
 - Legenda: `LEGENDA.diz(texto,x,z,raro)`, só para som que importa. Vêm desligadas (`S.leg`).
 - Conforto: `S.sway` (balanço), `S.hor` (horizonte firme) e `S.trem` (tremor da vara) mexem só no desenho. `S.susto` limita o volume dos sustos.
+
+## Grandes encontros
+- Estudo com fonte: `docs/bichos-grandes.md`. Não entram na conta dos 48 nem na dos 14.
+- `GRANDES.nova(ficha,cena)`: a cena é igual às de `cenas.js` (cinco fases, `o`, `CENAS.kit`). A ficha tem `onde`, `mes` (lista, ou `{lugar:[meses]}`), `quando(cx)`, `h` (quanto maior, mais rara), `linha` (nasce com peixe na linha) e `arte` (cartão do álbum). `isca(o,X,Z)` diz quanto a isca naquele ponto morde.
+- Movimento novo do corpo entra em `BICHOS._.CENA` como gerador. Coisas que a cena liga (som contínuo, mancha, onda, luz, força no casco) desligam em `fim`.
+- Nenhum `toast(` nas cenas: o teste confere. Contato com o casco respeita `S.bl`, e susto respeita `S.susto`.
+- Empurrar o barco é `GRANDES.leva`, em newtons. Em barco comprido conte a distância pelo meio do casco, e não pela origem: o navio tem 24 m para trás e 13 para a frente.
+- Ver uma: `?grande=roda-da-noite&regiao=recife&barco=1&hora=22&mes=8&d=20`, com `&lua=` de 0 a 29.
 
 ## Encontros, boletim e sessões à parte
 - Na tempestade livre a altura escolhida é a do mar inteiro (`mar.tudo`, que vira `fora.m` em `mar.js`). Nas cenas prontas `h` é só a ondulação e o vento soma por cima.
@@ -216,6 +230,8 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - A agenda (`S.enc`) conta segundos jogados, não relógio de verdade. Encontro severo só com contrato ou mar escolhido pela pessoa. Depois de uma emergência, 10 minutos de folga contados do fim dela.
 - Dentro de um encontro guarde barcos e coisas em `o.ba`, `o.bc`: `o.b` e `o.c` são listas do `cenas.js`.
 - Furacão na baía é cenário de aventura, e a tela diz isso.
+- O olho usa a posição ao longo do caminho da tempestade (`seg`, `ao`, `lat` em `temporal.js`; `vive` em `encontros.js`), nunca o rumo na hora de entrar: assim recarregar no meio não perde a segunda parede.
+- Durante um encontro o sol anda a 20% (`ENCONTROS.sol`). Por isso a hora do dia é sempre `S.hour`, nunca `CLIMA.agora%24`, que conta o tempo do mundo e começa em 0. O covo guarda a diferença em `S.covo.o`.
 
 ## Ritmo
 - `RITMO.livre(tam)` antes de começar qualquer coisa que chame a atenção ('p', 'm' ou 'g'). O diretor e a agenda recebem isso em `cx.cabe`, `cx.folga` e `cx.vezes` (`cenas.js`); sem esses campos, como nos testes antigos, tudo corre como antes.
@@ -314,7 +330,8 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - `CENARIO.fundo(X,Z)` é a profundidade em metros no mundo (negativa em terra, `null` em lugar que não é dele), `terra(X,Z)` diz se é seco ou gelo e `batidas` lista `{x,z,r}`. Todas recebem posição no mundo (barco mais `OFF`). Números estimados, ajuste do jogo.
 - Acontecimento que precisa de espaço pergunta a `MARGEM.livre(x,z,m)`, que fora da baía consulta o cenário. A onda só sente o fundo daqui abaixo de 90 m (`CENARIO.onda`).
 - Gigante, golfinho e tartaruga desviam sozinhos de ilha e gelo (`contorna`, `bichos.js`): olham à frente, viram para o lado com mais água e, sem tempo, passam por baixo. Navio e barco de cena conferem o caminho inteiro antes de nascer.
-- A malha entra na profundidade um pouco mais perto do que está (`k` em `VS`), por causa da TV. Não aumente: com 40% a ilha de trás tapava o navio da frente. Fumaça e neblina coladas na pedra precisam do mesmo desconto.
+- A malha entra na profundidade um pouco mais perto do que está (`k` em `VS`), por causa da TV. O quanto sai de `CENARIO.puxa(gl)`, menor quando a profundidade tem 24 bits, e vale também para `terra.js`. Não aumente: com 40% a ilha de trás tapava o navio da frente. Fumaça e neblina coladas na pedra usam o mesmo desconto (`CENARIO.puxado`).
+- O bote para nos mesmos círculos do barco a motor (`CENARIO.batidas`, em `pontos.js`).
 - Espuma no pé da pedra é a `renda`: o vermelho do vértice diz quanto ele sobe ou desce com o mar (`v_mar`), para a fita sempre cruzar a água.
 - A malha nasce em fatias ao chegar e é jogada fora ao sair. Movimento em `moveis` usa períodos de 10, 20 ou 40 s, porque o relógio da imagem leve volta a zero a cada 80 s.
 
