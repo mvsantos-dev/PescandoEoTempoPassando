@@ -40,7 +40,7 @@ const HIDRO=(()=>{
  let lista=[],tl=0,cam=0,ronq=[],lua=0,jub=null,tR=2,tJ=3,tA=2,tM=4,tK=0,nh=0;const T={};
  const especie=id=>/^(tursiops|stenella|delphinus|steno|pseudorca|globicephala|delphinapterus|monodon)/.test(id)?'golfinho':/^sotalia/.test(id)?'boto':/^physeter/.test(id)?'cachalote':/^orcinus/.test(id)?'orca':/^megaptera/.test(id)?'jubarte':/^(balaen|eubalaena|eschrichtius)/.test(id)?'baleia':'';
  const PEDRA=/recife|caribe|indico|pacifico|medit|africa|japao|australia|costa/;
- function repara(){lista=BICHOS.lista.filter(b=>!b.fim&&!b.mudo&&especie(b.id)).map(b=>({b,k:especie(b.id)}));
+ function repara(){lista=BICHOS.lista.filter(b=>!b.fim&&!b.mudo&&!b.calado&&especie(b.id)).map(b=>({b,k:especie(b.id)}));
   const l=S.env<2?MARGEM.on?MARGEM.lugar(0,0):{mangue:0,pedra:0,canal:0}:null;let p=PEDRA.test(E.id)?.6:0;if(S.env<2){p=Math.max(.12,l.pedra,l.mangue*.8);if(!MARGEM.on)for(const c of LUGAR.coisas)p=Math.max(p,vol(dist(c.x,c.z),14)*.9)}else if(S.env<4)p=0;cam=p;
   const o={env:S.env,noite:isNight(),lamina:S.env<2?Math.max(1.5,MARGEM.on?MARGEM.fundo(0,0):8):undefined,lugar:l?(['mangue','pedra','canal'].find(q=>l[q]>.35)):undefined,modos:['pesca','solta','observar']};
   const tudo=ESPECIES.naAgua(o);let t=0;for(const v of tudo)t+=v[1];ronq=tudo.filter(([s])=>RONCA.test(s.ci||'')&&s.cm);lua=t?ronq.reduce((a,v)=>a+v[1],0)/t:0;
