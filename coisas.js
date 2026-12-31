@@ -60,7 +60,7 @@ const COISAS=(()=>{
   // tartaruga.js: as cracas claras que marcam o casco, o passaguá de aro largo (o cabo vai para -z, onde está o barco) e a ponta de linha que ela leva atrás
   cracas(k){for(const[x,z,r]of[[-.12,-.02,.04],[-.075,.07,.048],[.015,.115,.044],[.1,.075,.05],[.125,-.02,.036]]){const p=(j,q,y)=>{const a=j*1.0472;return[x+Math.cos(a)*q,y,z+Math.sin(a)*q]};for(let j=0;j<6;j++)k.quad(p(j,r*1.15,-.02),p(j+1,r*1.15,-.02),p(j+1,r*.8,.022),p(j,r*.8,.022),'#ddd5bd');for(const[q,y,c]of[[r*.82,.022,'#fbf6e6'],[r*.3,.026,'#8f8a78']])for(const j of[0,3])k.quad(p(j,q,y),p(j+1,q,y),p(j+2,q,y),p(j+3,q,y),c)}},
   puca(k){const n=12,p=(a,r,y)=>[Math.sin(a)*r*1.12,y,Math.cos(a)*r*.8];for(let j=0;j<n;j++){const a=j/n*6.2832,b=(j+1)/n*6.2832;k.tube(p(a,.62,0),p(b,.62,0),.028,'#d9b45e',0,6);k.tube(p(a,.62,0),p(a+.26,.4,-.26),.009,'#dfe6e2',0,4);k.tube(p(a,.62,0),p(a-.26,.4,-.26),.009,'#dfe6e2',0,4);k.tube(p(a,.4,-.26),p(b,.4,-.26),.009,'#dfe6e2',0,4)}k.tube([0,0,-.5],[0,.85,-1.75],.03,'#a8743c',0,6)},
-  pucac(k){MALHA.puca(k);k.tube([0,.85,-1.75],[0,6.6,-3.9],.035,'#a8743c',0,6)},
+  pucac(k){MALHA.puca(k);k.tube([0,.85,-1.75],[0,6.7,-6],.035,'#a8743c',0,6)},
   fio(k){let a=[0,0,0];for(let j=1;j<=14;j++){const z=-j*.42,b=[Math.sin(j*.62)*.09*Math.min(4,j),0,z];k.tube(a,b,.02,'#fbf9ee',0,4);a=b}},
   bolinha(k){k.tube([0,-.09,0],[0,.13,0],.12,'#ff7a2a',0,7);k.tube([0,.02,0],[0,.06,0],.125,'#f2efe2',0,7)},
   mastro(k){k.tube([0,-1.5,0],[.7,3.6,.4],.13,'#7a4a30',1,7);k.tube([.45,1.7,.25],[1.9,2.2,.6],.07,'#8a5a3a',1);k.tube([.7,3.5,.4],[2.6,-.4,1.6],.02,'#5a4a3a');k.box(2.2,-.6,-1.4,4.6,.35,-1.1,'#6a4028',1);k.box(2.5,-.6,-1.1,2.7,.5,.9,'#6a4028',1);k.box(3.4,-.6,-1.1,3.6,.28,.7,'#7a4a30',1)},
