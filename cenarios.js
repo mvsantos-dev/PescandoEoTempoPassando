@@ -280,14 +280,17 @@ const CENARIO=(()=>{
  function monta(id,q=1){const L=lugar(id);return L.partes.map(p=>{const s=saco(p.x,p.z),g=p.f(s,q);while(!g.next().done);return{n:p.n,x:p.x,z:p.z,...s.fim()}})}
 
  // ---------- Desenho ----------
- // k: a pedra de longe entra na profundidade um pouco mais perto do que está, para o pé dela não tremer com a água na TV (16 bits). Pouco: com 40%, como na baía, a ilha de trás tapava o navio e a baleia da frente
+ // k: a pedra de longe entra na profundidade um pouco mais perto do que está, para o pé dela não tremer com a água. Pouco: com 40% a ilha de trás tapava o navio e a baleia da frente
+ // Quem manda no quanto é a tela: com 16 bits de profundidade (TV velha) um degrau tem 17 m a 300 m e 190 m a 1 km; com 24 bits não há degrau, e basta menos da metade. A baía (terra.js) usa a mesma conta
+ // puxado(D): a mesma conta para o que fica colado na pedra e é desenhado por outro arquivo (fumaça, neblina, nuvem)
+ let PUXA=1;const puxa=gl=>{PUXA=gl.getParameter(gl.DEPTH_BITS)>=24?.45:1;return'k=1.-'+(.15*PUXA).toFixed(4)+'*smoothstep(80.,300.,z)-'+(.2*PUXA).toFixed(4)+'*smoothstep(400.,1000.,z)'},puxado=D=>1-PUXA*(.15*sv(80,300,D)+.2*sv(400,1000,D));
  // gi: seno e cosseno do giro, escala e escala da altura. d vai em centenas de metros: na TV o pixel só tem 16 bits
- const VS=P=>`#version 300 es
+ const VS=(P,PX)=>`#version 300 es
 precision highp float;in vec3 p;in vec4 n,c;${P}uniform vec3 o,v_lit,v_sunC,v_sd,v_md,v_lampP;uniform vec4 v_gi;uniform float v_sunI,v_moonI,v_nightK,v_mar;out vec4 K;out vec4 w;out vec3 L;out vec3 d;
 vec3 vira(vec3 a){return vec3(a.x*v_gi.y+a.z*v_gi.x,a.y,a.z*v_gi.y-a.x*v_gi.x);}
 void main(){float m=c.a*255.;vec3 s=p*v_gi.zwz,q=vira(s)+o,l=normalize(n.xyz*2.-1.),N=vira(l);if(m>8.5&&m<9.5)q.y=p.y+(c.r*2.-1.)*v_mar;vec3 e=q-cp;float r=length(e);L=v_lit*(.66+.18*N.y)+v_sunC*v_sunI*max(dot(N,v_sd),0.)*.6+vec3(.5,.62,1.)*v_moonI*max(dot(N,v_md),0.)*.2;
  float ld=min(distance(q,v_lampP),900.);L+=vec3(1.,.7,.34)*v_nightK*step(-500.,v_lampP.y)*(1.5/(1.+ld*ld*.2));K=vec4(c.rgb,.62*(1.-exp(-r/5200.)));w=vec4(s.x*.8+s.z*.55,s.y+(s.x-s.z)*.3,q.y,m);if(m>2.5&&m<8.5)w.xy=vec2((s.x*l.z-s.z*l.x)/max(length(l.xz),.15),s.y);else if(m>8.5)w.xy=m>9.5?vec2(s.x+s.z,s.y):s.xz;d=e/max(r,.01)*min(r,2000.)*.01;
- gl_Position=proj(q);if(esp.x>0.)return;float z=gl_Position.w,k=1.-.15*smoothstep(80.,300.,z)-.2*smoothstep(400.,1000.,z);const float n0=.08,f0=6000.;gl_Position.z=((z*k*(f0+n0)-2.*f0*n0)/(f0-n0))/k;}`;
+ gl_Position=proj(q);if(esp.x>0.)return;float z=gl_Position.w,${PX};const float n0=.08,f0=6000.;gl_Position.z=((z*k*(f0+n0)-2.*f0*n0)/(f0-n0))/k;}`;
  const FS=C=>C+`in vec4 K;in vec4 w;in vec3 L;in vec3 d;out vec4 o;void main(){float r=length(d)*100.;if(r>160.&&w.z<0.)discard;vec3 c=K.rgb,l=L;float m=w.w,pe=1./(1.+r*.004),pl=1./(1.+r*.0013),fo=min(.97,1.-exp(-r/1500.*(fog*42.+rain*7.))+.1*min(r/900.,1.)*(1.-fog)),pt=r<60.?7.:r<200.?3.:1.;vec2 u=floor(w.xy*pt)/pt;
  if(m<.5){l=mix(L,max(L,lit*.98),smoothstep(.84,.93,min(c.r,c.b)));}
  else if(m<1.5){float a=ns(u*.5),b=ns(u*1.7+7.),g=h2(u*3.1+.5);c*=mix(1.,.5+.42*a+.34*b+.34*g,pe);}
@@ -307,7 +310,7 @@ void main(){float m=c.a*255.;vec3 s=p*v_gi.zwz,q=vira(s)+o,l=normalize(n.xyz*2.-
  // chegou a outro lugar: joga fora as malhas do anterior e põe as novas na fila
  // joga fora as malhas do lugar de onde se saiu
  function solta(gl){if(ctx0==gl)for(const g of[...g3.map(q=>q.g),...Object.values(mm)]){gl.deleteBuffer(g.b);gl.deleteBuffer(g.i);gl.deleteVertexArray(g.v)}g3=[];mm={};fila=[];faz=null;L=cur=null;Object.assign(info,{id:null,n:0,tri:0,fila:0,total:0})}
- function troca(x,id){solta(x.gl);cur=id;L=lugar(id);if(!L)return;if(ctx0!=x.gl){ctx0=x.gl;pr=x.prog(VS(x.PROJ),FS(x.comum))}fila=[...L.partes,...new Set(L.moveis.map(m=>m.malha))];info.total=fila.length;pressa=120}
+ function troca(x,id){solta(x.gl);cur=id;L=lugar(id);if(!L)return;if(ctx0!=x.gl){ctx0=x.gl;pr=x.prog(VS(x.PROJ,puxa(x.gl)),FS(x.comum))}fila=[...L.partes,...new Set(L.moveis.map(m=>m.malha))];info.total=fila.length;pressa=120}
  function trabalha(gl,ms,q){const t0=performance.now();do{if(!faz){if(!fila.length)return;const p=fila.shift(),s=typeof p=='string'?saco():saco(p.x,p.z);faz={p,s,g:typeof p=='string'?(MALHA[p](s),null):p.f(s,q)}}
    if(!faz.g||faz.g.next().done){const m=faz.s.fim();if(m.I.length){const g=sobe(gl,m);if(typeof faz.p=='string')mm[faz.p]=g;else g3.push({p:faz.p,g})}faz=null}}while(performance.now()-t0<ms)}
  const vista=(U,eye)=>{const C=U.C,fx=C[6],fz=C[8],fl=Math.hypot(fx,fz)||1,ab=Math.atan(U.ft*U.asp)*1.12+Math.abs(C[7])*.7;return(cx,cz,r)=>{const dx=cx-eye[0],dz=cz-eye[2],D=Math.hypot(dx,dz);return D<r*1.3||Math.acos(lim((dx*fx+dz*fz)/D/fl,-1,1))<ab+Math.asin(Math.min(1,r/D))}},mare=()=>typeof tide=='object'?tide.h||0:0;
@@ -320,18 +323,20 @@ void main(){float m=c.a*255.;vec3 s=p*v_gi.zwz,q=vira(s)+o,l=normalize(n.xyz*2.-
  const espelho=(x,U,eye)=>daqui()==cur?pinta(x,U,eye):0;
 
  // ---------- A vida do lugar ----------
+ // ponto colado na pedra, trazido para perto dos olhos na mesma medida em que ela é: cai no mesmo lugar da tela, só que do lado de cá. O quarto número encolhe o tamanho
+ const cola3=(x,y,z)=>{const X=x-OFF.x,Z=z-OFF.z,k=puxado(Math.hypot(X,Z))-.03;return[OFF.x+X*k,3+(y-3)*k,OFF.z+Z*k,k]};
  // só aparência: nada aqui muda o mar, a pesca nem os acontecimentos. Com um acontecimento médio ou grande por perto, a fumaça e a neblina param para não ficar na frente
  const cheio=()=>typeof CENAS=='object'&&(CENAS.ativas||[]).some(o=>o.e&&o.e.d.tam!='p');
  function quadroVida(dt){const A=lugar(daqui());if(!A){if(L)solta(ctx0);return}T+=dt;if(A.nod){A.nk=lim((A.nk??1)+(FP.EFE.nod[3]>.01?-dt:dt)*.7,0,1);A.md=A.md||{nod:[...A.nod],nco:A.nco};A.md.nod[3]=A.nod[3]*A.nk}for(const m of A.moveis){if(m.anda)m.anda(m,dt,T);if(m.vg)m.g+=m.vg*dt;const X=m.x-OFF.x,Z=m.z-OFF.z;if(m.boia&&Math.hypot(X,Z)<150)m.y=FP.agua(X,Z).y*(m.mole||.8)*(m.e>6?.6:1);else m.y=m.anda?.12*Math.sin(T*.9+m.x*.1):0;if(m.lz){const S=Math.sin(m.g),C=Math.cos(m.g);m.lz.x=m.x+m.lz.dx*C+m.lz.dz*S;m.lz.z=m.z+m.lz.dz*C-m.lz.dx*S}}
   // chegou agora: o que demora a se formar (nuvem do vulcão, neblina) já aparece formado
   if(cheio())return;const novo=!(A.ult&&NEVOA.lista.includes(A.ult)),pre=(n,f)=>{for(let i=0;i<(novo?n:0);i++){const q=f();q.t=q.d*Math.random()*.7;A.ult=q}},v=(a,k,d,f)=>{if((a.t=(a.t??Math.random()*d)-dt)<0){a.t=d;f(k)}},R=(a,b)=>a+(b-a)*Math.random();
-  for(const f of A.fumo)v(f,0,f.cada,()=>NEVOA.sopra(f.x,f.y,f.z,{vy:1.1,vx:R(-.1,.1),vz:R(-.1,.1),r:.45,dr:.42,d:R(8,12),a:.42,c:[.78,.79,.82],ar:.16}));
+  for(const f of A.fumo)v(f,0,f.cada,()=>{const[x,y,z,k]=cola3(f.x,f.y,f.z);NEVOA.sopra(x,y,z,{vy:1.6*k,vx:R(-.1,.1),vz:R(-.1,.1),r:.6*k,dr:.5*k,d:R(9,14),a:.6,c:[.78,.79,.82],ar:.16})});
   // a nuvem tira a cor do céu daquela hora, clareada: só com a luz do sol, ao entardecer ela pareceria fogo
-  if(A.nuvem){const n=A.nuvem,nc=n.c||(n.c=[1,1,1]),cl=.6*Math.min(...sky.lit);for(let i=0;i<3;i++){const a=.45*sky.top[i]+.55*sky.bot[i];nc[i]=a+(1-a)*cl+.05}const f=()=>A.ult=NEVOA.sopra(n.x+R(-105,105),n.y+R(-16,30),n.z+R(-20,20),{vx:R(-.5,.5),r:R(54,92),dr:.3,d:R(40,56),a:1.7,c:nc,em:.72,ar:.004});pre(13,f);v(n,0,3.8,f)}
+  if(A.nuvem){const n=A.nuvem,nc=n.c||(n.c=[1,1,1]),cl=.6*Math.min(...sky.lit);for(let i=0;i<3;i++){const a=.45*sky.top[i]+.55*sky.bot[i];nc[i]=a+(1-a)*cl+.05}const f=()=>(([x,y,z,k])=>A.ult=NEVOA.sopra(x,y,z,{vx:R(-.5,.5),r:R(54,92)*k,dr:.3,d:R(40,56),a:1.7,c:nc,em:.72,ar:.004}))(cola3(n.x+R(-105,105),n.y+R(-16,30),n.z+R(-20,20)));pre(13,f);v(n,0,3.8,f)}
   // banco baixo e comprido, atravessado para quem olha e sempre do lado de cá da pedra. k: a pedra de longe é desenhada com a profundidade puxada para perto (VS), então a neblina vem junto, menor na mesma medida
-  for(const n of A.nevoa){const d=Math.hypot(n.x,n.z),f=()=>{const l=R(-1,1),g=Math.atan2(n.x,n.z)+l*.42,S=Math.sin(g),C=Math.cos(g);let e=d*.7;while(e<d+50&&!terra(S*e,C*e,A.id))e+=6;const k=.95-.15*sv(80,300,e);e=(e-9)*k;return A.ult=NEVOA.sopra(S*e,3+(R(1,7)*(1.2-Math.abs(l))-3)*k,C*e,{r:R(26,44)*(1.15-.5*Math.abs(l))*k,ach:R(.17,.27),dr:.1,d:R(26,38),a:R(.8,1.1),c:[.78,.83,.86],ar:.012})};pre(15,f);v(n,0,2.1,f)}
+  for(const n of A.nevoa){const nx=n.x-OFF.x,nz=n.z-OFF.z,d=Math.hypot(nx,nz);if(d<90)continue;const f=()=>{const l=R(-1,1),g=Math.atan2(nx,nz)+l*.42,S=Math.sin(g),C=Math.cos(g);let e=d*.7;while(e<d+50&&!terra(OFF.x+S*e,OFF.z+C*e,A.id))e+=6;const k=puxado(e)-.05;e=(e-9)*k;return A.ult=NEVOA.sopra(OFF.x+S*e,3+(R(1,7)*(1.2-Math.abs(l))-3)*k,OFF.z+C*e,{r:R(26,44)*(1.15-.5*Math.abs(l))*k,ach:R(.17,.27),dr:.1,d:R(26,38),a:R(.8,1.1),c:[.78,.83,.86],ar:.012})};pre(15,f);v(n,0,2.1,f)}
   // areia que o vento levanta da duna
   if(A.areia&&WIND.sp>5)v(A,0,1.1,()=>{const a=A.areia;NEVOA.sopra(a[0]+R(-50,50),a[1]+3,a[2]+R(-10,10),{r:4,dr:1.6,d:R(5,8),a:.3,c:[.86,.72,.5],ar:.5})})}
  const fila_=[];function aves(){const A=lugar(daqui());fila_.length=0;if(!A||typeof sky=='object'&&(sky.night>.6||sky.r>.7))return fila_;for(const q of A.aves)for(let i=0;i<q.n;i++){const k=h2(i,q.n),a=T*(.16+.12*k)*(i%5==4?-1:1)+i*2.4,r=q.r*(.45+.75*h2(q.n,i)),pl=Math.sin(T*.7+i*1.9)>.1;fila_.push({x:q.x+Math.sin(a)*r-OFF.x,y:q.y+Math.sin(T*.4+i)*q.y*.12+k*q.y*.3,z:q.z+Math.cos(a)*r-OFF.z,f:pl?.25:Math.sin(T*8+i*2),fe:false,asa:q.asa,cor:q.cor,ponta:q.ponta})}return fila_}
- return{IDS,lugar,fundo,terra,livre,onda,monta,beira,beiras,get batidas(){return batidas()},batidasDe:batidas,tem:id=>!!FAZ[id],desenha,espelho,quadro:quadroVida,aves,horizonte,painel:quadro,get luzes(){const A=lugar(daqui());return A?A.luzes:[]},get nod(){const A=lugar(daqui());return A&&A.md&&A.nk>.01?A.md:null},info,MALHA,saco}})();
+ return{IDS,lugar,fundo,terra,livre,onda,monta,beira,beiras,get batidas(){return batidas()},batidasDe:batidas,tem:id=>!!FAZ[id],desenha,espelho,quadro:quadroVida,aves,horizonte,painel:quadro,puxa,puxado,get luzes(){const A=lugar(daqui());return A?A.luzes:[]},get nod(){const A=lugar(daqui());return A&&A.md&&A.nk>.01?A.md:null},info,MALHA,saco}})();
 if(typeof module!='undefined')module.exports=CENARIO;
