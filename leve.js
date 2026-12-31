@@ -67,7 +67,8 @@ void main(){vec2 p=a.xy;float r=distance(p,cp.xz),h2=e.w*2.55;float s0=dot(v_sw0
  const MAR_F=COMUM+`uniform sampler2D M0,M1,pano,esu;uniform vec4 ris;uniform vec2 ed;uniform vec2 es,ven;uniform float amp,raj,bio,leite;uniform vec4 hull,nod,nco,nog,lz[4],lzc[4];uniform vec3 ring;uniform sampler2D esT;uniform float esm,sol,lua,onl;uniform vec2 esk,esR;varying vec2 uv0,uv1,nA,nB,nC,nD,eu,rg,lo,W;varying vec4 V,K,Q,M,E;
 // luz da água. Igual à de primeira.js
 float fres(float c,float sg){float g=sqrt(.777+c*c),a=(g-c)/(g+c),b=(c*(g+c)-1.)/(c*(g-c)+1.),x=1.-c;return .5*a*a*(1.+b*b)*(.02+.98*pow(x,5.*exp(-2.69*sg))/(1.+22.7*sg*sqrt(sg)))/(.02+.98*x*x*x*x*x);}
-void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(max(0.,zz),2.1)),.72);if(Q.y>hull.x&&Q.y<hull.y&&abs(Q.x)<hb*.97)discard;
+// o contorno do casco só é contado junto dele: longe do barco a espuma da borda já dá zero
+void main(){float hb=0.;if(abs(Q.x)<hull.z+.5&&Q.y>hull.x-.6&&Q.y<hull.y+.6){hb=hull.z*pow(max(0.,1.-pow(max(0.,(Q.y-hull.w)/(hull.y-hull.w)),2.1)),.72);if(Q.y>hull.x&&Q.y<hull.y&&abs(Q.x)<hb*.97)discard;}
  vec4 A=texture2D(M0,uv0),B=texture2D(M1,uv1),na=texture2D(ru,nA),nc=texture2D(ru,nC);float sI=sunI*(1.-.88*M.w),rl=V.w,gp=texture2D(ru,nB).g,man=smoothstep(.5,.72,gp)*smoothstep(1.2,4.5,wind)*(.55+.45*raj);
  // jeito da mancha (ver primeira.js), só no segundo programa do mar (JEITO), usado enquanto há mancha assim: o de sempre continua do mesmo tamanho para a TV. A espiral e as fileiras são contadas em raios da mancha, para caber na pouca precisão
  float zb=60.,liz=0.,rug=0.,gir=0.,boca=0.;if(nod.w>.01){zb=E.x+((na.g-.5)*9.+(gp-.5)*22.)*min(1.,nod.z*.04);
@@ -88,7 +89,7 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
  float oc=hs>.15&&onl>0.?clamp((hs*.38-Q.z-rf.y/max(length(rf.xz),.05)*onl*.35)/(hs*.4+.02),0.,1.)*.7*E.w:0.;
  float cr=clamp(Q.z/max(hs,.12)*.75+.42,0.,1.),dl=dot(lit,vec3(.333)),bor=0.,nm=0.;vec3 c0w=w0,c1w=w1;if(nod.w>.01){float z=zb;nm=(1.-smoothstep(-2.5,2.5,z))*nod.w;if(nco.a<0.)nm*=.34+.3*smoothstep(19.,25.,-z)+.36*smoothstep(44.,50.,-z)-.3*smoothstep(76.,84.,-z)-.2*smoothstep(130.,142.,-z);c0w=mix(c0w,nco.rgb*1.25+.02,nm);c1w=mix(c1w,nco.rgb*.72,nm);z=clamp(z,-9.,9.);bor=abs(nco.a)*nod.w*exp(-z*z*.05);}
   vec3 body=mix(c1w,c0w,cr*.62+.1+.16*nv*nv)*mix(lit,vec3(dl),.3)*(.5+.42*max(dot(n,normalize(sd+vec3(0,.6,0))),0.)*(.35+.65*sI));
- float back=pow(clamp(dot(normalize(-v.xz+1e-3),normalize(sd.xz+1e-3)),0.,1.),3.);body+=c0w*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
+ float back=clamp(dot(normalize(-v.xz+1e-3),normalize(sd.xz+1e-3)),0.,1.);back*=back*back;body+=c0w*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
   float cf=A.z*E.w+B.z*.55*K.y,fo=max(bor*.85*(.4+na.r),gir);body*=1.-.55*boca;fr*=1.-.45*boca;fo=max(fo,Q.w);
  // espuma (ver a conta em primeira.js)
  vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo*1.5,cf*2.-.12);if(fe>.03||ris.y>0.){
@@ -97,13 +98,14 @@ void main(){float zz=(Q.y-hull.w)/(hull.y-hull.w),hb=hull.z*pow(max(0.,1.-pow(ma
   fe=max(fe,ris.y*clamp(Q.z*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));
   // k: quanto é espuma nova, risco do vento e renda miúda. A velha se junta nos riscos e some entre eles; a nova tapa tudo
   vec3 k=clamp(vec3(fe,e2.b+ris.x,fe)*vec3(2.86,5.6,2.5)-vec3(1.43,5.7,.38),0.,1.);float cov=mix(fe*(.55+.7*e2.b)*(.6+.8*e2.a)+k.y*(.1+.45*ris.x)*(.45+.5*e2.a+.6*e1.b),.75+min(fe,1.)*.4,k.x);
-  float d=mix(e1.r,e1.g,k.z)-1.+cov*1.12;cov=min(cov,1.);fm=mix(cov*min(.42+cov*.5,1.),clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+k.x*.4,0.,1.),x);
+  if(cov>.02){float d=mix(e1.r,e1.g,k.z)-1.+cov*1.12;cov=min(cov,1.);fm=mix(cov*min(.42+cov*.5,1.),clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+k.x*.4,0.,1.),x);
   // luz na espuma: a altura e a inclinação da onda, e o grosso dela de perto
   fc=vec3(.93,.97,1.)*(lit*.68+dl*.29+sunC*sI*.12)*(.84+.16*cr+(e1.g+e1.b-1.)*.17*x+.4*(dot(n,sd)-sd.y)*sI);
-  body=mix(body,(c0w*1.35+.05)*(lit*.6+dl*.4),clamp(d*2.+.75,0.,1.)*min(cov,.6)*(1.-turb*.4)*(.4+.6*K.y));}
+  body=mix(body,(c0w*1.35+.05)*(lit*.6+dl*.4),clamp(d*2.+.75,0.,1.)*min(cov,.6)*(1.-turb*.4)*(.4+.6*K.y));}}
  fr*=1.-man*.34;body*=(1.-man*.2)*(1.-.2*M.w);sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);float lv=(1.-oc)*(1.-ea);vec3 c=mix(body,sk*(1.-.1*M.w),min(fr*(1.+mol*.18*(1.-rain)),1.));
  if(rl>.01)c=mix(c,mix(bot,vec3(.5,.56,.6),.6)*mix(vec3(1.),lit,.7)*(.72+.4*na.r),rl*.6);
- float ss=brilho(rf,sd);c+=sunC*sI*sol*lv*(exp(-ss*mix(210.,65.,lg))*mix(2.6,1.5,lg)+exp(-ss*mix(30.,17.,lg))*.42*(1.+mol*.9)+exp(-ss*6.)*.07*(1.+mol));float ms=brilho(rf,md);c+=vec3(.72,.82,1.)*moonI*lua*lv*(exp(-ms*mix(150.,45.,lg))*1.6+exp(-ms*mix(20.,8.,lg))*.36);
+ // de dia não há Lua e de noite não há Sol: cada brilho só é contado quando existe
+ if(sI*sol>.0005){float ss=brilho(rf,sd);c+=sunC*sI*sol*lv*(exp(-ss*mix(210.,65.,lg))*mix(2.6,1.5,lg)+exp(-ss*mix(30.,17.,lg))*.42*(1.+mol*.9)+exp(-ss*6.)*.07*(1.+mol));}if(moonI*lua>.0005){float ms=brilho(rf,md);c+=vec3(.72,.82,1.)*moonI*lua*lv*(exp(-ms*mix(150.,45.,lg))*1.6+exp(-ms*mix(20.,8.,lg))*.36);}
   if(nightK>.05)for(int i=0;i<4;i++){if(lz[i].w<=0.)continue;vec3 l=lz[i].xyz;vec2 a=normalize(l.xz+1e-3),b=normalize(rf.xz+1e-3);float da=(a.x*b.y-a.y*b.x)/(.022+2.2*nv*sg*lg),de=(l.y-rf.y)/(.05+1.7*sg*lg),x=lz[i].w*.26*exp(-min(da*da+de*de,20.))*step(0.,dot(a,b));c+=lzc[i].rgb*nightK*(1.-exp(-x))*(1.-oc)*(1.-ea*.6)*min(fr*2.+.12,1.);}
  float fur=smoothstep(16.,33.,wind);
  float hd=max(abs(Q.x)-hb,max(hull.x-Q.y,Q.y-hull.y)),hm=(Q.y<hull.y+.5&&Q.y>hull.x-.5)?smoothstep(.34,.0,hd)*step(.42,ns(Q.xy*6.+t*.8)):0.;

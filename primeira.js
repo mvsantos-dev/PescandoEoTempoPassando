@@ -120,10 +120,10 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
   fe=max(fe,ris.y*clamp(hh*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));
   // k: quanto é espuma nova, risco do vento e renda miúda. A velha se junta nos riscos e some entre eles; a nova tapa tudo
   vec3 k=clamp(vec3(fe,e2.b+ris.x,fe)*vec3(2.86,5.6,2.5)-vec3(1.43,5.7,.38),0.,1.);float cov=mix(fe*(.55+.7*e2.b)*(.6+.8*e2.a)+k.y*(.1+.45*ris.x)*(.45+.5*e2.a+.6*e1.b),.75+min(fe,1.)*.4,k.x);
-  float d=mix(e1.r,e1.g,k.z)-1.+cov*1.12;cov=min(cov,1.);fm=mix(cov*min(.42+cov*.5,1.),clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+k.x*.4,0.,1.),x);
+  if(cov>.02){float d=mix(e1.r,e1.g,k.z)-1.+cov*1.12;cov=min(cov,1.);fm=mix(cov*min(.42+cov*.5,1.),clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+k.x*.4,0.,1.),x);
   // luz na espuma: a altura e a inclinação da onda, e o grosso dela de perto
   fc=vec3(.93,.97,1.)*(lit*.68+dl*.29+sunC*sI*.12)*(.84+.16*cr+(e1.g+e1.b-1.)*.17*x+.4*(dot(n,sd)-sd.y)*sI);
-  body=mix(body,(c0w*1.35+.05)*(lit*.6+dl*.4),clamp(d*2.+.75,0.,1.)*min(cov,.6)*(1.-turb*.4)*(.4+.6*k2));}
+  body=mix(body,(c0w*1.35+.05)*(lit*.6+dl*.4),clamp(d*2.+.75,0.,1.)*min(cov,.6)*(1.-turb*.4)*(.4+.6*k2));}}
  // na mancha de rajada a água arrepia: reflete menos céu e escurece
  fr*=1.-man*.34;body*=1.-man*.2;body*=1.-.2*sb;sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);vec3 c=mix(body,sk*(1.-.1*sb),min(fr*(1.+mol*.18*(1.-rain)),1.));
  // debaixo da cortina a água fica cinza e picotada
