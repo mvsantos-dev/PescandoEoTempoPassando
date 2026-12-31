@@ -36,4 +36,8 @@ for(const id of OS){const L=C.lugar(id),e=[],M=C.monta(id),F=(x,z)=>C.fundo(x,z,
  ok(id.padEnd(10)+(e.length?e.join('; '):''),!e.length,'mais perto '+perto.toFixed(0)+' m, topo '+alto.toFixed(0)+' m, fundo no barco '+F(0,0).toFixed(0)+' m, degrau '+deg.toFixed(2)+', '+B.length+' batidas ('+(100*cobre/area).toFixed(0)+'% da terra), acha água '+(100*pe).toFixed(0)+'% perto e '+(100*lo).toFixed(0)+'% longe, navio '+(100*nav/60).toFixed(0)+'%, '+tri+' triângulos ('+q+' na TV)')}
 // ---------- 6. Tempo ----------
 {let ms=1e9;for(let q=0;q<3;q++){const t=process.cpuUsage().user;for(const id of OS)for(let i=0;i<64;i++)for(let j=0;j<64;j++)C.onda(i*3-96,j*3-96,SEA[id][0],id);ms=Math.min(ms,(process.cpuUsage().user-t)/1e3/11)}ok('uma carta do raso inteira em menos de 25 ms',ms<25,ms.toFixed(1)+' ms')}
+// ---------- 7. Profundidade ----------
+// a pedra é puxada para perto só o bastante para o pé dela ganhar da água da mesma distância, contando os degraus da tela de 16 bits; e quem boia na frente do morro continua na frente
+{const n0=.08,f0=6000,w=(z,b)=>Math.floor((.5+.5*((f0+n0)/(f0-n0)-2*f0*n0/((f0-n0)*z)))*(2**b-1));for(const b of[16,24]){const src=C.puxa({DEPTH_BITS:1,getParameter:()=>b});let treme=0,faixa=0,onde=0;for(let z=140;z<=1200;z+=5){if(w(z*C.puxado(z),b)>=w(z,b))treme++;const q=z-z*C.puxado(z);if(z<=500&&q>faixa){faixa=q;onde=z}}
+ ok('profundidade de '+b+' bits: o pé da pedra ganha da água',!treme&&src.startsWith('k=1.-'),treme+' distâncias empatadas');ok('e o morro só tapa quem está encostado nele',faixa<(b==24?45:100),'até '+faixa.toFixed(0)+' m, com o morro a '+onde+' m')}}
 console.log(ruim?ruim+' problema(s)':'tudo certo');process.exit(ruim?1:0);

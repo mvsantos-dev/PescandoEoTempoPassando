@@ -92,7 +92,7 @@ const ENCONTROS=(()=>{
   p(o,dt,i){if(i>=1&&i<4&&WIND.sp>15)borrifo(dt,clamp((WIND.sp-14)/12,0,1))},alvo:o=>boiaPerto(o),usa:pegaBoia});
  // 10 e 11 só existem com o veículo remoto no mar. A câmera é dele (G.remoto)
  cena('parede-do-olho',{p(o,dt,i){lente(dt,i==2?1:.6);borrifo(dt,i==2?1:.55)}});
- cena('olho-e-segunda-parede',{p(o,dt,i){lente(dt,i==1||i==2?.12:.7);if(i==0||i>2)borrifo(dt,.8);if(i>0&&i<3&&!o.av){o.av=aves(o,9,OFF.x+30,OFF.z+30,{r:12,alt:14})}},fim(o){solta(o.av)}});
+ cena('olho-e-segunda-parede',{p(o,dt,i){lente(dt,i==1||i==2?.12:.7);if(i==0||i>2)borrifo(dt,.8)}});
  // 12. céu limpo e arrebentação maior que na ida
  cena('ressaca',{f:[o=>{const r=S.res||{};CLIMA.evento('limpo',{d:300});fora.h=clamp(r.h||2.4,1.6,3.4);fora.t=rd(13,15.5);fora.d=r.d!==undefined?r.d:MAR.m.d;fora.h2=0;o.ba=parte(o,'arrebentacao-em-barra',0);o.l=[];for(let k=0;k<5;k++){const a=olhar()+rd(-1.2,1.2),d=rd(14,46),x=Math.sin(a)*d,z=Math.cos(a)*d;if(agua(x,z,.8))coisa(o,k%3?'toras':'bolinha',x+OFF.x,z+OFF.z,{e:k%3?rd(.5,1):1.8})}}],
   p(o,dt,i,u){fora.k=rampa(o,[.85,1,1,.7,0]);if(o.ba)CENAS.C['arrebentacao-em-barra'].p(o,dt,i,u);if(i<3)folhas(dt,2,.05)},fim(){fora.k=0}});
@@ -141,6 +141,39 @@ const ENCONTROS=(()=>{
  }
  let MISSAO=null;
 
+ // ---------- Dentro do olho ----------
+ // Vale em qualquer travessia (missão, tempestade livre, cena ou furacão do mundo). s vai de -1 (parede que passou) a 1 (a que vem): sai do lugar da pessoa dentro do olho, não de um relógio: vale passando fora do meio e também para quem abre o jogo já lá dentro.
+ // Primeiro o rugido se afasta e tudo cala; o céu abre, o mar continua grande e bate de frente, e as aves cansadas descem. Depois o rugido nasce do outro lado, sobe, e as aves vão embora antes do vento. Ajuste do jogo
+ let vivo=null;const suave=t=>t*t*(3-2*t);
+ // onde uma ave cansada pousa: no veículo sem gente, em cima dele; no barco da pessoa, no bico da proa e na borda
+ const pouso=()=>{if(G.remoto)return[[0,1.12,2.4],[-.2,.52,1.35],[.17,.52,.95],[.24,1.64,.28],[-.16,.5,-1.7]];const b=B3[S.boat];return[[.95,0],[.68,1],[.6,-1],[.4,1],[.34,-1]].map(([k,l])=>{const z=b.zm+(b.zf-b.zm)*k;return[l*hbf(b,z)*.97,shf(b,z)+.03,z]})};
+ function acabaOlho(){if(!vivo)return;const v=vivo;vivo=null;SND.cala=0;CENAS.fora.k=0;if(v.av)K().solta(v.av)}
+ function vive(dt){const q=TEMPORAL.agora,t=q.quem,u=t&&q.dist/t.rm;if(!t||t.vm*q.dist==0||u>1.15||TEMPORAL.POR[t.b].k!='ciclone'){acabaOlho();return}
+  if(vivo&&vivo.t!=t)acabaOlho();if(!vivo){if(u>.98||q.lat>.5)return;vivo={t,seg:q.seg,p:[],n:0,r:4,b:0,g:0}}
+  const v=vivo,{ouve,agua,vol,aves}=K(),fora=CENAS.fora,s=v.s=clamp(q.ao/Math.sqrt(1-Math.min(.6,q.lat*q.lat)),-1.2,1.2),X=Math.sin(v.seg),Z=Math.cos(v.seg),lado=d=>[OFF.x+X*d,OFF.z+Z*d];
+  SND.cala=.8*sv(-.66,-.34,s)*(1-sv(.06,.36,s));
+  // a parede que vai e a que vem, cada uma do seu lado
+  const a=1-sv(-.85,-.22,s),b=sv(.12,.92,s);if(a>.02)SND.laco('ronco:vai',a*.55,...lado(-26));if(b>.02){SND.laco('ronco:vem',b*.95,...lado(26));SND.laco('fole:vem',b*b*.7,...lado(26));if(!v.dito&&b>.12){v.dito=1;typeof LEGENDA!='undefined'&&LEGENDA.diz('rugido crescendo',...lado(60))}}
+  if((v.r-=dt)<0){v.r=rnd(7,15);if(s>.02&&s<.85)CLIMA.raios.push({km:rnd(4,7)*(1.25-s),a:v.seg+rnd(-.5,.5),x:Math.random()})}
+  // mar de dois lados: a ondulação da parede que vem cruza a que já estava aqui
+  fora.h=clamp(q.h*.42,1.5,3.6);fora.t=10.5;fora.d=v.seg+1.3;fora.h2=0;fora.k=sv(-.75,-.25,s)*(1-sv(.7,1,s));
+  if(Math.random()<dt*2.6*fora.k){const g=rnd(6.283),r=rnd(8,40),x=OFF.x+Math.sin(g)*r,z=OFF.z+Math.cos(g)*r,w=FP.agua(x-OFF.x,z-OFF.z);if(w.y>MAR.total()*.24){SIN.espuma(x,z,rnd(1,2.2),rnd(2,4),.9,{c:.3});for(let i=0;i<3;i++)NEVOA.sopra(x+rnd(-.5,.5),w.y+.3,z+rnd(-.5,.5),{vy:rnd(3,6.5),g:6,r:rnd(.4,.9),dr:.9,d:rnd(.9,1.5),a:.85,ar:.15});if(r<24)ouve(x,z,d=>SND.tapa(vol(d,12)*.7))}}
+  // aves: dão voltas baixas e lentas; umas pousam no veículo e na água, e ficam
+  if(!v.av&&s>-.55&&s<.4){v.av=aves(v,11,OFF.x+X*6,OFF.z+Z*6,{r:15,alt:7,asa:.62,cor:'#eef0ea',ponta:'#2b3238'});for(const l of v.av.l)l.w*=.55}
+  if(v.av){v.av.x=OFF.x+X*6;v.av.z=OFF.z+Z*6;v.av.alt=6+Math.max(0,FP.agua(X*6,Z*6).y);if(s>.52){K().solta(v.av);v.av=0}}
+  if(s>-.45&&s<.3&&(v.b-=dt)<0&&v.n<12){v.b=rnd(1.2,3);const i=v.n++,c=i%2?null:pouso()[i/2]||null,g=rnd(6.283),r=rnd(6,19),w=c?null:[Math.sin(g)*r,Math.cos(g)*r],de=rnd(6.283);if(c||agua(w[0],w[1],1))v.p.push({c,w,de,t:0,T:rnd(4.5,7),e:'vem',q:rnd(9)})}
+  for(const p of v.p){p.t+=dt;if(p.e=='vem'&&p.t>p.T)p.e='fica';if(p.e=='fica'&&s>.46+p.q*.022){p.e='vai';p.t=0;const o=ave(p);ouve(OFF.x+o[0],OFF.z+o[2],d=>SND.ave(vol(d,24)))}}if(v.p.some(p=>p.e=='vai'&&p.t>9))v.p=v.p.filter(p=>p.e!='vai'||p.t<9)}
+ // onde a ave está, a partir do barco: no lugar dela, chegando de longe ou indo embora a favor do que resta de calma
+ function ave(p){const a=p.c?FP.casco(p.c):[p.w[0],FP.agua(p.w[0],p.w[1]).y+.02,p.w[1]];if(p.e=='fica')return a;const S=Math.sin(p.de),C=Math.cos(p.de);if(p.e=='vem'){const k=1-suave(Math.min(1,p.t/p.T));return[a[0]+S*46*k,a[1]+9*Math.sqrt(k)*k+1.2*Math.sin(k*3.14),a[2]+C*46*k]}const k=p.t*p.t*.5+p.t*.8;return[a[0]+S*k*1.5,a[1]+k*.55,a[2]+C*k*1.5]}
+ // para o desenho (CENARIO.aves junta à lista de aves do lugar). agua: pousada na água, e o casco pode estar na frente dela
+ const pousadas=()=>vivo?vivo.p.map(p=>{const o=ave(p),q=p.e=='fica';return{x:o[0],y:o[1],z:o[2],f:p.e=='vem'&&p.t>p.T*.55?.25:Math.sin(p.t*(p.e=='vai'?15:10)),fe:false,agua:q&&!p.c,ps:q?Math.sin(p.t*.23+p.q)>0?1:-1:0,asa:.6,cor:'#eef0ea',ponta:'#2b3238'}}):[];
+
+ // ---------- O sol durante o encontro ----------
+ // Um encontro dura uns 200 s, e nesse tempo o céu andava 14 horas: a tempestade começava de manhã e acabava de madrugada. Agora, enquanto ele corre (e dentro do olho), o sol e a lua andam a SOL do passo.
+ // Só eles, e a maré que sai dos dois. O relógio do mundo (CLIMA.agora) segue igual: gelo, peixe guardado, covo, contratos, tempestades e a agenda contam por ele. Muda em 5 s, sem salto. As sessões já têm G.lento. Ajuste do jogo
+ const SOL=.2;let ks=1;
+ function sol(dt){const x=!G.prova&&G.st!='menu'&&FP.ok&&(vivo||CENAS.ativas.some(o=>o.e&&POR[o.e.d.id]))?SOL:1,p=dt*.16;return ks=x<ks?Math.max(x,ks-p):Math.min(x,ks+p)}
+
  // ---------- Agenda ----------
  // s: segundos jogados. l: quanto falta para o próximo local; f: folga depois de uma emergência; a: desde a última onda anômala direta; m: desde o último contrato de mar severo; p: já teve a primeira mudança de tempo
  const novo=()=>({l:Math.round(150+Math.random()*210),f:0,a:14400,m:3600,p:0,u:'',n:{}});let A=novo(),montou=false,acc=0,forte=0,mor=null;
@@ -151,11 +184,12 @@ const ENCONTROS=(()=>{
  return o}
  // exposição por vontade própria: contrato de mar severo ou ter ficado em mar aberto acima de 3 m
  const exposto=c=>!!(C&&SEVERO.includes(C.t))||c.mar>3;
- function passo(dt){if(G.st=='menu'||!FP.ok)return;if((acc+=dt)<.5)return;const h=acc;acc=0;const c=CENAS.contexto(),D=CENAS.diretor;if(!D)return;contrato(h,c);
-  // o que a tempestade do mundo deixa: ondulação por mais de meio dia, onde ela passou
-  const t=TEMPORAL.agora;if(t.k>.35&&t.V>15&&!G.prova){forte=Math.max(forte,Math.hypot(t.h,MAR.m.H));mor={e:S.env,d:t.d}}else if(forte&&t.V<9){S.res={e:mor.e,a:ja()+rd(20,34),h:+clamp(forte*.55,1.6,3.4).toFixed(2),d:+mor.d.toFixed(2)};forte=0}
+ function passo(dt){if(G.st=='menu'||!FP.ok){acabaOlho();return}if(CENAS.kit)vive(dt);if((acc+=dt)<.5)return;const h=acc;acc=0;const c=CENAS.contexto(),D=CENAS.diretor;if(!D)return;contrato(h,c);
+  // o que a tempestade do mundo deixa: ondulação por mais de meio dia, onde ela passou. O vento também cai dentro do olho, mas lá ela ainda não acabou
+  const olho=vivo||TEMPORAL.agora.fase=='olho';
+  const t=TEMPORAL.agora;if(t.k>.35&&t.V>15&&!G.prova){forte=Math.max(forte,Math.hypot(t.h,MAR.m.H));mor={e:S.env,d:t.d}}else if(forte&&t.V<9&&!olho){S.res={e:mor.e,a:ja()+rd(20,34),h:+clamp(forte*.55,1.6,3.4).toFixed(2),d:+mor.d.toFixed(2)};forte=0}
   if(S.res&&ja()>S.res.a)S.res=null;
-  if(c.ocupado)return;if(c.folga!==false){A.f=Math.max(0,A.f-h);A.l-=h*(c.vezes||1)}A.a+=h;A.m+=h;c.anom=A.a>14400&&exposto(c);
+  if(c.ocupado||olho)return;if(c.folga!==false){A.f=Math.max(0,A.f-h);A.l-=h*(c.vezes||1)}A.a+=h;A.m+=h;c.anom=A.a>14400&&exposto(c);
   const livre=!D.ativos.some(e=>e.d.tam!='p')&&!CENAS.visita&&!c.briga&&(!c.cabe||c.cabe('p'));if(!livre)return;
   if(C&&C.e==S.env&&C.enc&&!C.foi&&(C.esp-=h)<0&&pode(C.enc,c)){C.foi=1;chama(C.enc);return}
   if(S.res&&S.res.e==S.env&&!S.res.v&&pode('ressaca',c)){S.res.v=1;chama('ressaca');return}
@@ -201,5 +235,5 @@ const ENCONTROS=(()=>{
   // porto fechado pela ressaca: a entrega vale em qualquer outro, e paga mais
   else if(C.t=='entrega'&&S.env==0&&C.n>=C.m&&S.res&&S.res.e==0&&C.sp==3)paga(1,1.4);
   if(C&&C.t=='volta'&&de==C.e&&S.env!=C.e){const falta=C.ate-ja();if((C.pe||0)>=2)paga(1);else if(falta>0)toast('Ainda faltam peixes para esse contrato.')}}
- return{LISTA,OS14,POR,passo,chama,pode,le,salva,get A(){return A},oferta,texto,NOME,aceita,larga,perdeu,registra,peixe,chegou,get C(){return C0()!=C&&pega(),C},semente(s){r0=s===null||s===undefined?null:s|0},rd,missao(m){MISSAO=m},prepara(){if(!montou&&FP.ok){montou=true;monta()}},get anomala(){return A.a>14400}}})();
+ return{LISTA,OS14,POR,passo,sol,pousadas,get olho(){return vivo&&{s:vivo.s,aves:vivo.p.length,seg:vivo.seg}},chama,pode,le,salva,get A(){return A},oferta,texto,NOME,aceita,larga,perdeu,registra,peixe,chegou,get C(){return C0()!=C&&pega(),C},semente(s){r0=s===null||s===undefined?null:s|0},rd,missao(m){MISSAO=m},prepara(){if(!montou&&FP.ok){montou=true;monta()}},get anomala(){return A.a>14400}}})();
 if(typeof module!='undefined')module.exports=ENCONTROS;

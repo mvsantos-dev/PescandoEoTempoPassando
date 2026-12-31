@@ -62,7 +62,9 @@ const LUGAR=(()=>{
 
  // ---------- Barco contra pedra e raiz ----------
  // x,z: para onde o barco vai; devolve o quanto ele precisa voltar, ou nada
- function bate(x,z,h){if(MARGEM.on)return MARGEM.bate(x,z,h);let bx=0,bz=0;const s=Math.sin(h),c=Math.cos(h);for(const o of C)for(const f of[1.8,.6,-1.1]){const dx=x+bx+s*f-o.x,dz=z+bz+c*f-o.z,d=Math.hypot(dx,dz)||.01,m=o.rc+.6;if(d<m){bx+=dx/d*(m-d);bz+=dz/d*(m-d)}}return bx||bz?[bx,bz]:null}
+ function bate(x,z,h){if(MARGEM.on)return MARGEM.bate(x,z,h);let bx=0,bz=0;const s=Math.sin(h),c=Math.cos(h);for(const o of C)for(const f of[1.8,.6,-1.1]){const dx=x+bx+s*f-o.x,dz=z+bz+c*f-o.z,d=Math.hypot(dx,dz)||.01,m=o.rc+.6;if(d<m){bx+=dx/d*(m-d);bz+=dz/d*(m-d)}}
+  // ilha, pedra e gelo do cenário: os mesmos círculos do barco a motor (leme.js), no máximo 5 cm por passo, para nunca dar salto
+  if(typeof CENARIO!='undefined')for(const o of CENARIO.batidas)for(const f of[1.8,.6,-1.1]){const dx=x+bx+s*f-o.x,dz=z+bz+c*f-o.z,d=Math.hypot(dx,dz)||.01,e=Math.min(.05,o.r+.6-d);if(e>0){bx+=dx/d*e;bz+=dz/d*e}}return bx||bz?[bx,bz]:null}
 
  // ---------- Malhas do cenário ----------
  let M=null;

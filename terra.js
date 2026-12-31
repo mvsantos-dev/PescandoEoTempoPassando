@@ -8,12 +8,13 @@ const TERRA=(()=>{
 
  // ---------- Imagem ----------
  // A profundidade é espremida ao longe: a malha distante fica sempre na frente do mar da mesma distância, sem tremer
+ // O quanto vem de CENARIO.puxa (cenarios.js): menos onde a profundidade tem 24 bits. Já foi 40%, e um morro tapava o navio parado 60 m na frente dele
  // d vai em centenas de metros: na TV o pixel só tem 16 bits, e metro ao quadrado estoura
- const VS=P=>`#version 300 es
+ const VS=(P,PX)=>`#version 300 es
 precision highp float;in vec3 p;in vec4 n,c;${P}uniform vec3 o,v_lit,v_sunC,v_sd,v_md,v_lampP;uniform float v_sunI,v_moonI,v_nightK;out vec4 K;out vec4 w;out vec3 L;out vec3 d;
 void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit*(.52+.26*N.y)+v_sunC*v_sunI*max(dot(N,v_sd),0.)*.6+vec3(.5,.62,1.)*v_moonI*max(dot(N,v_md),0.)*.2;
  float ld=min(distance(q,v_lampP),900.);L+=vec3(1.,.7,.34)*v_nightK*step(-500.,v_lampP.y)*(1.5/(1.+ld*ld*.2));K=vec4(c.rgb,.62*(1.-exp(-r/5200.)));w=vec4(p.x*.8+p.z*.55,p.y+(p.x-p.z)*.3,q.y,c.a*255.);if(w.w>5.5)w.xy=vec2((p.x*N.z-p.z*N.x)/max(length(N.xz),.01),p.y);d=e/max(r,.01)*min(r,2000.)*.01;
- gl_Position=proj(q);if(esp.x>0.)return;float z=gl_Position.w,k=1.-.4*smoothstep(80.,300.,z);const float n0=.08,f0=6000.;gl_Position.z=((z*k*(f0+n0)-2.*f0*n0)/(f0-n0))/k;}`;
+ gl_Position=proj(q);if(esp.x>0.)return;float z=gl_Position.w,${PX};const float n0=.08,f0=6000.;gl_Position.z=((z*k*(f0+n0)-2.*f0*n0)/(f0-n0))/k;}`;
  const FS=C=>C+`in vec4 K;in vec4 w;in vec3 L;in vec3 d;out vec4 o;void main(){float r=length(d)*100.;if(r>160.&&w.z<0.)discard;vec3 c=K.rgb;float m=w.w,pe=1./(1.+r*.004),fo=min(.97,1.-exp(-r/1500.*(fog*42.+rain*7.))+.1*min(r/900.,1.)*(1.-fog)),pt=r<60.?7.:r<200.?3.:1.;vec2 u=floor(w.xy*pt)/pt;
  if(m<.5){}
  else if(m<1.5){float a=ns(u*.5),b=ns(u*1.7+7.),g=h2(u*3.1+.5);c*=mix(1.,.5+.42*a+.34*b+.34*g,pe);}
@@ -202,7 +203,7 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
    const r=fazendo.g.next();if(r.done){const m=fazendo.m;fazendo=null;solta(gl,m.g);m.g=r.value?sobe(gl,r.value):null;m.ok=true}}while(performance.now()-t0<ms)}
  // o desenho em si. Vem depois do mar e antes do barco. q: qualidade, de 1 (tudo) a .5
  function desenha(x,U,eye,q=1,ms=3){if(!BAIA.pronto)return;const{gl,set}=x;quadro++;
-  if(ctx0!=x.gl){ctx0=x.gl;pr=x.prog(VS(x.PROJ),FS(x.comum));mapa=new Map();fila=[];fazendo=null;for(const o of OBRAS)o.g=null;if(!(gl instanceof (window.WebGL2RenderingContext||function(){})))ralo=true;else ralo=false}
+  if(ctx0!=x.gl){ctx0=x.gl;pr=x.prog(VS(x.PROJ,CENARIO.puxa(x.gl)),FS(x.comum));mapa=new Map();fila=[];fazendo=null;for(const o of OBRAS)o.g=null;if(!(gl instanceof (window.WebGL2RenderingContext||function(){})))ralo=true;else ralo=false}
   if(BAIA.novos.length){while(BAIA.novos.length)refaz(BAIA.novos.pop());planeja()}
   const out=[],T=N*CEL[3],a=Math.floor((OFF.x-LONGE)/T),b=Math.floor((OFF.x+LONGE)/T),c=Math.floor((OFF.z-LONGE)/T),d=Math.floor((OFF.z+LONGE)/T);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)escolhe(3,i,j,q,out);
   // chegou de viagem: por menos de um segundo a terra pode gastar mais do quadro, enquanto a tela clareia
