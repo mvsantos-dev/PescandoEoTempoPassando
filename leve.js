@@ -100,9 +100,11 @@ void main(){float hb=0.;if(abs(Q.x)<hull.z+.5&&Q.y>hull.x-.6&&Q.y<hull.y+.6){hb=
   fe=max(fe,ris.y*clamp(Q.z*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));
   // k: quanto é espuma nova, risco do vento e renda miúda. A velha se junta nos riscos e some entre eles; a nova tapa tudo
   vec3 k=clamp(vec3(fe,e2.b+ris.x,fe)*vec3(2.86,5.6,2.5)-vec3(1.43,5.7,.38),0.,1.);float cov=mix(fe*(.55+.7*e2.b)*(.6+.8*e2.a)+k.y*(.1+.45*ris.x)*(.45+.5*e2.a+.6*e1.b),.75+min(fe,1.)*.4,k.x);
-  if(cov>.02){float d=mix(e1.r,e1.g,k.z)-1.+cov*1.12;cov=min(cov,1.);fm=mix(cov*min(.42+cov*.5,1.),clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+k.x*.4,0.,1.),x);
+  if(cov>.02){// mi: bolha miúda, só de perto: rói a borda e pontilha o branco
+   float mi=0.;if(x>.3){vec4 e3=texture2D(esu,eu.yx*3.7+.31);mi=(e3.g+e3.r*.6-.95)*(x*1.43-.43);}
+   float d=mix(e1.r,e1.g,k.z)-1.+cov*1.12+mi*.42;cov=min(cov,1.);fm=mix(cov*min(.42+cov*.5,1.),clamp(d*(5.+16.*x*x)+.1,0.,1.)*clamp(.42+d*1.2+k.x*.4,0.,1.),x);
   // luz na espuma: a altura e a inclinação da onda, e o grosso dela de perto
-  fc=vec3(.93,.97,1.)*(lit*.68+dl*.29+sunC*sI*.12)*(.84+.16*cr+(e1.g*1.3+e1.r*.7+e1.b-1.65)*.24*x+.4*(dot(n,sd)-sd.y)*sI);
+  fc=vec3(.93,.97,1.)*(lit*.68+dl*.29+sunC*sI*.12)*(.84+.16*cr+((e1.g*1.3+e1.r*.7+e1.b-1.65)*.24+mi*.3)*x+.4*(dot(n,sd)-sd.y)*sI);
   body=mix(body,(c0w*1.35+.05)*(lit*.6+dl*.4),clamp(d*2.+.75,0.,1.)*min(cov,.6)*(1.-turb*.4)*(.4+.6*K.y));}}
  fr*=1.-man*.34;body*=(1.-man*.2)*(1.-.2*M.w);sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);float lv=(1.-oc)*(1.-ea);vec3 c=mix(body,sk*(1.-.1*M.w),min(fr*(1.+mol*.18*(1.-rain)),1.));
  if(rl>.01)c=mix(c,mix(bot,vec3(.5,.56,.6),.6)*mix(vec3(1.),lit,.7)*(.72+.4*na.r),rl*.6);
