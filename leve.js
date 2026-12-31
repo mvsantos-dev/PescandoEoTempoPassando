@@ -92,7 +92,7 @@ void main(){float hb=0.;if(abs(Q.x)<hull.z+.5&&Q.y>hull.x-.6&&Q.y<hull.y+.6){hb=
  float back=clamp(dot(normalize(-v.xz+1e-3),normalize(sd.xz+1e-3)),0.,1.);back*=back*back;body+=c0w*sunC*sI*(back*cr*cr*.62*(1.-nv)+cr*.06)*(1.-turb*.5);
   float cf=A.z*E.w+B.z*.55*K.y,fo=max(bor*.85*(.4+na.r),gir);body*=1.-.55*boca;fr*=1.-.45*boca;fo=max(fo,Q.w);
  // espuma (ver a conta em primeira.js)
- vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo*1.5,cf*2.-.12);if(fe>.03||ris.y>0.){
+ vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo*1.5,cf*5.-.14);if(fe>.03||ris.y>0.){
   vec4 e1=texture2D(esu,eu),e2=texture2D(esu,nD);float x=1.-lg;x*=x;x*=x;
   // a onda grande quebra no alto: faixa viva na frente da crista, em trechos, e um resto na descida de trás
   fe=max(fe,ris.y*clamp(Q.z*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));
@@ -159,7 +159,7 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
   // ruído que se repete sem emenda, com células próprias em cada lado
   const g=(nx,ny)=>{const G=Float32Array.from({length:nx*ny},R),I=(k,q)=>{const i=new Int16Array(T),f=new Float32Array(T);for(let x=0;x<T;x++){const u=x*k/T;i[x]=u;const v=u-i[x];f[x]=v*v*(3-2*v)}return[i,f,k]},[a,p,ka]=I(nx),[b,q,kb]=I(ny),o=new Float32Array(n);for(let y=0,k=0;y<T;y++){const A=b[y]*nx,B=(b[y]+1)%kb*nx,h=q[y];for(let x=0;x<T;x++,k++){const i=a[x],j=(i+1)%ka,f=p[x];o[k]=(G[A+i]*(1-f)+G[A+j]*f)*(1-h)+(G[B+i]*(1-f)+G[B+j]*f)*h}}return o};
   // cada valor vira a sua posição na fila, de 0 a 255
-  const ordem=v=>{let a=1e9,b=-1e9;for(const x of v){if(x<a)a=x;if(x>b)b=x}const c=new Uint32Array(4097),k=4095/(b-a);for(const x of v)c[((x-a)*k|0)+1]++;for(let i=1;i<4097;i++)c[i]+=c[i-1];return v.map(x=>c[(x-a)*k|0]*255/n)};
+  const ordem=v=>{let a=1e9,b=-1e9;for(const x of v){if(x<a)a=x;if(x>b)b=x}const c=new Uint32Array(4097),k=4095/(b-a);for(const x of v)c[((x-a)*k|0)+1]++;for(let i=1;i<4097;i++)c[i]+=c[i-1];return v.map(x=>c[(x-a)*k|0]*255/v.length)};
   const furos=(tam,ent,rui)=>{const D=[],a=new Float32Array(n).fill(99),b=new Float32Array(n).fill(99),F=new Float32Array(n),v=new Float32Array(n);
    for(const[r,k]of tam)for(let i=0;i<k;i++){const x=R()*T,y=R()*T,q=r*(.75+R()*.5);let ok=1;for(const d of D){const a=Math.abs(x-d[0]),b=Math.abs(y-d[1]),u=a>128?T-a:a,w=b>128?T-b:b,s=(q+d[2])*.93;if(u*u+w*w<s*s){ok=0;break}}if(ok)D.push([x,y,q])}
    for(const[X,Y,r]of D){const e=Math.ceil(r+18),x0=X|0,y0=Y|0;for(let j=-e;j<=e;j++){const y=y0+j,l=(y&m)*T,dy=y-Y;for(let i=-e;i<=e;i++){const x=x0+i,d=Math.sqrt((x-X)*(x-X)+dy*dy)-r,p=l+(x&m);if(d<a[p]){b[p]=a[p];a[p]=d}else if(d<b[p])b[p]=d}}}
@@ -170,8 +170,10 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
   const A=furos([[34,14],[22,40],[13,160],[7,700],[3.8,2200]],10,16),B=furos([[13,60],[8,400],[4.5,2500],[2.6,6000]],5,9);
   const s=new Float32Array(n),e=new Float32Array(n),w=g(3,4),w1=g(6,9),r1=g(9,3),r2=g(19,5),r3=g(40,9),r4=g(14,2),c1=g(5,3),c2=g(12,7),c3=g(30,17),c4=g(80,40),ri=v=>1-Math.abs(2*v-1);
   for(let y=0,k=0;y<T;y++)for(let x=0;x<T;x++,k++){const l=y*T,X=x+(w[k]-.5)*26+(w1[k]-.5)*9,i=Math.floor(X),f=X-i,le=(o,d)=>o[l+(i+d&m)]*(1-f)+o[l+(i+d+1&m)]*f,a=ri(le(r1,0)),b=ri(le(r2,31)),c=ri(le(r3,77)),d=le(r4,0),a2=a*a,b2=b*b;s[k]=a2*a2*a*.9*(.4+d)+b2*b2*.75*(1.3-d)+c*c*c*.35+c4[k]*.14+c2[k]*.16;e[k]=c1[k]*.5+c2[k]*.28+c3[k]*.15+c4[k]*.07}
-  const S=ordem(s),E=ordem(e),d=new Uint8Array(n*4);for(let i=0;i<n;i++){d[i*4]=A[i];d[i*4+1]=B[i];d[i*4+2]=S[i];d[i*4+3]=E[i]}
-  gl.activeTexture(un);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,T,T,0,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.activeTexture(un);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  // cada tamanho menor da textura é repartido de novo: só a média apagaria a espuma vista de longe
+  for(let c=[A,B,ordem(s),ordem(e)],t=T,l=0;t;t>>=1,l++){const d=new Uint8Array(t*t*4);c.forEach((v,k)=>{const o=t>4&&l?ordem(v):v;for(let i=0;i<t*t;i++)d[i*4+k]=o[i]});gl.texImage2D(gl.TEXTURE_2D,l,gl.RGBA,t,t,0,gl.RGBA,gl.UNSIGNED_BYTE,d);
+   if(t>1)c=c.map(v=>{const h=t>>1,o=new Float32Array(h*h);for(let y=0;y<h;y++)for(let x=0;x<h;x++){const p=(y*t+x)*2;o[y*h+x]=(v[p]+v[p+1]+v[p+t]+v[p+t+1])/4}return o})}
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,un==gl.TEXTURE6?gl.LINEAR_MIPMAP_NEAREST:gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
 
  // Mar: a CPU já tem a onda (a mesma que balança o casco), então ela mesma levanta a malha. A inclinação e a espuma vão numa textura pequena
