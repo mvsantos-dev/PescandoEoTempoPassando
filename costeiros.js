@@ -158,5 +158,61 @@
     if(t>16.5){const a=o.az+o.la*mi(.9,.3,(t-16.5)/10);guia(b,OFF.x+S_(a)*(o.d+o.lon-3),OFF.z+C_(a)*(o.d+o.lon-3),3.2,.4);sopra(5)}
     if(t>T)o.pt=0,o.av1=0;return}
    if(i==3&&b.livre)b.respira({rumo:o.az+o.la*.9,vel:2.2,depois:.5})}});
+ // malhas próprias daqui, para as duas imagens (COISAS.malhas)
+ const MALHA=COISAS.malhas;
+ // golfinho de longe, em arco: um corpo simples que só aparece no ar. O de perto é o de bichos.js
+ function golfinho(k,x0=0,y0=0,z0=0,e=1){const N=[[1.05,-.2,.02],[.9,-.12,.05],[.72,0,.13],[.35,.12,.19],[-.05,.15,.2],[-.45,.05,.14],[-.8,-.12,.06],[-1,-.25,.03]],T=[[0,0],[1,0],[1,1]],v=(x,y,z)=>[x0+x*e,y0+y*e,z0+z*e],P=(i,x,y)=>v(N[i][2]*x*.85,N[i][1]+N[i][2]*y,N[i][0]);for(let i=0;i<7;i++)for(const s of[-1,1]){k.quad(P(i,0,1),P(i+1,0,1),P(i+1,s,.25),P(i,s,.25),'#26303a');k.quad(P(i,s,.25),P(i+1,s,.25),P(i+1,s*.7,-.7),P(i,s*.7,-.7),i<4?'#b9aa7c':'#7f8d97');k.quad(P(i,s*.7,-.7),P(i+1,s*.7,-.7),P(i+1,0,-1),P(i,0,-1),'#eef1ee')}
+  for(const s of[-.012,.012])k.tri(v(s,.33,.12),v(s,.33,-.2),v(s,.58,-.2),k.C('#1f282f'),0,T);for(const s of[-1,1]){k.tri(v(0,-.25,-.96),v(s*.27,-.28,-1.2),v(0,-.27,-1.08),k.C('#1f282f'),0,T);k.tri(v(s*.12,-.02,.5),v(s*.34,-.2,.25),v(s*.14,-.06,.3),k.C('#26303a'),0,T)}}
+ MALHA.golfo=k=>golfinho(k);
+ // três saindo juntos, ombro a ombro, como eles fazem: a multidão com um terço dos desenhos
+ MALHA.golfo3=k=>{golfinho(k);golfinho(k,1.5,-.12,-.55,.92);golfinho(k,-1.8,-.2,.35,.78)};
+
+ // ---------- 4. O mar de golfinhos ----------
+ // Golfinho-comum: grupos de centenas e, às vezes, de 10.000 (NOAA), em blocos de 20 a 30. Uma faixa branca no horizonte que não segue o vento, a passagem, os últimos na proa e o silêncio.
+ // De perto são bichos inteiros; o resto é um corpo simples no ar, salpico e som. Na passagem ninguém morde; depois sobra atum lá de onde eles vieram
+ const atum=sp=>/atum|bonito|albacora|cavala|cavalinha|olhete|serra|anchova|dourado/i.test(sp.n);
+ nova({id:'mar-de-golfinhos',n:'O mar de golfinhos',tam:'g',s:[24,20,46,22,28],onde:[5,7,9,10,12,13,14,17],mes:{5:TODOS(),7:TODOS(),9:[6,7],10:TODOS(),12:TODOS(),13:TODOS(),14:[5,6,7,8,9],17:TODOS()},hora:8,h:1.1,arte:'fb delphinus-delphis',quando:c=>dia(c)&&c.vento<10&&c.mar<2.4&&c.neblina<.4,pesca:{k:[1,.7,.08,.8,1.3],so:atum,x:2.4}},{
+  ini(o){K.chama(o,'delphinus-delphis')},
+  f:[o=>{const h0=K.olhar();let a=null;for(let k=0;k<26&&a===null;k++){const q=h0+(k%2?1:-1)*(k>>1)*.24+rd(-.1,.1);if(rota(OFF.x,OFF.z,q,16,170,8)&&rota(OFF.x,OFF.z,q+PI,16,70,6)&&rota(OFF.x+C_(q)*30,OFF.z-S_(q)*30,q,10,110,6)&&rota(OFF.x-C_(q)*30,OFF.z+S_(q)*30,q,10,110,6))a=q}if(a===null){o.nao=1;return}
+    o.az=a;o.h=a+PI;o.fr=175;o.x=OFF.x;o.z=OFF.z;o.d=0;o.O=[OFF.x,OFF.z];o.v=4.6;o.l=[];o.sp=0;o.bi=[];o.cv=0;
+    // cada um da multidão: u de lado, w atrás da frente
+    for(let j=0;j<72;j++)o.l.push({u:rd(-50,50),w:rd()<.42?rd(0,18):rd(12,100),t:rd(2),T:rd(1.3,2),A:rd(.6,1.4),c:K.coisa(o,j%5<3?'golfo3':'golfo',0,0,{y:-9,longe:.01})})},
+   o=>{o.av=K.aves(o,8,OFF.x+S_(o.az)*o.fr,OFF.z+C_(o.az)*o.fr,{r:16,alt:13,asa:.8})},
+   null,
+   o=>{o.av&&K.solta(o.av)},o=>{for(const b of o.bi)if(!b.fim)b.nada(o.h,4.4,2)}],
+  p(o,dt,i,u){if(!o.l)return;
+   // u e w no mundo: a frente anda no rumo o.h e passa pelo barco
+   o.fr-=o.v*dt;const S1=S_(o.az),C1=C_(o.az),ox=o.O[0]+(OFF.x-o.O[0])*.5,oz=o.O[1]+(OFF.z-o.O[1])*.5;const em=(U,W)=>[ox+S1*(o.fr+W)+C1*U,oz+C1*(o.fr+W)-S1*U];
+   const lib=B3[S.boat].b+2.6+(S.boat>2?3:0),segue=i<3?1:0,S0=B3[S.boat];let per=0;
+   for(const q of o.l){q.t+=dt;if(q.t>q.T){q.t-=q.T;q.T=rd(1.3,2);q.A=rd(.6,1.4);q.no=0;
+      if(segue&&o.fr+q.w<-40){q.w=rd(24,94)-o.fr;q.u=rd(-50,50)}}
+     let[x,z]=em(q.u,q.w);const dx=x-OFF.x,dz=z-OFF.z,D=Math.hypot(dx,dz);
+     // ninguém passa por dentro do barco nem da terra
+     const c=q.c,ar=q.t<q.T*.5;if(BICHOS.doCasco(x,z)<lib){q.u+=Math.sign(q.u||1)*dt*5}
+     if(!ar||D>240||D<13||!K.agua(dx,dz,2)){if(q.no==1&&D<240){q.no=2;respinga(o,x,z,D)}c.longe=.01;continue}
+     if(!q.no){q.no=1;respinga(o,x,z,D)}
+     const k=q.t/(q.T*.5),y=FP.height(dx,dz);c.x=x;c.z=z;c.g=o.h;c.longe=260;c.y=y-.18+S_(k*PI)*q.A;c.pe=(k-.5)*1.5;if(D<60)per++}
+   // a faixa branca: salpico baixo ao longo da frente inteira
+   if(i<3&&o.fr>-30){o.sp+=dt*(o.fr>60?110:50);while(o.sp>1){o.sp--;const U=rd(-75,75),[x,z]=em(U,rd(0,1)*rd(0,22)),D=K.dist(x,z);if(D>34&&K.agua(x-OFF.x,z-OFF.z,2))NEVOA.sopra(x,rd(.1,.5),z,{vy:rd(.8,2.2),r:rd(.45,.95)*(1+D/150),dr:.9,d:rd(.6,1.2),a:.85,c:[1,1,1],g:2,ar:.2})}}
+   // no meio da multidão a água fica branca por toda parte, e não só na frente dela
+   else if(i<3){o.sp+=dt*42*(i<2?1:1-sv(.86,1,u));while(o.sp>1){o.sp--;const a=rd(6.283),D=rd(20,95),x=OFF.x+S_(a)*D,z=OFF.z+C_(a)*D;if(K.agua(x-OFF.x,z-OFF.z,2))NEVOA.sopra(x,rd(.05,.3),z,{vy:rd(.7,1.8),vx:S_(o.h)*2,vz:C_(o.h)*2,r:rd(.3,.65)*(1+D/140),dr:.8,d:rd(.5,1),a:.85,c:[1,1,1],g:2.4,ar:.2})}}
+   if(o.av&&o.av.fica)[o.av.x,o.av.z]=em(0,14);
+   // chuva que cresce, sopros e estalos
+   const lo=o.fr>0?o.fr:Math.max(0,-o.fr-110),k=[.35,.7,1,.35,0][i]*Math.exp(-lo/85);{const[x,z]=em(0,Math.max(0,-o.fr));SND.laco('ferve',k*1.1,x,z);if(i>0&&i<3)SND.laco('corre',k*.35,x,z)}
+   if(i<3&&rd()<dt*k*3.4){const[x,z]=em(rd(-22,22),rd(0,30));K.ouve(x,z,d=>rd()<.6?SND.sopro(2.1,K.vol(d,20)*.8):SND.tapa(K.vol(d,14)*.5))}
+   // os de perto: levas de três, dos dois lados do barco
+   if(i==2&&o.fr<34||i==1&&o.fr<34){if((o.cv-=dt)<0&&o.bi.filter(b=>!b.fim).length<6){o.cv=3.7;const l=(o.lv=-(o.lv||1)),q=NAV.h-o.az,meia=Math.max(S0.zf,-S0.za)*Math.abs(S_(q))+S0.b*Math.abs(C_(q));for(let j=0;j<3;j++){const U=l*(meia+2.8+j*2.2),W=Math.max(24,-S0.za+8)+j*2.4,x=OFF.x+S1*W+C1*U,z=OFF.z+C1*W-S1*U;if(!K.agua(x-OFF.x,z-OFF.z,3))continue;const b=K.bicho(o,'delphinus-delphis',{x,z,rumo:o.h,fundo:1.4});b.sa=rd(.2,1.2);o.bi.push(b)}}}
+   for(const b of o.bi){if(b.fim)continue;const w=(b.E[X]-OFF.x)*S1+(b.E[Z]-OFF.z)*C1;if(w<-52||K.dist(b.E[X],b.E[Z])>75){b.tira();continue}
+     if(b.pr||i>3)continue;b.sa-=dt;if(b.sa<0&&(b.livre||b.nome=='nada')){b.sa=rd(.4,1.4);if(!(rd()<.62&&b.salta({rumo:o.h+rd(-.05,.05)})))b.respira({rumo:o.h,vel:4.6,depois:.05,fundo:.8})}else if(b.livre)b.nada(o.h,4.6,.5)}
+   // os últimos: dois param na proa. Com o barco andando para o lado deles, ficam mais
+   if(i==3){if(!o.ul){o.ul=[];for(const l of[-1,1]){const a=NAV.h,X_=OFF.x+S_(a)*(S0.zf+24)+C_(a)*l*3,Z_=OFF.z+C_(a)*(S0.zf+24)-S_(a)*l*3;const b=K.bicho(o,'delphinus-delphis',{x:X_,z:Z_,rumo:a+PI,fundo:1.2});b.pr=l;b.sop=rd(1,3);o.ul.push(b);o.bi.push(b)}}
+     const s=S_(NAV.h),c=C_(NAV.h),va=NAV.vel;o.segura=va>.6&&o.e.tf<48?1:0;for(const b of o.ul){if(b.fim)continue;const t=S0.zf+3.2+b.pr*.8+S_(o.t*.5+b.pr)*1.2,l=b.pr*(1.7+S0.b*.5)+S_(o.t*.7+b.pr*2)*.9;b.sop-=dt;if(b.sop<0&&b.nome!='respira'){b.sop=rd(2.4,5);b.respira({rumo:b.gu?b.gu.rumo:o.h,vel:Math.max(1.6,va+1),depois:.05,fundo:.5})}guia(b,OFF.x+s*t+c*l,OFF.z+c*t-s*l,cl(Math.hypot(OFF.x+s*t+c*l-b.E[X],OFF.z+c*t-s*l-b.E[Z])*.9,.8,4.4),.25);if(rd()<dt*.12)b.c.rol=b.pr*1.3;else if(rd()<dt*.6)b.c.rol=0}}
+   // depois o mar fica calado, e quem joga a isca para o lado de onde vieram acha o atum
+   SND.cala=i==4?.75*K.rampa(o,[0,0,0,0,1])*(1-sv(.75,1,u)):0;
+   if(i>2&&PESCA.I&&!PESCA.B){const I=PESCA.I;if(Math.hypot(I.x,I.z)>7&&Math.abs(gira(Math.atan2(I.x,I.z)-o.az))<.75){o.pe=(o.pe||0)+dt;if(o.pe>4){o.pe=-9;if(rd()<.75)morde(atum)}}}},
+  enrosca:(o,x,z)=>o.i==2&&o.fr<20?.35:0,fim(){SND.cala=0}});
+ function respinga(o,x,z,D){if(D<62){SIN.anel(x,z,.9,1.2,.8);K.gotas(x,z,D<30?7:4,2.4);if(rd()<.6)SIN.espuma(x,z,rd(.4,.8),rd(1.2,2.2),.85)}else if(rd()<.7)NEVOA.sopra(x,.3,z,{vy:rd(.8,1.6),r:rd(.4,.7),dr:.8,d:rd(.5,.9),a:.8,c:[1,1,1],g:2,ar:.2})}
+ function TODOS(){return[1,2,3,4,5,6,7,8,9,10,11,12]}
+
  function mi(a,b,t){return a+(b-a)*t}
 })();
