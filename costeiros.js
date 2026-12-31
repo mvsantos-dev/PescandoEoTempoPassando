@@ -66,7 +66,8 @@
      if(rd()<(i<1?.65:i==2?.45:.3)&&o.medo<.6&&n>3&&pula(b,h));else b.respira({rumo:h,depois:.1,fundo:.9})}
    if((i==1&&u>.35||i==2&&u<.4)&&o.medo<.6){o.bu=(o.bu||0)+dt/11;if(o.bu>1){o.bu=0;o.bol=0}anelBolhas(o,o.x,o.z,7.5,o.bu,dt)}
    // o tubarão corta por dentro e a água abre
-   if(i==2&&o.sh){if((o.ts-=dt)<0){o.ts=rd(4,7);const a=rd(6.283),X=o.x+S_(a)*3,Z=o.z+C_(a)*3;o.sh.nada(Math.atan2(X-o.sh.E[0],Z-o.sh.E[2]),4.6,.32);o.cc=0}if(!o.cc&&Math.hypot(o.sh.E[0]-o.x,o.sh.E[2]-o.z)<4.5){o.cc=1;const x=o.sh.E[0],z=o.sh.E[2];SIN.redemoinho(x,z,1.5,1);K.gotas(x,z,18,4);SIN.espuma(x,z,1,3,1);K.ouve(x,z,d=>SND.tapa(K.vol(d,22)))}
+   if(i==2&&o.sh){if((o.ts-=dt)<0||o.ts<3.4&&Math.hypot(o.sh.E[0]-o.x,o.sh.E[2]-o.z)>11){// passou reto: vira e volta, sem chegar ao barco
+     o.ts=rd(4,7);const a=rd(6.283),X=o.x+S_(a)*3,Z=o.z+C_(a)*3;o.sh.nada(Math.atan2(X-o.sh.E[0],Z-o.sh.E[2]),4.6,.32);o.cc=0}if(!o.cc&&Math.hypot(o.sh.E[0]-o.x,o.sh.E[2]-o.z)<4.5){o.cc=1;const x=o.sh.E[0],z=o.sh.E[2];SIN.redemoinho(x,z,1.5,1);K.gotas(x,z,18,4);SIN.espuma(x,z,1,3,1);K.ouve(x,z,d=>SND.tapa(K.vol(d,22)))}
     // peixe na linha no meio do cardume é do tubarão; na borda ele fica com quem pescou
     const B=PESCA.B;if(B&&Math.hypot(B.p[0]+OFF.x-o.x,B.p[2]+OFF.z-o.z)<5){o.lb=(o.lb||0)+dt;if(o.lb>4){const x=B.p[0]+OFF.x,z=B.p[2]+OFF.z;o.sh.nada(Math.atan2(x-o.sh.E[0],z-o.sh.E[2]),5,.4);if(o.lb>7||Math.hypot(x-o.sh.E[0],z-o.sh.E[2])<2.5){o.lb=-30;K.gotas(x,z,24,4);PESCA.rouba()}}}}
    // a baleia: a água estufa e clareia, as aves sobem, e a boca passa rasante pelo meio
