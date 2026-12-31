@@ -6,7 +6,8 @@
  // o dia do jogo passa em 5 minutos e meio e a cena leva a metade dele: começa de manhã, para o auge ser visto com luz
  const dia=c=>c.hora>5&&c.hora<11.5,dBarco=b=>K.dist(b.E[0],b.E[2]);
  // o barco correndo: na remada são uns 1,2 m/s, no motor em marcha lenta até 3
- const corre=(v=1)=>NAV.movel&&NAV.vel>v;
+ // média de um segundo e pouco: a onda que empurra o barco parado não conta como remada
+ let vm=0,vt=0;const corre=(v=1)=>{const h=G.t-vt;if(h){vm+=(NAV.vel-vm)*cl(h*.8,0,1);vt=G.t}return NAV.movel&&vm>v};
  // a reta que passa por (x,z) no rumo h é toda de água entre a e b metros?
  const rota=(x,z,h,a,b,f=4)=>{for(let u=a;u<=b;u+=9)if(!K.agua(x+S_(h)*u-OFF.x,z+C_(h)*u-OFF.z,f))return false;return true};
  // ponto do mundo no rumo a que fica a r metros do casco, qualquer que seja o barco
@@ -136,7 +137,7 @@
  // Pesca com botos de Laguna (SC) e da barra do Tramandaí (RS), de abril a agosto, com pico em maio e junho. Não é costume da Baía de Paranaguá: por isso só acontece no lugar 7.
  // Lá a rede é a tarrafa, da praia ou da canoa; com vara é adaptação do jogo. Tarrafa certa: 7,8 s depois do aviso e a 12 m em média; a errada, 21 s ou 21 m; com o aviso certo a chance é 17 vezes maior (Cantor e outros, 2023).
  const tainha=sp=>/tainha/i.test(sp.n)&&sp.modo=='pesca';
- GRANDES.nova({id:'boto-avisa-a-hora',n:'O boto que avisa a hora',tam:'m',s:[18,16,118,16,14],onde:[7],mes:[4,5,6,7,8],hora:5.5,h:1.3,arte:'fb tursiops-truncatus',quando:c=>dia(c)&&c.vento<7.5&&c.mar<1.5&&PESCA.on,pesca:{k:[1,.5,.16,.8,1]}},{
+ GRANDES.nova({id:'boto-avisa-a-hora',n:'O boto que avisa a hora',tam:'m',s:[18,16,118,16,14],onde:[7],mes:[4,5,6,7,8],hora:5.5,h:1.3,arte:'fb tursiops-truncatus',quando:c=>dia(c)&&c.vento<7.5&&c.mar<1.5&&PESCA.on,pesca:{k:[1,.5,.1,.8,1]}},{
   ini(o){K.chama(o,'tursiops-truncatus')},
   f:[o=>{if(!K.frente(o,6.8,8.4,.4,2.5))return;o.d+=S.boat==4?10:S.boat==3?3:0;o.lon=17;o.vez=0;o.pt=-1;o.pegou=0;o.bra=0;o.I=PESCA.I;const l=rd()<.5?1:-1,a=o.az+l*.75;o.b0=K.bicho(o,'tursiops-truncatus',{x:OFF.x+S_(a)*(o.d+20),z:OFF.z+C_(a)*(o.d+20),rumo:a-l*2,fundo:1});o.la=l;o.vd=2.6;
      o.M=(k=0)=>[OFF.x+S_(o.az+o.la*.22)*(o.d+k),OFF.z+C_(o.az+o.la*.22)*(o.d+k)]},
@@ -144,7 +145,7 @@
   p(o,dt,i,u){const b=o.b0;if(!b)return;const br=G.st=='fight',I=PESCA.I,m=o.M(),[x,z]=m;o.x=x;o.z=z;b.sop=(b.sop===undefined?3:b.sop)-dt;
    const sopra=(t=6)=>{if(b.sop<0&&b.nome!='respira'){b.sop=t+rd(3);b.respira({rumo:b.gu?b.gu.rumo:b.E[H],vel:1.9,depois:.1,fundo:.6})}};
    // correr atrás dele ou jogar em cima encerra a visita: ele mergulha e não volta
-   if(!o.bra&&i<3){if(corre(.9)&&dBarco(b)<24)o.sus=(o.sus||0)+dt;if(o.sus>3.5)o.bra=1;
+   if(!o.bra&&i<3){o.sus=corre(.85)&&dBarco(b)<24?(o.sus||0)+dt:Math.max(0,(o.sus||0)-dt*.4);if(o.sus>3.5)o.bra=1;
     if(I&&I!==o.I){o.I=I;const X_=I.x+OFF.x,Z_=I.z+OFF.z;if(b.E[Y]>-1.1&&Math.hypot(X_-b.E[X],Z_-b.E[Z])<2)o.bra=1;
      else if(o.tb&&o.t-o.tb<8.5&&Math.hypot(X_-o.mx,Z_-o.mz)<7.5&&o.deu!=o.vez){o.deu=o.vez;K.depois(rd(.5,1.5),()=>{if(PESCA.I&&!PESCA.B&&rd()<.94)morde(tainha,1.2)})}}else if(!I)o.I=null;
     if(o.bra){b.respira({rumo:Math.atan2(b.E[X]-OFF.x,b.E[Z]-OFF.z),vel:3.4,depois:4,fundo:2});o.segura=0;K.depois(3,()=>{if(o.e.i<4)CENAS.diretor.pula(o.e,4)})}}
@@ -155,7 +156,7 @@
     if(br&&t>13){// peixe na linha: ele espera rondando ao largo
      o.pt=Math.min(o.pt,20);const a=o.az+o.la*.22+S_(o.t*.12)*.7;guia(b,OFF.x+S_(a)*(o.d+15),OFF.z+C_(a)*(o.d+15),1.6,.3);sopra(7);o.tb=0;return}
     if(t<12){// vem do largo empurrando o cardume para o barco: a marola de peixe anda na frente dele
-     const[X_,Z_]=o.M(1.5),D=Math.hypot(b.E[X]-X_,b.E[Z]-Z_),f=cl((D-4)/Math.max(1,D),0,1),fx=mi(X_,b.E[X],f*.75),fz=mi(Z_,b.E[Z],f*.75);guia(b,X_,Z_,D>9?3.6:2.4,.12);if(D>8)sopra(3.4);if(D<2.6)o.pt=12;else if(t>10.5)o.pt=Math.max(10.5,o.pt-dt*.93);if(t>1.5){K.ferve(fx,fz,1.7,.12+.3*sv(2,11,t),dt,0);pulo(fx,fz,1.6,dt*.8,/tainha/i)}o.av1=0}
+     const[X_,Z_]=o.M(1.5),D=Math.hypot(b.E[X]-X_,b.E[Z]-Z_),f=cl((D-4)/Math.max(1,D),0,1),fx=mi(X_,b.E[X],f*.75),fz=mi(Z_,b.E[Z],f*.75);guia(b,X_,Z_,D>9?3.6:2.4,.12,1);if(D>8)sopra(3.4);if(D<2.6)o.pt=12;else if(t>10.5)o.pt=Math.max(10.5,o.pt-dt*.93);if(t>1.5){K.ferve(fx,fz,1.7,.12+.3*sv(2,11,t),dt,0);pulo(fx,fz,1.6,dt*.8,/tainha/i)}o.av1=0}
     else if(!o.av1){o.av1=1;o.vez++;const r=Math.atan2(OFF.x-b.E[X],OFF.z-b.E[Z]);b.faz('aviso',{rumo:r,bateu:(X_,Z_)=>{o.tb=o.t;[o.mx,o.mz]=o.M();K.ouve(X_,Z_,v=>SND.tapa(K.vol(v,24)));SIN.anel(X_,Z_,4.5,2.4,1);K.gotas(X_,Z_,16,3.4);if(dBarco(b)<24)FP.oc.solta({x:X_,z:Z_,H:.1,fr:1.8,fi:.5})}})}
     else if(o.tb&&o.t-o.tb<9){// a hora: o cardume espremido entre ele e o barco
      const q=o.t-o.tb,k=sv(0,.8,q)*(1-sv(6,9,q));K.ferve(o.mx,o.mz,3,k*.85,dt,0);pulo(o.mx,o.mz,2.6,dt*k*2.4,/tainha/i)}
