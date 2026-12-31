@@ -46,7 +46,7 @@ const SAIDAS=(()=>{
  function planos(B){B.append(el('p','','<b>A saída de hoje</b><br>Se quiser, diga o que procura. Muda só de quanto em quanto tempo o mar chama.'));RITMO.INT.forEach((p,i)=>row(show(icon(['mapa','cafe','boia','onda'][i]),4),'<b>'+p.n+'</b><p>'+p.x+'</p>',S.plano==i?'Em uso':'Escolher',()=>{S.plano=i;RITMO.int=i;SND.click();save();render()},S.plano==i,S.plano==i))}
  function linha(){if(BOLETIM.P)return;row(show(icon('album'),4),'<b>Parar por hoje</b><p>Mostra como foi a pescaria. O progresso já está guardado, sempre.</p>','Ver',()=>{SND.click();save();G.modal='saida';render()})}
  function tela(B,ti){ti.textContent='A pescaria de hoje';const o=S.saida;for(const t of RITMO.resumo(o,VIDA.lugar(),kgT))B.append(el('p','',esc(t)));
-  if(o&&o.v.length){const n=o.v.map(id=>EVENTOS.POR[id]?EVENTOS.POR[id].n:ENCONTROS.POR[id]?ENCONTROS.POR[id].n:'').filter(Boolean);if(n.length)B.append(el('p','','<b>Você viu:</b> '+n.join(', ').toLowerCase()+'.'))}
+  if(o&&o.v.length){const n=o.v.map(id=>EVENTOS.POR[id]?EVENTOS.POR[id].n:ENCONTROS.POR[id]?ENCONTROS.POR[id].n:GRANDES.POR[id]?GRANDES.POR[id].n:'').filter(Boolean);if(n.length)B.append(el('p','','<b>Você viu:</b> '+n.join(', ').toLowerCase()+'.'))}
   const p=RITMO.pista(o);if(p)B.append(el('p','','<b>Para a próxima:</b> '+esc(p)));
   B.append(el('p','','Está tudo guardado. Pode fechar quando quiser: nada se perde por parar, e o mar espera do mesmo jeito.'));
   const b=(t,k,f)=>{const e=el('button',k,t);e.onclick=f;e.style.marginRight='8px';B.append(e)};b('Continuar pescando','go',()=>{SND.click();close_()});b('Voltar à tela inicial','',()=>{save();location.reload()})}
