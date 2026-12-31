@@ -5,7 +5,7 @@
 // b=BICHOS.nasce(id,{x,z,rumo,fundo,escala,macho})   x e z do MUNDO (como o SIN), rumo em radianos (0 = +z), fundo em metros. Nunca nasce em cima do barco
 // b.nada(rumo,vel,fundo)           anda sem parar nesse rumo. Também aceita {rumo,vel,fundo}
 // b.respira({cauda,fundo})         sobe, sopra, rola o dorso e desce. cauda:1 mostra a cauda antes do mergulho
-// b.salta({x,z,rumo,v,ang,giro,meio})   o salto. x e z: onde rompe. O que não vier é sorteado. Devolve false se não couber longe do barco
+// b.salta({x,z,rumo,v,ang,giro,meio,mn})   o salto. x e z: onde rompe. mn: quanto o corpo fica longe do casco, se não for o de sempre. O que não vier é sorteado. Devolve false se não couber longe do barco
 // b.faz(nome,{...})                qualquer cena. Todos: vive nada respira salta flutua lado(passa rente ao barco) gira(parado no ar, para ver)
 //   baleia: cauda nadadeira espia   golfinho: espia proa   tartaruga: sobe   manta: asas   lula: jato   pinguim: pula   ave: plana ronda mergulha decola
 // b.some()                         mergulha e vai embora.  b.tira() some na hora.  b.livre: true quando acabou o que mandaram
@@ -352,7 +352,7 @@ const BICHOS=(()=>{
  function ensaia(e,L,v,p,emp,w){const q=lanca(e,L,v,p,emp,w),r={T:0,fora:0,alto:-1e9,x0:1e9,x1:-1e9,cai:0};for(let i=0;i<1100;i++){fisica(q,1/120);const c=Math.cos(q.p),s=Math.sin(q.p);r.fora=Math.max(r.fora,1-q.dentro);r.alto=Math.max(r.alto,q.y);for(const d of[3,-5]){const x=q.x+d*L/8*c;r.x0=Math.min(r.x0,x);r.x1=Math.max(r.x1,x)}if(!r.cai&&q.vy<0&&q.ps[3]>.5&&q.t>.5)r.cai=q.t;if(1-q.dentro<.012&&q.t>.35){r.T=q.t;break}}r.p=q.p;return r}
  // sorteia um salto que caiba: o tempo certo e longe do barco
  const minSalto=L=>L>4.4?12:4;
- function plano(b,o){const e=b.e,sa=e.salto,L=b.L,bal=e.tipo=='bal',O=barco(),mn=minSalto(L);let best=null;
+ function plano(b,o){const e=b.e,sa=e.salto,L=b.L,bal=e.tipo=='bal',O=barco(),mn=o.mn||minSalto(L);let best=null;
   for(let k=0;k<60&&!best;k++){const meio=o.meio!==undefined?o.meio:Math.random()<.25,v=o.v||rd(sa.v[0],sa.v[1]),p=(o.ang||(meio&&bal?mi(sa.ang[0],sa.ang[1],rd(.7,1)):rd(sa.ang[0],sa.ang[1])))*PI/180,emp=bal?(meio?rd(-.7,1.3):rd(1.2,3.7)):rd(0,2),w=rd(-.14,.1)*(bal?(meio?-1.3:1):2.2*Math.sqrt(4/L)),r=ensaia(e,L,v,p,emp,w);if(bal&&k<55&&(r.T<3.05||r.T>(meio?3.7:3.55)||r.alto>5||(meio?r.fora>.8:r.fora<.6)))continue;best={v,p,emp,w,r,meio}}
   let x=o.x,z=o.z;if(x===undefined){const a=rumoB()+rd(-1,1),d=rd(mn+6,mn+20);x=O.x+Math.sin(a)*d;z=O.z+Math.cos(a)*d}
   const lat=L*.12+(e.peito?.6*e.peito.P[e.peito.P.length-1][0]*L:0),cabe=(x,z,h)=>{for(let i=0;i<=14;i++){const d=mi(best.r.x0,best.r.x1+(L>4.4?L*.45:0),i/14);if(doCasco(x+Math.sin(h)*d,z+Math.cos(h)*d)-(L>4.4?.9+L*.09:lat)<mn)return false}return true};

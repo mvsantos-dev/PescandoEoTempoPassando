@@ -87,3 +87,4 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Vida a bordo: a tela inicial mostra o barco e o lugar onde a pessoa parou, na luz daquela hora.
 - Tempestade livre: o número da tela é a altura do mar inteiro, vento e ondulação juntos, e o mar já começa formado. Dentro da baía chega só a parte que a ilha e os baixios deixam passar, e a tela avisa.
 - Navio passando na baía: ele só entra por uma reta de canal fundo que existe no mapa, a 55 m ou mais do barco, vindo de onde a pessoa não está olhando. Onde não há canal ele não aparece.
+- Baleia: no jogo normal nenhuma parte dela chega a menos de 12 m do casco, então o meio do corpo cai a uns 22 m. No atalho com `d` abaixo de 20 a queda é que fica a essa distância, e o corpo pode chegar a 4 m do casco. Serve para ver a onda de 1,2 m.

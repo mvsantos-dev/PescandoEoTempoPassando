@@ -4,7 +4,7 @@
 //
 // CENAS.passo(dt) física  quadro(dt) aparência  aves() aves pequenas para o desenho de cima  pega() letras para o celular (tato.js)
 // O que os outros arquivos perguntam: CENAS.vento (rajada), corrente (multiplica), fora (ondulação de tempestade), fome() e peixe(sp) (pesca), isca(x,z), alvos() e usa(a) (tecla E)
-// ?evento=jubarte-salta&d=12&regiao=mar&auge   começa direto na cena, a 12 m, já perto do auge. &hora=22 e &semente=3 também valem
+// ?evento=jubarte-salta&d=12&regiao=mar&auge   começa direto na cena, a queda a 12 m do barco (até 17, conforme o barco deriva), já perto do auge. &hora=22 e &semente=3 também valem
 const CENAS=(()=>{
  const PI=Math.PI,SOM=340,mi=(a,b,t)=>a+(b-a)*t,sv=CLIMA.sv,FALTA={};
  // metros de água de costume em cada lugar, para o diretor. Na baía de verdade vale o mapa
@@ -81,7 +81,8 @@ const CENAS=(()=>{
    if(i==1&&u>.5&&!o.bol){o.bol=1;o.morro=FP.oc.solta({tipo:3,x:o.x,z:o.z,H:0,r0:7,dura:60});ouve(o.x,o.z,d=>SND.borbulha(vol(d,24)));if(agua(o.x-OFF.x,o.z-OFF.z,3))for(let k=0;k<5;k++)depois(rnd(0,2),()=>SIN.salto(o.x+rnd(-6,6),o.z+rnd(-6,6)))}
    if(o.morro&&!o.foi){o.morro.A=Math.min(.55,o.morro.A+dt*.16);if(Math.random()<dt*14){const a=rnd(6.283),r=rnd(4.5);SIN.bolhas(o.x+Math.sin(a)*r,o.z+Math.cos(a)*r,rnd(.5,1.3),1)}if(Math.random()<dt*2)SIN.anel(o.x+rnd(-2,2),o.z+rnd(-2,2),rnd(2,4),2.4,.8)}
    // o salto começa um pouco antes do auge e o auge espera por ele
-   if(i==1&&u>.72&&!o.pulo&&b){for(let k=0;k<7&&!o.pulo;k++){const l=o.dv+k*3;o.pulo=b.salta({x:OFF.x+Math.sin(o.az)*l,z:OFF.z+Math.cos(o.az)*l})?1:0}if(!o.pulo){o.pulo=1;b.faz('cauda',{});o.sem=1}}
+   if(i==1&&u>.72&&!o.pulo&&b){for(let k=0;k<7&&!o.pulo;k++){const l=o.dv+(o.quer&&o.quer<20?0:k*3),s=Math.sin(o.az),c=Math.cos(o.az),w=k%2?-1:1;// pedido de perto (?d=12): a queda é que fica a essa distância. Ela passa de lado e o corpo pode chegar mais perto do que no jogo normal
+    o.pulo=b.salta(o.quer&&o.quer<20?{x:OFF.x+s*l-c*w*2.5,z:OFF.z+c*l+s*w*2.5,rumo:Math.atan2(c*w,-s*w),mn:Math.max(3,o.quer-9)}:{x:OFF.x+s*l,z:OFF.z+c*l})?1:0}if(!o.pulo){o.pulo=1;b.faz('cauda',{});o.sem=1}}
    doSalto(o,dt,i,u);
    if(i==4&&o.mais&&u>.12&&b&&b.livre){const m=o.mais;o.mais='';if(m=='salta'){if(!b.salta({x:o.x+rnd(8,22)*Math.sin(o.az),z:o.z+rnd(8,22)*Math.cos(o.az)}))b.respira({cauda:1})}else if(m=='respira')b.respira({cauda:1});else b.faz(m,{n:3})}},
   rompe(o,q){if(q.b!=o.b2)return;o.foi=1;if(o.morro)o.morro.t=o.morro.dura-7.9;ouve(q.x,q.z,d=>{SND.rompe(vol(d,40)*alto());if(d<70)treme('x')})},
