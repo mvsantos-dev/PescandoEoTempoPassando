@@ -253,13 +253,18 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Viagem: `travel()` passa por `ECON.segura`, que abre o painel e só cobra na escolha. Só vale com uma janela aberta e fora de `G.prova`. A cobrança, as horas e o lugar novo entram juntos no save, na chegada (`navega`): no escuro da viagem (`G.st` em `trip`) `save()` não grava. O consumo menor é no cruzeiro. Sem dinheiro, volta fiado (`S.fiado`, sem juros, com teto por barco; barco menor nunca apaga a dívida do maior) ou vai de bote. Ninguém pode ficar preso.
 - Barco a motor que anda sozinho: `ECON.motor()` cobra os metros de `NAV.andou`, se existir.
 - `S.pontos` só tem o que a pessoa marcou. O jogo nunca aponta peixe, e o motivo da loja (`ECON.motivo`) só fala do que ela viveu, um item por vez.
-- Bicho grande paga por distância e calma (`ECON.avista`). Quem anda atrás dele não recebe. No visor, cada bicho que passa paga uma foto só. O peixe dourado (`sh`) paga cheio e fica fora da cotação.
+- Peixe que tinha escapado e volta à mão rende um registro (`ECON.recaptura`), de valor fixo e que cai com a repetição. O que a pessoa soltou não conta. Os quatro caminhos ficam a até 30% da média também para o iniciante e o experiente, e o teste confere.
+- Nada rende sem alguém jogando: `ECON.presenca` guarda a última vez que a pessoa mexeu na vista, na vara ou no barco, e depois de 3 minutos parada o que passa não paga.
+- Bicho grande paga por distância e calma (`ECON.avista`). Quem anda atrás dele não recebe. No visor, cada bicho que passa paga uma foto só. A foto boa é a do momento em que o bicho para e se vira para a luz (`MOM` em `coleta.js`); de relance rende quase nada. O peixe dourado (`sh`) paga cheio e fica fora da cotação.
 - `testes/economia.js` usa as contas do jogo: carrega os arquivos que rodam no node e lê do texto de `jogo.js` e `encontros.js` o preço, o nível e os contratos. Estimados ali são só os tempos e as habilidades. O relógio do jogo para com janela aberta: na simulação, use `parado`.
 - Nada de cota diária, prêmio por voltar no dia seguinte ou contador do mundo real.
 
 ## Covo, catação e visor
 - `S.covo` é um só. O que entra sai de `COLETA.conteudo(covo, agora)`, que depende só da semente e do tempo: abrir duas vezes dá o mesmo bicho. `S.pote` guarda o que já subiu e ainda não foi escolhido; se o jogo fechar ali, vai para o balde.
-- O bicho do covo vale menos que o de vara e nunca mais do que se paga no lugar (`COLETA.valor`): ele trabalha sozinho.
+- O bicho do covo vale menos que o de vara e nunca mais do que se paga no lugar (`COLETA.valor`): ele trabalha sozinho. Também nunca passa de `TETO` de um peixe médio dali.
+- `TOCA` diz quem mais entra no covo em cada lugar, além da tabela de `especies.js`, e `DEDIA` quanto cada um anda de dia. Todo lugar onde a corda chega precisa render num dia claro: `testes/coleta.js` confere.
+- Fora da baía a fundura do covo e do visor é a do cenário (`CENARIO.fundo`): perto da ilha a corda curta alcança.
+- As mãos na corda (`puxando`) seguem `veio(o)`: cada puxão traz `PASSO` metros em `PUXO` segundos, e o covo e o rolo saem dessa mesma conta. A vara desce por `NAMAO.baixa` e a pessoa vai à borda por `PESCA.Q`.
 - Enquanto puxa ou cata, `G.st` é `covo`. `reset()` interrompe e o covo continua na água.
 - Cacho de ostra: fica numa pedra fora da margem, porque com a maré baixa o barco encalha antes da raiz. `S.cata` guarda quanto já se tirou de cada um em 24 h do jogo.
 - Bicho de `observar` só se conhece pelo visor (ou pela câmera no cabo, com o anzol profundo). Olhar por 1 segundo já vale; a foto não exige pontaria.
