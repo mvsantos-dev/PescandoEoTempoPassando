@@ -100,9 +100,9 @@ const CENAS=(()=>{
   cai(o,q){if(q.b==o.b2&&q.parte!='cabeça')o.caiu=1;if(o.sem)o.caiu=1}});
  // o auge só começa quando o bicho rompe a água, e só acaba quando ele cai
  const doSalto=(o,dt,i,u)=>{if(o.pulo)o.ts=(o.ts||0)+dt;o.segura=o.ts<18&&(i==1&&u>.9&&!o.foi&&!o.sem||i==2&&u>.8&&!o.caiu)};
- // Passa ao lado soprando, fica de cabeça para baixo e bate a cauda. O rumo é o de quem se afasta: a parte de baixo da cauda, branca, fica de frente para o barco, e a pancada cai do lado de cá
- cena('jubarte-bate-cauda',{ini(o){chama(o,JUBA)},f:[o=>{if(!perto(o,14,19,.45,10,0,1.4))return;const h=o.h=o.az+PI/2*(rnd()<.5?1:-1),l=34;o.a=bicho(o,JUBA,{x:o.x-Math.sin(h)*l,z:o.z-Math.cos(h)*l,rumo:h,fundo:5});o.a.respira({rumo:h})},null,null,null,o=>{if(o.a.livre)o.a.respira({cauda:1})}],
-  p(o,dt,i){const a=o.a;if(!a)return;if(!o.m){const l=(a.E[0]-o.x)*Math.sin(o.h)+(a.E[2]-o.z)*Math.cos(o.h);if(i==2||i&&l>-7){o.m=1;a.faz('cauda',{n:5,rumo:rumo(a.E[0],a.E[2])+rnd(-.3,.3)})}else if(a.livre)a.nada(o.h,2.1,4)}else if(i==3&&a.livre&&!o.fim3){o.fim3=1;a.respira({cauda:1})}},
+ // Passa ao lado soprando, fica de cabeça para baixo e bate a cauda. O rumo é o de quem se afasta: a cauda fica aberta de frente para o barco, e a pancada cai do lado de cá
+ cena('jubarte-bate-cauda',{ini(o){chama(o,JUBA)},f:[o=>{if(!perto(o,13,17,.75,10,0,1.4,6))return;const h=o.h=o.az+PI/2*(rnd()<.5?1:-1),l=34;o.a=bicho(o,JUBA,{x:o.x-Math.sin(h)*l,z:o.z-Math.cos(h)*l,rumo:h,fundo:5});o.a.respira({rumo:h})},null,null,null,o=>{if(o.a.livre)o.a.respira({cauda:1})}],
+  p(o,dt,i){const a=o.a;if(!a)return;if(!o.m){const l=(a.E[0]-o.x)*Math.sin(o.h)+(a.E[2]-o.z)*Math.cos(o.h);if(i==2||i&&l>-7){o.m=1;a.faz('cauda',{n:5,rumo:rumo(a.E[0],a.E[2])+rnd(-.22,.22)})}else if(a.livre)a.nada(o.h,2.1,4)}else if(i==3&&a.livre&&!o.fim3){o.fim3=1;a.respira({cauda:1})}},
   // a cauda abre um buraco na água e ela volta em leque, mais alta que o bicho
   cai(o,q){if(q.b!=o.a||q.parte!='cauda')return;const g=BICHOS._.fer.gota;for(let k=0;k<46;k++){const a=rnd(6.283),r=rnd(1.4,4.6),v=rnd(6,11);g(k%3?2:1,q.x+Math.sin(a)*r*.5,.2,q.z+Math.cos(a)*r*.5,Math.sin(a)*r,v,Math.cos(a)*r,rnd(1.2,2.1),rnd(.3,.7),rnd(1.2,2.8))}for(let k=0;k<5;k++)SIN.espuma(q.x+rnd(-3,3),q.z+rnd(-3,3),rnd(1.2,2.4),rnd(6,10),.9)}});
  cena('borrifo-de-cachalote',{ini(o){chama(o,'physeter-macrocephalus')},f:[o=>{if(!frente(o,45,95,.55,30))return;o.a=bicho(o,'physeter-macrocephalus',{x:o.x,z:o.z,rumo:rumo(o.x,o.z)+PI/2+rnd(-.4,.4),fundo:4});o.a.respira({})}],p(o,dt,i){if(o.a&&o.a.livre&&!o.fundo){o.pa=(o.pa||rnd(3,6))-dt;if(o.pa<0){o.pa=rnd(4,8);if(i>2){o.fundo=1;o.a.respira({cauda:1})}else o.a.respira({})}}}});
@@ -111,7 +111,7 @@ const CENAS=(()=>{
    o=>{const q={e:o.e,id:o.id,gr:o.gr},s=o.e.s,h=o.h;if(!perto(q,13,18,.5,12,0,1))return;const l=2.2*(s[1]+s[2]*.4);for(const[e,a,f]of[[1,0,0],[.5,5,5]]){const b=bicho(o,JUBA,{x:q.x-Math.sin(h)*(l+f)+Math.sin(q.az)*a,z:q.z-Math.cos(h)*(l+f)+Math.cos(q.az)*a,rumo:h,fundo:5,escala:e});b.nada(h,2.2,4);o.l.push({b,t:a?3:6,v:a?[5,8]:[6,9],q:a?0:q,m:!a})}}],
   p(o,dt){for(const q of o.l||[]){const b=q.b;q.t-=dt;if(b.livre===false&&b.nome!='nada')continue;const l=q.q?(b.E[0]-q.q.x)*Math.sin(o.h)+(b.E[2]-q.q.z)*Math.cos(o.h):0;
    // no ponto mais perto ela sempre sobe para respirar
-   if(q.q&&!q.f&&l>-15){q.f=1;q.t=-1}if(q.t<0){q.t=rnd(...q.v);b.respira({rumo:o.h,vel:2.2,cauda:q.m&&l>26&&!q.c?q.c=1:0})}else if(b.livre)b.nada(o.h,2.2,q.q||q.m===false?3.4:6)}}});
+   if(q.q&&!q.f&&l>-15){q.f=1;q.t=-1}if(q.t<0){q.t=rnd(...q.v);b.respira({rumo:o.h,vel:2.2,cauda:q.q?(q.m&&l>26&&!q.c?q.c=1:0):q.m===undefined&&rnd()<.4?1:0})}else if(b.livre)b.nada(o.h,2.2,q.q||q.m===false?3.4:6)}}});
  cena('orcas-cacando-cardume',{ini(o){chama(o,'orcinus-orca')},
   f:[o=>{if(!frente(o,42,75,.45,8,10))return;o.g=bando(o,'orcinus-orca',5,{x:o.x+Math.sin(o.az)*45,z:o.z+Math.cos(o.az)*45,rumo:o.az+PI,fundo:3});o.g.faz('respira',{rumo:o.az+PI})},
    o=>{o.av=aves(o,7,o.x,o.z,{r:9,alt:11})},o=>{o.av.merg=.14}],
@@ -312,7 +312,7 @@ const CENAS=(()=>{
   usa(o){o.pego=1;o.c.forEach(c=>c.vai=2);SND.agua(1);SND.grab();VIDA.ganha(6);toast('Você tirou a rede do mar. Fama +6 e '+fmt(ECON.ajuda(30))+' moedas pela rede.','hot');D.pula(o.e,4)}});
  cena('destroco-flutuante',{f:[o=>{if(!frente(o,10,22,.55,1))return;o.k=coisa(o,'toras',o.x,o.z,{e:rnd(.8,1.3)})}],p(o,dt,i){if(o.k&&Math.random()<dt*.5){const a=rnd(6.283);SIN.anel(o.k.x+Math.sin(a)*2.4,o.k.z+Math.cos(a)*2.4,.7,1.5,.7);if(rnd()<.12)SIN.salto(o.k.x+rnd(-3,3),o.k.z+rnd(-3,3))}}});
  // Boia inclinado: uma ponta para fora, com as portas, a ferrugem e a craca de meses no mar; a outra ponta some debaixo da água, e é aí que mora o perigo
- cena('conteiner-a-deriva',{f:[o=>{if(!perto(o,10,15,.4,3,6,.8))return;const v=semVir(deriva(.5),o.x,o.z);o.k=coisa(o,'conteiner',o.x,o.z,{...v,g:o.az+PI+rnd(.45,.8)*(rnd()<.5?1:-1),y:-.62,vg:rnd(-.006,.006),tomba:rnd(.12,.2)*(rnd()<.5?1:-1),pe:.2});o.f=rnd(6);o.n=0}],
+ cena('conteiner-a-deriva',{f:[o=>{if(!perto(o,...(S.boat>2?[15,19]:[10,14]),.4,3,6,.8))return;const v=semVir(deriva(.5),o.x,o.z);o.k=coisa(o,'conteiner',o.x,o.z,{...v,g:o.az+PI+rnd(.45,.8)*(rnd()<.5?1:-1),y:-.62,vg:rnd(-.006,.006),tomba:rnd(.12,.2)*(rnd()<.5?1:-1),pe:.2});o.f=rnd(6);o.n=0}],
   // o ar preso dentro faz ele subir e descer devagar, e a onda lava o teto
   p(o,dt){const k=o.k;if(!k)return;const w=.95;k.pe=.2+.045*Math.sin(o.t*w+o.f);k.y=-.62+.14*Math.sin(o.t*w*.8+o.f+1);if(Math.random()<dt*.22)ouve(k.x,k.z,d=>SND.metal(vol(d,22)));
    if((o.n-=dt)<0){o.n=rnd(.25,.6);const s=Math.sin(k.g),c=Math.cos(k.g),u=rnd(-3,4.6),l=(rnd()<.5?1:-1)*1.35,x=k.x+s*u+c*l,z=k.z+c*u-s*l;SIN.espuma(x,z,rnd(.4,.9),rnd(1.6,3),.8);if(rnd()<.35)gotas(x,z,4,1.5);if(rnd()<.25)SIN.anel(x,z,1.2,1.8,.6)}}});
