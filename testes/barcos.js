@@ -1,5 +1,5 @@
 // A ficha de cada barco (BOATS[i].f, em dados.js) contra os números que o jogo usava quando cada arquivo comparava o número do barco.
-// node testes/barcos.js   (2 s). Rode sempre que mudar a ficha, B3 ou as medidas do casco.
+// node testes/barcos.js   (2 s). Rode sempre que mudar a ficha, B3 ou as medidas do casco, e ao juntar arquivo novo: ele acusa quem voltou a comparar S.boat com número.
 // testes/barcos-ouro.json foi lido do código de antes da ficha existir e não se grava de novo: mudou de propósito um número de um dos cinco barcos, troque-o lá também.
 // O ouro vazio (null) é número que o jogo nunca lia naquele barco: ali vale qualquer um.
 const fs=require('fs'),D=__dirname+'/../',OURO=__dirname+'/barcos-ouro.json',le=f=>fs.readFileSync(D+f,'utf8').replace(/^if\(typeof module.*$/m,'');
@@ -34,4 +34,13 @@ const posicoes=(f,n)=>{const t=le(f),m=t.match(new RegExp('\\b'+n+'=\\['));if(!m
 {const e=[];for(const b of TODOS){const m=boatMesh(b);if(m.length<12*900||[...m].some(v=>!isFinite(v)))e.push('malha '+b);const c=CASCO.novo(B3[b],b,hbf,shf);if(!(c.T>0&&isFinite(c.m0+c.I4+c.I5+c.I6)))e.push('casco '+b)}ok('malha e casco sem número quebrado',!e.length,e.join(', '))}
 {let e='';const F=new Function('document',le('arte.js')+'\n'+le('barcos.js')+'\nreturn boatSprite'),tela=()=>({width:1,height:1,getContext:()=>new Proxy({},{get:(o,k)=>k in o?o[k]:()=>new Proxy({},{get:()=>()=>{}}),set:(o,k,v)=>{if(/undefined|NaN/.test(v))throw Error(k+'='+v);return true}}),toDataURL:()=>''});try{const f=F({createElement:tela});for(const b of TODOS){const q=f(b,'#3a6f8a');if(!q)e+=' '+b}}catch(x){e=x.message}ok('desenho de lado de todo barco',!e,e)}
 
+// ---------- Ninguém compara o número do barco ----------
+// Fica por número o que é um objeto de um barco só: [arquivo, trecho, quantas vezes]
+const FICA=[['baleias.js','S.boat==3',1,'o mastro da traineira tapa a vista'],['jogo.js','S.boat==3',2,'cozinha e janelas da vista de lado'],['jogo.js','S.boat==4',1,'janelas do navio'],['bordo.js','S.boat==4',4,'ponte do navio e cabos do guincho'],['namao.js','S.boat==2',1,'console da lancha, onde o peixe grande apoia']];;
+// V: o barco de alguém (S.boat, s.boat, c.boat), menos e.boat, que é o que um lugar pede. Comparado com número, usado como sim ou não, índice de lista solta ou parcela de conta
+{const V='(?<![\\w.])(?!e\\.)[A-Za-z_]+\\.boat\\b',RE=new RegExp([V+'\\s*(?:[<>]=?|[=!]==?)\\s*[\\d.]','[\\d.]\\s*(?:[<>]=?|[=!]==?)\\s*'+V,V+'\\s*\\?(?![.?])','!'+V,'(?<![=!<>]\\s*)'+V+'\\s*(?:&&|\\|\\|)','(?:&&|\\|\\||\\bif\\()'+V+'\\)','\\]\\s*\\['+V+'\\]',V+'\\s*(?:[*/-]|\\+\\s*[\\d.(])','[*/]\\s*'+V,'(?:max|min|clamp)\\('+V].join('|'),'g');
+ const conta={},mais=[];for(const f of fs.readdirSync(D).filter(f=>/\.js$/.test(f)))le(f).split('\n').forEach((l,n)=>{for(const m of l.matchAll(RE)){const r=FICA.find(q=>q[0]==f&&m[0].replace(/\s/g,'')==q[1]);if(r&&(conta[f+r[1]]=(conta[f+r[1]]||0)+1)<=r[2])continue;mais.push(f+':'+(n+1)+' '+l.slice(Math.max(0,m.index-12),m.index+m[0].length+10))}});
+ // o mesmo com apelido: const b=S.boat e, até o fim daquela função, b>2. Fica por número, em bordo.js, a ponte do navio (b==4) e a planta de cada barco (i==)
+ for(const f of fs.readdirSync(D).filter(f=>/\.js$/.test(f)))le(f).split('\n').forEach((l,n,T)=>{for(const m of l.matchAll(/(?<![\w.])(\w+)=S\.boat[,;]/g)){let k=n,t=l.slice(m.index);do{const q=t.match(new RegExp('(?<![\\w.])'+m[1]+'\\s*(?:[<>]=?|[=!]==?)\\s*\\d'));if(q&&!(f=='bordo.js'&&/^(?:i==|b==4)/.test(q[0])))mais.push(f+':'+(k+1)+' '+t.slice(Math.max(0,q.index-20),q.index+16));t=T[++k]||'}'}while(!/^ ?(?:function|const|let|cena|\/\/|\}|$)/.test(t))}});
+ ok('nenhum arquivo compara o número do barco (fora '+FICA.reduce((a,q)=>a+q[2],0)+' objetos de um barco só)',!mais.length,mais.slice(0,40).join('\n        '))}
 console.log(ruim?ruim+' com erro':'tudo certo');process.exit(ruim?1:0);
