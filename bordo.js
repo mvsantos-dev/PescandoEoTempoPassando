@@ -413,7 +413,7 @@ const BORDO=(()=>{
  function conforto(){const i=nivel(S);row(show(icon('onda'),4),'<b>Conforto: '+(i<0?'do seu jeito':NIVEL[i][0])+'</b><p>'+(i<0?'Você mudou os ajustes um por um. O botão volta aos três níveis.':NIVEL[i][4])+'</p>',i<0?'Usar '+NIVEL[1][0]:'Mudar',()=>{confere(S,i<0?1:(i+1)%3);SND.click();save();render()})}
  const comecaTela=()=>{Object.assign(SND.tijolo.FAZ,{frita:g=>{SND.tijolo.rui('highpass',3600,.6).connect(g);return(k,t)=>k*.075*(.55+.45*Math.abs(Math.sin(t*37)*Math.sin(t*23.3)))}})};
 
- return{FAO,pede,CABE,PRECO,doAr,doMar,esfria,gelo,caixa,custo,poeGelo,desvio,empurra,massa,TODAS,PEQ,NOMES,LUG,casa,lugar,poe,prende,tem,fotoP,conserta,nova,POSTOS,PAREDE,naParede,livre,caminho,rota,dura,compr,noCaminho,NIVEL,nivel,confere,RIT,TAREFAS,FALAS,fala,ateHora,
+ return{maos:cena_,FAO,pede,CABE,PRECO,doAr,doMar,esfria,gelo,caixa,custo,poeGelo,desvio,empurra,massa,TODAS,PEQ,NOMES,LUG,casa,lugar,poe,prende,tem,fotoP,conserta,nova,POSTOS,PAREDE,naParede,livre,caminho,rota,dura,compr,noCaminho,NIVEL,nivel,confere,RIT,TAREFAS,FALAS,fala,ateHora,
   // tela
   passo,quadro,soma,olho,troca,mao,capa,aperta,acelera,alvos,marca,foco,tapado,janela,usa,desenha,painel,mapa,telaGelo,conforto,ACT,vai,comeca,para,dorme,abre,desenhaFoto,comecaTela,
   postos:b=>POSTOS[b].map((p,i)=>({...p,i,olho:[p.p[0],B3[b].eye[1]-piso(B3[b],B3[b].eye[2])+(p.y===undefined?piso(B3[b],p.p[1]):p.y),p.p[1]]})),

@@ -304,7 +304,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  function vara(){const n=ROD.p.length-1,k=S.trem===undefined?1:S.trem,d=ROD.p.map((p,i)=>V.sub(p,V.add(ROD.P,ROD.D,ROD.L*i/n)));if(!liso||liso.length!=d.length||V.len(V.sub(liso[n],d[n]))>.8)liso=d.map(p=>p.slice());const m=1-Math.exp(-dq/.13);for(let i=0;i<=n;i++)for(let j=0;j<3;j++)liso[i][j]+=(d[i][j]-liso[i][j])*m;
   if(k<1)ROD.p=ROD.p.map((p,i)=>p.map((v,j)=>v+(liso[i][j]-d[i][j])*(1-k)));if(vb.t<.7&&k){const s=mv(C,[.5,.87,0]),a=vb.f*k*Math.exp(-vb.t*7)*Math.sin(vb.t*vb.w);ROD.P=V.add(ROD.P,s,a*.004);ROD.p=ROD.p.map((p,i)=>V.add(p,s,a*(.004+.055*(i/n)**2)))}}
  // Física, sempre de 1/120 em 1/120 de segundo, não importa quantos quadros a tela faz
- function passo(dt){if(!ok)return;NAV.step(dt);BORDO.passo(dt);if(oc.anda(dt))mar();ondula(dt);stepWind(dt);motion(dt);if(qa)caindo(dt);BICHOS.passo(dt);COLOSSO3D.passo(dt);CENAS.passo(dt);ENCONTROS.passo(dt);MISTERIO.passo(dt);GRANDES.passo(dt);G.relogio===undefined||BOLETIM.passo(dt);COISAS.passo(dt);
+ function passo(dt){if(!ok)return;NAV.step(dt);BORDO.passo(dt);if(oc.anda(dt))mar();ondula(dt);stepWind(dt);motion(dt);if(qa)caindo(dt);BICHOS.passo(dt);COLOSSO3D.passo(dt);CENAS.passo(dt);ENCONTROS.passo(dt);MISTERIO.passo(dt);GRANDES.passo(dt);COLOSSO.anda(dt);G.relogio===undefined||BOLETIM.passo(dt);COISAS.passo(dt);
   look.y+=(look.base+look.ty-look.y)*Math.min(1,dt*7);look.p+=(look.tp-look.p)*Math.min(1,dt*7);pose();const b=B3[S.boat];
   LOOSE.step(dt,st.r,st.p);FLOATS.step(dt);
   // mão, vara e linha
@@ -413,7 +413,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(!G.remoto)for(const o of FLOATS.list){const w=agua(o.x,o.z),h=w.y,sx=w.ix,sz=w.iz;let m=mul(mul(rx(sz),rz(sx>0?-Math.atan(sx):Math.atan(-sx))),ry(o.a));if(o.k=='barril'||o.k=='garrafa')m=mul(m,rz(1.45+Math.sin(G.t*1.1+o.a)*.12));o.y=h;dm(o.k,m,[o.x,h+(o.k=='garrafa'?.01:.04),o.z])}
   const fer={vao:vm,pinta:(i,m,o,x)=>peca(U,i,m,o,x),
    // mais uma peça igual à que acabou de sair por pinta: só muda o lugar. Dezenas de pedaços de corda ficam baratos na TV
-   outra:(i,m,o)=>{PC.Rb=m;PC.bp=o;set(P.boat,PC);gl.bindVertexArray(i.v);gl.drawArrays(gl.TRIANGLES,0,i.n)},mul,ry,rx,rz,Rb};LUGAR.desenha(fer);NAV.desenha(fer);SONAR.desenha(fer);COISAS.desenha(fer);COLETA.desenha(fer,U);BORDO.desenha(fer,U);BICHOS.ar(FP.ctx,U);NEVOA.desenha(FP.ctx,U);if(!G.remoto)NAMAO.desenha(fer,U,1);
+   outra:(i,m,o)=>{PC.Rb=m;PC.bp=o;set(P.boat,PC);gl.bindVertexArray(i.v);gl.drawArrays(gl.TRIANGLES,0,i.n)},mul,ry,rx,rz,Rb};LUGAR.desenha(fer);NAV.desenha(fer);SONAR.desenha(fer);COISAS.desenha(fer);COLETA.desenha(fer,U);BORDO.desenha(fer,U);COLOSSO.desenha(fer,U);BICHOS.ar(FP.ctx,U);NEVOA.desenha(FP.ctx,U);if(!G.remoto)NAMAO.desenha(fer,U,1);
   rodMesh();if(!G.remoto){if(NAV.e<.5&&BORDO.sup<.5)gl.clear(gl.DEPTH_BUFFER_BIT);if(NAMAO.baixa<.95&&!BORDO.some)peca(U,{v:rodV.v,n:rodN},[1,0,0,0,1,0,0,0,1],[0,0,0]);if(NAMAO.on)NAMAO.desenha(fer,U,0)}gl.bindVertexArray(null);
   fg.drawImage(cv,0,0);const og=g;g=fg;overlay(lu,un,lp);g=og;q.js+=performance.now()-comeco}
  // ---------- Espelho da água ----------

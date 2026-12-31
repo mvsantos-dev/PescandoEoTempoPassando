@@ -322,7 +322,7 @@ const CENAS=(()=>{
   agora(id){if(!liga())return null;const o=comeca(D.nova(EVENTOS.POR[id],{...contexto()}));return o&&o.nao?null:o},
   chama(id,q={}){pedido=id;pede={d:q.d||0,auge:q.auge};espera=0},visite(id,q={}){C._prox=id;pede.v=q.d||0;vT=0;espera=0},
   // para o desenho de cima: aves pequenas e peixes-voadores
-  aves(){const l=[];for(const g of passaros)for(const b of g.l)if(b.m!=2)l.push({x:b.x-OFF.x,y:b.y,z:b.z-OFF.z,f:Math.sin(b.f),fe:b.m==1,asa:g.asa,cor:g.cor,ponta:g.ponta});return l},voadores(){const l=[];for(const o of V)if(o.q.peixes)for(const f of o.q.peixes(o)||[])l.push({x:f.x-OFF.x,y:f.y,z:f.z-OFF.z,h:f.h,f:f.f+f.t*9});return l},
+  aves(){const l=[];for(const g of passaros)for(const b of g.l)if(b.m!=2)l.push({x:b.x-OFF.x,y:b.y,z:b.z-OFF.z,f:Math.sin(b.f),fe:b.m==1,asa:g.asa,cor:g.cor,ponta:g.ponta});for(const o of V)if(o.q.pousos)l.push(...o.q.pousos(o));return l},voadores(){const l=[];for(const o of V)if(o.q.peixes)for(const f of o.q.peixes(o)||[])l.push({x:f.x-OFF.x,y:f.y,z:f.z-OFF.z,h:f.h,f:f.f+f.t*9});return l},
   // quanto o lugar inteiro morde mais ou menos, e quanto cada espécie pesa no sorteio
   fome(){if(!D)return 1;let k=1;for(const e of D.ativos){const p=e.d.pesca;k*=Array.isArray(p.k)?p.k[e.i]:p.k}return clamp(k,.05,1.9)},peixe:sp=>{let k=1;if(D)for(const e of D.ativos){const p=e.d.pesca;if(p.so&&e.i<4&&p.so(sp))k*=1+(p.x-1)*[.35,.7,1,.6][e.i]}return k},
   // perto do cardume morde mais; na alga e na rede a isca enrosca. x e z a partir do barco

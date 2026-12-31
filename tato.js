@@ -33,6 +33,8 @@ const TATO=(()=>{
   O(){treme([90,50,130,50,170,60,130]);soco(70,52,1.2,.7*som,0,'triangle',.4);sopro(420,180,1.2,.4,.1,.8,.5)}, // a onda levanta o barco
   q(){treme([260]);estalo(3200,1);soco(320,50,.28,.9,.02)},                                           // perdeu o peixe
   v(){treme([50,60,50,60,180]);[392,523,659].forEach((f,i)=>soco(f,f,.16,.5,i*.11))},                // pegou
+  U(){treme([20,180,30,150,40,120,60,90,80]);soco(60,90,3,.55*som,0,'triangle',2.2)},                 // o mar ergue o barco e não para: cada vez mais junto
+  z(){treme([1,300,260,60,140]);soco(90,30,1,.9,.3,'sine',.25)},                                       // a água some: um nada, e o corpo cai
   // ---------- Pesca nova: cada bicho bate de um jeito ----------
   t(){treme([16]);const v=varia(.12);soco(235*v,150*v,.035,.6);estalo(2300*v,.28)},                    // corvina: batidinha seca
   P(){treme([190]);soco(175,46,.26,1);soco(92,48,.2,.8,.015);estalo(1500,.8)},                        // robalo: uma pancada só
