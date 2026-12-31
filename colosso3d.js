@@ -4,7 +4,7 @@
 // COLOSSO3D.chama()                 prepara malhas, peles e shaders, um pedaço por quadro. Chame uns segundos antes. COLOSSO3D.pronto: já dá para mostrar
 //
 // n=COLOSSO3D.nasce({x,z,fundo,rumo,escala})   corpo inteiro. x e z do MUNDO; escala 1 é a neta, COLOSSO3D.AVO é a avó
-//   n.nada({rumo,vel,fundo})        nada de lado, manto na frente          n.sobe({x,z,fundo,t})    sobe na vertical, de braços para baixo, até esse fundo
+//   n.nada({rumo,vel,fundo})        nada de lado, manto na frente          n.sobe({x,z,fundo,t,segue})  sobe na vertical, de braços para baixo, até esse fundo; segue:1 acompanha o barco à deriva
 //   n.passa({rumo,vel,fundo,desvio})  passa deitada por baixo do barco     n.mostra({lado,dist,z,fundo,t})  encosta um olho na flor d'água, ao lado do barco
 //   n.salta({x,z,rumo,v,ang})       sai inteira da água e cai              n.leque({fundo,t})       boca para cima, braços abertos embaixo do barco
 //   n.afunda({vel})                 desce e some                           n.fica({...})            parada numa pose qualquer (x,y,z,h,p,r)
@@ -154,21 +154,21 @@ const COLOSSO3D=(()=>{
  let NT=[];const LIM=10,OLHO=[.475,.03,.02];
  function nasce(q={}){const O=OF(),n=pele({k:'corpo',num:num++,meio:.36,esc:q.escala||1,E:new Float64Array(NE),A:new Float64Array(NE),v:[0,0,0],alvo:{abre:.04,enrola:0,onda:1,tent:.75,palpebra:1,pupila:.35},po:null,M:new Float64Array(9),MF:new Float32Array(9),pos:new Float64Array(3),L:[],WP:new Float32Array(160),ag:[0,0,0],oh:new Float32Array(4),T:0,olhar:null,fim:0,lisa:0,modo:'nada',livre:true,sac:0,aoRomper(){},aoCair(){}});
   for(let i=0;i<LIM;i++)n.L.push({P:new Float32Array(GH*4),B:new Float32Array(GH*4),b0:[0,0,0],t:i>7?1:0});const E=n.E;E[X]=q.x===undefined?O.x+40:q.x;E[Z]=q.z===undefined?O.z+40:q.z;E[Y]=-(q.fundo===undefined?20:q.fundo);E[H]=q.rumo||0;E[AB]=.04;E[ON]=1;E[TE]=.75;E[PL]=1;E[PU]=.35;n.A.set(E);
-  const vai=(m,o,f)=>{n.modo=m;n.o=o;n.T=0;n.f=f;n.livre=false;return n};
+  const vai=(m,o,f)=>{n.modo=m;n.o=o;n.T=0;n.sx=n.sz=0;n.qx=n.qz=undefined;n.f=f;n.livre=false;return n};
   // onde está cada olho, no mundo. 0: o de +x (esquerdo de quem nada), 1: o outro. n.lo: o que ficou para cima em mostra()
   n.olho=l=>{const M=n.M,x=(l?-1:1)*(OLHO[0]+.07)*n.esc,y=OLHO[1]*n.esc,z=OLHO[2]*n.esc;giro(E[H],E[P_],E[R_],M);return[E[X]+M[0]*x+M[3]*y+M[6]*z,E[Y]+M[1]*x+M[4]*y+M[7]*z,E[Z]+M[2]*x+M[5]*y+M[8]*z]};
   n.pose=o=>{Object.assign(n.alvo,o);return n};n.olha=p=>{n.olhar=p;return n};n.tira=()=>{n.fim=1};
   n.nada=(o={})=>vai('nada',o,dt=>{anda(n,dt,o.rumo===undefined?E[H]:o.rumo,o.vel===undefined?1.6:o.vel,o.fundo===undefined?-E[Y]:o.fundo);n.livre=true});
   n.passa=(o={})=>{const h=o.rumo===undefined?rumoB()+.7:o.rumo,v=o.vel||1.3,f=o.fundo||5+calado(),lo=o.longe||MED.total*n.esc*.55+9,de=o.desvio||0,O=OF();poeE(n,O.x-Math.sin(h)*lo+Math.cos(h)*de,-f,O.z-Math.cos(h)*lo-Math.sin(h)*de,h,0,o.rola||0);n.alvo.abre=.05;let ux=O.x,uz=O.z,vl=0,va=0;return vai('passa',o,dt=>{const Q=OF(),dx=Q.x-E[X],dz=Q.z-E[Z],s=Math.sin(h),c=Math.cos(h),al=dx*s+dz*c,la=dx*c-dz*s+de;vl+=(cl(((Q.x-ux)*c-(Q.z-uz)*s)/dt,-3,3)-vl)*dt;va+=(cl(((Q.x-ux)*s+(Q.z-uz)*c)/dt,-1,3)-va)*dt;ux=Q.x;uz=Q.z;anda(n,dt,al>0?h+cl(Math.atan2(la,al*.6+3)+vl/(v+va),-.8,.8):h,v+va,f);if(-al>lo*1.35)n.livre=true})// o barco deriva: ela corrige o rumo até passar por baixo
  };
-  n.sobe=(o={})=>{const f=o.fundo===undefined?3:o.fundo,x=o.x===undefined?E[X]:o.x,z=o.z===undefined?E[Z]:o.z,T=o.t||9,y0=o.de?-o.de:E[Y],h=E[H];poeE(n,x,y0,z,h,PI/2*.98,E[R_]);n.alvo.abre=.12;return vai('sobe',o,dt=>{const u=sv(0,1,n.T/T);leva(n,dt,x,mi(y0,-f,u),z,h+n.T*.05,PI/2*.98,E[R_],1.6);if(n.T>T)n.livre=true})};
+  n.sobe=(o={})=>{const f=o.fundo===undefined?3:o.fundo,x=o.x===undefined?E[X]:o.x,z=o.z===undefined?E[Z]:o.z,T=o.t||9,y0=o.de?-o.de:E[Y],h=E[H];poeE(n,x,y0,z,h,PI/2*.98,E[R_]);n.alvo.abre=.12;return vai('sobe',o,dt=>{const u=sv(0,1,n.T/T);junto(n,o.segue?1:0);leva(n,dt,x+n.sx,mi(y0,-f,u),z+n.sz,h+n.T*.05,PI/2*.98,E[R_],1.6);if(n.T>T)n.livre=true})};
   // um olho na flor d'água, ao lado do barco. O corpo fica deitado ao longo do casco, virado para o olho apontar para cima e para dentro
   n.mostra=(o={})=>{const l=o.lado||1,i=typeof S=='object'?S.boat:BC.i,di=o.dist||(i>3?4:2.2),f=o.fundo||1.5,z=o.z||0,rl=o.rola===undefined?1.02:o.rola,fr=o.frente||1,T=o.t||5,tmp=new Float64Array(3),M=new Float64Array(9);n.alvo.abre=.07;
    // lado do corpo que fica para cima: o olho de +x se fr*l é negativo
    const el=fr*l>0?-1:1,mira=()=>{const h=rumoB()+(fr>0?0:PI),r=el*rl,p=o.p===undefined?.1:o.p;giro(h,p,r,M);const xb=l*(larg(z)+di),e=el*OLHO[0]*n.esc,x=xb*Math.cos(rumoB())+z*Math.sin(rumoB()),zz=z*Math.cos(rumoB())-xb*Math.sin(rumoB()),O=OF();tmp[0]=O.x+x-M[0]*e;tmp[1]=agua(O.x+x,O.z+zz).y-f-M[1]*e;tmp[2]=O.z+zz-M[2]*e;n.eh=h;n.ep=p;n.er=r};n.lo=el>0?0:1;
    if(o.ja||n.E[Y]<-40){mira();poeE(n,tmp[0],tmp[1]-(o.ja?0:6),tmp[2],n.eh,n.ep,n.er)}else{mira();const g=E[H]+perto(n.eh-E[H]);n.dh=g-n.eh}
-   return vai('mostra',o,dt=>{mira();const y=n.sumir?tmp[1]-n.sumir:tmp[1];leva(n,dt,tmp[0],y,tmp[2],n.eh+(n.dh||0),n.ep,n.er,4.6/T);if(n.T>T)n.livre=true})};
-  n.leque=(o={})=>{const f=o.fundo||14,O=OF();poeE(n,O.x,-f-3*n.esc-(o.ja?0:8),O.z,E[H],-PI/2*.98,0);Object.assign(n.alvo,{abre:o.abre===undefined?1:o.abre,enrola:-.25,tent:1,onda:1});if(o.ja){E[AB]=1;E[TE]=1;n.A.set(E)}return vai('leque',o,dt=>{const Q=OF();leva(n,dt,Q.x,-f-1.5*n.esc,Q.z,E[H]+dt*.03,-PI/2*.98,0,.7);if(n.T>(o.t||12))n.livre=true})};
+   return vai('mostra',o,dt=>{junto(n,o.ja?1:sv(0,T*.6,n.T));mira();const y=n.sumir?tmp[1]-n.sumir:tmp[1];leva(n,dt,tmp[0],y,tmp[2],n.eh+(n.dh||0),n.ep,n.er,4.6/T);if(n.T>T)n.livre=true})};
+  n.leque=(o={})=>{const f=o.fundo||14,O=OF();poeE(n,O.x,-f-3*n.esc-(o.ja?0:8),O.z,E[H],-PI/2*.98,0);Object.assign(n.alvo,{abre:o.abre===undefined?1:o.abre,enrola:-.25,tent:1,onda:1});if(o.ja){E[AB]=1;E[TE]=1;n.A.set(E)}return vai('leque',o,dt=>{junto(n,1);const Q=OF();leva(n,dt,Q.x,-f-1.5*n.esc,Q.z,E[H]+dt*.03,-PI/2*.98,0,.7);if(n.T>(o.t||12))n.livre=true})};
   n.fica=(o={})=>{const c=k=>o[k]!==undefined,al=[c('x')?o.x:E[X],c('y')?o.y:E[Y],c('z')?o.z:E[Z],c('h')?o.h:E[H],c('p')?o.p:E[P_],c('r')?o.r:E[R_]];if(o.ja)poeE(n,...al);return vai('fica',o,dt=>{leva(n,dt,...al,4.6/(o.t||4));n.livre=true})};
   n.afunda=(o={})=>{const v=o.vel||2.2,h=E[H];return vai('afunda',o,dt=>{n.v[1]+=(-v-n.v[1])*Math.min(1,dt*.8);n.v[0]*=1-dt*.6;n.v[2]*=1-dt*.6;for(let i=0;i<3;i++)E[i]+=n.v[i]*dt;E[P_]+=(-1.2-E[P_])*Math.min(1,dt*.7);n.alvo.abre=.05;if(E[Y]<-60)n.fim=1})};
   n.salta=(o={})=>salto(n,o,vai);
@@ -176,6 +176,8 @@ const COLOSSO3D=(()=>{
  const rumoB=()=>fp()?FP.st.yaw:BC.h,calado=()=>[.25,.3,.5,1.1,2.4][typeof S=='object'?S.boat:BC.i]||.3,perto=a=>Math.atan2(Math.sin(a),Math.cos(a));
  const poeE=(n,x,y,z,h,p,r)=>{const E=n.E;E[X]=x;E[Y]=y;E[Z]=z;E[H]=h;E[P_]=p;E[R_]=r;n.v[0]=n.v[1]=n.v[2]=0;n.w=[0,0,0];n.A.set(E)};
  // mola sem repique até um lugar e uma postura. w: pressa
+ // o barco deriva; quem está ao lado ou embaixo dele nada junto (senão ficaria sempre alguns metros para trás). m: 0 a 1
+ function junto(n,m){const Q=OF(),dx=Q.x-(n.qx===undefined?Q.x:n.qx),dz=Q.z-(n.qz===undefined?Q.z:n.qz);n.qx=Q.x;n.qz=Q.z;if(Math.abs(dx)+Math.abs(dz)>.5||!m)return;n.sx+=dx*m;n.sz+=dz*m;n.E[X]+=dx*m;n.E[Z]+=dz*m}
  function leva(n,dt,x,y,z,h,p,r,w){const E=n.E,v=n.v,q=n.w||(n.w=[0,0,0]);const f=(i,a,k,o)=>{o[k]+=(w*w*(a-E[i])-2*w*o[k])*dt;E[i]+=o[k]*dt};f(X,x,0,v);f(Y,y,1,v);f(Z,z,2,v);f(H,h,0,q);f(P_,p,1,q);f(R_,r,2,q)}
  // nado: vai para a frente, com o jato empurrando de tempos em tempos
  function anda(n,dt,h,vel,fundo){const E=n.E,j=.72+.56*Math.max(0,Math.sin(E[PF]))**2,dh=perto(h-E[H]);E[H]+=cl(dh,-.5,.5)*dt*.7;const al=cl((-fundo-E[Y])*.12,-.5,.5);E[P_]+=(al-E[P_])*Math.min(1,dt*1.1);E[R_]+=(-(dh)*.3+((n.o||{}).rola||0)-E[R_])*Math.min(1,dt);const v=vel*j*Math.cos(E[P_]),s=Math.sin(E[H]),c=Math.cos(E[H]);n.v[0]=s*v;n.v[1]=Math.sin(E[P_])*vel*j;n.v[2]=c*v;for(let i=0;i<3;i++)E[i]+=n.v[i]*dt}
@@ -424,12 +426,12 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  // ---------- Teste no jogo ----------
  // Seis braços em volta do barco: os que seguram (três; no navio, quatro) e os que só se erguem. Serve de exemplo para a cena
  function volta(q={}){const i=S.boat,B=B3[i],n=q.n||6,m=PEGA[i].length,pega=Math.min(q.pega===undefined?m:q.pega,m),l=[];for(let k=0;k<n;k++){const g=k<pega,p=g?PEGA[i][k]:[k%2?-1:1,mi(Math.max(B.za+.8,B.eye[2]-4.5),Math.min(B.zf*.8,B.eye[2]+7),((k*5+1)%7)/6)],b=braco({lado:p[0]*(q.lado||1),z:p[1],alt:ALT[i]*(g?.8:.84+.16*((k*7)%5)/4),dobra:g?1.7:1.3+(k*3%4)*.4,inclina:g?.12:-.1+.12*(k%3),dist:g?undefined:[2,2.1,2.3,3.2,4.6][i]+(k%3)*.35,clava:q.clava&&k==n-1?1:0,cabo:k==0?1:0});b.sobe({t:q.t||4});if(g)b.pega({t:q.t||4});l.push(b)}return l}
- function teste(q){const c=q.get('colosso'),num=(k,d)=>q.has(k)?+q.get(k):d,lad=num('lado',1);if(!ATALHO.vai({regiao:q.get('regiao')||'mar',hora:q.get('hora')||'10',barco:q.get('barco')||'0',mes:q.get('mes')||'8',clima:'limpo'}))return;chama();
+ let espera=0;function teste(q){const c=q.get('colosso'),num=(k,d)=>q.has(k)?+q.get(k):d,lad=num('lado',1);if(!ATALHO.vai({regiao:q.get('regiao')||'mar',hora:q.get('hora')||'10',barco:q.get('barco')||'0',mes:q.get('mes')||'8',clima:'limpo'}))return;chama();
   const vai=()=>{limpa();const O=OF(),y=rumoB(),d=num('d',c=='salto'?34:9),x=O.x+Math.sin(y+num('az',.5))*d,z=O.z+Math.cos(y+num('az',.5))*d;let l=[];const n=o=>{const a=nasce({escala:num('escala',1),...o});l=[a];return a};
    if(c=='bracos')l=volta({n:num('n',6),pega:q.has('pega')?num('pega'):undefined,lado:lad,clava:q.has('clava')});else if(c=='olho')n().mostra({lado:lad,z:num('z',B3[S.boat].eye[2]+.6),dist:num('dist'),fundo:num('fundo'),ja:q.has('ja')}).pose({palpebra:0}).olha('voce');else if(c=='vulto')n().passa({desvio:num('desvio',0),fundo:num('fundo')});
    else if(c=='salto')n().salta({x,z,rumo:y+num('az',.5)+num('rumo',1.3)});else if(c=='leque')n({escala:num('escala',AVO)}).leque({fundo:num('fundo',14),ja:q.has('ja')}).luz('pulsa');else if(c=='sobe')n({x,z,fundo:22,rumo:y}).sobe({fundo:num('fundo',2.6)});else n({x,z}).fica({y:num('alto',2.4),h:y+num('az',.5)+num('rumo',PI/2),p:num('p',0),r:num('r',0),ja:1}).pose({abre:num('abre',.16),tent:num('tent',.6)});
    for(const a of l){if(q.has('cor'))a.cor(q.get('cor'),{de:0,t:2});if(q.has('luz'))a.luz(q.get('luz'))}if(c=='olho')setTimeout(()=>l[0]&&l[0].pose({palpebra:1}),1800);API.teste=l};
-  if(pronto())vai();else{const t=setInterval(()=>{if(!pronto())return;clearInterval(t);vai()},100)}}
+  clearInterval(espera);if(pronto())vai();else espera=setInterval(()=>{if(!pronto())return;clearInterval(espera);vai()},100)}
  if(typeof window!='undefined'&&typeof location!='undefined'&&/[?&]colosso=/.test(location.search))addEventListener('load',()=>setTimeout(()=>teste(new URLSearchParams(location.search)),900));
 
  function limpa(){NT=[];BR=[];fora=false}
