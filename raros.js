@@ -11,7 +11,7 @@
  // vem de longe, bate por baixo ou de lado e passa. aoBater(b)
  _.CENA.investe=function*(b,o){const{E,c,e,L}=b,q=o.em;F.solta(b);F.nadando(b);b.preso=1;c.curva=.7;let t=0;while(t<9){t+=DT;const dx=q.x-E[X],dz=q.z-E[Z],d=Math.hypot(dx,dz);c.rumo=Math.atan2(dx,dz);c.vel=e.v*(d<L*2.2?2.1:1.4);c.y=-L*.24;if(d<L*.5+q.larg){o.aoBater&&o.aoBater(b);break}yield}
   c.vel=e.v*.9;c.y=-L*.8;c.pit=-.35;c.rumo=E[H]+(o.lado||1)*.9;for(t=0;t<1.6;t+=DT)yield;c.pit=null;b.preso=0};
- GRANDES.nova({id:'orcas-viram-o-gigante',n:'As orcas viram o gigante',tam:'g',s:[26,34,48,30,34],onde:[12],mes:[4,5,6],hora:13,barco:1,h:3,arte:'Sb '+ORCA,quando:c=>c.hora>8&&c.hora<17.5&&c.vento<7.5&&c.chuva<.2&&c.mar<1.8&&c.prof>12,
+ GRANDES.nova({id:'orcas-viram-o-gigante',n:'As orcas viram o gigante',tam:'g',s:[26,34,48,30,34],onde:[12],mes:[4,5,6],hora:13,barco:1,h:2,arte:'Sb '+ORCA,quando:c=>c.hora>8&&c.hora<17.5&&c.vento<7.5&&c.chuva<.2&&c.mar<1.8&&c.prof>12,
   pesca:{k:[.7,.25,.08,.2,1.5],so:sp=>(sp.cm?sp.cm[0]:40)<32}},{
   ini(o){chama(o,ORCA);chama(o,TUB);o.vira=0;o.afunda=0;o.forca=1;o.larg=.7;o.ro=0;o.nb=0;o.lado=rd()<.5?1:-1},
   f:[o=>{if(!frente(o,21,29,.45,9,12))return;o.a=bicho(o,TUB,{x:o.x,z:o.z,rumo:o.az+PI/2,fundo:1.5,escala:.52});if(!o.a){o.nao=1;return}o.a.nada(o.az+PI/2,.5,1.5);
