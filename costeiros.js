@@ -11,6 +11,8 @@
  // aves voando baixo em fila, todas para o mesmo lado. Depois roda(g) solta cada uma para girar em volta do ponto
  function fila(o,n,x,z,h,q={}){const g=K.aves(o,n,x,z,{r:5,alt:3.4,...q});g.l.forEach((b,i)=>{b.a=PI/2-h;b.w=0;b.e=(i-(n-1)/2)*.85+rd(-.15,.15);b.h=rd(-.7,1);b.x=x+S_(h)*b.e*5;b.z=z+C_(h)*b.e*5;b.y=g.alt});return g}
  const roda=(g,r,alt)=>{g.r=r;g.alt=alt;g.l.forEach((b,i)=>{b.a=rd(6.283);b.w=rd(.45,.8)*(i%2?1:-1);b.e=rd(.4,1.3);b.h=rd(-1.5,4)})};
+ // peixe de um tipo só pulando fora d'água, q: chance neste passo
+ const pulo=(x,z,r,q,re)=>{if(rd()>q||K.dist(x,z)>45)return;const l=FISH.filter(f=>f.es.includes(S.env)&&f.modo=='pesca'&&re.test(f.n));if(!l.length)return;const a=rd(6.283),k=r*Math.sqrt(rd());SIN.salto(x+S_(a)*k,z+C_(a)*k,l[rd(l.length)|0])};
  const vao=(g,h)=>{if(!g||!g.fica)return;K.solta(g);g.vx=S_(h)*9;g.vz=C_(h)*9};
 
  const{fer:F,CENA,ind}=BICHOS._,{X,Y,Z,H,P}=ind,DT=1/120;
@@ -114,12 +116,47 @@
      const per=o.cal>40&&(j==3||j==4),l=o.l||(o.l=rd()<.5?1:-1),a=o.az+PI/2*l,pp=B3[S.boat].zf*.6+6.5,Q=per?(u<.55?[OFF.x+S_(a)*pp,OFF.z+C_(a)*pp]:[OFF.x+S_(a)*pp-S_(o.az)*40,OFF.z+C_(a)*pp-C_(o.az)*40]):o.re(j,1.3,24);
      guia(q,Q[0]+(j==4?1.1:0),Q[1]+(j==4?.8:0),per?2.3:1.4,.3);q.sop-=dt;if(q.sop<0&&q.nome!='respira'){q.sop=rd(3,6);q.respira({rumo:q.gu.rumo,vel:per?2.2:1.4,depois:.05,fundo:.5})}}}
    // o cardume na frente deles: um arrepio que anda para a beira, e na hora do bote a água estoura
-   const fo=i==1?mi(20,5,u):i==2?(c<7?mi(7,2.2,c/7):c<12.5?1.6:3.5):2.5,k=[.1,.3,bote?1:c<7?.4:.16,.14,0][i],[X_,Z_]=e(fo,i==2?S_(vo*2.1)*2.5:0);K.ferve(X_,Z_,bote?3.4:2,k,dt,bote?.16:.05);o.av.merg=i==2?(bote?.75:.12):i==3?.04:0;
+   const fo=i==1?mi(20,5,u):i==2?(c<7?mi(7,2.2,c/7):c<12.5?1.6:3.5):2.5,k=[.1,.3,bote?1:c<7?.4:.16,.14,0][i],[X_,Z_]=e(fo,i==2?S_(vo*2.1)*2.5:0);K.ferve(X_,Z_,bote?3.4:2,k,dt,0);pulo(X_,Z_,bote?3:1.8,dt*k*(bote?3:.8),/tainha|parati/i);o.av.merg=i==2?(bote?.75:.12):i==3?.04:0;
    if(bote){if(rd()<dt*(c<11?11:3)){const a=rd(-3.5,3.5),[x,z]=e(rd(-.2,2),a+S_(vo*2.1)*2.5);SIN.espuma(x,z,rd(.7,1.5),rd(1.8,3.4),1);K.gotas(x,z,12,rd(3,5.2));if(rd()<.5)NEVOA.sopra(x,.2,z,{vy:rd(1,2.4),r:rd(.25,.5),dr:.9,d:rd(.5,.9),a:.8,c:[1,1,1],g:3,ar:.2})}if(o.vb!=vo){o.vb=vo;const[x,z]=e(1.6,0);K.ouve(x,z,v=>SND.tapa(K.vol(v,16)*.8));if(d<34)FP.oc.solta({x,z,H:.12,fr:2.4,fi:.6})}}
    if(i>=2)K.mancha(o,...e(1.4,0),5.5,K.rampa(o,[0,0,.75,.6,0])*(o.cy>8?1:0),[.42,.34,.2,.05]);
    // na borda do lado do canal o peixe de boca que veio atrás pega; no meio do rebuliço a isca só leva pancada
    if((i==1||i==2||i==3)&&PESCA.I&&!PESCA.B){const I=PESCA.I,x=I.x+OFF.x-o.P[0],z=I.z+OFF.z-o.P[1],t=x*o.n[0]+z*o.n[1],l=Math.abs(x*o.n[1]-z*o.n[0]);if(t>3.6&&t<13&&l<9){o.pe=(o.pe||0)+dt;if(o.pe>3.5){o.pe=-7;if(rd()<.7)morde(daBeira)}}}},
   enrosca:(o,x,z)=>o.i==2&&!o.foi&&Math.hypot(x-o.x,z-o.z)<2.4?.4:0}); // põe um peixe da casa, já com vontade, na isca que está na água
  function morde(so,k=1){const l=ESPECIES.naAgua({env:S.env}).filter(q=>so(q[0]));if(!l.length)return 0;const sp=ESPECIES.escolhe(l);PESCA.oferece([{sp,kg:ESPECIES.peso(sp,ESPECIES.sorteia())*k,env:S.env,fuga:null}]);return 1}
+ // o aviso do boto: ergue a cabeça e bate na água, arqueia o lombo e some fundo (Laguna: lombo em arco e mergulho; Tramandaí: batida de cabeça)
+ CENA.aviso=function*(b,o){const{E,c,L,e}=b;F.solta(b);F.naPose(b,3);b.preso=1;c.h=o.rumo===undefined?E[H]:o.rumo;c.k=3;c.kv=3;c.onda=.6;c.incl=0;c.r=0;c.p=.98;c.dy=-L*.02;b.forca=.25;b.frq=1;yield*F.esp(.95);
+  c.p=-.1;c.k=6;c.dy=L*.05;yield*F.esp(.3);F.pancada(b.nx[0],b.nx[2],E[H],L*.32,b.wn[2]*1.7,3.6,.34);o.bateu&&o.bateu(b.nx[0],b.nx[2]);yield*F.esp(.35);
+  c.k=2.2;c.p=-1.05;c.dy=-L*.04;b.dob=[0,-.1,-.3,-.3];yield*F.esp(1);c.dy=-L*1.1;c.kv=1.7;yield*F.esp(1.3);b.dob=[0,0,0,0];F.solta(b);F.nadando(b);c.vel=e.v;c.y=-L*1.1;c.rumo=E[H]+PI;c.pit=null;yield*F.esp(2)};
+
+ // ---------- 3. O boto que avisa a hora ----------
+ // Pesca com botos de Laguna (SC) e da barra do Tramandaí (RS), de abril a agosto, com pico em maio e junho. Não é costume da Baía de Paranaguá: por isso só acontece no lugar 7.
+ // Lá a rede é a tarrafa, da praia ou da canoa; com vara é adaptação do jogo. Tarrafa certa: 7,8 s depois do aviso e a 12 m em média; a errada, 21 s ou 21 m; com o aviso certo a chance é 17 vezes maior (Cantor e outros, 2023).
+ const tainha=sp=>/tainha/i.test(sp.n)&&sp.modo=='pesca';
+ nova({id:'boto-avisa-a-hora',n:'O boto que avisa a hora',tam:'m',s:[18,16,118,16,14],onde:[7],mes:[4,5,6,7,8],hora:9,h:1.3,arte:'fb tursiops-truncatus',quando:c=>dia(c)&&c.vento<7.5&&c.mar<1.5&&PESCA.on,pesca:{k:[1,.5,.16,.8,1]}},{
+  ini(o){K.chama(o,'tursiops-truncatus')},
+  f:[o=>{if(!K.frente(o,6.8,8.4,.4,2.5))return;o.d+=S.boat==4?10:S.boat==3?3:0;o.lon=17;o.vez=0;o.pt=-1;o.pegou=0;o.bra=0;o.I=PESCA.I;const l=rd()<.5?1:-1,a=o.az+l*.75;o.b0=K.bicho(o,'tursiops-truncatus',{x:OFF.x+S_(a)*(o.d+20),z:OFF.z+C_(a)*(o.d+20),rumo:a-l*2,fundo:1});o.la=l;o.vd=2.6;
+     o.M=(k=0)=>[OFF.x+S_(o.az+o.la*.22)*(o.d+k),OFF.z+C_(o.az+o.la*.22)*(o.d+k)]},
+   null,o=>{o.pt=0},o=>{const b=o.b0;if(!o.bra){const a=o.az+o.la*.9;b.respira({rumo:a,vel:2.4,cauda:1,depois:3})}},o=>{o.b0.nada(o.az,3,2.5)}],
+  p(o,dt,i,u){const b=o.b0;if(!b)return;const br=G.st=='fight',I=PESCA.I,m=o.M(),[x,z]=m;o.x=x;o.z=z;b.sop=(b.sop===undefined?3:b.sop)-dt;
+   const sopra=(t=6)=>{if(b.sop<0&&b.nome!='respira'){b.sop=t+rd(3);b.respira({rumo:b.gu?b.gu.rumo:b.E[H],vel:1.9,depois:.1,fundo:.6})}};
+   // correr atrás dele ou jogar em cima encerra a visita: ele mergulha e não volta
+   if(!o.bra&&i<3){if(corre(.9)&&dBarco(b)<24)o.sus=(o.sus||0)+dt;if(o.sus>3.5)o.bra=1;
+    if(I&&I!==o.I){o.I=I;const X_=I.x+OFF.x,Z_=I.z+OFF.z;if(b.E[Y]>-1.1&&Math.hypot(X_-b.E[X],Z_-b.E[Z])<2)o.bra=1;
+     else if(o.tb&&o.t-o.tb<8.5&&Math.hypot(X_-o.mx,Z_-o.mz)<7.5&&o.deu!=o.vez){o.deu=o.vez;K.depois(rd(.5,1.5),()=>{if(PESCA.I&&!PESCA.B&&rd()<.94)morde(tainha,1.2)})}}else if(!I)o.I=null;
+    if(o.bra){b.respira({rumo:Math.atan2(b.E[X]-OFF.x,b.E[Z]-OFF.z),vel:3.4,depois:4,fundo:2});o.segura=0;K.depois(3,()=>{if(o.e.i<4)CENAS.diretor.pula(o.e,4)})}}
+   if(o.bra)return;
+   // sinal: uma nadadeira só, passando de um lado para o outro, com respiração comum. Ainda não quer dizer nada
+   if(i<2){const a=o.az+o.la*mi(.75,.1,sv(0,1,(o.t)/34)),r=o.d+mi(19,o.lon-2,o.t/34);guia(b,OFF.x+S_(a)*r,OFF.z+C_(a)*r,1.9,.2);sopra(4.5);return}
+   if(i==2){o.pt+=dt;const T=27,t=o.pt;o.segura=o.e.tf>112&&o.vez<5&&o.e.tf<175?1:0;
+    if(br&&t>13){// peixe na linha: ele espera rondando ao largo
+     o.pt=Math.min(o.pt,20);const a=o.az+o.la*.22+S_(o.t*.12)*.7;guia(b,OFF.x+S_(a)*(o.d+15),OFF.z+C_(a)*(o.d+15),1.6,.3);sopra(7);o.tb=0;return}
+    if(t<12){// vem do largo empurrando o cardume para o barco: a marola de peixe anda na frente dele
+     const[X_,Z_]=o.M(1.5),D=Math.hypot(b.E[X]-X_,b.E[Z]-Z_),f=cl((D-4)/Math.max(1,D),0,1),fx=mi(X_,b.E[X],f*.75),fz=mi(Z_,b.E[Z],f*.75);guia(b,X_,Z_,D>9?3.6:2.4,.12);if(D>8)sopra(3.4);if(D<2.6)o.pt=12;else if(t>10.5)o.pt=Math.max(10.5,o.pt-dt*.93);if(t>1.5){K.ferve(fx,fz,1.7,.12+.3*sv(2,11,t),dt,0);pulo(fx,fz,1.6,dt*.8,/tainha/i)}o.av1=0}
+    else if(!o.av1){o.av1=1;o.vez++;const r=Math.atan2(OFF.x-b.E[X],OFF.z-b.E[Z]);b.faz('aviso',{rumo:r,bateu:(X_,Z_)=>{o.tb=o.t;[o.mx,o.mz]=o.M();K.ouve(X_,Z_,v=>SND.tapa(K.vol(v,24)));SIN.anel(X_,Z_,4.5,2.4,1);K.gotas(X_,Z_,16,3.4);if(dBarco(b)<24)FP.oc.solta({x:X_,z:Z_,H:.1,fr:1.8,fi:.5})}})}
+    else if(o.tb&&o.t-o.tb<9){// a hora: o cardume espremido entre ele e o barco
+     const q=o.t-o.tb,k=sv(0,.8,q)*(1-sv(6,9,q));K.ferve(o.mx,o.mz,3,k*.85,dt,0);pulo(o.mx,o.mz,2.6,dt*k*2.4,/tainha/i)}
+    if(t>16.5){const a=o.az+o.la*mi(.9,.3,(t-16.5)/10);guia(b,OFF.x+S_(a)*(o.d+o.lon-3),OFF.z+C_(a)*(o.d+o.lon-3),3.2,.4);sopra(5)}
+    if(t>T)o.pt=0,o.av1=0;return}
+   if(i==3&&b.livre)b.respira({rumo:o.az+o.la*.9,vel:2.2,depois:.5})}});
  function mi(a,b,t){return a+(b-a)*t}
 })();
