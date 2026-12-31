@@ -15,7 +15,7 @@ const ABRE=[0,1].map(j=>Float32Array.from({length:322},(_,i)=>{const b=abre(i/32
 // Carta do raso: RN x RN quadrados de RP metros em volta do barco, presos ao mundo. Vale até RR metros. RM: em quantos metros a onda esquece o fundo que ficou para trás (ajuste do jogo)
 const RN=64,RP=3,RR=84,RM=60;
 // ---------- Ondas soltas ----------
-// O que cai ou passa na água manda ondas que se somam ao mar: anel (baleia, gelo), esteira (navio), pacote (onda gigante) e morro (água estufando ou afundando).
+// O que cai ou passa na água manda ondas que se somam ao mar: anel (baleia, gelo), esteira (navio), pacote (onda gigante), morro (água estufando ou afundando) e cava (o buraco que se abre debaixo do barco, ver QUEDA).
 // A conta é uma só, escrita duas vezes: ONDA.soma (física, em oc.agua) e ONDA.glsl (imagem completa e leve). Mudou uma, mude a outra: testes/onda.js compara.
 // Anel de um bicho de 30 t que cai: exagero de cinema, pedido para o jogo. H: altura da crista ao vale a 12 m. No mar de verdade seria perto de 0,2 m (estimado).
 const ONDA=(()=>{
@@ -25,7 +25,10 @@ const ONDA=(()=>{
  const v=new Float64Array(7);
  // soma as ondas de l no ponto x, z (metros a partir do barco). ex, ez: de onde o barco vê o zero das fontes. Devolve [y, ix, iz, vx, vy, vz]
  function soma(l,x,z,ex,ez,atr){v.fill(0);for(const o of l){const t=o.t-atr,qx=x-(o.x-ex-o.mx*atr),qz=z-(o.z-ez-o.mz*atr),r=Math.max(Math.sqrt(qx*qx+qz*qz),.01);let A=forca(o,t),s,th,dx,dz,nx,nz,lado=0;
-   if(o.tipo==3){const e=A*Math.exp(-r*r/(o.r0*o.r0)),g=-2*e/(o.r0*o.r0);v[0]+=e;v[1]+=g*qx;v[2]+=g*qz;v[4]+=e/(A||1)*o.va;continue}
+   if(o.tipo==3){const e=A*Math.exp(-r*r/(o.r0*o.r0)),g=-2*e/(o.r0*o.r0);v[0]+=e;v[1]+=g*qx;v[2]+=g*qz;v[4]+=Math.exp(-r*r/(o.r0*o.r0))*o.va;if(o.pu){const u=r/o.r0,w=-o.va*o.pu*(1-Math.exp(-u*u))/(2*u)/r;v[3]+=qx*w;v[5]+=qz*w}continue}
+   // cava: fundo chato, parede e a borda (be) levantada em volta. gi: giro da água na parede, em m/s.
+   // pu: a água que falta num lugar foi para outro. Abrindo, ela sai para os lados; enchendo, volta e traz o que boia (conta da conservação do volume, com o fundo do movimento a r0/pu metros)
+   if(o.tipo==4){const u=r/o.r0,u2=u*u,e=Math.exp(-u2*u2),q=(u-1.45)/.38,b=o.be*Math.exp(-q*q),f=b-e,g=A*(4*u2*u*e-2*q/.38*b)/o.r0/r,w=o.gi*u*Math.exp(1-u)*(1-Math.exp(-u2))/r,s=o.va*o.pu*.4431*Math.tanh(1.2*u2)/u/r;v[0]+=A*f;v[1]+=g*qx;v[2]+=g*qz;v[4]+=f*o.va;v[3]+=qz*w+qx*s;v[5]+=qz*s-qx*w;continue}
    if(o.tipo==0){dx=nx=qx/r;dz=nz=qz/r;s=r-o.v*t;A*=Math.sqrt(o.r0/Math.max(r,o.r0));th=o.k*r-o.w*t+o.fa}
    else if(o.tipo==1){const la=qx*o.dz-qz*o.dx,g=la<0?-1:1,lx=o.dz*g,lz=-o.dx*g,a=Math.abs(la),u=Math.min(1,a/o.r0);dx=o.dx*CD+lx*SD;dz=o.dz*CD+lz*SD;nx=o.dx*CN+lx*SN;nz=o.dz*CN+lz*SN;s=qx*nx+qz*nz;A*=Math.cbrt(o.r0/Math.max(a,o.r0))*u*u*(3-2*u);th=o.k*(qx*dx+qz*dz)}
    else{const la=qx*o.dz-qz*o.dx;dx=nx=o.dx;dz=nz=o.dz;const p=qx*dx+qz*dz;s=p-o.v*t;A*=Math.exp(-la*la/(o.r0*o.r0));lado=-2*la/(o.r0*o.r0);th=o.k*p-o.w*t}
@@ -33,11 +36,12 @@ const ONDA=(()=>{
    v[0]+=E*c+c2*(2*c*c-1);v[1]+=d*dx+dE*c*nx+lado*E*c*o.dz;v[2]+=d*dz+dE*c*nz-lado*E*c*o.dx;v[4]+=-d*o.w/o.k-dE*c*o.v;const h=E*c*o.w;v[3]+=h*dx;v[5]+=h*dz}
   return v}
  // espuma do pacote: faixa de uns 10 m na frente da crista, onde ela quebra, e renda atrás. Crista larga não vira lençol branco
- // amplitude agora: cresce no começo e some no fim
- const forca=(o,t)=>t<=0?0:o.tipo==3?o.A:o.A*Math.min(1,t/o.sobe)*Math.max(0,Math.min(1,(o.dura-t)/8));
+ // amplitude agora: cresce no começo e some no fim. No morro e na cava quem manda é quem chamou (A e va, a velocidade dela)
+ const forca=(o,t)=>t<=0?0:o.tipo>2?o.A-o.va*(o.t-t):o.A*Math.min(1,t/o.sobe)*Math.max(0,Math.min(1,(o.dura-t)/o.some));
  // p: prefixo dos nomes, quando o shader de vértice e o de pixel têm precisões diferentes
  const glsl=(p='')=>`uniform vec4 ${p}oa[4],${p}ob[4],${p}od[4];
 vec4 onda(vec2 p){vec4 S=vec4(0.);for(int i=0;i<4;i++){vec4 a=${p}oa[i],b=${p}ob[i],d=${p}od[i];if(d.x<0.)continue;vec2 q=p-a.xy,di,dn;float r=max(length(q),.01),A=a.w,s,th,fo=0.,ld=0.;
+ if(d.x>3.5){float u=min(r/b.w,4.),u3=u*u*u,e=exp(-u3*u),k=(u-1.45)/.38,m=d.z*exp(-k*k);S+=vec4(A*(m-e),A*(4.*u3*e-5.26316*k*m)/b.w/r*q,d.y*smoothstep(.34,0.,abs(u-1.3)));continue;}
  if(d.x>2.5){float e=A*exp(-r*r/(b.w*b.w));S+=vec4(e,-2.*e/(b.w*b.w)*q,d.y*smoothstep(1.,.25,r/max(d.w,.01)));continue;}
  if(d.x<.5){di=q/r;dn=di;s=r-b.z*a.z;A*=sqrt(b.w/max(r,b.w));th=b.x*r-b.y*a.z+d.z;fo=d.y*smoothstep(1.,.25,r/max(d.w,.01));}
  else if(d.x<1.5){float la=q.x*d.z-q.y*d.y,h=abs(la);vec2 l=vec2(d.z,-d.y)*(la<0.?-1.:1.);di=d.yz*${CD.toFixed(5)}+l*${SD};dn=d.yz*${CN}+l*${SN};s=dot(q,dn);A*=pow(b.w/max(h,b.w),.333333)*smoothstep(0.,b.w,h);th=b.x*dot(q,di);float u=dot(q,d.yz);fo=smoothstep(d.w,d.w*.3,h)*smoothstep(2.,-6.,u)*exp(min(u,0.)/220.)*.9;}
@@ -46,6 +50,43 @@ vec4 onda(vec2 p){vec4 S=vec4(0.);for(int i=0;i<4;i++){vec4 a=${p}oa[i],b=${p}ob
  S+=vec4(E*c+c2*(2.*c*c-1.),-b.x*(E*n+4.*c2*n*c)*di+dE*c*dn+ld*E*c*vec2(d.z,-d.y),fo);}return S;}
 `;
  return{T,L,V,H,N,U,soma,forca,glsl}})();
+// ---------- A queda ----------
+// O barco sobe sem onda nenhuma (corcova), para um instante lá no alto, a água some debaixo dele (cava) e depois o buraco enche.
+// São duas ondas soltas que andam com o barco: morro e cava. Quem cai é a água; o casco só obedece (casco.js), e por isso fica quase sem peso de verdade.
+// n: 0 ensaio (só sobe e desce, macio), 1 primeira queda, 2 a grande. Tamanhos e tempos são ajuste do jogo: no mar de verdade nada abre um buraco assim. Quem mede é testes/onda.js.
+// O navio pesa 1.000 t e atravessa uma cava estreita sem sentir. Por isso o buraco dele é largo (40 m de raio, mais que o comprimento do casco): a água some embaixo dele inteiro.
+const QUEDA=(()=>{
+ // por barco: sobe (m), fundura da cava (m), raio da corcova, raio da cava, segundos caindo solto, segundos freando, desvio do meio para o lado (m), giro da água na parede (m/s)
+ const TAB=[
+  [[.8,0,11,7,0,3,1,0],[.8,0,12,8,0,3,1.2,0],[.9,0,14,10,0,3,1.5,0],[1.1,0,22,16,0,3,2.5,0],[1.3,0,50,36,0,3,6,0]],
+  [[.9,1.5,11,7,.45,1,1,0],[1,1.6,12,8,.45,1,1.2,0],[1.2,1.8,14,10,.5,1,1.5,0],[1.5,2.3,22,16,.6,1.05,2.5,0],[1.8,2.8,50,36,.7,1.05,6,0]],
+  [[2,2.8,13,9,.6,1.3,1.6,2.2],[2,3,14,10,.62,1.3,1.8,2.2],[2.2,3.6,16,12,.72,1.35,2.2,2.4],[2.6,5,24,18,.85,1.4,3.5,2.6],[3,6,52,40,.95,1.5,9,3]]];
+ // borda levantada em volta do buraco (parte da fundura): maior nos barcos altos, para a parede passar dos olhos também lá em cima
+ const BORDA=[.22,.22,.25,.32,.42];
+ // segundos: subindo, parado no alto, parado no fundo, enchendo
+ const TEMPO=[[5,1,0,0],[4.5,.5,.6,2.4],[7,.8,2.2,3]];
+ const co=q=>q<=0?0:q>=1?1:.5-.5*Math.cos(Math.PI*q);
+ // de 0 a 1: acelera por igual durante a segundos e freia durante b
+ const desce=(t,a,b)=>{if(t<=0)return 0;const T=a+b,v=2/T;return a<=0?co(t/b):t<a?.5*v/a*t*t:t<T?1-.5*v/b*(T-t)*(T-t):1};
+ // rumo: para que lado do mundo fica o meio do buraco. k: tamanho (o conforto encolhe a água). avisa(nome): 'sobe', 'para', 'cai', 'fundo', 'enche' e 'fim'
+ function nova(oc,{n=1,barco=0,rumo=0,k=1,avisa}={}){
+  const[H,C,R,r,T1,T2,fx,gi]=TAB[n][barco],[ts,tp,tf,te]=TEMPO[n],cai=ts+tp,fundo=cai+T1+T2,enche=fundo+tf,fim=enche+te+.001,lx=Math.sin(rumo)*fx,lz=Math.cos(rumo)*fx;
+  if(oc.qd)oc.qd.corta();let esp=oc.vaga(C?2:1),m=null,v=null,a=0,b=0,va=0,vb=0,x=OFF.x,z=OFF.z,w=0;
+  const q={n,k,barco,t:0,cai,fundo,enche,fim,T1,T2,fx,funda:C*k,avisa,fase:'',vivo:true,get altura(){return a},get cava(){return b},raio:r,morro:R,rumo,
+   // acaba macio, de onde estiver: as duas alturas voltam a zero como uma mola sem repique, com no máximo 0,45 g
+   corta(){if(!q.vivo||w)return;w=Math.min(2.6,2/Math.sqrt(Math.abs(a)+Math.abs(b)+.01));if(oc.qd==q)oc.qd=null},
+   passo(h){if(!q.vivo)return;q.t+=h;const t=q.t;
+    if(w){const fa=-w*w*a-2*w*va,fb=-w*w*b-2*w*vb,f=h*Math.min(1,4.4/(Math.abs(fa)+Math.abs(fb)+1e-9));va+=fa*f;a+=va*h;vb+=fb*f;b+=vb*h;if(Math.abs(a)+Math.abs(b)<.002&&Math.abs(va)+Math.abs(vb)<.004)return q.tira()}
+    else{const d=desce(t-cai,T1,T2),a1=H*k*co((t-esp)/(ts-esp))*(1-d),b1=C*k*d*(1-(te?co((t-enche)/te):0));va=(a1-a)/h;vb=(b1-b)/h;a=a1;b=b1;
+     const f=t<ts?'sobe':t<cai?'para':t<fundo?'cai':t<enche?'fundo':t<fim?'enche':'fim';if(f!=q.fase){q.fase=f;avisa&&avisa(f)}if(f=='fim')return q.tira()}
+    if(!m&&t>=esp){m=oc.solta({tipo:3,x:OFF.x,z:OFF.z,H:0,r0:R,pu:.6,fixa:1,dura:1e6});if(C)v=oc.solta({tipo:4,x:OFF.x,z:OFF.z,H:0,r0:r,be:BORDA[barco],pu:.6,fixa:1,dura:1e6})}
+    // o meio segue o barco. mx e mz: a velocidade dele, para o desenho entre dois passos
+    let ux=(OFF.x-x)/h,uz=(OFF.z-z)/h;x=OFF.x;z=OFF.z;if(ux*ux+uz*uz>900)ux=uz=0;
+    for(const o of[m,v])if(o){o.x=x-oc.der.x+lx;o.z=z-oc.der.z+lz;o.mx=ux;o.mz=uz}
+    if(m){m.A=a;m.va=va}if(v){v.A=b;v.va=vb;v.gi=C?gi*b/C:0;v.fi=Math.min(1,b*.6)*.52}},
+   tira(){q.vivo=false;oc.on=oc.on.filter(o=>o!=m&&o!=v);if(oc.qd==q)oc.qd=null}};
+  oc.qs.push(q);return oc.qd=q}
+ return{TAB,TEMPO,BORDA,co,desce,nova}})();
 class Ocean{
  constructor(N){this.N=N;this.c=[0,1].map(()=>({L:1,h0:new Float32Array(N*N*4),w:new Float32Array(N*N),kx:new Float32Array(N*N),kz:new Float32Array(N*N),ki:new Float32Array(N*N),A:new Float32Array(N*N*2),tx:new Float32Array(N*N*4),sl:new Float32Array(N*N*2),ms:0,fo:new Float32Array(N*N)}));
   // três estados em rodízio: ea (passou), eb (vem aí) e ec (sendo calculado). tx e sl são a mistura que vai para o desenho
@@ -57,7 +98,7 @@ class Ocean{
   // der: quanto a corrente já levou a água, em metros. A onda viaja na água, então ela vai junto
   this.der={x:0,z:0};
   // carta do raso. ra: altura da onda do vento, quanto ela avançou (m), altura da ondulação, quanto ela avançou (m). rb: quebra, encurtamento da onda, vaivém e encurtamento da ondulação
-  this.ra=new Float32Array(RN*RN*4);this.rb=new Float32Array(RN*RN*4);this.rx=new Int32Array(RN*RN);this.rz=new Int32Array(RN*RN);this.raso=false;this.rp=this.rq=this.rv=0;this.rs=new Float64Array(6);this.on=[];this.atr=0;this.oU={oa:new Float32Array(16),ob:new Float32Array(16),od:new Float32Array(16)};this.ven=[0,-1];this.vel=[0,-1];this.lo=new Float64Array(16);this.lo[0]=this.lo[6]=1;this.rmx=this.rma=1}
+  this.ra=new Float32Array(RN*RN*4);this.rb=new Float32Array(RN*RN*4);this.rx=new Int32Array(RN*RN);this.rz=new Int32Array(RN*RN);this.raso=false;this.rp=this.rq=this.rv=0;this.rs=new Float64Array(6);this.on=[];this.qd=null;this.qs=[];this.atr=0;this.oU={oa:new Float32Array(16),ob:new Float32Array(16),od:new Float32Array(16)};this.ven=[0,-1];this.vel=[0,-1];this.lo=new Float64Array(16);this.lo[0]=this.lo[6]=1;this.rmx=this.rma=1}
  // seed: sorteio das fases (fica fixo); h: profundidade (m); L1: tamanho da malha maior (m)
  // As fases nunca mudam. O tempo só mexe na amplitude de cada onda (espectro), então o mar cresce, encurta e vira sem salto.
  build(seed,h,L1){const N=this.N,R=rng(seed),ga=()=>Math.sqrt(-2*Math.log(Math.max(R(),1e-6)))*Math.cos(6.2832*R());this.h=h;for(let i=0;i<6;i++)R();this.nor=0;this.der.x=this.der.z=0;
@@ -137,20 +178,22 @@ class Ocean{
  fatiar(i,e,dt){if(i<2)this.ondas(i,e.t);else if(i<8)this.fft([this.c[0].A,this.c[1].A,this.B][(i-2)>>1],i&1,i==2?this.c[0].vaz:null);else this.malha(i-8,dt,e.g[i-8])}
 
  // ---------- Ondas soltas (ONDA) ----------
- // x, z: lugar no mundo. tipo 0 anel, 1 esteira (dir: rumo do navio), 2 pacote (dir: para onde vai), 3 morro. H: altura a r0 metros. foam: raio da espuma e quanto dela
+ // x, z: lugar no mundo. tipo 0 anel, 1 esteira (dir: rumo do navio), 2 pacote (dir: para onde vai), 3 morro, 4 cava (r0: raio do buraco, be: borda). H: altura a r0 metros. foam: raio da espuma e quanto dela
  // O objeto devolvido é vivo: quem chamou pode mudar A, espuma ou o lugar enquanto ela durar. mx, mz: a fonte anda, em m/s
- solta(o){const tipo=o.tipo||0,T=o.T||ONDA.T,L=o.L||ONDA.L,d=o.dir||0,w={tipo,t:0,T,L,k:2*Math.PI/L,w:2*Math.PI/T,v:o.v||(tipo==1?ONDA.U/3*(L/T)/(ONDA.L/ONDA.T):tipo==2?L/T/2:ONDA.V),r0:o.r0||12,H:o.H,A:tipo==3?o.H:o.H*.517,dx:Math.sin(d),dz:Math.cos(d),mx:o.mx||0,mz:o.mz||0,va:0,sobe:o.sobe||1.2,dura:o.dura||90,fr:o.fr||0,fi:o.fi||0,x:o.x-this.der.x,z:o.z-this.der.z};
+ solta(o){const tipo=o.tipo||0,T=o.T||ONDA.T,L=o.L||ONDA.L,d=o.dir||0,w={tipo,t:0,T,L,k:2*Math.PI/L,w:2*Math.PI/T,v:o.v||(tipo==1?ONDA.U/3*(L/T)/(ONDA.L/ONDA.T):tipo==2?L/T/2:ONDA.V),r0:o.r0||12,H:o.H,A:tipo>2?o.H:o.H*.517,dx:Math.sin(d),dz:Math.cos(d),mx:o.mx||0,mz:o.mz||0,va:0,be:o.be===undefined?.22:o.be,gi:0,pu:o.pu||0,fixa:o.fixa||0,sobe:o.sobe||1.2,dura:o.dura||90,some:8,fr:o.fr||0,fi:o.fi||0,x:o.x-this.der.x,z:o.z-this.der.z};
   // as cristas andam o dobro do grupo. A fase é escolhida para a maior delas passar pelo barco bem no auge do grupo
   {const d=Math.hypot(o.x-OFF.x,o.z-OFF.z);w.fa=(w.w*d/w.v-w.k*d)%(2*Math.PI)}
-  if(tipo==1&&!o.mx){const u=3*w.v;w.mx=w.dx*u;w.mz=w.dz*u}if(this.on.length>=ONDA.N){let j=0;this.on.forEach((q,i)=>{if(ONDA.forca(q,q.t)<ONDA.forca(this.on[j],this.on[j].t))j=i});this.on.splice(j,1)}this.on.push(w);return w}
+  if(tipo==1&&!o.mx){const u=3*w.v;w.mx=w.dx*u;w.mz=w.dz*u}if(this.on.length>=ONDA.N){let j=-1,m=1e9;this.on.forEach((q,i)=>{const f=Math.abs(ONDA.forca(q,q.t));if(!q.fixa&&f<m){m=f;j=i}});if(j<0)return w;this.on.splice(j,1)}this.on.push(w);return w}
+ // abre n vagas sem salto: as ondas mais fracas somem em s segundos. Devolve quanto esperar
+ vaga(n,s=1.2){const l=this.on.filter(o=>!o.fixa&&o.tipo<3).sort((a,b)=>Math.abs(ONDA.forca(a,a.t))-Math.abs(ONDA.forca(b,b.t))),m=this.on.length+n-ONDA.N;if(m<=0)return 0;for(const o of l.slice(0,m)){const f=Math.max(0,Math.min(1,(o.dura-o.t)/o.some));o.some=s;o.dura=Math.min(o.dura,o.t+f*s)}return s}
  // o que vai para a placa: as ondas soltas no instante do desenho
- ondaU(){const{oa,ob,od}=this.oU,ex=OFF.x-this.der.x,ez=OFF.z-this.der.z,a=this.atr;for(let i=0;i<4;i++){const o=this.on[i],j=i*4;if(!o||o.t-a<=0){od[j]=-1;continue}const t=o.t-a;oa[j]=o.x-ex-o.mx*a;oa[j+1]=o.z-ez-o.mz*a;oa[j+2]=t;oa[j+3]=ONDA.forca(o,t);ob[j]=o.k;ob[j+1]=o.w;ob[j+2]=o.v;ob[j+3]=o.r0;od[j]=o.tipo;const f=o.tipo==0||o.tipo==3;od[j+1]=f?o.fi:o.dx;od[j+2]=o.tipo==0?o.fa:o.dz;od[j+3]=o.fr}return this.oU}
+ ondaU(){const{oa,ob,od}=this.oU,ex=OFF.x-this.der.x,ez=OFF.z-this.der.z,a=this.atr;for(let i=0;i<4;i++){const o=this.on[i],j=i*4;if(!o||o.t-a<=0){od[j]=-1;continue}const t=o.t-a;oa[j]=o.x-ex-o.mx*a;oa[j+1]=o.z-ez-o.mz*a;oa[j+2]=t;oa[j+3]=ONDA.forca(o,t);ob[j]=o.k;ob[j+1]=o.w;ob[j+2]=o.v;ob[j+3]=o.r0;od[j]=o.tipo;const f=o.tipo==0||o.tipo>2;od[j+1]=f?o.fi:o.dx;od[j+2]=o.tipo==0?o.fa:o.tipo==4?o.be:o.dz;od[j+3]=o.fr}return this.oU}
 
  // ---------- Relógio do mar ----------
  // começa do zero com dois estados prontos. antes: segundos simulados para a espuma já existir
  inicia(antes=0){this.t=0;this.f=0;this.des=false;const p=this.pas;for(let t=-Math.round(antes/p);t<2;t++){const e=t==0?this.ea:this.eb;e.t=t*p;for(let i=0;i<10;i++)this.fatiar(i,e,p)}this.ec.t=2*p;this.fatia=0;return this}
  // anda h segundos. Devolve true quando um estado novo vai começar: é a hora de mudar o espectro
- anda(h){this.t+=h;let v=false;if(this.on.length){for(const o of this.on){o.t+=h;o.x+=o.mx*h;o.z+=o.mz*h}if(this.on.some(o=>o.t>=o.dura))this.on=this.on.filter(o=>o.t<o.dura)}if(this.t>=this.eb.t){this.adianta(1);const a=this.ea;this.ea=this.eb;this.eb=this.ec;this.ec=a;a.t=this.eb.t+this.pas;this.fatia=0;v=true}this.f=(this.t-this.ea.t)/(this.eb.t-this.ea.t);return v}
+ anda(h){this.t+=h;let v=false;if(this.on.length){for(const o of this.on){o.t+=h;o.x+=o.mx*h;o.z+=o.mz*h}if(this.on.some(o=>o.t>=o.dura))this.on=this.on.filter(o=>o.t<o.dura)}if(this.qs.length){for(const q of this.qs)q.passo(h);this.qs=this.qs.filter(q=>q.vivo)}if(this.t>=this.eb.t){this.adianta(1);const a=this.ea;this.ea=this.eb;this.eb=this.ec;this.ec=a;a.t=this.eb.t+this.pas;this.fatia=0;v=true}this.f=(this.t-this.ea.t)/(this.eb.t-this.ea.t);return v}
  // faz as fatias até a parte q do próximo estado (0 a 1)
  adianta(q){const n=Math.min(10,Math.ceil(q*10)),e=this.ec;while(this.fatia<n)this.fatiar(this.fatia++,e,e.t-this.eb.t)}
  // chamado uma vez por quadro: divide a conta pelo tempo que falta
