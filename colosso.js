@@ -155,9 +155,9 @@ const COLOSSO=(()=>{
   if(o.preso&&T<187){o.arr=cl(o.arr+(o.mx?dt*.8:-dt/1.5),0,1);if(o.arr>.01){const h=FP.st.yaw,X=Math.cos(h)*o.l,Z=-Math.sin(h)*o.l,v=(B.vx-B.wx)*X+(B.vz-B.wz)*Z,f=B.m*cl((1.5*o.arr-v)*1.4,-.8,1.1),t=S.trem===0?0:B.m*.5*o.arr*Math.sin(o.t*31);B.forca(0,0,0,X*f,t,Z*f)}}}
 
  // ---------- Cada passo ----------
- function passo(o,dt){const T=o.T=FASE[Math.min(4,o.i)]+Math.min(o.e.tf,o.e.s[Math.min(4,o.i)]),e=FP.EFE,b=S.boat;
+ function passo(o,dt){const T=o.T=o.i>4?300:FASE[o.i]+Math.min(o.e.tf,o.e.s[o.i]),e=FP.EFE,b=S.boat;
   // trocou de barco, foi rebocado, saiu da primeira pessoa: ela se despede ali mesmo
-  if(b!=o.bt||o.ox!==undefined&&Math.hypot(OFF.x-o.ox,OFF.z-o.oz)>5||!fpOn()||!PESCA.on||S!==o.s){o.nao=1;return}o.ox=OFF.x;o.oz=OFF.z;
+  if(b!=o.bt||o.ox!==undefined&&Math.hypot(OFF.x-o.ox,OFF.z-o.oz)>5||!fpOn()||!PESCA.on||S!==o.s){o.nao=1;return}o.ox=OFF.x;o.oz=OFF.z;RITMO.A.fase='emerg';RITMO.A.dura=90;// nada mais começa agora, nem nos 90 s depois
   // um peixe entrou na linha antes de tudo: fica para outra noite
   if(T<76&&/^(bite|fight|haul|deck|mao)$/.test(G.st)&&T>3&&!o.jogo){o.nao=1;return}
   o.segura=o.olho==1&&T>94.9&&T<95.35&&(o.esp+=dt)<5&&!naVista(...lugar(o.l*4,4))?1:0;
@@ -178,7 +178,7 @@ const COLOSSO=(()=>{
   const nk=o.nev?sv(65,72,T)*(1-sv(118,140,T))+.6*sv(150,160,T)*(1-sv(188,192,T))+.5*sv(200,215,T)*(1-sv(229,236,T)):0;if(nk>.05&&Math.random()<dt*9*nk){const a=rd(6.283),r=rd(3,26)+B_().b,p=a_(a,r);NEVOA.sopra(p[0],.18,p[1],{r:rd(1.6,3.4),dr:.25,d:rd(6,10),a:.3*nk,c:[.42,.5,.62],ach:.13,ar:.05,vx:Math.sin(a+1.6)*.2,vz:Math.cos(a+1.6)*.2})}
   if(o.anda>0&&PESCA.I){o.anda-=dt;const h=FP.st.yaw,v=.55*Math.sin(Math.min(1,o.anda/5)*PI);PESCA.I.x+=Math.cos(h)*(o.l||1)*v*dt;PESCA.I.z-=Math.sin(h)*(o.l||1)*v*dt;if(Math.random()<dt*2)SIN.anel(PESCA.I.x+OFF.x,PESCA.I.z+OFF.z,.6,1.4,.7)}
   // a sombra acende o plâncton por onde passa
-  if(T>74&&T<96&&vivo(o.neta)&&o.neta.modo=='passa'){const n=o.neta,s=Math.sin(n.E[3]),c=Math.cos(n.E[3]),q=n.esc;for(let k=dt*80;k>0;k--){if(Math.random()>k)continue;const u=rd(-9,6)*q,l=(rd()<.5?1:-1)*(u>4*q?(6*q-u)*.45+.1:u>-1?.78*q:.5*q)*rd(.9,1.15);aqui(n.E[0]+s*u+c*l,n.E[2]+c*u-s*l,rd(.05,.15)*[1,1,1,1.6,4][b],rd(.3,.7),rd(.9,1.6))}mancha(o,n.E[0]+s*2*q,n.E[2]+c*2*q,3.4*q,.9*sv(74,77,T)*(1-sv(88,92,T)),[.002,.004,.01,0],[0,0,0,0])}
+  if(T>74&&T<96&&vivo(o.neta)&&o.neta.modo=='passa'){const n=o.neta,s=Math.sin(n.E[3]),c=Math.cos(n.E[3]),q=n.esc;for(let k=dt*80;k>0;k--){if(Math.random()>k)continue;const u=rd(-9,6)*q,l=(rd()<.5?1:-1)*(u>4*q?(6*q-u)*.45+.1:u>-1?.78*q:.5*q)*rd(.9,1.15);aqui(n.E[0]+s*u+c*l,n.E[2]+c*u-s*l,rd(.05,.15)*[1,1,1,1.6,4][b],rd(.3,.7),rd(.9,1.6))}mancha(o,n.E[0]+s*2*q,n.E[2]+c*2*q,3.4*q,.9*sv(74,77,T)*(1-sv(87,90,T)),[.002,.004,.01,0],[0,0,0,0])}
   // conta do que a pessoa faz
   o.mx=mexe();o.hit=Math.max(0,o.hit-dt);o.bravo=Math.max(0,o.bravo-dt);if(janela(T)&&!o.bl){if(o.mx){o.briga+=dt;o.bravo=2}else if(!o.bravo)o.paz+=dt*(S.lampOff?1:.5);
    const hu=o.bravo?'irritada':S.lampOff||o.presente?'curiosa':'repouso';if(hu!=o.hu){o.hu=hu;cada(o,b=>b.na&&!(o.presente&&hu=='repouso')&&b.cor(hu,{t:hu=='irritada'?1:3.5}).luz(hu=='irritada'?'nada':'pulsa',S.lampOff?1.5:1))}}
