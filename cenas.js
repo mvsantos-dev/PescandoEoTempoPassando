@@ -35,6 +35,8 @@ const CENAS=(()=>{
  const vivas=o=>(o.vi=(o.vi||0)+1)%30?null:new Set(SIN.lista);
  // o rumo mais parecido com h em que o bicho b anda 12 m sem chegar perto do casco
  const livra=(b,h)=>{for(const k of[0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.3,-2.3,PI]){const s=Math.sin(h+k),c=Math.cos(h+k);if([2,4,6.5,9,12].every(d=>BICHOS.doCasco(b.E[0]+s*d,b.E[2]+c*d)>3))return h+k}return rumo(b.E[0],b.E[2])};
+ // a cada passo: quem vai a caminho do casco, a menos de 3 m, vira antes, mesmo no meio de um sopro
+ const foge=l=>{for(const b of l){if(b.ar||!b.c||b.fim)continue;const h=b.E[3];if(BICHOS.doCasco(b.E[0]+Math.sin(h)*3.4,b.E[2]+Math.cos(h)*3.4)<3||BICHOS.doCasco(b.E[0],b.E[2])<2.2)b.c.rumo=livra(b,h)}};
  // o que está à deriva perto do barco não pode vir para cima dele: tira do rumo a parte que chega mais perto
  const semVir=(c,x,z)=>{const d=Math.hypot(x-OFF.x,z-OFF.z)||1,sx=(x-OFF.x)/d,sz=(z-OFF.z)/d,v=c.vx*sx+c.vz*sz;return v<0?{vx:c.vx-sx*v,vz:c.vz-sz*v}:c};
  // Ajustes, Bichos grandes: manter longe (S.bl)
@@ -133,7 +135,7 @@ const CENAS=(()=>{
  // Vêm saltando de longe e, perto, correm de um lado para o outro na frente de quem olha: três ou quatro no ar ao mesmo tempo, cada um girando em torno do próprio corpo e largando água em roda
  cena('golfinhos-rotadores',{ini(o){o.id2='stenella-longirostris';chama(o,o.id2)},
   f:[o=>{if(!perto(o,24,34,.4,5,6,.6))return;o.g=bando(o,o.id2,8,{x:o.x,z:o.z,rumo:o.az+PI+rnd(-.3,.3),fundo:1.6});for(const b of o.g.lista){b.sl=rnd()<.5?1:-1;b.w=rnd(.3,3.5)}o.w=.5},null,null,o=>o.g.faz('proa',{t:30})],
-  p(o,dt,i){if(!o.g||i>2)return;const pr=[],l0=o.g.lista;o.w-=dt;for(const b of l0){b.w-=dt;if(!(b.livre||b.nome=='nada'&&b.w<0)||b.vez)continue;
+  p(o,dt,i){if(o.g)foge(o.g.lista);if(!o.g||i>2)return;const pr=[],l0=o.g.lista;o.w-=dt;for(const b of l0){b.w-=dt;if(!(b.livre||b.nome=='nada'&&b.w<0)||b.vez)continue;
     // rumo: de longe, para o barco; perto, de lado, voltando quando sai da vista
     const x=b.E[0],z=b.E[2],d=BICHOS.doCasco(x,z),az=rumo(x,z),f=Math.atan2(Math.sin(az-olhar()),Math.cos(az-olhar()));if(d<24&&Math.abs(f)>.6)b.sl=f>0?-1:1;const h=az+(d>17?PI+b.sl*.45:b.sl*(PI/2+clamp((d-8.5)*.14,-.9,1)));b.hz=d<17?livra(b,h):h;b.dc=d;pr.push(b)}
    // salta quem está pronto, em grupo
@@ -160,7 +162,7 @@ const CENAS=(()=>{
   f:[o=>{if(!perto(o,6.8,9.5,.6,5,6.3,.3,6))return;const R=o.R=4.5;o.sg=rnd()<.5?1:-1;o.av=aves(o,12,o.x,o.z,{r:7,alt:9,asa:.7});o.w=FP.oc.solta({tipo:3,x:o.x,z:o.z,H:0,r0:R*.85,dura:900});o.l=[];for(let i=0;i<46;i++)o.l.push({a:rnd(6.283),r:R*Math.sqrt(rnd(.02,1)),v:rnd(.85,1.15)});o.ch=[];o.nc=1},
    o=>{o.g=bando(o,o.id2,5,{x:o.x+Math.sin(o.az)*26,z:o.z+Math.cos(o.az)*26,rumo:o.az+PI,fundo:1.5})},
    o=>{o.av.merg=.42;if(o.bal){const h=o.az+PI/2*o.sg,l=30;o.B=bicho(o,o.bal,{x:o.x-Math.sin(h)*l+Math.sin(o.az)*3,z:o.z-Math.cos(h)*l+Math.cos(o.az)*3,rumo:h,fundo:6});o.B.respira({rumo:h})}},o=>{o.av.merg=.08},o=>solta(o.av)],
-  p(o,dt,i){if(!o.l)return;const v=semVir(deriva(),o.x,o.z),k=rampa(o,[.55,.9,1,.55,0]);o.x+=v.vx*dt;o.z+=v.vz*dt;if(o.av.fica){o.av.x=o.x;o.av.z=o.z}o.w.x=o.x;o.w.z=o.z;o.w.A=k*(.26+.05*Math.sin(o.t*2.1));mancha(o,o.x,o.z,o.R,k,[.03,.075,.11,.1]);ferve(o.x,o.z,o.R*.95,k,dt,.02);
+  p(o,dt,i){if(!o.l)return;if(o.g)foge(o.g.lista);const v=semVir(deriva(),o.x,o.z),k=rampa(o,[.55,.9,1,.55,0]);o.x+=v.vx*dt;o.z+=v.vz*dt;if(o.av.fica){o.av.x=o.x;o.av.z=o.z}o.w.x=o.x-FP.oc.der.x;o.w.z=o.z-FP.oc.der.z;o.w.A=k*(.26+.05*Math.sin(o.t*2.1));mancha(o,o.x,o.z,o.R,k,[.03,.075,.11,.1]);ferve(o.x,o.z,o.R*.95,k,dt,.02);
    // cada marca é um punhado de peixe que segue a roda. br: o clarão que passa de um para o outro
    const vi=vivas(o);for(const q of o.l){q.a+=dt*o.sg*q.v*1.5/(1+q.r*.42);if(!q.m||vi&&!vi.has(q.m)){if(i>3)continue;q.m=SIN.poe(SIN.CARDUME,o.x,o.z,{r:rnd(.95,1.3),d:999,t:rnd(1,3),a:0,q:rnd(6)})}const m=q.m;m.x=o.x+Math.sin(q.a)*q.r;m.z=o.z+Math.cos(q.a)*q.r;m.giro=(o.sg>0?0:PI)-q.a;m.a=k;m.br=.92*Math.pow(Math.max(0,Math.sin(q.a*2-o.sg*o.t*2.4+q.r*.5)),4)}
    // chuveiro: o peixe miúdo salta para fora de uma vez
