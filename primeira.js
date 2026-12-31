@@ -5,9 +5,12 @@ uniform vec3 top,bot,w0,w1,lit,sunC,sd,md,cp,lampP;uniform vec2 wv;uniform vec2 
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y*3.71);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
+// o mesmo desenho com menos camadas (as que faltam entram pela média), para o que a água borra
+float fb3(vec2 p){float s=.5*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;s+=.25*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;return s+.125*ns(p)+.031;}
+float fb2(vec2 p){return .5*ns(p)+.25*ns(mat2(1.6,1.2,-1.2,1.6)*p+7.3)+.094;}
 float b2(vec2 a){a=floor(a);return fract(a.x*.5+a.y*a.y*.75);}
 float by(vec2 p){return b2(p*.5)*.25+b2(p);}
-vec4 pan(vec3 d){float v=asin(clamp(d.y,-1.,1.))/.2332+tdo;if(v<tdo-.02||v>1.)return vec4(0);return texture(pano,vec2(atan(d.x,d.z)/6.28318+.5,1.-max(v,tdo)));}
+vec4 pan(vec3 d){if(abs(d.y)>.24)return vec4(0);float v=d.y*(1.+d.y*d.y*.1667)/.2332+tdo;if(v<tdo-.02||v>1.)return vec4(0);return texture(pano,vec2(atan(d.x,d.z)/6.28318+.5,1.-max(v,tdo)));}
 // sombra das nuvens na água em volta do barco: som[] guarda o sol dos últimos e dos próximos segundos, e o vento leva a sombra de um ponto ao outro
 float sombra(vec2 p){float x=clamp((-dot(p,vn)/13.+(ns(p*.011+3.)-.5)*6.)/3.2+7.5,0.,14.99);int i=int(x);return mix(som[i],som[i+1],fract(x));}
 // cortina de chuva que vem de longe: cort = direção (x,z), distância (m) e força
@@ -28,10 +31,10 @@ vec3 sky(vec3 d,bool full){float e=max(d.y,0.);vec3 c=mix(bot,top,pow(clamp(e*1.
   float m=dot(d,md);if(moonI>0.&&m>.7)c+=vec3(.55,.66,1.)*moonI*(pow(m,40.)*.22+pow(m,400.)*.3);
   if(m>.9988&&nightK>.02&&md.y>-.05){vec3 r=normalize(cross(vec3(0,1,0),md)),u=cross(md,r);vec2 p=vec2(dot(d,r),dot(d,u))/.049;float l=dot(p,p);if(l<1.){vec3 n=vec3(p,sqrt(1.-l));float li=smoothstep(-.08,.16,dot(n,vec3(sin(mph),0.,-cos(mph))));float cr=ns(p*4.+3.);c=mix(c,vec3(.95,.95,.87)-smoothstep(.55,.7,cr)*.17,(li*.95+.05)*nightK*(1.-cover*.8));}}}
  c=polar(c,d);
- if(d.y>.015){vec2 p=d.xz/(d.y+.16)*1.15+nu;float n=fb(p),th=.84-cover*.52,m=0.;
+ if(d.y>.015){vec2 p=d.xz/(d.y+.16)*1.15+nu;float n=bl>.08?fb3(p):fb(p),th=.84-cover*.52,m=0.;
   // a segunda camada soma no máximo 0,21: onde nem com ela há nuvem, para aqui
-  if(n+.21>th-bl*.2){n+=(bl>.96?.5:mix(fb(p*3.1),.5,bl))*.22;m=smoothstep(th-bl*.2,th+.2+bl*.2,n);}
-  if(m>0.){float sh=fb(p+sd.xz*.16);vec3 cl=mix(vec3(1.),mix(top,vec3(.34,.38,.45),.65),clamp(cover*.6+(sh-.42)*1.5,0.,1.));cl=cl*mix(vec3(1.),lit,.85)+sunC*sunI*s2*s2*s2*s2*s2*.35;c=mix(c,cl,m*.94*smoothstep(.015,.12,d.y));}}
+  if(n+.21>th-bl*.2){n+=(bl>.96?.5:mix(bl>.08?fb2(p*3.1):fb(p*3.1),.5,bl))*.22;m=smoothstep(th-bl*.2,th+.2+bl*.2,n);}
+  if(m>0.){float sh=bl>.08?fb3(p+sd.xz*.16):fb(p+sd.xz*.16);vec3 cl=mix(vec3(1.),mix(top,vec3(.34,.38,.45),.65),clamp(cover*.6+(sh-.42)*1.5,0.,1.));cl=cl*mix(vec3(1.),lit,.85)+sunC*sunI*s2*s2*s2*s2*s2*.35;c=mix(c,cl,m*.94*smoothstep(.015,.12,d.y));}}
  c=mix(c,bot*mix(vec3(1.),lit,.35),clamp(fog*1.1-e*1.2,0.,.96));c=cortina(banco(c,d),d);if(full)c=iris(c,d);if(flash>.002)c+=flash*(.35+.4*fb(d.xz*3.));return c;}
 // no espelho (esl) a cor sai inteira e a transparência guarda a que distância está o que foi desenhado
 vec4 outc(vec3 c){if(esl>.5)return vec4(c,1./(1.+.03/gl_FragCoord.w));float N=34.;return vec4(floor(clamp(c,0.,1.)*N+by(gl_FragCoord.xy)*.92)/N,1.);}
@@ -52,19 +55,19 @@ ${ONDA.glsl()}// mt: meio ponto da textura. Sem ele a placa lê a onda meia cél
 // carta do raso (oceano.js): a altura da onda muda, e ela é lida mais adiante na malha para encurtar. mun: lugar do barco e se há raso por perto
 void main(){float r=.35*exp(a.y*9.4),an=yaw+a.x*hf;vec2 p=cp.xz+vec2(sin(an),cos(an))*r;float f2=exp(-r/170.),f1=exp(-r/1500.);
  float R=length(p),m=(1.-smoothstep(58.8,84.,R))*mun.z;vec4 A=vec4(1.,0.,1.,0.),B=vec4(0.);if(mun.z>0.){vec2 g=(p*min(1.,84./max(R,1.))+mun.xy)/192.+.0078125;A=textureLod(RA,g,0.);B=textureLod(RB,g,0.);A=vec4(mix(1.,A.x,m),A.y*mun.z,mix(1.,A.z,m),A.w*mun.z);}lo=vec4(A.x,B.y*mun.z,B.x*m,A.z);ls=vec2(A.w,B.w*mun.z);
- vec2 w=p+off+ven*A.y;vec3 d=textureLod(T0,w/LL.x+mt,0.).xyz*f1+textureLod(T1,w/LL.y+mt,0.).xyz*f2;d*=amp*A.x;rp=w;pp=p;d.y+=A.z*(sw0.z*sin(dot(sw0.xy,p)+sw0.w-swk.x*A.w)+sw1.z*sin(dot(sw1.xy,p)+sw1.w-swk.y*A.w)+sw2.z*sin(dot(sw2.xy,p)+sw2.w-swk.z*A.w));if(sw3.z>0.)d.y+=A.z*(sw3.z*sin(dot(sw3.xy,p)+sw3.w-swq.x*A.w)+sw4.z*sin(dot(sw4.xy,p)+sw4.w-swq.y*A.w)+sw5.z*sin(dot(sw5.xy,p)+sw5.w-swq.z*A.w));vec4 ow=onda(p);d.y+=ow.x;os=ow.yzw;hh=d.y;nq=nod.w>.01?clamp(length(p-nod.xy)-nod.z,-300.,300.):300.;wp=vec3(p.x+d.x*lam,d.y,p.y+d.z*lam);gl_Position=proj(wp);}`;
- const SEA_F=GLSL_COMMON+`precision highp sampler2D;in vec3 wp,os;in vec2 rp,pp,ls;in vec4 lo;in float hh,nq;uniform sampler2D T0,T1,S0,S1;uniform vec2 LL,ven;uniform vec3 swk,swq;uniform vec4 nod,nco,nog,lz[4],lzc[4];uniform float amp,raj,mt,pix,bio,leite;uniform vec2 wo;uniform vec4 sw0,sw1,sw2,sw3,sw4,sw5;uniform mat3 Rb;uniform vec3 bp;uniform vec4 hull;uniform vec3 ring;uniform mat3 C;uniform float ft,asp,esm,sol,lua,onl,tope;uniform sampler2D esT;out vec4 o;
+ vec2 w=p+off+ven*A.y;vec3 d=textureLod(T0,w/LL.x+mt,0.).xyz*f1;if(f2>.004)d+=textureLod(T1,w/LL.y+mt,0.).xyz*f2;d*=amp*A.x;rp=w;pp=p;d.y+=A.z*(sw0.z*sin(dot(sw0.xy,p)+sw0.w-swk.x*A.w)+sw1.z*sin(dot(sw1.xy,p)+sw1.w-swk.y*A.w)+sw2.z*sin(dot(sw2.xy,p)+sw2.w-swk.z*A.w));if(sw3.z>0.)d.y+=A.z*(sw3.z*sin(dot(sw3.xy,p)+sw3.w-swq.x*A.w)+sw4.z*sin(dot(sw4.xy,p)+sw4.w-swq.y*A.w)+sw5.z*sin(dot(sw5.xy,p)+sw5.w-swq.z*A.w));vec4 ow=onda(p);d.y+=ow.x;os=ow.yzw;hh=d.y;nq=nod.w>.01?clamp(length(p-nod.xy)-nod.z,-300.,300.):300.;wp=vec3(p.x+d.x*lam,d.y,p.y+d.z*lam);gl_Position=proj(wp);}`;
+ const SEA_F=GLSL_COMMON+`precision highp sampler2D;in vec3 wp,os;in vec2 rp,pp,ls;in vec4 lo;in float hh,nq;uniform sampler2D T0,T1,S0,S1;uniform vec2 LL,ven;uniform vec3 swk,swq;uniform vec4 nod,nco,nog,lz[4],lzc[4];uniform float amp,raj,mt,pix,bio,leite;uniform vec2 wo;uniform vec4 sw0,sw1,sw2,sw3,sw4,sw5;uniform mat3 Rb;uniform vec3 bp;uniform vec4 hull;uniform vec3 ring;uniform mat3 C;uniform float ft,asp,esm,sol,lua,onl,tope,ond;uniform sampler2D esT;out vec4 o;
 // luz da água. Fresnel exato para n = 1,333. sg: inclinação das rugas que o pixel não separa (Cox e Munk 1954: variância 0,003 + 0,00512 U);
 // a média do reflexo numa água enrugada segue Bruneton, Neyret e Holzschuch 2010. Por isso o mar ao longe é mais escuro que o céu
 float fres(float c,float sg){float g=sqrt(.777+c*c),a=(g-c)/(g+c),b=(c*(g+c)-1.)/(c*(g-c)+1.),x=1.-c;return .5*a*a*(1.+b*b)*(.02+.98*pow(x,5.*exp(-2.69*sg))/(1.+22.7*sg*sqrt(sg)))/(.02+.98*x*x*x*x*x);}
 // espelho: o ponto que está a D metros na direção do raio refletido, procurado na imagem de cabeça para baixo. Transparência -1: caiu fora da tela
-vec4 esps(vec3 rf,float D){vec3 h=wp+rf*D;h.y=2.*wp.y*exp(-D*.04)-h.y;h=(h-cp)*C;if(h.z<.1)return vec4(0.,0.,0.,-1.);vec2 u=h.xy/(h.z*vec2(ft*asp,ft))*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0.,0.,0.,-1.);vec4 e=textureLod(esT,u,0.);
+vec4 esps(vec3 rf,float D,float bx,float lim){vec3 h=wp+rf*D;h.y=bx-h.y;h=(h-cp)*C;if(h.z<.1)return vec4(0.,0.,0.,-1.);vec2 u=h.xy/(h.z*vec2(ft*asp,ft))*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return vec4(0.,0.,0.,-1.);vec4 e=textureLod(esT,u,0.);
  // água que está atrás do objeto não o reflete
- if(e.a>.005&&(1./e.a-1.)/.03<dot(wp-cp,vec3(C[2]))-.4)e.a=0.;return e;}
+ if(e.a>lim)e.a=0.;return e;}
 // distância guardada na transparência, já descontado o caminho do olho até a água
 float espD(float a,float r,float cz){return max((1./a-1.)/(.03*cz)-r,.3);}
 // altura da água a dp metros deste ponto, para saber se uma crista tapa o raio refletido
-float alt(vec2 dp){vec2 w=rp+dp,p=pp+dp;return(textureLod(T0,w/LL.x+mt,0.).y+textureLod(T1,w/LL.y+mt,0.).y)*amp*lo.x+lo.w*(sw0.z*sin(dot(sw0.xy,p)+sw0.w-swk.x*ls.x)+sw1.z*sin(dot(sw1.xy,p)+sw1.w-swk.y*ls.x)+sw2.z*sin(dot(sw2.xy,p)+sw2.w-swk.z*ls.x)+(sw3.z>0.?sw3.z*sin(dot(sw3.xy,p)+sw3.w-swq.x*ls.x)+sw4.z*sin(dot(sw4.xy,p)+sw4.w-swq.y*ls.x)+sw5.z*sin(dot(sw5.xy,p)+sw5.w-swq.z*ls.x):0.));}
+float alt(vec2 dp,float k2){vec2 w=rp+dp,p=pp+dp;float y=textureLod(T0,w/LL.x+mt,0.).y;if(k2>.02)y+=textureLod(T1,w/LL.y+mt,0.).y;y*=amp*lo.x;if(ond>0.)y+=lo.w*(sw0.z*sin(dot(sw0.xy,p)+sw0.w-swk.x*ls.x)+sw1.z*sin(dot(sw1.xy,p)+sw1.w-swk.y*ls.x)+sw2.z*sin(dot(sw2.xy,p)+sw2.w-swk.z*ls.x)+(sw3.z>0.?sw3.z*sin(dot(sw3.xy,p)+sw3.w-swq.x*ls.x)+sw4.z*sin(dot(sw4.xy,p)+sw4.w-swq.y*ls.x)+sw5.z*sin(dot(sw5.xy,p)+sw5.w-swq.z*ls.x):0.));return y;}
 void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hull.z*pow(max(0.,1.-pow(max(0.,zz),2.1)),.72);if(q.z>hull.x&&q.z<hull.y&&abs(q.x)<hb*.97)discard;
  float r=distance(wp,cp),k1=exp(-r/420.),k2=exp(-r/95.);
  // pg: quantos metros de mar cabem na altura de um pixel. Onda menor que isso não aparece: some da inclinação e entra em sg, senão o horizonte pisca
@@ -83,12 +86,13 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  vec3 n=normalize(vec3(-s.x,1.,-s.y)),v=normalize(cp-wp);float nv=max(dot(n,v),.02);
  float fr=fres(nv,sg),lg=1.-exp(-pg*.22);vec3 rf=reflect(-v,n);float lis=1.-smoothstep(.5,4.,wind);rf.y=abs(rf.y)+.012*(1.-lis)+sg*lg*.9;rf=normalize(rf);bl=clamp(sg*3.2+lg*.4,0.,1.);
  // casco, cais, navio, ilha e bicho: três leituras espalhadas pela inclinação das rugas que o pixel não separa. Na água lisa as três caem juntas
- float fora=1.,mD=1e4;vec4 es=vec4(0.);if(esm>.5){float cz=dot(-v,vec3(C[2])),dj=by(gl_FragCoord.xy)*.8;vec4 e=esps(rf,60.);if(e.a<=0.)e=esps(rf,7.);fora=step(e.a,-.5);if(e.a>.005)mD=espD(e.a,r,cz);float D=min(mD,400.);vec3 vh=normalize(vec3(v.x,0.,v.z)+1e-4);
-  for(int i=0;i<3;i++){vec3 r2=reflect(-v,normalize(n+vh*((float(i)+dj)/1.5-.9)*sg*1.25));r2.y=abs(r2.y);e=esps(r2,D);if(e.a>.005)es+=vec4(e.rgb*(1.+nightK*2.2*smoothstep(.55,.9,max(e.r,e.g))),1.)*.3334;}}
+ float fora=1.,mD=1e4;vec4 es=vec4(0.);if(esm>.5){float cz=dot(-v,vec3(C[2])),dj=by(gl_FragCoord.xy)*.8;// lim: transparência de quem está na distância desta água
+  float lim=1./(1.+.03*max(cz*r-.4,0.));vec4 e=esps(rf,60.,wp.y*.1814,lim);if(e.a<=0.)e=esps(rf,7.,wp.y*1.5116,lim);fora=step(e.a,-.5);if(e.a>.005)mD=espD(e.a,r,cz);float D=min(mD,400.),bx=2.*wp.y*exp(-D*.04);vec3 vh=normalize(vec3(v.x,0.,v.z)+1e-4);
+  for(int i=0;i<3;i++){vec3 r2=reflect(-v,normalize(n+vh*((float(i)+dj)/1.5-.9)*sg*1.25));r2.y=abs(r2.y);e=esps(r2,D,bx,lim);if(e.a>.005)es+=vec4(e.rgb*(1.+nightK*2.2*smoothstep(.55,.9,max(e.r,e.g))),1.)*.3334;}}
  // no vale, a crista vizinha tapa o céu baixo, o Sol e o que está atrás dela
  float te=rf.y/max(length(rf.xz),.01),oc=0.;if(te<.7&&hs>.15&&onl>0.&&k1>.02){vec2 dr=normalize(rf.xz+1e-4);float dj=by(gl_FragCoord.xy)*.3+.8;
   // acima da crista mais alta (tope) o raio já está livre, e tapado de vez não precisa de mais conta
-  for(int i=0;i<4;i++){float d=onl*(.07+.055*float(i*i)+.06*float(i))*dj;if(d>mD||hh+te*d>tope||oc>=1.)break;oc=max(oc,smoothstep(0.,.03+.03*d,alt(dr*d)-hh-te*d));}oc*=k1;}
+  for(int i=0;i<4;i++){float d=onl*(.07+.055*float(i*i)+.06*float(i))*dj;if(d>mD||hh+te*d>tope||oc>=1.)break;oc=max(oc,smoothstep(0.,.03+.03*d,alt(dr*d,k2)-hh-te*d));}oc*=k1;}
  vec3 sk=sky(rf,false);vec4 sc=pan(normalize(vec3(rf.x,rf.y*mix(.62,1.,lis*(1.-lg)),rf.z)));if(sc.a>mix(.5,.4,fora))sk=mix(sk,(fora>.5&&abs(sc.a-.95)<.02?vec3(.24,.42,.26):sc.rgb)*mix(lit,vec3(2.4),step(sc.a,.9)*step(.5,sc.a)*nightK)*.8,(1.-fog)*(1.-fog)*.85);
  if(es.a>.01)sk=mix(sk,es.rgb/es.a,es.a);
  float bor=0.,cr=clamp(hh/max(hs,.12)*.75+.42,0.,1.);float dl=dot(lit,vec3(.333)),nm=0.;vec3 c0w=w0,c1w=w1;
@@ -346,7 +350,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  function draw(k=1){if(!ok)return;if(!ROD.ok)ROD.reset(hand.P,hand.D);const t=G.t,atras=(1-k)*TIQUE;G.t-=atras;mistura(k);oc.mistura(atras);pinta();oc.fim();G.t=t;volta()}
  function pinta(){
   const hull=B3[S.boat],bp=[0,st.y*bal,0],lp=mv(Rb,hull.lamp);lp[1]+=bp[1];const lpG=S.lampOff||G.remoto?[0,-999,0]:lp;const un=['sink','nibble','bite','fight','haul'].includes(G.st),lu=un?lure():[0,0,0];
-  const U={R:[W,H],C,ft,asp:W/H,cp:eye,t:G.t%600,top:sky.top,bot:sky.bot,w0:cinza(MARGEM.on?MARGEM.cor.c0:v3(E.w[0])),w1:cinza(MARGEM.on?MARGEM.cor.c1:v3(E.w[1])),lit:sky.lit.map(v=>v*(1-.13*sol0)),sunC:sky.sunC,sd:sky.sd,md:sky.md,lampP:lpG,wv:[WIND.x*.25,WIND.z*.25],tdo:tdoN(),esp:[0,0],esl:0,esm:0,esT:leve?3:8,esk:[1/(ft*W/H),1/ft],esR:[1/W,1/H],sol:livre(sky.sd),lua:livre(sky.md),onl:ESP.crista&&(leve||low<3)?clamp(1.56*MAR.m.T*MAR.m.T,4,260):0,nightK:sky.night,cover:sky.c,...luz(),rain:sky.r,fog:sky.f*(1-sky.night*.4),flash:sky.fl,sunI:sky.sunI*(1-.88*sol0),moonI:sky.moonI,mph:sky.mph,wind:WIND.sp,hs:MAR.total(),tope:oc.tope,raj:clamp(.5+WIND.gust*.4,0,1),wo,sw0:oc.sw[0],sw1:oc.sw[1],sw2:oc.sw[2],swk:oc.so.slice(0,3).map(s=>s.k),sw3:oc.sw[3],sw4:oc.sw[4],sw5:oc.sw[5],swq:oc.so.slice(3).map(s=>s.k),...oc.ondaU(),...efe(),pix:2*ft/H,turb:MARGEM.on?MARGEM.cor.turb:E.id=='rio'?.9:E.id=='mangue'?.6:.1,pano:0,T0:1,T1:2,S0:3,S1:4,RA:5,RB:6,LL:[oc.c[0].L,oc.c[1].L],amp:oc.amp,lam:oc.lam,yaw:look.y+st.yaw,off:[OFF.x-oc.der.x,OFF.z-oc.der.z],mun:[OFF.x,OFF.z,oc.raso?1:0],ven:oc.ven,mt:.5/N,hf:Math.min(3.1,Math.atan(ft*W/H)*1.35+Math.abs(look.p)*.8+.25),Rb,bp,hull:[hull.za,hull.zf,hull.b,hull.zm],ring:[lu[0],lu[2],un?1:0],bail:(G.bail||0)};
+  const U={R:[W,H],C,ft,asp:W/H,cp:eye,t:G.t%600,top:sky.top,bot:sky.bot,w0:cinza(MARGEM.on?MARGEM.cor.c0:v3(E.w[0])),w1:cinza(MARGEM.on?MARGEM.cor.c1:v3(E.w[1])),lit:sky.lit.map(v=>v*(1-.13*sol0)),sunC:sky.sunC,sd:sky.sd,md:sky.md,lampP:lpG,wv:[WIND.x*.25,WIND.z*.25],tdo:tdoN(),esp:[0,0],esl:0,esm:0,esT:leve?3:8,esk:[1/(ft*W/H),1/ft],esR:[1/W,1/H],sol:livre(sky.sd),lua:livre(sky.md),onl:ESP.crista&&(leve||low<3)?clamp(1.56*MAR.m.T*MAR.m.T,4,260):0,nightK:sky.night,cover:sky.c,...luz(),rain:sky.r,fog:sky.f*(1-sky.night*.4),flash:sky.fl,sunI:sky.sunI*(1-.88*sol0),moonI:sky.moonI,mph:sky.mph,wind:WIND.sp,hs:MAR.total(),tope:Math.min(oc.tope,MAR.total()*.85),ond:oc.sw.reduce((s,o)=>s+Math.abs(o[2]),0)>MAR.total()*.05?1:0,raj:clamp(.5+WIND.gust*.4,0,1),wo,sw0:oc.sw[0],sw1:oc.sw[1],sw2:oc.sw[2],swk:oc.so.slice(0,3).map(s=>s.k),sw3:oc.sw[3],sw4:oc.sw[4],sw5:oc.sw[5],swq:oc.so.slice(3).map(s=>s.k),...oc.ondaU(),...efe(),pix:2*ft/H,turb:MARGEM.on?MARGEM.cor.turb:E.id=='rio'?.9:E.id=='mangue'?.6:.1,pano:0,T0:1,T1:2,S0:3,S1:4,RA:5,RB:6,LL:[oc.c[0].L,oc.c[1].L],amp:oc.amp,lam:oc.lam,yaw:look.y+st.yaw,off:[OFF.x-oc.der.x,OFF.z-oc.der.z],mun:[OFF.x,OFF.z,oc.raso?1:0],ven:oc.ven,mt:.5/N,hf:Math.min(3.1,Math.atan(ft*W/H)*1.35+Math.abs(look.p)*.8+.25),Rb,bp,hull:[hull.za,hull.zf,hull.b,hull.zm],ring:[lu[0],lu[2],un?1:0],bail:(G.bail||0)};
   let mar3=grid;if(leve){mar3=LEVE.mar(gl,oc,U);for(let i=0;i<16;i+=4){const v=[lz[i]-eye[0],lz[i+1]-eye[1],lz[i+2]-eye[2]],l=Math.hypot(...v)||1;for(let j=0;j<3;j++)lz[i+j]=v[j]/l;lz[i+3]/=1+l*.012}Object.assign(U,{M0:1,M1:2,ru:5,es:LEVE.es,tv:U.t,t:G.t%80,nu:U.nu.map(v=>v-Math.round(v/64)*64)})}
   else for(let i=0;i<4;i++){gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,i<2?gl.RGBA:gl.RG,gl.FLOAT,i<2?oc.c[i].tx:oc.c[i-2].sl)}
   // a carta do raso muda devagar: sobe para a placa umas dez vezes por segundo
