@@ -135,7 +135,8 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
    for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)};
   sobe(gl.TEXTURE5,gl.RGBA,d);
   // as nuvens, já com todas as camadas somadas: uma leitura diz se há nuvem naquele ponto, e só onde há vem a segunda, do lado do sol, para a sombra dela
-  const e=new Uint8Array(T*T*2),n1=q(16),n2=q(32),n3=q(64),n4=q(128),m1=q(48),m2=q(96);for(let y=0,k=0;y<T;y++)for(let x=0;x<T;x++,k+=2){e[k]=(cam(n1,16,x,y)*.5+cam(n2,32,x,y)*.25+cam(n3,64,x,y)*.125+cam(n4,128,x,y)*.0625)*255;e[k+1]=(cam(m1,48,x,y)*.5+cam(m2,96,x,y)*.25+.094)*255}sobe(gl.TEXTURE4,gl.LUMINANCE_ALPHA,e)}
+  // com poucas células o sorteio sai do meio e mudaria quanto do céu fica tapado: a média volta para 0,5
+  const meio=g=>{const m=g.reduce((s,v)=>s+v,0)/g.length-.5;return g.map(v=>v-m)},e=new Uint8Array(T*T*2),n1=meio(q(16)),n2=meio(q(32)),n3=q(64),n4=q(128),m1=meio(q(48)),m2=q(96);for(let y=0,k=0;y<T;y++)for(let x=0;x<T;x++,k+=2){e[k]=(cam(n1,16,x,y)*.5+cam(n2,32,x,y)*.25+cam(n3,64,x,y)*.125+cam(n4,128,x,y)*.0625)*255;e[k+1]=(cam(m1,48,x,y)*.5+cam(m2,96,x,y)*.25+.094)*255}sobe(gl.TEXTURE4,gl.LUMINANCE_ALPHA,e)}
 
  // Mar: a CPU já tem a onda (a mesma que balança o casco), então ela mesma levanta a malha. A inclinação e a espuma vão numa textura pequena
  const NX=64,NY=88,PV=7;let V=null,V8=null,vb=null,va=null,cor=[],es=[1,1];const RR=[];for(let j=0;j<=NY;j++)RR.push(.35*Math.exp(j/NY*9.4));const F0=RR.map(r=>Math.exp(-r/1500)),F1=RR.map(r=>Math.exp(-r/170)),SN=new Float64Array(NX+1),CS=new Float64Array(NX+1),FIM=new Float64Array((NX+1)*3);let era=true;// era: a carta do raso está escrita na malha
