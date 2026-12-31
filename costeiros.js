@@ -89,11 +89,11 @@
  // ---------- 2. O boto-cinza na beira ----------
  // De 2 a 9 botos encurralam o cardume no raso e um fica de tocaia a 1 m da terra por até 10 s (Cananéia, estuário vizinho; nunca se jogam na praia). Aves junto: média de 5 botos e 17 aves na Ilha das Peças, mais na enchente.
  // No jogo: a beira de verdade da baía. Vem do canal, ataca, vira em U, descansa e repete. Remar depressa para cima acaba com tudo
- // O barranco: onde a lama acaba e a água fica funda, no mapa de verdade. No mangue sem mapa vale a ilha de raízes (pontos.js). longe: até onde procura
+ // O barranco: onde a lama acaba e a água fica funda, no mapa de verdade. No mangue sem mapa vale a ilha de raízes (pontos.js). longe: até onde procura. Além de 30 m um boto de 1,8 m não se vê, então a cena só chama quem pesca perto da beira
  let bar=null,barT=-99;
- function barranco(longe=0){if(!MARGEM.on)return ilhota(longe||46);if(G.t-barT<12&&G.t>=barT&&bar&&Math.hypot(bar.ox-OFF.x,bar.oz-OFF.z)<4)return bar.x?bar:null;barT=G.t;bar={ox:OFF.x,oz:OFF.z};if(BAIA.dist(OFF.x,OFF.z)>75)return null;
+ function barranco(longe=0){if(!MARGEM.on)return ilhota(longe||30);if(G.t-barT<12&&G.t>=barT&&bar&&Math.hypot(bar.ox-OFF.x,bar.oz-OFF.z)<4)return bar.x?bar:null;barT=G.t;bar={ox:OFF.x,oz:OFF.z};if(BAIA.dist(OFF.x,OFF.z)>75)return null;
   let m=1e9;const q=S.boat?20:11,h0=K.olhar(),fu=(x,z)=>MARGEM.fundo(x-OFF.x,z-OFF.z);
-  for(let r=S.boat>2?17:9.5;r<52;r+=1.5)for(let k=0;k<32;k++){const a=k*PI/16,x=OFF.x+S_(a)*r,z=OFF.z+C_(a)*r,n=Math.abs(r-q)+Math.abs(gira(a-h0))*5;if(n>=m||BAIA.dist(x,z)>27)continue;const f=fu(x,z);if(f<.55||f>1.5)continue;
+  for(let r=S.boat>2?17:9.5;r<34;r+=1.5)for(let k=0;k<32;k++){const a=k*PI/16,x=OFF.x+S_(a)*r,z=OFF.z+C_(a)*r,n=Math.abs(r-q)+Math.abs(gira(a-h0))*5;if(n>=m||BAIA.dist(x,z)>27)continue;const f=fu(x,z);if(f<.55||f>1.5)continue;
    let nx=BAIA.dist(x+3,z)-BAIA.dist(x-3,z),nz=BAIA.dist(x,z+3)-BAIA.dist(x,z-3);const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;if(fu(x-nx*13,z-nz*13)>f-.4||fu(x+nx*12,z+nz*12)<f+.25||fu(x+nz*5+nx,z-nx*5+nz)<.4||fu(x-nz*5+nx,z+nx*5+nz)<.4)continue;
    let ok=1;for(let u=.15;u<.95;u+=.12)if(MARGEM.fundo(S_(a)*r*u,C_(a)*r*u)<.3)ok=0;if(!ok)continue;m=n;bar.x=x;bar.z=z;bar.n=[nx,nz];bar.r=r;bar.a=a}
   return bar.x?bar:null}
@@ -101,7 +101,7 @@
  const daBeira=sp=>/^(tainha|parati|robalo|peva)/.test(sp.id)||/tainha|parati|robalo/i.test(sp.n);
  nova({id:'boto-cinza-na-beira',n:'Boto-cinza na beira',tam:'m',s:[18,20,66,22,22],onde:[0,1],hora:8,h:1,arte:'fvb sotalia-guianensis',quando:c=>dia(c)&&!c.vaza&&c.vento<9&&!!barranco(),pesca:{k:[1,1.2,1.4,1.2,1],so:daBeira,x:2.4}},{
   ini(o){K.chama(o,'sotalia-guianensis')},
-  f:[o=>{const q=barranco(75);if(!q){o.nao=1;return}o.P=[q.x,q.z];o.n=q.n;o.x=q.x+q.n[0]*2;o.z=q.z+q.n[1]*2;o.az=q.a;o.d=q.r;o.medo=0;o.cal=0;{// o canal fica do lado: o caminho deles entorta para não passar por dentro do barco
+  f:[o=>{let q=barranco(75);/* pedida pelo endereço, no meio do mangue: o barco já começa perto da ilha de raízes */if(q&&q.ilha&&q.r>30&&G.prova){const k=q.r-(S.boat>2?20:12);NAV.poe(OFF.x+S_(q.a)*k,OFF.z+C_(q.a)*k);o.ox=undefined;q=barranco(75)}if(!q){o.nao=1;return}o.P=[q.x,q.z];o.n=q.n;o.x=q.x+q.n[0]*2;o.z=q.z+q.n[1]*2;o.az=q.a;o.d=q.r;o.medo=0;o.cal=0;{// o canal fica do lado: o caminho deles entorta para não passar por dentro do barco
      const l=(OFF.x-q.x)*q.n[1]-(OFF.z-q.z)*q.n[0]>0?-1:1;o.em=(t,u)=>{u+=l*Math.max(0,t-7)*.75;return[o.P[0]+o.n[0]*t+o.n[1]*u,o.P[1]+o.n[1]*t-o.n[0]*u]}}
     // o descanso é no fundo, entre o barranco e o barco: ali se vê cada um deles
      const fd=l=>K.agua(S_(o.az+l*.65)*11,C_(o.az+l*.65)*11,1)?MARGEM.fundo(S_(o.az+l)*14,C_(o.az+l)*14):0;o.ld=fd(1)>fd(-1)?1:-1;o.re=(j,k=.62,r=8.2)=>{const a=o.az+o.ld*(k+(j-2)*.09),q=r+(j%3)*1.3+(S.boat==4?14:S.boat==3?5:0);return[OFF.x+S_(a)*q,OFF.z+C_(a)*q]};
@@ -401,7 +401,7 @@
     if(o.te>8.5||o.du>3.4){const kg=B.kg;q.larga=1;SIN.redemoinho(q.x,q.z,1.5,1);K.gotas(q.x,q.z,14,3);SND.agua(1);
      if(PESCA.toma(o.du>3.4)){o.rou++;conhece={x:OFF.x,z:OFF.z,env:S.env,t:G.t};o.kp=cl(Math.cbrt(kg/11),.34,1)*(o.du>3.4?.7:1);muda('leve');o.L0=[OFF.x,OFF.z]}else{muda('ronda');o.esp=20}if(i<3)CENAS.diretor.pula(o.e,3)}}
    else if(o.est=='leve'||o.est=='come'){o.segura=1;// aparece do lado, com o peixe atravessado
-    if(o.est=='leve'){if(!o.pc){const v=K.olhar(),a=v+cl(gira(K.rumo(e[X],e[Z])-v),-.42,.42),r=S.boat>2?4.4:3.1;let q=aolado(a,r);if(!K.agua(q[0]-OFF.x,q[1]-OFF.z,1.5))q=aolado(v,r);o.pc=[q[0]-OFF.x,q[1]-OFF.z]}
+    if(o.est=='leve'){if(!o.pc){const v=K.olhar(),a=v+cl(gira(K.rumo(e[X],e[Z])-v),-.42,.42),r=S.boat>3?4.4:3.1;let q=aolado(a,r);if(!K.agua(q[0]-OFF.x,q[1]-OFF.z,1.5))q=aolado(v,r);o.pc=[q[0]-OFF.x,q[1]-OFF.z]}
      const X_=OFF.x+o.pc[0],Z_=OFF.z+o.pc[1],D=Math.hypot(X_-e[X],Z_-e[Z]);guia(b,X_,Z_,D>5?4:2.2,D>4?1.6:.7,1);if(D<1.4||o.te>11){o.dv={t:14,e:1};b.faz('devora',o.dv);o.pc=null;muda('come');K.ouve(e[X],e[Z],d=>SND.sopro(2,K.vol(d,22)))}}
     else{if(o.av&&o.av.fica)o.av.merg=.12;const k=o.dv.e;if(k<=.02||b.livre){o.pr.longe=.01;if(o.te>13){o.segura=0;if(o.av)o.av.merg=0;muda('ronda');o.esp=4}}else{const n=b.nx,h=e[H];o.pr.x=n[0]+S_(h)*.04;o.pr.z=n[2]+C_(h)*.04;o.pr.y=n[1]-.03;o.pr.g=h+b.E[12]*1.2;o.pr.e=o.kp*(.35+.65*k);o.pr.tomba=.25*S_(o.te*2.3);o.pr.longe=300}}}
    else if(o.est=='chega'){// a cabeça encosta no barco, e ele se joga na borda
