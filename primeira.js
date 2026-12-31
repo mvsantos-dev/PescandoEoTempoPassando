@@ -116,6 +116,8 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  // cov: quanto da água a espuma tapa aqui. fm: branco que se vê
  vec3 fc=vec3(.93,.97,1.)*(lit*.92+sunC*sI*.12);float fm=0.,fe=max(fo*1.5,cf*2.-.12);if(fe>.03||ris.y>0.){
   vec4 e1=texture(esu,eu.xy,-.6),e2=texture(esu,eu.zw,-.6);float x=1.-lg;x*=x;x*=x;
+  // espuma jogada na água de uma vez (rabada, raso) abre em buracos, senão vira um prato branco
+  fe-=max(fo*1.5-.3,0.)*clamp(1.3-2.*e2.a,0.,.85);
   // a onda grande quebra no alto: faixa viva na frente da crista, em trechos, e um resto na descida de trás
   fe=max(fe,ris.y*clamp(hh*ris.w+e2.a*1.4-ris.z,0.,1.)*clamp(.82+dot(s,ed)*6.5,.5,1.6));
   // k: quanto é espuma nova, risco do vento e renda miúda. A velha se junta nos riscos e some entre eles; a nova tapa tudo
