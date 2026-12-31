@@ -24,7 +24,7 @@ const PINGUIM=(()=>{
  // ---------- Movimentos ----------
  const rastro=(b,q)=>{if((b.ra=(b.ra||0)-DT)<0){b.ra=q;if(b.nx[13]>-2.4)SIN.bolhas(b.nx[12]+rd(-.06,.06),b.nx[14]+rd(-.06,.06),rd(.1,.2),.85)}};
  // ninguém nada nem salta por dentro do barco: o casco logo à frente faz virar para fora
- const bate=(b,h,m)=>BICHOS.doCasco(b.E[X]+Math.sin(h)*m,b.E[Z]+Math.cos(h)*m)<2.3,fora=(b,h)=>{const c=b.c;if(bate(b,h,3.6)||bate(b,b.E[H],2)||bate(b,h,.2)){c.curva=3.4;return rumo(b.E[X],b.E[Z])}if(c.curva==3.4)c.curva=1.1;return h},pode=(b,h)=>[1.5,3,4.5,6].every(m=>!bate(b,h,m)&&!bate(b,b.E[H],m));
+ const bate=(b,h,m)=>BICHOS.doCasco(b.E[X]+Math.sin(h)*m,b.E[Z]+Math.cos(h)*m)<2.3,fora=(b,h)=>{const c=b.c;if(bate(b,h,3.6)||bate(b,b.E[H],2)||bate(b,b.E[H],3.8)||bate(b,h,.2)){c.curva=3.4;c.ac=9;c.vel=Math.min(c.vel,3.6);return rumo(b.E[X],b.E[Z])}if(c.curva==3.4){c.curva=1.1;c.ac=3}return h},pode=(b,h)=>[1.5,3,4.5,6,7.5,9].every(m=>!bate(b,h,m)&&!bate(b,b.E[H],m));
  // da superfície para o fundo: a cauda sobe, o corpo entra e fica o anel
  function*afunda(b,h){const{E,c,L}=b;SIN.anel(E[X],E[Z],.75,1.5,.95);gotas(E[X],E[Z],2,1);F.solta(b);F.nadando(b);c.rumo=h;c.pit=-1.05;c.R=L*.5;c.vel=2.7;c.ac=5;for(let t=0;t<.75;t+=DT){F.bateAsas(b,.6,.2,2.8);yield}c.pit=null;c.R=null;b.ra=0}
  // sobe e fica boiando como um pato, escuro e de pescoço em pé. baixo 1: só a cabeça e o pescoço de fora. Quem está bem vira a cabeça e se ergue para sacudir as asas
@@ -38,9 +38,9 @@ const PINGUIM=(()=>{
  C.arrebanha=function*(b,o){const{E,c}=b,q=o.em;if(b.modo=='pose')yield*afunda(b,rumoDe(b,q)+q.l*1.2);const nada=()=>{F.solta(b);F.nadando(b);c.curva=.9;c.ac=3};nada();let ar=rd(1,4.5);
   for(;;){const dx=E[X]-q.x,dz=E[Z]-q.z,d=Math.hypot(dx,dz)||1,r=q.raio;
    if(q.vez==b){q.vez=null;// mais de 24 km/h quando caça (Aquarium of the Pacific)
-    c.rumo=rumoDe(b,q)+rd(-.12,.12);c.vel=6.8;c.ac=8;c.curva=2.2;c.rol=rd(-1.1,1.1);c.y=-.45;let furou=0;for(let t=0;t<2.4;t+=DT){F.bateAsas(b,.75,.2,4.4);rastro(b,.045);const D=Math.hypot(E[X]-q.x,E[Z]-q.z);if(!furou){c.rumo=fora(b,rumoDe(b,q));if(D<.9){furou=1;q.fura(b)}}else if(D>r*.9||bate(b,E[H],3.4))break;yield}
+    c.rumo=rumoDe(b,q)+rd(-.12,.12);c.vel=6.8;c.ac=8;c.curva=2.2;c.rol=rd(-1.1,1.1);c.y=-.45;let furou=0;for(let t=0;t<2.4;t+=DT){F.bateAsas(b,.75,.2,4.4);rastro(b,.045);const D=Math.hypot(E[X]-q.x,E[Z]-q.z);if(!furou){c.rumo=fora(b,rumoDe(b,q));if(D<.9){furou=1;q.fura(b)}}else if(D>r*.9||bate(b,E[H],4.6))break;yield}
     if(rd()<.45&&pode(b,E[H]))yield*C.salta(b,{rumo:E[H]});nada();ar=rd(2,4);continue}
-   c.rumo=fora(b,Math.atan2(dx,dz)+q.l*(PI/2+cl((d-r)/r*1.5,-1,1.15)));c.vel=d>r*1.8?4.2:3.3;c.y=-(.32+.22*Math.sin(b.T*.9+b.sem));c.rol=-q.l*.35;F.bateAsas(b,.55,.2,2.8);rastro(b,.17);
+   c.vel=d>r*1.8?4.2:3.3;c.rumo=fora(b,Math.atan2(dx,dz)+q.l*(PI/2+cl((d-r)/r*1.5,-1,1.15)));c.y=-(.32+.22*Math.sin(b.T*.9+b.sem));c.rol=-q.l*.35;F.bateAsas(b,.55,.2,2.8);rastro(b,.17);
    if((ar-=DT)<0){ar=rd(2.6,5.5);if(pode(b,c.rumo))yield*C.salta(b,{rumo:c.rumo});nada()}yield}};
  const rumoDe=(b,q)=>Math.atan2(q.x-b.E[X],q.z-b.E[Z]);
  // viagem: nada um pouco, salta, nada um pouco, salta. No fim some
@@ -49,12 +49,12 @@ const PINGUIM=(()=>{
  C.esperto=function*(b,o){const{E,c}=b,q=o.em;for(let n=0;;n++){const p=q.lugar(n);if(b.modo=='pose')yield*afunda(b,Math.atan2(p[0]-E[X],p[1]-E[Z]));F.solta(b);F.nadando(b);c.curva=.8;c.ac=3;let t=0,pe=rd(1,2.4);
    while(t<9){t+=DT;const dx=p[0]-E[X],dz=p[1]-E[Z],d=Math.hypot(dx,dz);if(d<1.1&&t>2.6)break;c.rumo=fora(b,Math.atan2(dx,dz)+(d>2?.7*Math.sin(t*2.1+b.sem):t*1.3));c.vel=d>2?3.6:2.4;c.y=-(d<2?.6:1.05);F.bateAsas(b,.6,.2,3);rastro(b,.09);if((pe-=DT)<0&&n){pe=9;const h=E[H];for(let i=0;i<3;i++)SIN.salto(E[X]+Math.sin(h)*(1+i*.3)+rd(-.4,.4),E[Z]+Math.cos(h)*(1+i*.3)+rd(-.4,.4));c.vel=6}yield}
    yield*pousa(b,{t:n?rd(5,8):7,olha:1})}};
- // quem está fraco: boia baixo e deitado de lado, com a barriga clara virada para quem olha e a cabeça na água. Tenta levantar o pescoço e não segura. Nunca mergulha: a corrente leva
- C.fraco=function*(b,o){const{E,c,L}=b,q=o.em,l=-1;F.solta(b);F.naPose(b,3);b.preso=1;b.forca=.01;b.frq=.3;if(o.h!==undefined)E[H]=o.h;c.h=null;let up=rd(3,6),t=0,ga=0;
+ // quem está fraco: boia baixo e deitado de lado, com a barriga clara virada para quem olha. Segura o pescoço escuro fora da água, cansa e a cabeça cai; quanto menos força, menos segura. Nunca mergulha: a corrente leva
+ C.fraco=function*(b,o){const{E,c,L}=b,q=o.em,l=-1;F.solta(b);F.naPose(b,3);b.preso=1;b.forca=.01;b.frq=.3;if(o.h!==undefined)E[H]=o.h;c.h=null;let up=-.01,t=0,ga=0;
   for(;;){t+=DT;const f=q.forca;c.incl=.9;c.k=2;c.kv=14;
    if(q.foge>0){q.foge-=DT;// susto: bate as asas na superfície, sem conseguir afundar, e gasta o que tinha
     const a=Math.atan2(E[X]-OFF.x,E[Z]-OFF.z);c.h=a+.3*Math.sin(t*3);c.r=l*.3;c.p=.2;c.dy=L*.08;b.dob=[.35,0,0,0];F.bateAsas(b,1.05,.5,2.6);c.px+=Math.sin(a)*1.5*DT;c.pz+=Math.cos(a)*1.5*DT;if((ga-=DT)<0){ga=.11;gotas(E[X]+rd(-.4,.4),E[Z]+rd(-.4,.4),3,1.5);if(rd()<.4)SIN.espuma(E[X]+rd(-.4,.4),E[Z]+rd(-.4,.4),rd(.2,.4),1.6,.8)}if(q.foge<=0)up=4;yield;continue}
-   up-=DT;if(up<-3)up=rd(4,8);const erg=up<0;c.h=rumo(E[X],E[Z])+PI/2+.3*Math.sin(t*.23);c.r=l*(1.45+.25*(1-f)-(erg?.2:0));c.p=erg?.14:-.04;c.dy=L*(.15-.05*(1-f));b.dob=erg?[.55,0,0,0]:[-.05,0,0,.1];b.dol=[erg?.75:.15,0,0,0];b.fd=[-.9,0,-.4];b.fe=[.75+(erg?.4*Math.sin(t*7):.06*Math.sin(t*1.3)),0,-.4];b.fk=3;c.px+=(q.vx+BA[0])*DT;c.pz+=(q.vz+BA[1])*DT;yield}};
+   up-=DT;if(up<-(2.5+5*f))up=rd(1.8,3.2);const erg=up<0,sg=erg?1-.35*cl(-up/(2.5+5*f),0,1):0;c.h=rumo(E[X],E[Z])+PI/2+.3*Math.sin(t*.23);c.r=l*(1.45+.25*(1-f)-(erg?.2:0));c.p=erg?.16*sg:-.04;c.dy=L*(.15-.05*(1-f));b.dob=erg?[.58*sg,0,0,0]:[-.05,0,0,.1];b.dol=[erg?.75:.15,0,0,0];b.fd=[-.9,0,-.4];b.fe=[.75+(up<0&&up>-1.2?.4*Math.sin(t*7):.06*Math.sin(t*1.3)),0,-.4];b.fk=3;c.px+=(q.vx+BA[0])*DT;c.pz+=(q.vz+BA[1])*DT;yield}};
  // na rede da equipe: da água para cima da borda e daí para dentro da caixa
  C.naRede=function*(b,o){const{c,L}=b,q=o.em;F.solta(b);F.naPose(b,3);b.preso=1;b.fk=3;b.fd=b.fe=[-.8,0,-.6];c.k=5;c.kv=26;c.incl=.3;c.p=.1;c.r=.3;for(let t=0;;t+=DT){const[x,y,z]=q.rede();c.px=x;c.pz=z;c.dy=y;yield}};
 
@@ -116,7 +116,7 @@ const PINGUIM=(()=>{
    if(i==0){if(u>.84&&!o.desceu){o.desceu=1;for(const p of o.bo)if(vivo(p))p.faz('arrebanha',{em:o})}}
    // o peixe miúdo: apertado pela roda, e depois solto, com caçador maior embaixo
    const k=o.quebrou?Math.max(0,(o.qk=(o.qk===undefined?.6:o.qk)-dt*.2)):rampa(o,[.06,.5,.95,.42,.2]);o.raio=o.R0*(i<1?1:i<2?1-.28*u:i<3?.72-.3*u:.7);const r=o.raio*.55+(i>2?.8:0);ferve(o.x,o.z,r,k,dt,.05);mancha(o,o.x,o.z,r+1.2,k*.75,[.05,.09,.12,.1]);o.cardume=o.cardume||{p:2.2};Object.assign(o.cardume,{x:o.x,z:o.z,r:r+.8,q:k*.9});
-   if(i==2&&(o.dis=(o.dis===undefined?1.5:o.dis)-dt)<0){o.dis=rd(.9,1.7);const l=o.bo.filter(p=>vivo(p)&&p.nome=='arrebanha'&&p.modo=='nado');if(l.length)o.vez=pega(l)}
+   if(i==2&&(o.dis=(o.dis===undefined?1.5:o.dis)-dt)<0){o.dis=rd(.9,1.7);const l=o.bo.filter(p=>vivo(p)&&p.nome=='arrebanha'&&p.modo=='nado'&&BICHOS.doCasco(2*o.x-p.E[X],2*o.z-p.E[Z])>2.6);if(l.length)o.vez=pega(l)}
    if(i>1&&i<5&&!o.quebrou&&Math.random()<dt*(i==2?.06:.17)){const a=rd(6.28),q=rd(r+1),x=o.x+Math.sin(a)*q,z=o.z+Math.cos(a)*q;SIN.redemoinho(x,z,rd(.5,.9),1);gotas(x,z,9,2.8);ouve(x,z,d=>SND.tapa(vol(d,16)*.3))}
    // barco em cima do cardume: o bando desiste e o peixe se espalha
    const mexe=motor()||NAV.vel>.8;if(i>0&&i<3&&dist(o.x,o.z)<(motor()?15:8)+B3[S.boat].zf*.5&&mexe){if((o.per=(o.per||0)+dt)>2.5&&!o.quebrou){o.quebrou=1;CENAS.diretor.pula(o.e,3)}}else o.per=0;
@@ -150,9 +150,11 @@ const PINGUIM=(()=>{
  function fraco(o,dt,i,mexe){const b=o.s,d=BICHOS.doCasco(b.E[X],b.E[Z]);if(o.eq&&o.eq.pe)return;
   // ninguém atropela: a corrente contorna o casco
   if(d<2.8&&!(o.foge>0)){const a=rumo(b.E[X],b.E[Z]),v=Math.sin(a)*o.vx+Math.cos(a)*o.vz,k=(2.8-d)*.12-Math.min(0,v);b.c.px+=Math.sin(a)*k*dt;b.c.pz+=Math.cos(a)*k*dt}
+  // barco em cima: a água da proa o empurra para o lado, e ele nunca entra no casco
+  if(d<1.3){const a=rumo(b.E[X],b.E[Z]),k=Math.min(4,(1.3-d)*7)*dt;b.c.px+=Math.sin(a)*k;b.c.pz+=Math.cos(a)*k}
   // terra perto: para na beirada
   if(!cabe(b.c.px+o.vx*9,b.c.pz+o.vz*9)){o.vx*=1-dt;o.vz*=1-dt}
-  o.medo=cl(o.medo+(mexe&&d<(motor()?14:4.5)||d<1.4?dt:-dt*.3),0,9);if(o.medo>1.1){o.medo=0;o.foge=2.6;o.forca=Math.max(0,o.forca-.34);ouve(b.E[X],b.E[Z],d=>SND.mergulho(vol(d,14)*.5))}
+  o.medo=cl(o.medo+(o.foge>0?0:mexe&&d<(motor()?14:4.5)||d<1.4?dt:-dt*.3),0,9);if(o.medo>1.1){o.medo=0;o.foge=2.6;o.forca=Math.max(0,o.forca-.34);ouve(b.E[X],b.E[Z],d=>SND.mergulho(vol(d,14)*.5))}
   if((o.zu=(o.zu===undefined?9:o.zu)-dt)<0){o.zu=rd(17,30);chamaDe(b.E[X],b.E[Z],1)}}
 
  // ---------- A volta ----------
