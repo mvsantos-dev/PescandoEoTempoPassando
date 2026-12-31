@@ -29,6 +29,7 @@ const BRIGA=(()=>{
  const MIOLO=.74;                                                  // raio do carretel vazio sobre o do cheio (ajuste do jogo)
  const ANZOL=52,CARRETEL=130;                                     // força que abre o anzol, em N, e metros de linha no carretel
  const COCA=.6,RASGA=.12;                                          // o quanto a linha torcida pela manivela enfraquece, no máximo, e o quanto a vara andando na batida de cabeça rasga (ajustes do jogo)
+ const NO=.06,EMENDA=/^(estourou|puida|salto|torceu|acabou)$/;          // linha emendada: quanto o nó enfraquece (ajuste do jogo) e o que dá para emendar
  // Tabelas pelo porte g: 0 o menor, 1 começa o médio, 2 começa o troféu, 3 o maior. Um valor a cada meio
  const FC=[6,12,26.5,31,34.5,37,39];                                  // força que cansa o peixe, em N (meio do verde com ele inteiro)
  const LARG=[.44,.4,.3,.25,.21,.19,.17];                           // metade da largura do verde, em partes de FC
@@ -63,7 +64,7 @@ const BRIGA=(()=>{
    // preso: segundos dentro da toca. cola: segundos grudado. torc: 0 a 1. corte: quanto o dente já comeu da linha. mais: quantos do cardume vêm atrás deste
    this.rasante=this.tFro=this.jei=0;this.rv=1;this.ent=this.preso=this.cola=this.torc=this.corte=this.pz=this.sl=this.ic=this.nt=this.pf=this.mais=0;this.casa=A?s.casa*this.fundo:this.fundo*.7;this.toca=null;this.mi=1;this.arr=s.arranque||1;this.tin=s.tinta?1+this.rnd():1e9;
    // coca: linha torcida pela manivela, de 0 a 1. bt: a batida em curso. inch: quanto a bexiga já inchou. tb e tg: volta do corpo em que está e tempo até a próxima bolha. vw: velocidade da vara na mão. rola: voltas do corpo por segundo; o miúdo gira mais depressa e faz nó num instante. tei: peixe miúdo não aprende a se apoiar. luva: a mão de luva deixa a linha ceder um pouco, e a força sobe mais devagar
-   this.coca=this.inch=this.tb=this.tg=this.vw=0;this.tei=A?clamp((o.kg-.7)/.8,0,1):0;this.bt={n:0,t:.2+this.rnd()*.4,k:0,d:.12,a:0,on:0};this.luva=o.vara.luva?1/.85:1;this.rola=s.cabF*clamp(Math.pow(1.5/o.kg,.25),.8,2);const D=o.real||this.fundo;this.gk=s.gas?s.gas*D/(D+10):0;
+   this.coca=this.inch=this.tb=this.tg=this.vw=0;this.tei=A?clamp((o.kg-.7)/.8,0,1):0;this.bt={n:0,t:.2+this.rnd()*.4,k:0,d:.12,a:0,on:0};this.luva=o.vara.luva?1/.85:1;this.rola=s.cabF*clamp(Math.pow(1.5/o.kg,.25),.6,2);const D=o.real||this.fundo;this.gk=s.gas?s.gas*D/(D+10):0;
    if(A){if(s.cardume)this.mais=Math.round(s.cardume*(.6+.8*this.rnd()));if(s.toca)this.buraco(s.toca)}}
   // a toca: a pedra ou raiz que estiver perto; sem nenhuma, um buraco no fundo do lado de fora
   buraco(m){const p=this.p,c=this.perto();if(c&&Math.hypot(c.x-p[0],c.z-p[2])<14){this.toca=[c.x,-this.fundo+.15,c.z];return}const a=Math.atan2(p[0],p[2])+(this.rnd()-.5)*1.7,d=m*(.75+.5*this.rnd());this.toca=[p[0]+Math.sin(a)*d,-this.fundo+.15,p[2]+Math.cos(a)*d]}
@@ -214,9 +215,11 @@ const BRIGA=(()=>{
    if(k=='cauda')return Math.sin(this.fase)*A*(calma?.45:1)*(.55+.45*this.stam);
    if(k=='soco'){if(b.t<=0){if(b.n>0){b.n--;b.k=b.d=.12;b.a=A*(1.15+.5*r())*(.45+.55*this.stam)*(calma?.6:1);b.t=(.86+.28*r())/s.cabF;this.ev.push('soco')}else{b.n=3+(r()*3|0);b.t=(this.plano=='cabeca'?.6:1.2)+r()*(calma?1.6:.8)}}return b.k>0?b.a*Math.sin(b.k/b.d*Math.PI):0}
    if(k=='sacode'){if(b.t<=0){b.on=!b.on;b.t=b.on?.7+r()*.6:(this.plano=='cabeca'?.7:1.5)+r()*1.4;if(b.on&&!calma)this.ev.push('sacode')}if(!b.on||calma)return Math.sin(this.fase)*A*.12;const w=Math.sin(this.fase);this.psi+=Math.cos(this.fase)*2.6*h;return w*A*1.25*(.5+.5*this.stam)}
-   if(k=='arranco'){if(b.t<=0){b.k=b.d=.08+r()*.12;b.a=A*(1.2+2*r())*(calma?.4:1);b.t=.12+r()*r()*1.1}return b.k>0?b.a*Math.sin(b.k/b.d*Math.PI):0}
+   if(k=='arranco'){if(b.t<=0){b.k=b.d=.08+r()*.12;b.a=A*(1.2+2*r())*(calma?.4:1);b.t=.12+r()*r()*1.1;if(!calma)this.ev.push('puxa')}return b.k>0?b.a*Math.sin(b.k/b.d*Math.PI):0}
    if(k=='volta'){const g=this.plano=='gira',a=this.tb,y=g?clamp(1-this.tp/this.tp0,0,1):0;this.tb+=h*this.rola*(g?.7+1.6*y:.6)*(.6+.4*this.stam);if(g&&Math.floor(this.tb)>Math.floor(a))this.ev.push('volta');const x=this.tb%1;return A*(g?1.2:.6)*((x<.78?x/.78:(1-x)/.22)-.5)}
    return Math.sin(this.fase)*q*A}
+  // linha reserva: partiu entre a vara e a água, dá para pegar a ponta e emendar; o nó tira um pouco da força e sobram metros de linha frouxa. Cortada no dente, na pedra ou na toca, a ponta ficou lá embaixo: não há o que emendar
+  emenda(){if(!EMENDA.test(this.fim))return false;if(this.fim=='acabou')this.car+=CARRETEL*.6;this.fim=null;this.causa='';this.desg=NO;this.coca=this.torc=this.enr=this.pat=0;for(const k in this.gas)this.gas[k]=0;this.lim=this.lim0*(1-NO);this.L=Math.max(this.L,this.d)+3;this.T=0;this.stam=Math.min(1,this.stam+.08);if(!this.ar)this.vai('corre');return true}
   // passaguá: 'pegou', ou o que deu errado. Errar assusta o peixe e mexe no anzol
   passagua(){if(this.fim)return null;if(this.dh>3.4)return'longe';const calmo=this.stam<this.mole+.02,cab=this.fora>.55&&Math.cos(this.gir)>(this.g<1?-.5:-.05);if(calmo&&cab){this.acaba('pegou');return'pegou'}
    this.ras+=calmo?.18:.32;if(!calmo||this.rnd()<.5){this.stam=Math.min(1,Math.max(this.stam,.12)+.03);this.vai('ultima')}this.fora=0;return calmo?'errou':'cedo'}
