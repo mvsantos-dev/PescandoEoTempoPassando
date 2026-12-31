@@ -15,7 +15,9 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
  float ld=min(distance(q,v_lampP),900.);L+=vec3(1.,.7,.34)*v_nightK*step(-500.,v_lampP.y)*(1.5/(1.+ld*ld*.2));K=vec4(c.rgb,.62*(1.-exp(-r/5200.)));w=vec4(p.x*.8+p.z*.55,p.y+(p.x-p.z)*.3,q.y,c.a*255.);if(w.w>5.5)w.xy=vec2((p.x*N.z-p.z*N.x)/max(length(N.xz),.01),p.y);d=e/max(r,.01)*min(r,2000.)*.01;
  gl_Position=proj(q);if(esp.x>0.)return;float z=gl_Position.w,k=1.-.4*smoothstep(80.,300.,z);const float n0=.08,f0=6000.;gl_Position.z=((z*k*(f0+n0)-2.*f0*n0)/(f0-n0))/k;}`;
  const FS=C=>C+`in vec4 K;in vec4 w;in vec3 L;in vec3 d;out vec4 o;void main(){float r=length(d)*100.;if(r>160.&&w.z<0.)discard;vec3 c=K.rgb;float m=w.w,pe=1./(1.+r*.004),fo=min(.97,1.-exp(-r/1500.*(fog*42.+rain*7.))+.1*min(r/900.,1.)*(1.-fog)),pt=r<60.?7.:r<200.?3.:1.;vec2 u=floor(w.xy*pt)/pt;
- if(m<.5){}
+ // no espelho a água borra o desenho miúdo: ele some até 45 m, e o que sobra é a média dele, que é 1
+ if(esl>.5)pe*=1.-smoothstep(25.,45.,r);
+ if(m<.5||pe<=0.&&m<3.5&&(m<1.5||m>2.5)){}
  else if(m<1.5){float a=ns(u*.5),b=ns(u*1.7+7.),g=h2(u*3.1+.5);c*=mix(1.,.5+.42*a+.34*b+.34*g,pe);}
  else if(m<2.5){c*=mix(1.,.76+.32*ns(u*1.1)+.16*h2(u*2.3),pe);c*=1.-.3*smoothstep(.5,.05,w.z);}
  else if(m<3.5){c*=mix(1.,.66+.4*ns(u*vec2(1.1,2.3))+.25*h2(u*1.7),pe);}
@@ -187,14 +189,14 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
 
  // ---------- Pedaços na placa de vídeo ----------
  let ctx0=null,pr=null,mapa=new Map(),fazendo=null,quadro=0,fila=[];
- function sobe(gl,m){const v=gl.createVertexArray(),b=gl.createBuffer(),i=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,m.F,gl.STATIC_DRAW);for(const[n,s,t,nm,o]of[['p',3,gl.FLOAT,false,0],['n',4,gl.UNSIGNED_BYTE,true,12],['c',4,gl.UNSIGNED_BYTE,true,16]]){const l=gl.getAttribLocation(pr.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,t,nm,20,o)}}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.I,gl.STATIC_DRAW);gl.bindVertexArray(null);return{v,b,i,n:m.I.length,t:m.I instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT}}
+ function sobe(gl,m){const v=gl.createVertexArray(),b=gl.createBuffer(),i=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,m.F,gl.STATIC_DRAW);for(const[n,s,t,nm,o]of[['p',3,gl.FLOAT,false,0],['n',4,gl.UNSIGNED_BYTE,true,12],['c',4,gl.UNSIGNED_BYTE,true,16]]){const l=gl.getAttribLocation(pr.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,t,nm,20,o)}}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.I,gl.STATIC_DRAW);gl.bindVertexArray(null);let alto=0;for(let k=1;k<m.F.length;k+=5)if(m.F[k]>alto)alto=m.F[k];return{v,b,i,alto,n:m.I.length,t:m.I instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT}}
  function solta(gl,m){if(m&&m.v){gl.deleteBuffer(m.b);gl.deleteBuffer(m.i);gl.deleteVertexArray&&gl.deleteVertexArray(m.v)}}
  // do ponto até o quadrado do pedaço
  const ate=(l,cx,cz)=>{const T=N*CEL[l],dx=Math.max(cx*T-OFF.x,OFF.x-(cx+1)*T,0),dz=Math.max(cz*T-OFF.z,OFF.z-(cz+1)*T,0);return Math.hypot(dx,dz)};
  const PARTE=[0,95,240,620];                                      // a menos que isto (m), o pedaço se divide em quatro
  const pede=(l,x,z)=>{const k=l+'/'+x+'/'+z;let m=mapa.get(k);if(!m){m={l,x,z,ok:false};mapa.set(k,m)}m.uso=quadro;if(!m.ok&&!m.fila&&!(fazendo&&fazendo.m==m)){m.fila=true;fila.push(m)}return m};
  // escolhe o que desenhar: só troca o grosso pelo fino quando os quatro finos estão prontos
- function escolhe(l,x,z,q,out){const d=ate(l,x,z);if(d>LONGE)return true;const m=pede(l,x,z);if(l&&d<PARTE[l]*q){const f=[];let ok=true;for(let i=0;i<4;i++){if(!escolhe(l-1,x*2+(i&1),z*2+(i>>1),q,f))ok=false}if(ok){out.push(...f);return true}}if(m.ok){if(m.g)out.push(m);return true}return false}
+ function escolhe(l,x,z,q,out){const d=ate(l,x,z);if(d>LONGE)return true;const m=pede(l,x,z);m.d=d;if(l&&d<PARTE[l]*q){const f=[];let ok=true;for(let i=0;i<4;i++){if(!escolhe(l-1,x*2+(i&1),z*2+(i>>1),q,f))ok=false}if(ok){out.push(...f);return true}}if(m.ok){if(m.g)out.push(m);return true}return false}
  // chegou um pedaço do mapa: refaz só as malhas que encostam nele
  function refaz([i,j]){const{x,z,c,n}=BAIA.PT,E=BAIA.ESCALA,l=c*n*E,x0=x*E+i*l-9,z1=z*E-j*l+9;for(const m of mapa.values()){const T=N*CEL[m.l],e=CEL[m.l];if((m.ok||fazendo&&fazendo.m==m)&&!m.fila&&m.x*T-e<x0+l+18&&(m.x+1)*T+e>x0&&m.z*T-e<z1&&(m.z+1)*T+e>z1-l-18){m.fila=true;m.uso=quadro;fila.push(m)}}}
  // trabalha um pouco: ms por quadro
@@ -205,20 +207,22 @@ void main(){vec3 q=p+o,N=normalize(n.xyz*2.-1.),e=q-cp;float r=length(e);L=v_lit
   if(ctx0!=x.gl){ctx0=x.gl;pr=x.prog(VS(x.PROJ),FS(x.comum));mapa=new Map();fila=[];fazendo=null;for(const o of OBRAS)o.g=null;if(!(gl instanceof (window.WebGL2RenderingContext||function(){})))ralo=true;else ralo=false}
   if(BAIA.novos.length){while(BAIA.novos.length)refaz(BAIA.novos.pop());planeja()}
   const out=[],T=N*CEL[3],a=Math.floor((OFF.x-LONGE)/T),b=Math.floor((OFF.x+LONGE)/T),c=Math.floor((OFF.z-LONGE)/T),d=Math.floor((OFF.z+LONGE)/T);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)escolhe(3,i,j,q,out);
+  // do mais perto para o mais longe: o morro da frente poupa a conta do que ele tapa. No espelho o detalhe cai na metade da distância, porque a onda borra
+  out.sort(perto);const esp=[];for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)escolhe(3,i,j,q*.5,esp);esp.sort(perto);
   // chegou de viagem: por menos de um segundo a terra pode gastar mais do quadro, enquanto a tela clareia
   if(Math.hypot(OFF.x-ux,OFF.z-uz)>250)pulo=50;ux=OFF.x;uz=OFF.z;trabalha(gl,pulo>0?(pulo--,Math.max(ms,Math.min(8,ms*2.5))):ms);
   // só o que cai dentro da vista
-  ult=out;const ve=vista(U,eye);
+  ult=esp;const ve=vista(U,eye);
   gl.enable(gl.DEPTH_TEST);let n=0,tri=0;const pinta=(g,X,Z)=>{const o=[X-OFF.x,0-NIVEL,Z-OFF.z];if(!n)set(pr,{...U,o});else set(pr,{o});gl.bindVertexArray(g.v);gl.drawElements(gl.TRIANGLES,g.n,g.t,0);n++;tri+=g.n/3};NIVEL=typeof tide=='object'?tide.h||0:0;
   for(const o of OBRAS){if(o.pisca&&!o.pisca())continue;const D=Math.hypot(o.x-OFF.x,o.z-OFF.z);if(D-(o.R||1500)>o.r||o.R&&!ve(o.x-OFF.x,o.z-OFF.z,o.R))continue;if(!o.g){if(o.vez===undefined)o.vez=quadro+feitas++;if(quadro<o.vez)continue;feitas--;const m=saco();o.f(m,o.x,o.z);const f=m.fim();o.R=1;for(let i=0;i<f.F.length;i+=5)o.R=Math.max(o.R,Math.hypot(f.F[i],f.F[i+2]));o.g=sobe(gl,f);o.vez=undefined}pinta(o.g,o.x,o.z)}
   for(const m of out){const t=N*CEL[m.l],X=m.x*t,Z=m.z*t;if(m.g&&ve(X+t/2-OFF.x,Z+t/2-OFF.z,t*.72))pinta(m.g,X,Z)}
   gl.bindVertexArray(null);if(quadro%240==0)for(const[k,m]of mapa)if(quadro-m.uso>900&&!m.fila&&(!fazendo||fazendo.m!=m)){solta(gl,m.g);mapa.delete(k)}
   info.n=n;info.tri=Math.round(tri);info.fila=fila.length+(fazendo?1:0);info.pedacos=mapa.size}
- // o mesmo cenário de cabeça para baixo, para o espelho da água. Usa os pedaços do quadro anterior e não monta nada
- let ult=[];const vista=(U,eye)=>{const C=U.C,fx=C[6],fz=C[8],fl=Math.hypot(fx,fz)||1,ab=Math.atan(U.ft*U.asp)*1.12+Math.abs(C[7])*.7;return(cx,cz,r)=>{const dx=cx-eye[0],dz=cz-eye[2],D=Math.hypot(dx,dz);if(D<r*1.3)return true;return Math.acos(Math.min(1,Math.max(-1,(dx*fx+dz*fz)/D/fl)))<ab+Math.asin(Math.min(1,r/D))}};
- function espelho(x,U,eye,longe){if(!BAIA.pronto||ctx0!=x.gl)return 0;const{gl,set}=x,ve=vista(U,eye);let n=0;const pinta=(g,X,Z)=>{const o=[X-OFF.x,-NIVEL,Z-OFF.z];if(!n++)set(pr,{...U,o});else set(pr,{o});gl.bindVertexArray(g.v);gl.drawElements(gl.TRIANGLES,g.n,g.t,0)};
-  for(const o of OBRAS){if(!o.g||o.pisca&&!o.pisca())continue;const X=o.x-OFF.x,Z=o.z-OFF.z,D=Math.hypot(X,Z);if(D-(o.R||0)>Math.min(o.r,longe)||!ve(X,Z,o.R||9))continue;pinta(o.g,o.x,o.z)}
-  for(const m of ult){const t=N*CEL[m.l],X=m.x*t+t/2-OFF.x,Z=m.z*t+t/2-OFF.z;if(m.g&&m.g.v&&Math.hypot(X,Z)-t*.72<longe&&ve(X,Z,t*.72))pinta(m.g,m.x*t,m.z*t)}return n}
+ // o mesmo cenário de cabeça para baixo, para o espelho da água. Usa os pedaços do quadro anterior e não monta nada. O que teria menos de um ponto de altura fica de fora
+ let ult=[];const perto=(a,b)=>a.d-b.d,vista=(U,eye)=>{const C=U.C,fx=C[6],fz=C[8],fl=Math.hypot(fx,fz)||1,ab=Math.atan(U.ft*U.asp)*1.12+Math.abs(C[7])*.7;return(cx,cz,r)=>{const dx=cx-eye[0],dz=cz-eye[2],D=Math.hypot(dx,dz);if(D<r*1.3)return true;return Math.acos(Math.min(1,Math.max(-1,(dx*fx+dz*fz)/D/fl)))<ab+Math.asin(Math.min(1,r/D))}};
+ function espelho(x,U,eye,longe){if(!BAIA.pronto||ctx0!=x.gl)return 0;const{gl,set}=x,ve=vista(U,eye),px=U.R[1]/(2*U.ft);let n=0;const pinta=(g,X,Z,d)=>{if(d>1&&g.alto*px<d)return;const o=[X-OFF.x,-NIVEL,Z-OFF.z];if(!n++)set(pr,{...U,o});else set(pr,{o});gl.bindVertexArray(g.v);gl.drawElements(gl.TRIANGLES,g.n,g.t,0)};
+  for(const o of OBRAS){if(!o.g||o.pisca&&!o.pisca())continue;const X=o.x-OFF.x,Z=o.z-OFF.z,D=Math.hypot(X,Z);if(D-(o.R||0)>Math.min(o.r,longe)||!ve(X,Z,o.R||9))continue;pinta(o.g,o.x,o.z,D-(o.R||0))}
+  for(const m of ult){const t=N*CEL[m.l],X=m.x*t+t/2-OFF.x,Z=m.z*t+t/2-OFF.z;if(m.g&&m.g.v&&Math.hypot(X,Z)-t*.72<longe&&ve(X,Z,t*.72))pinta(m.g,m.x*t,m.z*t,m.d)}return n}
  let NIVEL=0,feitas=0,ux=1e9,uz=1e9,pulo=0;const info={n:0,tri:0,fila:0,pedacos:0};
 
  // ---------- Horizonte ----------

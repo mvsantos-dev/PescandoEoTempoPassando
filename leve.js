@@ -7,9 +7,9 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec3 top,bot,w0,w1,lit,sunC,sd,md;uniform vec2 nu;uniform vec4 cort,ban;uniform float esl,arco,mol,tdo,aur,t,nightK,cover,rain,fog,flash,sunI,moonI,mph,wind,hs,turb;uniform sampler2D ru;
-// t volta ao zero a cada 80 s e nu a cada 64: no pixel, número grande perde a precisão. Por isso as contas com t e nu fecham ciclo nesses valores
-// ru: ruído pronto. r e a: suave, g: em camadas, b: estrelas. São 64 células por lado
+uniform vec3 top,bot,w0,w1,lit,sunC,sd,md;uniform vec2 nu;uniform vec4 cort,ban;uniform float esl,arco,mol,tdo,aur,t,nightK,cover,rain,fog,flash,sunI,moonI,mph,wind,hs,turb;uniform sampler2D ru,nuv;
+// t volta ao zero a cada 80 s e nu a cada 16: no pixel, número grande perde a precisão. Por isso as contas com t e nu fecham ciclo nesses valores
+// ru: ruído pronto. r e a: suave, g: em camadas, b: estrelas. São 64 células por lado. nuv: nuvens prontas, r: a forma, a: o miúdo. São 16 células por lado
 float ns(vec2 p){return texture2D(ru,p*.015625).r;}
 float fb(vec2 p){return texture2D(ru,p*.015625).g;}
 float h2(vec2 p){return clamp((texture2D(ru,p*.1373+.21).a-.5)*1.7+.5,0.,.999);}
@@ -28,8 +28,8 @@ vec3 polar(vec3 c,vec3 d){if(aur<=.01||d.y<.02)return c;float a=atan(d.x,d.z),e=
 float bl=0.;
 vec3 ceu(vec3 d){float e=max(d.y,0.),s=brilho(d,sd);vec3 c=mix(bot,top,pow(clamp(e*1.25,0.,1.),.55));c+=sunC*sunI*(exp(-s*3.)*.16+exp(-s*45.)*.45);
  c=polar(c,d);
- if(d.y>.015){vec2 p=d.xz/(d.y+.16)*1.15+nu;float n=fb(p)+mix(fb(p*3.),.5,bl)*.22,th=.84-cover*.52,m=smoothstep(th-bl*.2,th+.2+bl*.2,n),sh=fb(p+sd.xz*.16);
-  vec3 cl=mix(vec3(1.),mix(top,vec3(.34,.38,.45),.65),clamp(cover*.6+(sh-.42)*1.5,0.,1.));cl=cl*mix(vec3(1.),lit,.85)+sunC*sunI*exp(-s*5.)*.35;c=mix(c,cl,m*.94*smoothstep(.015,.12,d.y));}
+ if(d.y>.015){vec2 p=d.xz/(d.y+.16)*1.15+nu;vec4 N=texture2D(nuv,p*.0625);float th=.84-cover*.52,m=smoothstep(th-bl*.2,th+.2+bl*.2,N.r+mix(N.a,.5,bl)*.22);
+  if(m>.004){float sh=texture2D(nuv,(p+sd.xz*.16)*.0625).r;vec3 cl=mix(vec3(1.),mix(top,vec3(.34,.38,.45),.65),clamp(cover*.6+(sh-.42)*1.5,0.,1.));cl=cl*mix(vec3(1.),lit,.85)+sunC*sunI*exp(-s*5.)*.35;c=mix(c,cl,m*.94*smoothstep(.015,.12,d.y));}}
  return mix(c,bot*mix(vec3(1.),lit,.35),clamp(fog*1.1-e*1.2,0.,.96));}
 vec3 sky(vec3 d,bool full){return cortina(banco(ceu(d),d),d)+flash*.5;}
 vec4 outc(vec3 c){if(esl>.5)return vec4(c,1./(1.+.03/gl_FragCoord.w));float N=34.;return vec4(floor(clamp(c,0.,1.)*N+by(gl_FragCoord.xy)*.92)/N,1.);}
@@ -117,8 +117,9 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
  // Passa para o WebGL 1 um par de shaders escrito para o 2 (as marcas na água, de sinais.js)
  const traduz=(s,vert)=>{s=s.replace('#version 300 es\n','').replace(/out vec4 o;/,'').replace(/\bo=(vec4|outc)\(/g,'gl_FragColor=$1(');return vert?s.replace(/\bin (vec\d)/g,'attribute $1').replace(/\bout (vec\d)/g,'varying $1'):s.replace(/\bin (vec\d)/g,'varying $1')};
 
- // O WebGL 1 pode não ter "vertex array": guarda aqui quais dados cada malha usa
- function prepara(gl){let at=null,buf=null;const on=new Set,P=gl.vertexAttribPointer.bind(gl),E=gl.enableVertexAttribArray.bind(gl),B=gl.bindBuffer.bind(gl);
+ // O WebGL 1 pode não ter "vertex array": guarda aqui quais dados cada malha usa. Quase todo navegador tem como extensão, e com ela cada peça custa uma chamada em vez de nove
+ function prepara(gl){const x=gl.getExtension('OES_vertex_array_object');if(x){gl.createVertexArray=()=>x.createVertexArrayOES();gl.deleteVertexArray=v=>x.deleteVertexArrayOES(v);gl.bindVertexArray=v=>x.bindVertexArrayOES(v);return}
+  let at=null,buf=null;const on=new Set,P=gl.vertexAttribPointer.bind(gl),E=gl.enableVertexAttribArray.bind(gl),B=gl.bindBuffer.bind(gl);
   gl.createVertexArray=()=>({a:new Map,e:null});gl.deleteVertexArray=v=>{if(v)v.a.clear()};
   gl.bindBuffer=(t,b)=>{if(t==gl.ARRAY_BUFFER)buf=b;else if(at)at.e=b;B(t,b)};
   gl.enableVertexAttribArray=l=>{on.add(l);E(l)};
@@ -127,14 +128,17 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
 
  // Ruído pronto, que se repete sem emenda
  function ruido(gl){const T=256,d=new Uint8Array(T*T*4),R=rng(77),q=n=>Float32Array.from({length:n*n},R),s=f=>f*f*(3-2*f);for(let i=0;i<9;i++)R();
-  const cam=(g,n,x,y)=>{const u=x*n/T,v=y*n/T,i=Math.floor(u),j=Math.floor(v),f=s(u-i),h=s(v-j),m=n-1,a=j*n,b=((j+1)&m)*n,k=(i+1)&m;return(g[a+i]*(1-f)+g[a+k]*f)*(1-h)+(g[b+i]*(1-f)+g[b+k]*f)*h};
+  const cam=(g,n,x,y)=>{const u=x*n/T,v=y*n/T,i=Math.floor(u),j=Math.floor(v),f=s(u-i),h=s(v-j),a=j*n,b=(j+1)%n*n,k=(i+1)%n;return(g[a+i]*(1-f)+g[a+k]*f)*(1-h)+(g[b+i]*(1-f)+g[b+k]*f)*h};
   const a=q(64),b=q(64),c1=q(64),c2=q(128),c3=q(256);for(let y=0,k=0;y<T;y++)for(let x=0;x<T;x++,k+=4){d[k]=cam(a,64,x,y)*255;d[k+1]=(cam(c1,64,x,y)*.5+cam(c2,128,x,y)*.25+cam(c3,256,x,y)*.125+.031)*255;d[k+3]=cam(b,64,x,y)*255}
   for(let i=0;i<300;i++)d[(R()*T*T|0)*4+2]=130+R()*125;
-  const t=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,T,T,0,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.generateMipmap(gl.TEXTURE_2D);
-  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
+  const sobe=(un,f,d)=>{const t=gl.createTexture();gl.activeTexture(un);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,f,T,T,0,f,gl.UNSIGNED_BYTE,d);gl.generateMipmap(gl.TEXTURE_2D);
+   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)};
+  sobe(gl.TEXTURE5,gl.RGBA,d);
+  // as nuvens, já com todas as camadas somadas: uma leitura diz se há nuvem naquele ponto, e só onde há vem a segunda, do lado do sol, para a sombra dela
+  const e=new Uint8Array(T*T*2),n1=q(16),n2=q(32),n3=q(64),n4=q(128),m1=q(48),m2=q(96);for(let y=0,k=0;y<T;y++)for(let x=0;x<T;x++,k+=2){e[k]=(cam(n1,16,x,y)*.5+cam(n2,32,x,y)*.25+cam(n3,64,x,y)*.125+cam(n4,128,x,y)*.0625)*255;e[k+1]=(cam(m1,48,x,y)*.5+cam(m2,96,x,y)*.25+.094)*255}sobe(gl.TEXTURE4,gl.LUMINANCE_ALPHA,e)}
 
  // Mar: a CPU já tem a onda (a mesma que balança o casco), então ela mesma levanta a malha. A inclinação e a espuma vão numa textura pequena
- const NX=76,NY=88,PV=7;let V=null,V8=null,vb=null,va=null,cor=[],es=[1,1];const RR=[];for(let j=0;j<=NY;j++)RR.push(.35*Math.exp(j/NY*9.4));const F0=RR.map(r=>Math.exp(-r/1500)),F1=RR.map(r=>Math.exp(-r/170)),SN=new Float64Array(NX+1),CS=new Float64Array(NX+1);let era=true;// era: a carta do raso está escrita na malha
+ const NX=76,NY=88,PV=7;let V=null,V8=null,vb=null,va=null,cor=[],es=[1,1];const RR=[];for(let j=0;j<=NY;j++)RR.push(.35*Math.exp(j/NY*9.4));const F0=RR.map(r=>Math.exp(-r/1500)),F1=RR.map(r=>Math.exp(-r/170)),SN=new Float64Array(NX+1),CS=new Float64Array(NX+1),FIM=new Float64Array((NX+1)*3);let era=true;// era: a carta do raso está escrita na malha
  function malha(gl,prog){const I=new Uint16Array(NX*NY*6);let k=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+NX+1;I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=a+1;I[k++]=b;I[k++]=b+1}
   V=new Float32Array((NX+1)*(NY+1)*PV);V8=new Uint8ClampedArray(V.buffer);va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,V.byteLength,gl.DYNAMIC_DRAW);for(const[n,o]of[['a',0],['d',12],['e',24]]){const l=gl.getAttribLocation(prog.p,n);gl.enableVertexAttribArray(l);o<24?gl.vertexAttribPointer(l,3,gl.FLOAT,false,PV*4,o):gl.vertexAttribPointer(l,4,gl.UNSIGNED_BYTE,true,PV*4,o)}
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);return I.length}
@@ -142,7 +146,9 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
   for(let i=0;i<=NX;i++){const an=U.yaw+(i/NX*2-1)*U.hf;SN[i]=Math.sin(an);CS[i]=Math.cos(an)}
   for(let j=0,k=0;j<=NY;j++){const r=RR[j],f0=F0[j],f1=F1[j];for(let i=0;i<=NX;i++,k+=PV){const x=X+SN[i]*r,z=Z+CS[i]*r,b=k*4+24;let dx=0,dy=0,dz=0,al=1,gx=ox,gz=oz,av=0;
     // no raso a onda muda de altura e é lida mais adiante na malha, como em oc.agua
-    if(raso){oc.local(x,z);al=lo[0];gx+=ux*lo[1];gz+=uz*lo[1];av=lo[7];V8[b]=al*100;V8[b+1]=(lo[14]+1)*100;V8[b+2]=lo[13]*255;V8[b+3]=lo[6]*100}else if(era){V8[b]=V8[b+1]=V8[b+3]=100;V8[b+2]=0}
+    // passado o fim da carta (oc.borda) a altura é a de sempre e o avanço só depende do rumo: vale o do primeiro anel de fora
+    if(raso&&r>oc.borda+8&&j&&RR[j-1]>oc.borda+8){const l=i*3;gx+=ux*FIM[l];gz+=uz*FIM[l];av=FIM[l+1];V8[b]=V8[b+3]=100;V8[b+1]=FIM[l+2];V8[b+2]=0}
+    else if(raso){oc.local(x,z);al=lo[0];gx+=ux*lo[1];gz+=uz*lo[1];av=lo[7];V8[b]=al*100;V8[b+1]=(lo[14]+1)*100;V8[b+2]=lo[13]*255;V8[b+3]=lo[6]*100;if(r>oc.borda+8){const l=i*3;FIM[l]=lo[1];FIM[l+1]=av;FIM[l+2]=(lo[14]+1)*100}}else if(era){V8[b]=V8[b+1]=V8[b+3]=100;V8[b+2]=0}
     if(r<1400){const f=f0,u=(x+gx)*a0,v=(z+gz)*a0,p=Math.floor(u),q=Math.floor(v),g=u-p,h=v-q,e=(q&m)*N,w=((q+1)&m)*N,p0=p&m,p1=(p+1)&m,a=(e+p0)*4,b=(e+p1)*4,cc=(w+p0)*4,d=(w+p1)*4,k0=(1-g)*(1-h)*f,k1=g*(1-h)*f,k2=(1-g)*h*f,k3=g*h*f;dx=A[a]*k0+A[b]*k1+A[cc]*k2+A[d]*k3;dy=A[a+1]*k0+A[b+1]*k1+A[cc+1]*k2+A[d+1]*k3;dz=A[a+2]*k0+A[b+2]*k1+A[cc+2]*k2+A[d+2]*k3}
     if(r<400){const f=f1,u=(x+gx)*a1,v=(z+gz)*a1,p=Math.floor(u),q=Math.floor(v),g=u-p,h=v-q,e=(q&m)*N,w=((q+1)&m)*N,p0=p&m,p1=(p+1)&m,a=(e+p0)*4,b=(e+p1)*4,cc=(w+p0)*4,d=(w+p1)*4,k0=(1-g)*(1-h)*f,k1=g*(1-h)*f,k2=(1-g)*h*f,k3=g*h*f;dx+=B[a]*k0+B[b]*k1+B[cc]*k2+B[d]*k3;dy+=B[a+1]*k0+B[b+1]*k1+B[cc+1]*k2+B[d+1]*k3;dz+=B[a+2]*k0+B[b+2]*k1+B[cc+2]*k2+B[d+2]*k3}
     V[k]=x;V[k+1]=z;V[k+2]=av;V[k+3]=dx*la*al;V[k+4]=dy*am*al;V[k+5]=dz*la*al}}era=raso;

@@ -70,6 +70,7 @@ class Ocean{
     // parte de cada onda que não depende do tempo: corte das curtas e tamanho da célula
     c.fx[q]=Math.sqrt(Math.exp(-Math.pow(k/(Math.PI*N/L*.9),4)))*dk/2;
     const r=((N-j)%N)*N+(N-i)%N;if(q<=r)c.par.push(q,r)}
+   c.vaz=new Uint8Array(N).fill(1);for(const q of c.par)c.vaz[q/N|0]=0;
    // tabela do espectro por número de onda, a cada quarto de célula: frequência e velocidade de grupo sobre k prontas, forma (tf) e abertura (tb) refeitas a cada mudança
    const n=Math.ceil((ci?N*.7072:kc/dk)*4)+4;c.tw=new Float32Array(n);c.tc=new Float32Array(n);c.tm=new Float32Array(n);c.tf=new Float32Array(n);c.tb=new Float32Array(n);for(let j=1;j<n;j++){const k=j*dk/4,th=Math.tanh(k*h),w=c.tw[j]=Math.sqrt(GRAV*k*th);c.tc[j]=GRAV*(th+k*h*(1-th*th))/(2*w)/k}})}
  // Hs: altura significativa (m), Tp: período de pico (s), dir: de onde vem. parte: fração das ondas atualizada nesta chamada; k: quanto cada uma anda até o alvo
@@ -111,15 +112,20 @@ class Ocean{
   const u=(x+OFF.x)/RP,v=(z+OFF.z)/RP,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,i0=i&M,i1=(i+1)&M,j0=(j&M)*RN,j1=((j+1)&M)*RN,a=(j0+i0)*4,b=(j0+i1)*4,c=(j1+i0)*4,d=(j1+i1)*4,wa=(1-f)*(1-g),wb=f*(1-g),wc=(1-f)*g,wd=f*g,e=1/RP;
   for(let k=0;k<4;k++){const p=A[a+k],q=A[b+k],s=A[c+k],t=A[d+k],n=k&1,y=(k>>1)*6+n;let V=p*wa+q*wb+s*wc+t*wd,U=((q-p)*(1-g)+(t-s)*g)*e,W=((s-p)*(1-f)+(t-q)*f)*e;if(m<1&&!n){V=1+(V-1)*m;U*=m;W*=m}o[y]=V;const l=(k>>1)*6+2+n*2;o[l]=U;o[l+1]=W}
   o[12]=B[a+2]*wa+B[b+2]*wb+B[c+2]*wc+B[d+2]*wd;o[13]=(B[a]*wa+B[b]*wb+B[c]*wc+B[d]*wd)*m;o[14]=B[a+1]*wa+B[b+1]*wb+B[c+1]*wc+B[d+1]*wd;return o}
+ // até onde a carta vale (m)
+ get borda(){return RR}
  // quanto a onda quebra em x, z: 0 nada, 1 tudo
  quebra(x,z){return this.raso?this.local(x,z)[13]:0}
 
  // ---------- Cálculo de um estado, em 10 fatias parecidas ----------
- // fft por linhas (0) ou por colunas (1)
- fft(a,col){const N=this.N,{rev,co,si}=this,s=col?N:1,p0=col?1:N;for(let l=0;l<N;l++){const o=l*p0;for(let i=0;i<N;i++){const j=rev[i];if(j>i){const p=(o+i*s)*2,q=(o+j*s)*2;let t=a[p];a[p]=a[q];a[q]=t;t=a[p+1];a[p+1]=a[q+1];a[q+1]=t}}
+ // fft por linhas (0) ou por colunas (1). vaz: linhas sem onda nenhuma, que continuam zeradas
+ fft(a,col,vaz){const N=this.N,{rev,co,si}=this,s=col?N:1,p0=col?1:N;for(let l=0;l<N;l++){if(vaz&&vaz[l])continue;const o=l*p0;for(let i=0;i<N;i++){const j=rev[i];if(j>i){const p=(o+i*s)*2,q=(o+j*s)*2;let t=a[p];a[p]=a[q];a[q]=t;t=a[p+1];a[p+1]=a[q+1];a[q+1]=t}}
    for(let z=2;z<=N;z<<=1){const hf=z>>1,st=N/z;for(let i=0;i<N;i+=z)for(let j=0,k=0;j<hf;j++,k+=st){const p=(o+(i+j)*s)*2,q=(o+(i+j+hf)*s)*2,c=co[k],d=si[k],x=a[q]*c-a[q+1]*d,y=a[q]*d+a[q+1]*c;a[q]=a[p]-x;a[q+1]=a[p+1]-y;a[p]+=x;a[p+1]+=y}}}}
  // cada onda no instante t. O lado (Dx, Dz) junta a água na crista: ela fica pontuda, o vale largo, e a crista anda a favor da onda. A = altura + i·Dx, uma por malha. B = Dz da malha maior + i·Dz da menor: as duas na mesma conta
- ondas(ci,t){const n=this.N*this.N,B=this.B,c=this.c[ci],{A,h0,w,kx,kz,ki}=c;for(let q=0;q<n;q++){const co=Math.cos(w[q]*t),s=Math.sin(w[q]*t),a=h0[q*4],b=h0[q*4+1],e=h0[q*4+2],f=h0[q*4+3],hr=a*co-b*s+e*co+f*s,hi=a*s+b*co-e*s+f*co,ux=-kx[q]*ki[q],uz=-kz[q]*ki[q];A[q*2]=hr+hr*ux;A[q*2+1]=hi+hi*ux;if(ci){B[q*2]+=hr*uz;B[q*2+1]+=hi*uz}else{B[q*2]=hi*uz;B[q*2+1]=-hr*uz}}}
+ ondas(ci,t){const n=this.N*this.N,B=this.B,c=this.c[ci],{A,h0,w,kx,kz,ki}=c;for(let q=0;q<n;q++){const a=h0[q*4],b=h0[q*4+1],e=h0[q*4+2],f=h0[q*4+3];
+  // mais da metade da malha maior não tem onda (o que é curto fica na menor): ali é zero, sem seno nem cosseno
+  if(a==0&&b==0&&e==0&&f==0){A[q*2]=A[q*2+1]=0;if(!ci)B[q*2]=B[q*2+1]=0;continue}
+  const co=Math.cos(w[q]*t),s=Math.sin(w[q]*t),hr=a*co-b*s+e*co+f*s,hi=a*s+b*co-e*s+f*co,ux=-kx[q]*ki[q],uz=-kz[q]*ki[q];A[q*2]=hr+hr*ux;A[q*2+1]=hi+hi*ux;if(ci){B[q*2]+=hr*uz;B[q*2+1]+=hi*uz}else{B[q*2]=hi*uz;B[q*2+1]=-hr*uz}}}
  // a mancha de espuma some em 1,4 s nas ondas pequenas e 3,6 s nas grandes: dentro da faixa medida por Callaghan et al. 2012 (1,4 a 4,8 s)
  // tx: Dx, altura, Dz, espuma. sl: inclinação para o desenho (0, 1) e a da superfície já deslocada, para a física (2, 3)
  malha(ci,dt,g0){const N=this.N,c=this.c[ci],{A,fo}=c,B=this.B,{tx,sl}=g0,g=N/(2*c.L),lm=this.lam*this.amp,am=this.amp,dec=Math.exp(-dt/(ci?1.4:3.6)),qb=.74+this.que*.1,m=N-1;let mx=0; // que: vento forte quebra a crista mais cedo
@@ -128,7 +134,7 @@ class Ocean{
     let F=fo[q]*dec;const nw=(qb-J)*2.4;if(nw>F)F=nw>1?1:nw;fo[q]=F;const p=q*4,y=A[q*2];if(y>mx)mx=y;tx[p]=A[q*2+1];tx[p+1]=y;tx[p+2]=B[q*2+ci];tx[p+3]=F;sl[p]=sx;sl[p+1]=sz;sl[p+2]=((1+zz)*sx-xz*sz)*k;sl[p+3]=((1+xx)*sz-xz*sx)*k}}g0.mx=mx}
  // nenhuma crista da malha e da ondulação passa desta altura agora (m): serve para parar cedo a procura de uma crista na frente do raio
  get tope(){const a=this.ea.g,b=this.eb.g;let v=0,s=0;for(let i=0;i<2;i++)v+=Math.max(a[i].mx||0,b[i].mx||0);for(let i=0;i<6;i++)s+=Math.abs(this.sw[i][2]);return(v*this.amp+s)*Math.max(this.rmx,this.rma)}
- fatiar(i,e,dt){if(i<2)this.ondas(i,e.t);else if(i<8)this.fft([this.c[0].A,this.c[1].A,this.B][(i-2)>>1],i&1);else this.malha(i-8,dt,e.g[i-8])}
+ fatiar(i,e,dt){if(i<2)this.ondas(i,e.t);else if(i<8)this.fft([this.c[0].A,this.c[1].A,this.B][(i-2)>>1],i&1,i==2?this.c[0].vaz:null);else this.malha(i-8,dt,e.g[i-8])}
 
  // ---------- Ondas soltas (ONDA) ----------
  // x, z: lugar no mundo. tipo 0 anel, 1 esteira (dir: rumo do navio), 2 pacote (dir: para onde vai), 3 morro. H: altura a r0 metros. foam: raio da espuma e quanto dela
