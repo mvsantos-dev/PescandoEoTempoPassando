@@ -69,8 +69,10 @@ const GRANDES=(()=>{
  const meses=(e,v)=>Array.isArray(e.mes)?e.mes:e.mes&&e.mes[v]||null;
  const pode=(id,c)=>{const e=POR[id];if(!e||!e.onde.includes(c.env))return false;const m=meses(e,c.env);return(!m||m.includes(c.mes))&&!!e.quando(c)};
  function chama(id,q={}){if(!prepara()||!POR[id])return null;const o=CENAS.encontro(POR[id],q);if(o&&S.gra){S.gra.u=id;S.gra.n[id]=(S.gra.n[id]||0)+1}return o}
+ // nome antigo no save: passa para o novo
+ const VELHO={'avo-das-lulas':'o-cerco'};
  const novo=()=>({l:Math.round(rd(300,520)),u:'',n:{},f:0});
- function conserta(A){if(!A||typeof A!='object'||!isFinite(A.l)||!A.n||typeof A.n!='object')return novo();A.f=A.f>0&&A.f<8?A.f|0:0;for(const k of['cj','cn','cv','cu','cs'])if(A[k]!==undefined&&!isFinite(A[k]))delete A[k];for(const k in A.n)if(!POR[k]||!isFinite(A.n[k]))delete A.n[k];return A}
+ function conserta(A){if(!A||typeof A!='object'||!isFinite(A.l)||!A.n||typeof A.n!='object')return novo();for(const k in VELHO)if(A.n[k]>0){A.n[VELHO[k]]=(A.n[VELHO[k]]|0)+A.n[k];if(A.u==k)A.u=VELHO[k]}A.f=A.f>0&&A.f<8?A.f|0:0;for(const k of['cj','cn','cv','cu','cs'])if(A[k]!==undefined&&!isFinite(A[k]))delete A[k];for(const k in A.n)if(!POR[k]||!isFinite(A.n[k]))delete A.n[k];return A}
  function passo(dt){if(G.st=='menu'||!FP.ok)return;empurra(dt);if((acc+=dt)<.5)return;const h=acc;acc=0;if(!prepara())return;if(G.prova||G.remoto)return;const A=S.gra=conserta(S.gra),c=CENAS.contexto();if(c.ocupado)return;if(typeof COLOSSO!='undefined'&&COLOSSO.sorteia(h,c))return;if(c.folga!==false)A.l-=h*(c.vezes||1);
   // cenas que nascem da briga (a orca que toma o peixe): só com peixe na linha, uma chance por briga
   if(c.briga){lin+=h;if(lin>8&&lin<1e3){lin=1e3;const l=LISTA.filter(e=>e.linha&&!(c.cabe&&0)&&pode(e.id,c)&&!CENAS.ativas.length&&!CENAS.visita&&e.id!=A.u&&rd()<e.linha);if(l.length)chama(l[0].id)}return}lin=0;
@@ -82,6 +84,6 @@ const GRANDES=(()=>{
  const NOITE=/noite|lula|luz/;
  function atalho(q){const id=q.get('grande'),e=POR[id];if(!e){console.warn('Bichos grandes: '+LISTA.map(e=>e.id).join(' '));return}G.prova=1;const env=q.has('regiao')?ENVS.findIndex(e=>e.id==q.get('regiao')):e.onde.includes(S.env)&&S.env?S.env:e.onde[0],mm=meses(e,env),mes=+q.get('mes')||(mm?mm[mm.length>>1]:0),hora=q.has('hora')?+q.get('hora'):e.hora!==undefined?e.hora:NOITE.test(id)?22:10;
   if($('#start')&&!$('#start').hidden)$('#play').onclick();if(G.modal)close_();TEMPORAL.poe({mudo:true});S.catches=Math.max(S.catches,3);S.hour=hora;CLIMA.e.h=hora;if(q.has('lua')||e.lua!==undefined)S.moon=q.has('lua')?+q.get('lua'):e.lua;if(mes)CLIMA.e.t=CLIMA.e.t%120+(mes+4)%12*120;for(const k in CLIMA.forca)delete CLIMA.forca[k];Object.assign(CLIMA.forca,{N:.25,R:0,F:0,T:0,V:q.has('vento')?+q.get('vento'):4});
-  S.boat=q.has('barco')?cl(+q.get('barco'),0,4):e.barco!==undefined?e.barco:env<2?S.boat:Math.max(S.boat,env>3?3:1);if(env!=S.env){S.env=env;S.spot=0}reset();buildEnv();hud();CENAS.limpa();let n=0;const vai=()=>{if(!prepara()||n++<8){setTimeout(vai,250);return}GRANDES.o=chama(id,{dist:+q.get('d')||0});if(q.has('auge')&&GRANDES.o)GRANDES.o.pula=1;if(e.longo&&GRANDES.o){GRANDES.o.pede2=q.get('fim')||'';if(q.has('t'))COLOSSO.ate(+q.get('t'))}};setTimeout(vai,500)}
+  S.boat=q.has('barco')?cl(+q.get('barco'),0,B3.length-1):e.barco!==undefined?e.barco:env<2?S.boat:Math.max(S.boat,env>3?3:1);if(env!=S.env){S.env=env;S.spot=0}reset();buildEnv();hud();CENAS.limpa();let n=0;const vai=()=>{if(!prepara()||n++<8){setTimeout(vai,250);return}GRANDES.o=chama(id,{dist:+q.get('d')||0});if(q.has('auge')&&GRANDES.o)GRANDES.o.pula=1;if(e.longo&&GRANDES.o){GRANDES.o.pede2=q.get('fim')||'';if(q.has('t'))COLOSSO.ate(+q.get('t'))}};setTimeout(vai,500)}
  {const q=new URLSearchParams(typeof location=='undefined'?'':location.search);if(q.has('grande'))setTimeout(()=>atalho(q),1400)}
- return{LISTA,POR,nova,pode,meses,chama,passo,prepara,novo,conserta,leva,anelBolhas,longe,rd,cl,gira,atalho,get forcas(){return forcas.length}}})();
+ return{LISTA,POR,VELHO,nova,pode,meses,chama,passo,prepara,novo,conserta,leva,anelBolhas,longe,rd,cl,gira,atalho,get forcas(){return forcas.length}}})();
