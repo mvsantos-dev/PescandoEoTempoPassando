@@ -1,1 +1,72 @@
 // Grandes encontros do fundo: cachalotes, lulas, tubarões e quem vem à luz do barco (GRANDES, veja grandes.js). O estudo com as fontes está em docs/bichos-grandes.md.
+// Cada cena diz no começo de onde vieram os números. O que não tem fonte é ajuste do jogo.
+(()=>{
+ const PI=Math.PI,K=CENAS.kit,_=BICHOS._,F=_.fer,CENA=_.CENA,{X,Y,Z,H,P,R}=_.ind,{DT}=F,{nova,rd,cl,gira,leva}=GRANDES;
+ const CACHA='physeter-macrocephalus',ORCA='orcinus-orca';
+ const larga=b=>{F.solta(b);F.nadando(b)},bem=b=>b&&!b.fim;
+ // o que está parado na água vai com ela: só importa quando o barco também está solto
+ const boia=(o,dt)=>{if(!NAV.solto)return;const c=NAV.corrente();o.x+=c[0]*dt;o.z+=c[1]*dt};
+ // a pessoa faz barulho: motor puxando ou remada forte
+ const barulho=()=>LEME.liga>.25||NAV.movel&&NAV.vel>1.1;
+
+ // ---------- Movimentos ----------
+ // vai até um lugar pela superfície e fica ali. em() devolve [x,z,rumo] a cada passo. b.bate: uma palmada de cauda; b.abana: cauda de um lado para o outro; b.ergue: cabeça para fora
+ CENA.posto=function*(b,o){const{E,c,L,e}=b;larga(b);let t=0,s=rd(.5,4);while(t<(o.max||30)){t+=DT;const q=o.em(),x=q[0]-E[X],z=q[1]-E[Z],d=Math.hypot(x,z);if(d<L*.3)break;c.rumo=Math.atan2(x,z);c.vel=Math.min(o.vel||e.v*1.4,.5+d*.4);c.y=F.eixoTopo(b)*.4;if((s-=DT)<0){s=rd(7,11);b.quer=1}yield}
+  F.naPose(b,3);b.preso=1;c.k=.45;c.incl=.7;c.onda=1;b.frq=.2;b.forca=.05;s=rd(1,7);let bt=0,ar=0;
+  while(1){const q=o.em();c.px=q[0];c.pz=q[1];c.h=q[2];ar+=((b.ergue?1:0)-ar)*DT*.9;c.p=.03+ar*.3;c.dy=F.eixoTopo(b)*(1.35+ar*2);if((s-=DT)<0){s=rd(9,15);b.quer=1}
+   if(b.bate){bt+=DT;const sb=b.bate>1?2.8:1.2;if(bt<sb){c.kd=2.2;b.dob=[0,-.05,-.42,-.95];b.leq=-.35}else{c.kd=5;b.dob=[0,0,.16,.5];b.leq=.3;if(bt>sb+.1&&b.nx[25]<b.ha[8]+.15||bt>sb+.8){b.bate=0;bt=0;F.pancada(b.nx[24],b.nx[26],E[H]+PI/2,L*.17,L*.04,4,.08);F.avisa('aoImpacto','impacto',{b,x:b.nx[24],z:b.nx[26],parte:'cauda',forca:.15,energia:4e4,v:4,t:_.T})}}}
+   else{c.kd=2.5;b.leq=0;b.dob=[0,0,0,0];b.dol=b.abana?[0,0,.12*Math.sin(b.T*1.9),.5*Math.sin(b.T*1.9-.6)]:[0,0,0,0];b.frq=b.abana?.35:.2}yield}};
+ // orca que rodeia um grupo: fica num círculo e, com b.entra=1, corta para dentro até o.perto e desvia. o.costas: rumo do grupo, para nunca passar pela frente dele
+ CENA.rodeia=function*(b,o){const{E,c,L,e}=b;larga(b);let l=o.lado||1,ar=rd(1,5),en=0;b.agil=1.4;while(1){const q=o.em,x=E[X]-q.x,z=E[Z]-q.z,d=Math.hypot(x,z)||1,a=Math.atan2(x,z);if(b.entra&&!en)en=.01;
+   if(o.costas){const f=gira(a-o.costas());if(Math.abs(f)<1.1&&!en)l=Math.sign(f)||1}
+   c.curva=.5;c.vel=(o.vel||e.v*.8)*(en?1.35:1);if(en){en+=DT;c.rumo=a+PI+l*.18;if(d<o.perto()||en>12){en=0;b.entra=0;b.virou=1;o.aoVirar&&o.aoVirar(b)}}else c.rumo=a+l*(PI/2+cl((d-o.r)/o.r*2,-1.1,1.3));
+   c.y=-(o.fundo||.75);if((ar-=DT)<0){ar=rd(5,9);const r=c.rumo;yield*CENA.respira(b,{rumo:r,vel:c.vel,depois:0,fundo:1.1});larga(b)}yield}};
+
+ // segue uma lista de pontos do mundo rente à superfície, soprando de vez em quando. pts: [[x,z],...]; em(): desvio [x,z] a somar, para quem vai ao lado de outro
+ CENA.trilha=function*(b,o){const{E,c,L,e}=b;larga(b);b.agil=1.3;let s=rd(.5,3);for(const p of o.pts){let t=0;while(t<60){t+=DT;const x=p[0]-E[X],z=p[1]-E[Z],d=Math.hypot(x,z);if(d<L*.6+1)break;c.rumo=Math.atan2(x,z);c.vel=o.vel||e.v;c.curva=.6;c.y=-(o.fundo||0)+F.eixoTopo(b)*.5;if((s-=DT)<0){s=rd(7,11);b.quer=1}yield}}o.fim&&o.fim(b)};
+ // passar ao lado do barco vindo de (x,z): três pontos, a s metros do costado
+ const aoLado=(x,z,l,s,j=0)=>{const h=Math.atan2(x-OFF.x,z-OFF.z),S=Math.sin(h),C=Math.cos(h),k=s+Math.max(-B3[S0()].za,B3[S0()].zf)*.7+j,u=(a,q)=>[OFF.x+S*a+C*l*q,OFF.z+C*a-S*l*q];return[u(14+j,k*.95),u(-4,k),u(-60,k*1.25)]};
+ const S0=()=>S.boat;
+
+ // ---------- Estalos do cachalote ----------
+ // Batidas secas que chegam pela madeira do casco, uma por animal que ainda fala (o.fala de 0 a 5). Com o hidrofone na água quem fala é ele (hidrofone.js); b.mudo cala
+ function estala(o,dt,n,v=1){o.est=o.est||[];for(let i=0;i<n;i++){const q=o.est[i]=o.est[i]===undefined?rd(.7):o.est[i]-dt;if(q<0){o.est[i]=rd(.55,.8);if(!HIDRO.on){HIDRO._.clique(.1*v);SND.oco(.1*v,rd(-1,1));LEGENDA.diz('estalos no casco',undefined,undefined,20)}}}}
+
+ // ---------- 1. A roda dos cachalotes ----------
+ // Brasil (5 e 6): 16/12/2012, 19h55, 4 orcas contra 12 cachalotes com filhote; lado a lado, cabeças e caudas para fora, orcas por trás e pelos lados, foram embora em 14 minutos, ninguém ferido (lajamjournal.org 1479).
+ // Califórnia (12): a roda, cabeças juntas e caudas para fora. Bremer (17): 19/3/2024, nuvem escura de fezes espalhada pelas caudas e as orcas foram embora; ninguém sabe se foi por isso.
+ // Os estalos que param são dedução. Tempos, distâncias e o que o motor faz são ajuste do jogo.
+ nova({id:'roda-dos-cachalotes',n:'A roda dos cachalotes',tam:'g',s:[16,32,62,30,44],onde:[5,6,12,17],mes:{5:[11,12,1,2,3],6:[11,12,1,2,3],12:[9,10,11],17:[2,3,4]},hora:16,h:2,arte:'sb physeter-macrocephalus',quando:c=>c.hora>5.5&&c.hora<18.8&&c.vento<9&&c.mar<2.4&&c.neblina<.4,pesca:{k:[.9,.3,.1,.4,1.5]}},{
+  ini(o){K.chama(o,CACHA);K.chama(o,ORCA);o.fila=S.env<7;o.medo=0;o.tc=2;o.r=0;o.nk=0},
+  f:[o=>{if(!K.frente(o,32+(S.boat>3?12:0),37+(S.boat>3?12:0),.5,40,24))return;o.g=o.fila?o.az+PI+(rd()<.5?-1:1)*rd(.75,1):rd(6.28);o.w=[];const h=rd(6.28);
+    for(let i=0;i<5;i++){const a=i*1.257+rd(.5),r=i?rd(17,25):6,b=K.bicho(o,CACHA,{x:o.x+Math.sin(a)*r,z:o.z+Math.cos(a)*r,rumo:h+rd(-.5,.5),fundo:2.5,escala:i?rd(.74,.82):.36});if(!b){o.nao=1;return}o.w.push(b);b.i=i;b.faz('respira',{rumo:h,depois:rd(1,4)})}o.fala=4},
+   // juntam-se e as orcas aparecem do outro lado
+   o=>{o.w.forEach((b,i)=>{b.mudo=1;b.faz('posto',{em:()=>o.q.lugar(o,i),vel:i?2.6:2})});const a=o.fila?o.g+PI+.5:o.az+rd(-.4,.4);o.k=[];for(let i=0;i<3;i++){const l=i%2?1:-1,b=K.bicho(o,ORCA,{x:o.x+Math.sin(a)*(46+i*5)+Math.cos(a)*(i-1)*6,z:o.z+Math.cos(a)*(46+i*5)-Math.sin(a)*(i-1)*6,rumo:a+PI,fundo:1.4,escala:[1.02,.84,.8][i]});if(!b)continue;o.k.push(b);b.faz('rodeia',{em:o,r:18.5+i*2.5,lado:l,vel:2.7,perto:()=>(o.fila?9:15)+o.nk*7,costas:o.fila?()=>o.g:null,aoVirar:b=>o.q.virou(o,b)})}o.tv=5},
+   null,
+   o=>{if(o.abriu)return;const a=o.sai=K.rumo(o.x,o.z)+rd(-.5,.5);o.k.sort((a,b)=>K.dist(a.E[X],a.E[Z])-K.dist(b.E[X],b.E[Z])).forEach((b,i)=>{b.entra=0;K.depois(i*3.5,()=>{if(bem(b)){if(!i)b.faz('espia',{quanto:.3,t:4});else b.faz('respira',{rumo:a,vel:4})}})})},
+   o=>{if(o.abriu)return;o.k.forEach(b=>b.some());o.vai=[]}],
+  // onde cada um fica: em fila, ombro com ombro e filhote no meio, ou em roda com as cabeças para dentro
+  lugar(o,i){if(!i)return o.fila?[o.x-Math.sin(o.g)*2.5,o.z-Math.cos(o.g)*2.5,o.g]:[o.x,o.z,o.g+1];if(o.fila){const l=(i-2.5)*4.3+(i>2?1:-1)*.5;return[o.x+Math.cos(o.g)*l,o.z-Math.sin(o.g)*l,o.g+(i-2.5)*.05]}const a=o.g+i*PI/2+.35,r=2.6+o.w[i].L*.375;return[o.x+Math.sin(a)*r,o.z+Math.cos(a)*r,a+PI]},
+  // a orca desviou: a mais próxima responde com a cauda
+  virou(o,b){let m=1e9,q=null;for(const w of o.w){if(!w.i||w.nome!='posto')continue;const d=Math.hypot(w.nx[24]-b.E[X],w.nx[26]-b.E[Z]);if(d<m){m=d;q=w}}if(q)q.bate=1},
+  p(o,dt,i,u){if(!o.w)return;boia(o,dt);if(!o.fila&&i>1)o.g+=dt*.012;const d=K.dist(o.x,o.z);
+   // motor por perto: o grupo se desfaz. Quieto, a roda se fecha
+   o.medo=cl(o.medo+(barulho()&&d<85?dt/10:-dt/18),0,1.01);if(o.medo>1&&!o.abriu&&(i==1||i==2)){o.abriu=1;for(const w of o.w){const a=K.rumo(w.E[X],w.E[Z])+rd(-.9,.9);K.depois(w.i*1.7,()=>bem(w)&&w.faz('respira',{rumo:a,cauda:w.i?1:0,vel:2.8,mergulha:.6,fundo:20}))}o.k&&o.k.forEach((b,j)=>K.depois(3+j,()=>bem(b)&&b.faz('respira',{rumo:Math.atan2(o.x-b.E[X],o.z-b.E[Z]),vel:5.5})));K.depois(13,()=>{o.k&&o.k.forEach(b=>b.some());o.w.forEach(w=>w.some());if(o.e.i<4)CENAS.diretor.pula(o.e,4)})}
+   // os estalos param um a um, e voltam um a um
+   if(i==0)o.fala=u<.35?4:Math.max(0,4-Math.floor((u-.35)*9));else if(i<4)o.fala=0;else o.fala=o.abriu?0:Math.min(4,Math.floor(u*6.5));o.w.forEach(w=>w.mudo=w.i>o.fala||!w.i);estala(o,dt,o.fala,cl(1.6-d/70,.4,1));
+   if(o.abriu)return;
+   if(i==2){if((o.tv-=dt)<0){o.tv=rd(6,9);const b=o.k[(o.ik=(o.ik||0)+1)%o.k.length];if(bem(b)&&b.nome=='rodeia')b.entra=1}if(o.fila&&(o.te=(o.te||2)-dt)<0){o.te=rd(3,5);const w=o.w[1+Math.floor(rd(4))];w.ergue=1;K.depois(3.4,()=>w.ergue=0)}
+    if((o.tc-=dt)<0){o.tc=rd(4,7);const w=o.w[1+Math.floor(rd(4))];if(!w.bate)w.bate=rd()<.5?2:1}
+    // a nuvem: começa no meio e as caudas espalham
+    if(u>.34){if(!o.nuv){o.nuv=1;for(const w of o.w)if(w.i)w.abana=1}o.nk=Math.min(1,o.nk+dt/16)}}
+   if(i==3&&u>.5)for(const w of o.w)w.abana=0;
+   if(o.nk){const k=i==4?1-u*u:1,l=i<4?o.fila?-6:0:0;o.r+=((o.fila?15:18)+(i>2?3:0)-o.r)*dt*(o.r<7?.4:.12);K.mancha(o,o.x+Math.sin(o.g)*l,o.z+Math.cos(o.g)*l,o.r,k*Math.min(1,o.nk*2.5)*.95,[.13,.055,.03,.1]);
+    // de longe a água só reflete o céu: a nuvem se lê pelas manchas escuras na superfície
+    if(i<4&&(o.tn=(o.tn||0)-dt)<0){o.tn=.5;const a=rd(6.28),q=o.r*.85*Math.sqrt(rd());SIN.poe(SIN.SOMBRA,o.x+Math.sin(o.g)*l+Math.sin(a)*q,o.z+Math.cos(o.g)*l+Math.cos(a)*q,{r:rd(1.4,3.4),c:.12,along:rd(.5,.9),giro:rd(6.28),d:rd(20,34),a:.75,vx:Math.sin(a)*.08,vz:Math.cos(a)*.08})}
+    // o que sobra junta peixe miúdo e ave
+    if(i>2){K.ferve(o.x,o.z,6,(i==3?u*.4:.55*(1-u*.7)),dt,.1);if(i==4&&!o.av)o.av=K.aves(o,6,o.x,o.z,{r:8,alt:8});if(o.av)o.av.merg=.1}}
+   // um por um eles sopram, mostram a cauda e descem. Para quem ficou quieto, a mãe e o filhote passam perto antes
+   if(i==4&&o.vai){const ord=[3,4,2];ord.forEach((n,j)=>{const w=o.w[n];if(!o.vai[n]&&u>.12+j*.2){o.vai[n]=1;w.abana=0;w.faz('respira',{rumo:K.rumo(o.x,o.z)+rd(-1,1),cauda:1,vel:1.8})}});
+    if(!o.vai[1]){o.vai[1]=1;const perto=!S.bl&&CENAS.quieto>.55&&o.medo<.2,l=rd()<.5?1:-1;o.w.slice(0,2).forEach((w,j)=>w.faz('trilha',{pts:aoLado(o.x,o.z,l,perto?12:46,j*-3.6+3.6),vel:2}))}}},
+  fim(o){for(const w of o.w||[])w.mudo=0}});
+})();
