@@ -184,7 +184,7 @@ const ENCONTROS=(()=>{
  return o}
  // exposição por vontade própria: contrato de mar severo ou ter ficado em mar aberto acima de 3 m
  const exposto=c=>!!(C&&SEVERO.includes(C.t))||c.mar>3;
- function passo(dt){if(G.st=='menu'||!FP.ok)return;if(CENAS.kit)vive(dt);if((acc+=dt)<.5)return;const h=acc;acc=0;const c=CENAS.contexto(),D=CENAS.diretor;if(!D)return;contrato(h,c);
+ function passo(dt){if(G.st=='menu'||!FP.ok){acabaOlho();return}if(CENAS.kit)vive(dt);if((acc+=dt)<.5)return;const h=acc;acc=0;const c=CENAS.contexto(),D=CENAS.diretor;if(!D)return;contrato(h,c);
   // o que a tempestade do mundo deixa: ondulação por mais de meio dia, onde ela passou
   const t=TEMPORAL.agora;if(t.k>.35&&t.V>15&&!G.prova){forte=Math.max(forte,Math.hypot(t.h,MAR.m.H));mor={e:S.env,d:t.d}}else if(forte&&t.V<9){S.res={e:mor.e,a:ja()+rd(20,34),h:+clamp(forte*.55,1.6,3.4).toFixed(2),d:+mor.d.toFixed(2)};forte=0}
   if(S.res&&ja()>S.res.a)S.res=null;
