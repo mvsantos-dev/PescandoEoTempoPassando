@@ -69,10 +69,13 @@ const QUEDA=(()=>{
  // de 0 a 1: acelera por igual durante a segundos e freia durante b
  const desce=(t,a,b)=>{if(t<=0)return 0;const T=a+b,v=2/T;return a<=0?co(t/b):t<a?.5*v/a*t*t:t<T?1-.5*v/b*(T-t)*(T-t):1};
  // rumo: para que lado do mundo fica o meio do buraco. k: tamanho (o conforto encolhe a água). avisa(nome): 'sobe', 'para', 'cai', 'fundo', 'enche' e 'fim'
- function nova(oc,{n=1,barco=0,rumo=0,k=1,avisa}={}){
-  const[H,C,R,r,T1,T2,fx,gi]=TAB[n][barco],[ts,tp,tf,te]=TEMPO[n],cai=ts+tp,fundo=cai+T1+T2,enche=fundo+tf,fim=enche+te+.001,lx=Math.sin(rumo)*fx,lz=Math.cos(rumo)*fx;
+ // cava (m), fica (s no fundo) e enche (s) trocam o que está nas tabelas, para uma queda que segura o barco lá embaixo
+ function nova(oc,{n=1,barco=0,rumo=0,k=1,avisa,cava,fica,enche:te_}={}){
+  const[H,C0,R,r,T1,T2,fx,gi]=TAB[n][barco],C=cava===undefined?C0:cava,[ts,tp,tf_,te0]=TEMPO[n],tf=fica===undefined?tf_:fica,te=te_===undefined?te0:te_,cai=ts+tp,fundo=cai+T1+T2,enche=fundo+tf,fim=enche+te+.001,lx=Math.sin(rumo)*fx,lz=Math.cos(rumo)*fx;
   if(oc.qd)oc.qd.corta();let esp=oc.vaga(C?2:1),m=null,v=null,a=0,b=0,va=0,vb=0,x=OFF.x,z=OFF.z,w=0;
   const q={n,k,barco,t:0,cai,fundo,enche,fim,T1,T2,fx,funda:C*k,avisa,fase:'',vivo:true,get altura(){return a},get cava(){return b},raio:r,morro:R,rumo,
+   // a que velocidade a água da queda sobe num ponto (m/s, a partir do barco), sem as outras ondas
+   sobe:(x,z)=>m?ONDA.soma(v?[m,v]:[m],x,z,OFF.x-oc.der.x,OFF.z-oc.der.z,0)[4]:0,
    // acaba macio, de onde estiver: as duas alturas voltam a zero como uma mola sem repique, com no máximo 0,45 g
    corta(){if(!q.vivo||w)return;w=Math.min(2.6,2/Math.sqrt(Math.abs(a)+Math.abs(b)+.01));if(oc.qd==q)oc.qd=null},
    passo(h){if(!q.vivo)return;q.t+=h;const t=q.t;
