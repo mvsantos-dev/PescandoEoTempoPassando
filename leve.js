@@ -124,7 +124,7 @@ void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=n
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
 
  // Mar: a CPU já tem a onda (a mesma que balança o casco), então ela mesma levanta a malha. A inclinação e a espuma vão numa textura pequena
- const NX=76,NY=88,PV=7;let V=null,V8=null,vb=null,va=null,cor=[],es=[1,1];const RR=[];for(let j=0;j<=NY;j++)RR.push(.35*Math.exp(j/NY*9.4));
+ const NX=76,NY=88,PV=7;let V=null,V8=null,vb=null,va=null,cor=[],es=[1,1];const RR=[];for(let j=0;j<=NY;j++)RR.push(j?.35*Math.exp(j/NY*9.4):0);
  function malha(gl,prog){const I=new Uint16Array(NX*NY*6);let k=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+NX+1;I[k++]=a;I[k++]=b;I[k++]=a+1;I[k++]=a+1;I[k++]=b;I[k++]=b+1}
   V=new Float32Array((NX+1)*(NY+1)*PV);V8=new Uint8ClampedArray(V.buffer);va=gl.createVertexArray();vb=gl.createBuffer();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,V.byteLength,gl.DYNAMIC_DRAW);for(const[n,o]of[['a',0],['d',12],['e',24]]){const l=gl.getAttribLocation(prog.p,n);gl.enableVertexAttribArray(l);o<24?gl.vertexAttribPointer(l,3,gl.FLOAT,false,PV*4,o):gl.vertexAttribPointer(l,4,gl.UNSIGNED_BYTE,true,PV*4,o)}
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);return I.length}

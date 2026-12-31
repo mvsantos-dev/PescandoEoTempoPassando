@@ -35,9 +35,9 @@ const ECON=(()=>{
  // {id, e, k ('un' ou 'kg'), n, f (entregue), q (frescor mínimo), ate (hora do jogo), paga}. Duas ou três de cada vez, sempre de peixe que existe onde a pessoa já alcança
  const PRAZO=[150,260];
  function novaEncomenda(s,h,R=Math.random){const V=(typeof VIDA!='undefined'?VIDA.ORDEM:[0,1,2,3,7,4,5,8,9,10,11,12,13,17,14,6,15,16]).filter(i=>pode(s,i)),jaTem=s.enco.l.map(o=>o.id),T=BALDE.TIPOS[Math.min(4,s.bcap|0)];
-  // quantos pedir: o que costuma vir em uns 20 peixes daquele lugar, para o prazo dar sem repetir a mesma pescaria à força
+  // pedem mais o que a pessoa já trouxe alguma vez. Quantos: o que costuma vir em uns 20 peixes daquele lugar, para o prazo dar sem repetir a mesma pescaria à força
   for(let q=0;q<30;q++){const e=!q&&!s.enco.l.some(o=>o.e==s.env)?s.env:V.slice(-4)[Math.floor(R()*Math.min(4,V.length))],A=ESPECIES.naAgua({env:e,noite:false,fundo:!!s.gear.fundo}),tot=A.reduce((a,b)=>a+b[1],0),L=A.filter(([p])=>p.modo=='pesca'&&!p.cota&&p.c!='c'&&p.r<3&&!jaTem.includes(p.id));if(!L.length)continue;
-   const p=ESPECIES.escolhe(L,R),kg=ESPECIES.peso(p,.35);if(kg>T.kg*.7)continue;let n=cl(Math.round(20*.6*L.find(l=>l[0]==p)[1]/tot+R()*.6),1,4),k='un',m=n;if(kg>.6&&R()<.5){k='kg';m=Math.max(.5,Math.round(n*kg*2)/2)}
+   const p=ESPECIES.escolhe(L.map(([p,w])=>[p,w*(s.album[p.id]?6:1)]),R),kg=ESPECIES.peso(p,.35);if(kg>T.kg*.7)continue;let n=cl(Math.round(20*.6*L.find(l=>l[0]==p)[1]/tot+R()*.6),1,4),k='un',m=n;if(kg>.6&&R()<.5){k='kg';m=Math.max(.5,Math.round(n*kg*2)/2)}
    return{id:p.id,e,k,n:m,f:0,q:[.6,.7,.8][Math.floor(R()*3)],ate:+(h+PRAZO[0]+R()*(PRAZO[1]-PRAZO[0])).toFixed(1),paga:Math.round((n*base(p.id)*KQ*(1.3+R()*.3)+ref(e)*P.enco)/5)*5}}return null}
  function encomendas(s,h=agora(),R){const E=s.enco;E.l=E.l.filter(o=>o.ate>h);for(const o of E.l)o.ate=Math.min(o.ate,h+PRAZO[1]);E.p=Math.min(E.p,h+10);let n=0;while(E.l.length<3&&(E.l.length<2||h>=E.p)&&n++<4){const o=novaEncomenda(s,h,R);if(!o)break;E.l.push(o);E.p=h+10}return E.l}
  // o que há no balde para esta encomenda, do que vale menos para o que vale mais
@@ -70,8 +70,8 @@ const ECON=(()=>{
 
  // ---------- Quatro caminhos ----------
  // Venda está no mercado. Os outros três usam a mesma régua: ref(lugar). Repetir a mesma espécie rende cada vez menos e volta com as horas jogadas
- const P={esp:.77,roda:.7,rec:1.1,obs:.47,gig:1.5,cena:{p:.18,m:.4,g:.7},apoio:.08,enco:.8},
-  ME={chao:.35,livre:2,fundo:4,volta:36},MO={chao:.06,livre:1,fundo:1.4,volta:44},MG={chao:.2,livre:1,fundo:2,volta:44};
+ const P={esp:.77,roda:.7,rec:1.1,obs:.47,foto:[.12,.55,1.2],gig:1.5,cena:{p:.18,m:.4,g:.7},apoio:.08,enco:.8,volta:1},
+  ME={chao:.35,livre:2,fundo:4,volta:36},MO={chao:.06,livre:1,fundo:1.4,volta:44},MG={chao:.2,livre:1,fundo:2,volta:44},MR={chao:.15,livre:1,fundo:1.2,volta:36};
  const valeEsporte=(sp,q,e)=>ref(e)*P.esp*(.55+.9*q)*[.85,1,1.25,1.7,2.4][sp.r];
  // devolvido e fotografado. A rodada é de cinco peixes, contra a melhor soma da própria pessoa: sem prazo e sem mais ninguém
  const NR=5,nota=(sp,q)=>Math.round(20+70*q+sp.r*6);
@@ -79,13 +79,16 @@ const ECON=(()=>{
  function devolve(s,sp,q,e,h,cb){const c=esporte(s,sp,q,e,h,cb);gasta(s,'e:'+sp.id,1,h,ME);const T=s.torn;T.n++;T.p+=nota(sp,q);const o={c,n:T.n,p:T.p};recebe(s,c,'e');
   if(T.n>=NR){o.fim=1;o.rec=T.p>T.r;o.antes=T.r;o.b=Math.round(ref(e)*(P.roda+(o.rec&&T.r?P.rec:0)));recebe(s,o.b,'e');T.r=Math.max(T.r,T.p);T.n=0;T.p=0}return o}
  // foto pelo visor: a primeira de cada espécie vale mais; a mesma, de novo, quase nada até passar o tempo
- // onde há poucas espécies, cada registro vale mais
+ // onde há poucas espécies, cada registro vale mais. boa: 2 no instante em que o bicho brilha, 1 parado e virado para a luz, 0 de relance (COLETA.momento). De relance vale pouco: apertar sem olhar não rende
  const NE=[],poucas=e=>NE[e]=NE[e]||cl(Math.sqrt(16/ESPECIES.naAgua({env:e,noite:false,fundo:e==6,modos:['pesca','solta','armadilha','observar']}).length),.7,1.7);
- function pesquisa(s,sp,e,h){const c=Math.round(ref(e)*P.obs*poucas(e)*[1,1.15,1.4,1.9,2.6][sp.r]*(sp.modo=='observar'?1.7:1)*gasta(s,'o:'+sp.id,1,h,MO));return c>0?recebe(s,c,'o'):0}
+ function pesquisa(s,sp,e,h,boa=2){const c=Math.round(ref(e)*P.obs*P.foto[boa]*poucas(e)*[1,1.15,1.4,1.9,2.6][sp.r]*(sp.modo=='observar'?1.7:1)*gasta(s,'o:'+sp.id,1,h,MO));return c>0?recebe(s,c,'o'):0}
  // bicho grande: L metros, d metros até ele, calma 0 a 1 (CENAS.quieto). Quem anda atrás dele não recebe; perto demais recebe menos
  const respeito=L=>Math.max(9,L*1.1);
  function avista(s,id,L,d,calma,andando,e,h){if(andando||calma<.35)return 0;const c=Math.round(ref(e)*P.gig*(.75+Math.min(1,L/16)*.6)*(.4+.6*calma)*(d<respeito(L)?.6:1)*gasta(s,'g:'+id,1,h,MG));return c>0?recebe(s,c,'o'):0}
  function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'c:'+id,1,h,MG));return c>0?recebe(s,c,'o'):0}
+ // marca e recaptura: o peixe que tinha escapado e volta à mão rende um registro, do valor de um peixe médio dali. f: a ficha da fuga, com n (quantas vezes escapou).
+ // É valor fixo e cai com a repetição, para não compensar perder peixe de propósito. O que a pessoa soltou não conta, senão bastaria soltar e pegar o mesmo
+ function recaptura(s,f,e,h){if(!f||!(f.n>0)||f.lenda)return 0;const c=Math.round(ref(e)*P.volta*gasta(s,'r:',1,h,MR));return c>0?recebe(s,c,'o'):0}
  // contrato, resgate, rede, carga, estrutura no sonar: nunca menos que o valor de sempre; longe de casa acompanha o que se ganha por lá
  const apoio=(v,e)=>Math.round(Math.max(v,v*ref(e)/ref(0)*P.apoio));
 
@@ -137,7 +140,7 @@ const ECON=(()=>{
  const obj=v=>v&&typeof v=='object'&&!Array.isArray(v)?v:{};
  function conserta(s,sp){const n0=k=>s[k]=num(s[k])&&s[k]>0?s[k]:0;['fiado','pulo'].forEach(n0);s.fiado=Math.min(Math.round(s.fiado),TETO[4]);s.troco=num(s.troco)&&s.troco>=0&&s.troco<1?s.troco:0;
   s.pontos=(Array.isArray(s.pontos)?s.pontos:[]).filter(p=>p&&num(p.x)&&num(p.z)&&ENVS[p.e]).slice(0,LIM);for(const p of s.pontos){p.s=cl(p.s|0,0,3);p.n=cl(p.n|0,0,NOTAS.length-1);p.f=num(p.f)?p.f:9;p.h=num(p.h)?cl(p.h,0,24):0;p.m=cl(p.m|0,-1,1);if(!p.u||!sp[p.u.id]||!num(p.u.kg)||!num(p.u.h))p.u=null}
-  s.merc=obj(s.merc);for(const k in s.merc){const q=s.merc[k];if(!q||!num(q.u)||!num(q.t)||q.u<=0||!sp[k]&&!/^[eogc]:/.test(k))delete s.merc[k]}
+  s.merc=obj(s.merc);for(const k in s.merc){const q=s.merc[k];if(!q||!num(q.u)||!num(q.t)||q.u<=0||!sp[k]&&!/^[eogcrk]:/.test(k))delete s.merc[k]}
   const E=obj(s.enco);s.enco={l:(Array.isArray(E.l)?E.l:[]).filter(o=>o&&sp[o.id]&&ENVS[o.e]&&[o.n,o.f,o.q,o.ate,o.paga].every(num)&&o.n>0&&o.f>=0&&o.paga>0).slice(0,3),p:num(E.p)?E.p:0};
   const r=obj(s.rend);s.rend={};for(const k of'veox')s.rend[k]=num(r[k])&&r[k]>0?r[k]:0;const t=obj(s.torn);s.torn={n:cl(t.n|0,0,NR-1),p:num(t.p)?Math.max(0,t.p):0,r:num(t.r)?Math.max(0,t.r):0};s.sinais=obj(s.sinais);if(!num(s.sinais.cheio))delete s.sinais.cheio;
   if(!s.ult||!sp[s.ult.id]||![s.ult.x,s.ult.z,s.ult.kg,s.ult.h].every(num))s.ult=null;return s}
@@ -154,14 +157,17 @@ const ECON=(()=>{
  const nomeDe=p=>p.e?ENVS[p.e].n:SPOTS[p.s].n.split(',')[0],kgp=p=>SP[p.u.id].n+' de '+kgT(p.u.kg),falaPonto=p=>nomeDe(p)+(p.f<400?', '+(p.f<10?p.f.toFixed(1).replace('.',','):Math.round(p.f))+' m de fundo':'')+'. '+(p.u?'Último peixe: '+kgp(p)+', às '+relogio(p.u.h)+(mar(p.e)?', '+MARE[p.u.m]:'')+'.':(p.novo?'Agora são ':'Marcado às ')+relogio(p.h)+(mar(p.e)?', '+MARE[p.m]:'')+', sem peixe daqui ainda.');
 
  // peixe que acabou de subir
- function fisgou(o){if(o.item||o.treino)return;pescou(S,{...aqui(),id:o.sp.id,kg:+(+o.kg).toPrecision(3)});if(!VIDA.destino(o.sp).solta&&!BALDE.cabe(S,o.kg))S.sinais.cheio=+jogadas(S).toFixed(1)}
+ function fisgou(o){if(o.item||o.treino)return;pescou(S,{...aqui(),id:o.sp.id,kg:+(+o.kg).toPrecision(3)});if(!VIDA.destino(o.sp).solta&&!BALDE.cabe(S,o.kg))S.sinais.cheio=+jogadas(S).toFixed(1);const c=recaptura(S,o.fuga,S.env);if(c){o.reg=c;ultima=o.sp.n+' que voltou depois de escapar: '+fmt(c)+' moedas.'}}
  const valeSolto=o=>o.ft&&!o.item&&!o.treino&&(o.sp.modo=='pesca'||o.sp.modo=='solta')?esporte(S,o.sp,o.q,S.env,agora(),o.cb||1):0;
  function solto(o){if(!valeSolto(o))return;const r=devolve(S,o.sp,o.q,S.env,agora(),o.cb||1);SND.coin();toast('Fotografado e devolvido: '+fmt(r.c)+' moedas. '+(r.fim?'Rodada de cinco: '+r.p+' pontos'+(r.rec?r.antes?', seu novo recorde. Mais ':'. Mais ':', seu recorde é '+S.torn.r+'. Mais ')+fmt(r.b)+' moedas.':'Rodada: '+r.n+' de '+NR+'.'),r.fim?'hot':'')}
- function fotografou(sp){const c=pesquisa(S,sp,S.env,agora());if(c){ultima=sp.n+', pelo visor: '+fmt(c)+' moedas.';SND.coin();hud();save()}return c}
+ function fotografou(sp,boa){const c=pesquisa(S,sp,S.env,agora(),boa);if(c){ultima=sp.n+', pelo visor: '+fmt(c)+' moedas.';SND.coin();hud();save()}return c}
+ // há alguém jogando? Se em 3 minutos a pessoa não olhou para outro lado, não mexeu na vara nem no barco, o que passa não rende: moeda parada não existe
+ let vivo=-1e9,ant='';function presenca(){const L=FP.look,k=[L.base+L.ty,L.tp||0,G.vx||0,G.vy||0].map(v=>v.toFixed(1)).join()+(G.held?1:0)+(NAV.vel>.35?1:0)+(/^(charge|fight|mao|covo)$/.test(G.st)?G.st:'');if(k!=ant){ant=k;vivo=G.t}}
+ const ha=()=>G.t-vivo<180;
  // bicho grande visto com calma. Sem aviso na tela: as moedas entram e a aba Caminhos conta
- function viu(b,d){const c=avista(S,b.id,b.L||4,d,CENAS.quieto,NAV.vel>.35,S.env,agora());if(c){ultima=(SP[b.id]||{n:nomeG(b.id)}).n+(d<respeito(b.L||4)?', perto demais':', de longe e com calma')+': '+fmt(c)+' moedas.';SND.coin();save()}}
+ function viu(b,d){if(!ha())return;const c=avista(S,b.id,b.L||4,d,CENAS.quieto,NAV.vel>.35,S.env,agora());if(c){ultima=(SP[b.id]||{n:nomeG(b.id)}).n+(d<respeito(b.L||4)?', perto demais':', de longe e com calma')+': '+fmt(c)+' moedas.';SND.coin();save()}}
  const nomeG=id=>(VIDA.GIG.find(g=>g.id==id)||{n:'Bicho grande'}).n;
- function cena(id,tam){if(CENAS.quieto<.3)return;const c=presencia(S,id,tam,S.env,agora());if(c){ultima='Acontecimento no mar: '+fmt(c)+' moedas.';SND.coin();save()}}
+ function cena(id,tam){if(CENAS.quieto<.3||!ha())return;const c=presencia(S,id,tam,S.env,agora());if(c){ultima='Acontecimento no mar: '+fmt(c)+' moedas.';SND.coin();save()}}
  const ajuda=(v,e=S.env)=>recebe(S,apoio(v,e),'x');
  // andar a motor por conta própria gasta igual: a conta corre devagar e nunca para o barco
  let gota=0;function motor(){const a=typeof NAV!='undefined'&&NAV.andou;if(!num(a))return;const d=a-roda;roda=a;if(!(d>0)||!S.boat||G.prova)return;gota+=d/BAIA.ESCALA/1000*LKM[S.boat]*MOEDA;const c=Math.floor(gota);if(c<1)return;gota-=c;const p=Math.min(c,S.coins);S.coins-=p;deve(S,S.boat,c-p)}
@@ -209,7 +215,7 @@ const ECON=(()=>{
   if(tab.loja!='mercado')B.append(el('p','balcao',limita(S).t))}
 
  // ---------- Missões: encomendas e caminhos ----------
- const CAMI=[['v','moeda','Venda','Balde, encomendas e mercado. Espécie variada mantém o preço alto.'],['e','aquario','Pesca esportiva','Tire a foto com o peixe na mão e depois solte. Vale também para o que não se vende. Peixe maior e sequência pagam mais.'],['o','visor','Observação e pesquisa','Fotografe pelo visor de fundo e fique quieto quando passar bicho grande. De longe e com calma paga mais. Ir atrás dele não paga nada.'],['x','missao','Exploração e apoio','Contratos do boletim, socorro, rede e carga à deriva, baús.']];
+ const CAMI=[['v','moeda','Venda','Balde, encomendas e mercado. Espécie variada mantém o preço alto.'],['e','aquario','Pesca esportiva','Tire a foto com o peixe na mão e depois solte. Vale também para o que não se vende. Peixe maior e sequência pagam mais.'],['o','visor','Observação e pesquisa','Fotografe pelo visor quando o bicho para e brilha. Fique quieto quando passar bicho grande: de longe e com calma paga mais. Peixe que escapou e voltou também rende registro.'],['x','missao','Exploração e apoio','Contratos do boletim, socorro, rede e carga à deriva, baús.']];
  function caminhos(B){const m=Math.max(1,...CAMI.map(c=>S.rend[c[0]]));for(const[k,ic,n,t]of CAMI)row(show(icon(ic),4),'<b>'+n+': '+fmt(S.rend[k])+' moedas</b><p>'+t+'</p>'+meter('',S.rend[k]/m).replace('<p></p>',''));
   const T=S.torn;B.append(el('p','','<b>Rodada contra você mesmo.</b> Cinco peixes fotografados e devolvidos fazem uma rodada, sem prazo. '+(T.n?'Nesta, '+T.n+' de '+NR+', com '+T.p+' pontos. ':'')+(T.r?'Seu recorde é '+T.r+' pontos.':'Ainda sem recorde.')));if(ultima)B.append(el('p','','<b>Última anotação.</b> '+ultima));B.append(el('p','','O que você ganhou antes desta aba não entra na soma. Os quatro caminhos rendem parecido: escolha pelo que dá gosto.'))}
  // devolve true quando a aba não é a de missões, que continua em jogo.js
@@ -232,6 +238,6 @@ const ECON=(()=>{
 @media(min-width:1600px) and (min-height:850px){#sheet{zoom:1.45}#visor{max-width:57vh!important}}`;document.head.append(s);
   addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!k||!G.modal||G.modal=='card'||e.target.matches&&e.target.matches('textarea,input,select')||$('#sheet').hidden)return;e.preventDefault();seta(...k)})}
 
- const T=typeof document=='undefined'?{}:{aqui,fisgou,valeSolto,solto,fotografou,viu,cena,ajuda,motor,segura,navega,poe,chegou,painel,escolheNota,linhaMarcar,pinos,lista,mercado,encs,fala,recado,topo,missoes,seta,get vez(){return vez},get ultima(){return ultima},set aba(v){abaM=v}};
- return Object.assign(T,{M,ME,MO,MG,P,KM,VEL,LKM,PASSO,TETO,LIM,NOTAS,NR,ref,agora,jogadas,barcoMax,pode,area,cheio,cotacao,quanto,recebe,vende,encomendas,novaEncomenda,serve,entrega,aviso,km,passos,rotas,cobra,valeEsporte,esporte,devolve,pesquisa,respeito,avista,presencia,apoio,marca,pescou,usa,peixeDa,motivo,grande,limita,pratica,horas,conserta,NOVO})})();
+ const T=typeof document=='undefined'?{}:{aqui,fisgou,valeSolto,solto,fotografou,viu,cena,presenca,ha,ajuda,motor,segura,navega,poe,chegou,painel,escolheNota,linhaMarcar,pinos,lista,mercado,encs,fala,recado,topo,missoes,seta,get vez(){return vez},get ultima(){return ultima},set aba(v){abaM=v}};
+ return Object.assign(T,{M,ME,MO,MG,MR,P,KM,VEL,LKM,PASSO,TETO,LIM,NOTAS,NR,ref,agora,jogadas,barcoMax,pode,area,cheio,cotacao,quanto,recebe,vende,encomendas,novaEncomenda,serve,entrega,aviso,km,passos,rotas,cobra,valeEsporte,esporte,devolve,pesquisa,recaptura,respeito,avista,presencia,apoio,marca,pescou,usa,peixeDa,motivo,grande,limita,pratica,horas,conserta,NOVO})})();
 if(typeof module!='undefined')module.exports=ECON;
