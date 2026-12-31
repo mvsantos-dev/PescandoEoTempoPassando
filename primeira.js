@@ -64,7 +64,7 @@ float sombra(vec2 p){float x=clamp((-dot(p,vn)/13.+(ns(p*.011+3.)-.5)*6.)/3.2+7.
 void main(){float r=.35*exp(a.y*9.4)*step(.001,a.y),an=yaw+a.x*hf;vec2 p=cp.xz+vec2(sin(an),cos(an))*r;float f2=exp(-r/170.),f1=exp(-r/1500.);
  float R=length(p),m=(1.-smoothstep(58.8,84.,R))*mun.z;vec4 A=vec4(1.,0.,1.,0.),B=vec4(0.);if(mun.z>0.){vec2 g=(p*min(1.,84./max(R,1.))+mun.xy)/192.+.0078125;A=textureLod(RA,g,0.);B=textureLod(RB,g,0.);A=vec4(mix(1.,A.x,m),A.y*mun.z,mix(1.,A.z,m),A.w*mun.z);}lo=vec4(A.x,B.y*mun.z,B.x*m,A.z);ls=vec2(A.w,B.w*mun.z);
  vec2 w=p+off+ven*A.y;vec3 d=textureLod(T0,w/LL.x+mt,0.).xyz*f1;if(f2>.004)d+=textureLod(T1,w/LL.y+mt,0.).xyz*f2;d*=amp*A.x;rp=w;pp=p;d.y+=A.z*(sw0.z*sin(dot(sw0.xy,p)+sw0.w-swk.x*A.w)+sw1.z*sin(dot(sw1.xy,p)+sw1.w-swk.y*A.w)+sw2.z*sin(dot(sw2.xy,p)+sw2.w-swk.z*A.w));if(sw3.z>0.)d.y+=A.z*(sw3.z*sin(dot(sw3.xy,p)+sw3.w-swq.x*A.w)+sw4.z*sin(dot(sw4.xy,p)+sw4.w-swq.y*A.w)+sw5.z*sin(dot(sw5.xy,p)+sw5.w-swq.z*A.w));vec4 ow=onda(p);d.y+=ow.x;os=ow.yzw;hh=d.y;vz=vec2(sombra(p),ns((w-wo*4.)*.04));nq=nod.w>.01?clamp(length(p-nod.xy)-nod.z,-300.,300.):300.;wp=vec3(p.x+d.x*lam,d.y,p.y+d.z*lam);gl_Position=proj(wp);}`;
- const SEA_F=GLSL_COMMON+`precision highp sampler2D;in vec3 wp,os;in vec2 rp,pp,ls,vz;in vec4 lo;in float hh,nq;uniform sampler2D T0,T1,S0,S1;uniform vec2 LL,ven;uniform vec3 swk,swq;uniform vec4 nod,nco,nog,lz[4],lzc[4];uniform float amp,raj,mt,pix,bio,leite;uniform vec2 wo;uniform vec4 sw0,sw1,sw2,sw3,sw4,sw5;uniform mat3 Rb;uniform vec3 bp;uniform vec4 hull;uniform vec3 ring;uniform mat3 C;uniform float ft,asp,esm,esn,sol,lua,onl,tope,ond;uniform sampler2D esT;out vec4 o;
+ const SEA_F=GLSL_COMMON+`precision highp sampler2D;in vec3 wp,os;in vec2 rp,pp,ls,vz;in vec4 lo;in float hh,nq;uniform sampler2D T0,T1,S0,S1;uniform vec2 LL,ven;uniform vec3 swk,swq;uniform vec4 nod,nco,nog,lz[4],lzc[4];uniform float amp,raj,mt,pix,bio,leite;uniform vec2 wo;uniform vec4 sw0,sw1,sw2,sw3,sw4,sw5;uniform mat3 Rb;uniform vec3 bp;uniform vec4 hull;uniform vec3 ring;uniform mat3 C;uniform float ft,asp,esm,esn,sol,lua,onl,tope,ond;uniform sampler2D esT,colT;uniform vec4 colk;uniform vec2 esR;out vec4 o;
 // luz da água. Fresnel exato para n = 1,333. sg: inclinação das rugas que o pixel não separa (Cox e Munk 1954: variância 0,003 + 0,00512 U);
 // a média do reflexo numa água enrugada segue Bruneton, Neyret e Holzschuch 2010. Por isso o mar ao longe é mais escuro que o céu
 float fres(float c,float sg){float g=sqrt(.777+c*c),a=(g-c)/(g+c),b=(c*(g+c)-1.)/(c*(g-c)+1.),x=1.-c;return .5*a*a*(1.+b*b)*(.02+.98*pow(x,5.*exp(-2.69*sg))/(1.+22.7*sg*sqrt(sg)))/(.02+.98*x*x*x*x*x);}
@@ -115,7 +115,10 @@ void main(){vec3 q=(wp-bp)*Rb;float zz=(q.z-hull.w)/(hull.y-hull.w);float hb=hul
  if(lo.z>.01)fo=max(fo,lo.z*(.22+.6*smoothstep(-.05,.45,hh/(max(hs,.05)*max(lo.x,.2)))));
  body=mix(body,(c0w*1.35+.05)*mix(lit,vec3(dl),.4),smoothstep(.04,.75,fo)*.42*(1.-turb*.4)*(.4+.6*k2));
  // na mancha de rajada a água arrepia: reflete menos céu e escurece
- fr*=1.-man*.34;body*=1.-man*.2;body*=1.-.2*sb;sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);vec3 c=mix(body,sk*(1.-.1*sb),min(fr*(1.+mol*.18*(1.-rain)),1.));
+ fr*=1.-man*.34;body*=1.-man*.2;body*=1.-.2*sb;
+ // o colosso (colosso3d.js) embaixo d'água: já vem no lugar em que a água o mostra, e a ruga da onda o entorta
+ if(colk.w>.5){vec4 z=texture(colT,clamp(gl_FragCoord.xy*esR+(vec3(-s.x,0.,-s.y)*C).xy*colk.xy/max(r,1.),0.,1.));body=body*(1.-z.a)+z.rgb;}
+ sk=mix(sk,body*.75+mix(bot,top,.75)*.16,oc*.9);vec3 c=mix(body,sk*(1.-.1*sb),min(fr*(1.+mol*.18*(1.-rain)),1.));
  // debaixo da cortina a água fica cinza e picotada
  if(rl>.01)c=mix(c,mix(bot,vec3(.5,.56,.6),.6)*mix(vec3(1.),lit,.7)*(.72+.4*ns(rp*vec2(2.1,1.7)+t*3.)),rl*.6);
  vec3 rs=normalize(vec3(rf.x,max(rf.y,.0),rf.z));float ss=max(dot(rs,sd),0.),lv=1.-oc;lv*=1.-es.a;if(ss>.5&&sI*sol*lv>.001)c+=sunC*sI*sol*lv*(pow(ss,mix(420.,130.,lg))*mix(2.6,1.5,lg)+pow(ss,mix(60.,34.,lg))*.42*(1.+mol*.9)+pow(ss,12.)*.07*(1.+mol));float ms=max(dot(rs,md),0.);if(ms>.5&&moonI*lua*lv>.001)c+=vec3(.72,.82,1.)*moonI*lua*lv*(pow(ms,mix(300.,90.,lg))*1.6+pow(ms,mix(40.,16.,lg))*.36);
@@ -246,7 +249,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  // a serra e a outra margem mudam devagar: refaz a imagem de longe um pouco por quadro
  // na chegada vai até quatro vezes mais depressa, mas só enquanto couber em 1,6 ms: o rascunho já está na tela
  function longe(){if(!TERRA.on)return;const n=leve?5:low>2?16:40,t=performance.now();let k=TERRA.longe>250?4:1,v;do v=TERRA.horizonte(n);while(!v&&--k&&performance.now()-t<1.6);if(v){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pano);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,TERRA.imagem)}}
- let comeco=0;function quadro(dt){if(!ok)return;comeco=performance.now();corpo(dt);LEME.quadro(dt);ACHADO.quadro(dt);longe();LUGAR.step(dt);SIN.step(dt);BICHOS.quadro(dt);CENAS.quadro(dt);CENARIO.quadro(dt);NEVOA.quadro(dt);luzPasso(dt);bancoPasso(dt);lampadas(dt);borrifo(dt);oc.trabalha(dt);
+ let comeco=0;function quadro(dt){if(!ok)return;comeco=performance.now();corpo(dt);LEME.quadro(dt);ACHADO.quadro(dt);longe();LUGAR.step(dt);SIN.step(dt);BICHOS.quadro(dt);COLOSSO3D.quadro(dt);CENAS.quadro(dt);CENARIO.quadro(dt);NEVOA.quadro(dt);luzPasso(dt);bancoPasso(dt);lampadas(dt);borrifo(dt);oc.trabalha(dt);
   // a atenção fecha na boia: a vista aproxima um pouco com a linha na água e mais no beliscão
   zoom+=((NAMAO.on?NAMAO.zoom:PESCA.on?PESCA.I?.8:1:G.st=='nibble'||G.st=='bite'?.74:G.st=='sink'?.88:1)-zoom)*Math.min(1,dt*2.2);
   for(const p of fpP){p.l-=dt;p.v[1]-=9.8*dt;p.v[0]+=(WIND.x-p.v[0])*.35*dt;p.v[2]+=(WIND.z-p.v[2])*.35*dt;for(let i=0;i<3;i++)p.p[i]+=p.v[i]*dt}fpP=fpP.filter(p=>p.l>0&&p.p[1]>-3);
@@ -277,7 +280,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  function vara(){const n=ROD.p.length-1,k=S.trem===undefined?1:S.trem,d=ROD.p.map((p,i)=>V.sub(p,V.add(ROD.P,ROD.D,ROD.L*i/n)));if(!liso||liso.length!=d.length||V.len(V.sub(liso[n],d[n]))>.8)liso=d.map(p=>p.slice());const m=1-Math.exp(-dq/.13);for(let i=0;i<=n;i++)for(let j=0;j<3;j++)liso[i][j]+=(d[i][j]-liso[i][j])*m;
   if(k<1)ROD.p=ROD.p.map((p,i)=>p.map((v,j)=>v+(liso[i][j]-d[i][j])*(1-k)));if(vb.t<.7&&k){const s=mv(C,[.5,.87,0]),a=vb.f*k*Math.exp(-vb.t*7)*Math.sin(vb.t*vb.w);ROD.P=V.add(ROD.P,s,a*.004);ROD.p=ROD.p.map((p,i)=>V.add(p,s,a*(.004+.055*(i/n)**2)))}}
  // Física, sempre de 1/120 em 1/120 de segundo, não importa quantos quadros a tela faz
- function passo(dt){if(!ok)return;NAV.step(dt);BORDO.passo(dt);if(oc.anda(dt))mar();ondula(dt);stepWind(dt);motion(dt);BICHOS.passo(dt);CENAS.passo(dt);ENCONTROS.passo(dt);MISTERIO.passo(dt);GRANDES.passo(dt);G.relogio===undefined||BOLETIM.passo(dt);COISAS.passo(dt);
+ function passo(dt){if(!ok)return;NAV.step(dt);BORDO.passo(dt);if(oc.anda(dt))mar();ondula(dt);stepWind(dt);motion(dt);BICHOS.passo(dt);COLOSSO3D.passo(dt);CENAS.passo(dt);ENCONTROS.passo(dt);MISTERIO.passo(dt);GRANDES.passo(dt);G.relogio===undefined||BOLETIM.passo(dt);COISAS.passo(dt);
   look.y+=(look.base+look.ty-look.y)*Math.min(1,dt*7);look.p+=(look.tp-look.p)*Math.min(1,dt*7);pose();const b=B3[S.boat];
   LOOSE.step(dt,st.r,st.p);FLOATS.step(dt);
   // mão, vara e linha
@@ -371,7 +374,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(!leve&&oc.rv>400){oc.rv=0;for(let i=4;i<6;i++){gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,tex[i]);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,RN,RN,gl.RGBA,gl.FLOAT,i==4?oc.ra:oc.rb)}}
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pano);
   // o espelho sai antes de tocar na tela: trocar de imagem no meio do quadro obriga a placa de TV e de celular a guardar e reler a tela inteira
-  espelha(U);gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+  COLOSSO3D.antes(FP.ctx,U);espelha(U);gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
   // Do que está perto para o que está longe. O mar e o céu são as contas mais caras da tela: o que o barco e a terra tapam nem chega a ser calculado
   if(cur!=S.boat)setBoat();const vm=d=>FP._vao(P.boat,d,[['p',3],['n',3],['c',3],['m',3]],12);peca(U,G.remoto?COISAS.malha('veiculo',vm):boat[cur],Rb,bp);
   const dm=(k,m,o)=>peca(U,itemV(k),m,o),bz=B3[S.boat];
@@ -379,10 +382,10 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(HIDRO.onde&&!G.remoto){const w=mv(Rb,HIDRO.onde);w[1]+=bp[1];dm(HIDRO.on?'hidrofone1':'hidrofone',mul(Rb,ry(.4)),w)}
   // na chegada a montagem da terra usa só o que sobrou do quadro: o que já passou desde o começo dele, mais uns 3 ms para o que vem depois
   const teto=8.5-(performance.now()-comeco);if(TERRA.on)TERRA.desenha(FP.ctx,U,eye,(leve?.6:1)*[1,.85,.7,.6,.5][Math.min(low,4)],G.st=='menu'?10:leve||low>2?1.5:3,G.st=='menu'?10:teto);else CENARIO.desenha(FP.ctx,U,eye,teto);
-  set(leve&&P.seaJ&&U.nod[3]>.01&&U.nog.some(v=>v)?P.seaJ:P.sea,{...U,sunI:sky.sunI,lit:sky.lit});gl.bindVertexArray(mar3);gl.drawElements(gl.TRIANGLES,gridN,gridT,0);
+  set(COLOSSO3D.mar(leve&&P.seaJ&&U.nod[3]>.01&&U.nog.some(v=>v)?P.seaJ:P.sea,P,U),{...U,sunI:sky.sunI,lit:sky.lit});gl.bindVertexArray(mar3);gl.drawElements(gl.TRIANGLES,gridN,gridT,0);
   // céu e serra ficam no fundo da profundidade: só pintam onde não há mais nada
   gl.depthFunc(gl.LEQUAL);gl.depthMask(false);set(P.sky,U);gl.bindVertexArray(P.q);gl.drawArrays(gl.TRIANGLES,0,3);if(leve){set(P.costa,U);gl.bindVertexArray(costa.v);gl.drawArrays(gl.TRIANGLES,0,costa.n)}gl.depthMask(true);gl.depthFunc(gl.LESS);
-  BICHOS.desenha(FP.ctx,U,eye);SIN.desenha(FP.ctx,U,eye);
+  BICHOS.desenha(FP.ctx,U,eye);COLOSSO3D.desenha(FP.ctx,U);SIN.desenha(FP.ctx,U,eye);
   if(!G.remoto)for(const o of FLOATS.list){const w=agua(o.x,o.z),h=w.y,sx=w.ix,sz=w.iz;let m=mul(mul(rx(sz),rz(sx>0?-Math.atan(sx):Math.atan(-sx))),ry(o.a));if(o.k=='barril'||o.k=='garrafa')m=mul(m,rz(1.45+Math.sin(G.t*1.1+o.a)*.12));o.y=h;dm(o.k,m,[o.x,h+(o.k=='garrafa'?.01:.04),o.z])}
   const fer={vao:vm,pinta:(i,m,o,x)=>peca(U,i,m,o,x),
    // mais uma peça igual à que acabou de sair por pinta: só muda o lugar. Dezenas de pedaços de corda ficam baratos na TV
@@ -394,9 +397,9 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  // Sai todo quadro. Se faltar desempenho cai a resolução, nunca a frequência: espelho atrasado treme contra o casco
  const ESP={t:null,f:null,d:null,w:0,h:0,n:0,on:true,crista:true};
  // há cais, navio, boia, casco ou margem a menos de 35 m? Só então a água procura duas vezes, a segunda bem de perto. Conferido umas duas vezes por segundo
- let junV=1,junQ=0;function junto(){if(!TERRA.on||COISAS.lista.length||BICHOS.lista.length||LUGAR.coisas.length||NEVOA.alta())return 1;if(junQ-->0)return junV;junQ=30;const X=OFF.x,Z=OFF.z;let m=BAIA.dist(X,Z);for(const o of TERRA.solidos){const a=X-o.x,b=Z-o.z,d=o.r?Math.hypot(a,b)-o.r:Math.hypot(Math.max(0,Math.abs(a*o.c-b*o.s)-o.w),Math.max(0,Math.abs(a*o.s+b*o.c)-o.l));if(d<m)m=d}return junV=m<35?1:0}
+ let junV=1,junQ=0;function junto(){if(!TERRA.on||COISAS.lista.length||BICHOS.lista.length||COLOSSO3D.fora||LUGAR.coisas.length||NEVOA.alta())return 1;if(junQ-->0)return junV;junQ=30;const X=OFF.x,Z=OFF.z;let m=BAIA.dist(X,Z);for(const o of TERRA.solidos){const a=X-o.x,b=Z-o.z,d=o.r?Math.hypot(a,b)-o.r:Math.hypot(Math.max(0,Math.abs(a*o.c-b*o.s)-o.w),Math.max(0,Math.abs(a*o.s+b*o.c)-o.l));if(d<m)m=d}return junV=m<35?1:0}
  function espelha(U){U.esm=0;ESP.n=0;if(!ESP.on)return;let m=0;for(const x of[-1,1])for(const y of[-1,1])m=Math.max(m,-(C[1]*x*U.ft*U.asp+C[4]*y*U.ft+C[7]));if(m<.01)return;
-  const perto=TERRA.on&&(!leve||BAIA.dist(OFF.x,OFF.z)<420),tem=perto||CENARIO.tem(E.id)||COISAS.lista.length||BICHOS.lista.length||LUGAR.coisas.length||NEVOA.alta();if(!tem)return;
+  const perto=TERRA.on&&(!leve||BAIA.dist(OFF.x,OFF.z)<420),tem=perto||CENARIO.tem(E.id)||COISAS.lista.length||BICHOS.lista.length||COLOSSO3D.fora||LUGAR.coisas.length||NEVOA.alta();if(!tem)return;
   const q=leve?low>2?.35:.5:[1,.8,.65,.5,.4][Math.min(low,4)],w=Math.max(2,Math.round(W*q)),h=Math.max(2,Math.round(H*q)),un=gl.TEXTURE0+(leve?3:8);
   if(!ESP.f||ESP.gl!=gl){Object.assign(ESP,{gl,f:gl.createFramebuffer(),t:gl.createTexture(),d:gl.createRenderbuffer(),w:0});gl.activeTexture(un);gl.bindTexture(gl.TEXTURE_2D,ESP.t);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,ESP.f);if(ESP.w!=w||ESP.h!=h){ESP.w=w;ESP.h=h;gl.activeTexture(un);gl.bindTexture(gl.TEXTURE_2D,ESP.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindRenderbuffer(gl.RENDERBUFFER,ESP.d);gl.renderbufferStorage(gl.RENDERBUFFER,leve?gl.DEPTH_COMPONENT16:gl.DEPTH_COMPONENT24,w,h);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ESP.t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,ESP.d);
@@ -404,7 +407,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   // não se pode desenhar numa imagem que outra parte está lendo
   gl.activeTexture(un);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);const k=1.9/(m+.02),V={...U,esl:1,esp:[k,0]};let n=0;
-  if(perto)n+=TERRA.espelho(FP.ctx,V,eye,leve?500:2300);else n+=CENARIO.espelho(FP.ctx,V,eye);n+=BICHOS.espelho(FP.ctx,V);
+  if(perto)n+=TERRA.espelho(FP.ctx,V,eye,leve?500:2300);else n+=CENARIO.espelho(FP.ctx,V,eye);n+=BICHOS.espelho(FP.ctx,V)+COLOSSO3D.espelho(FP.ctx,V);
   const f={vao:d=>FP._vao(P.boat,d,[['p',3],['n',3],['c',3],['m',3]],12),pinta:(i,m,o,y=0)=>{n++;peca(V,i,m,o,{esp:[k,y]})},mul,ry,rx,rz,Rb};LUGAR.desenha(f);COISAS.desenha(f);if(BICHOS.lista.length)BICHOS.ar(FP.ctx,V,1);n+=NEVOA.desenha(FP.ctx,V,1);
   gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.activeTexture(un);gl.bindTexture(gl.TEXTURE_2D,ESP.t);gl.activeTexture(gl.TEXTURE0);ESP.n=n;U.esm=n?1:0;U.esn=leve?1:junto()}
  // quanto do Sol e da Lua escapa da serra e das ilhas da imagem do horizonte: atrás delas não há risco na água
