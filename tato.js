@@ -16,7 +16,7 @@ const TATO=(()=>{
  const estalo=(f,a,q)=>sopro(f,f*.8,.022,a,q,3);
  function toque(){if(vibra||!('switch'in HTMLInputElement.prototype))return;if(!chave){chave=document.createElement('label');chave.setAttribute('aria-hidden','true');chave.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';chave.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(chave)}chave.click()}
  const som=vibra?1:1.6;                                                       // sem vibração, o grave do alto-falante faz o papel dela
- let ocupa=0,vazio=0;const varia=q=>1+(Math.random()-.5)*q,soma=p=>p.reduce((a,b)=>a+b,0);          // ocupa: até quando a mão está sentindo um acontecimento. vazio: a linha acabou, nada toca
+ let ocupa=0,vazio=0,volta=0;const varia=q=>1+(Math.random()-.5)*q,soma=p=>p.reduce((a,b)=>a+b,0);          // ocupa: até quando a mão está sentindo um acontecimento. vazio: a linha acabou, nada toca. volta: antes disso nem olha se a briga continuou com a linha reserva
  function treme(p,fundo){if(!on)return;const t0=performance.now();if(fundo){if(t0<ocupa)return}else ocupa=t0+soma(p);if(vibra){try{navigator.vibrate(p)}catch(e){}return}let t=0;for(let i=0;i<p.length;i+=2){setTimeout(toque,t);t+=p[i]+(p[i+1]||0)}}
  const FAZ={
   n(){treme([20]);soco(210,120,.06,.55)},                                                             // beliscou
@@ -44,7 +44,7 @@ const TATO=(()=>{
   j(){treme([45,40,120]);sopro(900,280,.38,.5);soco(150,58,.2,.9,.06)},                               // passaguá acertou: água e peso
   k(){treme([22]);sopro(1500,520,.22,.4)},                                                            // passaguá errou: só água
   d(){treme([26,30+Math.random()*30,16]);const v=varia(.3);soco(125*v,62*v,.08,.8);soco(150*v,70*v,.06,.5,.06+Math.random()*.05)}}; // batendo no casco
- const esvazia=ms=>{vazio=performance.now()+ms};
+ const esvazia=ms=>{const t=performance.now();vazio=t+ms;volta=t+600};
  const toca=k=>{if(on&&FAZ[k]&&!(k=='q'&&performance.now()<vazio))FAZ[k]()};
  // o que dura: a catraca do molinete enquanto recolhe e a linha saindo quando o peixe puxa, mais nervosa com a linha tensa
  function segue(m,s){if(!on)return;if(m.m){sente(m,s);return}const t=performance.now(),F=m.e=='fight',puxa=F&&m.q&&!/Cuidado/.test(m.k||''),T=m.T||0,reco=s&&(F||m.e=='sink'||m.e=='haul');if(!puxa&&!reco)return;
@@ -56,7 +56,7 @@ const TATO=(()=>{
  const vez={};let zona='',tz=0,tl=0;
  // chama f no ritmo ms, marcando um pouco antes para o relógio do navegador não fazer tropeçar
  function cada(k,ms,f){const t=performance.now();let q=vez[k]||0;if(q<t-60)q=t;q=Math.min(q,t+ms);while(q<t+24){f(Math.max(0,q-t)/1000);q+=ms*varia(.18)}vez[k]=q}
- function sente(m,s){const t=performance.now(),F=m.e=='fight',T=Math.max(0,Math.min(1,m.T||0)),z=F?m.z||'a':'',v=F?m.s||0:0,w=/^(nibble|bite)$/.test(m.e)?m.w||0:0;if(z!=zona){zona=z;tz=t;vez.tensao=0}if(v<.15)tl=t;if(t<vazio)return;
+ function sente(m,s){const t=performance.now(),F=m.e=='fight',T=Math.max(0,Math.min(1,m.T||0)),z=F?m.z||'a':'',v=F?m.s||0:0,w=/^(nibble|bite)$/.test(m.e)?m.w||0:0;if(z!=zona){zona=z;tz=t;vez.tensao=0}if(v<.15)tl=t;if(t<vazio){if(!F||T<.05||t<volta)return;vazio=0}
   const novo=ms=>Math.exp(-(t-tz)/ms);
   if(z=='b')cada('tensao',1150,q=>{const a=.4+.6*novo(5000);soco(140*varia(.1),92,.09,.1*a*som,q);treme([6],1)});
   else if(z=='v')cada('tensao',720-T*220,q=>{const a=.42+.58*novo(4500);soco((150+T*40)*varia(.1),95,.1,(.15+T*.1)*a*som,q);if(v<.5)treme([9+T*6|0],1)});
