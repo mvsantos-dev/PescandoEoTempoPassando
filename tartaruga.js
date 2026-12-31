@@ -133,6 +133,8 @@ if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist
    o=>{if(o.m!='rede'&&o.m!='descansa')embora(o,'passou')},
    null],
   p(o,dt){const q=o.em,b=o.a;if(!q||!vivo(b))return;o.tm+=dt;const I=isca(),ix=I?I.x+OFF.x:o.x,iz=I?I.z+OFF.z:o.z,di=Math.hypot(ix-q.x,iz-q.z);marca(o);
+   // o barco mudou de lugar de uma vez (rebocado, no escuro da tela): ela ficou para trás
+   if(o.ox!=null&&Math.hypot(OFF.x-o.ox,OFF.z-o.oz)>3&&!o.B){const a=Math.atan2(q.x-OFF.x,q.z-OFF.z);q.x=OFF.x+Math.sin(a)*45;q.z=OFF.z+Math.cos(a)*45;q.y=3;o.ga=null;embora(o,'passou');o.nv=2;o.ur=o.t-9}o.ox=OFF.x;o.oz=OFF.z;
    if(/sobe|ronda|passa|lado/.test(o.m)){if(atropela(o,q,dt)&&o.t>1)foge2(o);else afasta(q,.95,dt)}
    if(o.m=='sobe'){// o sinal: a cabeça fora da água, um sopro forte e o olhar na isca
     if(o.tm<1)return;q.y+=cl(.02-q.y,-.6,.6)*dt*1.1;boia(q,dt,q.y<.7?1:0);if(q.y<.55&&!o.n0){o.n0=1;respira(o,.85);SIN.bolhas(q.x,q.z,.5,1)}if(o.n0==1&&o.t-o.ur>6.5){o.n0=2;respira(o,.7)}
