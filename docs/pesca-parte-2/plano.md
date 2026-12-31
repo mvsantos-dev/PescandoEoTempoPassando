@@ -39,7 +39,7 @@ Dá para publicar no fim de C, de D e de G. A e B não mudam nada para quem joga
 6. **O protótipo da trava e o da focinhada existem**, em `gra/pes/lab` (`briga.js`, `perfis.js`, `mordida.js`, com os `.orig.js` ao lado). Portar pelo `diff`, trocando os `process.env` pelos números fechados (`k` 0,16 e 0,14, fator 0,5 a 4,5, `f` 0,3, `c` 1,2). O `regruda` do protótipo não entra.
 7. **O celular já anda de barco** quando recebe `e:'idle'` e `r:1`. No corrico a TV continua mandando isso; `gesto.js` e `controle.js` não mudam de lógica.
 8. **O celular não alcança os botões do sonar** (`tv.js` 48). Confirmado. O alicerce conserta.
-9. Teclas livres confirmadas: **L, C, T, G**. Letras livres para o tato: **T, F, h, u** (usadas hoje: n b f l s p x r S Q O q v t P g c i o e j k d).
+9. Teclas livres confirmadas: **L, C, T, G**. Letras livres para o tato: **T, F, J, L** (usadas: n b f l s p x r S Q O q v t P g c i o e j k d, mais h u y m da noite da lula).
 10. O líder de aço com "visibilidade mínima de 0,5" (`loja.md` 3.3) quase não mexeria em nada: pela conta de `isca(dt)` só o fluorcarbono fica abaixo disso. O efeito medido no desenho não sai dessa regra.
 
 ## 2. Onde os quatro não combinavam, e o que vale
@@ -163,13 +163,13 @@ Os defeitos do tronco continuam sendo os de `MATERIA`, que já existem. As cinco
 
 ### D1. `iscas`: jig e isca viva
 - **Faz:** `pesca.md` 3 e 4. Primeiro isca viva, depois jig, um commit cada.
-- **Arquivos:** `mordida.js`, `pesca.js`, `balde.js`, `namao.js` (só `opcoes`), `perfis.js` (gosto por `jig` e `viva`), `testes/mordida.js`. Canteiros `iscas` em `jogo.js` (`travel`, lista de iscas), `primeira.js`, `leve.js`, `som.js`, `tv.js` e `tato.js` (letra **h** na batida da queda). O nervoso usa o `w`, que hoje só sai em `nibble` e `bite` (`tv.js` 114, `tato.js` 59): abrir também para `sink`.
+- **Arquivos:** `mordida.js`, `pesca.js`, `balde.js`, `namao.js` (só `opcoes`), `perfis.js` (gosto por `jig` e `viva`), `testes/mordida.js`. Canteiros `iscas` em `jogo.js` (`travel`, lista de iscas), `primeira.js`, `leve.js`, `som.js`, `tv.js` e `tato.js` (letra **J** na batida da queda). O nervoso usa o `w`, que hoje só sai em `nibble` e `bite` (`tv.js` 114, `tato.js` 59): abrir também para `sink`.
 - **Entrega:** `BALDE.viveiro`, `r.nervo`, `r.queda`.
 - **Depende de:** espera, tralha.
 
 ### D2. `corrico`: pescar andando
 - **Faz:** `pesca.md` 2. Estado `G.st='corrico'`. Tecla **L**.
-- **Arquivos:** `corrico.js`, `leme.js`, `remo.js` (só `modo` e `troca`), `tv.js`, `cenas.js` (292 e 293), `ambiente.js` (legenda), `testes/corrico.js` (novo). Canteiros `corrico` em `jogo.js`, `bordo.js`, `primeira.js`, `leve.js`, `som.js`, `tato.js` (letra **u**).
+- **Arquivos:** `corrico.js`, `leme.js`, `remo.js` (só `modo` e `troca`), `tv.js`, `cenas.js` (292 e 293), `ambiente.js` (legenda), `testes/corrico.js` (novo). Canteiros `corrico` em `jogo.js`, `bordo.js`, `primeira.js`, `leve.js`, `som.js`, `tato.js` (letra **L**).
 - **Lista a revisar** por causa do estado novo: `leme.js` 41; `remo.js` 33 e 34; `tv.js` 42, 44, 52, 76 e o `e:` de `conta` (manda `idle`); `jogo.js` 98, 271, 309 e `travel`; `bordo.js` 162, 350, 407. Os outros usos de `'idle'` ficam como estão: no corrico não se cata, não se puxa covo nem se arremessa.
 - **Entrega:** `CORRICO.linhas`, `CORRICO.prende(i,ponto)`, acelerador que fica.
 - **Depende de:** tralha (vara de corrico e `PORTA`), ficha.
