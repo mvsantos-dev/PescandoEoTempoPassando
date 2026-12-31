@@ -359,6 +359,8 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  float ri=1.-max(dot(n,v),0.),gr=smoothstep(.4,.8,ns(wp.xz*3.1+ani)*.5+ns(wp.zy*7.-ani)*.5);a+=vec3(.2,.6,.7)*pla*(ri*ri*1.2+.1)*gr*exp(-dp*.22);
  float br=min(e*2.6+(k<.5||k>4.5?.06:.3)*e0*smoothstep(1.5,11.,dp),1.);o=vec4(a*x*(1.-.6*br)+(luc*br+vec3(.25)*br*br*br)*exp(-dp*.06),x*.98);}`:`// a luz cai em degraus, com pontilhado entre eles, como nos outros bichos
  float df=clamp(floor(max(dot(n,sd),0.)*6.+b*.9+.5)/6.,0.,1.),mf=max(dot(n,md),0.);vec3 L=lit*(.6+.26*n.y)+sunC*sunI*df*.66+vec3(.5,.62,1.)*moonI*mf*.24+vec3(1.,.74,.42)*nightK*clamp(dot(n,ld)/sqrt(l2+.01)*.62+.38,0.,1.)*1.7/(1.+l2*.26);
+ // a luz dela mesma também ilumina a pele: no escuro se vê o corpo todo, e não só os riscos acesos
+ L+=vec3(.3,.66,.8)*min(e0,3.)*.3*nightK*(.45+.55*max(dot(n,v),0.));
  float w=cfg.x;vec3 s=c*L*(1.-.1*w);
  // pele molhada: céu na beirada e brilho duro, quebrado, do Sol, da Lua e da lâmpada
  vec3 r=reflect(-v,n);float nv=max(dot(n,v),0.),fr=pow(1.-nv,4.),qb=.55+.45*step(.4,q.g);s=mix(s,mix(bot,top,clamp(r.y*1.4,0.,1.)),w*(.04+.42*fr)*step(0.,r.y+.25));float sp=pow(max(dot(n,normalize(v+sd)),0.),46.);s+=sunC*sunI*floor(sp*4.+b+.5)*.25*(.5*w+pr*.4)*qb;s+=vec3(.6,.7,1.)*moonI*pow(max(dot(n,normalize(v+md)),0.),24.)*(w*.6+pr*.3)*qb;s+=vec3(1.,.8,.5)*nightK*pow(max(dot(n,normalize(v+ld/sqrt(l2+.01))),0.),40.)*(w+pr)*qb*1.6/(1.+l2*.12);s+=gl*(lit*.75+vec3(.8,.66,.42)*nightK);
