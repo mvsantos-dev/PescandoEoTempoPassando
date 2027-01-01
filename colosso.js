@@ -7,12 +7,12 @@
 // 91 a 112   nada. O pingo que devia cair não cai
 // 112 a 167  braços de pé nas costas de quem olha; a roda fecha; a água some e o barco cai dentro dele, ao lado da boca; uma ponta apalpa o que há a bordo e para diante da pessoa
 // 167 a 205  ninguém; depois ele de pé contra o relâmpago, com os braços em volta; depois o olho, na borda
-// 205 a 237  ele some num puxão, o barco cai no buraco, e um de três finais, conforme o que a pessoa fez
+// 205 a 249  ele some num puxão, o barco cai no buraco, e um de três finais, conforme o que a pessoa fez
 // Nada disso é avisado nem explicado na tela, e a escolha também não. Números de docs/o-cerco.md; tempos e forças são ajuste do jogo. Nada quebra, nada comprado se perde, e tudo que a cena liga ela desliga em fim(o), por qualquer saída.
 // As medidas por barco saem todas de COLOSSO3D.med(barco), que escolhe pelo comprimento do casco. Não ponha lista de cinco aqui.
 const COLOSSO=(()=>{
  const K=CENAS.kit,{ouve,depois,treme,vol,gotas,rumo,olhar,bicho,chama,alto}=K,{rd,cl}=GRANDES,PI=Math.PI,ID='o-cerco',CACH='physeter-macrocephalus',BI=SND.bicho,TJ=SND.tijolo;
- const mi=(a,b,t)=>a+(b-a)*t,sv=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},vira=a=>Math.atan2(Math.sin(a),Math.cos(a)),FASE=[0,50,91,167,205,237],FINAIS={olhou:1,apertou:2,comeu:4};
+ const mi=(a,b,t)=>a+(b-a)*t,sv=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},vira=a=>Math.atan2(Math.sin(a),Math.cos(a)),FASE=[0,50,91,167,205,249],FINAIS={olhou:1,apertou:2,comeu:4};
  let cur=null,marcas=[],hist=null,volta=null,beira=0;// beira: a pessoa foi levada até a borda e ainda não voltou
 
  // ---------- Lugares ----------
@@ -64,8 +64,9 @@ const COLOSSO=(()=>{
  const BAT=[
   // o lado dele fica decidido aqui, até o fim: o de quem olha; olhando para a proa ou a popa, o da Lua. A névoa nasce a 25 graus do olhar, com a pedra na frente
   [0,o=>{const s=Math.sin(vira(FP.look.y)),L=sky.md?Math.sin(vira(Math.atan2(sky.md[0],sky.md[2])-FP.st.yaw)):1;o.l=Math.abs(s)>.12?Math.sign(s):L<0?-1:1;o.az=aberto(olhar()+o.l*.44,o.l);const m=M_(),p=a_(o.az,m.pedra.dist);
-    FP.noite(1,{az:o.az,t:12,alto:.3,luz:.75});// a pedra sobe enquanto ainda está escuro na frente dela: quando a névoa acende, já estava lá
-    o.n=COLOSSO3D.nasce({lado:o.l}).pedra({x:p[0]-OFF.x,z:p[1]-OFF.z,ja:naVista(o.az,.8)?0:1,t:6.5});o.som=1}],
+    FP.noite(1,{az:o.az,t:12,alto:.3,luz:.75});// um fio de névoa se junta na frente do lugar da pedra. Ela nasce atrás dele: quando ele vai embora, já estava lá
+    o.vp=p;if(naVista(o.az,1))FP.fio({az:o.az,d:m.pedra.dist*.86,alto:m.pedra.alto*1.25,larg:.4,a:1.7,junta:3.4,fica:1.3,sai:7,anda:.045*o.l});o.som=1}],
+  [3.6,o=>{o.n=COLOSSO3D.nasce({lado:o.l}).pedra({x:o.vp[0]-OFF.x,z:o.vp[1]-OFF.z,ja:1})}],
   // ---- o cachalote: vem do rumo da pedra, cruza a proa e para do outro lado do barco. O barco fica no meio
   [12,o=>{const p=o.bl?a_(o.az-o.l*.3,95):a_(o.az-o.l*.12,31+B_().zf),b=o.ca=bicho(o,CACH,{x:p[0],z:p[1],rumo:rumo(p[0],p[1])+PI,fundo:1.4,escala:.78});if(b&&o.bl)b.nada(o.az+PI/2,1.4,.9);else if(b){b.preso=1;b.faz('nada',{vel:2.6,fundo:.9});o.ro=1}}],
   // ---- os sons do mundo saem um por vez
@@ -136,14 +137,14 @@ const COLOSSO=(()=>{
   [211.7,o=>{o.ol=2;if(vivo(o.n))o.n.pisca({fecha:.6,fica:9})}],
   [219,o=>{COLOSSO3D.quieto(0,1);o.final=o.pede2 in FINAIS?o.pede2:o.deu?'comeu':o.brigou?'apertou':'olhou';if(o.final=='apertou')for(const m of marcas)if(m.o===o)m.e=1}],
   // ---- o mundo volta na ordem contrária
-  [220,o=>{const f=o.final=='olhou'&&!o.bl;FP.noite(f?.72:0,{t:f?7:11});/* ainda há escuro bastante para o olho acender mais uma vez */SND.some({madeira:0});if(o.ferro){o.ferro=0;if(!NAV.anc&&FB().remo)NAV.ancora()}}],[223,o=>SND.some({casco:0})],
+  [220,o=>{const f=o.final=='olhou'&&!o.bl;FP.noite(f?.72:.6,{t:7});/* ainda há escuro bastante para o olho acender mais uma vez */SND.some({madeira:0});if(o.ferro){o.ferro=0;if(!NAV.anc&&FB().remo)NAV.ancora()}}],[223,o=>SND.some({casco:0})],
   [225,o=>{if(o.final!='olhou'||o.bl)return;const a=FP.st.yaw+o.l*PI/2,b=grande()?a+cl(vira(olhar()-a),-1.2,1.2)*.9:olhar()-.2,B=B_().b,d=B>3?(B+8.5)/Math.max(.45,Math.cos(b-a)):9.5+B;/* no navio, entre as barras da grade */o.r=COLOSSO3D.nasce({lado:o.l}).tona({x:Math.sin(b)*d,z:Math.cos(b)*d,brilho:1}).olha('voce',{atraso:.9})}],
-  [226,o=>SND.some({mar:0})],
+  [227,o=>SND.some({mar:0})],
   [229,o=>{if(vivo(o.r))o.r.pose({palpebra:0});if(o.final=='apertou'&&!o.bl){const q=BORDO.dentro?0:olhos()[2];SND.em(...lugar(-o.l*B_().b,q),()=>BI.toc(.9*alto(),q));treme('u');FP.prende(1,{t:.8,leva:para(o,2)})}}],
-  [229.6,o=>SND.some({ar:0})],
-  [230.6,o=>FP.noite(0,{t:6})],[231.6,o=>vivo(o.r)&&o.r.desce({vel:.5})],
+  // a cor volta devagar, com um resto de névoa no horizonte, que é o último a sair
+  [230.6,o=>{FP.noite(0,{t:15});FP.nevoa({k:.62,alto:.27,luz:.45,t:7})}],[231.6,o=>vivo(o.r)&&o.r.desce({vel:.5})],
   [233,o=>{if(o.final=='apertou')FP.prende(0,{t:3})}],
-  [234.4,o=>{if(vivo(o.r))o.r.tira();o.r=null}]];
+  [234,o=>SND.some({ar:0})],[234.4,o=>{if(vivo(o.r))o.r.tira();o.r=null}],[238,o=>{FP.nevoa(null,{t:10})}]];
  // onde ele está agora, encostado no barco (mundo)
  const dele=o=>{const p=rel(o.ex,o.ez);return[p.x+OFF.x,p.z+OFF.z]};
  // a âncora do bote sobe antes da queda
@@ -203,7 +204,7 @@ const COLOSSO=(()=>{
  // onde o relógio pode esperar, no máximo cinco segundos: até ela olhar
  // onde o relógio para de propósito: de quando, e por quantos segundos. Ele de pé contra a névoa, sem se mexer; a terceira luz o apanha começando a tombar
  const PARA=[[184.1,3.7]],ESPERA=[[76.2,.2,o=>!o.bl,o=>naVista(o.rz)],[180.85,.1,()=>1,o=>naVista(o.az,.75)],[195.3,.15,o=>!o.bl,o=>{const p=dele(o);return naVista(rumo(p[0],p[1]),.7)}]],OCUPA=/^(bite|fight|haul|deck|mao)$/;
- function passo(o,dt){const T=o.T=Math.max(o.T,o.i>4?237:FASE[o.i]+Math.min(o.e.tf,o.e.s[o.i]))/* no último passo o diretor zera o relógio da fase: o daqui não volta */,b=S.boat;
+ function passo(o,dt){const T=o.T=Math.max(o.T,o.i>4?FASE[5]:FASE[o.i]+Math.min(o.e.tf,o.e.s[o.i]))/* no último passo o diretor zera o relógio da fase: o daqui não volta */,b=S.boat;
   // trocou de barco, foi rebocado, saiu da primeira pessoa: acaba ali mesmo
   if(b!=o.bt||o.ox!==undefined&&Math.hypot(OFF.x-o.ox,OFF.z-o.oz)>5||!fpOn()||!PESCA.on||S!==o.s){o.nao=1;return}o.ox=OFF.x;o.oz=OFF.z;RITMO.A.fase='emerg';RITMO.A.dura=90;// nada mais começa agora, nem nos 90 s depois
   if(S.bl&&!o.bl)longe_(o);
@@ -214,12 +215,12 @@ const COLOSSO=(()=>{
   for(const q of PARA)if(T>=q[0]&&T<q[0]+.15&&(o.par=(o.par||0)+dt)<q[1])o.segura=1;
   while(o.k<BAT.length&&BAT[o.k][0]<=T)BAT[o.k++][1](o);if(FLOATS.t<4)FLOATS.t=4;
   // o vento cai e o mar baixa até o que o barco aguenta. No fim volta, por último
-  const vd=T>223?mi(2.5,o.v1,sv(225,237,T)):mi(o.v1,2.5,sv(0,14,T));CLIMA.forca.V=o.vx=vd;{const q=M_().mar;K.fora.h=q*.8;K.fora.m=q;if(T<223){const m=MAR.m,M=MAR.total();if(M>q){const k=1-dt*Math.min(.2,.08*M/q);m.H0*=k;m.h*=k;m.h2*=k}K.fora.k=sv(0,8,T)}else K.fora.k=1-sv(223,236.5,T)}
+  const vd=T>223?mi(2.5,o.v1,sv(227,248,T)):mi(o.v1,2.5,sv(0,14,T));CLIMA.forca.V=o.vx=vd;{const q=M_().mar;K.fora.h=q*.8;K.fora.m=q;if(T<223){const m=MAR.m,M=MAR.total();if(M>q){const k=1-dt*Math.min(.2,.08*M/q);m.H0*=k;m.h*=k;m.h2*=k}K.fora.k=sv(0,8,T)}else K.fora.k=1-sv(225,248,T)}
   // o pingo da vara, de sete em sete segundos, até o que não cai
   if(T>=o.pi&&T<100){o.pi+=7;pingo(o,.42)}if(T>171&&T<180&&T>=o.pi){o.pi=o.pi<171?174:o.pi+99;pingo(o,.42)}
   // o que dura: a chama, a nota que sobe com o barco, a água que corre em volta
   o.so_+=((o.som&&!S.lampOff?o.som*mi(.35,1,sv(36,53,T)):0)-o.so_)*Math.min(1,dt*(o.som?.6:5));if(o.so_>.01){const p=FP.casco(B_().lamp);BI.chama(o.so_*.8,p[0]+OFF.x,p[2]+OFF.z)}
-  {const r=T>30;if(o.re_!=r)document.body.classList.toggle('recua',o.re_=r)}// placar e botões somem para a noite caber na tela, e só voltam quando tudo acabou
+  {const r=T>30&&T<244;if(o.re_!=r)document.body.classList.toggle('recua',o.re_=r)}// placar e botões somem para a noite caber na tela, e só voltam no fim, depois da cor
   if(o.peso){o.pe_=Math.min(1,o.pe_+dt/4.6);BI.peso(o.pe_*.9)}else o.pe_=0;if(o.gira)BI.volta(.75*sv(140,143,T)*(1-sv(164,169,T)));
   FP.EFE.bio=(sky.night||0)*.035*(T>112&&T<169?1:0);
   // quem ajuda, na traineira e no navio, também vê: recua, agacha e olha para cima, e se levanta quando acaba
@@ -268,7 +269,7 @@ const COLOSSO=(()=>{
   if(CLIMA.forca.V===o.vx){if(o.v0===undefined)delete CLIMA.forca.V;else CLIMA.forca.V=o.v0}if(o.l_&&G.lento===o.l_)G.lento=o.l0;
   if(o.s===S&&o.ferro&&FB().remo&&!NAV.anc)NAV.ancora();o.cardume=o.pe=null;if(cur==o)cur=null;if(beira&&!fica){PESCA.Q.x=PESCA.Q.z=0;beira=0}hist={final:o.final,brigou:o.brigou,deu:o.deu,T:o.T}}
 
- GRANDES.nova({id:ID,n:'O Cerco',tam:'g',longo:1,s:[50,41,76,38,32],onde:[6,5,16,13,14,9,12,10],hora:20,lua:14.8,h:6,arte:'nBK',pesca:{k:[.6,0,0,0,.3]},
+ GRANDES.nova({id:ID,n:'O Cerco',tam:'g',longo:1,s:[50,41,76,38,44],onde:[6,5,16,13,14,9,12,10],hora:20,lua:14.8,h:6,arte:'nBK',pesca:{k:[.6,0,0,0,.3]},
   quando:c=>fpOn()&&PESCA.on&&!S.bl&&(c.hora>=20||c.hora<2)&&c.prof>200&&c.vento<=9&&c.chuva<.3&&!(TEMPORAL.agora.k>.2)&&S.catches>=25&&(!FB().remo||(G.bail||0)<.2)&&!/^(nibble|bite|fight|haul|deck|mao|covo)$/.test(G.st),
   texto:'Nanaimoteuthis nadou de 86 a 72 milhões de anos atrás, e só sobraram os bicos. Por eles há quem calcule até 18,6 m, e há cientista que contesta. O tamanho deste, e ele ainda estar vivo, são invenção do jogo.'},
  {ini(o){o.s=S;o.bt=S.boat;o.conta=1;o.vai=0;o.esp=[];if(!fpOn()||!PESCA.on){o.nao=1;return}COLOSSO3D.chama();NOITE.chama();chama(o,CACH);cur=o;volta=null;Object.assign(o,{vai:1,k:0,T:0,l:1,az:0,bl:!!S.bl,pi:7,so_:0,pe_:0,es0:0,esP:0,mx:0,hit:0,fe:0,an:0,ce:0,bx:0,vt:0,ez:0,ex:0,bo:{x:0,z:0},tr:0,dis:-3,deu:0,brigou:0});
