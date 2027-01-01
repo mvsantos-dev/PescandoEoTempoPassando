@@ -123,7 +123,7 @@ const TRALHA=(()=>{
   if(F<5){titulo('Mais força');passo(F+1);if(F<4){if(mais)for(let i=F+2;i<6;i++)passo(i);const b=el('button','',mais?'Ver só o próximo':F==3?'Ver o outro':'Ver os próximos');b.onclick=()=>{SND.click();mais=!mais;render()};B.append(b)}}
   // jeito novo, sem subir a força: as que ficaram para trás e as especiais
   const O=[...A.keys()].filter(i=>i<F&&!S[K].includes(i)).map(i=>[i,A[i]]);if(V)for(const q in VARAS)if(!S.vg[q]&&VENDE(VARAS[q])&&(q!='jig'||S.baits.jig))O.push([q,VARAS[q]]);
-  if(O.length){titulo('Outro jeito');for(const[i,r]of O){const falta=i=='corrico'&&!S.boats.some(b=>FB(b).linhas>0);row(ic(i),'<b>'+r.n+'</b>'+pes(r.ga,r.pe)+(falta?'<p>Precisa de barco a motor.</p>':''),falta?'':mil(r.cost),()=>compra(r.cost,()=>{if(typeof i=='string')S.vg[i]=1;else S[K].push(i);if(!molhada())poe(k,i)}),S.coins<r.cost,false,true)}}
+  if(O.length){titulo('Outro jeito');for(const[i,r]of O){const falta=i=='corrico'&&!S.boats.some(b=>FB(b).linhas>0);row(ic(i),'<b>'+r.n+'</b>'+pes(r.ga,r.pe)+(falta?'<p>Precisa de barco a motor.</p>':''),falta?'':mil(r.cost),()=>compra(r.cost,()=>{if(typeof i=='string')S.vg[i]=1;else S[K].push(i);if(i!='corrico'&&!molhada())poe(k,i)}),S.coins<r.cost,false,true)}}
   const T=V?varas():linhas();if(T.length>1)titulo('Suas');for(const i of T.length>1?T:[]){const r=V?peca(i):A[i],on=c[k]===i,em=S.conj.map((q,n)=>q[k]===i?n+1:0).filter(n=>n);row(ic(i),'<b>'+r.n+'</b><p>'+(em.length&&S.conj.length>1?(em.length>1?'Nos conjuntos '+em.slice(0,-1).join(', ')+' e '+em[em.length-1]:'No conjunto '+em[0])+'. ':'')+'Ganha: '+r.ga+' Perde: '+r.pe+'</p>',on?'Na mão':'Usar',()=>{SND.click();poe(k,i);save();render()},on||molhada(),on)}
   if(T.length>1&&molhada())B.append(el('p','',MOLHA));
   return true}
