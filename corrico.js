@@ -6,6 +6,7 @@
 //   pega()      vai até a vara do suporte que tem peixe e começa a briga (PESCA.entra)       usa()  o gesto único: soltar, pegar a vara ou recolher
 //   passo(dt)   no passo fixo      quadro(dt)  som, botão e rastro      desenha(fer,U)  varas em 3D      risca(t)  linhas e iscas por cima da imagem
 //   prende(i,p) põe a saída da linha i num ponto do barco [x,y,z] (asas da lancha oceânica); null devolve ao suporte
+//   briga       a vara na mão veio do suporte: a isca do anzol não foi usada
 //   conta       as tabelas e as contas, para o teste e para quem acerta os números
 // Estado do jogo: G.st=='corrico'. O acelerador que fica onde parou está em leme.js. Nada disso se grava: ao abrir o jogo as linhas estão guardadas.
 // Nenhum texto avisa peixe: ouve-se a catraca e vê-se a vara vergar. O botão diz "Recolher linhas" com ou sem peixe.
@@ -22,7 +23,8 @@ const CORRICO=(()=>{
  // quanto cada lugar rende. Onde está 0, ninguém persegue isca que corre
  const ONDE={baia:2.2,rio:1.5,medit:1.6,mangue:0,lago:0,abismo:0,artico:0,antartida:0};
  const P0=.045,QUAD=12,KG=.4,CARDUME=2.2,MAR2=.75;                     // chance por quadrado de 12 m; menor peixe que ataca (kg); perto de cardume; com 2 m de mar
- const SEG=.45,RETO=.05,MUDA=.16,VIU=[3,8],DV=.3;                     // parte dos ataques em que o peixe aparece antes; decide por segundo, reto e mudando a velocidade; quanto tempo ele segue; quanto é mudar (m/s)
+ const SEG=.45,RETO=.05,MUDA=.35,VIU=[3,8],DV=.3;                     // parte dos ataques em que o peixe aparece antes; decide por segundo, reto e mudando a velocidade; quanto tempo ele segue; quanto é mudar (m/s)
+ // MUDA era .16 no plano: com o tempo que uma pessoa leva para ver a sombra e virar, a curva quase não rendia (testes/corrico.js, reto contra quem vira)
  // de quem aparece e vê a isca sempre igual, só esta parte ataca: a média de 1-e^(-RETO t) entre os dois tempos de VIU. Dividir por ela mantém a tabela para quem anda reto
  const MEDIA=1-(Math.exp(-RETO*VIU[0])-Math.exp(-RETO*VIU[1]))/(RETO*(VIU[1]-VIU[0]));
  const fundura=(i,v)=>Math.min(7,FUN[i]*Math.pow(2.5/Math.max(.35,v),.6));
@@ -51,7 +53,7 @@ const CORRICO=(()=>{
 
  // ---------- O que anda ----------
  const linhas=[],T=trilha(),visto=new Map(),saidas={},passou=[],q_=[0,0,0,0,0,1];
- let ativo=false,cx=0,cz=0,lutou=false,indo=null,vem=null,dois=null,solo=0,tc=0,tg=0,cheio=0,vb=0,bx=null,bz=0,stA='',mar=0,cena=false,quaseS=0,rs=0,usos=0;
+ let ativo=false,cx=0,cz=0,lutou=false,indo=null,vem=null,dois=null,solo=0,vE=-1,tc=0,tg=0,cheio=0,vb=0,bx=null,bz=0,stA='',mar=0,cena=false,quaseS=0,rs=0,usos=0;
  const on=()=>ativo,comPeixe=()=>linhas.some(l=>l.p),rd=(a,b)=>a+(b-a)*Math.random();
  const n_=()=>FB().linhas|0;
  // ---------- De onde cada linha sai ----------
@@ -71,9 +73,9 @@ const CORRICO=(()=>{
  // ---------- Soltar e recolher ----------
  const grande=()=>{if(typeof COLOSSO!='undefined'&&COLOSSO.o)return true;if(typeof CENAS=='undefined')return false;return CENAS.ativas.some(o=>{const d=o.e&&o.e.d;return d&&(d.tam!='p'&&typeof GRANDES!='undefined'&&GRANDES.POR[o.id]||d.tam=='g'&&typeof ENCONTROS!='undefined'&&ENCONTROS.POR[o.id])})};
  const pode=()=>!ativo&&G.st=='idle'&&!G.modal&&fpOn()&&!G.remoto&&NAV.remo&&!FB().remo&&n_()>0&&has('corrico')&&PESCA.on&&!PESCA.prova&&!LEME.preso&&!LEME.desce&&!cena;
- const nova=(i,a,d)=>({i,a,d,L:0,s:T.S,x:0,y:0,z:0,v:0,qx:null,qz:0,ac:0,k0:'',k:0,f:20,tf:Math.random()*.25,p:null,g:null,vem:0,ar:0,ras:0,tr:Math.random()*.5,out:0,tip:null,f3:null,raiz:0});
+ const nova=(i,a,d)=>({i,a,d,L:0,s:T.S,x:0,y:0,z:0,v:0,ux:0,uz:0,vl:0,qx:null,qz:0,ac:0,k0:'',k:0,f:20,tf:Math.random()*.25,p:null,g:null,vem:0,ar:0,ras:0,tr:Math.random()*.5,out:0,tip:null,f3:null,raiz:0});
  function solta(){if(ativo&&G.st=='corrico'&&!comPeixe()&&vem&&NAV.remo){/* mudou de ideia no meio: as que faltam voltam para a água */vem=null;for(const l of linhas)l.vem=0;const L=LADO[n_()]||[];L.forEach((a,i)=>{if(!linhas.some(l=>l.i==i))linhas.push(nova(i,a,i*.25))});SND.dente(.5);return true}
-  if(!pode())return false;ativo=true;usos++;G.st='corrico';T.zera();cx=cz=0;bx=null;visto.clear();solo=rs=0;vem=dois=indo=null;lutou=false;LEME.corrico(true);(LADO[n_()]||[]).forEach((a,i)=>linhas.push(nova(i,a,i*.35)));SND.dente(.5);return true}
+  if(!pode())return false;ativo=true;usos++;G.st='corrico';T.zera();cx=cz=0;bx=null;if(vE!=S.env){vE=S.env;visto.clear()}/* recolher e soltar de novo não sorteia outra vez a mesma água */solo=rs=0;vem=dois=indo=null;lutou=false;LEME.corrico(true);(LADO[n_()]||[]).forEach((a,i)=>linhas.push(nova(i,a,i*.35)));SND.dente(.5);return true}
  function some(g){if(g&&g.m){g.m.d=g.m.t+.7;g.m=null}}
  function guardaTudo(){for(const l of linhas)some(l.g);linhas.length=0;ativo=false;vem=dois=indo=null;lutou=false;solo=0;if(G.st=='corrico')G.st='idle';LEME.corrico(false);LEME.L.deriva=0}
  function recolhe(por){if(!ativo)return false;const tinha=linhas.length>0||!!indo;
@@ -90,7 +92,9 @@ const CORRICO=(()=>{
   if(!seg&&!linhas.some(o=>o!=l&&o.p))dois=Math.random()<dupla(sp)?{t:rd(1,6),l,sp}:null}
  // largou o anzol. Ninguém conta isso: a vara desverga e a catraca cala
  function solto(l){l.p=null;l.ac=0;som(l,()=>SND.solta());SIN.anel(OFF.x+l.x,OFF.z+l.z,.8,1.4,.6)}
- function segue(l,sp,kg){const c=Math.cbrt(kg*1000/.011)/100;l.g={sp,kg,t:0,T:rd(...VIU),vr:l.v,mu:0,d:rd(2.4,3.6),l:rd(-.5,.5),c:lim(c,.25,2.8),m:null}}
+ function segue(l,sp,kg){const c=Math.cbrt(kg*1000/.011)/100;l.g={sp,kg,t:0,T:rd(...VIU),vr:l.vl,mu:0,d:rd(2.4,3.6),l:rd(-.5,.5),c:lim(c,.25,2.8),m:null}}
+ // quanto a velocidade tem de mudar para ele reparar. Com onda a isca já dança, e é preciso mais (ajuste do jogo)
+ const muda=()=>DV*(1+.3*Math.max(0,mar-.7));
  const livreL=l=>!l.vem&&!l.p&&!l.g&&l.L>7;
  function rola(l){const X=OFF.x+l.x,Z=OFF.z+l.z,k=Math.round(X/QUAD)+'/'+Math.round(Z/QUAD)+'/'+l.i,t=visto.get(k);if(t!==undefined&&k!=l.k0&&G.t-t<240)return;l.k0=k;visto.set(k,G.t);if(visto.size>600)for(const[a,b]of visto)if(G.t-b>240)visto.delete(a);
   const L=PESCA.quem(l.x,l.z,l.y);if(!L.length)return;const c=chance(L,S.env,l.v,l.i);if(!c.p)return;let p=c.p*(mar>=2?MAR2:1);if(RELEVO.cardumes(RELEVO.hora()).some(o=>Math.hypot(o.x-X,o.z-Z)<40))p*=CARDUME;
@@ -121,11 +125,12 @@ const CORRICO=(()=>{
   if(lutou&&!PESCA.B&&(st=='idle'||st=='corrico'))lutou=false;
   if(st=='idle'&&linhas.length)G.st='corrico';
   if(!linhas.length&&!indo&&!lutou){guardaTudo();return}
-  if(G.st=='corrico'&&!indo&&!NAV.remo&&!G.modal&&(keys.w||keys.a||keys.d))NAV.modo(true);
+  {const tw=keys.w||keys.a||keys.d;if(!tw)G.w0=false;else if(G.st=='corrico'&&!indo&&!NAV.remo&&!G.modal&&!G.w0)NAV.modo(true)}   // a tecla da vara ainda apertada no fim da briga não pega o leme
   // sem ninguém no leme e sem peixe: daqui a pouco elas entram e a âncora desce
   if(!NAV.remo&&!LEME.L.auto&&G.st=='corrico'&&!indo&&!comPeixe()){if((solo+=dt)>20&&!vem)recolhe('pessoa')}else solo=0;
   if((tg+=dt)>.5){tg=0;mar=MAR.total();cena=grande();if(cena&&!(vem&&vem.tudo)&&!lutou)recolhe('cena')}
-  const b=B3[S.boat],c=NAV.corrente(),p=FP.casco([0,0,b.za]);cx+=c[0]*dt;cz+=c[1]*dt;
+  // o rastro é medido na água que leva o casco, com o vaivém da onda junto: a isca balança com ela. Medido só contra a corrente, mar de 0,5 m já mudava a velocidade da isca sem ninguém mexer no leme
+  const b=B3[S.boat],B=FP.barco,c=B?[B.wx,B.wz]:NAV.corrente(),p=FP.casco([0,0,b.za]);cx+=c[0]*dt;cz+=c[1]*dt;
   const wx=OFF.x-cx,wz=OFF.z-cz;if(bx!==null){const a=Math.hypot(wx-bx,wz-bz);if(a>3){recolhe('tela');return}vb+=(a/dt-vb)*Math.min(1,dt*3)}bx=wx;bz=wz;
   if(T.anda(p[0]+wx,p[2]+wz)===null){recolhe('tela');return}
   // por onde o barco passou no raso: quem mora ali fica arisco um tempo
@@ -143,13 +148,13 @@ const CORRICO=(()=>{
    l.s=Math.min(T.S,Math.max(l.s,T.S-l.L));T.em(l.s,q_);
    // na curva a linha corta por dentro em vez de seguir o rastro: metade do ângulo entre a popa e a isca, com teto (ajuste do jogo)
    const at=T.S-l.s,ru=Math.atan2(q_[4],q_[5]),vi=at>3?Math.atan2(Math.sin(ruP-ru),Math.cos(ruP-ru)):0,pé=suportes()[l.i],larg=pé.p[0]+pé.d[0]*compr()*.9+lim(vi/2,-.12,.12)*at+l.a*.15*at+(l.p?Math.sin(G.t*.9+l.p.fa)*lim(at*.06,0,1.6)*(l.p.t<9?1:.5):0),x=q_[0]+q_[5]*larg,z=q_[1]-q_[4]*larg;
-   if(l.qx!==null){const a=Math.hypot(x-l.qx,z-l.qz);if(a<2){l.v+=(a/dt-l.v)*Math.min(1,dt*2.5);if(livreL(l)&&!peixe)l.ac+=a}}l.qx=x;l.qz=z;l.x=x+cx-OFF.x;l.z=z+cz-OFF.z;
+   if(l.qx!==null){const a=x-l.qx,c=z-l.qz;if(Math.abs(a)+Math.abs(c)<2){/* a média é do rumo e não só do tamanho: o vaivém da popa na onda se anula em vez de somar */const k=Math.min(1,dt/.8);l.ux+=(a/dt-l.ux)*k;l.uz+=(c/dt-l.uz)*k;l.v=Math.hypot(l.ux,l.uz);l.vl+=(l.v-l.vl)*Math.min(1,dt/1.2);if(livreL(l)&&!peixe)l.ac+=l.v*dt}}l.qx=x;l.qz=z;l.x=x+cx-OFF.x;l.z=z+cz-OFF.z;
    if((l.tf-=dt)<0){l.tf=.25;l.f=LEME.fundo(OFF.x+l.x,OFF.z+l.z)}
    const fu=Math.min(fundura(l.i,l.v)*lim(at/8,.15,1)+(l.p?Math.min(3,l.p.t*.3)*(l.p.kg>4?1:.4):0),Math.max(.15,l.f-.4));l.y+=lim(fu-l.y,-1.1*dt,.55*dt);if(l.y>l.f-.15)l.y=Math.max(.1,l.f-.15);
    // raspou no fundo: entram sozinhas, uma a cada 1,5 s
    if(!l.vem&&!l.p&&(raso||l.f<2.5&&at>4)&&rs<=0){rs=1.5;l.vem=1;some(l.g);l.g=null;som(l,()=>{SND.lodo();SND.reel(.4)})}
    if(l.p){const q=l.p;q.t+=dt;if(vb>.8&&!indo)q.and+=dt;q.esp=(q.esp||0)+(lutou||indo?dt:0);const pegando=indo&&indo.l==l,tx=pegando?0:q.seg||lutou?q.t>40?.03:.012:q.t>12?.06:0;if(Math.random()<tx*dt){solto(l);continue}}
-   else if(l.g){const g=l.g;g.t+=dt;g.vr+=(l.v-g.vr)*Math.min(1,dt/4);g.mu-=dt;if(Math.abs(l.v-g.vr)>DV)g.mu=1.5;if(peixe||g.t>g.T||l.vem){some(g);l.g=null}else if(Math.random()<(g.mu>0?MUDA:RETO)*dt){ataca(l,g.sp,g.kg)}}
+   else if(l.g){const g=l.g;g.t+=dt;g.vr+=(l.vl-g.vr)*Math.min(1,dt/5);g.mu-=dt;if(Math.abs(l.vl-g.vr)>muda())g.mu=2.5;if(g.mu>0)g.t=Math.min(g.t,g.T);if(peixe||g.t>g.T||l.vem){some(g);l.g=null}else if(Math.random()<(g.mu>0?MUDA:RETO)*dt){ataca(l,g.sp,g.kg)}}
    else if(l.ac>=QUAD){l.ac-=QUAD;rola(l)}}
   if(!linhas.length&&!indo&&!lutou)guardaTudo()}
  // isca nova onde o barco acabou de passar
@@ -207,6 +212,6 @@ const CORRICO=(()=>{
  function prende(i,p){if(!(i>=0&&i<DIST.length))return false;if(p)saidas[i]=p.slice(0,3);else delete saidas[i];return true}
  // as primeiras dezenas de metros dizem os comandos, como o leme faz
  let andou=0;const dica=()=>{if(!ativo||G.st!='corrico'||!NAV.remo||usos>2)return null;const cel=typeof CEL!='undefined'&&CEL.estado.st=='ligado';return()=>cel?'O botão grande sobe a marcha e ela fica. Segure e aponte para baixo para parar. Incline para virar':G.touch?G.t%12<7?'Segure para subir a marcha. Ela fica onde você deixar':'Puxe para baixo para descer. Arraste para virar':'W sobe a marcha e S desce. Ela fica onde você deixar. A e D viram'};
- const _={conta,T,get vb(){return vb},get indo(){return indo},get vem(){return vem},get lutou(){return lutou},get dois(){return dois},get passou(){return passou},ataca,segue,rola,suportes,posto,grande,freioDe};
- return{get on(){return on()},linhas,pode,solta,recolhe,pega,usa,passo,quadro,desenha,risca,prende,texto,get dica(){return dica()},get peixe(){return ativo&&comPeixe()},get esperando(){return ativo&&G.st=='corrico'},conta,_}})();
+ const _={conta,T,get vb(){return vb},get indo(){return indo},get vem(){return vem},get lutou(){return lutou},get dois(){return dois},get passou(){return passou},visto,ataca,segue,rola,muda,suportes,posto,grande,freioDe};
+ return{get on(){return on()},linhas,pode,solta,recolhe,pega,usa,passo,quadro,desenha,risca,prende,texto,get dica(){return dica()},get peixe(){return ativo&&comPeixe()},get briga(){return lutou},get esperando(){return ativo&&G.st=='corrico'},conta,_}})();
 if(typeof module!='undefined')module.exports=CORRICO;

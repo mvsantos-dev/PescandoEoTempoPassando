@@ -1,5 +1,5 @@
 // Confere o corrico (corrico.js) com o barco, o leme e as espécies de verdade: quantos ataques por lugar, a curva, o segundo peixe, as saídas e a âncora.
-// node testes/corrico.js            tudo (perto de 1 minuto)
+// node testes/corrico.js            tudo (perto de 2 minutos)
 // node testes/corrico.js 1/3        uma parte: 1 contas e curva, 2 partidas inteiras e saídas, 3 reto contra quem vira
 // node testes/corrico.js --tabela   só a tabela de segundos entre ataques
 // Metas: docs/pesca-parte-2/plano.md, 7, D2. A tabela é a de pesca.md, 2.4.
@@ -101,14 +101,29 @@ if(require.main===module){
   K.P0=P0;Math.random=R0}
 
  // ---------- Reto contra quem vira ----------
- if(!parte||parte==3){const R0=Math.random;K.P0=P0*6;const conta=(i,env,modo,U,MIN)=>{Math.random=mk(77+i*3+env);larga(i,env,U);let n=0,seg=0,lado=1,tv=0;const visto=new Set();anda(MIN*60,t=>{if(Math.hypot(OFF.x,OFF.z)>560){OFF.x=OFF.z=0}if(CORRICO.linhas.length<FB().linhas)CORRICO.solta();for(const l of CORRICO.linhas){if(l.g&&!visto.has(l.g)){visto.add(l.g);seg++}if(l.p){n++;l.p=null}}
-    if(modo=='reage'){const g=CORRICO.linhas.some(l=>l.g);tv-=dt;if(g&&tv<-1){tv=2.6;lado=-lado}keys.a=tv>0&&lado<0?1:0;keys.d=tv>0&&lado>0?1:0}
-    else if(modo=='zigue'){tv-=dt;if(tv<0){tv=7;lado=-lado}keys.a=tv>4.2&&lado<0?1:0;keys.d=tv>4.2&&lado>0?1:0}});for(const k in keys)delete keys[k];return{n,seg}};
-  // barco, lugar, vento (0 é água lisa, bem mais rápida de calcular) e minutos de jogo
-  const P=[[2,7,0,30],[3,5,0,30],[1,7,5,8]],r=P.map(([i,env,U,M])=>['reto','reage','zigue'].map(m=>conta(i,env,m,U,M))),so=k=>r.reduce((a,x)=>a+x[k].n,0);
-  ok('reto e sem ninguém mexer rende no máximo 70% de quem vê o peixe atrás e faz uma curva',so(0)<=so(1)*.7,so(0)+' ataques reto, '+so(1)+' reagindo ('+(so(0)/so(1)*100).toFixed(0)+'%), '+so(2)+' em zigue-zague o tempo todo ('+(so(0)/so(2)*100).toFixed(0)+'%)');
-  // e quem anda reto recebe o que a tabela diz. Com seis vezes mais peixe, para o teste acabar logo, o tempo de quem só acompanha (uns 5 s, sem sorteio novo) pesa na conta; no jogo pesa perto de 5%
+ if(!parte||parte==3){const R0=Math.random;
+  // andando reto com onda, a isca não pode "mudar de velocidade" sozinha: era assim que o piloto automático ganhava de quem guia. Numa curva curta, tem de mudar
+  {K.P0=0;const r=[];for(const[i,env,U]of[[1,7,5],[2,7,7],[2,5,11],[3,5,8]]){Math.random=mk(5);larga(i,env,U);anda(22);const N={r:[0,0],c:[0,0]},Q=new Map();let f='r';const olha=()=>{for(const l of CORRICO.linhas){let q=Q.get(l);if(!q)Q.set(l,q={vr:l.vl,mu:0});q.vr+=(l.vl-q.vr)*dt/5;q.mu-=dt;if(Math.abs(l.vl-q.vr)>CORRICO._.muda())q.mu=2.5;const n=N[f];if(n){n[1]++;if(q.mu>0)n[0]++}}};
+    anda(40,olha);for(let n=0;n<3;n++){f='c';keys[n%2?'a':'d']=1;anda(2.6,olha);delete keys.a;delete keys.d;anda(4.4,olha);f='';anda(8,olha)}r.push([N.r[0]/N.r[1],N.c[0]/N.c[1],BOATS[i].n+' com '+U+' m/s'])}
+   ok('com onda, reto a isca não muda de velocidade sozinha; numa curva de 2,6 s ela muda',r.every(x=>x[0]<.15&&x[1]>.3),r.map(x=>x[2]+': '+(x[0]*100).toFixed(0)+'% e '+(x[1]*100).toFixed(0)+'%').join('; '))}
+  // gente: vê 8 de cada 10 sombras, leva de 1,2 a 2,8 s para virar e segura o leme 2,6 s. zigue: vira o tempo todo, sem olhar
+  const guia=()=>{let lado=1,tv=0;return(modo,vai)=>{tv-=dt;if(modo=='gente'){if(vai&&tv<-1){tv=2.6;lado=-lado}keys.a=tv>0&&lado<0?1:0;keys.d=tv>0&&lado>0?1:0}else if(modo=='zigue'){if(tv<0){tv=7;lado=-lado}keys.a=tv>4.2&&lado<0?1:0;keys.d=tv>4.2&&lado>0?1:0}}};
+  // longe demais do começo: volta para lá, com água nova. Senão quem anda reto passaria duas vezes pelo mesmo lugar
+  const perto=()=>{if(Math.hypot(OFF.x,OFF.z)>560){OFF.x=OFF.z=0;CORRICO._.visto.clear();passo()}if(CORRICO.linhas.length<FB().linhas)CORRICO.solta()};
+  // o peixe que aparece atrás da isca, um de cada vez: quantos atacam
+  {K.P0=0;const M=jogo.FISH.find(f=>f.id=='mahi'),t=[];for(const[i,env,U,N]of[[2,7,0,140],[1,7,5,40],[3,5,8,40]]){const q=['reto','gente','zigue'].map(modo=>{Math.random=mk(9);const H=mk(4),vira=guia();larga(i,env,U);anda(20);let n=0,at=0,ve=0,esp=0,l=null;
+     while(n<N){passo();perto();const L=CORRICO.linhas;for(const q of L)if(q.p&&q!=l)q.p=null;if(l&&!L.includes(l))l=null;if(l){if(l.p||!l.g){if(l.p){at++;l.p=null}n++;l=null;esp=2+H()*5}}else if((esp-=dt)<0){const q=L[Math.floor(H()*Math.min(3,L.length))];if(q&&q.L>10&&!q.vem){l=q;CORRICO._.segue(q,M,4);if(H()<.8)ve=1.2+H()*1.6}}
+      let vai=false;if(ve>0&&(ve-=dt)<=0)vai=!!l;vira(modo,vai)}for(const k in keys)delete keys[k];return at/n});t.push([...q,BOATS[i].n+', '+U+' m/s'])}
+   // do total de ataques, a parte SEG passa por isso
+   const r=t.map(q=>(1-K.SEG+K.SEG*q[0]/K.MEDIA)/(1-K.SEG+K.SEG*q[1]/K.MEDIA));ok('o peixe que acompanha decide mais com quem vê e faz a curva, com mar liso ou mexido: reto rende até 70%',r.every(x=>x<=.7),t.map((q,i)=>q[3]+': atacam '+q.slice(0,3).map(v=>(v*100).toFixed(0)+'%').join(' / ')+' (reto, guiando, zigue-zague), reto rende '+(r[i]*100).toFixed(0)+'%').join('; '))}
+  // e a conta inteira, em água lisa (bem mais rápida de calcular)
+  K.P0=P0*3;
+  const conta=(i,env,modo,MIN,s)=>{Math.random=mk(s);const H=mk(3),vira=guia();larga(i,env,0);let n=0,ve=0;const visto=new Set();anda(MIN*60,()=>{perto();let g=false;for(const l of CORRICO.linhas){if(l.g){g=true;if(!visto.has(l.g)){visto.add(l.g);if(H()<.8&&ve<=0)ve=1.2+H()*1.6}}if(l.p){n++;l.p=null}}let vai=false;if(ve>0&&(ve-=dt)<=0)vai=g;vira(modo,vai)});for(const k in keys)delete keys[k];return n};
+  // barco, lugar, minutos de jogo e sorteio
+  const P=[[2,7,60,1],[2,7,60,2],[1,7,60,4],[3,5,20,5]],r=P.map(([i,env,M,s])=>['reto','gente'].map(m=>conta(i,env,m,M,s))),so=k=>r.reduce((a,x)=>a+x[k],0);
+  ok('reto e sem ninguém mexer rende no máximo 70% de quem guia',so(0)<=so(1)*.7,so(0)+' ataques reto, '+so(1)+' guiando ('+(so(0)/so(1)*100).toFixed(0)+'%)');
+  // e quem anda reto recebe o que a tabela diz. Com três vezes mais peixe, para o teste acabar logo, o tempo de quem só acompanha (uns 5 s, sem sorteio novo) pesa na conta; no jogo pesa perto de 5%
   const rende=(e,v,n)=>{let q=0;for(let i=0;i<n;i++){const p=K.chance(lista(e,K.FUN[i]),e,v,i).p;q+=p/(K.QUAD/v+p*K.SEG/K.MEDIA*5)}return q};
-  const es=P.reduce((a,[i,env,,M])=>a+M*60*rende(env,[0,2.5,2.5,2.2][i],FB(BOATS[i]).linhas),0);ok('quem anda reto recebe a tabela',Math.abs(so(0)/es-1)<.25,so(0)+' ataques, a tabela dá '+es.toFixed(0));
+  const es=P.reduce((a,[i,env,M])=>a+M*60*rende(env,[0,2.5,2.5,2.2][i],FB(BOATS[i]).linhas),0);ok('quem anda reto recebe a tabela',Math.abs(so(0)/es-1)<.2,so(0)+' ataques, a tabela dá '+es.toFixed(0));
   K.P0=P0;Math.random=R0}
  console.log(ruim?ruim+' ERRO(S)':'tudo certo');process.exit(ruim?1:0)}
