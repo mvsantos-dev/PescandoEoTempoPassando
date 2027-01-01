@@ -279,11 +279,11 @@ const FOSSA=(()=>{
    bot(d){if(d.apagado>0)return NADA;if(!d.pote)return B.lama;if(!d.apagou&&d.sem>10)return B.apaga;return d.andou<MED[d.modo].passeio&&d.sem<25?B.anda:B.peso}},
   // o ímã solta. Um segundo em que nada acontece, e então o chão despenca
   peso:{ini(d){ev(d,'clac');d.subindo=1;d.alvo=null},passo(d,dt){if(d.t<1){d.v*=1-Math.min(1,dt*2);d.preso=1}else d.preso=0;if(passa(d,1.02))ev(d,'sobe');if(passa(d,.02)&&d.quem!='navio')resp(d,d.grilo.solto?29:20);if(d.t>1.2&&(d.z<=16||d.t>=(d.seco?6:dur(d))))prox(d)}},
-  subida:{ini(d){const g=d.grilo;if(g.solto){g.x=2.2*d.fio.lado;g.z=4.5}const l=[],S=SUBIDA[d.modo],z=d.z,de=(c,z0)=>{const o=S.find(o=>o.cena==c);return{cena:c,z:o.z,seg:Math.max(2.5,o.seg*cl((z-o.z)/(z0-o.z),0,1))}};
+  subida:{ini(d){const g=d.grilo;if(g.solto){g.x=1.5*d.fio.lado;g.z=3.7}const l=[],S=SUBIDA[d.modo],z=d.z,de=(c,z0)=>{const o=S.find(o=>o.cena==c);return{cena:c,z:o.z,seg:Math.max(2.5,o.seg*cl((z-o.z)/(z0-o.z),0,1))}};
     if(g.solto&&z-fundoGrilo(d)>14)l.push({...S[0]},{...S[1]});if(z>3300)l.push(de('vazio',10600));if(z>600)l.push(de('luzes',3300));if(z>16)l.push(de('azul',600));l.push({...S[5]});d.L.subida=l;d.j=0;abre(d,l)},
    passo(d,dt){const l=d.L.subida,o=l[d.j],c=o.cena;d.tra=d.tr;if(!d.som.length||c=='grilo'||c=='tona')d.tr+=dt;const r=d.z-fundoGrilo(d);let f=false;
     if(!d.veio&&d.z<400){d.veio=1;if(c!='tona'&&d.mz>1000)resp(d,30)}
-    if(c=='corre'){const s=cl(d.tr/o.seg,0,.985);d.quer=cl((r-11)*6*s/(o.seg*(1-s)*(1+2*s))/1.6,1,900);f=r<11.5}
+    if(c=='corre'){const s=cl(d.tr/o.seg,0,.985);d.quer=cl((r-7)*6*s/(o.seg*(1-s)*(1+2*s))/1.6,1,900);f=r<7.5}
     else if(c=='grilo'){if(!d.passouG&&r<1){d.passouG=1;ev(d,'grilo-passa');d.som.push({q:'cri',falta:.05})}f=d.tr>=o.seg&&r<-3||r<-9}
     else if(c=='tona'){if(d.k==0){if(d.z<=.2){d.k=1;d.aux=0;d.v=0;ev(d,'tona')}}else{d.aux+=dt;const t=d.aux;d.onda=altura(d,d.T);d.z=2.1*Math.exp(-t/2)*Math.sin(t*1.5-.35)+.8;d.livre=0;if(t>1.6&&!d.fa31){d.fa31=1;d.som.push({q:'fala',k:31,falta:.1})}if(t>5.6&&!d.fala&&!d.som.length){acabaMergulho(d);return}}}
     else{if(d.tra<=0){if(c=='vazio'||c=='luzes'&&d.farol){if(d.farol){d.farol=0;ev(d,'farol')}}if(c=='luzes'){ev(d,'musica');viu(d,'faisca')}}
@@ -338,7 +338,7 @@ const FOSSA=(()=>{
   if(d.hv){const a=d.gira*Math.PI/180;d.px+=Math.sin(a)*d.hv*dt;d.pz+=Math.cos(a)*d.hv*dt}
   const v0=d.v;if(d.livre&&!d.preso)fisica(d,dt);if(d.z<0&&d.i>=3&&d.livre){d.z=0}d.rel+=dt*d.ritmo;if(d.i<17&&d.z>d.mz&&d.i>=3)d.mz=d.z;
   // o Grilo solto sobe com o relógio
-  const g=d.grilo;if(g.solto&&d.i<17){d.gt=Math.min(1,d.gt+dt*.4);g.alto=Math.min(L.fundo,g.alto+1.6*d.gt*dt*d.ritmo)}g.y=d.z-fundoGrilo(d);
+  const g=d.grilo;if(g.solto&&d.i<17){d.gt=Math.min(1,d.gt+dt*.4);g.alto=Math.min(L.fundo,g.alto+2.1*d.gt*dt*d.ritmo)}g.y=d.z-fundoGrilo(d);
   // o balanço da onda morre com a fundura: onda de 8 s tem 100 m de comprimento
   if(d.i>0&&d.i<4)d.onda=altura(d,d.T);d.bal=d.i<1||d.i>16?0:d.onda*(d.i==1?.3*cl(d.t/2,0,1)+.7*sua(cl(d.z/2,0,1)):1)*Math.exp(-.0628*Math.max(0,d.z));if(d.i>3&&d.f!='subida')d.bal=0;
   {const c=d.bal>.12?1:0;if(c&&!d.crista)ev(d,'onda');d.crista=c}
