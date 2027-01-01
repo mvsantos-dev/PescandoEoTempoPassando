@@ -345,7 +345,8 @@ const ESPECIES=(()=>{
  // passar de 90% do máximo acontece mais ou menos 1 vez em 700
  const QM=.36;                                                    // mediana do sorteio
  const sorteia=(R=Math.random)=>Math.pow(R(),1.47);
- function cm(sp,q){const[c,m]=sp.cm,g=Math.min(c*1.38,c+(m-c)*.6),a=c*.6;q=lim(q,0,1);if(q<QM)return a+(c-a)*q/QM;if(q<.87)return c+(g-c)*(q-QM)/(.87-QM);return g+(m-g)*Math.pow((q-.87)/.13,5)}
+ // espécie antiga sem tamanho na tabela: ele sai do peso, pela mesma conta do balde e da mão (completa, em namao.js)
+ function cm(sp,q){if(!sp.cm)return Math.cbrt(Math.max(.001,peso(sp,lim(+q||0,0,1)))/.012)*9.7;const[c,m]=sp.cm,g=Math.min(c*1.38,c+(m-c)*.6),a=c*.6;q=lim(q,0,1);if(q<QM)return a+(c-a)*q/QM;if(q<.87)return c+(g-c)*(q-QM)/(.87-QM);return g+(m-g)*Math.pow((q-.87)/.13,5)}
  function acha(sp,l){let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;cm(sp,m)<l?a=m:b=m}return(a+b)/2}
  // o peso cresce com o cubo do tamanho; a gordura do bicho vai da que ele tem no tamanho comum até a do recorde
  function quilos(sp,l){const[c,m]=sp.cm,[k,M]=sp.kgs,t=m>c&&l>c?Math.log(l/c)/Math.log(m/c):0;return l**3*k/c**3*Math.pow(M*c**3/(k*m**3),t)}

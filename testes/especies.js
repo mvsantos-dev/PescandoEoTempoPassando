@@ -44,6 +44,8 @@ console.log('TAMANHO E PESO');
 {let sobe=0,comum=0,rec=[],nan=0,R0=sorte(7);const det=[];for(const s of E.base){let a=0;for(let q=0;q<=1.0001;q+=.01){const c=E.cm(s,q),k=E.quilos(s,c);if(!(c>0&&k>0))nan++;if(k<a*.9999){sobe++;det.push(s.id);break}a=k}
   const L=Array.from({length:4000},()=>E.cm(s,E.sorteia(R0))).sort((a,b)=>a-b);if(Math.abs(L[2000]/s.cm[0]-1)<.03)comum++;rec.push(L.filter(c=>c>s.cm[0]+(s.cm[1]-s.cm[0])*.9).length/L.length);if(L[3999]>s.cm[1]*1.0001)nan++;const kc=E.quilos(s,s.cm[0]);if(s.kgs[0]>.001&&Math.abs(kc/s.kgs[0]-1)>.01)nan++}
  ok(!nan,'nada quebrado; no tamanho comum e no máximo o peso é o da tabela');ok(!sobe,'peixe maior nunca pesa menos'+(det.length?': '+det.join(', '):''));ok(comum==300,'metade dos peixes acima e metade abaixo do tamanho comum ('+comum+' de 300)');
+ // as 24 antigas não têm tamanho na tabela, e a isca viva, a câmera e o cerco perguntam o tamanho de qualquer uma
+ {const r=FISH.filter(s=>[0,.2,.5,.9,1].some((q,i,A)=>!(E.cm(s,q)>0)||i&&E.cm(s,q)<E.cm(s,A[i-1]))),n=FISH.filter(s=>!s.cm).length;ok(!r.length,'todo bicho tem tamanho, também os '+n+' sem medida na tabela'+(r.length?': '+r.map(s=>s.id).join(', '):''))}
  const m=rec.reduce((a,v)=>a+v,0)/rec.length;ok(m<.006,'perto do recorde é troféu raríssimo: '+pc(m)+' dos sorteios passam de 90% do caminho entre o comum e o máximo');
  for(const j of['centropomus-undecimalis','thunnus-thynnus','sardinella-brasiliensis','epinephelus-itajara']){const s=E.porJid[j];console.log('         '+s.n+': '+[.05,.5,.9,.99,1].map(p=>{const q=Math.pow(p,1.47),c=E.cm(s,q);return Math.round(c)+' cm '+E.quilos(s,c).toFixed(c<40?3:1)+' kg'}).join(' | '))}}
 
