@@ -31,16 +31,20 @@
 const TRALHA=(()=>{
  const lim=(v,a,b)=>v<a?a:v>b?b:v,obj=o=>!!o&&typeof o=='object'&&!Array.isArray(o),TROCA=1.1,NO=.94;   // NO: o líder é um nó a mais, igual à linha emendada (briga.js). Ajuste do jogo
  const teto=()=>Number.isInteger(S.cl)?lim(S.cl,0,5):5,peca=v=>typeof v=='string'?VARAS[v]:RODS[v];
- const UM=()=>({lance:1,arr:1,cai:1,crava:1,rasga:1,puxa:1,gasta:1,sente:1,quieta:0,mexe:1,viva:1,afunda:1,fina:1,est:1,no:1}),igual=v=>v,some=v=>Math.min(v,.45);   // some: o líder de fluorcarbono esconde a linha até aqui
+ const UM=()=>({lance:1,arr:1,cai:1,crava:1,rasga:1,puxa:1,gasta:1,sente:1,quieta:0,mexe:1,viva:1,afunda:1,fina:1,est:1,no:1}),igual=v=>v;
+ // o líder de fluorcarbono: o que o peixe vê é a ponta, e a linha passa a aparecer só tanto quanto um fluorcarbono da mesma grossura g
+ const tapa=[],some=g=>tapa[g]||(tapa[g]=v=>Math.min(v,BITOLAS[g].vis*MATERIA[3].vis));
  const NEUTRO=Object.freeze({...UM(),m:0,cL:0,cV:0,vis:igual,aco:false}),J={...UM(),m:0,cL:0,cV:0,vis:igual,aco:false},CAMPOS=Object.keys(UM());
  const unico=()=>({v:0,l:0,d:0,e:[1,1,1],z:0}),UNICO=unico(),NOVO=()=>({vg:{},conj:[unico()],cj:0});
- const mao=()=>S.conj&&(S.conj[S.cj]||S.conj[0])||UNICO,lider=(s,c)=>c.d==2&&s.gear.aco?2:c.d==1&&s.gear.lider?1:c.n?0:s.gear.aco?2:s.gear.lider?1:0;
+ const mao=()=>S.conj&&(S.conj[S.cj]||S.conj[0])||UNICO,
+  // o de fluorcarbono não vai em linha de fluorcarbono, onde só tiraria força, nem vai sozinho na de aço, que com ele perde para o dente
+  lider=(s,c)=>{const f=s.gear.lider&&c.l!=3;return c.d==2&&s.gear.aco?2:c.d==1&&f?1:c.n?0:s.gear.aco?2:f&&c.l!=4?1:0};
  // um número da vara ou da linha; em lista, o do chumbo e
  const um=(x,e,falta)=>x===undefined?falta:Array.isArray(x)?x[e]:x;
- function soma(o,v,l,d,e){const a=peca(v).j,b=LINES[l].j;for(const k of CAMPOS)o[k]=k=='quieta'?a[k]||0:um(a[k],e,k=='viva'?.85:1)*um(b[k],e,1);if(d==1)o.no*=NO;o.m=l;o.vis=d==1?some:igual;o.aco=d==2||l==4;return o}   // linha de aço: dente nenhum corta
+ function soma(o,v,l,d,e,g=1){const a=peca(v).j,b=LINES[l].j;for(const k of CAMPOS)o[k]=k=='quieta'?a[k]||0:um(a[k],e,k=='viva'?.85:1)*um(b[k],e,1);if(d==1)o.no*=NO;o.m=l;o.vis=d==1?some(g):igual;o.aco=d==2||l==4&&d!=1;return o}   // linha de aço: dente nenhum corta. Com a ponta de fluorcarbono, corta. g: a grossura
  // o jeito de um conjunto qualquer, com o que a pessoa tem
- function de(c,o={},e=c.e[2],t=c.t){const f=Number.isInteger(t)?t:5;soma(o,c.v,c.l,lider(S,c),e);o.cL=Math.min(lim(S.line|0,0,5),f,LINES[c.l].f);o.cV=Math.min(lim(S.rod|0,0,5),f,peca(c.v).f);return o}
- const jeito=()=>de(mao(),J,S.eq[2],teto());
+ function de(c,o={},e=c.e[2],t=c.t,g=c.e[0]){const f=Number.isInteger(t)?t:5;soma(o,c.v,c.l,lider(S,c),e,g);o.cL=Math.min(lim(S.line|0,0,5),f,LINES[c.l].f);o.cV=Math.min(lim(S.rod|0,0,5),f,peca(c.v).f);return o}
+ const jeito=()=>de(mao(),J,S.eq[2],teto(),S.eq[0]);
  const solta=()=>{const L=lim(S.line|0,0,5);return{...UM(),m:L,cL:L,cV:lim(S.rod|0,0,5),vis:igual,aco:!!S.gear.aco}};
  function vara(k){const v=S.vg&&S.vg[k]&&VARAS[k];if(!v)return null;const q=solta(),o={...q,viva:.85,...v.j,cV:Math.min(q.cV,v.f)};o.lance=um(o.lance,S.eq[2],1);return o}
  const suporte=()=>vara('corrico')||solta();
@@ -61,10 +65,10 @@ const TRALHA=(()=>{
  const escolhe=()=>varas().length>1||linhas().length>1||!!(S.gear.aco||S.gear.lider);
  const melhor=(L,f)=>L.reduce((a,b)=>f(b)>f(a)?b:a),TIPOS=['discreto','longe','fundo'];
  function arruma(k){if(!TIPOS.includes(k))return false;const c=mao(),V=varas(),L=linhas(),cV=v=>Math.min(S.rod,peca(v).f),cL=l=>Math.min(S.line,LINES[l].f),g=S.gear;delete c.t;
-  if(k=='discreto'){c.v=V.includes('leve')?'leve':melhor(V,v=>cV(v)*10-um(peca(v).j.rasga,1,1));c.l=melhor(L,l=>-MATERIA[l].vis);c.e=[0,1,0]}   // a linha fina já se esconde: o de fluorcarbono só tiraria força
+  if(k=='discreto'){c.v=V.includes('leve')?'leve':melhor(V,v=>cV(v)*10-um(peca(v).j.rasga,1,1));c.l=melhor(L,l=>-MATERIA[l].vis);c.e=[0,1,1]}   // a linha fina já se esconde: o de fluorcarbono só tiraria força. Chumbo médio: com a vara leve ele já cai macio, e o leve demora tanto a descer que a espera fica maior
   else if(k=='longe'){c.e=[1,2,1];const q=(v,l,e)=>alcance(soma({},v,l,0,e),CHUMBOS[e].g);c.v=melhor(V,v=>q(v,1,1)+cV(v)*.01);c.l=melhor(L,l=>q(c.v,l,1)+cL(l)*.01-(l==4?9:0));c.e[2]=melhor([1,2],e=>q(c.v,c.l,e))}
   else{c.v=V.includes('fundo')?'fundo':melhor(V,v=>cV(v)*10+um(peca(v).j.puxa,1,1));c.l=[5,3,1,2,4,0].find(l=>L.includes(l)&&(cL(l)>=S.line||l==0))??melhor(L,cL);c.e=[2,2,c.v=='fundo'?3:2]}
-  delete c.n;c.d=0;if(g.aco)c.d=2;else if(k=='discreto')c.n=1;else if(g.lider)c.d=1;copia();return true}
+  delete c.n;c.d=g.aco?2:0;if(!g.aco&&k=='discreto')c.n=1;copia();return true}
 
  // ---------- Save ----------
  // um conjunto gravado: peça que não se tem vira a primeira, e o chumbo extra só fica com a vara de fundo
@@ -95,6 +99,8 @@ const TRALHA=(()=>{
  const naVista=()=>S.conj&&S.conj[noAr()]||mao(),cor=()=>{const c=naVista();return{v:peca(c.v).c,l:LINES[c.l].c,g:c.v>1||typeof c.v=='string'&&c.v!='fundo'}};
  // por que não dá para trocar agora, ou ''
  const trava=()=>G.st!='idle'?'Recolha a linha para trocar de vara.':NAV.remo?FB().remo?'Largue os remos para trocar de vara.':'Largue o leme para trocar de vara.':'';
+ // com a isca na água a vara, a linha e o líder ficam os que estão: senão se jogava longe com uma e se esperava com outra
+ const molhada=()=>PESCA.on&&['sink','nibble','bite','fight'].includes(G.st),MOLHA='Com a isca na água, a vara, a linha e o líder ficam como estão.';
  function veste(i){const L=abordo();if(i==S.cj||!L.includes(i)||trava())return false;tr=fpOn()?{t:G.t,de:S.cj}:null;S.cj=i;copia();RITMO.agiu();SND.grab();hud();dock();save();return true}
  function proximo(){if(G.modal||!PESCA.on||!escolhe()||!['idle','sink'].includes(G.st))return false;const L=abordo(),q=trava();if(L.length<2){toast('Só há um conjunto pronto. Monte outro em Isca, Linha, vara e chumbo.');return false}if(q){toast(q);return false}if(!veste(L[(L.indexOf(S.cj)+1)%L.length]))return false;toast(nome(mao()));return true}
  const kg=i=>ECON.peixeDa(i),ico=c=>show(rodIcon(c.v),3),mil=x=>x.toLocaleString('pt-BR');
@@ -111,19 +117,20 @@ const TRALHA=(()=>{
  const pes=(a,b)=>'<p>Ganha: '+a+' Perde: '+b+'</p>',titulo=t=>{const h=el('h3','',t);h.style.cssText='margin:10px 0 0;font-size:26px;font-weight:400;line-height:1';$('#body').append(h)};
  function compra(custo,fn){if(!pay(custo))return;fn();copia();save();render()}
  function loja(aba){const V=aba=='vara',A=V?RODS:LINES,K=V?'rods':'lines',F=V?S.rod:S.line,k=V?'v':'l',B=$('#body'),ic=i=>show(V?rodIcon(i):lineIcon(i),3),c=mao(),N=V?'varas':'linhas';abordo();
-  B.append(el('p','','<b>Força das suas '+N+': '+F+' de 5.</b> Vale para todas. '+ECON.pratica(aba,F)+(S.pesca?'':' Você está na pesca antiga: nela só a força conta.')));
+  B.append(el('p','','<b>Força das suas '+N+': '+F+' de 5.</b> Vale para todas, cada uma até onde aguenta. '+ECON.pratica(aba,F)+(S.pesca?'':' Você está na pesca antiga: nela só a força conta.')));
   // sobe a força de todas. Se a peça na mão é do caminho da força, a nova vai para a mão; vara especial continua onde está
-  const passo=i=>{const r=A[i];row(ic(i),'<b>'+r.n+'</b><p>Todas as suas '+N+' sobem para a força '+i+'. '+ECON.pratica(aba,i)+(S.pesca||V?'':' '+r.txt)+'</p>'+pes(r.ga,r.pe),mil(r.cost),()=>compra(r.cost,()=>{S[K].push(i);S[V?'rod':'line']=i;if(typeof c[k]!='string')poe(k,i);delete mao().t}),S.coins<r.cost,false,true)};
+  const passo=i=>{const r=A[i];row(ic(i),'<b>'+r.n+'</b><p>As suas '+N+' sobem para a força '+i+', cada uma até onde aguenta. '+ECON.pratica(aba,i)+(S.pesca||V?'':' '+r.txt)+'</p>'+pes(r.ga,r.pe),mil(r.cost),()=>compra(r.cost,()=>{S[K].push(i);S[V?'rod':'line']=i;if(typeof c[k]!='string'&&!molhada())poe(k,i);delete mao().t}),S.coins<r.cost,false,true)};
   if(F<5){titulo('Mais força');passo(F+1);if(F<4){if(mais)for(let i=F+2;i<6;i++)passo(i);const b=el('button','',mais?'Ver só o próximo':F==3?'Ver o outro':'Ver os próximos');b.onclick=()=>{SND.click();mais=!mais;render()};B.append(b)}}
   // jeito novo, sem subir a força: as que ficaram para trás e as especiais
   const O=[...A.keys()].filter(i=>i<F&&!S[K].includes(i)).map(i=>[i,A[i]]);if(V)for(const q in VARAS)if(!S.vg[q]&&VENDE(VARAS[q])&&(q!='jig'||S.baits.jig))O.push([q,VARAS[q]]);
-  if(O.length){titulo('Outro jeito');for(const[i,r]of O){const falta=i=='corrico'&&!S.boats.some(b=>FB(b).linhas>0);row(ic(i),'<b>'+r.n+'</b>'+pes(r.ga,r.pe)+(falta?'<p>Precisa de barco a motor.</p>':''),falta?'':mil(r.cost),()=>compra(r.cost,()=>{if(typeof i=='string')S.vg[i]=1;else S[K].push(i);poe(k,i)}),S.coins<r.cost,false,true)}}
-  const T=V?varas():linhas();if(T.length>1)titulo('Suas');for(const i of T.length>1?T:[]){const r=V?peca(i):A[i],on=c[k]===i,em=S.conj.map((q,n)=>q[k]===i?n+1:0).filter(n=>n);row(ic(i),'<b>'+r.n+'</b><p>'+(em.length&&S.conj.length>1?(em.length>1?'Nos conjuntos '+em.slice(0,-1).join(', ')+' e '+em[em.length-1]:'No conjunto '+em[0])+'. ':'')+'Ganha: '+r.ga+' Perde: '+r.pe+'</p>',on?'Na mão':'Usar',()=>{SND.click();poe(k,i);save();render()},on,on)}
+  if(O.length){titulo('Outro jeito');for(const[i,r]of O){const falta=i=='corrico'&&!S.boats.some(b=>FB(b).linhas>0);row(ic(i),'<b>'+r.n+'</b>'+pes(r.ga,r.pe)+(falta?'<p>Precisa de barco a motor.</p>':''),falta?'':mil(r.cost),()=>compra(r.cost,()=>{if(typeof i=='string')S.vg[i]=1;else S[K].push(i);if(!molhada())poe(k,i)}),S.coins<r.cost,false,true)}}
+  const T=V?varas():linhas();if(T.length>1)titulo('Suas');for(const i of T.length>1?T:[]){const r=V?peca(i):A[i],on=c[k]===i,em=S.conj.map((q,n)=>q[k]===i?n+1:0).filter(n=>n);row(ic(i),'<b>'+r.n+'</b><p>'+(em.length&&S.conj.length>1?(em.length>1?'Nos conjuntos '+em.slice(0,-1).join(', ')+' e '+em[em.length-1]:'No conjunto '+em[0])+'. ':'')+'Ganha: '+r.ga+' Perde: '+r.pe+'</p>',on?'Na mão':'Usar',()=>{SND.click();poe(k,i);save();render()},on||molhada(),on)}
+  if(T.length>1&&molhada())B.append(el('p','',MOLHA));
   return true}
 
  // --- a aba Tralha ---
  const gira=(L,v)=>L[(L.indexOf(v)+1)%L.length];
- function painel(B){const c=mao(),tem=escolhe(),muda=fn=>()=>{SND.click();fn();save();render()},li=(ic,t,x,fn,bt='Trocar')=>row(ic,'<b>'+t+'</b><p>'+x+'</p>',bt,muda(fn)),bo=()=>show(icon('boia'),4);abordo();
+ function painel(B){const c=mao(),tem=escolhe(),muda=fn=>()=>{SND.click();fn();save();render()},agua=molhada(),li=(ic,t,x,fn,bt='Trocar',dis)=>row(ic,'<b>'+t+'</b><p>'+x+'</p>',bt,muda(fn),dis),bo=()=>show(icon('boia'),4);abordo();
   const nova=()=>row(bo(),'<b>Pesca nova</b><p>'+(S.pesca?(PESCA.on?'Ligada, em todos os lugares e com todos os peixes.':'Ligada, mas só vale em primeira pessoa.'):'Desligada: vale a pesca de antes.')+'</p>',S.pesca?'Desligar':'Ligar',()=>{SND.click();S.pesca=S.pesca?0:1;S.pn=1;reset();save();render();dock()},false,!!S.pesca,!S.pesca);
   const nivel=()=>li(show(icon('mapa'),4),'Nível: '+NIVEIS[S.nivel].n,NIVEIS[S.nivel].txt,()=>S.nivel=(S.nivel+1)%3,'Mudar');
   if(tem){const L=abordo(),n=FB().prontos;titulo('Conjuntos prontos');lista(()=>render());
@@ -131,16 +138,17 @@ const TRALHA=(()=>{
    B.append(el('p','','Neste barco '+(n>1?'ficam '+n+' prontos':'fica um pronto')+'. Com a linha fora da água, troque em Isca ou com a tecla C. Montar é livre em qualquer lugar.'));titulo('Mudar o conjunto '+(S.cj+1))}
   else{nova();nivel()}
   const r=peca(c.v),V=varas(),Ls=linhas(),G_=BITOLAS[c.e[0]],A=ACOES[c.e[1]],Z=CHUMBOS[c.e[2]],d=lider(S,c),j=jeito();
-  if(tem){if(V.length>1)li(show(rodIcon(c.v),3),'Vara: '+nvara(c.v),'Ganha: '+r.ga+' Perde: '+r.pe,()=>poe('v',gira(V,c.v)));
-   if(Ls.length>1)li(show(lineIcon(c.l),3),'Linha: '+NL[c.l],'Ganha: '+LINES[c.l].ga+' Perde: '+LINES[c.l].pe,()=>poe('l',gira(Ls,c.l)));
-   if(S.gear.aco||S.gear.lider){const D=[0,1,2].filter(i=>!i||S.gear[i==1?'lider':'aco']);li(show(icon(d==1?'lider':'aco'),4),'Líder: '+['nenhum','fluorcarbono','aço'][d],['Anzol direto na linha.','A linha quase não aparece para o peixe. É um nó a mais: aguenta 6% menos.','Dente não corta.'][d],()=>poe('d',gira(D,d)))}}
+  if(tem){if(V.length>1)li(show(rodIcon(c.v),3),'Vara: '+nvara(c.v),'Ganha: '+r.ga+' Perde: '+r.pe,()=>poe('v',gira(V,c.v)),'Trocar',agua);
+   if(Ls.length>1)li(show(lineIcon(c.l),3),'Linha: '+NL[c.l],'Ganha: '+LINES[c.l].ga+' Perde: '+LINES[c.l].pe,()=>poe('l',gira(Ls,c.l)),'Trocar',agua);
+   if(S.gear.aco||S.gear.lider){const D=[0,1,2].filter(i=>!i||S.gear[i==1?'lider':'aco']&&(i!=1||c.l!=3));li(show(icon(d==1?'lider':'aco'),4),'Líder: '+['nenhum','fluorcarbono','aço'][d],[D.length<2?'A linha já é de fluorcarbono: outra ponta igual só tiraria força.':'Anzol direto na linha.','A linha quase não aparece para o peixe. É um nó a mais: aguenta 6% menos.'+(c.l==4?' E a ponta o dente corta.':''),'Dente não corta.'][d],()=>poe('d',gira(D,d)),D.length<2?'':'Trocar',agua)}
+   if(agua)$('#body').append(el('p','',MOLHA))}
   const eq=(i,n)=>{let q=c.e[i];do q=(q+1)%n.length;while(!VENDE(n[q])||i==2&&q==3&&c.v!='fundo');c.e[i]=q;copia()};
   li(show(lineIcon(c.l),3),(tem?'Grossura da linha: ':'Linha: ')+G_.n.toLowerCase(),G_.txt,()=>eq(0,BITOLAS));
   li(show(rodIcon(c.v),3),(tem?'Ação da vara: ':'Vara: ')+A.n.toLowerCase(),A.txt,()=>eq(1,ACOES));
   li(bo(),'Chumbo: '+Z.n.toLowerCase(),Z.txt+' Arremesso de '+Math.round(alcance(j,Z.g))+' m.',()=>eq(2,CHUMBOS));
   li(show(icon('aco'),4),'Anzol: '+(S.anz?'circular':'comum'),S.anz?'Quando ele levar, recolha devagar e sem parar: o anzol vira e prende sozinho. Puxão tira da boca. Solta menos na briga. Com colher não vale.':'Prende no puxão da vara.',()=>poe('z',S.anz?0:1));
   const m=Math.max(Math.min(S.line,LINES[c.l].f),Math.min(S.rod,r.f));if(m){const u=Math.min(teto(),m);li(show(icon('luvas'),4),'Força: '+u+' de 5',(u<m?'Mais leve que o melhor que você tem.':'O melhor que este conjunto dá.')+' Pesado aguenta peixe grande e rasga a boca de peixe miúdo.',()=>{const q=u>0?u-1:m;if(q==m)delete c.t;else c.t=q;copia()})}
-  if(tem){const k=TIPOS[(ja+1)%3],Q={discreto:'Discreto',longe:'Longe',fundo:'Fundo'};li(show(icon('ajuste'),4),'Arrumar sozinho','Monta este conjunto com o que você tem. Aperte de novo para o próximo jeito: discreto, longe ou fundo.'+(ja<0?'':' Agora: '+TIPOS[ja]+'.'),()=>{arruma(k);ja=TIPOS.indexOf(k)},Q[k]);
+  if(tem){const k=TIPOS[(ja+1)%3],Q={discreto:'Discreto',longe:'Longe',fundo:'Fundo'};li(show(icon('ajuste'),4),'Arrumar sozinho','Monta este conjunto com o que você tem. Aperte de novo para o próximo jeito: discreto, longe ou fundo.'+(ja<0?'':' Agora: '+TIPOS[ja]+'.'),()=>{arruma(k);ja=TIPOS.indexOf(k)},Q[k],agua);
    if(S.conj.length>1)li(ico(c),'Desmontar este conjunto','As peças continuam suas. Fica na mão o conjunto '+(S.cj?'de cima':'de baixo')+'.',()=>{if(trava()){toast(trava());return}S.conj.splice(S.cj,1);S.cj=Math.max(0,S.cj-1);copia()},'Desmontar');
    titulo('Vale para todos')}
   li(bo(),'Fisgada: '+(S.fs?'segurando':'no puxão'),S.fs?'Segure o botão enquanto ele leva a isca. O tempo para fisgar é maior.':'Um movimento rápido para cima. Dá para trocar por segurar o botão.',()=>S.fs=S.fs?0:1);

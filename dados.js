@@ -147,7 +147,7 @@ const GEAR={
  hidrofone:{n:'Hidrofone',cost:1400,txt:'Um fone para pôr na água. Fica no barco: olhe para ele e aperte E. Sons muito agudos foram baixados para o que a gente consegue ouvir.'},
  fundo:{n:'Equipamento de mar profundo',cost:9000,txt:'Carretilha elétrica e cabo comprido. Sem ele, os peixes do fundo não chegam ao anzol.'},
  // >>> tralha
- lider:{n:'Líder de fluorcarbono',cost:120,txt:'Ponta de linha que quase não aparece na água. É um nó a mais: a linha aguenta um pouco menos. Escolha em Tralha.'},
+ lider:{n:'Líder de fluorcarbono',cost:120,txt:'Ponta de linha que quase não aparece na água. É um nó a mais: a linha aguenta um pouco menos. Vai sozinho no conjunto que está sem líder; com o de aço, escolha em Tralha.'},
  // <<< tralha
  // >>> iscas
  viveiro:{n:'Viveiro de isca viva',cost:380,off:1,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
