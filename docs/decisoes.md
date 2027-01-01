@@ -96,7 +96,12 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Economia: os quatro caminhos ficam a até 30% da média para o iniciante, o mediano e o experiente, na média dos lugares. No Manguezal a exploração passa disso, porque o contrato tem pagamento mínimo.
 - Economia: o lugar descansa depois de puxado o covo, por cerca de um dia do jogo. Sem isso, puxar sem parar rendia mais que pescar.
 - Economia: o covo vale também de dia, em todo lugar onde a corda chega. Quem entra nele no lago, no rio e no gelo é estimativa.
-- Economia: depois de comprar tudo (cerca de 5 h), sobra dinheiro. Quem puxa o jogo daí em diante é o álbum. A ideia de uma estação de pesquisa que gasta moedas ficou guardada, sem construir.
+- Economia: cada jeito novo de pescar rende perto do arremesso onde ele é bom e menos fora dali. O corrico é bom no mar aberto e no canal da baía; o jig, em cima de um cardume onde há quem coma metal; a isca viva, na água salgada e quente. No mangue, no lago, no rio e no Mediterrâneo quase ninguém come metal, e o jig rende pouco até no cardume: fica assim.
+- Economia: o peixe que vale muito mais que o médio do lugar é raro também no corrico. A outra saída era um ataque a cada meia hora na baía, e a pessoa acharia que as iscas de 900 moedas não funcionam.
+- Economia: a lancha oceânica custa 11.000 e vende 14% mais caro, menos que a traineira (18%), porque não tem porão. No corrico as duas rendem parecido: ela ganha no Alto-mar e no Pacífico e perde no Japão e na África. O que ela compra é tempo de viagem e sete linhas, não mais dinheiro.
+- Economia: o navio não é barco de corrico. Com duas linhas e devagar, rende metade do que arremessar dele.
+- Economia: o motivo da loja ganhou cinco coisas vividas. Ele espera a terceira ou a quarta vez, para não parecer recado, e a canoa vem por último, porque há menos certeza de que foi o barulho.
+- Economia: depois de comprar tudo (cerca de 5 h só com o que havia antes, perto de 7 h e meia com as peças novas), sobra dinheiro. Quem puxa o jogo daí em diante é o álbum. A ideia de uma estação de pesquisa que gasta moedas ficou guardada, sem construir.
 - Sonar: o arco do peixe é aumentado 5 vezes no desenho. Na escala real ele teria menos de uma linha na tela e ninguém o veria.
 - Sonar: os naufrágios e as posições são inventados, e a aba Achados diz isso. Dois são sítios fechados, só para olhar.
 - Mistério: cinco cenas novas ficaram fora da conta dos 48, com agenda própria. Elas esperam o mesmo descanso das outras (`RITMO.livre`).
