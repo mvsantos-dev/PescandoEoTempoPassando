@@ -151,6 +151,8 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
  metal(v){diz('metal batendo',v,8);const f=rnd(92,120);[1,2.32,4.25,6.63].forEach((k,i)=>N(f*k,1.5-i*.28,'sine',.13*v/(i+1)));R('lowpass',500,140,.25,.3*v)},
  madeira:v=>{diz('madeira rangendo',v,12);N(rnd(86,110),.7,'sawtooth',.045*v,rnd(118,140),0,.12)},sino(v){diz(typeof COISAS!='undefined'&&COISAS.lista.some(c=>c.k=='boiaN')?'sino de boia':'sino de barco',v,6);[1,1.19,1.5,2,2.74,3.76].forEach((k,i)=>N(526*k,2.8-i*.34,'sine',.12*v/(1+i*.6)))},
  // >>> trava: som curto: travou(v){...}, com vírgula no fim. N: tom, R: ruído, T: nota; diz(texto,v): legenda
+ // a vara vergando devagar com peso parado: um gemido que desce e estalos da fibra cada vez mais espaçados
+ travou(v){diz('vara gemendo',v,2);N(190,.95,'sawtooth',.015*v,96,0,.14);N(128,1.1,'triangle',.065*v,72,0,.18);for(let i=0;i<5;i++)R('bandpass',900-90*i,420,.05,.16*v,.003,.06+i*(.1+.035*i),5)},
  // <<< trava
  // cada som é uma função do próprio SND
  // >>> sonar: bipe por nível e os sons dos aparelhos. ping() é o de hoje

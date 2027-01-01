@@ -53,9 +53,13 @@ const TATO=(()=>{
   d(){treme([26,30+Math.random()*30,16]);const v=varia(.3);soco(125*v,62*v,.08,.8);soco(150*v,70*v,.06,.5,.06+Math.random()*.05)}}; // batendo no casco
  // letra nova: FAZ.T=()=>{treme([...]);soco(...)}. A TV manda com sente(letra), em pesca.js. Livres: T, F, h e u
  // >>> trava: T, o peixe parou e pesa
+ // toques que crescem e se juntam, como alguém se apoiando na linha, e ficam: nada de pancada. O som desce devagar
+ FAZ.T=()=>{treme([10,60,16,46,26,34,42,24,70,16,130]);soco(150,74,.9,.6*som,0,'triangle',.3);soco(75,52,1,.5*som,.1,'triangle',.35)};
  // <<< trava
  // esvazia(ms), logo abaixo, cala o som da perda que vem em seguida
  // >>> espera: F, a focinhada
+ // um encostão macio, sem estalo e bem abaixo da batidinha da corvina (t) e do siri (i): quem sente isto espera
+ FAZ.F=()=>{treme([9]);const v=varia(.1);soco(156*v,108*v,.08,.12,0,'sine',.014)};
  // <<< espera
  // som: quanto o grave cresce em aparelho que não vibra
  // >>> iscas: h, a batida com a isca caindo

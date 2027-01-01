@@ -161,6 +161,10 @@ const PESCA=(()=>{
   else if(s.k=='cospe'){I.mordeu=1;SIN.bolhas(X,Z,.4,1);SIN.anel(X,Z,.7,1.4,.7);SND.agua(.2);sente('n')}
   else if(s.k=='foge'){const a=rnd(6.3);SIN.redemoinho(x,z,.3+.3*s.f,.9);SIN.poe(SIN.SOMBRA,x,z,{r:.6,along:.5,giro:Math.PI/2-a,vx:Math.sin(a)*2.6,vz:Math.cos(a)*2.6,d:1.4,a:.8});SND.agua(.35)}
   // >>> espera: sinal novo da mordida: else if(s.k=='focinho'){...}. x, z: onde está o peixe; X, Z: onde está a isca, no mundo
+  // focinhada: a boia afunda até a metade e volta e a ponta da vara dá um cabeceio só (a força vem em r.puxa), com um anel miúdo e um toque surdo, sem o estalo da batida. Em água limpa se vê quem foi, recuando sem pressa; quem já vinha atrás da isca (I.sg) continua desenhado lá
+  else if(s.k=='focinho'){const h=s.a+G.az,v=FP.dentro([x-OFF.x,-I.dp,z-OFF.z]);SIN.anel(X,Z,.22+.14*s.f,1,.42);SND.tijolo.N(168,.1,'sine',.016+.016*s.f,102,0,.014);sente('F');
+   if(!I.sg&&v&&v[1]>.05)SIN.poe(SIN.SOMBRA,x,z,{r:compr(s.kg||.5)*.8,along:.5,giro:Math.PI/2-h,vx:Math.sin(h)*.45,vz:Math.cos(h)*.45,d:1.7,a:Math.min(.8,1.1*Math.pow(v[1],.7))});
+   if(!I.tocou){I.tocou=1;RITMO.contato(S.saida)}}   // a isca foi tocada: o resumo da saída não pode dizer que nada tocou nela
   // <<< espera
  }
  // a isca chegou no barco: o que sobrou no anzol conta a história
@@ -276,6 +280,10 @@ const PESCA=(()=>{
   else if(k=='calmo'){SIN.anel(X,Z,.5+B.comp*.5,1.8,.6);SND.agua(.15)}
   else if(k=='viu'){SIN.redemoinho(X,Z,.8,1);SND.agua(.9)}
   // >>> trava: acontecimento novo da briga: else if(k=='travou'){...}. p: o peixe a partir do barco; X, Z: no mundo
+  // parou e pesa: a vara desce devagar e geme, o anel na água é largo e calmo; no fundo, sobe areia. Puxou nessa hora: a vara range a cada pedaço que o furo cede. Largou: a vara endireita
+  else if(k=='travou'){CAUSA.travado=CAUSA.travado||'Ele travou e pesou, e a vara ou a manivela continuou puxando: o furo do anzol foi abrindo. Mão firme enquanto ele pesa, traga quando ele larga.';SND.travou(Math.min(1,.55+B.kg*.03));sente('T');if(p[1]>-2.5)SIN.anel(X,Z,1.2+B.comp*.7,2.6,.45);else if(p[1]<-B.fundo+.9)SIN.bolhas(X,Z,.35,.8)}
+  else if(k=='abre'){SND.creak();sente('i')}
+  else if(k=='largou'){SND.batida(.3);sente('t');if(p[1]>-2.5)SIN.anel(X,Z,.4+B.comp*.4,1.2,.6)}
   // <<< trava
  }
  // nuvem de tinta: manchas escuras que se abrem e somem devagar. Vem de baixo, por isso aparece mesmo com a lula funda

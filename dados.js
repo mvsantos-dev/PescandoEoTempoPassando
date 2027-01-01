@@ -169,7 +169,7 @@ const CONS={
  cafe:{n:'Café forte',cost:80,txt:'Nas próximas 3 brigas, o peixe cansa 40% mais rápido.'},
  reserva:{n:'Linha reserva',cost:120,txt:'Se a linha arrebentar na briga, emenda na hora e usa sozinha. Não serve para linha cortada no dente ou presa na toca.'}
 };
-// Espécie: id, nome, ambiente, raridade, faixa de profundidade (0 a 1), tamanho na água, kg, iscas, condição, arte, curiosidade, protegida
+// Espécie: id, nome, ambiente, raridade, faixa de profundidade (0 a 1), tamanho na água, kg, iscas, condição, arte, curiosidade, protegida, todos os lugares (só se for mais de um)
 // condição: d=dia, n=noite, c=chuva
 const FISH=[
  ['parati','Parati',0,0,[.04,.35],15,[.1,.6],['massa','minhoca'],'',{h:.29,k:.6,e:.55,c:['#5a7f86','#cfdcd8','#ffffff','#d8c26a','#7b939b'],tail:'fork',dor:[.5,.65,.4,'tri'],pat:'line',ex:'jump'},'Parente menor da tainha, anda em cardume na beira do mangue.'],
@@ -183,7 +183,7 @@ const FISH=[
  ['prejereba','Prejereba',0,3,[.03,.3],32,[2,15],['camarao','sardinha'],'d',{h:.5,k:.7,e:.6,c:['#5c4a34','#a08450','#d8c48a','#6b5638','#3c2f22'],tail:'round',dor:[.35,.92,.4,'low'],pat:'spots'},'Boia deitada de lado perto de galhos para enganar as presas.'],
  ['camurupim','Camurupim',0,4,[.1,.5],62,[30,130],['sardinha','camarao','colher'],'',{h:.3,k:.6,e:.6,c:['#3f6a78','#d3e2e6','#ffffff','#7f98a2','#8fb0bc'],tail:'lun',dor:[.46,.58,.7,'tri'],pat:'scale',ex:'jump'},'Sobe para engolir ar na superfície e passa de 2 metros.',1],
 
- ['lambari','Lambari',2,0,[.05,.45],12,[.02,.12],['minhoca','massa'],'',{h:.36,c:['#7f9a9c','#dfe8dd','#ffffff','#ff7a4a','#f2c94c'],tail:'fork',pat:'line'},'Vive em cardume e gosta de água rasa.'],
+ ['lambari','Lambari',2,0,[.05,.45],12,[.02,.12],['minhoca','massa'],'',{h:.36,c:['#7f9a9c','#dfe8dd','#ffffff','#ff7a4a','#f2c94c'],tail:'fork',pat:'line'},'Vive em cardume e gosta de água rasa.',0,[2,3]],
  ['tilapia','Tilápia',2,0,[.2,.7],19,[.3,2.5],['massa','minhoca'],'',{h:.5,k:.75,c:['#5d7480','#9fb2b3','#d7ddcf','#c96f72','#4a5f6b'],tail:'fan',dor:[.25,.8,.3,'spk'],pat:'bars'},'Veio da África e virou o peixe mais criado no Brasil.'],
  ['cascudo','Cascudo',2,0,[.82,.97],18,[.2,1.5],['minhoca','massa'],'',{h:.34,k:.5,bt:.45,c:['#4a3b30','#7a604a','#c2a887','#6b523e','#2e241e'],tail:'fan',dor:[.3,.55,.8,'tri'],pat:'spots'},'Raspa algas das pedras com a boca em forma de ventosa.'],
  ['carpa','Carpa-comum',2,1,[.45,.9],26,[1,12],['massa'],'',{h:.42,c:['#7c6430','#c79a45','#efd99a','#b36a35','#8f7236'],tail:'fork',dor:[.3,.7,.3,'low'],pat:'scale',ex:'whisk'},'Sente o cheiro da comida revirando o fundo com a boca.'],
@@ -240,7 +240,7 @@ const FISH=[
  ['regaleco','Regaleco',6,3,[.3,.8],86,[60,270],['lume','lula'],'',{t:'eel',th:.08,crest:1,c:['#8fa8bc','#d3e2ec','#ffffff','#e0403c'],glow:'#ff8a7a'},'É o peixe ósseo mais comprido do mundo.'],
  ['celacanto','Celacanto',6,3,[.5,.9],54,[40,95],['lula','lume'],'',{h:.34,k:.6,e:.55,c:['#2a3c70','#4a62a0','#7f98c8','#38508c','#c8d8f0'],tail:'round',dor:[.3,.42,.7,'tri'],pat:'bigspotsl',ex:'lobes'},'Foi dado como extinto até aparecer vivo em 1938.',1],
  ['colossal','Lula-colossal',6,4,[.75,.98],88,[200,495],['lume'],'n',{t:'squid',c:['#8a1f30','#c8404a','#ff9a8a','#4a0f1c'],glow:'#ffd23f'},'Tem os maiores olhos conhecidos do reino animal.']
-].map(a=>({id:a[0],n:a[1],e:a[2],r:a[3],d:a[4],L:a[5],kg:a[6],b:a[7],c:a[8],a:a[9],f:a[10],prot:a[11]||0}));
+].map(a=>({id:a[0],n:a[1],e:a[2],r:a[3],d:a[4],L:a[5],kg:a[6],b:a[7],c:a[8],a:a[9],f:a[10],prot:a[11]||0,...(a[12]?{es:a[12]}:{})}));
 const SP=Object.fromEntries(FISH.map(f=>[f.id,f]));
 const TRASH=[['garrafa','Garrafa plástica'],['bota','Bota velha'],['lata','Lata enferrujada'],['pneu','Pneu']];
 
