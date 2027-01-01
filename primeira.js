@@ -409,7 +409,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
  const look_s={x:0,v:0};let mao_=0,arr=.021;
  // ---- Interpolação: a tela mostra um instante entre o penúltimo e o último passo da física
  // foto() guarda o penúltimo; mistura() põe tudo no meio do caminho; volta() devolve o presente
- const NUM=[[()=>st,'y'],[()=>st,'p'],[()=>st,'r'],[()=>st,'yaw',1],[()=>look,'y'],[()=>look,'p'],[()=>OFF,'x'],[()=>OFF,'z'],[()=>oc.der,'x'],[()=>oc.der,'z'],[()=>G,'D'],[()=>G,'az',1],[()=>LEME.L,'roda'],[()=>LEME.L,'gas'],[()=>NAV.SENTA,'v']];let foi=null,hoje=null;
+ const NUM=[[()=>st,'y'],[()=>st,'p'],[()=>st,'r'],[()=>st,'yaw',1],[()=>look,'y'],[()=>look,'p'],[()=>OFF,'x'],[()=>OFF,'z'],[()=>oc.der,'x'],[()=>oc.der,'z'],[()=>G,'D'],[()=>G,'az',1],[()=>LEME.L,'roda'],[()=>LEME.L,'gas'],[()=>NAV.SENTA,'v'],[()=>CORRICO.asas,'k']];let foi=null,hoje=null;
  const campos=()=>{const l=NUM.map(([o,k,a])=>[o()||{},k,a]);for(const o of NAV.remos)l.push([o,'az'],[o,'el'],[o,'rl'],[o,'lx']);for(const w of oc.sw)l.push([w,3,1]);for(const o of LOOSE.list)l.push([o,'x'],[o,'z'],[o,'a']);for(const o of FLOATS.list)l.push([o,'x'],[o,'z'],[o,'a']);for(const x of PESCA.campos())l.push(x);for(const x of COISAS.campos())l.push(x);for(const x of BICHOS.campos())l.push(x);return l};
  const fios=()=>[[ROD,'p'],[rope,'p'],[fita,'p']],tresV=()=>[ROD.P,ROD.D,eye];
  function foto(){if(!ok)return;foi={n:campos().map(([o,k])=>[o,k,o[k]]),f:fios().map(([o,k])=>o[k].map(p=>p.slice())),v:tresV().map(p=>p.slice()),b:S.boat}}

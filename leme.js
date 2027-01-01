@@ -5,7 +5,8 @@
 //   livre()     dá para pilotar agora? Sem linha na água, ou com as de corrico atrás do barco
 //   larga()     a pessoa sai do leme e o barco segue em marcha, sem baixar a âncora (L.deriva), pelo que L.auto mandar. Devolve se saiu. Acaba ao pegar o leme, em zera() ou quando quem chamou põe L.deriva em 0: aí a âncora desce
 //   corrico(x)  liga ou desliga o acelerador que fica onde parou (L.fica, de 0 a 1). roda(q)  sobe ou desce a marcha guardada num tranco: a roda do mouse
-//   L.auto      função que pilota: devolve {g:-1 a 1, l:-1 a 1, s:0 ou 1}, num objeto novo a cada vez
+//   L.auto      função que pilota: devolve {g:-1 a 1, l:-1 a 1, s:0 ou 1}, num objeto novo a cada vez. Com w (rad/s), o barco gira parado, um motor para a frente e outro para trás
+//   mestre(p,resto)  quem fica na roda durante a briga (bordo.js). p: o peixe, a partir do barco, nos eixos do mundo; resto: a linha que falta sair, de 0 a 1. Sem nada, ele larga a roda
 //   fundo(X,Z)  metros de água num ponto do mundo, já com a maré: o mapa, o cenário do lugar ou, sem eles, o relevo do sonar
 // Velocidades, tempos e forças: ajuste do jogo. A viagem pelo mapa continua a mesma e não passa por aqui.
 const LEME=(()=>{
@@ -22,7 +23,7 @@ const LEME=(()=>{
  B4[6]={v:3.6,re:1.5,ta:1.8,tl:1,k:1.1,lenta:650,viagem:2100,cil:6,red:2,pas:4,vol:.55,z:-5.6,corte:320,leme:[0,4.02,-2],ferro:[0,2.3,6.6]};
  // <<< oceanica
  const VOLTA=700,PRENDE=.07;                                      // metros do ponto de chegada até o rumo começar a voltar sozinho; velocidade em que a âncora prende (m/s)
- const L={gas:0,leme:0,roda:0,deriva:0,fica:0};let pico=0,rumo=null,preso=true,desce=false,tp=0,re=false,tre=0,andou=0,rastro=0,rpm=0,som=0,liga=0,raspou=0,dica=0,pega0=0,calado=1e5;
+ const L={gas:0,leme:0,roda:0,deriva:0,fica:0,gira:0,gw:0};let pico=0,rumo=null,preso=true,desce=false,tp=0,re=false,tre=0,andou=0,rastro=0,rpm=0,som=0,liga=0,raspou=0,dica=0,pega0=0,calado=1e5;
  // na:  a pessoa está na cabine ou na ponte (bordo.js) e pilota pela roda de lá
  const na=()=>typeof BORDO!='undefined'&&BORDO.dentro,pode=()=>!FB().remo&&fpOn()&&!G.remoto,movel=()=>pode()&&!preso&&G.st!='menu';
 
@@ -78,6 +79,23 @@ const LEME=(()=>{
  // âncora pedida no leme: desce e segura; de novo, sobe
  function ancora(){if(puxando())return;if(preso){preso=false;desce=false;ferro(true)}else desce=!desce;tp=0}
 
+ // ---------- O mestre ----------
+ // Mantém a popa virada para o peixe e dá ré quando a linha está no fim. Barco fundeado só puxa a âncora se for preciso sair do lugar; no fim da briga ela desce de novo.
+ // GIRO: o máximo que ele pede; com a onda somando, a média fica em 4 graus por segundo. ABRE e FECHA: quanto o peixe sai da popa para ele começar a corrigir e até onde corrige (rad). RESTO: a ré só vem com menos disso de linha. PERTO: com o peixe a tantos metros da popa ele não mexe no barco. Ajuste do jogo
+ const GIRO=.063,ABRE=.3,FECHA=.07,RESTO=.25,PERTO=7;let me=null;
+ // nada em volta a menos de r metros do ponto f da quilha?
+ const vazio=(f,r)=>!bate(OFF.x,OFF.z,FP.barco.h,[[f,r]]);
+ function mestre(p,resto=1){const sai=()=>{const f=me;me=null;if(f&&L.auto===f.f){L.auto=null;if(!puxando())L.deriva=0}};if(!p||!pode()||NAV.remo||!FP.barco||me&&!preso&&L.auto&&L.auto!==me.f){sai();return false}if(!me){if(L.auto)return false;me={v:0,re:0,w:0,la:0,t:-9,roda:1,tras:1};me.f=()=>({g:0,l:0,s:me?me.re:0,w:me?me.w:0})}
+  const b=B3[S.boat],h=FP.barco.h,s=Math.sin(h),c=Math.cos(h),x=p[0]*c-p[2]*s,z=p[0]*s+p[2]*c,e=Math.atan2(-x,-z),a=Math.abs(e),d=Math.hypot(x,z-b.za);
+  if(G.t-me.t>.4||G.t<me.t){me.t=G.t;me.roda=vazio((b.za+b.zf)/2,(b.zf-b.za)/2+1.3);const q=FP.casco([0,0,b.za-9]);me.tras=vazio(b.za-7,7)&&fundo(q[0]+OFF.x,q[2]+OFF.z)>2.5}
+  me.v=d<PERTO||a<FECHA||!me.roda?0:a>ABRE?1:me.v;if(!(a>2.6&&me.la))me.la=Math.sign(e);me.w=me.v?me.la*lim(a*.7,.012,GIRO):0;
+  // ré: só na direção do peixe, com ele longe, e enquanto faltar linha
+  me.re=resto<(me.re?RESTO:RESTO-.02)&&a<.6&&d>25&&me.tras?1:0;
+  if(preso&&(me.v||me.re)){preso=desce=false;tp=0;ferro(true)}if(!preso){L.auto=me.f;L.deriva=1}return true}
+ // binário na quilha até o barco girar a w
+ function torce(B,w){const N=(B.I6+B.A6)*lim((w-B.w)*3+w*AGUA_W,-.25,.25),s=Math.sin(B.h),c=Math.cos(B.h),z=B.b.zf,f=N/(2*z);B.forca(s*z,0,c*z,c*f,0,-s*f);B.forca(-s*z,0,-c*z,-c*f,0,s*f)}
+ const AGUA_W=.75;   // quanto da força do giro a água come (medido em testes/corrico.js)
+
  // ---------- Forças do passo ----------
  function fisica(dt,B,no,e,dedos){const m=B4[S.boat],h=B.h,s=Math.sin(h),c=Math.cos(h),D=B.m0,rx=B.vx-B.wx,rz=B.vz-B.wz,u=rx*s+rz*c,q=no&&e>.9?comando(dedos,dt):!no&&L.deriva&&L.auto?L.auto():{g:0,l:0,s:0};raspou-=dt;pico=Math.max(q.g,pico-dt*.12);if(!no&&!desce&&!preso&&!L.deriva){desce=true;tp=0}
   if(no&&preso&&(q.g||q.s)){q.g=q.s=0;if(!dica){dica=1;toast('A âncora está na água. Olhe para ela na proa e aperte E para puxar.')}}
@@ -86,24 +104,25 @@ const LEME=(()=>{
   if(q.g>0&&Math.abs(q.l)<.05&&(MARGEM.on||Math.hypot(OFF.x,OFF.z)<VOLTA)){if(rumo===null&&Math.abs(B.w)<.06)rumo=h;const e=rumo===null?0:rumo-h;q.l=lim(Math.atan2(Math.sin(e),Math.cos(e))*1.8-B.w*2.2,-.5,.5)}else rumo=null;
   // o acelerador e o leme têm peso: barco grande demora
   L.gas+=lim(q.g-L.gas,-dt/m.ta*1.6,dt/m.ta);L.leme+=lim(q.l-L.leme,-dt/m.tl*2,dt/m.tl*2);L.roda=L.leme*2.4;if(Math.abs(L.gas)<.004&&!q.g)L.gas=0;
-  if(preso){L.gas=0;return}
+  if(preso){L.gas=L.gira=L.gw=0;return}
   const V=L.gas>0?m.v:re?m.re:1.7,T=D*(.1*V+.17*V*V)*L.gas,a=L.leme*.6,z=B.b.za*.95,y=-B.T*.55,F=T*Math.cos(a),S1=-(T*Math.sin(a)*m.k+D*.32*u*Math.abs(u)*L.leme*m.k*.55);
   if(T||L.leme){const p=FP.casco([0,y,z]);B.forca(p[0],p[1]-B.y,p[2],F*s+S1*c,0,F*c-S1*s)}
   // âncora descendo, ou motor segurando onde ela não alcança: freia cada vez mais até prender
   if(desce){tp+=dt;const k=D*Math.min(2.2,.35+tp*.16);B.forca(0,0,0,-B.vx*k,0,-B.vz*k);B.wb*=1-Math.min(.5,dt*(.6+tp*.2));if(L.gas>-.02&&Math.abs(L.gas)<.02&&(Math.hypot(B.vx,B.vz)<PRENDE&&Math.abs(B.w)<.02||tp>16)){preso=true;desce=false;L.gas=0;B.vx=B.vz=B.w=B.wb=0;ferro(false)}}
+  {const w=q.w||0;L.gira+=(Math.min(1,Math.abs(w)/GIRO)-L.gira)*Math.min(1,dt*2);if(q.w!==undefined){L.gw+=lim(w-L.gw,-.05*dt,.05*dt);torce(B,L.gw)}else L.gw=0}
   raso(B);casa(B,dt)}
  // depois do passo do casco: pedra, cais e navio param o barco; o que sobra é o quanto ele andou
  function anda(dt,B){const h=B.h,s=Math.sin(h),c=Math.cos(h);let dx=B.dx,dz=B.dz;const b=bate(OFF.x+dx,OFF.z+dz,h);
   if(b){dx+=b[0];dz+=b[1];const n=Math.hypot(b[0],b[1]),k=(B.vx*b[0]+B.vz*b[1])/n;if(k<0){if(k<-.25&&raspou<=0){raspou=1.5;SND.toc(-k*2);SND.creak()}B.vx-=b[0]/n*k*1.15;B.vz-=b[1]/n*k*1.15;B.wb*=.9}}
   const v=Math.hypot(B.vx-B.wx,B.vz-B.wz);andou+=NAV.remo||L.deriva&&L.auto?Math.hypot(dx,dz):0;esteira(dt,B,v,s,c);return[dx,dz]}
- function bate(x,z,h){const C=casca();if(MARGEM.on)return MARGEM.bate(x,z,h,C);let bx=0,bz=0;const s=Math.sin(h),c=Math.cos(h),lista=typeof CENARIO!='undefined'&&CENARIO.batidas||[];
+ function bate(x,z,h,C=casca()){if(MARGEM.on)return MARGEM.bate(x,z,h,C);let bx=0,bz=0;const s=Math.sin(h),c=Math.cos(h),lista=typeof CENARIO!='undefined'&&CENARIO.batidas||[];
   for(const[l,k]of[[LUGAR.coisas||[],1],[lista,0]])for(const o of l)for(const[f,r]of C){const dx=x+bx+s*f-o.x,dz=z+bz+c*f-o.z,d=Math.hypot(dx,dz)||.01,m=(k?o.rc:o.r)+r;if(d<m){const e=Math.min(.05,m-d);bx+=dx/d*e;bz+=dz/d*e}}return bx||bz?[bx,bz]:null}
 
  // ---------- Esteira, som e desenho ----------
- function esteira(dt,B,v,s,c){const b=B.b,g=Math.abs(L.gas);rastro+=v*dt;if(g>.1&&Math.random()<dt*(3+g*9)){const p=FP.casco([rnd(-.25,.25)*b.b,0,b.za-.3]);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,rnd(.2,.4)*(1+b.b*.35),rnd(1.4,3)+v,.5+.4*g,{c:.14,vx:-s*g*.5,vz:-c*g*.5})}
+ function esteira(dt,B,v,s,c){const b=B.b,g=Math.max(Math.abs(L.gas),L.gira*.4);rastro+=v*dt;if(g>.1&&Math.random()<dt*(3+g*9)){const p=FP.casco([rnd(-.25,.25)*b.b,0,b.za-.3]);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,rnd(.2,.4)*(1+b.b*.35),rnd(1.4,3)+v,.5+.4*g,{c:.14,vx:-s*g*.5,vz:-c*g*.5})}
   if(rastro>.5+b.b*.25&&v>.35){rastro=0;const a=lim((v-.25)*.5,.15,.85);for(const d of[-1,1]){const p=FP.casco([d*b.b*.8,0,b.za+.2]);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,.24+b.b*.12,4+v*2+b.b,a*.8,{c:.16,vx:d*c*.25,vz:-d*s*.25});const q=FP.casco([d*b.b*.55,0,b.zm+(b.zf-b.zm)*.75]);SIN.poe(SIN.ANEL,q[0]+OFF.x,q[2]+OFF.z,{r:.2+b.b*.1,c:.6,d:2.4+b.b*.3,a:a*.5,along:.8,vx:d*c*.24,vz:-d*s*.24})}}}
  // motor frio pega, trabalha em marcha lenta e cala uns segundos depois de parar
- function quadro(dt){if(!pode()){rpm=som=0;return}const m=B4[S.boat],no=NAV.remo;liga=no||!preso?1:Math.max(0,liga-dt/2.6);calado=liga>0?0:calado+dt;const al=liga>0?m.lenta+(m.viagem-m.lenta)*.34*Math.abs(L.gas):0;rpm+=(al-rpm)*(1-Math.exp(-dt/(al>rpm?.5:.35)));som+=((liga>0?1:0)-som)*Math.min(1,dt*3);
+ function quadro(dt){if(!pode()){rpm=som=0;return}const m=B4[S.boat],no=NAV.remo;liga=no||!preso?1:Math.max(0,liga-dt/2.6);calado=liga>0?0:calado+dt;const al=liga>0?m.lenta+(m.viagem-m.lenta)*.34*Math.max(Math.abs(L.gas),L.gira*.4):0;rpm+=(al-rpm)*(1-Math.exp(-dt/(al>rpm?.5:.35)));som+=((liga>0?1:0)-som)*Math.min(1,dt*3);
   // com o ambiente.js, o som do motor sai de lá, com o tremor do casco e a hélice fora da água; aqui fica só o giro
   if(som>.02&&typeof AMBIENTE=='undefined'){const y=FP.st.yaw;SND.laco('motor',som*m.vol*(.55+.45*Math.abs(L.gas)),OFF.x+Math.sin(y)*m.z,OFF.z+Math.cos(y)*m.z,{rpm,cil:m.cil,red:m.red,pas:m.pas,corte:m.corte,ar:Math.abs(L.gas)*.3})}
   const B=FP.barco;if(B&&!preso)SND.laco('corre',lim(Math.hypot(B.vx-B.wx,B.vz-B.wz)*.3,0,.8))}
@@ -116,5 +135,5 @@ const LEME=(()=>{
  // correndo, a âncora não se oferece: primeiro tira a mão do acelerador
  const alvos=no=>{if(!pode())return[];if(na())return[[no?'vara':'leme',BORDO.timao()]];const m=B4[S.boat],e=B3[S.boat].eye;return[no?['vara',[e[0]+.52,e[1]-.72,e[2]+.5]]:['leme',m.leme],...(no&&!puxando()&&(preso||desce||NAV.vel<1.2)?[['ancora',m.ferro]]:[])]};
  // mudou de lugar ou de barco: começa preso
- function zera(){L.auto=null;preso=true;desce=false;L.gas=L.leme=L.roda=L.deriva=L.fica=pico=0;tp=tre=0;re=false;rumo=null;casB=-1}
- return{pode,livre,larga,corrico,roda,modo,ancora,fisica,anda,quadro,desenha,descanso,alvos,zera,fundo,bate,casca,L,B4,get movel(){return movel()},get preso(){return pode()&&preso},get desce(){return desce},get gas(){return L.gas},get leme(){return L.leme},get andou(){return andou},get rpm(){return rpm},get liga(){return som},get calado(){return calado}}})();
+ function zera(){L.auto=me=null;preso=true;desce=false;L.gira=L.gas=L.leme=L.roda=L.deriva=L.fica=pico=0;tp=tre=0;re=false;rumo=null;casB=-1}
+ return{pode,livre,larga,corrico,roda,mestre,GIRO,modo,ancora,fisica,anda,quadro,desenha,descanso,alvos,zera,fundo,bate,casca,L,B4,get movel(){return movel()},get preso(){return pode()&&preso},get desce(){return desce},get gas(){return L.gas},get leme(){return L.leme},get andou(){return andou},get rpm(){return rpm},get liga(){return som},get calado(){return calado}}})();
