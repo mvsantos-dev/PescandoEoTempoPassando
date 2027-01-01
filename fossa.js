@@ -401,7 +401,7 @@ const FOSSA=(()=>{
   // o barco vira sozinho devagar: depois da beirada, para ficar de frente para a parede; longe dela, de volta ao rumo
   if(d.gq!=d.gira&&(d.i>=10&&d.i<13||(d.i==13||d.i==14)&&!d.fio.roca)){d.vgq+=(cl((d.gq-d.gira)*.7,-(d.i==10?44:26),d.i==10?44:26)-d.vgq)*Math.min(1,dt*1.5);d.gira+=d.vgq*dt;if(Math.abs(d.gq-d.gira)<.1){d.gira=d.gq=d.gq%360;d.vgq=0}}
   if(d.hv){const a=d.gira*Math.PI/180;d.px+=Math.sin(a)*d.hv*dt;d.pz+=Math.cos(a)*d.hv*dt}
-  // com o relógio correndo os faróis se apagam sozinhos, para poupar bateria, e só voltam quando ele freia: a queda é no escuro, e o que há lá embaixo aparece de uma vez. Depois do estalo também, até alguém responder. Quem aperta o botão nessa hora os acende (teima)
+  // com o relógio correndo os faróis se apagam sozinhos, para poupar bateria (os submersíveis de verdade descem apagados por isso: lido, USGS), e só voltam quando ele freia: a queda é no escuro, e o que há lá embaixo aparece de uma vez. Depois do estalo também, até alguém responder. Quem aperta o botão nessa hora os acende (teima)
   {const cai=d.i>6&&d.i<12&&d.f!='beirada'&&(d.ritmo>(d.lus>.5?5:1.6)||d.lus<.5&&(d.cena=='corre'||d.cena=='gotas')||d.cena=='meio'&&d.k<2&&d.z>600)||d.f=='estalo'&&d.estalou&&!calmo(d)&&d.k<3,q=cai&&!d.teima?0:1;if(!cai)d.teima=0;if(q!=d.rele){d.rele=q;if(d.farol)ev(d,'rele')}d.lus+=(q-d.lus)*Math.min(1,dt*(q?3.2:9));if(Math.abs(q-d.lus)<.004)d.lus=q}
   const v0=d.v,w0=d.vv;if(d.livre&&!d.preso)fisica(d,dt);if(d.z<0&&d.i>=3&&d.livre){d.z=0}d.rel+=dt*d.ritmo;if(d.i<17&&d.z>d.mz&&d.i>=3)d.mz=d.z;
   // o Grilo solto sobe com o relógio. Devagar no começo: dá tempo de vê-lo ir
