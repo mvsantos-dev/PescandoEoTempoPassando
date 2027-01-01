@@ -188,7 +188,7 @@ const B3=[
  {za:-7.5,zf:6.4,b:2.15,zm:1.6,fy:1.5,s0:2.15,s1:2.75,eye:[.15,3.2,1.2],per:[4.6,3.6,3.1],lamp:[-1.1,5.4,3.4]},
  {za:-24,zf:13.5,b:4.6,zm:2.5,fy:4.6,s0:5.55,s1:6.1,eye:[.2,6.4,6.4],per:[8.2,5.6,5],lamp:[-1.6,9.4,10]},
  // canoa: fina dos dois lados. zp: onde a popa começa a afinar; kp: quanto (a popa termina num espelho de 42% da boca); sp: altura da borda na ponta de trás; zw: onde a proa corta a água, porque o bico passa dela
- {za:-4,zf:4,zp:-1,kp:.2813,zw:3.8,b:.535,zm:1,fy:-.02,s0:.36,s1:.66,sp:.52,eye:[0,1,-1.9],per:[2.4,1.5,1.3],lamp:[.17,.86,2.3]}
+ {za:-4,zf:4,zp:-1,kp:.2813,zw:3.8,b:.535,zm:1,fy:-.02,s0:.38,s1:.66,sp:.52,eye:[0,1,-1.9],per:[2.4,1.5,1.3],lamp:[.17,.86,2.3]}
 ];
 // meia boca e altura da borda ao longo do barco. Com zp a popa também afina e sobe. A meia boca existe ainda nos dois shaders do mar (primeira.js e leve.js), que não desenham água dentro do casco
 const hbf=(b,z)=>b.b*(b.kp===undefined&&z<b.za+.6?.93:1)*Math.pow(Math.max(0,1-Math.pow(z<b.zp?(b.zp-z)*b.kp:Math.max(0,(z-b.zm)/(b.zf-b.zm)),2.1)),.72),shf=(b,z)=>z<b.zp?b.s0+(b.sp-b.s0)*Math.pow((b.zp-z)/(b.zp-b.za),2):b.s0+(b.s1-b.s0)*Math.pow(Math.max(0,(z-b.zm)/(b.zf-b.zm)),2);

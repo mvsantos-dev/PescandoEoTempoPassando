@@ -10,7 +10,7 @@ const CASCO=(()=>{
  // Por barco. Tudo aqui é ajuste do jogo, conferido contra barcos parecidos; o resto sai das medidas de B3.
  // cub: kg de casco vazio por m³ de comprimento x boca x pontal. tra: motor, tralha e carga (kg). sec: forma da seção (2 = em V, 6 = caixa)
  // alt: altura do peso dessa tralha. casa: área de lado, área de frente (m²) e altura da cabine. tz: onde a tralha vai, quando é pouca demais para nivelar o barco (a poita de pedra na proa da canoa)
- const FIS=[{cub:28,tra:40,alt:.24,sec:3.3,casa:[0,0,0]},{cub:24,tra:95,alt:.35,sec:3.7,casa:[.3,.3,1]},{cub:40,tra:700,alt:.3,sec:3.5,casa:[2.2,1.8,1.6]},{cub:85,tra:5e3,alt:-.2,sec:4,casa:[11,8,2.8]},{cub:125,tra:1.2e5,alt:-1.6,sec:8,casa:[82,60,8]},{cub:55,tra:15,tz:2.8,alt:.05,sec:3.6,casa:[0,0,0]}];
+ const FIS=[{cub:28,tra:40,alt:.24,sec:3.3,casa:[0,0,0]},{cub:24,tra:95,alt:.35,sec:3.7,casa:[.3,.3,1]},{cub:40,tra:700,alt:.3,sec:3.5,casa:[2.2,1.8,1.6]},{cub:85,tra:5e3,alt:-.2,sec:4,casa:[11,8,2.8]},{cub:125,tra:1.2e5,alt:-1.6,sec:8,casa:[82,60,8]},{cub:55,tra:15,tz:2.8,alt:.05,sec:3.8,casa:[0,0,0]}];
  const ZETA=[[.14,.2,.36],[.1,.2,.36],[.09,.2,.36],[.085,.2,.36],[.085,.2,.36],[.12,.2,.3]];   // amortecimento de balanço, arfagem e subida (fração do crítico)
  const LADO=.9,AFUNDA=.45;                                         // massa de água que anda junto de lado (fração do peso) e arrasto a mais por peso a mais
  const DEDENTRO=.5;                                                // casco fino embaixo, bancos e tralha: só metade do volume de dentro enche
