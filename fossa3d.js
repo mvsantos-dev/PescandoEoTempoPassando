@@ -2,10 +2,10 @@
 //   V.fatia(ms)    monta o que falta, uma peça por vez, e devolve V.pronto (0 a 1). V.solta() apaga tudo da placa. V.esquece() só larga: é para quando a placa se perdeu
 //   V.desenha(d,olhar,painel)   olhar {y,p} em radianos a partir da frente do barco e {pes:0|1}; painel {luz:0 a 1}. Desenha no canvas da placa; quem copia para a tela é fossa-tela.js
 //   V.malha(F,I,entradas,prog)  {v,vb,ib,n}: números de 32 bits e índice de 16. Sem entradas vale a do programa solido: p 3, n 3, c 4, e o quarto da cor é brilho próprio
-//   V.prog   os programas prontos, para FP.ctx.set. V.kit   contas e formas que os bichos também usam
+//   V.prog   os programas prontos, para FP.ctx.set. V.kit   contas e formas que os bichos também usam, e dois pedaços de shader: GL.sai (começa com a precisão) e GL.agua
 // Eixos do mundo lá fora: x direita, y cima, z para onde o barco apontava ao chegar. O barco fica em (0,0,0), e o mundo passa por ele. Nada passa de 140 m. Os olhos ficam OLHO metros acima do chão em que ele pousa.
 // Texturas só na unidade 7. Nenhum uniform leva o mesmo nome no vértice e no ponto: o do vértice começa com v_.
-// O que faz sentir a queda é o que passa perto do vidro: a neve e o cabo andam com d.neve (a velocidade de verdade, nunca a do relógio), a parede com d.z. Falta placa? FP.nivel corta lama, pontos e penas, nunca a neve perto do vidro nem o cabo.
+// O que faz sentir a queda é o que passa perto do vidro: a neve e o cabo andam com d.neve (a velocidade de verdade, nunca a do relógio), a parede com d.z. Falta placa? FP.nivel corta a poeira de longe (3) e depois a lama (4), nunca a neve perto do vidro nem o cabo.
 (()=>{if(typeof FOSSA=='undefined')return;
  const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k,mi3=(a,b,k)=>a.map((v,i)=>mix(v,b[i],k)),OLHO=1.2,FK=8,CINZA=[1,0,0,0,1,0,0,0,1],PI=Math.PI,T2=PI*2;
  // colunas: direita, cima e frente, como no jogo
@@ -373,5 +373,5 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   for(let i=0;i<n;i++){const g=G-.8+i*1.8/n+Math.sin(i*3.7)*.12,r=2+(i*53%7)/7*1.9,al=(.3+.95*la)*Math.min(1,la*2)*(.7+(i*29%5)*.09),alt=(1+(i*31%7)/7*1.3)*(.3+.7*f),lg=.15+.3*f,o=[Math.sin(g)*r,y0-.1,Math.cos(g)*r+.4],cor=tom(o,r).map(v=>Math.min(.95,v*1.35));let an=null;
    for(let k=0;k<=7;k++){const q=k/7,dx=(Math.sin(q*3.4+i*1.9+t*.07)*.2+Math.sin(q*7.5+i*2.3+t*.05)*.11)*q*(.5+.5*f)*alt,w=lg*(.5+1.5*q-.9*q*q),y=q*alt,a=al*Math.pow(1-q,1.2)*Math.min(1,q*5+.15),pt=c=>o.map((v,j)=>v+Cx[j]*(dx+c*w)+Cy[j]*y),n=[pt(-1),pt(0),pt(1),a,i*.31,i*.17+q*.34];
     if(an)for(const c of[0,2]){vv(an[c],cor,0,an[4]+(c-1)*.07,an[5]);vv(an[1],cor,an[3],an[4],an[5]);vv(n[1],cor,a,n[4],n[5]);vv(an[c],cor,0,an[4]+(c-1)*.07,an[5]);vv(n[1],cor,a,n[4],n[5]);vv(n[c],cor,0,n[4]+(c-1)*.07,n[5])}an=n}}}
- V.kit={sm,mix,giro,vezes,roda,vn,fb,grade,caixa,junta,tubo,ovo,corAgua,traca,OLHO,FORMA};
+ V.kit={sm,mix,giro,vezes,roda,vn,fb,grade,caixa,junta,tubo,ovo,corAgua,traca,OLHO,FORMA,GL:{sai:PIX,agua:AGUA}};
  FOSSA.V=V})();

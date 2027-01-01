@@ -416,7 +416,7 @@ Nosso, sem copiar nenhum. A ideia é o bicho: costas abauladas e lisas, corpo cu
 ## 4.2 Desenho, por dentro
 - **Bola** de 1,50 m por dentro, com parede de 90 mm [medidas de um barco real: [lido][triton]]. Ferro cor de creme gasto, parafuso à vista, um cobertor dobrado, um par de meias grossas.
 - **A tela.** A cabine é fixa: aro, painel e relógio **nunca se mexem**. É o ponto firme contra enjoo. Olhar em volta desloca só o que está lá fora, até 22 graus para os lados e 15 para cima e para baixo.
-- **O aro** ocupa um círculo de raio 0,74 da meia altura da tela, igual à prova `gra/fossa/prova/fundo.html` [jogo]. Oito parafusos. Vidro com um reflexo fraco do painel quando fora escurece.
+- **O aro** ocupa um círculo de raio 1,09 da meia altura da tela, com o console tapando a parte de baixo [jogo]. Na prova era 0,74; o alicerce já tinha aberto a janela. Na tela em pé ele encolhe até caber inteiro na largura. Oito parafusos. Vidro com um reflexo fraco do painel quando fora escurece, e a marca da mão depois que a pessoa limpa as gotas.
 - **Duas vigias, a mesma moldura.** `frente` e `pes` (câmera 65 graus para baixo). VIGIA troca com uma piscada escura de 0,4 s. A vista nunca troca sozinha.
 - **Pendurados:** a porca no barbante (alto, à esquerda), o bilhete do último peixe (ao lado do painel, à esquerda), o copinho (do lado de fora, canto de baixo à direita), a alavanca vermelha (à direita do painel).
 
@@ -560,12 +560,12 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 ## 6.1 O que a prova ensinou, e vale como regra
 1. **Cabine primeiro**, gravando profundidade. Só o buraco do vidro paga água, chão e lama: 30% menos no fundo.
 2. **Luz, névoa e cor no vértice.** O ponto só lê ruído, mistura e arredonda.
-3. **Arredondar a raiz do brilho em 30 degraus**, e não o brilho: no escuro os 34 iguais do jogo viram xadrez. Ponha isso numa função da fossa, `sai(cor)`, no lugar de `outc`.
+3. **Arredondar a raiz do brilho em 40 degraus**, e não o brilho (na prova eram 30): no escuro os 34 iguais do jogo viram xadrez. Ponha isso numa função da fossa, `sai(cor)`, no lugar de `outc`.
 4. Azul com piso de cinza: vermelho ao menos 16% do azul, verde ao menos 42%. Sem isso vira néon.
 5. Perda do farol por metro 0,13 / 0,05 / 0,03 [jogo]. A de verdade dava lama ciano, e nenhum relato descreve isso. Para a luz que vem de cima use a medida: 0,0168 por metro no azul de 450 nm, 0,0271 em 500, 0,350 no vermelho de 650 [lido][smith].
 6. Lama refeita 10 vezes por segundo, não 60.
 7. O brilho tem de **cair sempre** com a fundura. Confira a descida inteira, e não uma foto.
-8. Fumaça é fita que entorta. Disco alto vira gêiser.
+8. Fumaça é fita que entorta. Disco alto vira gêiser. A lama que o casco levanta fica rente ao chão: para baixo ela não cresce, senão aparece por dentro do vidro.
 9. `#ifdef` não: monte o texto em JavaScript. Uniform do vértice começa com `v_`.
 
 ## 6.2 Programas (nove, um por vez, desde a tela de entrada)
@@ -580,7 +580,7 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 | `pontos` | neve, camada, faíscas, luzes vivas (`gl.POINTS`) | neve, sim |
 | `feixe` | duas lâminas por lâmpada, raio de sol, clarão do chão | sim |
 | `lama` | fumaça, leite, torrão desmanchando | sim |
-| `painel` | retângulo com textura | sim |
+| `painel` | retângulo com textura: o painel e o bilhete numa chamada só, e de novo, fraco, no vidro | sim |
 
 - **Um texto só.** Tudo em GLSL do WebGL 1: o mesmo programa roda na imagem completa e na leve, e não há duas contas para manter iguais.
 - **Quando montar.** A tela de entrada liga um `requestAnimationFrame` próprio que chama `V.fatia(2)` até `V.pronto` chegar a 1 ou a tela fechar (aí, `V.solta()`). Sem isso o primeiro quadro do `navio` não teria o que mostrar. Primeiro `solido` e `painel`, depois `agua`, e o resto durante o `navio`.
@@ -602,9 +602,20 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 | Subida | água, luzes vivas, tona | 2.500 / 5.000 | 500 / 1.400 | 7 |
 | Convés do fim | mesa e um objeto por vez | 1.500 / 2.500 | 0 | 5 |
 
-**Neve:** os pontos da tabela saíram pequenos demais para dar queda. Ficaram 800 na TV e 2.200 no PC, em caixa de 11 a 14 m (pontos custam pouco).
+**Como ficou.** A tabela de cima é o plano; isto é o que foi feito e medido com a descida inteira desenhada a cada meio segundo.
 
-**Teto:** 7.500 triângulos e 12 chamadas na TV; 10.500 no PC. Tudo com índice de 16 bits. São metas; medido no alicerce, com a descida inteira: 6.832 e 13 chamadas na TV (beirada), 7.377 e 14 no PC. Na prova: 4.386 a 20 m, 1.541 a 600 m, 7.350 na beirada e 5.737 no fundo **[pesquisa]**.
+- **Neve em duas camadas.** A de perto, 900 pontos na TV e 2.000 no PC numa caixa de 7 m, cruza o vidro e dá a velocidade. A de longe, 420 e 1.300 numa caixa de 20 m, quase não anda, e é ela que dá o tamanho do vazio. Com o farol apagado abaixo de 700 m sobra só o que a luz da cabine alcança.
+- **Cabo:** faixa a cada 5 m, pelo e penugem de hidroide, e a ponta solta a 200 m. Anda com a mesma soma da neve.
+- **Parede:** um pedaço de 12 m que repete, com prateleiras de lama. **Beirada:** o chão e a dobra; quando a borda passa embaixo, o nariz baixa um pouco.
+- **Clarão:** nasce com 19 m de altura e cresce. É o que se vê antes do chão, pela vigia da frente.
+- **Convés do fim:** sem cabine, com mesa, caneca, guindaste, gente e o Tatuí atrás.
+
+| Pior caso | Triângulos | Chamadas | Memória de malha |
+|---|---|---|---|
+| Leve (411 × 231) | 6.728 (convés), 6.712 (beirada) | 12; beirada 13, `grilo` 14, `fica` 16 | 727 KB |
+| Completa (534 × 300) | 10.324 (beirada), 10.254 (parede) | as mesmas | 930 KB |
+
+**Teto:** 7.500 triângulos e 12 chamadas na TV; 10.500 no PC. Tudo com índice de 16 bits. Os triângulos e a memória cabem. As chamadas passam de 12 nas três cenas em que entram as coisas de `fossa-bichos.js`: o lugar sozinho gasta de 7 a 12 (beirada). O custo delas, mesmo assim, ficou longe do limite (seção 11.2).
 
 **Como parecer fundo**
 - **Nunca preto chapado.** O mínimo da água é (0,004 · 0,016 · 0,030). Ficam sempre o aro, os ponteiros do relógio e a neve mais perto. Preto inteiro só em `Apagar tudo`, porque a pessoa pediu, e por 20 s.
@@ -633,7 +644,7 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 
 - **Texturas só na unidade 7.** As outras são do mar, e trocar o que está preso nelas estraga a volta.
 - **Uma coisa por quadro.** `FOSSA.V.fatia(ms)` monta um programa ou uma malha por vez. O que é do fundo monta durante o `escuro`; o que é da tona é apagado a 300 m e montado de novo na subida.
-- **Cortes quando falta placa**, por `FP.nivel`, nesta ordem: lama (menos bolos), pontos, penas, grade do chão. Nunca a neve perto do vidro nem o cabo: são eles que fazem cair.
+- **Cortes quando falta placa**, por `FP.nivel`: a poeira de longe no nível 3 e a lama no 4. Nunca a neve perto do vidro nem o cabo: são eles que fazem cair. O corte de penas e da grade do chão não foi feito: a cena mais cara ficou perto de metade do quadro do jogo.
 
 ---
 
@@ -828,11 +839,13 @@ FOSSA.V={pronto /*0 a 1*/, prog:{agua,tona,solido,pontos,feixe,lama,cabine,paine
  tela() /*{W,H,ft,asp}*/, ret() /*onde o painel cai, em pontos*/, faisca(t) /*uma luz viva agora*/,
  malha(F,I,entradas,prog,solto) /*{v,vb,ib,n}: números de 32 bits, índice de 16. Sem entradas: p 3, n 3, c 4, e o quarto da cor é brilho próprio*/, apaga(malha), bytes(),
  solta() /*apaga tudo da placa*/, esquece() /*só larga: a placa se perdeu*/,
- kit:{sm,mix,giro,vezes,roda,vn,fb,grade,caixa,junta,tubo,corAgua,traca,OLHO,FORMA} /*contas e formas, também para os bichos*/}
+ kit:{sm,mix,giro,vezes,roda,vn,fb,grade,caixa,junta,tubo,ovo,corAgua,traca,OLHO,FORMA,GL:{sai,agua} /*os dois pedaços de shader: quem tem programa próprio usa estes, e não uma cópia*/} /*contas e formas, também para os bichos*/}
 // V chama FOSSA.B.desenha(d,U,pinta) depois do chão e antes do que é transparente.
 // Chama em todas as fases, também fora d'água: no gancho o copinho já está lá fora, e no convés do fim o Tatuí está atrás da mesa
 // U={C /*câmera*/,N /*o barco*/,ca /*cor da água ali*/,z,fk /*força do farol*/,wt,wh,wb}   colunas de C e N: direita, cima, frente
-// pinta(malha,{R,P,amb,gr,nado,nev,smb,con,bri}): R giro (9 números), P lugar em m a partir do barco, eixos do mundo; o resto pode faltar. nado [força,fase,ondas por m,z de onde começa a mexer]; nev perda por m; smb quanto a água tapa; con contraste do grão; bri brilho próprio
+// pinta(malha,{R,P,amb,gr,nado,nev,smb,con,bri}): R giro (9 números), P lugar em m a partir do barco, eixos do mundo; o resto pode faltar. nado [força,fase,ondas por m,z de onde começa a mexer]; nev perda por m; smb quanto a água tapa; con contraste do grão; bri brilho próprio; par textura própria: 1 lama, 2 pedra, 0 o resto
+// pontos: cx tamanho da caixa, an quanto ela andou (0 a 1), ct centro e raio, tp [tempo,tamanho,maior ponto,força da faixa], viv [parte acesa,ritmo] para luz de bicho, per de que distância a que distância o ponto aparece, amb cor
+// painel: ret e re2 onde caem o painel e o bilhete, vir espelho, kp brilhos, bor cor da moldura
 
 // ---------- fossa-bichos.js (pacote 3)
 FOSSA.B={fatia(ms) /*0 a 1*/, desenha(d,U,pinta), solta(), esquece(),
@@ -1259,3 +1272,15 @@ Pacote 1 inteiro e a primeira parte do 5, mais uma base crua da imagem, dos bich
 11. A tecla Esc não sai do mergulho, e fecha a tela de entrada.
 
 **Continua em aberto:** tudo o que é dos pacotes 2 a 5, o tato, o celular, o pagamento, a carreira, e a TV de verdade.
+
+## O que o pacote 2 mudou
+1. **A janela cresceu** e o console tapa a parte de baixo dela (4.2).
+2. **A água clareia mais devagar para cima** e o horizonte fica mais baixo: `agua(d)` e `sai(cor)` mudaram. Quem tem programa próprio pega os dois em `V.kit.GL`.
+3. **O azul do alto do quadro cai sempre** de 20 a 800 m. Na primeira medida subia dos 20 aos 45 m; agora o nariz chega à altura dele, 23 graus, aos 19 m, e não aos 45.
+4. **A lama fica rente ao chão**, e a fumaça do pouso não sobe no vidro.
+5. **No estalo**, pó do teto cai na frente do vidro, menos quando a falha é só da voz.
+6. **A luz viva da subida** são 300 pontos, cada um no seu tempo, e um colar comprido. Substitui as três levas do item 8 de cima.
+
+**Conferido na placa simulada deste computador, e não na TV:** emulador de 16 bits em 12 cenas, diferença média de 0,00 a 0,28 em 255; o custo de cada cena na imagem leve foi de 25% a 53% do quadro do jogo (`cade` antes do chão 33%, chão com lama 45%); na placa não sobra nada depois de cinco descidas. A memória do navegador subiu 0,4 MB nas cinco primeiras, 0,1 MB nas cinco seguintes e parou na décima quinta: a meta de 50 KB (11.2) não vale para as primeiras, só depois que assenta.
+
+**Continua em aberto na imagem:** a TV de verdade, e as chamadas acima de 12 em três cenas.
