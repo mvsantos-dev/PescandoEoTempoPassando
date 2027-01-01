@@ -114,7 +114,7 @@ const SONDA=(()=>{
  // ---------- Save e preço ----------
  function conserta(s,o){const v=o&&o.sn!==undefined?INTEIRO(o.sn,SONARES.length):-1;s.sn=v>0?v:s.gear.sonar?3:0;if(s.sn)s.gear.sonar=1;
   const p=s.son&&INTEIRO(s.son.p,TELAS.length);if(s.son)s.son.p=p>0?p:0;
-  const f=s.fnd&&typeof s.fnd=='object'&&!Array.isArray(s.fnd)?s.fnd:{};s.fnd=Object.fromEntries(Object.entries(f).filter(([k,t])=>k.includes('/')&&k.length<40&&typeof t=='string'&&t.length==LETRAS&&/^[0-9a-f]+$/.test(t)).slice(-PEDACOS));return s}
+  const f=s.fnd&&typeof s.fnd=='object'&&!Array.isArray(s.fnd)?s.fnd:{};s.fnd=Object.fromEntries(Object.entries(f).filter(([k,t])=>k.includes('/')&&k.length<40&&typeof t=='string'&&t.length==LETRAS).slice(-PEDACOS));return s}
  // o velho vale metade na troca
  const preco=(n,tem=0)=>SONARES[n].cost-(tem?SONARES[tem].cost/2:0);
 
