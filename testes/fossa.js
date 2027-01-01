@@ -49,7 +49,7 @@ const perto=(a,b,e)=>Math.abs(a-b)<=e;
 {const obs=[[1219,2.11],[3810,1.80],[7071,1.44],[8230,1.29],[9754,1.03]];let pior=0;const d=FOSSA.novo(1,{z:700});d.tq=1;const l=[];
  for(const[z,v]of obs){const x=FOSSA.novo(1,{z});for(let i=0;i<60;i++){x.z=z;x.ps=10;x.alvo=null;FOSSA.passo(x,DT,{agir:0,a:0,chama:0,farol:0,vigia:0});}let u=x.v;l.push(u.toFixed(2));pior=Math.max(pior,Math.abs(u/v-1))}ok('1 velocidade contra a medida de 2012',pior<=.05,l.join(' ')+' m/s, pior erro '+(pior*100).toFixed(1)+'%')}
 // 2 e 3
-{let t=0,z=[],para=0,d0;const r=joga({modo:'inteiro',jog:'rapido',semente:5,lim:200,cada(d){if(d.f=='queda1'&&d.k==2){t+=DT;for(const q of[10,20,30])if(t>=q&&t-DT<q)z.push(d.z)}if(d.f=='agua'&&d.k==1&&!para)para=d.z;d0=d}});
+{let t=0,z=[],para=0,z1=0,d0;const r=joga({modo:'inteiro',jog:'rapido',semente:5,lim:200,cada(d){if(d.f=='queda1'&&d.k==2){t+=DT;if(t<DT*1.5)z1=d.z-4;for(const q of[10,20,30])if(t>=q&&t-DT<q)z.push(d.z-z1)}/* o cabo larga em qualquer altura da onda: conta-se dali */if(d.f=='agua'&&d.k==1&&!para)para=d.z;d0=d}});
  ok('2 queda1 aos 10, 20 e 30 s',z.length==3&&[15.4,31.9,48.8].every((q,i)=>Math.abs(z[i]/q-1)<=.05),z.map(x=>x.toFixed(1)).join(' ')+' m');
  const d=FOSSA.novo(3,{fase:'agua'});let zz=0,t2=0;while(!(d.f=='agua'&&d.k==1)&&t2<100){FOSSA.passo(d,DT,{agir:0,a:0});t2+=DT}zz=d.z;for(let i=0;i<120*10;i++)FOSSA.passo(d,DT,{agir:0,a:0});ok('3 parada na água fria',para>=115&&para<=132&&Math.abs(d.z-zz)<.5,para.toFixed(1)+' m, e anda '+(d.z-zz).toFixed(2)+' m em 10 s')}
 // 4 e 5
@@ -85,7 +85,7 @@ for(const modo of['inteiro','curto','calmo'])for(const jog of['segura','larga','
 {let r=joga({modo:'inteiro',jog:'nada',semente:4});const ic=r.d.f=='boia'&&r.d.fim=='voltou'&&r.d.saiu<0;
  ok('7 '+tudo.length+' descidas em três modos e três jogadores',!ruim.length&&ic,ruim.length?ruim.length+' ruins: '+ruim.slice(0,6).join(' | '):'todas acabam; quem só mandou soltar sobe pelo navio; quem não tocou em nada é içado aos '+mm(r.T))}
 // 8
-{const l=[],P={inteiro:[832,28],curto:[661,29]};let b=true;for(const modo of['inteiro','curto']){const v=[];for(let s=0;s<6;s++)v.push(joga({modo,jog:'rapido',semente:s*17+1}).T);const a=Math.min(...v),c=Math.max(...v),[m,e]=P[modo];if(a<m-e||c>m+e)b=false;l.push(modo+' '+mm(a)+' a '+mm(c)+' (meta '+mm(m)+' ± '+e+' s)')}ok('8 duração de quem não espera',b,l.join('; '))}
+{const l=[],P={inteiro:[750,28],curto:[653,29]};let b=true;for(const modo of['inteiro','curto']){const v=[];for(let s=0;s<6;s++)v.push(joga({modo,jog:'rapido',semente:s*17+1}).T);const a=Math.min(...v),c=Math.max(...v),[m,e]=P[modo];if(a<m-e||c>m+e)b=false;l.push(modo+' '+mm(a)+' a '+mm(c)+' (meta '+mm(m)+' ± '+e+' s)')}ok('8 duração de quem não espera',b,l.join('; '))}
 {const r=['inteiro','curto','calmo'].flatMap(modo=>[1,2,3].map(s=>joga({modo,jog:'rapido',semente:s}))),p=r.reduce((a,x)=>x.seco>a.seco?x:a),c=Math.max(...r.map(x=>x.secoCade));ok('9 trecho sem novidade',p.seco<=60&&c<=45,'maior '+p.seco.toFixed(0)+' s ('+p.secoEm+'); no cade '+c.toFixed(0)+' s');
  const f=r.map(x=>x.rel.grilo/3600),v=r.map(x=>(x.rel.conves-x.rel.subida)/60),a=x=>Math.min(...x).toFixed(2)+' a '+Math.max(...x).toFixed(2);ok('10 relógio do painel',f.every(x=>x>=2.25&&x<=2.5834)&&v.every(x=>x>=65&&x<=75),'fundo em '+a(f)+' h, volta em '+a(v)+' min')}
 ok('11 nenhuma resposta antes da conta do som',!cedo&&respostas>tudo.length*8,respostas+' respostas, '+cedo+' cedo'+(cedo?': '+cedos.slice(0,8).join(' | '):''));
@@ -114,10 +114,10 @@ function premiado(d){const{ECON:E,FOSSA:F}=economia();E.agora=()=>100;return F.p
 ok('19 a velocidade não vai e volta',!invs,invs+' vezes');
 ok('20 o último peixe, e nada vivo no silêncio',!vidaMa.length&&maisFundo>8100&&maisFundo<=8179&&menosG>=2,'visto em todas, o mais fundo a '+maisFundo.toFixed(0)+' m; pelo menos '+menosG+' passagens maiores que a luz por descida'+(vidaMa.length?': '+[...new Set(vidaMa)].slice(0,5).join(' | '):''));
 // 21. quem mora no escuro muda de uma descida para a outra
-{const b=[];let novos=0,n=0;const junto=new Set();for(let s=0;s<120;s++){const a=FOSSA.novo(s,{}),v={};for(const k of[...a.vida,a.encontro])v[k]=1;junto.add(a.vida.join());if(a.vida.length<Object.keys(FOSSA.VAGA).length)b.push(s+' vazia na primeira');
-  const c=FOSSA.novo(s+500,{segunda:1,ultimo:a.encontro,b:v}),x=c.vida.filter(k=>!v[k]).length;novos+=x;n++;if(!x)b.push(s+' repetida na segunda');
+{const b=[];let novos=0,n=0;const junto=new Set(),volta=new Set(),prim=FOSSA.ESCURO.inteiro.filter(o=>FOSSA.VAGA[o.cena]).length;for(let s=0;s<120;s++){const a=FOSSA.novo(s,{}),v={};for(const k of[...a.vida,a.encontro])v[k]=1;junto.add(a.vida.join());if(a.vida.length<prim)b.push(s+' vazia na primeira');
+  const c=FOSSA.novo(s+500,{segunda:1,ultimo:a.encontro,b:v}),x=c.vida.filter(k=>!v[k]).length;volta.add(c.vida.join());novos+=x;n++;if(!x)b.push(s+' repetida na segunda');
   for(const m of[{},{segunda:1}]){const g=FOSSA.novo(s,{...m,bl:1});if(g.vida.some(k=>FOSSA.GRANDE[k]))b.push(s+' bicho grande de perto')}}
- ok('21 a segunda descida traz outros',!b.length&&junto.size>=4,junto.size+' combinações na primeira; na segunda, '+(novos/n).toFixed(1)+' bichos que a pessoa não tinha visto'+(b.length?': '+b.slice(0,5).join(' | '):''))}
+ ok('21 a segunda descida traz outros',!b.length&&junto.size>=2&&volta.size>=4,junto.size+' combinações na primeira e '+volta.size+' na segunda, com '+(novos/n).toFixed(1)+' bichos que a pessoa não tinha visto'+(b.length?': '+b.slice(0,5).join(' | '):''))}
 // 22. o teto de duração do pedido vale também para quem volta, e para cada encontro
 {const l=[];let b=true;for(const[modo,m]of[['inteiro',860],['curto',690]]){let p=0;for(const e of['cachalote','sifonoforo','atolla'])for(const seg of[0,1])p=Math.max(p,joga({modo,jog:'rapido',semente:9,encontro:e,segunda:seg,dt:DG}).T);if(p>m)b=false;l.push(modo+' '+mm(p)+' (teto '+mm(m)+')')}ok('22 teto de duração com qualquer encontro',b,l.join('; '))}
 console.log((mal?mal+' com erro':'tudo certo')+', '+((Date.now()-T00)/1000).toFixed(1)+' s');process.exit(mal?1:0);

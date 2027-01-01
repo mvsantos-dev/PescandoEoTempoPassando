@@ -36,30 +36,32 @@ const FOSSA=(()=>{
  function fisica(d,dt){const D=dt*d.ritmo,w=sobra(d)*GR,k=d.v<0?KS:K;let f=0,r=2*k*Math.abs(d.v);
   if(d.alvo!==null){const m=d.fm||FM,q=(d.alvo-d.v)*9000-w+K*d.alvo*Math.abs(d.alvo);f=cl(q,-m,m);if(q==f)r+=9000;d.motor=Math.max(d.motor,Math.abs(f)/FM)}
   d.v+=(w+f-k*d.v*Math.abs(d.v))/M*D/(1+r/M*D);d.z+=d.v*D;
-  // a água diante do vidro: na velocidade de verdade; com o relógio correndo ela corre também, até 9 vezes (ajuste do jogo), senão o número voa e a neve boia. Nunca com o cabo à vista
-  const c=(calmo(d)?3:8)*(1-Math.exp(-Math.max(0,d.ritmo-1)/14))*sua(cl((d.z-230)/60,0,1)),e=Math.min(1,d.ritmo);d.vv+=(d.v*(1+c)*e-d.vv)*Math.min(1,dt*6);d.neve+=(c>.01||e<1?d.vv:d.v)*dt}
+  // a água diante do vidro: na velocidade de verdade; com o relógio correndo ela corre também, até 12 vezes, e acompanha o ponteiro: ganha velocidade, passa e freia (ajuste do jogo). Senão o número voa e a neve boia. Nunca com o cabo à vista
+  const c=(calmo(d)?3:11)*Math.pow(cl((d.ritmo-1)/300,0,1),.42)*sua(cl((d.z-230)/60,0,1)),e=Math.min(1,d.ritmo);d.vv+=(d.v*(1+c)*e-d.vv)*Math.min(1,dt*6);d.neve+=(c>.01||e<1?d.vv:d.v)*dt}
 
  // ---------- Fases ----------
  // seg é a duração de quem não espera. Calmo é a lista inteira, com menos peso
  const lis=s=>s.split(' ').map(x=>{const[id,seg]=x.split(':');return{id,seg:+seg}});
- const FASES={inteiro:lis('navio:43 gancho:33 boia:19 queda1:54 agua:27 queda2:47 penumbra:57 escuro:108 estalo:44 freia:26 beirada:50 parede:31 cade:48 grilo:58 fica:52 peso:12 subida:66 conves:42'),
-  curto:lis('navio:30 gancho:29 boia:13 queda1:48 agua:20 queda2:45 penumbra:43 escuro:78 estalo:38 freia:20 beirada:40 parede:25 cade:40 grilo:46 fica:45 peso:12 subida:48 conves:30')};FASES.calmo=FASES.inteiro.map(f=>({...f}));
+ const FASES={inteiro:lis('navio:28 gancho:21 boia:9 queda1:50 agua:25 queda2:47 penumbra:50 escuro:118 estalo:44 freia:26 beirada:44 parede:28 cade:48 grilo:50 fica:49 peso:12 subida:66 conves:42'),
+  curto:lis('navio:27 gancho:19 boia:8 queda1:48 agua:20 queda2:45 penumbra:43 escuro:92 estalo:38 freia:20 beirada:38 parede:24 cade:40 grilo:42 fica:45 peso:12 subida:48 conves:30')};FASES.calmo=FASES.inteiro.map(f=>({...f}));
  // Trechos dentro de uma fase. z: a fundura em que o trecho acaba. seg: quanto dura. cena: o que há nele.
  // Nas cenas de PARA o relógio anda no passo normal, e o z ali é só onde ela começa; nas outras o relógio corre até chegar a z no tempo certo
  const PARA={encontro:1,sifonoforo:1,pergunta:1,pergunta2:1,meio:1,clarao:1,tubarao:1,fantasma:1,vibora:1,magna:1,dumbo:1,galinha:1,peixe:1};
  // Quem mora no escuro (plano, 3.3). Cada vaga é um trecho de ESCURO, e estes são os bichos que podem estar nela, cada um na sua fundura. '' é a vaga vazia, que só a segunda descida pode ter
  const VAGA={clarao:{clarao:806,'':0},tubarao:{tubarao:1301,fantasma:1640,vibora:1420},magna:{magna:4790},dumbo:{dumbo:6420,galinha:5610}},GRANDE={clarao:1,tubarao:1},VOLTA={vibora:1};// VOLTA: só para quem já desceu uma vez, na descida inteira e sem a água-viva de coroa no encontro. Nos outros casos sobram poucas vagas, e elas são dos grandes
- // Enquanto o bicho está no vidro o relógio anda mais devagar que a tela, e a água, a neve e o barco vão junto: é o segundo que estica quando alguma coisa aparece. Sem isso, a 2 m/s, um bicho de um palmo dura um segundo. Ajuste do jogo
- const LENTO={tubarao:.5,fantasma:.8,vibora:.4,magna:.7,dumbo:.36,galinha:.36,pergunta:.5,encontro:.5},estica=(d,o,a=.4)=>{const k=LENTO[o.cena];d.quer=1-(1-k)*sua(cl((d.tr-a)/1.2,0,1))*sua(cl((o.seg-d.tr)/1.2,0,1))};
+ // Enquanto o bicho pequeno está no vidro o relógio anda mais devagar que a tela, e a água, a neve e o barco vão junto: é o segundo que estica quando alguma coisa aparece. Sem isso, a 2 m/s, um bicho de um palmo dura um segundo. Ajuste do jogo. Para os grandes quem segura são os motores (ronda)
+ const LENTO={vibora:.4,dumbo:.36,galinha:.36,encontro:.5},estica=(d,o,a=.4)=>{const k=LENTO[o.cena];d.quer=1-(1-k)*sua(cl((d.tr-a)/1.2,0,1))*sua(cl((o.seg-d.tr)/1.2,0,1))};
  const tre=s=>s.split(' ').map(x=>{const[cena,z,seg]=x.split(':');return{z:+z,seg:+seg,cena}});
- const PENUMBRA={inteiro:tre('azul:480:20 camada:520:10 encontro:520:20 azul:600:6'),curto:tre('azul:480:11 camada:520:7 encontro:520:20 azul:600:5')};
- // de 600 a 1.200 m ninguém acendeu o farol ainda: só as faíscas, e quem faz luz ali. 'peixe' é onde o número do painel passa pelo do bilhete: dali para baixo não há mais peixe nenhum
- const ESCURO={inteiro:tre('corre:806:4 clarao:806:8 corre:1172:4 sifonoforo:1172:10 corre:1301:3 tubarao:1301:8 gotas:3445:9 pergunta:3445:9 corre:4790:4 magna:4790:10 corre:5372:3 meio:5372:22 corre:6420:4 dumbo:6420:8 corre:8170:5 peixe:8170:15 corre:8932:5 pergunta2:8932:14 corre:9399:3'),
-  curto:tre('corre:1301:6 tubarao:1301:8 gotas:3445:7 pergunta:3445:9 corre:4790:3 magna:4790:9 corre:5372:3 meio:5372:22 corre:8170:5 peixe:8170:14 corre:8932:3 pergunta2:8932:14 corre:9399:2')};
+ const PENUMBRA={inteiro:tre('azul:480:13 camada:520:10 encontro:520:20 azul:600:6'),curto:tre('azul:480:11 camada:520:7 encontro:520:20 azul:600:5')};
+ // de 600 a 1.200 m ninguém acendeu o farol ainda: só as faíscas, e quem faz luz ali. 'peixe' é onde o número do painel passa pelo do bilhete: dali para baixo não há mais peixe nenhum.
+ // Poucos bichos e bastante tempo com cada um: quem passa depressa não assusta nem fica na memória. Os outros esperam a segunda descida (MAIS: o trecho entra antes do que está escrito na chave)
+ const ESCURO={inteiro:tre('corre:806:4 clarao:806:9 corre:1301:5 tubarao:1301:20 gotas:3445:9 corre:4790:5 magna:4790:17 corre:5372:4 meio:5372:16 corre:8165:7 peixe:8165:16 corre:8932:5 pergunta2:8932:14 corre:9399:4'),
+  curto:tre('corre:1301:6 tubarao:1301:17 gotas:3445:7 corre:4790:4 magna:4790:14 corre:5372:3 meio:5372:16 corre:8165:5 peixe:8165:14 corre:8932:4 pergunta2:8932:14 corre:9399:3')};
+ const MAIS={tubarao:tre('corre:1172:4 sifonoforo:1172:10'),peixe:tre('corre:6420:4 dumbo:6420:9')};
  const SUBIDA={inteiro:tre('corre:0:5 grilo:0:11 vazio:3300:7 luzes:600:18 azul:16:10 tona:0:15'),curto:tre('corre:0:3 grilo:0:11 vazio:3300:4 luzes:600:10 azul:16:6 tona:0:11')};
  for(const o of[PENUMBRA,ESCURO,SUBIDA])o.calmo=o.inteiro;
  // medidas que mudam do inteiro para o curto: tempo até parar na água fria, metros até a beirada, metros de parede, onde o "cadê" começa, metros até o Grilo, metros de passeio, onde está o xenofióforo (e onde, para quem perdeu um motor e não anda), e a folga do último trecho do patamar
- const MED={inteiro:{agua:14,borda:30,parede:28,cade:10890,grilo:26,passeio:11,xeno:14.6,perto:5.4,freia:[10410,5,10598,5]},curto:{agua:10.5,borda:20,parede:20,cade:10894,grilo:17,passeio:7,xeno:10.6,perto:5.4,freia:[10410,4,10601,4]}};MED.calmo=MED.inteiro;
+ const MED={inteiro:{agua:12.5,borda:23,parede:22,cade:10890,grilo:19,passeio:8,xeno:11.6,perto:5.4,freia:[10410,5,10598,5]},curto:{agua:10.5,borda:18,parede:18,cade:10894,grilo:15,passeio:7,xeno:10.6,perto:5.4,freia:[10410,4,10601,4]}};MED.calmo=MED.inteiro;
 
  // ---------- Falas ----------
  // O número é o da tabela 2.5 do plano. 39 a 42 são as que lá não têm número. 42 fica no lugar da 34 para quem já trouxe o Grilo uma vez
@@ -126,7 +128,7 @@ const FOSSA=(()=>{
  //   fundo: 'roca' 'escorrega' 'motor-para' 'bota' 'grilo-solto' 'pote' 'apaga' 'luz-volta' | volta: 'grilo-passa' 'musica' 'fita' 'fim'
  // op: modo 'inteiro', 'curto' ou 'calmo'. hora: a hora do mundo em que se entra, de 0 a 24. salvo: já trouxe o Grilo uma vez. prova: sessão à parte. z ou fase: começa ali (fase aceita também uma cena do escuro: 'meio', 'pergunta', 'peixe'...; o nome de um bicho de VAGA o põe no lugar dele). segunda: já desceu antes. ultimo: o encontro da vez passada. b: {bicho:1}, os que a pessoa já viu: a segunda descida procura mostrar os outros. bl: 1 se ela pediu bichos grandes longe
  function novo(semente,op={}){const modo=FASES[op.modo]?op.modo:'inteiro';
-  const d={f:'navio',i:0,t:0,ta:0,T:0,z:0,v:0,neve:0,h:L.lado,rel:0,ritmo:1,chao:null,tq:0,ps:10,arr:1,farol:0,vigia:'frente',olhos:0,subindo:0,lama:0,tranco:0,porca:0,som:[],fala:null,parede:0,borda:MED[modo].borda,
+  const d={f:'navio',i:0,t:0,ta:0,T:0,z:0,v:0,neve:0,h:L.lado,rel:0,ritmo:1,chao:null,tq:0,ps:10,arr:1,farol:0,vigia:'frente',olhos:0,subindo:0,lama:0,tranco:0,porca:0,lus:1,rele:1,teima:0,som:[],fala:null,parede:0,borda:MED[modo].borda,
    grilo:{x:0,z:MED[modo].grilo,y:0,alto:0,solto:0,vem:0},fio:{perto:0,roca:0,preso:0,lado:1},encontro:'cachalote',vida:[],visto:{},mz:0,pote:0,alvo:null,modo,prova:op.prova?1:0,semente:semente>>>0,segunda:op.segunda?1:0,falha:'',fim:'',
    mira:0,vv:0,osc:0,so:0,sv:0,pisca:0,turvo:0,estalou:0,hora0:num(op.hora)?op.hora*3600:HORA,
    cena:'',onda:0,bal:0,tampa:0,gira:0,hv:0,motor:0,escuta:0,apagado:0,suja:0,camarao:0,motorE:1,pingo:0,limpo:0,copo:0,seta:null,lz:{n:0,g:0},seguro:0,px:0,pz:0,mesa:null,saiu:-1,deg:L.deg,
@@ -138,9 +140,10 @@ const FOSSA=(()=>{
   d.L={penumbra:PENUMBRA[modo].map(o=>({...o})),escuro:ESCURO[modo].map(o=>({...o})),freia:null,subida:null};
   {const[a,b,c,e]=MED[modo].freia;d.L.freia=[{cena:'corre',z:a,seg:b},{cena:'chega',z:c,seg:e}]}
   const E=d.L.escuro;
+  if(d.segunda&&modo!='curto')for(const k in MAIS){const i=E.findIndex(o=>o.cena==k);if(i>0)E.splice(i-1,0,...MAIS[k].map(o=>({...o})))}
   // quem está em cada vaga. Na primeira descida nenhuma fica vazia; nas outras, primeiro os que a pessoa ainda não viu
   for(const v in VAGA){const i=E.findIndex(o=>o.cena==v),r=sorte(d);if(i<0)continue;let l=Object.keys(VAGA[v]).filter(x=>!op.bl||!GRANDE[x]);if(!d.segunda||modo=='curto'||d.encontro=='atolla')l=l.filter(x=>!VOLTA[x]);if(!d.segunda)l=l.filter((x,_,a)=>x||a.length<2);else{const n=l.filter(x=>x&&!(op.b&&op.b[x]));if(op.b&&n.length)l=n}
-   const c=op.fase in VAGA[v]&&op.fase?op.fase:l[r*l.length|0]||'';if(c){E[i].cena=c;E[i].z=E[i-1].z=VAGA[v][c];d.vida.push(c)}else{E[i+1].seg+=3;E.splice(i-1,2)}}
+   const c=op.fase in VAGA[v]&&op.fase?op.fase:l[r*l.length|0]||'';if(c){E[i].cena=c;E[i].z=E[i-1].z=VAGA[v][c];if(c=='vibora')E[i].seg=9;d.vida.push(c)}else{E[i+1].seg+=3;E.splice(i-1,2)}}
   {const i=E.findIndex(o=>o.cena=='sifonoforo');if(i>0&&d.encontro=='sifonoforo'){E[i+1].seg+=3;E.splice(i-1,2)}
    // a água-viva de coroa só foi vista ali perto de 1.000 m: o encontro desce para lá
    if(d.encontro=='atolla'){const P=d.L.penumbra,j=P.findIndex(o=>o.cena=='encontro');P.splice(j,1);P[j].seg+=6;if(i>0){E[i]={cena:'encontro',z:990,seg:9};E[i-1].z=990}else E.splice(0,0,{cena:'corre',z:990,seg:5},{cena:'encontro',z:990,seg:9})}}
@@ -166,9 +169,9 @@ const FOSSA=(()=>{
  // ---------- Passagem de fase e de trecho ----------
  function vai(d,f){d.f=f;d.i=onde(f);d.t=0;d.ta=-1e-9;d.k=0;d.j=0;d.tr=0;d.tra=-1e-9;d.cena='';d.sem=0;d.parado=0;d.aux=0;d.alvo=null;d.fm=0;ev(d,'fase:'+f);if(d.L[f])abre(d,d.L[f]);if(F[f].ini)F[f].ini(d)}
  function prox(d){vai(d,FASES.inteiro[d.i+1].id)}
- function abre(d,l){const o=l[d.j];if(!o)return;d.cena=o.cena;d.tr=0;d.tra=-1e-9;d.k=0;d.z1=d.z;if(o.cena=='encontro'){ev(d,'encontro:'+d.encontro);viu(d,d.encontro)}else if(o.cena=='pergunta'&&d.encontro!='atolla'&&!d.segunda)ev(d,'encontro:atolla');else if(o.cena=='sifonoforo'){ev(d,'encontro:sifonoforo');viu(d,'sifonoforo')}else if(o.cena=='camada')viu(d,'camada');else if(o.cena=='peixe'||d.vida.includes(o.cena))ev(d,'encontro:'+(o.cena=='peixe'?'caracol':o.cena))}
+ function abre(d,l){const o=l[d.j];if(!o)return;d.cena=o.cena;d.tr=0;d.tra=-1e-9;d.k=0;d.z1=d.z;if(o.cena=='encontro'){ev(d,'encontro:'+d.encontro);viu(d,d.encontro)}else if(o.cena=='sifonoforo'){ev(d,'encontro:sifonoforo');viu(d,'sifonoforo')}else if(o.cena=='camada')viu(d,'camada');else if(o.cena=='peixe'||d.vida.includes(o.cena))ev(d,'encontro:'+(o.cena=='peixe'?'caracol':o.cena))}
  // o relógio corre até z, chegando lá em seg segundos de tela: sai devagar, corre e freia. Com som viajando ele espera. Devolve verdadeiro ao chegar
- function corre(d,dt,z,seg,sente=1){const r=(z-d.z)*sente;if(r<=.4)return true;const s=cl(d.tr/seg,0,.985),w=6*s/(seg*(1-s)*(1+2*s));if(d.tr>seg*.985)d.quer=Math.max(1,r/(.25*Math.max(.3,Math.abs(d.v))));else d.quer=Math.max(1,r*w/Math.max(.3,Math.abs(d.v)));d.quer=Math.min(d.quer,900);return false}
+ function corre(d,dt,z,seg,sente=1){const r=(z-d.z)*sente;if(r<=.4)return true;const s=cl(d.tr/seg,0,.985),w=6*s/(seg*(1-s)*(1+2*s));if(d.tr>seg*.985)d.quer=Math.max(1,r/(.25*Math.max(.3,Math.abs(d.v))));else d.quer=Math.max(1,r*w/Math.max(.3,Math.abs(d.v)));d.quer=Math.min(d.quer,900,Math.max(1,r*11/Math.max(.3,Math.abs(d.v))));return false}
  // anda pelos trechos da fase. Devolve verdadeiro quando acabam
  function trechos(d,dt,l){const o=l[d.j];if(!o)return true;
   // o relógio leva meio segundo para frear. Até lá a cena não começa, senão o barco anda 2 ou 3 m na frente do bicho e ele já entra indo embora
@@ -179,41 +182,42 @@ const FOSSA=(()=>{
   const C=CENA[o.cena];let fim;if(PARA[o.cena])fim=C?C(d,dt,o):d.tr>=o.seg;else{if(C)C(d,dt,o);fim=corre(d,dt,o.z,o.seg)}
   if(fim){d.j++;if(!l[d.j])return true;abre(d,l)}return false}
  const passante=t=>(d,dt,o)=>{if(passaT(d,t))viu(d,o.cena);estica(d,o);return d.tr>=o.seg};
+ // bicho grande: os motores seguram o barco, e ele tem tempo de mostrar um pedaço, sumir, voltar mais perto e encostar. f: em que parte da cena ele toca o casco. A força dos motores e o toque são ajuste do jogo
+ const ronda=(t,f,n)=>(d,dt,o)=>{const u=d.tr/o.seg;if(passaT(d,t))viu(d,o.cena);if(passaT(d,f*o.seg)){ev(d,n);if(n=='encosta')tranco(d,.3,2.5,.35)}if(d.tr>.15&&u<.87){d.alvo=.28;d.fm=5200}else{d.alvo=null;d.fm=0}return u>=1};
  const CENA={
   encontro(d,dt,o){if(d.encontro=='cachalote')clique(d,dt);if(d.encontro=='atolla')estica(d,o);return d.tr>=o.seg},
   // dois clarões ao longe, um mais perto que o outro, e no terceiro ela passa. Só vale como vista aí
   clarao(d,dt,o){if(passaT(d,5.6))viu(d,'clarao');return d.tr>=o.seg},
-  tubarao:passante(2.6),fantasma:passante(2.4),magna:passante(3),dumbo:passante(2.4),galinha:passante(2.4),vibora:passante(2.6),
+  tubarao:ronda(3,.735,'encosta'),fantasma:ronda(3,.52,'vulto'),magna:ronda(9.5,.22,'fio-vidro'),dumbo:passante(2.4),galinha:passante(2.4),vibora:passante(2.6),
   // Aos 8.173 m os motores ligam sozinhos e quase param o barco: é a fundura escrita no bilhete. O peixe chega devagar ao vidro, e então os motores desligam. Ele fica, e o barco não. A força é ajuste do jogo; o peixe nunca passa dos 17 cm/s que mediram num parente dele
   peixe(d,dt,o){const s=o.seg-15;if(d.tr<11+s){d.alvo=.15;d.fm=4700}else if(d.tra<11+s){d.alvo=null;d.fm=0}if(passaT(d,6))viu(d,'caracol');if(passaT(d,13+s))ev(d,'casco');return d.tr>=o.seg},
   camada(d,dt){if(passaT(d,3))viu(d,'machado');if(d.encontro=='cachalote')clique(d,dt)},
   gotas(d,dt,o){for(const t of[1.2,2.9,4.6])if(passaT(d,t)){ev(d,'gota');d.pingo=Math.min(1,d.pingo+.35)}
    if(d.k==0&&d.tr>1.4&&d.tocou){d.k=1;resp(d,14);d.tocou=0}else if(d.k==1&&(d.dito[14]||d.falha=='voz')&&d.tocou){d.k=2;d.limpo=1;ev(d,'limpou');d.tocou=0}},
-  // enquanto a Nair espera, uma água-viva de coroa passa no vidro, se ainda não foi ela o encontro
-  pergunta(d,dt,o){if(!d.segunda&&d.encontro!='atolla'){if(passaT(d,5))viu(d,'atolla');estica(d,o)}return pergunta(d,o,41)},pergunta2(d,dt,o){if(passaT(d,6))ev(d,'casco');return pergunta(d,o,15)},
+  pergunta2(d,dt,o){if(passaT(d,6))ev(d,'casco');return pergunta(d,o,15)},
   // o meio do caminho: chama (ou o barco chama sozinho), os dois respondem juntos, e ele avisa o navio sem apertar nada
-  meio(d,dt,o){if(d.k==0){if(d.chamou)d.k=1;else if(d.tr>6&&!d.som.length){chama(d);d.k=1}}
+  meio(d,dt,o){if(d.k==0){if(d.chamou)d.k=1;else if(d.tr>3.5&&!d.som.length){chama(d);d.k=1}}
    else if(d.k==1){if(!d.som.some(s=>s.q!='fala')){d.k=2;ev(d,'avisa');resp(d,16)}}
-   return d.k==2&&!d.som.length&&!d.fala&&!d.fila.length&&d.tr>=Math.min(o.seg,12)&&(d.aux+=dt)>.8},
+   return d.k==2&&!d.som.length&&!d.fala&&!d.fila.length&&d.tr>=Math.min(o.seg,10)&&(d.aux+=dt)>.8},
   corre(d){sozinho(d)},azul(d){if(d.f=='penumbra'&&d.encontro=='cachalote'&&d.z>565)return}};
  const clique=(d,dt)=>{if(d.z<480||d.z>562)return;if((d.ping-=dt)<=0){d.ping=.9;ev(d,'clique')}};
  function pergunta(d,o,r){if(passaT(d,.3))diz(d,13);if(d.k==0){if(d.tr>1.1&&d.tocou){d.k=1;d.calado=0;resp(d,r);d.tocou=0}else if(d.tr>=o.seg){d.calado++;return true}return false}return d.tr>=o.seg&&!d.som.length||d.k==1&&!d.som.length&&!d.fala&&!d.fila.length&&(d.aux+=dt0)>.6}
  // o farol acende sozinho se ninguém o acendeu: no sifonóforo, que aparece de repente na frente do vidro, ou a 1.200 m. Até ali só há faíscas
- function sozinho(d){if(!d.mexFarol&&!d.farol&&(d.cena=='sifonoforo'?d.tr>1.3:d.z>1195)){d.farol=1;d.mexFarol=1;ev(d,'farol')}}
+ function sozinho(d){if(!d.mexFarol&&!d.farol&&(d.cena=='sifonoforo'?d.tr>1.3:d.z>1195)){d.farol=1;d.mexFarol=1;if(d.lus>.3)ev(d,'farol')}}
 
  // ---------- Botão grande ----------
  const T0=t=>({t,s:0,off:0}),S1=t=>({t,s:1,off:0}),NADA={t:'',s:0,off:1};
- const B={ima:T0('Testar o ímã'),luz:T0('Testar o farol'),copo:T0('Amarrar o copinho'),pode:T0('Pode soltar'),tanque:S1('Encher o tanque'),olhos:S1('Fechar os olhos'),pinga:T0('Está pingando'),limpa:T0('Limpar o vidro'),bem:T0('Tudo bem'),escuta:S1('Escutar'),naosei:T0('Não sei'),segue:T0('Continuar'),deixa:S1('Deixar descer'),cheguei:T0('Cheguei'),anda:S1('Andar'),desce:S1('Descer'),fundo:T0('Fundo'),fio:T0('Tem um fio aqui'),empurra:S1('Empurrar'),lama:S1('Colher lama'),apaga:T0('Apagar tudo'),peso:S1('Soltar o peso')};
+ const B={ima:T0('Testar o ímã'),copo:T0('Amarrar o copinho'),pode:T0('Pode soltar'),tanque:S1('Encher o tanque'),olhos:S1('Fechar os olhos'),pinga:T0('Está pingando'),limpa:T0('Limpar o vidro'),bem:T0('Tudo bem'),escuta:S1('Escutar'),naosei:T0('Não sei'),segue:T0('Continuar'),deixa:S1('Deixar descer'),cheguei:T0('Cheguei'),anda:S1('Andar'),desce:S1('Descer'),fundo:T0('Fundo'),fio:T0('Tem um fio aqui'),empurra:S1('Empurrar'),lama:S1('Colher lama'),apaga:T0('Apagar tudo'),peso:S1('Soltar o peso')};
  const agir=d=>d.fim?NADA:F[d.f].bot&&F[d.f].bot(d)||NADA;
  const botEscuro=d=>{const o=d.L.escuro[d.j];if(!o)return NADA;const c=o.cena;
   // uma vez só: o resto da descida é para ver
-  if(c=='corre')return o.z==4790&&d.tr>.6&&d.tr<o.seg-.8&&!d.som.length&&!d.fala?B.olhos:NADA;
+  if(c=='corre')return o.z==8165&&d.tr>.6&&d.tr<o.seg-.8&&!d.som.length&&!d.fala?B.olhos:NADA;
   if(c=='gotas')return d.k==0?d.tr>1.4&&d.tr<o.seg-1?B.pinga:NADA:d.k==1&&d.dito[14]?B.limpa:NADA;
-  if(c=='pergunta'||c=='pergunta2')return d.k==0&&d.tr>1.1?B.bem:NADA;return NADA};
+  if(c=='pergunta2')return d.k==0&&d.tr>1.1?B.bem:NADA;return NADA};
 
  // ---------- Fase por fase ----------
- // os segundos do navio: falas, e quando cada uma das três coisas pode ser feita. auto: depois de quanto tempo a Nair faz por ela
- const NAVIO={inteiro:{f:[[1,2],[2,6.6],[4,12],[5,21.4],[6,27],[7,35.5]],b:[14.6,19.4,30.4],auto:5,fecha:35.5},curto:{f:[[1,.8],[2,4.8],[4,9.8],[5,18],[6,22.9],[7,27.5]],b:[11.6,15,23.6],auto:3,fecha:27.5},segunda:{f:[[1,.8],[34,5],[7,27.5]],b:[9,13,17],auto:4,fecha:27.5}};
+ // os segundos do navio: falas, e quando cada uma das duas coisas pode ser feita. auto: depois de quanto tempo a Nair faz por ela
+ const NAVIO={inteiro:{f:[[1,1],[2,4.9],[4,9.9],[5,17.4],[6,22],[7,25.6]],b:[11.5,23.2],auto:4,fecha:25.6},curto:{f:[[1,.8],[2,4.5],[4,9.2],[5,16.4],[6,20.9],[7,24.4]],b:[10.6,22.1],auto:3,fecha:24.4},segunda:{f:[[1,.8],[34,5],[7,16]],b:[7.6,11],auto:4,fecha:16}};
  const altura=(d,t)=>.5*Math.sin(t*.7854+d.fa)+.22*Math.sin(t*1.19+d.fb);     // a onda de lá de cima: 8 s e 5,3 s, ajuste do jogo
  const curto=d=>d.modo=='curto';
  const segura=(d,dt)=>{d.sem=d.seg?0:d.sem+dt;return d.seg};
@@ -234,18 +238,19 @@ const FOSSA=(()=>{
 
  const F={
   navio:{passo(d,dt){const N=d.N;for(const[k,t]of N.f)if(passa(d,t))diz(d,k);
-    if(d.k<3&&d.t>N.b[d.k]){if(d.tocou||d.t>N.b[d.k]+N.auto){const k=d.k++;d.aux=d.t;d.tocou=0;if(k==0){ev(d,'clac');if(!d.segunda)d.som.push({q:'fala',k:3,falta:1.5})}else if(k==1){ev(d,'farol');d.farol=1}else ev(d,'copinho')}}
-    if(d.farol&&d.t>d.aux+1.6)d.farol=0;if(d.t>N.fecha)d.tampa=Math.min(.15,d.tampa+dt*.1);
-    if(d.t>=(d.segunda?30:dur(d))&&d.k>2&&!d.fala){d.farol=0;prox(d)}},
-   bot:d=>d.k<3&&d.t>d.N.b[d.k]?[B.ima,B.luz,B.copo][d.k]:NADA},
+    if(d.k<2&&d.t>N.b[d.k]){if(d.tocou||d.t>N.b[d.k]+N.auto){const k=d.k++;d.aux=d.t;d.tocou=0;if(k==0){ev(d,'clac');if(!d.segunda)d.som.push({q:'fala',k:3,falta:1.5})}else ev(d,'copinho')}}
+    if(d.t>N.fecha)d.tampa=Math.min(.15,d.tampa+dt*.1);
+    if(d.t>=(d.segunda?19:dur(d))&&d.k>1&&!d.fala)prox(d)},
+   bot:d=>d.k<2&&d.t>d.N.b[d.k]?[B.ima,B.copo][d.k]:NADA},
   // no gancho: a escotilha fecha, o convés sai de baixo, e largam no primeiro cavado depois da hora
   gancho:{ini(d){d.onda=altura(d,d.T)},passo(d,dt){const c=curto(d),a=altura(d,d.T),b=altura(d,d.T+.05),z0=d.z;d.onda=a;d.tampa=cl(.15+d.t/(c?2.6:3.6),0,1);if(passa(d,c?3:5))diz(d,8);if(passa(d,2))ev(d,'aco');
-    if(d.k==0){d.z=-6*sua(cl((d.t-1.5)/4,0,1));if(d.t>(c?9:12)&&(b-a>0&&a<-.1||d.t>(c?14:18))){d.k=1;ev(d,'larga')}}
+    if(d.k==0){d.z=-6*sua(cl((d.t-1.5)/4,0,1));if(d.t>(c?8:9.5)&&(b-a>0&&a<-.1||d.t>(c?13:15))){d.k=1;ev(d,'larga')}}
     else{if(!d.aux&&d.z<3.6)d.z+=(d.z<0?1.5:1.2)*dt;else naBoia(d,cl((d.aux+=dt)/2.5,0,1));if(z0<0&&d.z>=0)ev(d,'mergulha');if(z0<1.5&&d.z>=1.5)ev(d,'bomba')}
-    d.v=(d.z-z0)/dt;if(d.z>0)d.neve+=d.v*dt;if(d.t>=dur(d)&&d.aux>1)prox(d)}},
-  boia:{passo(d,dt){const c=curto(d),z0=d.z;naBoia(d);d.v=(d.z-z0)/dt;d.neve+=d.v*dt;if(passa(d,c?2.5:4))ev(d,'bate');if(passa(d,c?7:11))diz(d,9);if(passa(d,40))diz(d,10);
-    if(d.t>(c?11.5:17.5)&&d.tocou){d.tocou=0;prox(d);return}if(d.t>300)acaba(d)},
-   bot:d=>d.t>(curto(d)?11.5:17.5)?B.pode:NADA},
+    d.v=(d.z-z0)/dt;if(d.z>0)d.neve+=d.v*dt;if(d.aux>1.4)prox(d)}},
+  // parado a 4 m só o tempo de a mergulhadora encostar a mão no vidro
+  boia:{passo(d,dt){const c=curto(d),z0=d.z;naBoia(d);d.v=(d.z-z0)/dt;d.neve+=d.v*dt;if(passa(d,c?1.4:2))ev(d,'bate');if(passa(d,c?3:4))diz(d,9);if(passa(d,40))diz(d,10);
+    if(d.t>(c?6.5:7.5)&&d.tocou){d.tocou=0;prox(d);return}if(d.t>300)acaba(d)},
+   bot:d=>d.t>(curto(d)?6.5:7.5)?B.pode:NADA},
   queda1:{passo(d,dt){
     if(d.k==0){const z0=d.z;naBoia(d);d.v=(d.z-z0)/dt;d.neve+=d.v*dt;if(passa(d,.3))ev(d,'acena');if(d.t>d.larga1){d.k=1;d.aux=d.t;ev(d,'vao')}}
     // o gancho abre, e por meio segundo nada acontece. Aí o cabo larga no cavado da onda, e o barco já sai andando (ajuste do jogo)
@@ -253,7 +258,7 @@ const FOSSA=(()=>{
     else{d.aux+=dt;d.tr=d.aux;if(d.arr&&d.z>=92){d.arr=0;ev(d,'arranque')}
      if(calmo(d)&&d.aux>10){freiaCalmo(d);d.tr=d.aux-10;if(corre(d,dt,95,42))return prox(d)}
      // o resto é azul sem nada: o relógio passa por ele
-     else if(d.aux>(curto(d)?40:44)){d.tr=d.aux-(curto(d)?40:44);if(corre(d,dt,95,curto(d)?4.5:6))return prox(d)}
+     else if(d.aux>40){d.tr=d.aux-40;if(corre(d,dt,95,curto(d)?4.5:6))return prox(d)}
      if(d.z>=95)prox(d)}}},
   // a água fria é mais pesada: ele para sozinho. Aí os motores seguram até o tanque encher
   agua:{passo(d,dt){const q=MED[d.modo];
@@ -276,7 +281,7 @@ const FOSSA=(()=>{
     if(calmo(d)&&passa(d,VEM+5))diz(d,13);                                       // já vinha descendo: não é resposta
     if(d.k==1){if((d.tr+=dt)>toc(d.z)+1.2){diz(d,17);d.k=2;d.tr=0}}
     else if(d.k==2){d.tr+=dt;if(d.tr>(c?1:2.2)&&d.tocou){d.k=3;d.tr=0;d.calado=0;resp(d,18,1.8)}
-     else if(d.calado>=2){if(d.tr>15&&!d.b1){d.b1=1;diz(d,39)}if(d.tr>28&&d.b1==1){d.b1=2;diz(d,39)}if(d.tr>41){diz(d,40);solta(d,'navio')}}
+     else if(d.calado>=1){if(d.tr>15&&!d.b1){d.b1=1;diz(d,39)}if(d.tr>28&&d.b1==1){d.b1=2;diz(d,39)}if(d.tr>41){diz(d,40);solta(d,'navio')}}
      else if(d.tr>20){d.calado++;if(d.calado<3)d.k=5;}}
     else if(d.k==3){if(d.dito[18]&&!d.som.length){d.tr+=dt;if(d.tr>(c?1.6:2.4)&&d.tocou){d.k=4;d.tr=0;resp(d,19,0,1)}else if(d.tr>20)d.k=5}}
     // mandou continuar, continua: a resposta dela chega no caminho
@@ -292,13 +297,13 @@ const FOSSA=(()=>{
     else if(d.k==2){const b0=d.borda,vai_=d.seg&&d.lab=='Andar';anda(d,dt,vai_&&d.borda>-3.4,L.pat-2);d.borda-=d.hv*dt;d.h-=d.hv*dt;
      if(b0>2.5&&d.borda<=2.5)ev(d,'torrao');if(b0>0&&d.borda<=0)ev(d,'borda');if(b0>-1.2&&d.borda<=-1.2&&!calmo(d)&&!d.segunda){d.suja=1;ev(d,'punhado')}else if(b0>-1.2&&d.borda<=-1.2&&d.segunda&&!calmo(d)){d.suja=1;ev(d,'punhado')}
      if(d.borda<=-3.4&&d.hv<.12){d.k=3;d.aux=0}}
-    else{anda(d,dt,false,L.pat-2);d.aux+=dt;if(d.aux>2.6)d.gq=180;if(!d.jaDez&&d.aux>(calmo(d)?4:40)){d.jaDez=1;diz(d,10)}if(d.seg&&d.lab=='Descer')prox(d)}},
+    else{anda(d,dt,false,L.pat-2);d.aux+=dt;if(d.aux>5.4)d.gq=180;if(!d.jaDez&&d.aux>(calmo(d)?4:40)){d.jaDez=1;diz(d,10)}if(d.seg&&d.lab=='Descer')prox(d)}},
    // no alto da queda ninguém manda descer antes de ter olhado para baixo
-   bot:d=>d.k==0?d.t>(curto(d)?2.5:3.5)?B.cheguei:NADA:d.k==2?B.anda:d.k==3&&d.aux>2.2?B.desce:NADA},
+   bot:d=>d.k==0?d.t>(curto(d)?2.5:3.5)?B.cheguei:NADA:d.k==2?B.anda:d.k==3&&d.aux>5?B.desce:NADA},
   parede:{ini(d){ev(d,'vao');d.gq=180},passo(d,dt){d.hv*=1-Math.min(1,dt);const q=MED[d.modo];d.parede=Math.max(0,d.z-L.pat+2);
     if(d.k==0){d.v=0;d.alvo=0;if(passa(d,.05)&&!d.segunda)resp(d,22);if(d.t>1){d.k=1;ev(d,'cai')}}
     else if(d.k==1){const s=segura(d,dt);d.alvo=s?calmo(d)&&d.t>11?.8:1.4:d.sem>12?.3:0;if(d.parede>2)viu(d,'penas');if(d.parede>=q.parede){d.k=2;d.tr=0;d.z1=d.z;d.h1=d.h}}
-    else{d.alvo=.2;if(!d.som.length)d.tr+=dt;const f=corre(d,dt,q.cade,6);d.h=d.h1+(55-d.h1)*cl((d.z-d.z1)/(q.cade-d.z1),0,1);d.gq=180;if(d.tr>2.5)d.gq=360;d.hv+=(Math.cos(d.gira*Math.PI/180)-d.hv)*Math.min(1,dt*2);if(f){d.h=55;prox(d)}}},
+    else{d.alvo=.2;if(!d.som.length)d.tr+=dt;const f=corre(d,dt,q.cade,7.5);d.h=d.h1+(55-d.h1)*cl((d.z-d.z1)/(q.cade-d.z1),0,1);d.gq=180;if(d.tr>2.5)d.gq=360;d.hv+=(Math.cos(d.gira*Math.PI/180)-d.hv)*Math.min(1,dt*2);if(f){d.h=55;prox(d)}}},
    bot:d=>B.desce},
   // nada acontece, e é esse o caso
   cade:{ini(d){d.aux=0},passo(d,dt){if(d.z>=L.fundo)return chega(d,L.fundo);d.hv*=1-Math.min(1,dt);d.alvo=segura(d,dt)?.85:d.sem>12?.3:0;pesinho(d,4);
@@ -319,7 +324,7 @@ const FOSSA=(()=>{
    bot:d=>d.k==0?d.t>2.4?B.fundo:NADA:d.k==1?d.t>d.aux+1?B.anda:NADA:d.k==2?B.fio:d.k==3?B.empurra:NADA},
   // primeiro o escuro, que é para todo mundo. Depois a lama, um passeio curto para quem ainda tem os dois motores, e o peso
   fica:{ini(d){d.andou=0;d.alvo=0;d.gq=0},passo(d,dt){if(esquecido(d,dt))return;const quieto=!d.seg;
-    if(d.apagado>0){d.hv*=1-Math.min(1,dt);d.alvo=0;d.aux+=dt;if(d.aux-dt<5&&d.aux>=5)ev(d,'terra');if(d.aux>18){d.apagado=Math.max(0,d.apagado-dt*.8);if(!d.camarao){d.camarao=1;viu(d,'hirondellea');ev(d,'luz-volta')}if(!d.apagado){d.sem=0}}return}
+    if(d.apagado>0){d.hv*=1-Math.min(1,dt);d.alvo=0;d.aux+=dt;if(d.aux-dt<5&&d.aux>=5)ev(d,'terra');for(const t of[2.6,8.6,14.2])if(d.aux-dt<t&&d.aux>=t)ev(d,'gota');if(d.aux-dt<10.6&&d.aux>=10.6&&!calmo(d))ev(d,'esfrega');if(d.aux>18){d.apagado=Math.max(0,d.apagado-dt*.8);if(!d.camarao){d.camarao=1;viu(d,'hirondellea');ev(d,'luz-volta')}if(!d.apagado){d.sem=0}}return}
     if(d.apagou&&d.aux<24)d.aux+=dt;
     d.sem=quieto?d.sem+dt:0;if(!d.apagou&&d.sem>30){d.pulou=1;d.sem=0}if(!d.motorE&&d.apagou+d.pulou)viu(d,'xeno');if(!d.ja28&&(d.quieta=d.seg?0:d.quieta+dt)>50){d.ja28=1;diz(d,28)}
     if(d.lab=='Colher lama'){if(d.seguro>=3){d.pote=1;ev(d,'pote')}anda(d,dt,false)}
@@ -367,7 +372,7 @@ const FOSSA=(()=>{
  let dt0=1/120;
  const VEM=1.7;
  // para onde a vista se inclina sozinha: 1 é a janela dos pés. Curto, e só onde o que importa está embaixo
- const olhaPes=d=>d.f=='queda1'?d.k==2&&d.aux<4.2:d.f=='queda2'?d.z>181&&d.z<197.5:d.f=='beirada'?d.k==2&&d.borda<2.2||d.k==3&&d.aux<1.4:d.f=='cade'?d.t>4&&d.z<L.fundo-3.7:d.f=='peso'?d.t>.9&&d.t<(d.seco?2.6:8.4):false;
+ const olhaPes=d=>d.f=='queda1'?d.k==2&&d.aux<4.2:d.f=='queda2'?d.z>181&&d.z<197.5:d.f=='beirada'?d.k==2&&d.borda<2.2||d.k==3&&d.aux<4.4:d.f=='cade'?d.t>4&&d.z<L.fundo-3.7:d.f=='peso'?d.t>.9&&d.t<(d.seco?2.6:8.4):false;
  // mando: agir 0 ou 1 (segurando). a, chama, farol, vigia: contas que só sobem, um aperto cada. sobe: 1 quando a alavanca foi confirmada. mexe: conta que sobe quando a pessoa vira a vista. copo: 0 a 2, o desenho do copinho
  function passo(d,dt,m){if(d.fim)return d;dt0=dt;const o=d.m0||(d.m0={a:m.a|0,chama:m.chama|0,farol:m.farol|0,vigia:m.vigia|0,mexe:m.mexe|0});
   d.T+=dt;d.ta=d.t;d.t+=dt;d.quer=1;d.motor*=1-Math.min(1,dt*3);d.chamou=0;
@@ -376,7 +381,7 @@ const FOSSA=(()=>{
   d.vivo=(m.a|0)>o.a||(m.chama|0)>o.chama||(m.farol|0)>o.farol||(m.vigia|0)>o.vigia||(m.mexe|0)>o.mexe?1:0;if(d.vivo||d.seg)d.calado=0;if(m.copo!==undefined)d.copo=cl(m.copo|0,0,2);
   d.tc-=dt;const mar=d.i>=3&&d.i<17;
   if((m.chama|0)>o.chama&&mar&&d.f!='subida'||(m.chama|0)>o.chama&&d.f=='subida'&&d.cena!='tona')chama(d);
-  if((m.farol|0)>o.farol&&mar&&!d.apagado){d.farol=d.farol?0:1;d.mexFarol=1;if(!d.farol)d.ping=Math.min(d.ping,.5);ev(d,'farol')}
+  if((m.farol|0)>o.farol&&mar&&!d.apagado){if(d.farol&&!d.rele)d.teima=1;else d.farol=d.farol?0:1;d.mexFarol=1;if(!d.farol)d.ping=Math.min(d.ping,.5);ev(d,'farol')}
   if((m.vigia|0)>o.vigia&&d.i>0&&d.i<17){d.vigia=d.vigia=='pes'?'frente':'pes';ev(d,'vigia')}
   o.a=m.a|0;o.chama=m.chama|0;o.farol=m.farol|0;o.vigia=m.vigia|0;o.mexe=m.mexe|0;
   // a alavanca: antes de soltar da boia, desembarca; depois, sobe
@@ -392,7 +397,9 @@ const FOSSA=(()=>{
   // o barco vira sozinho devagar: depois da beirada, para ficar de frente para a parede; longe dela, de volta ao rumo
   if(d.gq!=d.gira&&(d.i>=10&&d.i<13||(d.i==13||d.i==14)&&!d.fio.roca)){d.vgq+=(cl((d.gq-d.gira)*.7,-26,26)-d.vgq)*Math.min(1,dt*1.5);d.gira+=d.vgq*dt;if(Math.abs(d.gq-d.gira)<.1){d.gira=d.gq=d.gq%360;d.vgq=0}}
   if(d.hv){const a=d.gira*Math.PI/180;d.px+=Math.sin(a)*d.hv*dt;d.pz+=Math.cos(a)*d.hv*dt}
-  const v0=d.v;if(d.livre&&!d.preso)fisica(d,dt);if(d.z<0&&d.i>=3&&d.livre){d.z=0}d.rel+=dt*d.ritmo;if(d.i<17&&d.z>d.mz&&d.i>=3)d.mz=d.z;
+  // com o relógio correndo os faróis se apagam sozinhos, para poupar bateria, e só voltam quando ele freia: a queda é no escuro, e o que há lá embaixo aparece de uma vez. Depois do estalo também, até alguém responder. Quem aperta o botão nessa hora os acende (teima)
+  {const cai=d.i>6&&d.i<12&&d.f!='beirada'&&(d.ritmo>(d.lus>.5?5:1.6)||d.lus<.5&&(d.cena=='corre'||d.cena=='gotas')||d.cena=='meio'&&d.k<2&&d.z>600)||d.f=='estalo'&&d.estalou&&!calmo(d)&&d.k<3,q=cai&&!d.teima?0:1;if(!cai)d.teima=0;if(q!=d.rele){d.rele=q;if(d.farol)ev(d,'rele')}d.lus+=(q-d.lus)*Math.min(1,dt*(q?3.2:9));if(Math.abs(q-d.lus)<.004)d.lus=q}
+  const v0=d.v,w0=d.vv;if(d.livre&&!d.preso)fisica(d,dt);if(d.z<0&&d.i>=3&&d.livre){d.z=0}d.rel+=dt*d.ritmo;if(d.i<17&&d.z>d.mz&&d.i>=3)d.mz=d.z;
   // o Grilo solto sobe com o relógio
   const g=d.grilo;if(g.solto&&d.i<17){d.gt=Math.min(1,d.gt+dt*.4);
    // quando o barco o alcança, os dois sobem quase juntos: ele leva uns 5 s para atravessar o vidro
@@ -404,15 +411,15 @@ const FOSSA=(()=>{
   const A=d.f=='freia'||d.f=='beirada'&&d.borda>0?L.pat:d.i>=10&&d.i<12?L.pat+d.deg:L.fundo,c=A-d.z,ve=d.i>=9&&d.i<16&&!d.suja&&c<=L.sonda&&d.ritmo<400,a=d.chao;d.chao=ve?Math.max(0,c):null;
   if(ve){if((d.tiq-=dt)<=0){d.tiq=c<.5?1:.25+1.15*Math.pow(cl((c-2)/198,0,1),.6);ev(d,'tique')}}else if(a!==null&&d.i<16){ev(d,'tique-para');d.tiq=0}
   // porca no barbante: sobe quando ele cai, chega atrasada. Exagero nosso
-  {const a=d.livre&&!d.preso?cl((d.v-v0)/dt,-.4,.4):0;d.pv+=(-34*d.porca-2.4*d.pv+(d.f=='queda1'||d.f=='queda2'||d.f=='parede'||d.f=='peso'||d.f=='subida'?130:40)*a)*dt;d.porca=cl(d.porca+d.pv*dt,-1,1);
+  {const a=d.livre&&!d.preso?cl((d.v-v0)/dt,-.4,.4)+(d.i>5&&!d.subindo?cl((d.vv-w0)/dt*.03,-.35,.35):0):0;d.pv+=(-34*d.porca-2.4*d.pv+(d.f=='queda1'||d.f=='queda2'||d.f=='parede'||d.f=='peso'||d.f=='subida'?130:40)*a)*dt;d.porca=cl(d.porca+d.pv*dt,-1,1);
    // o corpo de quem está dentro: fica para cima quando o barco cai, e afunda no banco quando ele para ou sobe de repente. Vai, passa um pouco do ponto e para em menos de um segundo (2,4 vezes por segundo, ajuste do jogo)
-   d.sv+=(-227*d.so-8.6*d.sv+(d.i==3||d.i==5||d.f=='peso'?230*a:0))*dt;d.so=cl(d.so+d.sv*dt,-1.5,1.5)}
+   d.sv+=(-227*d.so-8.6*d.sv+(d.i==3||d.i>4&&d.i<12||d.f=='peso'?(d.i>5&&d.i<12?420:230)*a:0))*dt;d.so=cl(d.so+d.sv*dt,-1.5,1.5)}
   d.tranco*=1-Math.min(1,dt*2.2);if(d.tranco<.004)d.tranco=0;d.osc*=1-Math.min(1,dt*.35);if(d.osc<.01)d.osc=0;d.pisca=Math.max(0,d.pisca-dt/.45);
   {const a=olhaPes(d)?1:0;d.ml=cl(d.ml+(a?dt/1.5:-dt/1.7),0,1);d.mira=sua(d.ml)*(calmo(d)?.45:1)}
   // a lama do pouso sobe em meio segundo, tapa o vidro e assenta
   if(d.tv>=0){d.tv+=dt;d.turvo=d.sujo*Math.min(1,d.tv/.5)*Math.exp(-Math.max(0,d.tv-.9)/1.9);if(d.tv>12){d.tv=-1;d.turvo=0}}d.lama=Math.max(d.i==10||d.i==13||d.i==14?.12:0,d.lama-dt*.8/d.lamaT);d.lz.n=Math.max(0,d.lz.n-dt*.7);d.lz.g=Math.max(0,d.lz.g-dt*.7);d.pingo=Math.max(d.limpo?0:.0,d.pingo-dt*(d.limpo?1.5:.004));
   // bicho aceso que bate no vidro: só com o farol apagado, e só até onde alguém viu brilho
-  if(!d.farol&&d.z>600&&d.z<6100&&d.cena!='clarao'&&(d.f=='escuro'||d.f=='penumbra')&&(d.ping-=dt)<=0){d.ping=1.3+1.3*sorte(d);ev(d,'faisca');viu(d,'faisca')}
+  if((!d.farol||d.lus<.2)&&d.z>600&&d.z<6100&&d.cena!='clarao'&&(d.f=='escuro'||d.f=='penumbra')&&(d.ping-=dt)<=0){d.ping=(1.3+1.3*sorte(d))/(1+.25*Math.max(0,d.vv-2))*(d.cena=='meio'?.5:1);ev(d,'faisca');viu(d,'faisca')}
   if(d.f=='queda1'&&d.z>34)viu(d,'xixarro');
   if(d.falha=='voz'&&mudo(d)&&(d.bip+=dt)>60){d.bip=0;ev(d,'bipe')}
   return d}
@@ -437,7 +444,7 @@ const FOSSA=(()=>{
  // alvo e mundo na vertical, para quem desenha: metros do barco até o chão que estiver embaixo dele (a sonda pode não ver), ou null
  const chaoEm=d=>{if(d.i<9||d.i>16)return null;const a=d.i==9||d.i==10&&d.borda>0?L.pat:d.i==10||d.i==11?L.pat+d.deg:L.fundo;return a-d.z};
  // on: 1 enquanto a pessoa está lá embaixo. toc e cri: segundos de ida e volta. som(a,b): ida entre duas funduras. luz(z): [vermelho, verde, azul] que sobra do sol, de 0 a 1. atm em atmosferas, temp em graus. LUGAR: as medidas do lugar
- return{on:0,NOVO,conserta,FASES,ESCURO,PENUMBRA,SUBIDA,VAGA,GRANDE,MED,FALAS,dura,LETRAS,BICHOS,ENCONTROS,LUGAR:L,atm,temp,sobra,som,toc,cri,longe,luz,novo,passo,agir,premio,horas,VEM,relogio,chaoEm,
+ return{on:0,NOVO,conserta,FASES,ESCURO,MAIS,PENUMBRA,SUBIDA,VAGA,GRANDE,MED,FALAS,dura,LETRAS,BICHOS,ENCONTROS,LUGAR:L,atm,temp,sobra,som,toc,cri,longe,luz,novo,passo,agir,premio,horas,VEM,relogio,chaoEm,
   // daqui para baixo são os lugares vazios: fossa-tela.js troca pelos de verdade. V, B e A nem existem até o arquivo de cada um chegar
   // pega(): o que dá para tocar agora, como NAV.pega. cel(m): junta a fossa na conta do celular. linha(B) e album(B): o que entra na loja e no álbum. pode(): '' ou o motivo de ainda não. aBordo(): a pessoa está no navio
   pega:()=>[],cel(){},linha(){},album(){},pode:()=>'',aBordo:()=>false,painel(){},tela(){},desce:()=>false,sobe(){},quadro(){}}})();
