@@ -3,7 +3,7 @@
 // Parado, o barco fica preso no lugar como sempre foi (preso): a pesca, a briga e o balanço não mudam. Só anda com alguém no leme.
 //   movel    o barco está solto?       gas -1 a 1   leme -1 (esquerda) a 1      andou  metros a motor nesta sessão
 //   livre()     dá para pilotar agora? Sem linha na água, ou com as de corrico atrás do barco
-//   larga()     o barco segue em marcha sem ninguém no leme e sem baixar a âncora (L.deriva), pelo que L.auto mandar. Acaba ao pegar o leme, em zera() ou quando quem chamou põe L.deriva em 0: aí a âncora desce
+//   larga()     a pessoa sai do leme e o barco segue em marcha, sem baixar a âncora (L.deriva), pelo que L.auto mandar. Acaba ao pegar o leme, em zera() ou quando quem chamou põe L.deriva em 0: aí a âncora desce
 //   L.auto      função que pilota: devolve {g:-1 a 1, l:-1 a 1, s:0 ou 1}, num objeto novo a cada vez
 //   fundo(X,Z)  metros de água num ponto do mundo, já com a maré: o mapa, o cenário do lugar ou, sem eles, o relevo do sonar
 // Velocidades, tempos e forças: ajuste do jogo. A viagem pelo mapa continua a mesma e não passa por aqui.
@@ -52,7 +52,7 @@ const LEME=(()=>{
   if(L.auto){if(o.g||o.s||o.l)L.auto=null;else return L.auto()}return o}
  // no leme ou na vara. A âncora sobe e desce junto: quem volta a pescar encontra o barco parado
  function modo(x){if(x){if(!na()&&typeof BORDO!='undefined'&&BORDO.vai)BORDO.vai(0,1);if(preso){preso=false;ferro(true)}desce=false;tp=0;liga=1;pega0=0;L.deriva=0}else if(!L.deriva){desce=true;tp=0}}
- const larga=()=>{if(!pode()||preso)return false;L.deriva=1;desce=false;tp=0;return true};
+ const larga=()=>{if(!pode()||preso)return false;L.deriva=1;desce=false;tp=0;if(NAV.remo)NAV.modo(false);return true};
  function ferro(sobe){const b=B3[S.boat],p=FP.casco([0,0,b.zf*.92]),f=fundo(p[0]+OFF.x,p[2]+OFF.z);if(f>90)return;const k=FB().porte;if(sobe){SND.toc(2);SND.plop();SIN.anel(p[0]+OFF.x,p[2]+OFF.z,.8+k*.3,1.6)}else{SND.plop();SND.agua(1);SND.toc(1.4);SIN.anel(p[0]+OFF.x,p[2]+OFF.z,1.2+k*.5,2,1);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,.4+k*.15,1.6)}}
  // âncora pedida no leme: desce e segura; de novo, sobe
  function ancora(){if(preso){preso=false;desce=false;ferro(true)}else desce=!desce;tp=0}
