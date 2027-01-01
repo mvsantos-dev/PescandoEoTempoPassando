@@ -76,22 +76,27 @@ const CORRICO=(()=>{
  // ---------- Asas ----------
  // As varas laterais compridas da lancha oceânica: em pé na viagem, abertas no corrico, com duas linhas presas em cada uma. Só levam a linha para longe do casco: quantas linhas há e o que elas rendem continua nas tabelas de cima.
  // p: o pé; f: a ponta em pé; a: a ponta aberta (lado direito, nos eixos do barco; o esquerdo é o espelho). l: em que parte do comprimento cada linha se prende. Medidas de docs/pesca-parte-2/barcos.md, 4.5, ajuste do jogo
- // LARGA: metros livres de cada lado do casco para ficarem abertas, e VOLTA a mais para abrirem de novo. ABRE: segundos de uma ponta à outra
+ // LARGA: metros livres de cada lado do casco para ficarem abertas, e VOLTA a mais para abrirem de novo. ABRE: segundos de uma ponta à outra. PORTE, PASSA e FUNDO: bicho de quantos metros fecha as asas, a quantos a mais que LARGA, e até que fundura. Ajuste do jogo
  const ASA=[];ASA[6]={p:[1.86,3.5,-1.2],f:[2.4,11.8,-5.6],a:[10.5,6,-4.2],L:9.5,l:{2:.62,3:.62,4:.985,5:.985}};
- const LARGA=12,VOLTA=3,ABRE=3,asa={k:0,q:0,t:0,livre:true,bom:0,mao:false,era:false,b:-1,ran:0};
+ const LARGA=12,VOLTA=3,ABRE=3,PORTE=4.4,PASSA=5,FUNDO=20,asa={k:0,q:0,t:0,livre:true,bom:0,mao:false,era:false,b:-1,ran:0};
  const temAsas=()=>!!ASA[S.boat],rumoAsa=()=>{const A=ASA[S.boat],u=sv(0,1,asa.k),d=A.p.map((v,i)=>(A.f[i]-v)*(1-u)+(A.a[i]-v)*u),n=Math.hypot(...d);return d.map(v=>v/n)};
  // ponto a u do comprimento, do lado e (-1 esquerda, 1 direita)
  const naAsa=(e,u)=>{const A=ASA[S.boat],d=rumoAsa();return A.p.map((v,i)=>(v+d[i]*A.L*u)*(i?1:e))};
  // há m metros livres dos dois lados do casco? Margem, cais, navio atracado, pedra e ilha vêm do que já para o barco; barco, boia e gelo soltos, de COISAS. Olha também adiante: fechar leva 3 segundos e o barco anda
- function folga(m){const b=B3[S.boat],h=FP.st.yaw,r=m+b.b,Z=[-4,2+Math.min(4,vb||0)*1.5];if(LEME.bate(OFF.x,OFF.z,h,Z.map(z=>[z,r])))return false;if(typeof COISAS=='undefined')return true;const s=Math.sin(h),c=Math.cos(h);
+ function folga(m){const b=B3[S.boat],h=FP.st.yaw,r=m+b.b,Z=[-4,2+Math.min(4,vb||0)*1.5];if(LEME.bate(OFF.x,OFF.z,h,Z.map(z=>[z,r])))return false;const s=Math.sin(h),c=Math.cos(h);
+  // baleia, orca e tubarão grande também: sem isto a jubarte que salta a 12 m do casco passa pela ponta da asa. Cabeça, meio e rabo; PASSA é o que ela chega mais perto enquanto fecha; a mais de FUNDO m não sobe a tempo
+  if(typeof BICHOS!='undefined'&&BICHOS.lista.some(o=>o.L>PORTE&&[0,4,8].some(i=>{const x=o.nx[i*3]-OFF.x,z=o.nx[i*3+2]-OFF.z,t=lim(x*s+z*c,Z[0],Z[1]);return o.nx[i*3+1]>-FUNDO&&Math.hypot(x-s*t,z-c*t)<r+PASSA})))return false;if(typeof COISAS=='undefined')return true;
   return!COISAS.lista.some(o=>{if(!(o.raio>=1))return false;const q=o.raio*(/^(g|placa)/.test(o.k)?o.e:1)+r+Math.hypot(o.vx||0,o.vz||0)*ABRE,x=o.x-OFF.x,z=o.z-OFF.z,t=lim(x*s+z*c,Z[0],Z[1]);return Math.hypot(x-s*t,z-c*t)<q})}
  const fechaAsas=()=>{asa.k=asa.q=0;asa.mao=asa.era=false;asa.bom=0;for(const i in saidas)delete saidas[i]};
+ // por que elas não abrem agora: '' quando abrem. É o texto de A bordo, com o botão apagado
+ const naProa=()=>{const P=typeof BORDO=='undefined'?null:BORDO.POSTOS[S.boat][BORDO.posto];return!ativo&&!!P&&P.id=='proa'};
+ const impede=()=>cena?'Agora não dá.':naProa()?'Com você na proa elas ficam recolhidas.':folga(LARGA)?'':'Falta espaço dos lados do barco.';
  // a pessoa abre ou fecha. Sem espaço, ou com bicho grande por perto, não abre
- function abre(x){if(!temAsas()||x&&(cena||!folga(LARGA)))return false;asa.q=x?1:0;asa.mao=!x||!ativo;asa.livre=true;return true}
+ function abre(x){if(!temAsas()||x&&impede())return false;asa.q=x?1:0;asa.mao=!x||!ativo;asa.livre=true;return true}
  function asas(dt){if(asa.b!=S.boat){fechaAsas();asa.b=S.boat}if(!temAsas())return;if(!fpOn()||G.st=='menu'||G.st=='trip'){if(asa.k||asa.q)fechaAsas();return}
   // abrem com as linhas e fecham com elas; o que a pessoa fez à mão vale até a próxima vez
   if(ativo!=asa.era){asa.era=ativo;asa.mao=false;asa.q=ativo?1:0;asa.t=0}
-  if((asa.t-=dt)<0){asa.t=.4;const P=typeof BORDO=='undefined'?null:BORDO.POSTOS[S.boat][BORDO.posto],proa=!ativo&&P&&P.id=='proa';asa.livre=folga(LARGA);asa.bom=asa.livre&&folga(LARGA+VOLTA)?asa.bom+.4:0;if(!asa.livre||cena||proa)asa.q=0;else if(ativo&&!asa.mao&&asa.bom>3)asa.q=1}
+  if((asa.t-=dt)<0){asa.t=.4;const proa=naProa();asa.livre=folga(LARGA);asa.bom=asa.livre&&folga(LARGA+VOLTA)?asa.bom+.4:0;if(!asa.livre||cena||proa)asa.q=0;else if(ativo&&!asa.mao&&asa.bom>3)asa.q=1}
   const k0=asa.k;asa.k=lim(asa.k+(asa.q?dt:-dt)/ABRE,0,1);
   if(asa.k!=k0){if((asa.ran-=dt)<0){asa.ran=.34;const t=FP.casco(naAsa(1,0));em_(t,()=>SND.dente(.15))}if(asa.k==1||!asa.k){const t=FP.casco(naAsa(1,0));em_(t,()=>SND.toc(.6))}}
   // a linha sobe da vara até o prendedor quando a asa chega ao fim do caminho, e cai dele se a asa fecha, se a linha entra ou se o peixe pega
@@ -255,5 +260,5 @@ const CORRICO=(()=>{
  // as primeiras dezenas de metros dizem os comandos, como o leme faz
  let andou=0;const dica=()=>{if(!ativo||G.st!='corrico'||!NAV.remo||usos>2)return null;const cel=typeof CEL!='undefined'&&CEL.estado.st=='ligado';return()=>cel?'O botão grande sobe a marcha e ela fica. Segure e aponte para baixo para parar. Incline para virar':G.touch?G.t%12<7?'Segure para subir a marcha. Ela fica onde você deixar':'Puxe para baixo para descer. Arraste para virar':'W sobe a marcha e S desce. Ela fica onde você deixar. A e D viram'};
  const _={conta,T,get vb(){return vb},get indo(){return indo},get vem(){return vem},get lutou(){return lutou},get dois(){return dois},get passou(){return passou},visto,ataca,segue,rola,muda,suportes,posto,grande,freioDe};
- return{get on(){return on()},linhas,pode,solta,recolhe,pega,usa,passo,quadro,desenha,risca,prende,texto,abre,malhaAsa,get asas(){return temAsas()?asa:null},folga:m=>folga(m===undefined?LARGA:m),naAsa,get dica(){return dica()},get peixe(){return ativo&&comPeixe()},get briga(){return lutou},get esperando(){return ativo&&G.st=='corrico'},conta,_}})();
+ return{get on(){return on()},linhas,pode,solta,recolhe,pega,usa,passo,quadro,desenha,risca,prende,texto,abre,malhaAsa,get asas(){return temAsas()?asa:null},folga:m=>folga(m===undefined?LARGA:m),impede,naAsa,get dica(){return dica()},get peixe(){return ativo&&comPeixe()},get briga(){return lutou},get esperando(){return ativo&&G.st=='corrico'},conta,_}})();
 if(typeof module!='undefined')module.exports=CORRICO;
