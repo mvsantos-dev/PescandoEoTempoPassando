@@ -63,7 +63,7 @@ Havia dois: "O Grilo não subiu" (um aparelho, uma voz, a distância que se ouve
 
 ## 2.1 A tabela dos tempos
 
-Duas listas. O modo calmo usa a lista inteira com menos peso (seção 8). A soma foi feita por conta [conta].
+Duas listas. O modo calmo usa a lista inteira com menos peso (seção 8). A soma foi feita por conta [conta]. Com a descida de verdade rodando no node, quem não espera leva 16:02 na inteira, 11:26 na curta e uns 14 a 16 min na calma.
 
 | # | Fase (`id`) | Inteira: começa, dura | Curta: começa, dura | Fundura | Medo de 0 a 10 [estimado] |
 |---|---|---|---|---|---|
@@ -427,7 +427,7 @@ Uma faixa de 192 × 32 pontos, letra de 3 × 5 e número de 5 × 7, sem inclinar
 
 - Só número. Nenhum texto diz o que pensar. Não há barra de medo, contador de oxigênio nem tela vermelha.
 - **As duas luzes contam o toc e o cri para quem não ouve**, com o mesmo atraso.
-- Celular em pé: o painel vira duas linhas de 96 × 32, abaixo do aro.
+- Celular em pé: o painel continua com 192 × 32, abaixo do aro. Os 279 pontos de largura da tela em pé bastam, e a letra fica igual.
 - `ATM` [conta: fórmula de Saunders, 1981, escrita de cabeça; a pesquisa, por outro caminho, achou 1.113 atm a 10.935 m]: 200 m 21 · 600 m 61 · 5.372 m 541 · 8.178 m 829 · 9.400 m 955 · 10.610 m 1.081 · 10.927 m 1.114.
 - `TEMP`, ligando os pontos por reta: 0 m 28,4 [lido][dziak] · 100 m 26,5 [estimado] · 200 m 20 [estimado] · 500 m 8,5 **[pesquisa: de 7 a 10, num gráfico]** [greenaway] · 1.000 m 4,5 [estimado] · 2.000 m 2,4 (medido a 1.785 m) [lido][dziak15] · 4.000 a 4.800 m 1,47 (1,446 a 1,488 medidos) [lido][temp] · 8.727 m 2,04 [lido][temp] · 10.927 m 2,45 [lido][dziak].
 
@@ -458,13 +458,13 @@ Quanto mais fundo, mais a água espremida empurra, e sobra menos peso. Os pontos
 
 ```js
 // fossa.js: um passo. z em metros para baixo, v em m/s para baixo, dt = 1/120
-const GR=9.81,M=14800,K=1090,KS=600,FM=1800;                     // KS menor: subindo ele fura melhor a água [jogo]
+const GR=9.81,M=14800,K=1090,KS=570,FM=1800;                     // KS menor: subindo ele fura melhor a água [jogo]
 const cheio=z=>543.5-.0439*z;                                    // kg de sobra com o tanque cheio
 const fria=z=>z<60?0:z<170?55*(z-60)/110:55;                     // kg que a água fria tira entre 60 e 170 m [jogo]
 const sobra=d=>(d.arr?295:0)+(1-d.tq)*(25-fria(d.z))+d.tq*cheio(d.z)-5*(10-d.ps)-(d.subindo?700:0);
 // alvo: velocidade que os motores buscam. null: motores parados, cai pelo peso
 const forca=(d,alvo)=>alvo==null?0:clamp((alvo-d.v)*9000-sobra(d)*GR+K*alvo*Math.abs(alvo),-FM,FM);
-d.v+=(sobra(d)*GR+forca(d,d.alvo)-(d.v<0?KS:K)*d.v*Math.abs(d.v))/M*dt;
+d.v+=(sobra(d)*GR+forca(d,d.alvo)-(d.v<0?KS:K)*d.v*Math.abs(d.v))/M*dt*d.ritmo;   // a velocidade corre com o relógio, senão ele chegaria ao fundo ainda acelerando. Resolvida para a frente, para aguentar passo longo
 d.z+=d.v*dt*d.ritmo;d.neve+=d.v*dt;                              // ritmo: quanto o relógio corre. Neve, cabo e parede usam d.neve
 // em 'agua', quando v cai abaixo de 0,05, alvo=0 até o tanque encher: sem isso ele volta a subir até 107 m
 ```
@@ -568,18 +568,21 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 8. Fumaça é fita que entorta. Disco alto vira gêiser.
 9. `#ifdef` não: monte o texto em JavaScript. Uniform do vértice começa com `v_`.
 
-## 6.2 Programas (sete, um por quadro, desde a tela de entrada)
+## 6.2 Programas (nove, um por vez, desde a tela de entrada)
 
 | Programa | Desenha | Onde está na prova |
 |---|---|---|
 | `agua` | grade de 16 × 10 atrás de tudo: cor pela direção, mancha do sol, círculo da tona | sim |
 | `solido` | cabine, chão, parede, casco do navio, cabo, mergulhadora, Grilo, fio, bichos próprios. Entradas: `p` 3, `n` 3, `c` 4 (o quarto é brilho próprio) | sim, falta juntar |
-| `pele` | só o cachalote, com `BICHOS._.COR_V` e a luz da fossa | em `copia/fossa.js` |
+| `tona` | a superfície vista de baixo, com a janela de Snell e o sol; de cima, o mar do convés | sim |
+| `cabine` e `vidro` | a cabine, parada, com a luz do painel e a de fora; o acrílico com o reflexo. Têm faixa própria de profundidade, senão o mar entra na cabine | sim |
+| `pele` | (do pacote 3, ainda não existe) só o cachalote, com `BICHOS._.COR_V` e a luz da fossa | em `copia/fossa.js` |
 | `pontos` | neve, camada, faíscas, luzes vivas (`gl.POINTS`) | neve, sim |
 | `feixe` | duas lâminas por lâmpada, raio de sol, clarão do chão | sim |
 | `lama` | fumaça, leite, torrão desmanchando | sim |
 | `painel` | retângulo com textura | sim |
 
+- **Um texto só.** Tudo em GLSL do WebGL 1: o mesmo programa roda na imagem completa e na leve, e não há duas contas para manter iguais.
 - **Quando montar.** A tela de entrada liga um `requestAnimationFrame` próprio que chama `V.fatia(2)` até `V.pronto` chegar a 1 ou a tela fechar (aí, `V.solta()`). Sem isso o primeiro quadro do `navio` não teria o que mostrar. Primeiro `solido` e `painel`, depois `agua`, e o resto durante o `navio`.
 - **Cada fatia começa por `gl.bindVertexArray(null)`.** O jogo deixa uma malha aberta, e o índice novo grudaria nela.
 - **A imagem vai para `#fv` no fim,** com `drawImage`, como em `primeira.js` L405: o canvas da placa não está na página. Tamanho por `FP.W` e `FP.H`.
@@ -599,7 +602,9 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 | Subida | água, luzes vivas, tona | 2.500 / 5.000 | 500 / 1.400 | 7 |
 | Convés do fim | mesa e um objeto por vez | 1.500 / 2.500 | 0 | 5 |
 
-**Teto:** 7.500 triângulos e 12 chamadas na TV; 10.500 no PC. Tudo com índice de 16 bits. São metas; medidos, só os da prova: 4.386 a 20 m, 1.541 a 600 m, 7.350 na beirada e 5.737 no fundo **[pesquisa]**.
+**Neve:** os pontos da tabela saíram pequenos demais para dar queda. Ficaram 800 na TV e 2.200 no PC, em caixa de 11 a 14 m (pontos custam pouco).
+
+**Teto:** 7.500 triângulos e 12 chamadas na TV; 10.500 no PC. Tudo com índice de 16 bits. São metas; medido no alicerce, com a descida inteira: 6.832 e 13 chamadas na TV (beirada), 7.377 e 14 no PC. Na prova: 4.386 a 20 m, 1.541 a 600 m, 7.350 na beirada e 5.737 no fundo **[pesquisa]**.
 
 **Como parecer fundo**
 - **Nunca preto chapado.** O mínimo da água é (0,004 · 0,016 · 0,030). Ficam sempre o aro, os ponteiros do relógio e a neve mais perto. Preto inteiro só em `Apagar tudo`, porque a pessoa pediu, e por 20 s.
@@ -704,7 +709,7 @@ FAZ.V=()=>{if(vibra)try{navigator.vibrate(0)}catch(e){}};
 |---|---|
 | **Inteiro** | tudo |
 | **Curto** | tira respiro e enfeite, nunca a história |
-| **Calmo** | Estalo vira um tique fraco, e a Nair fala 5 s depois. Quedas: a parte forte dura até 10 s. O farol alcança o dobro. A Nair fala na beirada e a cada 10 m do "cadê o fundo". A sonda não suja. Mesma história, mesmos bichos, **mesmo prêmio** |
+| **Calmo** | Estalo vira um tique fraco, e a Nair fala 5 s depois. Quedas: a parte forte dura até 10 s. O farol alcança o dobro. A Nair fala na beirada e a cada 10 m do "cadê o fundo". A sonda não suja. Mesma história, mesmos bichos, **mesmo prêmio**. Falas usadas: 13 depois do estalo, 10 na beirada, 19 e 10 alternadas no "cadê o fundo" |
 
 **Sair**
 - A alavanca vermelha vale em qualquer fundura: 1,5 s, nenhuma pergunta, nenhum "tem certeza?". A subida bonita vem inteira, e a fala é a 20.
@@ -751,47 +756,81 @@ Linhas conferidas em `n-fossa`, no commit `247fade`. Se a linha andou, procure p
 
 ## 9.2 A API
 
+Está como o código do alicerce, commit "Fossa: a descida de pé". O cabeçalho de cada arquivo diz o mesmo com mais detalhe; `d` inteiro está comentado em cima de `novo`, em `fossa.js`. Mudou uma entrada? Mude aqui também.
+
 ```js
-// ---------- fossa.js (pacote 1)
+// ---------- fossa.js (pacote 1). Roda no node
 FOSSA.on                         // 0 fora, 1 do navio até a volta com tudo solto. Na tela de entrada ainda é 0
-FOSSA.NOVO()                     // {fossa:{e:0,q:0,m:0,b:{},f:[],a:0,t:0,u:''}}
+FOSSA.NOVO()                     // {fossa:{e:0,q:0,m:0,b:{},f:[],a:0,t:0,u:''}}, para o fim de NEW()
 FOSSA.conserta(x)                // devolve uma ficha boa de qualquer lixo
-FOSSA.FASES                      // {inteiro:[{id,seg}],curto:[...],calmo:[...]}   ESCURO: {inteiro:[{z,seg,cena}],...}
-FOSSA.FALAS                      // [0,'Bom dia, Tatuí. ...', ...]  o número é o da tabela 2.5
-FOSSA.BICHOS                     // {id:{n,c,min,max,cm,link,conta}}
-FOSSA.atm(z) temp(z) sobra(d) som(a,b) toc(z) cri(d) luz(z) // luz: [r,g,b] de 0 a 1 que sobra da tona
-FOSSA.novo(semente,{modo,prova,z,fase,segunda})   // d, o estado da descida
-FOSSA.passo(d,dt,mando)          // um passo de 1/120 s. Só ele muda d
-FOSSA.agir(d)                    // {t:'Descer',s:1 segurar|0 toque, off:0} o que o botão grande diz agora
+FOSSA.FASES                      // {inteiro:[{id,seg}],curto:[...],calmo:[...]}: as 18 fases e a duração de quem não espera
+FOSSA.PENUMBRA ESCURO SUBIDA     // {inteiro:[{z,seg,cena}],...}: os trechos dentro de uma fase. d.cena diz em qual está
+FOSSA.MED                        // {inteiro:{agua,borda,parede,cade,grilo,passeio,freia},...}: as medidas que mudam de um modo para o outro
+FOSSA.FALAS                      // [0,'Bom dia, Tatuí. ...',...]  o número é o da tabela 2.5; 39 a 41 são as três sem número
+FOSSA.dura(k) FOSSA.LETRAS       // segundos que a fala k fica no ar; letras por segundo (21). A tela e a voz usam os dois
+FOSSA.BICHOS                     // {id:{n,c,min,max,fo,chao,foto,cm,link,conta}}   fo: folga no nosso chão
+FOSSA.ENCONTROS                  // ['cachalote','sifonoforo','atolla']
+FOSSA.LUGAR                      // {fundo:10927,pat:10610,deg:155,lado:1200,ouve:5700,sonda:200,nair:10910}, em metros
+FOSSA.atm(z) temp(z) luz(z)      // atmosferas; graus; [vermelho,verde,azul] de 0 a 1 que sobra da tona (a medida, sem o olho que se acostuma)
+FOSSA.som(a,b) toc(z) cri(d)     // segundos só de ida entre duas funduras; ida e volta até o navio; ida e volta até o Grilo
+FOSSA.longe(d) chaoEm(d) relogio(d) sobra(d)   // metros até o Grilo; metros até o chão embaixo do barco, ou null; hora do painel em segundos do dia; kg de sobra
+FOSSA.novo(semente,{modo,prova,z,fase,segunda,ultimo})   // d, o estado da descida. fase aceita também um trecho: 'meio', 'pergunta', 'encontro'. ultimo: o encontro da vez passada
+FOSSA.passo(d,dt,mando)          // um passo de 1/120 s. Só ele muda d, e só ele sorteia
+FOSSA.agir(d)                    // {t:'Descer',s:1 segurar|0 toque,off:0} o que o botão grande diz agora. t:'' é nada a fazer
 FOSSA.premio(S,d)                // {moedas,fama,xp,fator}; não grava nada
 
-// mando, lido a cada passo. Os de contagem só sobem; passo compara com o último
-{agir:0|1, a:n toques, chama:n, farol:n, vigia:n, sobe:0|1 (alavanca já confirmada)}
+// mando, lido a cada passo. Os de contagem só sobem, um por aperto; passo compara com o último
+{agir:0|1, a:n, chama:n, farol:n, vigia:n, sobe:0|1 /*alavanca já confirmada*/, mexe:n /*sobe quando a pessoa vira a vista: é o que diz que ela está ali*/, copo:0|1|2 /*o desenho do copinho; pode faltar*/}
 
 // d, o que os outros leem (ninguém de fora escreve)
-{f:'queda1', i, t /*s na fase*/, T /*s jogados*/, z, v, neve /*soma de v*dt*/, h /*m ao lado do Grilo*/, rel /*s do relógio*/, ritmo,
- chao:null|m, tq, ps, arr, farol, vigia:'frente'|'pes', olhos /*0 aberto a 1 fechado*/, subindo, lama /*0 a 1*/, tranco /*0 a 1*/, porca /*-1 a 1*/,
- som:[{q:'toc'|'cri'|'fala',k,falta}], fala:{k,t}|null, parede /*m descidos nela*/, borda /*m até a beirada*/, grilo:{x,z,y,solto,vem}, fio:{perto,roca,preso}, encontro:'cachalote', visto:{}, mz /*maior fundura*/, pote:0|1, alvo, modo, prova, semente, fim:''|'grilo'|'voltou'}
+{f:'queda1', i /*0 a 17*/, t /*s na fase*/, T /*s jogados*/, cena /*trecho da fase*/, z, v /*m/s no tempo do relógio*/, rel /*s do relógio*/, ritmo, neve /*soma de v*dt de tela*/,
+ h /*m ao lado do Grilo*/, px, pz /*m andados, eixos do mundo lá fora*/, hv /*m/s para a frente*/, gira /*rumo em graus*/, onda /*m, lá em cima*/, bal /*m, o que chega aqui*/, tampa /*0 aberta, 1 fechada*/,
+ chao:null|m /*o que a sonda acha; quem desenha usa chaoEm*/, suja, parede /*m descidos nela*/, borda /*m até a beirada, negativo depois*/, deg, tq, ps, arr, alvo, motor /*0 a 1*/, motorE /*0 quando o da esquerda parou*/, subindo,
+ farol, apagado /*0 a 1, tudo escuro*/, vigia:'frente'|'pes', olhos /*0 aberto a 1 fechado*/, escuta /*0 a 1, o ouvido aberto*/, lama /*0 a 1*/, tranco /*0 a 1*/, porca /*-1 a 1, para cima positivo*/, pingo /*0 a 1*/, camarao, copo,
+ som:[{q:'toc'|'cri'|'fala',k,falta}], fala:{k,t}|null, lz:{n,g} /*brilho das duas luzes, 0 a 1*/, seta:null|[direita,cima,frente] /*eixos do barco*/,
+ grilo:{x,y,z,alto,solto,vem} /*m a partir do barco, eixos do mundo; vale com h<80*/, fio:{perto,roca,preso,lado}, encontro, falha:''|'voz'|'terra', visto:{}, mz, pote, mesa:null|{id,t}, modo, prova, semente, segunda, saiu, fim:''|'grilo'|'voltou'}
 
 d.ev                             // fila de acontecimentos do passo; a tela esvazia e reparte
-// 'fase:x' 'vao' 'solta' 'clac' 'pesinho' 'toc' 'cri' 'chama' 'fala:12' 'estalo' 'poeira' 'cabo-acaba' 'encontro:cachalote' 'faisca' 'gota' 'tique' 'tique-para'
-// 'pouso:fumaca|leite|duro' 'borda' 'torrao' 'roca' 'motor-para' 'bota' 'grilo-solto' 'grilo-passa' 'luz-volta' 'tona' 'fim'
+// 'fase:x' 'encontro:x' 'fala:n' 'mesa:tampa|lama|copinho|fio|fita|foto|nada'
+// navio e mar:    'clac' 'copinho' 'aco' 'larga' 'mergulha' 'bate' 'acena' 'onda' 'tona'
+// quedas:         'vao' (tudo cala) 'solta' (volta tudo) 'cai' (o chão despenca) 'sobe' 'arranque' 'bomba' 'pesinho' 'parou' 'cabo-acaba' 'alavanca'
+// na mão:         'farol' 'vigia' 'apaga' 'luz-volta' 'punhado'
+// som que viaja:  'chama' 'toc' 'cri' 'avisa' 'bipe'
+// caminho:        'clique' (cachalote) 'gota' 'limpou' 'casco' 'estalo' 'terra' 'poeira' 'faisca'
+// chão:           'tique' 'tique-para' 'claro' 'numero' 'pouso:fumaca|leite|duro' 'borda' 'torrao'
+// Grilo e volta:  'roca' 'escorrega' 'motor-para' 'bota' 'grilo-solto' 'pote' 'grilo-passa' 'musica' 'fita' 'fim'
 
 // ---------- fossa3d.js (pacote 2)
-FOSSA.V={pronto:0..1, fatia(ms), desenha(d,olhar,painel), solta(), esquece(), malha(F,I,entradas), prog:{}, kit}
-// malha devolve {v,vb,ib,n}; entradas do programa solido: p3 n3 c4, número de 32 bits, índice de 16
-// desenha chama FOSSA.B.desenha(d,U,pinta) no lugar certo: depois do chão, antes do que é transparente
+FOSSA.V={pronto /*0 a 1*/, prog:{agua,tona,solido,pontos,feixe,lama,cabine,painel,vidro} /*para FP.ctx.set*/, tri, chamadas /*do último quadro*/,
+ fatia(ms) /*monta o que falta, uma peça por vez, e devolve pronto. Depois do lugar chama B.fatia*/,
+ desenha(d,{y,p,pes},{luz}) /*y e p em radianos a partir da frente do barco; pes 0|1; luz do painel 0 a 1. Desenha em FP.ctx; quem copia para a tela é fossa-tela.js*/,
+ tela() /*{W,H,ft,asp}*/, ret() /*onde o painel cai, em pontos*/, faisca(t) /*uma luz viva agora*/,
+ malha(F,I,entradas,prog,solto) /*{v,vb,ib,n}: números de 32 bits, índice de 16. Sem entradas: p 3, n 3, c 4, e o quarto da cor é brilho próprio*/, apaga(malha), bytes(),
+ solta() /*apaga tudo da placa*/, esquece() /*só larga: a placa se perdeu*/,
+ kit:{sm,mix,giro,vezes,roda,vn,fb,grade,caixa,junta,tubo,corAgua,traca,OLHO,FORMA} /*contas e formas, também para os bichos*/}
+// V chama FOSSA.B.desenha(d,U,pinta) depois do chão e antes do que é transparente
+// U={C /*câmera*/,N /*o barco*/,ca /*cor da água ali*/,z,fk /*força do farol*/,wt,wh,wb}   colunas de C e N: direita, cima, frente
+// pinta(malha,{R,P,amb,gr,nado,nev,smb,con,bri}): R giro (9 números), P lugar em m a partir do barco, eixos do mundo; o resto pode faltar. nado [força,fase,ondas por m,z de onde começa a mexer]; nev perda por m; smb quanto a água tapa; con contraste do grão; bri brilho próprio
+
 // ---------- fossa-bichos.js (pacote 3)
-FOSSA.B={fatia(ms), desenha(d,U,pinta), solta(), foto(ficha)/*canvas 160x100*/, objeto(id)/*canvas 96x72*/, gancho(pinta)}
+FOSSA.B={fatia(ms) /*0 a 1*/, desenha(d,U,pinta), solta(), esquece(), foto({m,a,d,s,h}) /*canvas 160x100*/, objeto(id) /*canvas 96x72, os sete de d.mesa.id*/, copo(0|1|2) /*o copinho com o desenho*/, gancho(fer) /*o Tatuí no navio, no convés do jogo, com o pinta de primeira.js. Hoje vazio*/}
+
 // ---------- fossa-som.js (pacote 4)
-FOSSA.A={liga(), quadro(d,dt), ev(nome,d), desliga()}
-FOSSA.pega()                     // letras para o tato, como CENAS.pega()
+FOSSA.A={liga(), quadro(d,dt), ev(nome,d), desliga() /*cala em meio segundo e joga tudo fora*/, RE:{toc(c,saida,t,sorteio,x)=>segundos,...} /*as receitas*/, VOL /*o volume de cada uma, em ventiladores*/, FORCA /*o que a receita pura mede*/}
+FOSSA.pega()                     // letras para o tato, como CENAS.pega(). Hoje devolve []
+
 // ---------- fossa-tela.js (pacote 5)
-FOSSA.painel({prova})            // a tela de entrada: open_('mergulho'), uma janela comum do jogo
+FOSSA.painel({prova})            // a tela de entrada: open_('mergulho'), uma janela comum do jogo. Ela já vai montando a imagem
 FOSSA.tela(B,ti)                 // o que vai dentro dela; quem chama é render()
-FOSSA.desce({modo,prova,z,fase,semente}) FOSSA.sobe(motivo) FOSSA.quadro(dt,real) FOSSA.cel(m) FOSSA.pode() FOSSA.aBordo() FOSSA.linha(B) FOSSA.album(B)
+FOSSA.desce({modo,prova,z,fase,semente,segunda,farol,parado,limpo})   // falso se não dá
+FOSSA.sobe(motivo)               // volta ao jogo como ele estava: 'fim', 'sai' ou 'placa'
+FOSSA.quadro(dt,real)            // no lugar de update e draw, uma vez por quadro
+FOSSA.cel(m) pode() aBordo() linha(B) album(B)   // ainda vazios, em fossa.js. pode(): '' se dá, ou o motivo
+FOSSA.Q={d,mando,olhar,anda(s,mao),olha(y,p,pes) /*graus*/,ve(),troca({fase,...})}   // só para testar e fotografar, com ?fossa=fase&parado
 ```
 
+- **Eixos.** O barco fica em (0,0,0). x direita, y cima, z para onde ele apontava ao chegar: são os eixos do mundo lá fora, e não giram. Quem gira é `d.gira`. Só `d.seta` vem nos eixos do barco. Os olhos ficam `V.kit.OLHO` (1,2 m) acima do chão em que ele pousa.
+- **Fotografar e conferir,** fora do git, em `gra/fossa/teste/`: `fossa-foto.js` (qualquer fase num segundo exato, uso no topo), `tudo.js` (a descida inteira desenhada, com o pior de cada fase), `joga.js` (mouse, teclado, entrar e sair), `falta.js` (cada arquivo faltando) e `som-mede.js` (força de cada som).
 - **A tela de entrada é janela comum** (`G.modal='mergulho'`), e só o mergulho usa `G.modal='fossa'`. Assim Esc, Fechar, o Menu do celular e o `render()` depois de girar o aparelho funcionam nela sem linha nova. Com um nome só, a trava do `close_` prenderia a pessoa na tela de entrada, e girar o aparelho a apagaria.
 - `quadro`: junta o resto do tempo e chama `passo` em fatias de `TIQUE` (1/120 s), no máximo 12 por quadro, como `update`. Reparte `d.ev`. Desenha. Mais nada.
 - Sorteio só com a semente de `d`, dentro de `passo`. A mesma semente e os mesmos comandos dão a mesma descida.
@@ -1167,3 +1206,30 @@ Revisão de quem não escreveu o plano, com a missão de derrubá-lo. 43 fontes 
 17. A curva de quem repete foi refeita com as 5 horas que cada descida gasta.
 18. Menos lama na TV: o fundo já estava no teto antes de o Grilo entrar.
 19. O pacote 2 dependia do laço e do atalho do pacote 5 sem dizer. Agora eles saem primeiro.
+
+---
+
+# 15. O que o alicerce mudou
+
+Pacote 1 inteiro e a primeira parte do 5, mais uma base crua da imagem, dos bichos e do som. A descida inteira roda, com foto, nas duas imagens. Aqui fica só o que saiu diferente do plano.
+
+**Conta**
+1. A velocidade corre no tempo do relógio, e não no da tela (4.5). Como estava, quem corre o relógio chegaria a 10.000 m ainda acelerando. `KS` ficou em 570, para dar os 3,3 m/s da subida.
+2. O barco vira sozinho depois da beirada e desce de frente para a parede; longe dela, volta ao rumo. Sem isso a parede passaria pelas costas.
+3. O modo calmo leva quase o mesmo tempo do inteiro: as quedas dele são curtas, mas a água paga a diferença.
+4. O Grilo espera a 3,1 m da vigia, com o barco pairando a 0,4 m do chão. A 2,3 m, como estava, ele ficava embaixo do painel bem na hora de empurrar.
+
+**Imagem**
+5. Perto da tona o nariz fica 15 graus para cima, e some até uns 115 m: é o que põe o casco do navio na janela. Perto do chão ele baixa 6 graus, pelo mesmo motivo do Grilo.
+6. A vigia dos pés tem farol próprio, virado para baixo. Com os da frente ela ficava preta, e é por ela que o chão aparece.
+7. A cabine tem faixa própria de profundidade. Sem isso o mar entrava nela no convés.
+8. Luz viva é um punhado de pontos que nascem perto do vidro e somem em 0,45 s. Na subida são três levas que não batem juntas.
+
+**Som**
+9. Cada receita foi medida fora do tempo, contra o ventilador, e a tabela `VOL` é que manda. Como vieram da prova, o toc dava 5 ventiladores e o estalo, 14. **Ninguém ouviu ainda:** medir não é ouvir.
+
+**Máquina**
+10. Apagar um programa não apaga os dois pedaços dele. Cada descida deixava 18 na placa; agora zero.
+11. A tecla Esc não sai do mergulho, e fecha a tela de entrada.
+
+**Continua em aberto:** tudo o que é dos pacotes 2 a 5, o Tatuí visto de fora (gancho e convés), a pele do cachalote, o tato, o celular, o pagamento, a carreira, e a TV de verdade.

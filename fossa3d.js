@@ -114,7 +114,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy);c*=.
   torrao(){return grade(5,4,(u,v)=>{const a=u*6.2832,b=(v-.5)*Math.PI,r=.16*(.8+.4*vn(u*5%5*1.3,v*3+2));return[Math.cos(a)*Math.cos(b)*r,Math.sin(b)*r*.8,Math.sin(a)*Math.cos(b)*r,.72,.66,.54,0]},-1)}};
  const VZ=[.215,.3,.04];// raio, distância e altura do meio da vigia
  function cabine(){const d=[],ix=[],S=40,por=(pf,m,cor,uv)=>{const k=d.length/12;for(let j=0;j<pf.length;j++)for(let i=0;i<=S;i++){const a=i/S*Math.PI*2,[r,z]=pf[j],q=pf[Math.min(j+1,pf.length-1)],o=pf[Math.max(j-1,0)],dr=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dr,dz)||1,nr=dz/l,nz=-dr/l;d.push(Math.sin(a)*r,Math.cos(a)*r+VZ[2],z,Math.sin(a)*nr,Math.cos(a)*nr,nz,...cor,...uv(i/S,j/(pf.length-1),r,a),m)}for(let j=0;j<pf.length-1;j++)for(let i=0;i<S;i++){const q=k+j*(S+1)+i;ix.push(q,q+1,q+S+1,q+1,q+S+2,q+S+1)}};
-  por([[VZ[0]-.002,VZ[1]+.026],[VZ[0]-.004,VZ[1]]],6,[.75,1,1],(u,v)=>[u*9,v]);por([[VZ[0]-.004,VZ[1]-.001],[VZ[0],VZ[1]-.014]],1,[.5,.52,.54],(u,v)=>[u*3,v*.1]);por([[VZ[0],VZ[1]-.014],[VZ[0]+.042,VZ[1]-.014]],2,[.46,.48,.5],(u,v)=>[u*8,(v-.5)*.55]);por([[VZ[0]+.042,VZ[1]-.014],[VZ[0]+.046,VZ[1]+.004]],1,[.3,.31,.32],(u,v)=>[u*3,v*.1]);
+  por([[VZ[0]-.002,VZ[1]+.026],[VZ[0]-.004,VZ[1]]],6,[.75,1,1],(u,v)=>[u*9,v]);por([[VZ[0]-.004,VZ[1]+.003],[VZ[0],VZ[1]-.014]],1,[.5,.52,.54],(u,v)=>[u*3,v*.1]);por([[VZ[0],VZ[1]-.014],[VZ[0]+.042,VZ[1]-.014]],2,[.46,.48,.5],(u,v)=>[u*8,(v-.5)*.55]);por([[VZ[0]+.042,VZ[1]-.014],[VZ[0]+.046,VZ[1]+.004]],1,[.3,.31,.32],(u,v)=>[u*3,v*.1]);
   por([[VZ[0]+.046,VZ[1]+.004],[.33,.285],[.46,.24],[.62,.15],[.78,0],[.9,-.2]],1,[.62,.66,.62],(u,v,r,a)=>[Math.sin(a)*r*1.6,Math.cos(a)*r*1.6]);
   const quad=(a,b,c,e,n,cor,m,uv=[[0,0],[1,0],[1,1],[0,1]])=>{const k=d.length/12;[a,b,c,e].forEach((p,i)=>d.push(...p,...n,...cor,...uv[i],m));ix.push(k,k+1,k+2,k,k+2,k+3)};
   const y0=-.108,y1=-.152,z0=.25,w=.235,n=[0,0,-1],Q=(x,t,e=0)=>[x,mix(y1,y0,t),z0-e];
@@ -221,7 +221,8 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy);c*=.
   gl.depthMask(false);gl.enable(gl.BLEND);const solta=(pr,des,m)=>{if(!vq)return;gl.bindBuffer(gl.ARRAY_BUFFER,m.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb.subarray(0,vq));m.usa=vq/9;vq=0;gl.blendFunc(gl.ONE,gl.ONE);set(P[pr],{...U,des});traca(m)};
   if(!ar&&z<120){raios(z,t);solta('feixe',[1,1,(t*.006)%1,0],M.veu)}
   if(d.lama>.02&&alt<8){const nova=Math.abs(t-nuv.t)>.1||li!=nuv.l;if(nova){nuv.t=t;nuv.l=li;nuvem(C,d,li,t,-alt-OLHO);gl.bindBuffer(gl.ARRAY_BUFFER,M.nuvem.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb.subarray(0,vq));M.nuvem.usa=vq/9;vq=0}if(M.nuvem.usa){gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);set(P.lama,{...U,des:[1,1,(t*.004)%1,-(t*.006)%1]});traca(M.nuvem)}}
-  if(li>.01&&!ar){cone(C,LA,LD,li,t);solta('feixe',[1,1,0,(t*.01)%1],M.veu)}
+  // pelos pés, com o chão colado, a lâmina do feixe apareceria cortada por ele
+  if(li>.01&&!ar){const ca2=FOSSA.chaoEm(d);cone(C,LA,LD,ps&&ca2!==null?li*sm(1,7,ca2):li,t);solta('feixe',[1,1,0,(t*.01)%1],M.veu)}
   // 5. neve: anda com d.neve, na velocidade de verdade
   gl.blendFunc(gl.ONE,gl.ONE);const fr=v=>((v%1)+1)%1,por=FP.nivel>2?.6:1,pa=(m,n,o)=>{m.usa=Math.min(m.n,n);set(P.pontos,{...U,...o});traca(m,gl.POINTS)};
   if(!ar){const cx=z<60?14:11,mu=1+1.6*Math.exp(-Math.pow((z-500)/45,2));pa(M.po,Math.round((FP.leve?800:2200)*por*mu*(z>9000?.72:1)),{cx:[cx,cx,cx],ct:[0,0,0,cx/2],an:[fr(t*.0004-(d.px||0)/cx),fr(d.neve/cx),fr(-t*.0006-(d.pz||0)/cx)],tp:[t%80,H/ft/2,1],amb:z<700?[.5,.8,1].map(v=>v*(ca[2]*5.5+.03)):ca})}
