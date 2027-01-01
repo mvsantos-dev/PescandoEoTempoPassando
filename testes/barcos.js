@@ -3,7 +3,7 @@
 // testes/barcos-ouro.json foi lido do código de antes da ficha existir e não se grava de novo: mudou de propósito um número de um dos cinco barcos, troque-o lá também.
 // O ouro vazio (null) é número que o jogo nunca lia naquele barco: ali vale qualquer um.
 const fs=require('fs'),D=__dirname+'/../',OURO=__dirname+'/barcos-ouro.json',le=f=>fs.readFileSync(D+f,'utf8').replace(/^if\(typeof module.*$/m,'');
-const J=new Function('clamp',`let S={boat:0};${le('arte.js').split('\n').slice(1,5).join('\n')}\n`+['dados.js','especies-arte.js','especies.js','perfis.js','balde.js','coleta.js','economia.js','oceano.js','casco.js'].map(le).join('\n')+'\nreturn{ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB,ORDEM_B,TRONCO,VENDE,BAITS,GEAR,VARAS,SONARES,CHUMBOS}')((v,a,b)=>Math.min(b,Math.max(a,v)));
+const J=new Function('clamp',`let S={boat:0};${le('arte.js').split('\n').slice(1,5).join('\n')}\n`+['dados.js','especies-arte.js','especies.js','perfis.js','balde.js','coleta.js','economia.js','oceano.js','casco.js'].map(le).join('\n')+'\nreturn{meshKit,ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB,ORDEM_B,TRONCO,VENDE,BAITS,GEAR,VARAS,SONARES,CHUMBOS}')((v,a,b)=>Math.min(b,Math.max(a,v)));
 const{ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB,ORDEM_B,TRONCO,VENDE,BAITS,GEAR,VARAS,SONARES,CHUMBOS}=J,CINCO=[0,1,2,3,4];
 let ruim=0;const ok=(n,v,x='')=>{console.log((v?'ok    ':'ERRO  ')+n+(x?'  '+x:''));if(!v)ruim++};
 
@@ -61,6 +61,7 @@ const posicoes=(f,n)=>{const t=le(f).replace(/^\s*\/\/.*$/gm,'');let v=daTabela(
  ok('oceânica: sete linhas de corrico, viveiro de 12, sonar até o nível 6 e cinco conjuntos',o.linhas==7&&o.viveiro==12&&o.sonda==6&&o.prontos==5);
  ok('oceânica: pesca-se olhando para a popa, com pouco barco entre a pessoa e a água',Math.abs(o.vira-Math.PI)<1e-3&&B3[6].eye[2]-B3[6].za<1.3&&B3[6].eye[0]==0,(B3[6].eye[2]-B3[6].za).toFixed(2)+' m até o espelho da popa');
  ok('oceânica: menos triângulos que a traineira',tri(6)<tri(3),tri(6)+' contra '+tri(3));
+ {const K=J.meshKit();new Function('K',le('corrico.js').match(/function malhaAsa\(K\)\{(.*)\}$/m)[1])(K);const a=K.V.length/36*2;ok('oceânica: com as duas varas laterais também',a>0&&tri(6)+a<tri(3),tri(6)+' mais '+a+' contra '+tri(3))}
  {const s={boat:6,boats:[0,1,2,3,6],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}},g=o.guarda;o.guarda=4;const q=ECON.limita(s);o.guarda=g;const r=ECON.rotas({coins:0,boat:0,boats:[0,3,6],fiado:0},{e:5,x:0,z:0},{e:0,x:0,z:0}).l;
   ok('oceânica: depois dela vem o navio, e quem está longe sem barco volta no mais barato',q.q=='barco'&&q.t.includes(BOATS[4].n)&&r.every(p=>p.b==3)&&r.some(p=>p.ok),q.t+' Volta: '+BOATS[r[0].b].n)}
  ok('oceânica: a loja não a indica a ninguém enquanto não está à venda',!JSON.stringify([0,1,2,3].map(b=>ECON.limita({boat:b,boats:[b],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}}))).includes(BOATS[6].n))}

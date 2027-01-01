@@ -6,6 +6,7 @@
 //   pega()      vai até a vara do suporte que tem peixe e começa a briga (PESCA.entra)       usa()  o gesto único: soltar, pegar a vara ou recolher
 //   passo(dt)   no passo fixo      quadro(dt)  som, botão e rastro      desenha(fer,U)  varas em 3D      risca(t)  linhas e iscas por cima da imagem
 //   prende(i,p) põe a saída da linha i num ponto do barco [x,y,z] (asas da lancha oceânica); null devolve ao suporte
+//   asas        as varas laterais da lancha oceânica: {k, 0 em pé a 1 aberta; q, para onde vai}, ou null em barco que não as tem. Abrem com as linhas e fecham sozinhas sem espaço dos lados      abre(x)  a pessoa abre ou fecha
 //   briga       a vara na mão veio do suporte: a isca do anzol não foi usada
 //   conta       as tabelas e as contas, para o teste e para quem acerta os números
 // Estado do jogo: G.st=='corrico'. O acelerador que fica onde parou está em leme.js. Nada disso se grava: ao abrir o jogo as linhas estão guardadas.
@@ -59,8 +60,10 @@ const CORRICO=(()=>{
  // ---------- De onde cada linha sai ----------
  // barco aberto: nos cantos da popa. Barco com cabine e sem lugar na popa: nas bordas do convés, logo à frente dela, com a vara para fora. p: pé da vara nos eixos do barco, d: para onde ela aponta
  let sup=null,supB='';
+ // barco com muitas linhas: os suportes um por um, [x da direita, z, para onde a vara aponta], entre os das varas prontas (PORTA, bordo.js). A linha do meio sai do canto do espelho. Conferido na imagem; ajuste do jogo
+ const ENCAIXE=[];ENCAIXE[6]=[[2.2,-5.5,[.62,.62,-.55]],[2.2,-5.5,[.62,.62,-.55]],[2.27,-4.5,[.42,.82,-.3]],[2.27,-4.5,[.42,.82,-.3]],[2.3,-4.05,[.3,.9,-.05]],[2.3,-4.05,[.3,.9,-.05]],[1.3,-6.47,[.06,.84,-.5]]];
  function suportes(){const b=B3[S.boat],n=n_(),k=S.boat+'/'+n;if(supB==k)return sup;supB=k;const L=LADO[n]||[],cab=typeof CABINE!='undefined'&&CABINE[S.boat],popa=!cab||typeof BORDO!='undefined'&&BORDO.POSTOS[S.boat].some(p=>p.id=='popa'),par={};
-  sup=L.map(a=>{const s=Math.sign(a),m=par[s]=(par[s]||0)+1,fora=Math.abs(a)>=.95;let z,x,d;
+  sup=L.map((a,i)=>{const fixo=ENCAIXE[S.boat]&&ENCAIXE[S.boat][i];if(fixo){const e=a<0?-1:1,l=Math.hypot(...fixo[2]);return{p:[fixo[0]*e,shf(b,fixo[1])+.01,fixo[1]],d:fixo[2].map((v,j)=>v*(j?1:e)/l)}}const s=Math.sign(a),m=par[s]=(par[s]||0)+1,fora=Math.abs(a)>=.95;let z,x,d;
    if(popa){z=b.za+b.b*.16+.14+(fora||!s?0:.55+b.b*.35)*(n>3?1:0);if(!s){x=0;d=[0,.8,-.55]}else{x=s*(hbf(b,z)-.05);d=[s*(fora?.62:.4),.72,fora?-.42:-.6]}}
    else{z=cab.z+1.9+b.b*.28*(fora?0:1.6);x=s*(hbf(b,z)-.07);d=[s*(fora?.85:.62),.62,fora?-.22:-.4]}
    const l=Math.hypot(...d);return{p:[x,shf(b,z)-.05,z],d:d.map(v=>v/l)}});sup.popa=popa;return sup}
@@ -68,7 +71,42 @@ const CORRICO=(()=>{
  // a vara do pé à ponta, em pontos nos eixos do barco: metade dura, metade verga para onde a linha puxa. k: quanto verga
  function vara(l,puxa,k){const s=suportes()[l.i],C=compr(),o=[s.p],N=5;let p=s.p.map((v,i)=>v+s.d[i]*C*.42);o.push(p);for(let j=1;j<=N;j++){const w=k*Math.pow(j/N,1.25),d=s.d.map((v,i)=>v*(1-w)+puxa[i]*w),n=Math.hypot(...d)||1;p=p.map((v,i)=>v+d[i]/n*C*.58/N);o.push(p)}return o}
  const noBarco=(x,y,z)=>{const h=FP.st.yaw,s=Math.sin(h),c=Math.cos(h);return[x*c-z*s,y-FP.st.y,x*s+z*c]};
- function ponta(l){const a=noBarco(l.x,-l.y,l.z),s=suportes()[l.i].p,d=[a[0]-s[0],a[1]-s[1],a[2]-s[2]],n=Math.hypot(...d)||1,puxa=d.map(v=>v/n);l.f3=vara(l,puxa,lim(l.k,0,1));const p=saidas[l.i]||l.f3[l.f3.length-1];return l.tip=FP.casco(p)}
+ function ponta(l){const a=saidas[l.i]||noBarco(l.x,-l.y,l.z),s=suportes()[l.i].p,d=[a[0]-s[0],a[1]-s[1],a[2]-s[2]],n=Math.hypot(...d)||1,puxa=d.map(v=>v/n);l.f3=vara(l,puxa,lim(l.k,0,1));const p=saidas[l.i]||l.f3[l.f3.length-1];return l.tip=FP.casco(p)}
+
+ // ---------- Asas ----------
+ // As varas laterais compridas da lancha oceânica: em pé na viagem, abertas no corrico, com duas linhas presas em cada uma. Só levam a linha para longe do casco: quantas linhas há e o que elas rendem continua nas tabelas de cima.
+ // p: o pé; f: a ponta em pé; a: a ponta aberta (lado direito, nos eixos do barco; o esquerdo é o espelho). l: em que parte do comprimento cada linha se prende. Medidas de docs/pesca-parte-2/barcos.md, 4.5, ajuste do jogo
+ // LARGA: metros livres de cada lado do casco para ficarem abertas, e VOLTA a mais para abrirem de novo. ABRE: segundos de uma ponta à outra. PORTE, PASSA e FUNDO: bicho de quantos metros fecha as asas, a quantos a mais que LARGA, e até que fundura. Ajuste do jogo
+ const ASA=[];ASA[6]={p:[1.86,3.5,-1.2],f:[2.4,11.8,-5.6],a:[10.5,6,-4.2],L:9.5,l:{2:.62,3:.62,4:.985,5:.985}};
+ const LARGA=12,VOLTA=3,ABRE=3,PORTE=4.4,PASSA=5,FUNDO=20,asa={k:0,q:0,t:0,livre:true,bom:0,mao:false,era:false,b:-1,ran:0};
+ const temAsas=()=>!!ASA[S.boat],rumoAsa=()=>{const A=ASA[S.boat],u=sv(0,1,asa.k),d=A.p.map((v,i)=>(A.f[i]-v)*(1-u)+(A.a[i]-v)*u),n=Math.hypot(...d);return d.map(v=>v/n)};
+ // ponto a u do comprimento, do lado e (-1 esquerda, 1 direita)
+ const naAsa=(e,u)=>{const A=ASA[S.boat],d=rumoAsa();return A.p.map((v,i)=>(v+d[i]*A.L*u)*(i?1:e))};
+ // há m metros livres dos dois lados do casco? Margem, cais, navio atracado, pedra e ilha vêm do que já para o barco; barco, boia e gelo soltos, de COISAS. Olha também adiante: fechar leva 3 segundos e o barco anda
+ function folga(m){const b=B3[S.boat],h=FP.st.yaw,r=m+b.b,Z=[-4,2+Math.min(4,vb||0)*1.5];if(LEME.bate(OFF.x,OFF.z,h,Z.map(z=>[z,r])))return false;const s=Math.sin(h),c=Math.cos(h);
+  // baleia, orca e tubarão grande também: sem isto a jubarte que salta a 12 m do casco passa pela ponta da asa. Cabeça, meio e rabo; PASSA é o que ela chega mais perto enquanto fecha; a mais de FUNDO m não sobe a tempo
+  if(typeof BICHOS!='undefined'&&BICHOS.lista.some(o=>o.L>PORTE&&[0,4,8].some(i=>{const x=o.nx[i*3]-OFF.x,z=o.nx[i*3+2]-OFF.z,t=lim(x*s+z*c,Z[0],Z[1]);return o.nx[i*3+1]>-FUNDO&&Math.hypot(x-s*t,z-c*t)<r+PASSA})))return false;if(typeof COISAS=='undefined')return true;
+  return!COISAS.lista.some(o=>{if(!(o.raio>=1))return false;const q=o.raio*(/^(g|placa)/.test(o.k)?o.e:1)+r+Math.hypot(o.vx||0,o.vz||0)*ABRE,x=o.x-OFF.x,z=o.z-OFF.z,t=lim(x*s+z*c,Z[0],Z[1]);return Math.hypot(x-s*t,z-c*t)<q})}
+ const fechaAsas=()=>{asa.k=asa.q=0;asa.mao=asa.era=false;asa.bom=0;for(const i in saidas)delete saidas[i]};
+ // por que elas não abrem agora: '' quando abrem. É o texto de A bordo, com o botão apagado
+ const naProa=()=>{const P=typeof BORDO=='undefined'?null:BORDO.POSTOS[S.boat][BORDO.posto];return!ativo&&!!P&&P.id=='proa'};
+ const impede=()=>cena?'Agora não dá.':naProa()?'Com você na proa elas ficam recolhidas.':folga(LARGA)?'':'Falta espaço dos lados do barco.';
+ // a pessoa abre ou fecha. Sem espaço, ou com bicho grande por perto, não abre
+ function abre(x){if(!temAsas()||x&&impede())return false;asa.q=x?1:0;asa.mao=!x||!ativo;asa.livre=true;return true}
+ function asas(dt){if(asa.b!=S.boat){fechaAsas();asa.b=S.boat}if(!temAsas())return;if(!fpOn()||G.st=='menu'||G.st=='trip'){if(asa.k||asa.q)fechaAsas();return}
+  // abrem com as linhas e fecham com elas; o que a pessoa fez à mão vale até a próxima vez
+  if(ativo!=asa.era){asa.era=ativo;asa.mao=false;asa.q=ativo?1:0;asa.t=0}
+  if((asa.t-=dt)<0){asa.t=.4;const proa=naProa();asa.livre=folga(LARGA);asa.bom=asa.livre&&folga(LARGA+VOLTA)?asa.bom+.4:0;if(!asa.livre||cena||proa)asa.q=0;else if(ativo&&!asa.mao&&asa.bom>3)asa.q=1}
+  const k0=asa.k;asa.k=lim(asa.k+(asa.q?dt:-dt)/ABRE,0,1);
+  if(asa.k!=k0){if((asa.ran-=dt)<0){asa.ran=.34;const t=FP.casco(naAsa(1,0));em_(t,()=>SND.dente(.15))}if(asa.k==1||!asa.k){const t=FP.casco(naAsa(1,0));em_(t,()=>SND.toc(.6))}}
+  // a linha sobe da vara até o prendedor quando a asa chega ao fim do caminho, e cai dele se a asa fecha, se a linha entra ou se o peixe pega
+  for(const i in ASA[S.boat].l){const l=linhas.find(l=>l.i==i);if(!l){delete saidas[i];continue}l.sol=Math.max(0,(l.sol||0)-dt);const sobe=asa.k==1&&!l.p&&!l.vem&&!(l.d>0)&&l.L>8&&!l.sol;if(sobe)l.pr=Math.min(1,(l.pr||0)+dt/1.8);else if(l.pr&&(l.p||l.vem||asa.k<.93))desprende(l,l.p?20:0);poePresa(l)}}
+ function poePresa(l){const u=ASA[S.boat]&&ASA[S.boat].l[l.i];if(!u||!l.pr){delete saidas[l.i];return}const q=naAsa(l.i%2?1:-1,u);if(l.pr<1){const s=suportes()[l.i],k=sv(0,1,l.pr),c=compr();saidas[l.i]=q.map((v,j)=>(s.p[j]+s.d[j]*c)*(1-k)+v*k)}else saidas[l.i]=q}
+ // abriu o prendedor: um estalo seco lá em cima, a linha cai frouxa (fx) e a vara do suporte leva o tranco. Depois do peixe, quem está na ponte a prende de novo em s segundos
+ function desprende(l,s=0){const p=saidas[l.i];if(p){const t=FP.casco(p);em_(t,()=>SND.dente(1))}l.pr=0;l.sol=s;l.fx=1;delete saidas[l.i]}
+ const em_=(t,f)=>SND.em?SND.em(OFF.x+t[0],OFF.z+t[2],f):f();
+ // onde a linha l corre, de lado: atrás da ponta da vara, ou atrás do prendedor. Muda aos poucos (ps), senão a isca pularia de lugar
+ const deLado=(l,pé,at)=>{const u=temAsas()&&ASA[S.boat].l[l.i];if(!u)return pé.p[0]+pé.d[0]*compr()*.9+l.a*.15*at;const A=ASA[S.boat],k=l.ps||0;return(pé.p[0]+pé.d[0]*compr()*.9+l.a*.15*at)*(1-k)+(Math.sign(l.a)*(A.p[0]+(A.a[0]-A.p[0])*u)+l.a*.03*at)*k};
 
  // ---------- Soltar e recolher ----------
  const grande=()=>{if(typeof COLOSSO!='undefined'&&COLOSSO.o)return true;if(typeof CENAS=='undefined')return false;return CENAS.ativas.some(o=>{const d=o.e&&o.e.d;return d&&(d.tam!='p'&&typeof GRANDES!='undefined'&&GRANDES.POR[o.id]||d.tam=='g'&&typeof ENCONTROS!='undefined'&&ENCONTROS.POR[o.id])})};
@@ -77,7 +115,7 @@ const CORRICO=(()=>{
  function solta(){if(ativo&&G.st=='corrico'&&!comPeixe()&&vem&&NAV.remo){/* mudou de ideia no meio: as que faltam voltam para a água */vem=null;for(const l of linhas)l.vem=0;const L=LADO[n_()]||[];L.forEach((a,i)=>{if(!linhas.some(l=>l.i==i))linhas.push(nova(i,a,i*.25))});SND.dente(.5);return true}
   if(!pode())return false;ativo=true;usos++;G.st='corrico';T.zera();cx=cz=0;bx=null;if(vE!=S.env){vE=S.env;visto.clear()}/* recolher e soltar de novo não sorteia outra vez a mesma água */solo=rs=0;vem=dois=indo=null;lutou=false;LEME.corrico(true);(LADO[n_()]||[]).forEach((a,i)=>linhas.push(nova(i,a,i*.35)));SND.dente(.5);return true}
  function some(g){if(g&&g.m){g.m.d=g.m.t+.7;g.m=null}}
- function guardaTudo(){for(const l of linhas)some(l.g);linhas.length=0;ativo=false;vem=dois=indo=null;lutou=false;solo=0;if(G.st=='corrico')G.st='idle';LEME.corrico(false);LEME.L.deriva=0}
+ function guardaTudo(){for(const l of linhas){some(l.g);delete saidas[l.i]}linhas.length=0;ativo=false;vem=dois=indo=null;lutou=false;solo=0;if(G.st=='corrico')G.st='idle';LEME.corrico(false);LEME.L.deriva=0}
  function recolhe(por){if(!ativo)return false;const tinha=linhas.length>0||!!indo;
   if(por=='pessoa'||por=='cena'||por=='raso'){if(por=='cena')for(const l of linhas)if(l.p&&!(indo&&indo.l==l))solto(l);if(!vem||vem.cada>.4)vem={cada:por=='raso'?1.5:.35,t:0,tudo:por!='raso'};return tinha}
   guardaTudo();return tinha}
@@ -86,7 +124,7 @@ const CORRICO=(()=>{
 
  // ---------- O peixe ----------
  const lado=(l,f)=>SND.em?SND.em(OFF.x+l.x,OFF.z+l.z,f):f(),som=(l,f)=>{const t=l.tip||FP.casco(suportes()[l.i].p);SND.em?SND.em(OFF.x+t[0],OFF.z+t[2],f):f()};
- function ataca(l,sp,kg,seg){some(l.g);l.g=null;const X=OFF.x+l.x,Z=OFF.z+l.z,c=Math.cbrt(kg);l.p={sp,kg,t:0,and:0,seg:!!seg,d:Math.max(l.L+8,rd(24,38)-Math.max(0,-B3[S.boat].za-8)*.3),fa:Math.random()*9,cl:0,na:0};l.L0=l.L;
+ function ataca(l,sp,kg,seg){some(l.g);l.g=null;if(l.pr)desprende(l,20);const X=OFF.x+l.x,Z=OFF.z+l.z,c=Math.cbrt(kg);l.p={sp,kg,t:0,and:0,seg:!!seg,d:Math.max(l.L+8,rd(24,38)-Math.max(0,-B3[S.boat].za-8)*.3),fa:Math.random()*9,cl:0,na:0};l.L0=l.L;
   if(l.y<2.6){SIN.redemoinho(X,Z,.35+c*.2,1);SIN.espuma(X,Z,.3+c*.12,1.8,.9);SIN.anel(X,Z,1+c*.5,1.8,1)}for(let i=0;i<8+c*5;i++)FP.pinga&&l.y<2&&FP.pinga([l.x,.05,l.z],[rd(-1.2,1.2),rd(1,2.6+c*.5),rd(-1.2,1.2)],.6);
   lado(l,()=>SND.agua(Math.min(1,.35+c*.15)));som(l,()=>SND.armou(Math.min(1,.5+c*.12)));PESCA.sente&&PESCA.sente('L');if(typeof LEGENDA!='undefined'){const t=l.tip||[0,0,0];LEGENDA.diz('catraca cantando',OFF.x+t[0],OFF.z+t[2],6)}
   if(!seg&&!linhas.some(o=>o!=l&&o.p))dois=Math.random()<dupla(sp)?{t:rd(1,6),l,sp}:null}
@@ -118,7 +156,7 @@ const CORRICO=(()=>{
   const z=w.z+.7-e[2];if(Q.z<z)Q.z=z}
 
  // ---------- O passo ----------
- function passo(dt){const st=G.st;if(!ativo){if(st!=stA){if(st=='sink'&&passou.length)assusta();stA=st}return}stA=st;
+ function passo(dt){asas(dt);const st=G.st;if(!ativo){if(st!=stA){if(st=='sink'&&passou.length)assusta();stA=st}return}stA=st;
   if(!fpOn()||FB().remo||st=='menu'||st=='trip'){recolhe('tela');return}
   if(cheio>0)acerta(dt);
   if(lutou)contorna(dt);
@@ -145,9 +183,10 @@ const CORRICO=(()=>{
    if(l.vem){l.L-=9*dt;if(l.L<1.4){linhas.splice(i,1);som(l,()=>SND.toc(.35));continue}}
    else if(l.p){const q=l.p,v=Math.max(0,q.d-l.L)>.05?(q.t<3.5?4.2:1.4)*(vb>.6?1:.75):0;q.na=v;l.L=Math.min(q.d,l.L+v*dt)}
    else l.L+=lim(DIST[l.i]-l.L,-2.5*dt,4*dt);
+   l.ps=(l.ps||0)+lim((l.pr||0)-(l.ps||0),-dt/6,dt/6);l.fx=Math.max(0,(l.fx||0)-dt/1.4);
    l.s=Math.min(T.S,Math.max(l.s,T.S-l.L));T.em(l.s,q_);
    // na curva a linha corta por dentro em vez de seguir o rastro: metade do ângulo entre a popa e a isca, com teto (ajuste do jogo)
-   const at=T.S-l.s,ru=Math.atan2(q_[4],q_[5]),vi=at>3?Math.atan2(Math.sin(ruP-ru),Math.cos(ruP-ru)):0,pé=suportes()[l.i],larg=pé.p[0]+pé.d[0]*compr()*.9+lim(vi/2,-.12,.12)*at+l.a*.15*at+(l.p?Math.sin(G.t*.9+l.p.fa)*lim(at*.06,0,1.6)*(l.p.t<9?1:.5):0),x=q_[0]+q_[5]*larg,z=q_[1]-q_[4]*larg;
+   const at=T.S-l.s,ru=Math.atan2(q_[4],q_[5]),vi=at>3?Math.atan2(Math.sin(ruP-ru),Math.cos(ruP-ru)):0,pé=suportes()[l.i],larg=deLado(l,pé,at)+lim(vi/2,-.12,.12)*at+(l.bl=(l.bl||0)+lim((l.p?Math.sin(G.t*.9+l.p.fa)*lim(at*.06,0,1.6)*(l.p.t<9?1:.5):0)-(l.bl||0),-1.8*dt,1.8*dt))/* o peixe leva a linha para os lados; aos poucos, para ela não pular quando ele pega ou escapa */,x=q_[0]+q_[5]*larg,z=q_[1]-q_[4]*larg;
    if(l.qx!==null){const a=x-l.qx,c=z-l.qz;if(Math.abs(a)+Math.abs(c)<2){/* a média é do rumo e não só do tamanho: o vaivém da popa na onda se anula em vez de somar */const k=Math.min(1,dt/.8);l.ux+=(a/dt-l.ux)*k;l.uz+=(c/dt-l.uz)*k;l.v=Math.hypot(l.ux,l.uz);l.vl+=(l.v-l.vl)*Math.min(1,dt/1.2);if(livreL(l)&&!peixe)l.ac+=l.v*dt}}l.qx=x;l.qz=z;l.x=x+cx-OFF.x;l.z=z+cz-OFF.z;
    if((l.tf-=dt)<0){l.tf=.25;l.f=LEME.fundo(OFF.x+l.x,OFF.z+l.z)}
    const fu=Math.min(fundura(l.i,l.v)*lim(at/8,.15,1)+(l.p?Math.min(3,l.p.t*.3)*(l.p.kg>4?1:.4):0),Math.max(.15,l.f-.4));l.y+=lim(fu-l.y,-1.1*dt,.55*dt);if(l.y>l.f-.15)l.y=Math.max(.1,l.f-.15);
@@ -188,20 +227,28 @@ const CORRICO=(()=>{
   return M={pe:f(K=>{K.tube([0,-.2,0],[0,.06,0],.034,'#4c565c',2,6);K.tube([0,-.14,0],[0,.3,0],.019,'#c9a070',1,5);K.tube([0,.3,0],[0,C*.42,0],.0165,c,0,5);K.tube([-.055,.14,.05],[.055,.14,.05],.05,'#2c3a44',2,8);K.tube([-.06,.14,.05],[-.045,.14,.05],.058,'#c9a24a',2,8);K.tube([.055,.14,.05],[.1,.14,.05],.01,'#c3ced2',2,4);K.tube([.1,.1,.05],[.1,.18,.05],.008,'#c3ced2',2,4)}),seg:f(K=>K.tube([0,0,0],[0,1,0],1,c,0,5)),an:f(K=>K.tube([0,-1,0],[0,1,0],1,'#e8eef0',2,5))}}
  const eixos=(d,r,len)=>{const n=Math.hypot(...d)||1,y=d.map(v=>v/n),a=Math.abs(y[1])<.9?[0,1,0]:[1,0,0];let x=[y[1]*a[2]-y[2]*a[1],y[2]*a[0]-y[0]*a[2],y[0]*a[1]-y[1]*a[0]];const m=Math.hypot(...x);x=x.map(v=>v/m);const z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];return[x[0]*r,x[1]*r,x[2]*r,y[0]*len,y[1]*len,y[2]*len,z[0]*r,z[1]*r,z[2]*r]};
  // as varas ficam nos suportes enquanto o modo estiver ligado: a que está na mão da pessoa sai do dela
- function desenha(fer){if(!ativo||G.remoto)return;const m=malhas(fer.vao);let prim=true;for(const l of linhas){if(saidas[l.i])continue;ponta(l);const P=l.f3.map(p=>FP.casco(p)),dif=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];fer.pinta(m.pe,eixos(dif(P[1],P[0]),1,1),P[0]);const n=P.length-1;
+ function desenha(fer){if(G.remoto)return;if(temAsas())desenhaAsas(fer);if(!ativo)return;const m=malhas(fer.vao);let prim=true;for(const l of linhas){if(l.pr)poePresa(l);ponta(l);const P=l.f3.map(p=>FP.casco(p)),dif=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];fer.pinta(m.pe,eixos(dif(P[1],P[0]),1,1),P[0]);const n=P.length-1;
    for(let j=1;j<n;j++){const d=dif(P[j+1],P[j]),r=.0135-.0095*j/n,R=eixos(d,r,Math.hypot(...d)*1.03);j==1?fer.pinta(m.seg,R,P[j]):fer.outra(m.seg,R,P[j])}
    for(let j=2;j<=n;j++){const d=dif(P[j],P[j-1]),R=eixos(d,.019-.0015*j,.012);j==2?fer.pinta(m.an,R,P[j]):fer.outra(m.an,R,P[j])}}}
+ // a asa: dois pedaços de vara, a cruzeta com os estais de aço e os dois prendedores. Uma malha só, girada para cada lado; x é de lado e y vai do pé à ponta
+ let mAsa=null;const noMeio=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ function malhaAsa(K){const c='#e8edf0',s='#c3ced2';K.tube([0,-.12,0],[0,.2,0],.065,'#4c565c',2,5);K.tube([0,0,0],[0,4.6,0],.042,c,2,5);K.tube([0,4.6,0],[0,9.5,0],.026,c,2,5);K.tube([-.42,2.9,0],[.42,2.9,0],.016,s,2,3);for(const e of[-1,1]){K.tube([e*.05,.3,0],[e*.42,2.9,0],.009,s,2,3);K.tube([e*.42,2.9,0],[0,6.6,0],.009,s,2,3)}for(const u of[.62,.985])K.tube([0,9.5*u-.06,0],[0,9.5*u+.06,0],.06,'#d8463a',0,4)}
+ function desenhaAsas(fer){if(!mAsa){const K=meshKit();malhaAsa(K);const d=new Float32Array(K.V);mAsa={v:fer.vao(d),n:d.length/12}}for(const e of[-1,1]){const y=rumoAsa();y[0]*=e;let x=noMeio(y,[0,0,1]);const n=Math.hypot(...x);x=x.map(v=>v/n);const z=noMeio(x,y);fer.pinta(mAsa,fer.mul(fer.Rb,[...x,...y,...z]),FP.casco(naAsa(e,0)))}}
  // para-brisa de cada barco, nos eixos dele: [x0,y0,z0,x1,y1,z1]. Na imagem ele é um espelho opaco, e quem está no leme olhando para trás não veria as iscas: o rastro e a sombra são pintados por cima, como através do vidro
- const VIDRO=[null,null,[-.5,1.75,-1.25,.5,2.25,-.95],null,null,null];
+ const VIDRO=[null,null,[-.5,1.75,-1.25,.5,2.25,-.95],null,null,null,null];
  const vidro=(p,e)=>!!VIDRO[S.boat]&&caixa(p,e,...VIDRO[S.boat]);
  // a cabine e o motor tapam o que está atrás deles: a linha é pintada por cima da imagem e não saberia
  const MOTOR=[[],[[-.2,.55,-2.45,.2,1.25,-2]],[[-.57,1,-3.95,-.13,1.85,-3.4],[.13,1,-3.95,.57,1.85,-3.4]]];   // motor de popa (oceano.js), nos eixos do barco
- const cabine=(p,e)=>{for(const m of MOTOR[S.boat]||[])if(caixa(p,e,...m))return true;const w=typeof CABINE!='undefined'&&CABINE[S.boat];if(w&&caixa(p,e,w.d[0],w.d[1],w.d[2],w.d[3],w.d[4],w.z))return true;/* e o ajudante em pé no convés */const a=w&&typeof BORDO!='undefined'&&BORDO._.aj,f=B3[S.boat].fy;return!!a&&caixa(p,e,a.x-.24,f,a.z-.24,a.x+.24,f+1.75,a.z+.24)};
+ // na oceânica: a casa, o piso da ponte, o painel, o teto e a cadeira
+ MOTOR[6]=[[-1.7,.75,-3.1,1.7,3,3.2],[-1.84,3,-3.35,1.84,3.1,.45],[-.72,3.1,-1.84,.72,4.2,-1.3],[-1.72,5.2,-2.95,1.72,5.29,.1],[-.3,1.3,-4.64,.3,1.98,-4.06]];
+ const cabine=(p,e)=>{for(const m of MOTOR[S.boat]||[])if(caixa(p,e,...m))return true;const w=typeof CABINE!='undefined'&&CABINE[S.boat];if(w&&caixa(p,e,w.d[0],w.d[1],w.d[2],w.d[3],w.d[4],w.z))return true;/* e o ajudante em pé no convés, ou na ponte */const al=typeof BORDO!='undefined'&&BORDO._&&BORDO._.ALTO[S.boat],a=(w||al)&&typeof BORDO!='undefined'&&BORDO._.aj,f=al?al.y:B3[S.boat].fy;return!!a&&caixa(p,e,a.x-.24,f,a.z-.24,a.x+.24,f+1.75,a.z+.24)};
  // a reta do olho ao ponto passa por dentro da caixa?
  function caixa(p,e,...c){const a=noBarco(...e),b=noBarco(...p),lo=c.slice(0,3),hi=c.slice(3);let t0=0,t1=1;for(let i=0;i<3;i++){const v=b[i]-a[i];if(Math.abs(v)<1e-6){if(a[i]<lo[i]||a[i]>hi[i])return false;continue}let u=(lo[i]-a[i])/v,w_=(hi[i]-a[i])/v;if(u>w_)[u,w_]=[w_,u];t0=Math.max(t0,u);t1=Math.min(t1,w_)}return t0<t1&&t1>.02}
  // t: {proj,sh,dentro,px,pline,some,olho}. Dezessete pontos por linha: fora d'água com a barriga que o peso dela faz, e o pedaço de baixo pela refração. A linha só entra na água perto da isca: quanto mais funda, mais longe dela
- function risca(t){if(!ativo||G.remoto)return;const cor=LINES[Math.max(0,Math.min(5,S.line|0))].c,den=typeof BORDO!='undefined'&&BORDO.dentro,NA=14;
-  for(const l of linhas){if(l.d>0)continue;const A=saidas[l.i]?FP.casco(saidas[l.i]):l.tip||ponta(l),w=l.ya||0,by=w-l.y*(1-l.out)+l.out*.12,dx=l.x-A[0],dz=l.z-A[2],dist=Math.hypot(dx,dz)||1,ent=lim(1-(.25+l.y*(l.p?.9:1.5))/dist,.25,1),E=[A[0]+dx*ent,0,A[2]+dz*ent];E[1]=FP.agua(E[0],E[2]).y+.02;if(l.out>.5)E[1]=by;const bar=(l.p?.008:.05/(1+l.v*.5))*dist*(l.vem?1.4:1);let u=null;
+ function risca(t){if(!ativo||G.remoto)return;const cor=LINES[Math.max(0,Math.min(5,S.line|0))].c,den=typeof BORDO!='undefined'&&BORDO.dentro&&!!(typeof CABINE=='undefined'||CABINE[S.boat])/* o comando aberto não tem vidro: ali a casa e o mestre também tapam */,NA=14;
+  for(const l of linhas){if(l.d>0)continue;const A=saidas[l.i]?FP.casco(saidas[l.i]):l.tip||ponta(l),w=l.ya||0,by=w-l.y*(1-l.out)+l.out*.12,dx=l.x-A[0],dz=l.z-A[2],dist=Math.hypot(dx,dz)||1,ent=lim(1-(.25+l.y*(l.p?.9:1.5))/dist,.25,1),E=[A[0]+dx*ent,0,A[2]+dz*ent];E[1]=FP.agua(E[0],E[2]).y+.02;if(l.out>.5)E[1]=by;const bar=(l.p?.008:.05/(1+l.v*.5))*dist*(l.vem?1.4:1)*(1+4*(l.fx||0));let u=null;
+   // da vara do suporte até o prendedor, lá em cima
+   if(saidas[l.i]&&l.f3){const P=FP.casco(l.f3[l.f3.length-1]);let a=null;for(let i=0;i<=8;i++){const k=i/8,p=P.map((v,j)=>v+(A[j]-v)*k);p[1]-=.3*k*(1-k);const q=!t.some(p[0],p[1],p[2])&&(den||!cabine(p,t.olho))?t.proj(p):null;if(a&&q){g.globalAlpha=.7;t.pline(a[0],a[1],q[0],q[1],t.sh(cor))}a=q}}
    for(let i=0;i<=NA+3;i++){const em=i<=NA,k=em?i/NA:(i-NA)/3,P=em?A:E,Q=em?E:[l.x,by,l.z],p=P.map((v,j)=>v+(Q[j]-v)*k);if(em&&i<NA)p[1]-=4*bar*k*(1-k);const d=em?null:t.dentro(p),a=d?d[1]*.75:1,q=(a>.03||!d)&&!(!d&&t.some(p[0],p[1],p[2]))&&(den||!cabine(p,t.olho))?t.proj(d?d[0]:p):null;if(u&&q){g.globalAlpha=Math.min(.92,a);t.pline(u[0],u[1],q[0],q[1],t.sh(cor))}u=q}
    g.globalAlpha=1;
    if(l.y<1.7&&l.out<.5&&!l.p&&vidro([l.x,w,l.z],t.olho)){const h=T.em(l.s,q_),ux=-h[4],uz=-h[5],r=Math.floor(G.t*6);for(let k=0;k<9;k++){const d=k*.55+((G.t*l.v)%.55),j=Math.sin((r+k)*12.9+l.i*4)*.16,q=t.proj([l.x+ux*d-uz*j,w+.02,l.z+uz*d+ux*j]);if(q){const s=Math.max(1,q[3]/q[2]*(.07+.03*((k*7+r)%3)));g.globalAlpha=lim(l.v*.4,0,.9)*(1-k/10);t.px(q[0]-s,q[1],t.sh('#eef8fa'),s*2,Math.max(1,s*.4))}}
@@ -213,5 +260,5 @@ const CORRICO=(()=>{
  // as primeiras dezenas de metros dizem os comandos, como o leme faz
  let andou=0;const dica=()=>{if(!ativo||G.st!='corrico'||!NAV.remo||usos>2)return null;const cel=typeof CEL!='undefined'&&CEL.estado.st=='ligado';return()=>cel?'O botão grande sobe a marcha e ela fica. Segure e aponte para baixo para parar. Incline para virar':G.touch?G.t%12<7?'Segure para subir a marcha. Ela fica onde você deixar':'Puxe para baixo para descer. Arraste para virar':'W sobe a marcha e S desce. Ela fica onde você deixar. A e D viram'};
  const _={conta,T,get vb(){return vb},get indo(){return indo},get vem(){return vem},get lutou(){return lutou},get dois(){return dois},get passou(){return passou},visto,ataca,segue,rola,muda,suportes,posto,grande,freioDe};
- return{get on(){return on()},linhas,pode,solta,recolhe,pega,usa,passo,quadro,desenha,risca,prende,texto,get dica(){return dica()},get peixe(){return ativo&&comPeixe()},get briga(){return lutou},get esperando(){return ativo&&G.st=='corrico'},conta,_}})();
+ return{get on(){return on()},linhas,pode,solta,recolhe,pega,usa,passo,quadro,desenha,risca,prende,texto,abre,malhaAsa,get asas(){return temAsas()?asa:null},folga:m=>folga(m===undefined?LARGA:m),impede,naAsa,get dica(){return dica()},get peixe(){return ativo&&comPeixe()},get briga(){return lutou},get esperando(){return ativo&&G.st=='corrico'},conta,_}})();
 if(typeof module!='undefined')module.exports=CORRICO;

@@ -99,6 +99,8 @@ function boatSprite(i,water){
   for(const[a,b]of[[[-2.15,3.45],[-2.6,5.2]],[[.4,3.74],[.1,5.2]]])lin(a,b);faixa([[.95,5.32,5.2],[-2.95,5.32,5.2]],(x,y,r)=>r<1?'#ffffff':'#c3ced2');
   // torre
   for(const f of[[[-2.7,5.3],[-1.9,7.3],[-1.75,9.35]],[[.35,5.3],[-.46,7.3],[-.55,9.35]]]){lin(f[0],f[1]);lin(f[1],f[2])}lin([-2.3,6.3],[-.05,6.3]);lin([-1.82,8.28],[-.5,8.28]);rect(K,103,30,20,1,B);rect(K,105,Y(8.2),3,3,B);rect(K,103,5,18,1,B);rect(K,109,2,8,3,(a,b)=>b?B:'#ffffff');K.line(119,5,122,-14,T);
+  // a vara lateral do corrico, recolhida
+  lin([-1.2,3.5],[-4.6,9.9],'#e8edf0');
   // guarda-corpo e bico da proa
   {const R=z=>[z,bo(z)+.5],L=[2.5,4,5.4,6.6,7.5];lin([1.5,bo(1.5)],R(2.5));L.forEach((z,j)=>{if(j)lin(R(L[j-1]),R(z));lin([z,bo(z)],R(z),'#b9c6cc')});rect(K,1,87,13,1,'#ffffff')}
   for(const z of[-6,-5,-4.05])K.line(X(z),99,X(z)+1,97,'#c3ced2');
