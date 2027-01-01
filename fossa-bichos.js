@@ -247,8 +247,8 @@ precision mediump float;uniform sampler2D pel;uniform vec3 amb,wt,wh,wb,fa[2],fd
 float b2(vec2 a){a=mod(floor(a),4.);return fract(a.x*.5+a.y*a.y*.75);}float by(vec2 p){return b2(p*.5)*.25+b2(p);}
 vec3 sai(vec3 c){c=floor(sqrt(clamp(c,0.,1.))*40.+by(gl_FragCoord.xy)*.94)*.025;return c*c;}
 vec3 agua(vec3 d){float u=max(d.y,0.);return mix(wb,wh,smoothstep(-.6,.14,d.y))+(wt-wh)*(u*u*.7+u*.3);}
-void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>0.)n=-n;vec3 c=${leve()?'texture2D':'texture'}(pel,uv).rgb;if(ex.x>.96)c=vec3(.85,.78,.74);
- float q0=max(n.y+.12,0.);vec3 l=amb*(.1+1.5*q0*q0+.35*q0+.16*pow(1.-abs(dot(n,e)),3.)*step(0.,n.y));for(int i=0;i<2;i++){vec3 q=wp-(i==0?fa[0]:fa[1]);float d=length(q);l+=fk*(i==0?fe:1.)*smoothstep(.72,.97,dot(q,i==0?fd[0]:fd[1])/max(d,.01))/(1.+d*d*.05)*max(.12-dot(n,q)/max(d,.01)*.88,0.)*exp(-vec3(.165,.085,.065)*(d+D));}
+void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>0.)n=-n;vec3 c=${leve()?'texture2D':'texture'}(pel,uv).rgb;if(ex.x>.96)c=vec3(.1);c*=min(1.,.4/max(max(c.r,c.g),.01));
+ float q0=max(n.y+.12,0.);vec3 l=amb*(.03+2.3*q0*q0*q0*(1.-.7*step(.93,q0))+.16*q0+.3*max(n.x*.8-.1,0.)*max(n.x*.8-.1,0.)+.16*pow(1.-abs(dot(n,e)),3.)*step(0.,n.y));for(int i=0;i<2;i++){vec3 q=wp-(i==0?fa[0]:fa[1]);float d=length(q);l+=fk*(i==0?fe:1.)*smoothstep(.72,.97,dot(q,i==0?fd[0]:fd[1])/max(d,.01))/(1.+d*d*.05)*max(.12-dot(n,q)/max(d,.01)*.88,0.)*exp(-vec3(.165,.085,.065)*(d+D));}
  o=vec4(sai(mix(agua(e),c*l,exp(-D*nev))),1.);}`;
  let pele=null,recusou=0,ruido=null,ult=null;const E=new Float64Array(40),NO=new Float32Array(36),NI=new Float32Array(36),NA=new Float32Array(36),MB=new Float64Array(9);
  const larga=gl=>{if(pele&&gl){for(const s of gl.getAttachedShaders(pele.p)||[])gl.deleteShader(s);gl.deleteProgram(pele.p)}pele=null};

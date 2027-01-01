@@ -249,7 +249,7 @@ const FOSSA=(()=>{
     else{if(!d.aux&&d.z<3.6)d.z+=(d.z<0?1.5:1.2)*dt;else naBoia(d,cl((d.aux+=dt)/2.5,0,1));if(z0<0&&d.z>=0)ev(d,'mergulha');if(z0<1.5&&d.z>=1.5)ev(d,'bomba')}
     d.v=(d.z-z0)/dt;if(d.z>0)d.neve+=d.v*dt;if(d.aux>1.4)prox(d)}},
   // parado a 4 m só o tempo de a mergulhadora encostar a mão no vidro
-  boia:{passo(d,dt){const c=curto(d),z0=d.z;naBoia(d);d.v=(d.z-z0)/dt;d.neve+=d.v*dt;if(passa(d,c?1.4:2))ev(d,'bate');if(passa(d,c?3:4))diz(d,9);if(passa(d,40))diz(d,10);
+  boia:{passo(d,dt){const c=curto(d),z0=d.z;naBoia(d);d.v=(d.z-z0)/dt;d.neve+=d.v*dt;if(passa(d,c?1.9:2.5))ev(d,'bate');if(passa(d,c?3:4))diz(d,9);if(passa(d,40))diz(d,10);
     if(d.t>(c?6.5:7.5)&&d.tocou){d.tocou=0;prox(d);return}if(d.t>300)acaba(d)},
    bot:d=>d.t>(curto(d)?6.5:7.5)?B.pode:NADA},
   queda1:{passo(d,dt){
