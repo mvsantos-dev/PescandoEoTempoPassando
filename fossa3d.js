@@ -162,7 +162,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   // cabo de escuta: 46 m, com três faixas juntas a cada 5 m, vermelha, amarela e branca: na descida morre primeiro a vermelha, depois a amarela vira verde e some, e a branca fica azul (elas se repetem, e é por isso que ele pode andar em volta), uma braçadeira por metro e a franja de fios que cabo assim leva para não vibrar na água. São as coisas miúdas que dizem a velocidade
   cabo(){const pts=[],cs=[],CZ=[.1,.1,.105,0],F3=[[.95,.12,.07,0],[.95,.74,.1,0],[1,1,.94,0]],g=[];for(let y=-20;y<=25;y+=5)for(const[o,c]of[[-.64,CZ],[-.63,F3[2]],[-.22,F3[2]],[-.21,F3[1]],[.21,F3[1]],[.22,F3[0]],[.63,F3[0]],[.64,CZ]]){pts.push([0,y+o,0]);cs.push(c)}
    for(let y=-19;y<24;y++)if(mo(y,5))g.push(tubo([[0,y-.035,0],[0,y+.035,0]],.036,[.42,.43,.42,0],4));const d=[],ix=[];for(let y=-16,i=0;y<20;y+=.13,i++){if(mo(y+.75,5)<1.5)continue;const k=d.length/10,l=.09+.12*((i*37%11)/11),a=i*2.4,x=Math.cos(a)*.8+.3,z=Math.sin(a)*.5;for(const[q,o,h]of[[.01,0,0],[.01,0,.016],[l,1,.05+.07*((i*23%7)/7)]])d.push(x*q,y+h,z*q,0,.3,-.95,.34,.33,.29,0);ix.push(k,k+1,k+2)}
-   return junta(tubo(pts,(v,i)=>cs[i]==CZ?.024:.034,(v,i)=>cs[i],6),...g,{d,ix})},
+   return junta(tubo(pts,(v,i)=>cs[i]==CZ?.024:.034,(v,i)=>cs[i],FP.leve?5:6),...g,{d,ix})},
   // a ponta: o aparelho de escuta, um peso e uma fita branca. Mais nada
   ponta(){const A=[.5,.51,.5,0],g=[tubo([[0,.1,0],[0,-.08,0],[0,-.1,0],[0,-.5,0],[0,-.52,0],[0,-.64,0]],(v,i)=>[.03,.05,.16,.16,.06,.05][i],(v,i)=>i>3?[.08,.08,.08,0]:i?A:[.15,.15,.15,0],8),ovo(0,-.86,0,.13,.15,.13,[.16,.16,.17],7,4)];for(let i=0;i<4;i++){const a=i*PI/2+.4,x=Math.cos(a)*.19,z=Math.sin(a)*.19;g.push(tubo([[x*.4,-.02,z*.4],[x,-.08,z],[x,-.56,z],[x*.5,-.72,z*.5]],.012,[.85,.5,.1,0],4))}
    g.push({d:[[.16,-.2,-.05],[.16,-.28,-.05],[.42,-.17,-.12],[.42,-.26,-.1],[.68,-.27,-.03],[.68,-.35,-.05]].flatMap(q=>[...q,0,.5,-.8,1,1,.95,0]),ix:[0,1,2,1,3,2,2,3,4,3,5,4]});return junta(...g)},
@@ -263,9 +263,9 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  function plano(){const l=[],pr=k=>l.push(()=>{P[k]=FP.ctx.prog(...T[k])}),f=k=>l.push(()=>{const g=FORMA[k]();M[k]=malha(g.d,g.ix)});
   l.push(()=>{tR=textura(NT,NT,ruido(),gl.LINEAR,1);tP=textura(PW,PH+BH,null,gl.NEAREST);gl.texSubImage2D(gl.TEXTURE_2D,0,0,PH,gl.RGBA,gl.UNSIGNED_BYTE,pb=bilhete())});l.push(()=>{tM=textura(NT,NT,terra(),gl.LINEAR,1)});
   pr('cabine');l.push(()=>{const[d,ix,nb]=cabine();M.cabine=malha(d,ix,CAB,'cabine');M.cabine.nb=nb;M.cabine.nt=ix.length});l.push(()=>{M.pe=malha(...pes_(),CAB,'cabine')});pr('painel');l.push(()=>{M.quadro=malha([-1,-1,1,-1,-1,1,1,1],[0,1,2,1,3,2],A2,'painel');M.dois=malha([-1,-1,1,-1,-1,1,1,1,9,-1,11,-1,9,1,11,1],[0,1,2,1,3,2,4,5,6,5,7,6],A2,'painel')});
-  pr('agua');l.push(()=>{const a=[],ix=[],X=FP.leve?18:24,Y=FP.leve?14:18;for(let j=0;j<=Y;j++)for(let i=0;i<=X;i++)a.push(i/X*2-1,j/Y*2-1);for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const k=j*(X+1)+i;ix.push(k,k+1,k+X+1,k+1,k+X+2,k+X+1)}M.agua=malha(a,ix,A2,'agua');V.gr=[a,ix]});
+  pr('agua');l.push(()=>{const a=[],ix=[],X=FP.leve?18:24,Y=FP.leve?14:18;for(let j=0;j<=Y;j++)for(let i=0;i<=X;i++)a.push(i/X*2-1,j/Y*2-1);for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const k=j*(X+1)+i;ix.push(k,k+1,k+X+1,k+1,k+X+2,k+X+1)}M.agua=malha(a,ix,A2,'agua');M.liso=malha([-1,-1,1,-1,-1,1,1,1],[0,1,2,1,3,2],A2,'agua');V.gr=[a,ix]});
   pr('solido');f('conves');f('mesa');pr('vidro');l.push(()=>{const a=[];for(let i=0;i<28;i++){const g=i/28*T2,h=(i+1)/28*T2;a.push(0,0,Math.sin(g),Math.cos(g),Math.sin(h),Math.cos(h))}M.vidro=malha(a,null,A2,'vidro')});
-  pr('tona');l.push(()=>{const a=[],ix=[],R=22,S=40;for(let j=0;j<=R;j++)for(let i=0;i<=S;i++){const r=Math.pow(j/R,1.9)*138,g=i/S*T2;a.push(Math.sin(g)*r,Math.cos(g)*r)}for(let j=0;j<R;j++)for(let i=0;i<S;i++){const k=j*(S+1)+i;ix.push(k,k+1,k+S+1,k+1,k+S+2,k+S+1)}M.tona=malha(a,ix,A2,'tona')});
+  pr('tona');l.push(()=>{const a=[],ix=[],R=FP.leve?18:22,S=FP.leve?34:40;for(let j=0;j<=R;j++)for(let i=0;i<=S;i++){const r=Math.pow(j/R,1.9)*138,g=i/S*T2;a.push(Math.sin(g)*r,Math.cos(g)*r)}for(let j=0;j<R;j++)for(let i=0;i<S;i++){const k=j*(S+1)+i;ix.push(k,k+1,k+S+1,k+1,k+S+2,k+S+1)}M.tona=malha(a,ix,A2,'tona')});
   pr('pontos');l.push(()=>{M.po=malha(Array.from({length:4*(FP.leve?1200:2600)},ac),null,[['s',4]],'pontos');M.ri=malha(Array.from({length:FP.leve?700:1500},()=>{const a=[ac(),ac(),ac()],w=.02+ac()*.95;return[...a,w,...a,-w]}).flat(),null,[['s',4]],'pontos');M.fa=malha(Array.from({length:300*4},(_,i)=>i%4==3?.3+ac()*.6:ac()),null,[['s',4]],'pontos');M.colar=malha(Array.from({length:48},(_,i)=>{const q=i/47;return[.5+(Math.sin(q*5)*.16+(q-.5)*.3),.5+(q-.5)*.55,.5+Math.cos(q*4)*.08,.3+.6*mo(i*.021,1)]}).flat(),null,[['s',4]],'pontos')});
   pr('bruma');l.push(()=>{const[a,ix]=V.gr;V.gr=null;M.bruma=gl.getAttribLocation(P.bruma.p,'a')==gl.getAttribLocation(P.agua.p,'a')?M.agua:malha(a,ix,A2,'bruma')});pr('feixe');l.push(()=>{M.veu=malha(vb,null,VEU,'feixe',1)});pr('lama');l.push(()=>{M.nuvem=malha(new Float32Array(9*1100),null,VEU,'lama',1);cumulo();M.cumulo=malha(vb.slice(0,vq),null,VEU,'lama');vq=0});
   for(const k of['marujo','marujo2','braco','casco','cabo','ponta','gente','nado1','nado2','boia','naviozinho','beira','muro','torrao','chao','riscos'])f(k);return l}
@@ -388,19 +388,19 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
     const y=cabo(d),e=z-200,am=pertinho.map(v=>v*mix(1,1.5,sm(150,190,z))*(1+1.3*ps)),af=sm(140,178,z),X=gan?mix(-1.5,-.62,sm(0,3.4,z)):mix(-.62,-.95,af),Z=mix(1.35,3.5,af)+.1*Math.sin(t*.5)*af,nv=mix(.05,.035,af);pinta(M.cabo,{P:[X,z>186?e+20:y,Z],nev:nv,amb:am,gr:[2,6,.15,0]});if(z>170)pinta(M.ponta,{R:giro(t*.05,0,0),P:[X,e,Z],nev:nv,amb:am})}
    if(d.i<4&&z<40){const p=ir?Math.exp(-ir*.5)*Math.cos(ir*1.6):sm(1.5,3.6,z);pinta(M.boia,{R:giro(.3,-.4*p,.1*p),P:[.72,ny-.05,2.7],nev:.03,amb:pertinho,gr:[.6,2,.15,0]})};
    // o navio começa colado à esquerda e vai ficando para trás
-   if(z<190){const q=sm(0,1,gan?z/4*.12:d.i==2?.12+Math.min(20,d.t)/20*.6:.72+Math.min(8,ir)/8*.28);pinta(M.casco,{R:giro(q*1.15,0,0),P:[mix(-12.4,-9,q),ny,mix(-7,26,q)],nev:.013,smb:.55+Math.min(.45,zz*.0035),amb:ca.map(v=>v*.9),gr:[.06,.21,.4,0]})}}
+   if(z<(FP.leve?128:190)){const q=sm(0,1,gan?z/4*.12:d.i==2?.12+Math.min(20,d.t)/20*.6:.72+Math.min(8,ir)/8*.28);pinta(M.casco,{R:giro(q*1.15,0,0),P:[mix(-12.4,-9,q),ny,mix(-7,26,q)],nev:.013,smb:.55+Math.min(.45,zz*.0035),amb:ca.map(v=>v*.9),gr:[.06,.21,.4,0]})}}
   // o patamar, a beirada e a parede. No fim da parede o relógio corre: a fundura de d.z já não serve, e ela só recua
   const re=d.f=='parede'&&d.k>1?d.tr:0,yl=(re?d.z1+re*.5:z)-FOSSA.LUGAR.pat-OLHO,zl=d.borda-re*re*.32;
-  if(d.i==9&&alt<32||d.i==10||d.i==11&&re<7.5){if(yl<5.3)pinta(M.beira,{P:[0,yl,zl],...TERRA,par:1});
+  if(d.i==9&&alt<32||d.i==10||d.i==11&&re<7.5){if(yl<(ps>.6?.5:5.3))pinta(M.beira,{P:[0,yl,zl],...TERRA,par:1});
    // a pedra repete a cada 12 m, e por isso a queda não acaba
-   if(d.i>9&&d.borda<-.7){const so=ps>.15?-13:-7,ci=ps>.6?-2.4:4;for(let k=Math.max(0,Math.floor((yl-.3-ci)/12));k<99;k++){const y=yl-.3-12*k;if(y<so)break;pinta(M.muro,{P:[0,y,zl],...TERRA,gr:[.61,.17+.05*((k*7)%4),0,0],par:2,nev:.05+re*.05,smb:1})}}
+   if(d.i>9&&d.borda<-.7){const so=ps>.45?-13:-7,ci=ps>.6?-2.4:4;for(let k=Math.max(0,Math.floor((yl-.3-ci)/12));k<99;k++){const y=yl-.3-12*k;if(y<so)break;pinta(M.muro,{P:[0,y,zl],...TERRA,gr:[.61,.17+.05*((k*7)%4),0,0],par:2,nev:.05+re*.05,smb:1})}}
    if(d.tor>=0&&d.tor<14){const q=torr(d,yl,zl),r=d.tor*.8;pinta(M.torrao,{R:giro(r,r*.7,r*.3).map(v=>v*1.25),P:q,...TERRA,par:1,nev:.05})}}
   if(d.i==12)procura(d,z);
   if(d.i>=12&&d.i<17&&alt<(d.i==12?13.5:24)){const x=-(d.px||0),zc=-(d.pz||0),fl={...TERRA,par:1,amb:solido.map((v,i)=>v+cla*[.045,.055,.05][i])};pinta(M.chao,{P:[mo(x+6,12)-6,-alt-OLHO,mo(zc+6,12)-6],...fl});if(alt<9&&zc>-16)pinta(M.riscos,{P:[x,-alt-OLHO,zc],...fl})}
   if(B&&B.desenha)B.desenha(d,U,pinta);
 
   // 3. água por trás de tudo, e a superfície
-  gl.depthFunc(gl.LEQUAL);set(P.agua,U);traca(M.agua);
+  gl.depthFunc(gl.LEQUAL);set(P.agua,U);traca(z>1300?M.liso:M.agua);// lá embaixo o fundo é um preto só: quatro cantos bastam
   if(ny<150){const q=Math.exp(-zz*.011),s=d.i<2||fora_?[.42,.72,-.55]:[-.34,.5,.8],l=Math.hypot(...s);set(P.tona,{...U,nk:ar?.0035:.013,on:[(t*.3)%40,d.i<2||fora_?-(t*.5)%40:0,(t%80)*.7854,ny],ceu:ar?[.66,.82,.9]:[.5,.84,.96].map(v=>v*q),sol:[1,.96,.84].map(v=>v*q),ver:ar?[.02,.115,.2]:[.03,.14,.2],sd:[-.34,.42],sv:s.map(v=>v/l)});traca(M.tona)}
   // 4. o que é só luz soma; a lama tapa
   gl.depthMask(false);gl.enable(gl.BLEND);

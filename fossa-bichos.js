@@ -163,7 +163,7 @@
    for(const d of[-1,1])g.push(bola(.01,d*.118,.5,.045,[.62,.5,.4,0],8,5),bola(.01,d*.14,.505,.03,[.02,.03,.04,0],7,4));return junta(...g)},
   asa(){const P=[[0,.1,-.02],[0,.34,-.1],[0,.6,-.26],[0,.5,-.42],[0,.26,-.56],[0,.05,-.64],[0,.12,-.3]],C=[.3,.08,.06];return{d:P.flatMap((p,i)=>[...p,-.9,.1,.1,...C.map(c=>c*(i>0&&i<5?.75:1.15)),.01]),ix:[6,0,1,6,1,2,6,2,3,6,3,4,6,4,5]}},
   // tubarão-dorminhoco: 4,3 m, roliço, focinho rombudo, duas costas baixinhas e rabo largo. +y é o lado que se vê: olho claro com o fiapo do parasita, cinco fendas, cicatrizes
-  dorminhoco(){const{fb}=k(),L=4.3,cor=(u,a,x,y)=>{const f=fb(u*30,a*2.2),e=(.72+.5*f)*(.92+.2*Math.cos(a)),m=som(Math.floor(u*90)*3.1+Math.floor(a*9)*17)>.93?1.35:1;return[.34,.325,.3].map(c=>c*e*m)},T=[[0,.04,.05,.05],[.025,.13,.12,.14],[.07,.2,.19,.22],[.14,.27,.28,.29],[.26,.33,.37,.34],[.42,.34,.38,.34],[.58,.27,.28,.26],[.72,.18,.18,.16],[.84,.11,.1,.085],[.91,.085,.08,.05],[1,.05,.05,.015]],g=[corpo(T,L,PX(14,20),PX(40,64),cor)];
+  dorminhoco(){const{fb}=k(),L=4.3,cor=(u,a,x,y)=>{const f=fb(u*30,a*2.2),e=(.72+.5*f)*(.92+.2*Math.cos(a)),m=som(Math.floor(u*90)*3.1+Math.floor(a*9)*17)>.93?1.35:1;return[.34,.325,.3].map(c=>c*e*m)},T=[[0,.04,.05,.05],[.025,.13,.12,.14],[.07,.2,.19,.22],[.14,.27,.28,.29],[.26,.33,.37,.34],[.42,.34,.38,.34],[.58,.27,.28,.26],[.72,.18,.18,.16],[.84,.11,.1,.085],[.91,.085,.08,.05],[1,.05,.05,.015]],g=[corpo(T,L,PX(12,20),PX(34,64),cor)];
    const B=(p,c=[.27,.26,.245])=>({d:p.flatMap((q,i)=>[...q,.25,.9,.1,...c.map(v=>v*(i%3?1:.8)),0]),ix:p.slice(2).flatMap((_,i)=>[0,i+1,i+2])}),Z=u=>(.5-u)*L;
    g.push(B([[.31,0,Z(.44)],[.44,0,Z(.495)],[.42,0,Z(.52)],[.24,0,Z(.53)]]),B([[.17,0,Z(.7)],[.31,0,Z(.745)],[.27,0,Z(.77)],[.12,0,Z(.775)]]),B([[.04,0,Z(.9)],[.5,0,Z(1.045)],[.42,0,Z(1.07)],[.12,0,Z(1.02)],[-.02,0,Z(1.01)]]),B([[-.03,0,Z(.91)],[-.02,0,Z(1.01)],[-.3,0,Z(1.03)],[-.34,0,Z(1.0)]]));
    for(const s of[-1,1])g.push(B([[-.2,s*.28,Z(.245)],[-.3,s*.62,Z(.31)],[-.33,s*.64,Z(.35)],[-.27,s*.3,Z(.33)]],[.25,.24,.23]),B([[-.2,s*.16,Z(.66)],[-.3,s*.32,Z(.71)],[-.2,s*.13,Z(.73)]],[.25,.24,.23]));
@@ -281,14 +281,14 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
  // ---------- Um quadro ----------
  // mem: o que precisa lembrar de um quadro para o outro. Anda com d.T, nunca com a conta de quadros
  const mem={d:null},brilho=[];
- const zera=d=>{for(const n of['rastroA','rastroB'])some(n);Object.assign(mem,{d,pat:null,T:d.T,f:'',longe:d.farol?38:15,fio:d.fio.roca?1:0,corre:0,arr:d.arr,ps:d.ps,sub:d.subindo,q:[],cam:-1,pzF:0,x0:0,z0:0,puxa:d.v<-1.2?-1:1,copo:d.copo,acende:-9,baleia:0,cx:0,mac:null,px:null,bur:0})};
+ const zera=d=>{for(const n of['rastroA','rastroB','vivos'])some(n);Object.assign(mem,{d,pat:null,T:d.T,f:'',longe:d.farol?38:15,fio:d.fio.roca?1:0,corre:0,arr:d.arr,ps:d.ps,sub:d.subindo,q:[],cam:-1,pzF:0,x0:0,z0:0,puxa:d.v<-1.2?-1:1,copo:d.copo,acende:-9,baleia:0,cx:0,mac:null,px:null,bur:0})};
  // luz somada: um disco virado para quem olha, apagado na beirada. Nunca passa de 2% da tela
  const luzinha=(p,r,c,a)=>{if(brilho.length<LUZES&&a>.01)brilho.push([p,r,c,a])};
  const chega=(v,a,q)=>v+(a-v)*q;
  // um caminho macio que passa pelos pontos [hora, valor] de K
  const curva=(u,K)=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],h=b[0]-a[0],s=cl((u-a[0])/h,0,1),m=j=>{const p=K[Math.max(j-1,0)],q=K[Math.min(j+1,K.length-1)];return(q[1]-p[1])/(q[0]-p[0])*h};return a[1]*(2*s*s*s-3*s*s+1)+m(i)*(s*s*s-2*s*s+s)+b[1]*(3*s*s-2*s*s*s)+m(i+1)*(s*s*s-s*s)};
  B.desenha=(d,U,pinta)=>{const{roda,vezes,sm,OLHO}=k(),z=d.z,t=d.T,c0=FOSSA.chaoEm(d),chao=c0===null?-99:-c0-OLHO,bl=typeof S!='undefined'&&S.bl,i=d.i,ar=U.ar,vivo=1-(d.apagado||0),far=d.farol*(d.lus===undefined?1:d.lus),gl=FP.ctx.gl;ult=U;if(!ruido)ruido=gl.getParameter(gl.TEXTURE_BINDING_2D);// o ruído que V deixou preso na unidade 7: quem troca devolve
-  if(mem.d!=d||t<mem.T-.01)zera(d);const dt=Math.max(0,t-mem.T),pq=c=>1-Math.exp(-dt*c);mem.T=t;if(mem.f!=d.f){mem.f=d.f;if(d.f=='fica')mem.pzF=(d.pz||0)-(d.motorE?d.andou||0:0);if(d.f=='fica')some('rastroB');if(d.f=='grilo'||d.f=='beirada'){mem.x0=d.px||0;mem.z0=d.pz||0}}
+  if(mem.d!=d||t<mem.T-.01)zera(d);const dt=Math.max(0,t-mem.T),pq=c=>1-Math.exp(-dt*c);mem.T=t;if(mem.f!=d.f){mem.f=d.f;if(d.f=='fica')mem.pzF=(d.pz||0)-(d.motorE?d.andou||0:0);if(d.f=='fica'){some('rastroB');some('vivos')}if(d.f=='grilo'||d.f=='beirada'){mem.x0=d.px||0;mem.z0=d.pz||0}}
   const luzFora=U.ca.map((v,j)=>v*1.1+(far*vivo)*[.46,.52,.5][j]+[.01,.012,.01][j]*vivo);
 
   // ---- o copinho amarrado do lado de fora, no canto de baixo. Isopor boia: na descida ele puxa para cima, na subida a água o empurra para baixo, e no ar ele pende
@@ -367,9 +367,10 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
    if(i==9||i==10){const b=d.borda,y0=z-FOSSA.LUGAR.pat-OLHO;if(!mem.pat&&solo.beira){const q=[.3,2.75-b-(d.pz||0)];mem.pat=[...q,alturas('beira',[q])[0]];faz('rastroA',rastro(VOLTAS.map(v=>[v[0]+q[0],v[1]+q[1]]),p=>alturas('beira',p)))}const q=mem.pat||[.36,-99,0],Z=q[1]+b;
     if(Z>-2&&c0!==null)pinta(M.pepino,{R:giro(1.02,0,0),P:[q[0],y0+q[2],Z],gr:[6,17,.3,0],con:.12});if(c0!==null&&Z>-7)junto(()=>{pinta(M.rastroA,{P:[0,y0,b],gr:[.5,1.7,.4,0],con:.3});if(d.f=='beirada'&&(d.pz||0)<3&&z<FOSSA.LUGAR.pat-.05)pinta(M.marcas,{P:[0,y0+.005,-(d.pz||0)],gr:[1,3,.5,0]})})}
    else if(d.f=='fica'){const g=zz=>zz-(d.motorE?d.andou||0:0),X0=(d.px||0),Zf=mem.pzF,mx=FOSSA.MED[d.modo]||FOSSA.MED.inteiro,zx=d.motorE?mx.xeno:mx.perto;if(!M.rastroB&&solo.chao){const l=d.fio.lado,r=rastro([[-.34,0],[.1,-.5],[.9,-1.2],[1.1,-2.3],[.1,-3.3],[-1.6,-3.6]],p=>noChao(p.map(q=>[q[0]+X0,q[1]+8.6+Zf])));mem.bur=d.grilo.solto?1:0;// os três buracos do Grilo vão na mesma malha: uma chamada a menos
-     faz('rastroB',mem.bur?junta(r,poe(FORMA.buracos(),giro(Math.PI-.42*l,0,0),[-.5*l,noChao([[-.5*l+X0,3.1+Zf]])[0],-5.5])):r)}
-    const px=noChao([[-.34+X0,8.6+Zf],[.62+X0,zx+Zf]]);if(g(8.6)>-1)pinta(M.pepino,{R:giro(-.9,0,0),P:[-.34,chao+px[0],g(8.6)],gr:[6,17,.3,0],con:.12});if(M.rastroB&&g(8.6)>-4)junto(()=>pinta(M.rastroB,{P:[0,chao,g(8.6)],gr:[.5,1.7,.4,0],con:.3}));
-    if(g(zx)>-1&&g(zx)<15)pinta(M.xeno,{R:giro(.7,0,0).map(v=>v*1.35),P:[.62,chao+px[1]-.006,g(zx)],gr:[5,13,1.2,0],con:.55})}
+     faz('rastroB',mem.bur?junta(r,poe(FORMA.buracos(),giro(Math.PI-.42*l,0,0),[-.5*l,noChao([[-.5*l+X0,3.1+Zf]])[0],-5.5])):r);
+     // o pepino e o xenofióforo também: os dois não saem do lugar
+     const px=noChao([[-.34+X0,8.6+Zf],[.62+X0,zx+Zf]]),xe=FORMA.xeno();for(let i=0;i<xe.d.length;i+=10)for(let j=0;j<3;j++)xe.d[i+j]*=1.35;faz('vivos',junta(poe(FORMA.pepino(),giro(-.9,0,0),[-.34,px[0],0]),poe(xe,giro(.7,0,0),[.62,px[1]-.006,zx-8.6])))}
+    if(M.vivos&&g(zx)>-1)pinta(M.vivos,{P:[0,chao,g(8.6)],gr:[5.5,15,.8,0],con:.36});if(M.rastroB&&g(8.6)>-4)junto(()=>pinta(M.rastroB,{P:[0,chao,g(8.6)],gr:[.5,1.7,.4,0],con:.3}))}
    if(d.f=='grilo'&&!d.fio.perto&&(d.pz||0)-mem.z0<3&&c0>.05)junto(()=>pinta(M.marcas,{P:[0,chao+noChao([[mem.x0,mem.z0]])[0]+.005,mem.z0-(d.pz||0)],gr:[1,3,.5,0]}))}
 
   // ---- o Grilo
