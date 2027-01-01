@@ -1,4 +1,4 @@
-// Barco a motor em marcha lenta (LEME): os barcos 1 a 4 saem do lugar. remo.js cuida do bote e chama este arquivo nos outros.
+// Barco a motor em marcha lenta (LEME): os barcos 1 a 4 e o 6 saem do lugar. remo.js cuida do bote e da canoa e chama este arquivo nos outros.
 // O motor é uma força na popa do casco de verdade (casco.js); o leme desvia essa força para o lado. Nada escreve na posição.
 // Parado, o barco fica preso no lugar como sempre foi (preso): a pesca, a briga e o balanço não mudam. Só anda com alguém no leme.
 //   movel    o barco está solto?       gas -1 a 1   leme -1 (esquerda) a 1      andou  metros a motor nesta sessão

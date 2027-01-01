@@ -412,9 +412,8 @@ const BORDO=(()=>{
 
  // ---------- Alvos do E ----------
  const ACT={badianta:()=>'Adiantar',bcafe:()=>'Tomar um café',blem:()=>'Suas lembranças',bradio:()=>'Ligar o rádio',bsup:()=>quer?'Pegar a vara':'Pôr a vara no suporte',bposto:f=>postoDe(f.o.i).porta||postoDe(posto).sai?((h,n)=>(h>.9?'Subir para ':h<-.9?'Descer para ':'Ir para ')+n)(altura(postoDe(f.o.i))-altura(postoDe(posto)),postoDe(f.o.i).n):f.o.i?postoDe(f.o.i).dentro?'Entrar n'+postoDe(f.o.i).n:'Ir para '+postoDe(f.o.i).n:postoDe(posto).dentro?'Sair para '+postoDe(0).n:'Voltar para '+postoDe(0).n,bvidro:()=>'Limpar o vidro',bajuda:()=>'Pedir ajuda',bcama:()=>'Deitar',bfogo:()=>'Cozinhar',bprende:()=>casa(S).p?'Soltar as caixas':'Prender as caixas'};
- // tipo novo: ACT.bvara=f=>'Pegar a vara'. Com nome aqui quem responde é usa(f), logo abaixo
+ // tipo com nome aqui é atendido por usa(f), logo abaixo
  ACT.bvara=f=>'Trocar para '+(S.conj[f.o.i]?TRALHA.curto(S.conj[f.o.i]):'outra vara');
- // e o que ele faz entra em usa(f), no canteiro de mesmo nome
  ACT.bcorrico=()=>CORRICO.texto()||'Recolher linhas';   // a mesma palavra com ou sem peixe: quem diz é a vara
  ACT.basas=()=>CORRICO.asas&&CORRICO.asas.q?'Fechar as varas laterais':'Abrir as varas laterais';   // da ponte, olhando o pé de uma delas
  // a proa da lancha oceânica fica do outro lado da casa: dali não se alcança nada do que está na popa

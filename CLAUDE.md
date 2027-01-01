@@ -41,7 +41,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `lendas.js`: peixes lendários e reencontros (`LENDAS`): quatro histórias, onde cada indivíduo está, diário de cinco estados e a aba Histórias. A primeira metade roda no node.
 - `boletim.js`: tempo do mundo, contratos, cenas prontas, tempestade livre, modos e as sessões à parte (`BOLETIM`).
 - `som.js`: todo o som do jogo (`SND`), feito por código.
-- `ambiente.js`: motor dos barcos 1 a 4, camadas de som de cada lugar (`AMBIENTE`) e legendas com seta (`LEGENDA`).
+- `ambiente.js`: motor dos barcos que têm um (`MOTOR`), camadas de som de cada lugar (`AMBIENTE`) e legendas com seta (`LEGENDA`).
 - `hidrofone.js`: o fone que desce na água (`HIDRO`), item da loja.
 - `bordo.js`: vida a bordo (`BORDO`): as coisas da pessoa em cada barco, convés preso ou solto, gelo, postos, rituais curtos, foto do lugar, conforto e a tela inicial onde se parou. As contas rodam no node; a tela fica depois de `// ---------- Tela`.
 - `atalho.js`: `?evento=nome` e `?gigante=nome` para ver sem esperar.
@@ -50,10 +50,10 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `terra.js`: a terra em 3D (`TERRA`): malha por pedaços, mangue, casas, porto, igrejas, navios e a serra no horizonte.
 - `primeira.js`: render em primeira pessoa (`FP`), passo do casco (`motion`, que chama `casco.js`), câmera e foco do E.
 - `remo.js`: barco a remo (`NAV`): remos e âncora como forças no casco, encosto nas pedras, esteira, água no barco e a troca entre remar e pescar.
-- `leme.js`: os barcos 1 a 4 em marcha lenta (`LEME`): motor e leme como força na popa do casco, âncora, raso, pedra e a volta para casa depois de 700 m. `remo.js` recebe os comandos e chama este arquivo quando o barco tem motor (`FB().remo` é 0).
+- `leme.js`: os barcos a motor (1 a 4 e 6) em marcha lenta (`LEME`): motor e leme como força na popa do casco, âncora, raso, pedra e a volta para casa depois de 700 m. `remo.js` recebe os comandos e chama este arquivo quando o barco tem motor (`FB().remo` é 0).
 - `relevo.js`: o que há no fundo (`RELEVO`): bancos, naufrágios, lajes e troncos inventados, com lugar fixo, e os cardumes que andam em cima deles. Não usa tela; roda no node.
 - `sonda.js`: os seis aparelhos do sonar (`SONDA`): tabela, conta de cada tela, cores, carta do fundo, linha da loja e sons. Carrega antes de `sonar.js`. A conta roda no node.
-- `sonar.js`: o sonar (`SONAR`): eco, feixe em cone, painel (Q abre, T e Shift+T trocam a tela, G o alcance) e a telinha no barco. O nível 3 é o sonar antigo. A conta roda no node.
+- `sonar.js`: o sonar (`SONAR`): eco, feixe em cone, painel (Q abre, T troca a tela, Shift+T o alcance e G aperta o botão da própria tela: feixe, rolo ou girar) e a telinha no barco. O nível 3 é o sonar antigo. A conta roda no node.
 - `achados.js`: marcas, as três etapas e a câmera de fundo (`ACHADO`), na aba Achados do painel da pesca.
 - `misterio.js`: as cenas de `docs/exploracao-e-misterio.md` que faltavam e a cena pronta de 3 minutos (`MISTERIO`). O cabeçalho diz onde está cada uma das doze.
 - `fossa.js`: as contas, o roteiro e o save da missão da Fossa das Marianas (`FOSSA`): 18 fases, água, som, lastro, falas e prêmio. Não usa tela; roda no node. Plano: `docs/fossa-das-marianas.md`.
@@ -97,14 +97,14 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/fossa.js`: as contas, os tempos dos três jeitos, as falas e o prêmio da missão (40 s). Rode sempre que mudar `fossa.js`. `node testes/fossa-som.js` confere o som.
 - `node testes/sonar.js`: tempo do eco e largura do feixe contra as tabelas do documento, arco, risco comprido, cone, estrutura parada e cardume que anda (poucos segundos). `--mostra mar 0` desenha a passada em letras. Rode sempre que mudar `sonar.js` ou `relevo.js`.
 - `node testes/bichos.js`: malha e medida dos 42 gigantes, movimento, salto da jubarte e distância do barco (cerca de 10 s). Rode sempre que mudar `bichos.js`.
-- `node testes/colosso.js`: triângulos, medidas, contorno de pé, roda, parede e braços nos 5 barcos com o casco balançando, olho, saída, custo, a ordem das batidas e a limpeza do fim (cerca de 10 s). Rode sempre que mudar `colosso3d.js`, `colosso.js` ou as medidas em `B3`. `node testes/noite.js` faz o mesmo com `noite.js` (20 s).
-- `node testes/bordo.js`: gelo contra a tabela da FAO, peso que anda contra a inclinação do barco, convés preso no mar grosso, save estragado, caminhos entre os postos e troca dos 5 barcos (cerca de 20 s). Rode sempre que mudar `bordo.js`, `LOOSE` ou as medidas em `B3`.
+- `node testes/colosso.js`: triângulos, medidas, contorno de pé, roda, parede e braços em todos os barcos com o casco balançando, olho, saída, custo, a ordem das batidas e a limpeza do fim (cerca de 10 s). Rode sempre que mudar `colosso3d.js`, `colosso.js` ou as medidas em `B3`. `node testes/noite.js` faz o mesmo com `noite.js` (20 s).
+- `node testes/bordo.js`: gelo contra a tabela da FAO, peso que anda contra a inclinação do barco, convés preso no mar grosso, save estragado, caminhos entre os postos e troca entre todos os barcos (cerca de 20 s). Rode sempre que mudar `bordo.js`, `LOOSE` ou as medidas em `B3`.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
 ## Pontos de entrada para um controle externo
 Toda a ação passa por poucas funções e variáveis. O controle do celular deve chamar só isto:
 - `down()` e `up()`: apertar e soltar (carregar arremesso, fisgar, recolher).
-- `act()`: tecla E. `act({k:'balde'})` usa um item sem precisar olhar para ele.
+- `act()`: tecla E. `act({k:'balde'})` usa um item sem precisar olhar para ele. O letreiro `#act` só se aperta no toque: com o mouse ele não rouba o clique do arremesso. `G.touch` vale desde o primeiro dedo na tela, e nos avisos "aperte E" vira "toque no botão" ali (`toast`).
 - `G.lean` de -1 a 1: inclinação lateral da vara na briga.
 - `G.vx` (-1 a 1) e `G.vy` (radianos): giro da vara na tela fora da briga. Só visual, ficam em 0 na briga.
 - `FP.look.base`, `FP.look.ty`, `FP.look.tp`: direção do olhar.
@@ -119,13 +119,14 @@ Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca
 - Estilo novo ou espécie que briga errado: mexa em `perfis.js`. `JEITO` tem os números de cada estilo e `FICHA` as exceções de cada espécie; a mecânica fica em `ESTILOS` (`briga.js`) e só roda com `sp.auto`. As três primeiras (corvina, robalo, miraguaia) têm ficha própria em `PEIXE` (`dados.js`) e não passam por ali.
 - Equipamento: `S.line` e `S.rod` escolhem a classe (`PERFIL.CLASSE`), que multiplica o limite da linha e a dureza da vara. Peixe acima da classe toma a linha toda. Serrador corta quem não tem `aco`. Linha e vara de mar aberto rasgam a boca de peixe de poucos quilos: em Tralha, "Conjunto" deixa usar um mais leve (`S.cl`, teto da classe; sem ele vale o melhor). Leia sempre por `usa(S.line)` e `usa(S.rod)` (`pesca.js`).
 - Contra atalho, por estilo: `node testes/briga.js --estilos 100` confere que segurar parado, balançar às cegas e recolher sem parar não ganham dos fortes, e que dá para adivinhar o estilo só pela tensão. `--varre 3` briga com todas as espécies. As duas aceitam `parte/partes` para dividir o tempo.
+- Dica do gesto de fisgar: `PESCA.gesto`, com a isca na água e só até o primeiro peixe da partida. A frase é a mesma o tempo todo: não avisa da mordida.
 - Cardume: pegou um, os irmãos disputam a isca se ela voltar ao mesmo lugar em até 4 minutos (`enxame`).
 - `PESCA.on` diz se está ligada e `PESCA.ativa` se está em uso agora. Todo desvio em outro arquivo começa por um dos dois.
 - Entrada, para qualquer controle: `PESCA.vara(lado, altura)` de -1 a 1 (mouse), `PESCA.punho(lado, radianos)` direto da mão (celular), `PESCA.freio(q)` em fração da linha, `PESCA.fisga(força)`, `down()` e `up()` para recolher, `act()` para o passaguá ou soltar a linha.
 - A tensão nunca é medidor: sai do comprimento esticado da linha, da vara e do freio em `Briga.step`. Dificuldade se muda na mecânica; confira depois com `testes/briga.js`.
 - Recolher com a isca na água (`isca` em `pesca.js`): segurar começa em `DEVAGAR`, pega ritmo até `CHEIO` e sempre traz a isca ao barco, mesmo com vento; a manivela só gira se a linha entra (`manivela`). Galho estica linha e vara como mola (`MOLA`) e larga em cerca de 2 s. A força na ponta (`forca`) cresce com a velocidade da isca: é ela que verga a vara. O olhar sobe para a ponta caber na tela (`ponta`).
 - Na briga a manivela gira pela linha que entrou de verdade (`B.ent`, m/s) e, se o peixe pesa demais, para e a vara range. Dentro da toca o peixe fica no máximo 14 s. `--estilos` confere as duas coisas.
-- Barco grande: a isca e a linha ficam do lado de fora do casco (`borda`), e a pessoa vai para a beirada quando o peixe está fundo e quase embaixo. A vista segue o peixe a partir dos olhos quando ele está perto, nunca a partir da ponta da vara.
+- Barco grande: a isca e a linha ficam do lado de fora do casco (`borda`), e a pessoa vai para a beirada quando o peixe está fundo e quase embaixo, ou quando a borda tapa a boia (`olhaBoia`; a linha entra no caminho). O que o casco esconde não é desenhado (`FP.tapa`), e ela volta ao lugar por `PESCA.aoLugar`. A vista segue o peixe a partir dos olhos quando ele está perto, nunca a partir da ponta da vara.
 - Toque: o segundo dedo não gera `click` no navegador. Botão que se usa com um dedo na vara (passaguá, recolher, freio) responde a `pointerdown`. O puxão da fisgada lê os movimentos juntados (`getCoalescedEvents`), senão aparelho lento não fisga.
 - Contra atalho: vara parada deixa o peixe se apoiar na linha e descansar (`apoio`), e manivela forçada torce a linha (`pat`, `coca`): ela enfraquece, avisa pela manivela áspera e destorce quando se larga; só insistindo ela se gasta. Vara andando na batida de cabeça rasga a boca (`RASGA`), a vara range na hora e o diário diz a causa (`batida`). `testes/briga.js` também joga com o freio posto uma vez e a vara parada: não pode voltar a ganhar.
 - Cada estilo mexe a linha do seu jeito: `bat` em `perfis.js`, a conta em `mexe` (`briga.js`), o que se ouve, se vê na água e se sente no celular em `pulso` e nos acontecimentos de `B.ev` (`pesca.js`). `--estilos` confere que nenhum fica abaixo do dobro do acaso nem é trocado por outro em mais de um terço das vezes.
@@ -156,6 +157,8 @@ Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca
 - Marca de ação nunca em cima do olho nem da boca de quem só olha: no encosto, bate-se nos braços que seguram a borda.
 - `longo:1` na ficha: até 330 s, fora da agenda de `grandes.js`. Quem sorteia é `COLOSSO.sorteia`: só à noite, em mar fundo, com 25 peixes ou mais, e nunca com "Bichos grandes" afastados. `S.gra.f` guarda em bits os finais já vistos. O nome antigo no save vira o novo por `GRANDES.VELHO`.
 - De dentro da cabine ou da ponte só se vê pelo vidro: `doVidro` escolhe o lado que tem janela, `janelaDe` e `visto` dizem para que janela, e `BORDO.vidro(d,x)` seca ou embaça. Barco novo com cabine: ponha as janelas em `CABINE` (`oceano.js`) e confira por dentro.
+- O botão do E fica com a ação que já mostra até outra estar bem mais perto do olhar (`alvo`): na roda os braços passam, e o nome trocava debaixo do dedo.
+- As peles do bicho se pintam em pedaços (`yield 1` em `colosso3d.js`: cabe outro no mesmo quadro). Inteiras, seguravam a TV por quase 0,1 s.
 - Dos 30 aos 244 s a classe `recua` no corpo da página apaga placar, botões e painel do sonar quase de todo (continuam funcionando e voltam ao passar por cima). `COLOSSO.so` é verdadeiro dos 91 aos 219 s: a tecla E só fala do cerco, do lampião, dos remos e do leme. `COLOSSO.mudo` esconde o letreiro do E e a mira enquanto a tecla já vale; no toque não, porque ali o letreiro é o botão.
 - Faixa de névoa (`FX`, `noite.js`) nunca na mesma distância de quem está de pé: ela corta o corpo em retalhos. A cor dela sai de `corR`, que conhece o clarão; com outra conta, o relâmpago faz uma tarja branca no horizonte.
 - `FP.cabine(k,{t,falha})` (`noite.js`) apaga e acende a luz de dentro, no vidro e para quem está na cabine. `JEITO` (`colosso3d.js`) dá a cada braço de pé a sua forma e o seu tempo, sempre lento, e `SIN.PE` é a água mexida no pé dele. Nada claro na tela além do lampião, da névoa e do olho.
@@ -182,7 +185,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - A vara da TV segue a mão 1 para 1 (`va` em `tv.js`), com a velocidade enviada junto para compensar a rede. Não some suavização aí: cada filtro a mais é atraso que se sente. O alvo na água (`alvo` em `primeira.js`) só aparece com o celular no comando e usa a mesma conta do voo da isca.
 - Botão grande: segurar age, deslizar vira a vista. Na briga e no remo, deslizar soma com a inclinação. Quem joga olha para a TV: nada no celular pode exigir pontaria.
 - Menus: o botão Menu e o deslizar andam pelos botões da tela (`anda` em `tv.js`).
-- Tato: a TV manda uma letra por acontecimento (`sente` em `tv.js`) e o celular vibra e toca um som curto (`tato.js`). No iPhone o Safari não tem `navigator.vibrate`, e o truque do interruptor escondido parou no iOS 26.5: lá, quem faz o papel é o som grave do alto-falante.
+- Tato: a TV manda uma letra por acontecimento (`sente` em `tv.js`) e o celular vibra e toca um som curto (`tato.js`). As letras `n`, `b`, `t`, `o`, `e` e `q` são só da linha; pancada no casco é `P`, `Q`, `O` ou `u`. No iPhone o Safari não tem `navigator.vibrate`, e o truque do interruptor escondido parou no iOS 26.5: lá, quem faz o papel é o som grave do alto-falante.
 - A altura de costume (`base` em `gesto.js`) acompanha a mão, menos quando ela aponta para baixo: olhar o barco não é nova posição. Depois de 7 s parada embaixo, passa a ser. Quem levanta do colo direto para trás joga a partir dali.
 - Fisgada: girar para cima, puxar para o lado ou puxar o braço sem girar (acelerômetro). A TV recebe contas (`a`, `h`), que aguentam envio perdido.
 - Na pesca nova o protocolo é outro (cabeçalho de `tv.js`): o celular manda freio (`d`, `dn`) e força do puxão (`j`); a TV manda `m:1`, tensão pelo limite (`T`), faixa da barra (`z`), linha saindo (`s`) e peso na mordida (`w`). A altura da mão é a altura da vara, grau por grau.
@@ -331,7 +334,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - O lugar descansa: cada bicho que sai soma em `S.merc['k:'+lugar]`, some à metade em 12 h (`CALMA`), e `S.covo.g` guarda quanto sobrava ao lançar. Sem isso, puxar sem parar rendia mais que pescar; `testes/economia.js` confere.
 - `TOCA` diz quem mais entra no covo em cada lugar, além da tabela de `especies.js`, e `DEDIA` quanto cada um anda de dia. Todo lugar onde a corda chega precisa render num dia claro: `testes/coleta.js` confere.
 - Fora da baía a fundura do covo e do visor é a do cenário (`CENARIO.fundo`): perto da ilha a corda curta alcança.
-- As mãos na corda (`puxando`) seguem `veio(o)`: cada puxão traz `PASSO` metros em `PUXO` segundos, e o covo e o rolo saem dessa mesma conta. A vara desce por `NAMAO.baixa` e a pessoa vai à borda por `PESCA.Q`. No fim a vista volta aos poucos para onde estava (`vis`), e com o celular no comando a mão não vira a vista durante a puxada (`covo` em `tv.js`). Pedaços iguais seguidos usam `t.outra`, mais barato que `t.pinta`. De dentro da cabine ou da ponte não se puxa (`preso`).
+- As mãos na corda (`puxando`) seguem `veio(o)`: cada puxão traz `FB().passo` metros em `PUXO` segundos, e o covo e o rolo saem dessa mesma conta. A vara desce por `NAMAO.baixa` e a pessoa vai à borda por `PESCA.Q`. No fim a vista volta aos poucos para onde estava (`vis`), e com o celular no comando a mão não vira a vista durante a puxada (`covo` em `tv.js`). Pedaços iguais seguidos usam `t.outra`, mais barato que `t.pinta`. De dentro da cabine ou da ponte não se puxa (`preso`).
 - Enquanto puxa ou cata, `G.st` é `covo`. `reset()` interrompe e o covo continua na água.
 - Cacho de ostra: fica numa pedra fora da margem, porque com a maré baixa o barco encalha antes da raiz. `S.cata` guarda quanto já se tirou de cada um em 24 h do jogo.
 - Bicho de `observar` só se conhece pelo visor (ou pela câmera no cabo, com o anzol profundo). Olhar por 1 segundo já vale; a foto não exige pontaria.
@@ -348,7 +351,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Números marcados como "ajuste do jogo" em `casco.js` e `remo.js` não vieram de fonte.
 
 ## Ficha do barco
-- `BOATS[i].f` (`dados.js`) diz tudo que um barco pode ou não fazer; a lista comentada dos campos fica em cima da tabela. Leia com `FB()` (o barco em uso) ou `FB(b)`. Nenhum arquivo compara o número do barco: `testes/barcos.js` acusa.
+- `BOATS[i].f` (`dados.js`) diz tudo que um barco pode ou não fazer; a lista comentada dos campos fica em cima da tabela. Leia com `FB()` (o barco em uso) ou `FB(b)`. Nenhum arquivo compara o número do barco: `testes/barcos.js` acusa, menos nos poucos objetos de um barco só que ele lista (`FICA`).
 - O número do barco vai no save: barco novo entra no fim. A ordem da loja é `ORDEM_B`, e `TRONCO` são os que contam como avanço.
 - Barco novo também precisa de uma posição nas tabelas de `oceano.js`, `casco.js`, `leme.js`, `ambiente.js`, `som.js`, `hidrofone.js` e `bordo.js` (`BORDO.PORTA` são os suportes das varas).
 
@@ -387,7 +390,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Peixe que trava (`trava` em `JEITO`, `perfis.js`; conta em `Briga.trava`): peso morto e colado, de 700 g para cima, param e pesam sem ritmo; puxar nessa hora abre o furo. Nas oito primeiras vezes (`S.trv`) o furo abre menos, com os mesmos avisos.
 - Focinhada (`MORDIDA.FOCINHO`): o peixe que veio cheira a isca antes de decidir. Não é mordida, `G.st` continua `sink`, e puxar nessa hora espanta. `sem` lista as iscas que não se cheira.
 - Corrico: reto rende no máximo 70% de quem guia, com onda e tudo, e nenhum lendário vem dali. O botão diz "Recolher linhas" com ou sem peixe. Cena grande, viagem, loja, raso e troca de barco recolhem; a âncora só desce com as linhas dentro. Quanto cada lugar rende está em `ONDE` e o geral em `CORRICO.conta.P0`. Entre os que correm atrás da isca, quem vale muito mais que o peixe médio dali ataca menos (`pouco`).
-- Isca viva (`S.viva` no anzol, `S.viv` no viveiro, `S.cos` no nariz ou nas costas; `balde.js` guarda, `MORDIDA.VIVA` tem os números): peixe de até 350 g que a própria pessoa pegou. Não entra em `S.baits`. Caçador a menos de 4 m a deixa nervosa (`r.nervo`), e isso nunca vem sem caçador. Peixe que vale mais de 3 vezes o médio do lugar continua raro para ela (`caro`), senão vira dinheiro fácil.
+- Isca viva (`S.viva` no anzol, `S.viv` no viveiro, `S.cos` no nariz ou nas costas; `balde.js` guarda, `MORDIDA.VIVA` tem os números): peixe de até 350 g que a própria pessoa pegou. Não entra em `S.baits`. Caçador a menos de 4 m a deixa nervosa (`r.nervo`), e isso nunca vem sem caçador. Peixe que vale mais de uma vez e meia o médio do lugar continua raro para ela (`caro`, 1,5), senão vira dinheiro fácil.
 - Jig (`S.bait=='jig'`, `MORDIDA.JIG` e `JIG` em `pesca.js`): o metal desce em pé, e cada aperto curto é um toque (`PESCA.toca`). Tem conta própria (`menteJ`) e não muda o sorteio das outras iscas. 7 em 10 batidas vêm na queda: a linha para antes da hora e fica bamba. Nos barcos com `beira:1` a pessoa vai à borda (`naBorda`). Isca de metal se pergunta a `MORDIDA.METAL`, nunca por nome.
 - Testes: `node testes/corrico.js` (1 minuto e meio, ou `1/3`, `2/3`, `3/3`; `--tabela` em 1 s) e `node testes/loja.js` (15 s: varas, linhas, suportes de cada barco e peixe arisco). Rode o primeiro sempre que mudar `corrico.js` ou `leme.js` e o segundo sempre que mudar `tralha.js`, `PORTA` ou a ficha.
 
@@ -471,4 +474,9 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 
 ## Cuidados
 - Não quebrar saves: a chave é `mare-funda-2`; novos campos entram em `NEW()`.
+- Voltar à primeira versão publicada também não pode quebrar: barco que ela não conhece tem `antes` na ficha (o parecido), e é esse que vai para o disco (`disco` em `jogo.js`), com o verdadeiro em `bn`. `fix()` devolve. Barco novo: preencha `antes`.
+- Duas abas: a última a gravar vale e a outra para, com "Continuar aqui" (`G.outra`). Navegador que não grava: `G.semSave`, e os textos de Ajustes e do fim contam.
+- O que se muda em Ajustes numa sessão à parte fica: a lista é `AJUSTES` (`boletim.js`). Ajuste novo entra nela.
+- Falha de imagem nunca para o jogo: `frame` pede o próximo quadro antes de tudo, e placa que cai ou 40 quadros seguidos com erro levam à vista de lado (`FP.lost`, `G.semPlaca`) sem mudar a escolha guardada.
+- Nome de lugar no meio de frase passa por `noLugar(nome)` ("no Recife", "na Baía"), e força mostrada à pessoa por `puxaT(newtons)`, em quilos.
 - Arte e nomes são originais. Não copiar material de outros jogos.

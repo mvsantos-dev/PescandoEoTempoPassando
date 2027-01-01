@@ -64,7 +64,7 @@ const posicoes=(f,n)=>{const t=le(f).replace(/^\s*\/\/.*$/gm,'');let v=daTabela(
  {const K=J.meshKit();new Function('K',le('corrico.js').match(/function malhaAsa\(K\)\{(.*)\}$/m)[1])(K);const a=K.V.length/36*2;ok('oceânica: com as duas varas laterais também',a>0&&tri(6)+a<tri(3),tri(6)+' mais '+a+' contra '+tri(3))}
  {const s={boat:6,boats:[0,1,2,3,6],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}},g=o.guarda;o.guarda=4;const q=ECON.limita(s);o.guarda=g;const r=ECON.rotas({coins:0,boat:0,boats:[0,3,6],fiado:0},{e:5,x:0,z:0},{e:0,x:0,z:0}).l;
   ok('oceânica: depois dela vem o navio, e quem está longe sem barco volta no mais barato',q.q=='barco'&&q.t.includes(BOATS[4].n)&&r.every(p=>p.b==3)&&r.some(p=>p.ok),q.t+' Volta: '+BOATS[r[0].b].n)}
- ok('oceânica: a loja não a indica a ninguém enquanto não está à venda',!JSON.stringify([0,1,2,3].map(b=>ECON.limita({boat:b,boats:[b],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}}))).includes(BOATS[6].n))}
+ ok('oceânica: a linha do balcão não a indica a quem tem barco menor',!JSON.stringify([0,1,2,3].map(b=>ECON.limita({boat:b,boats:[b],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}}))).includes(BOATS[6].n))}
 
 // ---------- Ninguém compara o número do barco ----------
 // Fica por número o que é um objeto de um barco só: [arquivo, trecho, quantas vezes]

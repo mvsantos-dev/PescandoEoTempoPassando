@@ -229,8 +229,6 @@ function update(dt){
  updSky(dt);SW+=(swell()-SW)*Math.min(1,dt*.5);G.cham=Math.max(0,G.cham-dt);stepFish(dt);if(FP.ok)FP.quadro(dt);NAMAO.quadro(dt);COLETA.quadro(dt);BORDO.quadro(dt);PESCA.quadro(dt);SONAR.quadro(dt);
  // som e aparência das linhas de corrico
  CORRICO.quadro(dt);
- // o que é só aparência fica neste trecho: roda uma vez por quadro
- // bipe e telas que andam por quadro. O painel já roda em SONAR.quadro
  // luz giratória e sonda de papel não apitam: ali quem avisa é o olho
  if(has('sonar')&&SONAR.nivel<3)G.pg=G.t;
  resto+=dt;let n=Math.floor(resto/TIQUE+1e-6);resto=Math.max(0,resto-n*TIQUE);while(n-->0){if(!n)FP.foto();passo(TIQUE);if(G.modal){FP.foto();break}}
@@ -247,9 +245,7 @@ function passo(dt){
  G.t+=dt;if(FP.ok)FP.passo(dt);NAV.alaga(dt);
  // o corrico anda antes de qualquer pesca
  CORRICO.passo(dt);
- // a isca viva cansa com a hora do jogo (S.hour), não com o passo
- // a vida da isca viva, no anzol e no viveiro
- // no anzol quem conta é pesca.js, só com ela na água; no viveiro ela descansa
+ // isca viva: no viveiro ela descansa. No anzol quem conta é pesca.js, só com ela na água
  if(S.viv.length)BALDE.descansa(S,dt);
  if(PESCA.ativa){PESCA.passo(dt);return}PESCA.aoLugar(dt);
  if(G.st=='sink'&&!G.held&&!NAV.solto)G.hx=clamp(G.hx+(MARGEM.on?(c=>(c[0]*Math.sin(G.az)+c[1]*Math.cos(G.az))/.16)(MARGEM.corrente()):tide.cur)*5*dt,tip().x+8,W-8);
@@ -497,15 +493,12 @@ addEventListener('pointerup',e=>{if(e.pointerType=='mouse')mb=false;if(NAMAO.pon
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.toLowerCase()=='v'&&!e.repeat&&!G.modal&&G.st=='idle'&&FP.ok)swapCam()});addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete keys[k];const p={'+':'=','=':'+','-':'_','_':'-'}[k];if(p)delete keys[p]});   // soltar o Shift antes troca o nome da tecla
 const ACT={remos:()=>'Pegar '+NAV.nome,leme:()=>'Pegar o leme',sonar:()=>SONAR.texto(),vara:()=>BORDO.dentro?'Largar o leme':'Pegar a vara',ancora:()=>NAV.anc||LEME.preso||LEME.desce?'Puxar a âncora':'Soltar a âncora',caixa:()=>'Abrir a caixa de iscas',balde:()=>(G.bail||0)>.04?'Tirar água do barco':NAMAO.acao(),lampiao:()=>S.lampOff?'Acender o lampião':'Apagar o lampião',item:f=>'Pegar '+{caixote:'caixote',barril:'barril',garrafa:'garrafa',boia:'boia perdida',bau:'baú'}[f.o.k],covo:()=>'Largar o covo aqui',puxa:()=>'Puxar o covo',cata:()=>'Catar',passagua:()=>'Passaguá',solta:()=>'Soltar linha',corta:()=>'Cortar a linha',anzol:()=>'Tirar o anzol',cena:f=>CENAS.nome(f),hidrofone:()=>HIDRO.texto(),...BORDO.ACT};BORDO.comecaTela();
 // Teclas e nomes do E de cada pacote: ACT.tipo=f=>'Texto do botão' e um addEventListener('keydown',...) próprio. Não valem com janela aberta (G.modal), com e.repeat, com Ctrl, Alt ou Cmd, nem dentro de campo de texto
-// tecla C, troca o conjunto
+// Teclas já em uso: A, D, S e W (remos, leme e briga), C, E, F, G, L, Q, R, T e V. Ctrl+Alt+C abre o painel de teste do clima
+// C troca o conjunto de vara
 addEventListener('keydown',e=>{if(e.key.toLowerCase()=='c'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!G.modal&&!e.target.matches('textarea,input'))TRALHA.proximo()});
-// livres: C, G, L e T. Ctrl+Alt+C abre o painel de teste do clima
-// teclas T (tela) e G (faixa ou paleta)
-// T troca de tela, Shift+T a faixa e G aperta o botão da própria tela (feixe, rolo, girar). Só com o painel aberto
+// sonar: T troca a tela, Shift+T o alcance e G aperta o botão da própria tela (feixe, rolo, girar). Só com o painel aberto
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k=='t'||k=='g')&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!G.modal&&SONAR.aberto&&!e.target.matches('textarea,input'))SONAR.tecla(k,e.shiftKey)});
-// a tecla de um não pode chamar a do outro
-// tecla L, solta e recolhe as linhas
-// com peixe numa delas, a mesma tecla pega a vara
+// L solta e recolhe as linhas do corrico. Com peixe numa delas, pega a vara
 addEventListener('keydown',e=>{if(e.key.toLowerCase()=='l'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!G.modal&&!e.target.matches('textarea,input'))CORRICO.usa()});
 function act(q){RITMO.agiu();if(!G.modal&&BORDO.acelera())return;if(PESCA.ativa&&!G.modal&&PESCA.acao(q))return;
  const f=q||FP.foc;if(!f||G.modal||!fpOn())return;SND.on();
