@@ -80,15 +80,15 @@ const LEME=(()=>{
  function ancora(){if(puxando())return;if(preso){preso=false;desce=false;ferro(true)}else desce=!desce;tp=0}
 
  // ---------- O mestre ----------
- // Mantém a popa virada para o peixe e dá ré quando a linha está no fim. Barco fundeado só puxa a âncora se for preciso sair do lugar; no fim da briga ela desce de novo.
+ // Mantém a popa virada para o peixe e dá ré quando a linha está no fim. Barco fundeado só puxa a âncora se for preciso sair do lugar: com o peixe passando do lado do barco (FUNDEADO), ou com a linha no fim. Senão cada peixe miúdo levantaria o ferro e ligaria o motor. No fim da briga ela desce de novo.
  // GIRO: o máximo que ele pede; com a onda somando, a média fica em 4 graus por segundo. ABRE e FECHA: quanto o peixe sai da popa para ele começar a corrigir e até onde corrige (rad). RESTO: a ré só vem com menos disso de linha. PERTO: com o peixe a tantos metros da popa ele não mexe no barco. Ajuste do jogo
- const GIRO=.063,ABRE=.3,FECHA=.07,RESTO=.25,PERTO=7;let me=null;
+ const GIRO=.063,ABRE=.3,FUNDEADO=1.2,FECHA=.07,RESTO=.25,PERTO=7;let me=null;
  // nada em volta a menos de r metros do ponto f da quilha?
  const vazio=(f,r)=>!bate(OFF.x,OFF.z,FP.barco.h,[[f,r]]);
  function mestre(p,resto=1){const sai=()=>{const f=me;me=null;if(f&&L.auto===f.f){L.auto=null;if(!puxando())L.deriva=0}};if(!p||!pode()||NAV.remo||!FP.barco||me&&!preso&&L.auto&&L.auto!==me.f){sai();return false}if(!me){if(L.auto)return false;me={v:0,re:0,w:0,la:0,t:-9,roda:1,tras:1};me.f=()=>({g:0,l:0,s:me?me.re:0,w:me?me.w:0})}
   const b=B3[S.boat],h=FP.barco.h,s=Math.sin(h),c=Math.cos(h),x=p[0]*c-p[2]*s,z=p[0]*s+p[2]*c,e=Math.atan2(-x,-z),a=Math.abs(e),d=Math.hypot(x,z-b.za);
   if(G.t-me.t>.4||G.t<me.t){me.t=G.t;me.roda=vazio((b.za+b.zf)/2,(b.zf-b.za)/2+1.3);const q=FP.casco([0,0,b.za-9]);me.tras=vazio(b.za-7,7)&&fundo(q[0]+OFF.x,q[2]+OFF.z)>2.5}
-  me.v=d<PERTO||a<FECHA||!me.roda?0:a>ABRE?1:me.v;if(!(a>2.6&&me.la))me.la=Math.sign(e);me.w=me.v?me.la*lim(a*.7,.012,GIRO):0;
+  me.v=d<PERTO||a<FECHA||!me.roda?0:a>(preso&&resto>RESTO?FUNDEADO:ABRE)?1:me.v;if(!(a>2.6&&me.la))me.la=Math.sign(e);me.w=me.v?me.la*lim(a*.7,.012,GIRO):0;
   // ré: só na direção do peixe, com ele longe, e enquanto faltar linha
   me.re=resto<(me.re?RESTO:RESTO-.02)&&a<.6&&d>25&&me.tras?1:0;
   if(preso&&(me.v||me.re)){preso=desce=false;tp=0;ferro(true)}if(!preso){L.auto=me.f;L.deriva=1}return true}
