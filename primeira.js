@@ -500,7 +500,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   aves(sh,shd,nv);
   if(typeof PROVAS!='undefined'&&PROVAS.desenha)PROVAS.desenha(proj,g,W,H,height);
   // peixe na superfície
-  let lp2=null;if(PESCA.ativa){if(PESCA.I){const q=proj([lu[0],lu[1]+.04,lu[2]]);if(q)PESCA.boia(q,sh)}}else if(un){lp2=proj([lu[0],lu[1]+.04,lu[2]]);if(G.st=='fight'&&lp2){const f=G.f,m=clamp(f.L/26,.5,3.4)*1.25,pz=lp2[3]/lp2[2]*m;
+  let lp2=null;if(PESCA.ativa){if(PESCA.I){const p=[lu[0],lu[1]+.04,lu[2]],q=proj(p);if(q&&!(FB().beira&&tapa(p)))PESCA.boia(q,sh)}}else if(un){lp2=proj([lu[0],lu[1]+.04,lu[2]]);if(G.st=='fight'&&lp2){const f=G.f,m=clamp(f.L/26,.5,3.4)*1.25,pz=lp2[3]/lp2[2]*m;
     if(G.F.jump>0){const s=sprite(f.sp,f.L,f.sh)[Math.floor(G.t*12)%4].cv,h=Math.sin((1-G.F.jump/.9)*Math.PI),k=pz/s.width*1.15;g.save();g.beginPath();g.rect(0,0,W,lp2[1]+1);g.clip();g.translate(lp2[0],lp2[1]-h*lp2[3]/lp2[2]*(1.1+m*.35));g.scale((G.F.side||1),1);g.rotate(-.9+(.9-G.F.jump)*2);g.drawImage(s,-s.width*k/2,-s.height*k/2,s.width*k,s.height*k);g.restore()}
     else if(f.y<46){g.fillStyle='rgba(6,26,40,'+(.42*(1-f.y/46))+')';g.beginPath();g.ellipse(lp2[0],lp2[1]+2,pz*.5,Math.max(1,pz*.12),0,0,7);g.fill()}
     if(G.F.mode=='pull'&&Math.random()<.5&&f.y<60)for(let i=0;i<2;i++)fpP.push({p:[lu[0]+rnd(-.2,.2),lu[1],lu[2]],v:[rnd(-1,1),rnd(1,2.6),rnd(-1,1)],l:.5})}
@@ -514,7 +514,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   // chuva
   if(sky.r>.03){const n=W*sky.r*.6,sl=clamp((WIND.x*C[0]+WIND.z*C[2])/-9,-1.2,1.2)*-1+st.r*bal*CABECA*hz;g.fillStyle='rgba(205,226,240,.42)';for(let i=0;i<n;i++){const s=(i*.618034)%1,l=5+s*15,y=((s*991+G.t*(420+s*620))%(H+40))-20,x=(((i*41.3-y*sl+look.y*-W*.8)%(W+60))+W+60)%(W+60)-30;for(let k=0;k<l;k+=3)g.fillRect(x-k*sl|0,y+k|0,1,3)}}
   // linha (corda simulada), isca e fita de vento
-  if(G.held&&['sink','haul','fight'].includes(G.st)&&!PESCA.ativa)G.reelA=(G.reelA||0)+.42*(G.st=='fight'&&G.F.mode=='pull'?PESCA.on?0:.35:1);const rs=[],rp=G.remoto||BORDO.some?[]:rope.p.map((p,i)=>{const v=un?dentro(p):null;rs[i]=v?v[1]:1;return proj(v?v[0]:p)}),lc=TRALHA.cor().l;for(let i=0;i<rp.length-1;i++)if(rp[i]&&rp[i+1]&&rs[i+1]>.03){g.globalAlpha=rs[i+1];pline(rp[i][0],rp[i][1],rp[i+1][0],rp[i+1][1],sh(G.st=='fight'&&(G.F.q||G.F.T)>.85&&Math.sin(G.t*40)>0?'#ff8a78':lc))}g.globalAlpha=1;
+  if(G.held&&['sink','haul','fight'].includes(G.st)&&!PESCA.ativa)G.reelA=(G.reelA||0)+.42*(G.st=='fight'&&G.F.mode=='pull'?PESCA.on?0:.35:1);const rs=[],rp=G.remoto||BORDO.some?[]:rope.p.map((p,i)=>{const v=un?dentro(p):null;rs[i]=v?v[1]:PESCA.ativa&&FB().beira&&i>1&&atras(p)?0:1;return proj(v?v[0]:p)}),lc=TRALHA.cor().l;for(let i=0;i<rp.length-1;i++)if(rp[i]&&rp[i+1]&&rs[i+1]>.03){g.globalAlpha=rs[i+1];pline(rp[i][0],rp[i][1],rp[i+1][0],rp[i+1][1],sh(G.st=='fight'&&(G.F.q||G.F.T)>.85&&Math.sin(G.t*40)>0?'#ff8a78':lc))}g.globalAlpha=1;
   // da entrada na água até o peixe a linha parece quebrar: a refração levanta o pedaço de baixo
   if(PESCA.ativa&&PESCA.B&&!PESCA.B.ar&&!G.remoto){const e=rope.p[rope.p.length-1],q=PESCA.B.p;let u=proj(e);for(let i=1;i<=6;i++){const k=i/6,v=dentro([e[0]+(q[0]-e[0])*k,e[1]+(q[1]-e[1])*k,e[2]+(q[2]-e[2])*k]);if(!v)continue;const w=proj(v[0]);if(!u||!w||v[1]<.03)break;g.globalAlpha=v[1];pline(u[0],u[1],w[0],w[1],sh(lc));u=w}g.globalAlpha=1}
   // a isca debaixo da boia, enquanto a água deixa ver

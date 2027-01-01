@@ -251,7 +251,7 @@ function passo(dt){
  // a vida da isca viva, no anzol e no viveiro
  // no anzol quem conta é pesca.js, só com ela na água; no viveiro ela descansa
  if(S.viv.length)BALDE.descansa(S,dt);
- if(PESCA.ativa){PESCA.passo(dt);return}
+ if(PESCA.ativa){PESCA.passo(dt);return}PESCA.aoLugar(dt);
  if(G.st=='sink'&&!G.held&&!NAV.solto)G.hx=clamp(G.hx+(MARGEM.on?(c=>(c[0]*Math.sin(G.az)+c[1]*Math.cos(G.az))/.16)(MARGEM.corrente()):tide.cur)*5*dt,tip().x+8,W-8);
  const tp=tip();let ta=1.05,bend=0;
  if(G.st=='charge'){G.pt+=dt*1.15;const q=G.pt%2;G.pow=G.arma?G.forca:q<1?q:2-q;ta=G.arma?1.05:1.2+G.pow*1.25}
