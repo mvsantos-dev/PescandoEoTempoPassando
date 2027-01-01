@@ -354,9 +354,12 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Está com `off:1`: fora da loja e da tempestade livre até o dinheiro ser acertado. `?tudo` a mostra. Sem varas laterais, sem cadeira na briga e sem ninguém no leme por enquanto: as bases ficam em `[±1.9,3.4,-1.2]`, e `AJ[6]` é `null`.
 - Pesca-se olhando para a popa (`vira`, na ficha, é meia volta). Conta que soma metros à frente de quem pesca precisa virar: `adiante` e o passo atrás do peixe grande (`namao.js`), a telinha do sonar, a marca da proa em `misterio.js`, o que boia (`FLOATS`) e o covo já viram.
 - Casco: `sq` em `B3` é o degrau da borda, baixa atrás e alta na frente; `shf` é quem sabe. Abaixo da linha d'água ele é reto, porque o mar se corta num prisma. `hbf` e `shf` ficam numa expressão só, sem ponto e vírgula no meio: `testes/colosso.js` as lê do texto. `oceanicaMesh` (`oceano.js`) fica abaixo dos triângulos da traineira: `testes/barcos.js` confere.
-- Postos com campo a mais (`POSTOS[6]`, `bordo.js`): `y` altura, `senta`, `olha`, `porta`, `sai`, `de` (só se sobe dali), `timao` e `vao`. Comando e torre são abertos: `CABINE[6]` é `null`, então `BORDO.dentro` não quer dizer atrás de um vidro. Quem precisa do vidro pergunta também por `CABINE[S.boat]` (`noVidro`, em `colosso.js`).
+- Postos com campo a mais (`POSTOS[6]`, `bordo.js`): `y` altura, `senta`, `olha`, `porta`, `sai`, `de` (só se sobe dali), `timao`, `vao` e `ate`. Comando e torre são abertos: `CABINE[6]` é `null`, então `BORDO.dentro` não quer dizer atrás de um vidro. Quem precisa do vidro pergunta também por `CABINE[S.boat]` (`noVidro`, em `colosso.js`).
 - `vao` é a beira do teto e a do resguardo: o que é pintado por cima da imagem (aves, chuva, linha) só aparece entre as duas. Mudou o teto ou o resguardo na malha? Mude lá.
 - Leme só existe em cima: R ou W manda subir ao comando (`BORDO.vai`), e a roda é a do posto.
+- A casa fecha o meio do barco. `ate` é o pedaço do convés (z) por onde se anda na briga: com o peixe à frente ou debaixo do casco a pessoa vai para o canto do lado dele, nunca por dentro da casa, e o E leva à proa (`BORDO.troca`). Quem soma passos à pessoa passa por `BORDO.soma`.
+- Da proa não se alcança nada da popa (`naProa`, em `tapado`). O peixe grande, e qualquer peixe pego na proa, se guarda na popa: `BORDO.aoPeixe`, chamado em `NAMAO.pega`. Vale para todos os barcos.
+- Ação de acontecimento feita a bordo (buzina, rádio, câmera) aparece em `BORDO.ali`, do lado de quem está no posto; nos outros barcos ele é `null` e fica na proa, como sempre. O covo sobe dentro de `BORDO.ate`.
 
 ## Peças novas e canteiros (pesca nova, parte 2)
 - Plano: `docs/pesca-parte-2/plano.md`. Por enquanto só existe a base, e quem joga não vê diferença.
