@@ -21,7 +21,7 @@ const CORRICO=(()=>{
  // velocidade da isca em que cada estilo de peixe corre atrás, em m/s: começa, cheio, cheio, acaba. Ajuste do jogo a partir das fontes 2, 4, 8 e 9 de pesca.md
  const FAIXA={serrador:[1.6,2.8,4.6,6],acrobata:[1.3,2.2,4.2,5.4],foguete:[1.2,2.1,3.6,5],circulo:[.7,1.1,2.5,3.5],trem:[.7,1.1,2.5,3.5]},ROBALO=[.5,.9,1.8,2.7];
  // quanto cada lugar rende. Onde está 0, ninguém persegue isca que corre. Ajuste do jogo, pela conta de "node testes/economia.js --jeitos": no mar aberto e no canal da baía, de 75% a 125% do arremesso dali; no rio, na pedra e no coral, de 30% a 70%
- const ONDE={baia:.8,rio:.5,costa:1.25,recife:.36,mar:.47,caribe:1.9,indico:1.6,pacifico:.9,japao:1.25,norte:1.5,medit:3.2,mangue:0,lago:0,abismo:0,artico:0,antartida:0};
+ const ONDE={baia:.8,rio:.5,costa:1.25,recife:.36,mar:.47,caribe:2,indico:1.75,pacifico:.9,japao:1.25,norte:1.5,medit:3.5,mangue:0,lago:0,abismo:0,artico:0,antartida:0};
  const P0=.045,QUAD=12,KG=.4,CARDUME=2.2,MAR2=.75;                     // chance por quadrado de 12 m; menor peixe que ataca (kg); perto de cardume; com 2 m de mar
  const SEG=.45,RETO=.05,MUDA=.35,VIU=[3,8],DV=.3;                     // parte dos ataques em que o peixe aparece antes; decide por segundo, reto e mudando a velocidade; quanto tempo ele segue; quanto é mudar (m/s)
  // MUDA era .16 no plano: com o tempo que uma pessoa leva para ver a sombra e virar, a curva quase não rendia (testes/corrico.js, reto contra quem vira)

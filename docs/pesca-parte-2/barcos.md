@@ -291,7 +291,7 @@ Motivo na loja (`ECON.motivo`): só depois de **3 peixes desistirem por causa do
 
 ### 4.2 Para digitar
 
-**`BOATS[6]`**: nome `Lancha oceânica`, preço **11.000**, `b:.24`, `cast:.22`, `calma:.45` [ajuste]. Texto: *"Fibra, dois motores, torre e varas abertas para o corrico. Chega ao alto-mar em uma hora e meia. Bebe muito."*
+**`BOATS[6]`**: nome `Lancha oceânica`, preço **11.000**, `b:.14` (era .24; baixou no pacote `dinheiro`, para render perto da traineira no corrico), `cast:.22`, `calma:.45` [ajuste]. Texto: *"Fibra, dois motores, torre e varas abertas para o corrico. Chega ao alto-mar em uma hora e meia. Bebe muito."*
 
 **`B3[6]`**: `{za:-6.6, zf:7.9, b:2.5, zm:1, fy:.75, s0:1.35, s1:2.4, eye:[0,2.35,-5.4], per:[3.6,2.7,2.4], lamp:[-1.5,5.05,-2.7]}`
 

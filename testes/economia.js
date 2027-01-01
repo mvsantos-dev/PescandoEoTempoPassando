@@ -1,6 +1,6 @@
-// Economia (economia.js) sem navegador. Uso: node testes/economia.js [partidas por caso, 200]
+// Economia (economia.js) sem navegador. Uso: node testes/economia.js [partidas por caso, 200]. --regras: só as regras. --jeitos [lances, 2500] [parte/partes]: quanto rendem o jig, a isca viva e o corrico contra o arremesso de cada lugar (testes/jeitos.js)
 // Confere as regras (mercado, encomenda, viagem, pontos, motivo, save), mede moedas por minuto em cada caminho e simula partidas inteiras de 12 horas:
-// quatro caminhos (venda, esporte, observação, exploração e apoio) com três habilidades. Quem mexer em economia.js, preços ou espécies roda de novo.
+// quatro caminhos (venda, esporte, observação, exploração e apoio) com três habilidades, e quatro compradores. Quem mexer em economia.js, preços ou espécies roda de novo.
 const fs=require('fs'),R0=__dirname+'/../',le=f=>fs.readFileSync(R0+f,'utf8').replace(/^if\(typeof module.*$/m,''),M0={exports:{}};
 new Function('module','clamp',['dados.js','especies-arte.js','especies.js','perfis.js','balde.js','coleta.js','economia.js','mordida.js','corrico.js'].map(le).join('\n')+'\nmodule.exports={SP,FISH,ENVS,SPOTS,ESPECIES,PERFIL,BALDE,COLETA,ECON,BAITS,RMUL,RODS,LINES,BOATS,TRONCO,GEAR,VARAS,SONARES,VENDE,MORDIDA,CORRICO}')(M0,(v,a,b)=>Math.min(b,Math.max(a,v)));
 const{SP,ENVS,ESPECIES,PERFIL,BALDE,COLETA,ECON,BAITS,RMUL,RODS,LINES,BOATS,TRONCO,GEAR,VARAS,SONARES,VENDE,MORDIDA,CORRICO}=M0.exports,N=+process.argv[2]||200;

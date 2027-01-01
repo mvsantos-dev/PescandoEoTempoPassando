@@ -131,14 +131,14 @@ O corrico **não** usa `MORDIDA` para a chegada. Lá o peixe nada até a isca a 
 | Costa do Brasil | 151 | 129 | 117 | 222 | 74 | bonito, anchova, dourado-do-mar |
 | Recife | - | 775 | 586 | 986 | 625 | dourado-do-mar, xaréu, tarpão |
 | Alto-mar | - | - | 140 | 396 | 77 | serra, dourado-do-mar, bonito, atuns |
-| Caribe | - | - | 74 | 133 | 49 | anchova, dourado-do-mar, barracuda |
+| Caribe | - | - | 70 | 126 | 47 | anchova, dourado-do-mar, barracuda |
 | África | - | - | 161 | 287 | 88 | anchova, xaréu, dourado-do-mar |
-| Índico | - | - | 79 | 169 | 40 | anchova, dourado-do-mar, atuns |
+| Índico | - | - | 73 | 155 | 37 | anchova, dourado-do-mar, atuns |
 | Pacífico | - | - | 193 | 514 | 107 | bonito, dourado-do-mar, atum, marlim |
 | Austrália | - | - | 89 | 278 | 57 | anchova, dourado-do-mar, atum |
 | Japão | - | - | 133 | 275 | 74 | anchova, cavala, olho-de-boi |
 | Atlântico Norte | - | - | 59 | 128 | 29 | cavala, salmão, truta-marinha |
-| Mediterrâneo | - | - | 72 | 186 | 40 | anchova, dourado-do-mar, espadarte |
+| Mediterrâneo | - | - | 65 | 170 | 37 | anchova, dourado-do-mar, espadarte |
 | Mangue, lago, Ártico, Antártida, Fossa | - | - | - | - | - | ninguém persegue: o botão existe, nada vem |
 
 Peso do meio do que ataca: 2 a 5 kg na maioria, perto de 9 kg no Rio, até 11 no Pacífico e só 0,7 no Atlântico Norte (cavala). No arremesso, 0,1 a 1,7 kg. Se a economia passar do ponto, mexe-se só em `P0`. Foi o que aconteceu: o número que mudou foi o de cada lugar (`ONDE`), e o peixe que vale muito mais que o médio dali ficou mais raro, pela mesma conta da isca viva.
