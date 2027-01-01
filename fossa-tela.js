@@ -11,9 +11,9 @@
 // Imagem (V), bichos (B) e som (A) podem faltar: sem V aparece um quadro cinza com os números.
 // Endereço: ?fossa=queda1 (ou qualquer fase ou trecho), &z=8200, &modo=curto, &semente=5, &farol=0, &parado (não anda), &limpo (sem falas nem botões). ?saida=fossa abre a sessão à parte
 (()=>{if(typeof FOSSA=='undefined')return;
- const PASSO=1/120,GR=Math.PI/180,LADO=22*GR,ALTO=15*GR,ALAV=1.5,PISCA=.2,LER=3.2,DIA=12;   // LER: segundos da última linha na tela. DIA: horas do mundo até ele descer de novo, depois de salvo (o convite é só de manhã, então é no dia seguinte)
+ const PASSO=1/120,GR=Math.PI/180,LADO=22*GR,ALTO=15*GR,ALAV=1.5,VIRA=.65,LER=3.2,DIA=12;   // LER: segundos da última linha na tela. DIA: horas do mundo até ele descer de novo, depois de salvo (o convite é só de manhã, então é no dia seguinte)
  const COPO='Amarrar o copinho';
- let d=null,gu=null,op={},resta=0,ui=null,esc=1,fim=0,pis=0,vis='frente',mexeu=0,ult='',mesa='',rolo=-1,copo=-1,dedo=false,pago=0,foto=null,nivel=0;
+ let d=null,gu=null,op={},resta=0,ui=null,esc=1,fim=0,pis=0,mexeu=0,ult='',mesa='',rolo=-1,copo=-1,dedo=false,pago=0,foto=null,nivel=0;
  const fontes=new Set(),olhar={y:0,p:0,pes:0,tx:0,ty:0,ve:0},mando={agir:0,a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0},seta={x:0,y:0};let sub=0,puxa=false,ry=0,rp=0,arr=null,lugar='',parada=false,mi=0,mi0=null,lg=null;
  document.head.append(el('style','',`body.fossa #dock,body.fossa #hud,body.fossa #side,body.fossa #hint,body.fossa #act,body.fossa #depth,body.fossa #toast{display:none!important}
 #fos{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;color:#bfe9d8;font-size:24px;line-height:1.2;cursor:crosshair}#fos.quieto{cursor:none}
@@ -88,7 +88,7 @@
   // a missão é só em primeira pessoa: da vista de lado, a câmera troca e volta no fim
   FOSSA.vista=S.view;if(!S.view){S.view=1;resize()}
   d=FOSSA.novo(o.semente===undefined?(Math.random()*1e9|0):o.semente,o);if(o.farol!==undefined)d.farol=+o.farol?1:0;if(o.vigia)d.vigia=o.vigia;
-  solta();cl=null;Object.assign(mando,{a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0});delete mando.copo;Object.assign(olhar,{y:0,p:0,pes:0,tx:0,ty:0,ve:0});mi=0;mi0=lg=null;parada=false;resta=0;esc=1;fim=pis=pago=nivel=0;foto=null;falta=-1;vis=d.vigia;olhar.pes=vis=='pes'?1:0;ult=mesa=lugar='';copo=-1;mexeu=0;ry=rp=0;dedo=!!(G.touch||G.cel);
+  solta();cl=null;Object.assign(mando,{a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0});delete mando.copo;Object.assign(olhar,{y:0,p:0,pes:0,tx:0,ty:0,ve:0});mi=0;mi0=lg=null;parada=false;resta=0;esc=1;fim=pago=nivel=0;foto=null;falta=-1;olhar.pes=pis=d.vigia=='pes'?1:0;ult=mesa=lugar='';copo=-1;mexeu=0;ry=rp=0;dedo=!!(G.touch||G.cel);
   FOSSA.on=1;G.modal='fossa';document.body.classList.add('fossa');$('#hud').hidden=true;SND.canta(0,true);SND.hidro=1/.68;monta();if(o.limpo)ui.hidden=true;document.activeElement&&document.activeElement.blur();return true};
  FOSSA.sobe=(motivo='sai')=>{if(!FOSSA.on)return;FOSSA.pausa(false);const e=d,lado=!gu.view;if(motivo!='sai'){confere(e);paga(e);horas(1e9)}
   if(FOSSA.A)FOSSA.A.desliga();if(FOSSA.V)joga(motivo=='placa'||!FP.ok);
@@ -137,8 +137,8 @@
   mexeu+=dt;if(ui){ui.classList.toggle('quieto',mexeu>3);ui.classList.toggle('negro',mexeu>1.2&&(d.apagado>.3||d.olhos>.3)||mexeu>4&&(d.i==7||d.i==8||d.i==12))}
   // a vista se inclina sozinha para os pés (d.mira). Mexeu na vista, a pessoa manda: volta devagar até a próxima vez
   if(d.mira<=0)mi0=null;else if(!mi0)mi0=[olhar.tx,olhar.ty,0];if(mi0&&Math.hypot(olhar.tx-mi0[0],olhar.ty-mi0[1])>7*GR)mi0[2]=1;mi+=((mi0&&!mi0[2]?d.mira:0)-mi)*(1-Math.exp(-dt*(mi0&&mi0[2]?2.2:9)));if(mi<.002)mi=0;
-  // trocar de vigia: uma piscada escura de 0,4 s, e a vista troca no meio dela
-  if(d.vigia!=vis){pis=Math.min(1,pis+dt/PISCA);if(pis>=1)vis=d.vigia}else pis=Math.max(0,pis-dt/PISCA);olhar.pes=vis=='pes'?1:mi;olhar.ve=puxa||armada()?Math.min(1,sub/ALAV+(armada()?.3:0)):sub/ALAV;
+  // trocar de vigia: a cabeça desce até os pés, e a cabine passa diante dos olhos
+  pis=clamp(pis+(d.vigia=='pes'?dt:-dt)/VIRA,0,1);olhar.pes=Math.max(mi,pis*pis*(3-2*pis));olhar.ve=puxa||armada()?Math.min(1,sub/ALAV+(armada()?.3:0)):sub/ALAV;
   esc=Math.max(0,esc-dt/.9);if(d.fim){fim+=dt;esc=Math.min(1,fim/1.2)}
   if(d.fim&&fim>1.3)tinta(1);else try{desenha(dt)}catch(e){quebrou(e);FOSSA.sobe('quebra');return}
   textos(dt);
@@ -151,11 +151,12 @@
 // a medida do painel é a que o aparelho tem ao começar: nível 0 na imagem completa, nível 1 na leve. e diz quanto ele é ampliado quando a TV dá conta e a resolução sobe
 function folha(devolve){const f=$('#fv'),b=Math.min(innerWidth,innerHeight)/300,s=Math.max(1.4,b*(1+.3*(FP.nivel||0))),s0=devolve?s:Math.max(1.4,FP.leve?b*1.3:b),r=s/s0,fora=Math.abs(r-1)>.01,t=r>1.01?s0:s,W=r>1.01?Math.ceil(innerWidth/s0):FP.W,H=r>1.01?Math.ceil(innerHeight/s0):FP.H;
  if(f.width!=W||f.height!=H){f.width=W;f.height=H;f.style.width=W*t+'px';f.style.height=H*t+'px';f.getContext('2d').imageSmoothingEnabled=false}return{W,H,r:Math.max(1,r),e:Math.max(1,1/r),fora}}
-function porCima(x,W,H,e){const V=FOSSA.V,p=V.pin,l=V.lugar(W,H);if(!p)return;x.scale(e,e);x.imageSmoothingEnabled=e>1;const y=q=>H-q-Math.round(p.de*H),po=(c,X,Y,w,h,k)=>{x.fillStyle='#000';x.fillRect(X,Y,w,h);x.globalAlpha=Math.max(0,Math.min(1,k));x.drawImage(c,X,Y,w,h);x.globalAlpha=1},cor=k=>'rgb('+p.bor.map(v=>Math.min(255,v*k*255|0))+')',Y=y(l.py+l.ph);
+function porCima(x,W,H,e){const V=FOSSA.V,p=V.pin,l=V.lugar(W,H);if(!p)return;x.scale(e,e);x.imageSmoothingEnabled=e>1;const y=q=>H-q-Math.round(p.de*H);{const r=[l.pxx,H-l.py-l.ph-Math.round(p.de*H),l.pw,l.ph],N=(X,Y)=>{const v=p.em(X/W*2-1,1-Y/H*2);return v&&[(v[0]+1)/2*W,(1-v[1])/2*H]},a=N(r[0],r[1]+r[3]/2),b=N(r[0]+r[2],r[1]+r[3]/2),c=N(r[0]+r[2]/2,r[1]),f=N(r[0]+r[2]/2,r[1]+r[3]);if(!a||!b||!c||!f)return;const A=(b[0]-a[0])/r[2],B=(b[1]-a[1])/r[2],C=(f[0]-c[0])/r[3],D=(f[1]-c[1])/r[3],X=r[0]+r[2]/2,Y=r[1]+r[3]/2,m=N(X,Y);if(Math.abs(A-1)+Math.abs(B)+Math.abs(C)+Math.abs(D-1)+Math.abs(m[0]-X)+Math.abs(m[1]-Y)>.02){x.transform(A,B,C,D,m[0]-A*X-C*Y,m[1]-B*X-D*Y);x.imageSmoothingEnabled=true}}
+ const po=(c,X,Y,w,h,k)=>{x.fillStyle='#000';x.fillRect(X,Y,w,h);x.globalAlpha=Math.max(0,Math.min(1,k));x.drawImage(c,X,Y,w,h);x.globalAlpha=1},cor=k=>'rgb('+p.bor.map(v=>Math.min(255,v*k*255|0))+')',Y=y(l.py+l.ph);
  x.fillStyle=cor(1);x.fillRect(l.pxx-l.b,Y-l.b,l.pw+2*l.b,l.ph+2*l.b);x.fillStyle=cor(1.6);x.fillRect(l.pxx-l.b,Y-l.b,l.pw+2*l.b,l.b);x.fillStyle=cor(.5);x.fillRect(l.pxx-l.b,Y+l.ph,l.pw+2*l.b,l.b);
  po(V.tela(),l.pxx,Y,l.pw,l.ph,p.kx);po(V.bilhete(),l.bx,y(l.by+l.bh),l.bw,l.bh,p.ky);x.imageSmoothingEnabled=false;V.ret=[l.pxx,H-l.py-l.ph,l.pw,l.ph,W]}
 function desenha(){const V=FOSSA.V,{W,H,r,e:am,fora}=folha(),x=$('#fv').getContext('2d');if(V&&V.desenha(d,olhar,{luz:1,fora})){const k=Math.pow(d.tranco,1.5)*(S.trem===undefined?1:S.trem),c=FP.ctx.gl.canvas,w=r>1?FP.W*r:W,h=r>1?FP.H*r:H;if(k>.01){const m=W*.022*k,a=Math.sin(d.T*47)*m*.55,b=Math.sin(d.T*61+1)*m*.9,e=m*H/W*1.6;x.setTransform((W+2*m)/W,0,0,(H+2*e)/H,a-m,b-e)}x.drawImage(c,0,0,w,h);if(fora&&d.f!='conves')porCima(x,Math.ceil(W/am),Math.ceil(H/am),am);x.setTransform(1,0,0,1,0,0)}else{const k=Math.round(90*Math.exp(-Math.max(0,d.z)/300)+12);x.fillStyle='rgb('+k+','+k+','+k+')';x.fillRect(0,0,W,H);x.fillStyle='#9cf5d0';x.font='10px monospace';x.fillText(d.f+'  '+d.z.toFixed(0)+' m  '+d.v.toFixed(2)+' m/s  '+(d.chao===null?'---':d.chao.toFixed(0))+(d.farol?'  farol':''),8,H-10)}
-  const a=1-(1-esc)*(1-pis)*(1-d.olhos*.985);if(a>.004)tinta(a)}
+  const a=1-(1-esc)*(1-d.olhos*.985);if(a>.004)tinta(a)}
  // sem janela e sem nome de tecla nas falas: letra por letra, e a tira some no fim
  // os botões nunca tapam o painel nem o bilhete à esquerda dele (bx e BW em fossa3d.js): se não cabem ao lado, sobem
  function ajeita(){const r=FOSSA.V&&FOSSA.V.ret;if(!r)return;const k=innerWidth/r[4],j=[innerWidth,innerHeight,ui.q.ag.offsetHeight,...r].join();if(j==lugar)return;lugar=j;const e=r[0]*k,di=innerWidth-(r[0]+r[2])*k,ac=innerHeight-r[1]*k+12,cabe=di>=150,b=cabe?16:ac,v=(n,x)=>ui.style.setProperty(n,Math.round(x)+'px');v('--agw',cabe?Math.min(230,di-26):210);v('--agb',b);v('--pb',ac);v('--le',e<124?ac:r[4]>r[2]+136?Math.min(ac+6*k,innerHeight-236):16);v('--cob',Math.max(b+(ui.q.ag.offsetHeight||76)+14,di>=300?0:ac))}
@@ -172,9 +173,9 @@ function desenha(){const V=FOSSA.V,{W,H,r,e:am,fora}=folha(),x=$('#fv').getConte
   if(id=='fita'&&d.tocaFita&&FOSSA.B){const n=Math.floor((d.mesa.t-4)*6);if(n!=rolo){rolo=n;q.m.getContext('2d').drawImage(FOSSA.B.objeto('fita',n*.13),0,0)}}
   if(d.fim&&d.saiu>=0&&fim>1.1&&!q.h.textContent){q.h.textContent=d.grilo.solto?'O Grilo voltou.':'Você voltou. O Grilo ainda está lá.';q.h.offsetWidth;q.h.classList.add('on')}}
  // para testar: anda sem som nem tela, e devolve d. mao(d,mando) decide os botões a cada passo
- FOSSA.Q={get d(){return d},get cl(){return cl},mando,olhar,anda(s,mao){for(let i=Math.round(s/PASSO);i-->0&&!d.fim;){if(mao)mao(d,mando);FOSSA.passo(d,PASSO,mando);reparte(1)}mando.agir=0;vis=d.vigia;mi=d.mira;olhar.pes=vis=='pes'?1:mi;pis=0;esc=0;lg=null;return d},olha(y=0,p=0,pes){olhar.y=olhar.tx=y*GR;olhar.p=olhar.ty=p*GR;if(pes!==undefined)olhar.pes=pes?1:0},ve(){desenha();textos()},
+ FOSSA.Q={get d(){return d},get cl(){return cl},mando,olhar,anda(s,mao){for(let i=Math.round(s/PASSO);i-->0&&!d.fim;){if(mao)mao(d,mando);FOSSA.passo(d,PASSO,mando);reparte(1)}mando.agir=0;mi=d.mira;pis=d.vigia=='pes'?1:0;olhar.pes=pis||mi;esc=0;lg=null;return d},olha(y=0,p=0,pes){olhar.y=olhar.tx=y*GR;olhar.p=olhar.ty=p*GR;if(pes!==undefined)olhar.pes=pes?1:0},ve(){desenha();textos()},
   // começa outra descida no lugar desta, sem montar a imagem de novo
-  troca(o={}){const p=op.prova;d=FOSSA.novo(o.semente===undefined?5:+o.semente,{prova:p===undefined?1:p,...o});if(o.farol!==undefined)d.farol=+o.farol?1:0;solta();Object.assign(mando,{a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0});esc=fim=resta=pis=pago=0;falta=-1;foto=null;mi=0;mi0=lg=null;vis=d.vigia;FOSSA.pausa(false);if(ui){ui.q.h.textContent='';ui.q.h.classList.remove('on')}return d}};
+  troca(o={}){const p=op.prova;d=FOSSA.novo(o.semente===undefined?5:+o.semente,{prova:p===undefined?1:p,...o});if(o.farol!==undefined)d.farol=+o.farol?1:0;solta();Object.assign(mando,{a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0});esc=fim=resta=pago=0;falta=-1;foto=null;mi=0;mi0=lg=null;pis=d.vigia=='pes'?1:0;FOSSA.pausa(false);if(ui){ui.q.h.textContent='';ui.q.h.classList.remove('on')}return d}};
 
  // ---------- Tela de entrada ----------
  // Janela comum: Esc, Fechar, tocar fora e o Menu do celular já funcionam nela. Fechou sem descer, a imagem começada é jogada fora; na sessão à parte, a pessoa volta ao jogo dela

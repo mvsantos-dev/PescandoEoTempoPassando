@@ -241,12 +241,12 @@
  const CACH='physeter-macrocephalus',BI=()=>typeof BICHOS!='undefined'&&BICHOS._&&BICHOS._.COR_V&&BICHOS._.placa&&BICHOS.Q&&BICHOS.Q[CACH]?BICHOS:null;
  const PROJ=`uniform mat3 C;uniform vec3 cp;uniform float ft,asp;vec4 proj(vec3 w){vec3 v=(w-cp)*C;const float n=.05,f=160.;return vec4(v.x/(ft*asp),v.y/ft,(v.z*(f+n)-2.*f*n)/(f-n),v.z);}`;
  const PELE_F=()=>`#version 300 es
-precision mediump float;uniform sampler2D pel;uniform vec3 amb,wt,wh,wb,fa[2],fd[2];uniform float fk,nev;in vec3 wp;in vec3 wn;in vec2 uv;in vec4 ex;out vec4 o;
+precision mediump float;uniform sampler2D pel;uniform vec3 amb,wt,wh,wb,fa[2],fd[2];uniform float fk,fe,nev;in vec3 wp;in vec3 wn;in vec2 uv;in vec4 ex;out vec4 o;
 float b2(vec2 a){a=mod(floor(a),4.);return fract(a.x*.5+a.y*a.y*.75);}float by(vec2 p){return b2(p*.5)*.25+b2(p);}
 vec3 sai(vec3 c){c=floor(sqrt(clamp(c,0.,1.))*40.+by(gl_FragCoord.xy)*.94)*.025;return c*c;}
 vec3 agua(vec3 d){float u=max(d.y,0.);return mix(wb,wh,smoothstep(-.6,.14,d.y))+(wt-wh)*(u*u*.7+u*.3);}
 void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>0.)n=-n;vec3 c=${leve()?'texture2D':'texture'}(pel,uv).rgb;if(ex.x>.96)c=vec3(.85,.78,.74);
- float q0=max(n.y+.12,0.);vec3 l=amb*(.1+1.5*q0*q0+.35*q0+.16*pow(1.-abs(dot(n,e)),3.)*step(0.,n.y));for(int i=0;i<2;i++){vec3 q=wp-(i==0?fa[0]:fa[1]);float d=length(q);l+=fk*smoothstep(.72,.97,dot(q,i==0?fd[0]:fd[1])/max(d,.01))/(1.+d*d*.05)*max(.2-dot(n,q)/max(d,.01)*.8,0.)*exp(-vec3(.165,.085,.065)*(d+D));}
+ float q0=max(n.y+.12,0.);vec3 l=amb*(.1+1.5*q0*q0+.35*q0+.16*pow(1.-abs(dot(n,e)),3.)*step(0.,n.y));for(int i=0;i<2;i++){vec3 q=wp-(i==0?fa[0]:fa[1]);float d=length(q);l+=fk*(i==0?fe:1.)*smoothstep(.72,.97,dot(q,i==0?fd[0]:fd[1])/max(d,.01))/(1.+d*d*.05)*max(.12-dot(n,q)/max(d,.01)*.88,0.)*exp(-vec3(.165,.085,.065)*(d+D));}
  o=vec4(sai(mix(agua(e),c*l,exp(-D*nev))),1.);}`;
  let pele=null,recusou=0,ruido=null,ult=null;const E=new Float64Array(40),NO=new Float32Array(36),NI=new Float32Array(36),NA=new Float32Array(36),MB=new Float64Array(9);
  const larga=gl=>{if(pele&&gl){for(const s of gl.getAttachedShaders(pele.p)||[])gl.deleteShader(s);gl.deleteProgram(pele.p)}pele=null};
@@ -255,7 +255,7 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
  function baleia(d,U,R,P,o){const b=BI(),{gl,set,prog}=FP.ctx,V=FOSSA.V;if(!b||recusou||!b.pronto(CACH))return false;
   if(!pele)try{pele=prog(b._.COR_V(PROJ,0),PELE_F(),b._.placa().cor)}catch(e){recusou=1;console.warn('FOSSA: cachalote sem pele',e&&e.message);return false}
   const e=b.Q[CACH],_=b._,I=_.ind,L=12,m=_.M3[CACH],n=m.nv[leve()?1:0];E.fill(0);E[I.SR]=4;E[I.R+1]=o.bate;E[I.R+2]=o.am;for(let i=0;i<4;i++){E[8+i]=o.arco[i];E[12+i]=o.lado[i]}_.ossos(E,e,L,NO,NI);_.giro(R[0],R[1],R[2],MB);
-  set(pele,{C:U.C,cp:U.cp,ft:U.ft,asp:U.asp,wt:U.wt,wh:U.wh,wb:U.wb,fa:U.fa,fd:U.fd,fk:U.fk,pel:7,amb:o.amb,nev:o.nev,no:NO,ni:NI,na:NA,Rb:Array.from(MB),bp:P,L,vp:e.pv.p,vt:e.pv.t,vb:e.pv.b,pd:[o.nad,-.25,-1.15,.1],pe:[o.nad,-.25,-1.15,.1],pm:0,pp:0,cd:[0,0,.03],tr:[0,-.6],ou:[0,0],do:[1,e.pv.d]});
+  set(pele,{C:U.C,cp:U.cp,ft:U.ft,asp:U.asp,wt:U.wt,wh:U.wh,wb:U.wb,fa:U.fa,fd:U.fd,fk:U.fk,fe:U.fe,pel:7,amb:o.amb,nev:o.nev,no:NO,ni:NI,na:NA,Rb:Array.from(MB),bp:P,L,vp:e.pv.p,vt:e.pv.t,vb:e.pv.b,pd:[o.nad,-.25,-1.15,.1],pe:[o.nad,-.25,-1.15,.1],pm:0,pp:0,cd:[0,0,.03],tr:[0,-.6],ou:[0,0],do:[1,e.pv.d]});
   gl.bindTexture(gl.TEXTURE_2D,m.tx);gl.bindVertexArray(n.va);gl.drawElements(gl.TRIANGLES,n.n,gl.UNSIGNED_SHORT,0);gl.bindVertexArray(null);gl.bindTexture(gl.TEXTURE_2D,ruido);V.tri+=n.n/3;V.chamadas++;return true}
 
  // ---------- Montar e largar ----------
