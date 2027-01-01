@@ -377,7 +377,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   // linha no mundo
   if(!PESCA.ativa&&!(PESCA.on&&G.st=='fly')&&['fly','sink','nibble','bite','haul','fight'].includes(G.st)){const tp=tip(),q0=clamp((G.hx-tp.x)/Math.max(10,(G.fx1||W)-tp.x),0,1.35);G.D=b.zf*.55+2+(G.D0||12)*q0;if(G.st=='fight'){const F=G.F;G.az=(G.az||0)+((F.mode=='pull'?F.side:-gira(G.az-st.yaw-look.y)*.8)*.16*dt)*(F.stam+.2);look.ty+=(clamp(gira(G.az-st.yaw-look.base),-1.2,1.2)-look.ty)*dt*.8}}}
  // voo da isca: o mesmo cálculo para o arremesso e para o alvo que aparece na água. O alvo também para no pé do rochedo
- const tiro=(T,az,pw)=>{const c=PESCA.tiro(),v=(5.5+10.5*pw)*(c?c.v:1),e=.72;arr=c?c.cd:.021;return{p:T.slice(),v:[Math.sin(az)*Math.cos(e)*v,Math.sin(e)*v,Math.cos(az)*Math.cos(e)*v]}};
+ const tiro=(T,az,pw)=>{const c=PESCA.tiro(),v=(PESCA.rente||(v=>v))((5.5+10.5*pw)*(c?c.v:1),pw,az,T),e=.72;arr=c?c.cd:.021;return{p:T.slice(),v:[Math.sin(az)*Math.cos(e)*v,Math.sin(e)*v,Math.cos(az)*Math.cos(e)*v]}};
  const voa=(q,dt)=>{const r=[q.v[0]-WIND.x,q.v[1],q.v[2]-WIND.z],s=V.len(r),cd=arr;for(let i=0;i<3;i++){q.v[i]+=(-r[i]*s*cd+(i==1?-9.8:0))*dt;q.p[i]+=q.v[i]*dt}};
  function cai(pw,az=look.y+st.yaw){const q=tiro(ROD.tip(),az,pw);for(let i=0;i<480&&q.p[1]>0;i++)voa(q,TIQUE);let[x,,z]=q.p,t=PESCA.terra(x,z);for(let i=0;i<40&&t>1.8&&!MARGEM.on;i++){x*=.94;z*=.94;t=PESCA.terra(x,z)}return[x,Math.max(t,height(x,z))+.04,z]}
  // perto da margem a isca não passa da água: encurta o arremesso até ela cair onde há fundo. Sem água em nenhuma distância, cai na lama onde a pessoa jogou
@@ -526,6 +526,10 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
    if(I&&!I.vz&&!I.seco){const y=agua(I.x,I.z).y-I.dp,v=dentro([I.x,y,I.z]),q=v&&v[1]>.06&&proj(v[0]);if(q){const w=q[3]/q[2]*L,o=dentro([I.x+Math.sin(I.ng||0)*.3,y,I.z+Math.cos(I.ng||0)*.3]),b=o&&proj(o[0]),d=b&&b[0]<q[0]?-1:1;if(w>5)peixe(q,w*1.15,d,f.v>0?0:Math.PI,Math.min(1,v[1]*1.5))}}
    // no ar, pendurada no anzol
    else if(!un){const e=rp[rp.length-1];if(e){const w=e[3]/e[2]*L;if(w>4)peixe([e[0],e[1]+w*.55+clamp(Math.round(e[3]/e[2]*.03),2,7)*2],w,1,-Math.PI/2+.2*Math.sin(G.t*9)*f.v,1)}}}
+  // jig: metal comprido com a cabeça pintada, que vira e brilha quando anda. Fora da água fica pendurado na ponta, sem boia
+  if(S.bait=='jig'&&!G.remoto&&!BORDO.some){const I=PESCA.ativa&&PESCA.I,metal=(q,w,a,rot)=>{const n=Math.max(5,Math.round(w)),l=Math.max(1,Math.round(n*.24)),c=Math.cos(rot),s=Math.sin(rot),gl=.5+.5*Math.sin(G.t*(I&&Math.abs(I.vy)>.3?15:3));g.globalAlpha=a;for(let i=0;i<=n;i++){const t=i/n,k=Math.max(1,Math.round(l*Math.sin(Math.PI*(.12+.8*t)))),x=q[0]+s*(i-n/2),y=q[1]+c*(i-n/2);px(x-k/2,y,sh(t<.26?'#e8503a':t<.36?'#ffd23f':Math.abs(t-.36-gl*.6)<.12?'#ffffff':t>.8?'#8fa6b0':'#c9d8de'),k,1.5)}if(n>7)px(q[0]+s*(n/2+1)-1,q[1]+c*(n/2+1),sh('#5a6a72'),2,2);g.globalAlpha=1};
+   if(I&&!I.vz&&!I.seco){const y=agua(I.x,I.z).y-I.dp,v=dentro([I.x,y,I.z]),q=v&&v[1]>.05&&proj(v[0]);if(q)metal(q,q[3]/q[2]*.17,Math.min(1,v[1]*1.6),PESCA.r&&PESCA.r.queda?1.2:.35*Math.sin(G.t*5)*Math.min(1,Math.abs(I.vy)))}
+   else if(!un){const e=rp[rp.length-1];if(e)metal([e[0],e[1]+e[3]/e[2]*.08],e[3]/e[2]*.15,1,.12*Math.sin(G.t*2));rp[rp.length-1]=null}}   // null: o desenho de sempre, com a boia, não vale
   // <<< iscas
   // pontos por cima da imagem: px e pline. Valem para a completa e para a leve
   // >>> corrico: o que da linha de trás for pintado por cima da imagem: o risco da isca na água

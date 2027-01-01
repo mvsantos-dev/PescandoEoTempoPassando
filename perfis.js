@@ -140,7 +140,7 @@ const PERFIL=(()=>{
  // ---------- Mordida ----------
  const NOTA=[1,.85,.75,.65];
  function mordida(id,env){const sp=SP[id],e=estilo(id),d=doce(sp),fi=((d?d[1]:FICHA[sp.jid])||{}).m||{},M={...MORDE[e],...fi},c=corpo(sp),p=perfil(id,env),grande=c.k>8,x=ESPECIES.faixa(sp,env??sp.e);
-  const isca={camarao:grande?.3:.5,minhoca:grande?.1:.42,sardinha:.35,lula:.35,lume:sp.fundo?.6:.25,colher:.15,massa:grande?.03:.12,ouro:1};sp.b.forEach((b,i)=>{isca[b]=NOTA[Math.min(i,3)]});isca.viva=isca.sardinha;
+  const isca={camarao:grande?.3:.5,minhoca:grande?.1:.42,sardinha:.35,lula:.35,lume:sp.fundo?.6:.25,colher:.15,massa:grande?.03:.12,ouro:1};sp.b.forEach((b,i)=>{isca[b]=NOTA[Math.min(i,3)]});isca.viva=isca.sardinha;{const k=b=>sp.b.includes(b)?isca[b]:0;isca.jig=/arraia|raia|tainha|carpa|mugil|dasyat|gymnura|aetobat|cyprin/.test(sp.id+sp.jid)?0:.9*Math.max(k('colher'),.8*k('sardinha'))}   // o jig é de quem caça peixe; o que come parado não corre atrás de metal
   const l={mangue:0,pedra:0,canal:0,...M.lugar},t=sp.tags||'';if(!M.lugar||!('mangue'in M.lugar)&&/m/.test(t))l.mangue=/m/.test(t)?.4:.05;const medo=M.medo||1,fundo=M.fundo??(p.casa>=.8?1:0);
   return{auto:1,estilo:e,cena:M.cena,fundo,fx:M.fx||(fundo?null:[lim(Math.min(x[0],p.casa-.12),0,.7),lim(Math.max(x[1],p.casa+.12),.2,1)]),mov:{parada:0,toques:0,arrasto:0,lento:0,rapido:0,...M.mov},isca,casa:.78,lugar:l,escuro:sp.c=='n'?.4:M.escuro||.08,grande:c.M,
    linha:.65*medo*(grande?.6:1),ouvido:.85*medo,repara:M.repara||.053,pega:.24,janela:JAN[M.cena],boca:[M.forca[0],M.forca[1]],rasga:M.forca[2],belisca:M.belisca||1}}

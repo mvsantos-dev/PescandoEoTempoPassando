@@ -164,6 +164,9 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
  // >>> iscas: jig caindo, isca viva nervosa, a água do viveiro
  // a batida do rabo da isca viva, que vem pela linha: um toque surdo, quase nada quando ela está calma
  rabo(v){N(92+46*v,.07,'sine',.006+.022*v,70,0,.012);if(v>.45)R('bandpass',420,260,.05,.03*v,.006,0,1.4)},
+ // jig: o metal parou na queda, um tique seco e miúdo. metro: a linha que sai do carretel, um estalido por metro; quem conta sabe a fundura
+ trisca(){R('highpass',3600,3000,.016,.05,.001);N(1750,.03,'triangle',.03,1300);N(230,.05,'sine',.03,150,.006)},
+ metro(){R('bandpass',2600,2300,.02,.011,.003,0,3)},
  // <<< iscas
  // ruído: R(filtro, Hz, Hz no fim, segundos, volume, subida, atraso, Q)
  // >>> corrico: linha armando, catraca do suporte, linha no casco
