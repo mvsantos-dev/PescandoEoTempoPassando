@@ -199,7 +199,9 @@ const COLOSSO=(()=>{
   // nenhum braço nasce à vista. Quem não vira a cabeça vê os últimos subirem da água
   if(o.R&&T>150&&T<166&&T-o.tr>1.3){let k=-1;o.R.forEach((r,i)=>{if(!r.f&&fora(o,i)>1.15&&(k<0||fora(o,i)<fora(o,k)))k=i});if(k>=0&&T<164){const p=nasceR(o,k,{ja:1});no(p[0],p[1],()=>BI.pingo(.5))}else if(T>158.6){k=o.R.findIndex(r=>!r.f);if(k>=0){nasceR(o,k,{t:5});o.tr=T-.6}}}
   // no barco alto o reflexo e a boca só se veem da borda: a pessoa vai até lá com calma, como na briga, e fica até ele ir embora. No leme, só quando a água some
-  if(grande()&&!o.bl&&!BORDO.dentro&&T>86&&T<276&&(T>171||!NAV.remo)&&!/^(fight|haul)$/.test(G.st)){const e=BORDO.olho(B_()),x=o.l*(hbf(B_(),e[2])*.86-.12)-e[0];o.bx+=(x-o.bx)*Math.min(1,dt*(T<171?.7:T<176?1:2));PESCA.Q.x=o.bx;PESCA.Q.z=porte(S.boat)>3?(.5-((e[2]+2)/1.05)%1)*1.05*Math.min(1,o.bx/(x||1)):0/* entre dois paus da grade do navio (boatMesh) */;beira=1}if(T>276)meio(dt);
+  // do navio também se vai ver o cachalote, na borda do outro lado, e se volta
+  const la=T>86&&T<276?o.l:T>21&&T<40&&porte(S.boat)>3?-o.l:0;
+  if(la&&grande()&&!o.bl&&!BORDO.dentro&&(T>171||!NAV.remo)&&!/^(fight|haul)$/.test(G.st)){const e=BORDO.olho(B_()),x=la*(hbf(B_(),e[2])*.86-.12)-e[0];o.bx+=(x-o.bx)*Math.min(1,dt*(T<171?.7:T<176?1:2));PESCA.Q.x=o.bx;PESCA.Q.z=porte(S.boat)>3?(.5-((e[2]+2)/1.05)%1)*1.05*Math.min(1,o.bx/(x||1)):0/* entre dois paus da grade do navio (boatMesh) */;beira=1}else if(!la&&T>40){o.bx=0;meio(dt)}
   // o vidro seca sozinho antes de haver o que ver. No fim, o fôlego dele embaça por fora a janela em que está
   if(BORDO.dentro&&!o.bl){if(T>80&&T<242)BORDO.vidro(-dt*.14);else if(T>243.4&&T<248&&vivo(o.n))BORDO.vidro(dt*.3,o.jx)}
   // o que ela faz
@@ -213,7 +215,7 @@ const COLOSSO=(()=>{
  // fica na borda até ele ir embora, e volta para o meio do convés andando. Com peixe na linha, quem manda no lugar dela é a pesca
  function meio(dt){if(!beira)return;const q=PESCA.Q;if(G.st=='fight'||G.st=='haul'){beira=0;return}const k=Math.max(0,1-dt*.8);q.x*=k;q.z*=k;if(Math.hypot(q.x,q.z)<.01){q.x=q.z=0;beira=0}}
  // o cachalote: passa pela frente da proa e para ao lado, de comprido. A onda que ele empurra encosta no barco. Depois afunda reto, sem levantar a cauda
- function nada_(o,dt,T){const b=o.ca;if(!vivo(b)){o.ca=null;return}if(T>50){b.tira();o.ca=null;return}if(o.bl){if(T>36&&o.ro!=9){o.ro=9;b.nada(b.E[3],1.4,9)}return}const B=B_(),w=b.wn?b.wn[1]*1.2:1.3,lado=-o.l*Math.max(B.b+w+1.5,Math.min(28,tapa(-o.l)+w*.7)),P=o.ro==1?lugar(o.l*.6,B.zf+b.L*.42+3.2):lugar(lado,B.zf*.2),d=Math.hypot(P[0]-b.E[0],P[1]-b.E[2]);
+ function nada_(o,dt,T){const b=o.ca;if(!vivo(b)){o.ca=null;return}if(T>50){b.tira();o.ca=null;return}if(o.bl){if(T>36&&o.ro!=9){o.ro=9;b.nada(b.E[3],1.4,9)}return}const B=B_(),w=b.wn?b.wn[1]*1.2:1.3,lado=-o.l*Math.max(B.b+w+(porte(S.boat)>3?7:1.5),Math.min(28,tapa(-o.l)+w*.7)),P=o.ro==1?lugar(o.l*.6,B.zf+b.L*.42+3.2):lugar(lado,B.zf*.2),d=Math.hypot(P[0]-b.E[0],P[1]-b.E[2]);
   if(o.ro<3){b.c.rumo=Math.atan2(P[0]-b.E[0],P[1]-b.E[2]);b.c.vel=o.ro==2&&d<9?1.5:2.9;b.preso=1;if(o.ro==1&&d<5)o.ro=2;else if(o.ro==2&&(d<2.2||T>32)){o.ro=3;b.faz('fica',{x:P[0],z:P[1],h:FP.st.yaw+(Math.cos(b.E[3]-FP.st.yaw)<0?PI:0),t:60,funda:.75});o.tq=T+1}}
   else{b.quer=0;if(T>o.tq&&!o.toc){o.toc=1;if(Math.abs(lado)>B.b+w+4)return;const f=para(o,FP.barco.m*.8);GRANDES.leva([-o.l*B.b,0,.2],f[0],0,f[1],1.1);SND.oco(.35*alto(),.2);treme('u')}if(T>36)b.c.dy-=dt*Math.min(.62,(T-36)*.2)}}
  // de barco alto, a borda tapa a água de perto: a que distância do meio do barco ela volta a aparecer, daquele lado

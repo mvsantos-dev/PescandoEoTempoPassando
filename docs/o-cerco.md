@@ -40,7 +40,7 @@ Metros. Moram em `MED`, no `colosso3d.js`, e só se leem por `COLOSSO3D.med(barc
 | olho ao lado: distância da borda / altura | 1,7 / 1 | 1,7 / 1,5 | 2 / 2,2 | 2,3 / 3 | 3,6 / 6 |
 | maior onda com que a cena corre | 0,2 | 0,5 | 0,7 | 1,1 | 1,6 |
 
-Nos barcos de borda alta a pessoa é levada devagar até a borda aos 86 s, fica lá para ver o reflexo e a boca, e volta sozinha aos 276 s. No leme ou com peixe na linha, só vai quando a água some. No navio ela para entre dois paus da grade. É a mesma caminhada que a pesca já faz quando o peixe está embaixo do casco.
+Nos barcos de borda alta a pessoa é levada devagar até a borda aos 86 s, fica lá para ver o reflexo e a boca, e volta sozinha aos 276 s. No leme ou com peixe na linha, só vai quando a água some. No navio ela para entre dois paus da grade, e antes disso, dos 21 aos 40 s, vai à borda do outro lado ver o cachalote. É a mesma caminhada que a pesca já faz quando o peixe está embaixo do casco.
 
 ## Segundo a segundo
 
