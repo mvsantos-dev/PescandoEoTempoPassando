@@ -365,7 +365,7 @@ const ESPECIES=(()=>{
   o.e=o.es[0];o.v=ENVS[o.e].v;if(v)o.vt=ENVS[v.e].v;o.prot=o.modo=='solta'?1:0;o.L=Math.round(lim(4.5*Math.sqrt(c),14,88));o.kg=[quilos(o,cm(o,0)),M];o.d=faixa(o,o.e).slice(0,2);return o});
  const tem=new Set(base.map(s=>s.id));
  // o resto do elenco antigo: água doce e os que o JSON não tem. Continuam como extras, fora da conta das 300
- const extra=FISH.filter(f=>!tem.has(f.id)).map(f=>{const g=GIGANTE[f.id];return Object.assign(f,{jid:g||null,extra:1,es:[f.e],reg:REGIOES.findIndex(r=>r.envs.includes(f.e)),regs:[],tipo:'p',modo:g?'observar':f.prot?'solta':'pesca',gigante:g||null,tags:'',v:ENVS[f.e].v,briga:f.e==2||f.e==3?null:/agua|dumbo/.test(f.id)?'peso_morto':f.id=='martelo'?'serrador':f.id=='chita'?'colado':'cabecada',cota:0,fundo:f.e==6?1:0})});
+ const extra=FISH.filter(f=>!tem.has(f.id)).map(f=>{const g=GIGANTE[f.id];return Object.assign(f,{jid:g||null,extra:1,es:f.es||[f.e],reg:REGIOES.findIndex(r=>r.envs.includes(f.e)),regs:[],tipo:'p',modo:g?'observar':f.prot?'solta':'pesca',gigante:g||null,tags:'',v:ENVS[f.e].v,briga:f.e==2||f.e==3?null:/agua|dumbo/.test(f.id)?'peso_morto':f.id=='martelo'?'serrador':f.id=='chita'?'colado':'cabecada',cota:0,fundo:f.e==6?1:0})});
  FISH.length=0;FISH.push(...base,...extra.filter(f=>!f.gigante));for(const f of[...base,...extra])SP[f.id]=f;
  const porJid=Object.fromEntries(base.map(s=>[s.jid,s]));
 
