@@ -36,12 +36,18 @@ const peixe=ESPECIES.base.find(s=>s.modo=='pesca'&&s.kgs[0]<.2&&s.kgs[0]>.02),gr
 
 // ---------- Save estragado ----------
 const LIXO=[undefined,null,0,-1,99,1.5,'x','2','',[],{},[3,3,3],['2','2',1],[99,-1,4],true,NaN,{a:1},'[object Object]'];
-{const e=[],semFama=velho({...TUDO,fama:undefined});let n=0;const C=['boats','boat','rods','lines','rod','line','vg','conj','cj','sn','son','fnd','viva','viv','gear','baits','eq','cl','anz','bait','balde','sinais','miss','tank','cota','fama','visto','album'];
+{const e=[],semFama=velho({...TUDO,fama:undefined});let n=0;const C=['boats','boat','rods','lines','rod','line','vg','conj','cj','sn','son','fnd','viva','viv','gear','baits','eq','cl','anz','bait','balde','sinais','miss','tank','cota','fama','visto','album','fossa'];
  for(const k of C)for(const v of LIXO)for(const base of[velho({}),velho(TUDO),novo({}),fix(novo(TUDO)),semFama]){n++;let s;try{s=fix(cp({...base,[k]:v===undefined?null:v}))}catch(x){e.push([k,v,x.message]);continue}
   const int=(l,n)=>Array.isArray(l)&&l.includes(0)&&new Set(l).size==l.length&&l.every(i=>Number.isInteger(i)&&i>=0&&i<n);
   if(!s||!int(s.boats,BOATS.length)||!s.boats.includes(s.boat)||!int(s.rods,6)||!s.rods.includes(s.rod)||!int(s.lines,6)||!s.lines.includes(s.line)||s.coins!=base.coins||!(s.sn>=0&&s.sn<=6&&s.sn%1==0)||!!s.sn!=!!s.gear.sonar||s.eq.some(i=>!(i>=0&&i<3))||!s.conj.length||s.conj.length>5||!s.conj[s.cj]||!Array.isArray(s.viv)||!Number.isInteger(s.son.p))e.push([k,v===undefined?'undefined':v]);
   if(J(fix(cp(s)))!=J(s))e.push(['segunda vez',k,v])}
  ok('save estragado em qualquer destes campos vira um save inteiro ('+n+' casos)',!e.length,J(e.slice(0,5)))}
+// a ficha da fossa: save de antes ganha uma vazia, ficha boa fica como está, e o que não se entende some sem levar o resto junto
+{const zero={e:0,q:0,m:0,b:{},f:[],a:0,t:0,u:'',c:0},foto={m:10927,a:-2.98,d:3.1,s:938469,h:11.69},boa={e:3,q:2,m:10927,b:{camada:1,cachalote:1,caracol:1},f:[foto,{...foto,s:2}],a:1,t:44.5,u:'cachalote',c:2},so=o=>{const s=fix(cp({...velho(TUDO),fossa:o}));return s.coins==98765&&s.boat==4?s.fossa:'perdeu o resto'};
+ const a=velho(TUDO);delete a.fossa;ok('fossa: save de antes ganha a ficha vazia',J(fix(cp(a)).fossa)==J(zero)&&J(fix(novo({})).fossa)==J(zero));
+ ok('fossa: ficha boa não muda, nem abrindo duas vezes',J(so(boa))==J(boa)&&J(so(so(boa)))==J(boa),J(so(boa)));
+ const r=so({e:9,q:-3,m:99999,b:{camada:1,lula:1,__proto__:1,cachalote:0},f:[foto,null,{m:1},{...foto,a:'x'},5],a:'2',t:null,u:'monstro',c:7,z:1});ok('fossa: o que não se entende some, e o resto fica',J(r)==J({...zero,b:{camada:1},f:[foto]}),J(r));
+ ok('fossa: no máximo 12 fotos, as últimas',(f=>f.length==12&&f[11].s==29)(so({...boa,f:Array.from({length:30},(_,i)=>({...foto,s:i}))}).f))}
 {const s=(o)=>fix(velho({...TUDO,...o}));ok('barcos: texto vira número, repetido sai, vazio ganha o bote, e barco que não existe vira o que vai mais longe',J(s({boats:['2',0,'x'],boat:'2'}).boats)=='[2,0]'&&s({boats:['2'],boat:'2'}).boat===2&&J(s({boats:[3,3,0,3],boat:3}).boats)=='[3,0]'&&J(s({boats:[],boat:0}).boats)=='[0]'&&s({boats:[0,1,3],boat:99}).boat==3&&J(s({boats:[0,99],boat:1}).boats)=='[0,1]'&&s({boats:undefined,boat:4}).boats.includes(4))}
 {const s=fix(velho({gear:{sonar:1}})),t=fix(velho({gear:{}})),u=fix(novo({gear:{sonar:1},sn:5})),v=fix(novo({gear:{},sn:4})),w=fix(novo({gear:{sonar:1},sn:0}));ok('sonar de antes é o nível 3, e os dois campos andam juntos',s.sn==3&&t.sn==0&&!t.gear.sonar&&u.sn==5&&v.gear.sonar==1&&w.sn==3)}
 {const f={};for(let i=0;i<150;i++)f[i+'/-3']='k'.repeat(64);f['9/9']='curto';f['8/8']=7;f['77']='k'.repeat(64);const s=fix(novo({fnd:f})),k=Object.keys(s.fnd);ok('carta do fundo: 120 pedaços, e sai o mais velho',k.length==120&&k[0]=='30/-3'&&k[119]=='149/-3',k.length+' '+k[0])}

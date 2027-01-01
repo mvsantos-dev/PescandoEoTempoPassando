@@ -23,7 +23,7 @@
 #fos canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(56vw,480px);height:auto;image-rendering:pixelated}
 #fos .co{position:absolute;right:16px;bottom:var(--cob,110px);display:flex;gap:10px}#fos .co canvas{position:static;transform:none;width:84px;padding:4px;background:#0b1f20;box-shadow:0 0 0 3px #2b4b4b;cursor:pointer}#fos .co canvas.on{box-shadow:0 0 0 4px #ffd48a}#fos .co[hidden]{display:none}
 #fos h3{position:absolute;left:0;right:0;top:46%;margin:0;padding:0 20px;text-align:center;font-size:36px;font-weight:400;line-height:1.25;color:#dff3ea;transition:opacity .7s;opacity:0}#fos h3.on{opacity:1}
-@media(max-aspect-ratio:1/1){#fos .ag{left:16px;right:16px;bottom:16px;width:auto}#fos .ch,#fos .fa,#fos .vi,#fos .su{bottom:108px;padding:6px 0;width:calc(25% - 17px);text-align:center}#fos .ch{left:16px}#fos .fa{left:calc(25% + 8px)}#fos .vi{left:calc(50% + 2px)}#fos .su{left:calc(75% - 2px)}#fos .co{right:0;left:0;bottom:172px;justify-content:center}#fos p.sem{bottom:172px}}@media(max-aspect-ratio:1/1) and (max-height:700px){#fos .ag{min-height:62px}#fos .ch,#fos .fa,#fos .vi,#fos .su{bottom:88px;min-height:46px}#fos .co{bottom:148px}}
+@media(max-aspect-ratio:1/1){#fos .ag{left:16px;right:16px;bottom:16px;width:auto}#fos .ch,#fos .fa,#fos .vi,#fos .su{bottom:108px;padding:6px 0;width:calc(25% - 17px);text-align:center}#fos .ch{left:16px}#fos .fa{left:calc(25% + 8px)}#fos .vi{left:calc(50% + 2px)}#fos .su{left:calc(75% - 2px)}#fos .co{right:0;left:0;bottom:172px;justify-content:center}#fos p.sem{bottom:172px}}@media(max-aspect-ratio:1/1) and (max-height:700px){#fos .ag{min-height:62px}#fos .ch,#fos .fa,#fos .vi,#fos .su{bottom:88px;min-height:46px}#fos .co{left:18px;right:auto;bottom:88px;gap:9px}#fos .co canvas{width:64px}}
 #fent{display:block;width:100%;height:auto;image-rendering:pixelated;box-shadow:0 0 0 3px var(--k)}.fjeito{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fjeito button{margin:3px;min-height:64px;font-size:23px}@media(max-width:620px){.fjeito{grid-template-columns:1fr;gap:6px}}
 .ffotos{display:flex;flex-wrap:wrap;gap:14px;padding:4px}.ffotos canvas{width:240px;max-width:100%;height:auto;image-rendering:pixelated;box-shadow:0 0 0 3px var(--k)}`));
 
@@ -75,32 +75,31 @@
   const s=S.fossa;if(!o.prova){if(o.segunda===undefined)o.segunda=s.q>0?1:0;if(o.ultimo===undefined)o.ultimo=s.u}
   gu={hidro:SND.hidro,bi:BICHOS.lista.splice(0),base:FP.look.base,ty:FP.look.ty,tp:FP.look.tp,hud:$('#hud').hidden,view:S.view};
   // a missão é só em primeira pessoa: da vista de lado, a câmera troca e volta no fim
-  if(!S.view){S.view=1;resize()}
+  FOSSA.vista=S.view;if(!S.view){S.view=1;resize()}
   d=FOSSA.novo(o.semente===undefined?(Math.random()*1e9|0):o.semente,o);if(o.farol!==undefined)d.farol=+o.farol?1:0;if(o.vigia)d.vigia=o.vigia;
   solta();cl=null;Object.assign(mando,{a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0});delete mando.copo;Object.assign(olhar,{y:0,p:0,pes:0,tx:0,ty:0});resta=0;esc=1;fim=pis=pago=nivel=0;foto=null;falta=-1;vis=d.vigia;olhar.pes=vis=='pes'?1:0;ult=mesa=lugar='';copo=-1;mexeu=0;ry=rp=0;dedo=!!(G.touch||G.cel);
   FOSSA.on=1;G.modal='fossa';document.body.classList.add('fossa');$('#hud').hidden=true;SND.canta(0,true);SND.hidro=1/.68;monta();if(o.limpo)ui.hidden=true;document.activeElement&&document.activeElement.blur();return true};
  FOSSA.sobe=(motivo='sai')=>{if(!FOSSA.on)return;const e=d,lado=!gu.view;if(motivo!='sai'){confere(e);paga(e);horas(1e9)}
   if(FOSSA.A)FOSSA.A.desliga();if(FOSSA.V){if(motivo=='placa'||!FP.ok)FOSSA.V.esquece();else FOSSA.V.solta()}
-  BICHOS.lista.length=0;BICHOS.lista.push(...gu.bi);SND.hidro=gu.hidro;Object.assign(FP.look,{base:gu.base,ty:gu.ty,tp:gu.tp});ui.remove();ui=null;document.body.classList.remove('fossa');$('#hud').hidden=gu.hud;G.held=false;G.modal=null;S.view=gu.view;FOSSA.on=0;d=gu=null;solta();cl=null;if(lado)resize();hud();dock();acabou(e,motivo)};
+  BICHOS.lista.length=0;BICHOS.lista.push(...gu.bi);SND.hidro=gu.hidro;Object.assign(FP.look,{base:gu.base,ty:gu.ty,tp:gu.tp});ui.remove();ui=null;document.body.classList.remove('fossa');$('#hud').hidden=gu.hud;G.held=false;G.modal=null;S.view=gu.view;FOSSA.vista=undefined;FOSSA.on=0;d=gu=null;solta();cl=null;if(lado)resize();hud();dock();acabou(e,motivo)};
  // o convés do jogo aparece aos poucos. Na sessão à parte a tela fica escura até o jogo da pessoa estar de volta
  function veu(ate){const v=el('div'),t=performance.now();v.id='fveu';v.style.cssText='position:fixed;inset:0;background:#000;z-index:6;transition:opacity .6s';document.body.append(v);const vai=()=>{if(ate&&ate()&&performance.now()-t<12000){setTimeout(vai,60);return}v.style.opacity=0;setTimeout(()=>v.remove(),650)};setTimeout(vai,90)}
  const daSaida=()=>!!(BOLETIM.P&&SAIDAS.O&&SAIDAS.O.s.id=='fossa');
  function acabou(e,motivo){if(daSaida()){veu(()=>!!BOLETIM.P);BOLETIM.volta();return}veu();if(motivo!='sai'&&e.saiu>=0)RITMO.passo(0,{emerg:1});if(nivel){nivel=0;SND.level()}}
 
  // ---------- Carreira: o que entra no save ----------
- // Bicho visto entra na hora. Dinheiro, fama, experiência e ficha entram de uma vez, quando a pessoa pisa no convés. Nada disso vale na sessão à parte
- const grava=()=>{const v=S.view;if(gu)S.view=gu.view;save();S.view=v};
- function confere(e){if(e.prova)return;const b=S.fossa.b;let n=0;if(e.i>0)for(const k in e.visto)if(FOSSA.BICHOS[k]&&!b[k]){b[k]=1;n=1}if(n)grava()}
+ // Bicho visto entra na hora. save() guarda a vista de antes (FOSSA.vista). Dinheiro, fama, experiência e ficha entram de uma vez, quando a pessoa pisa no convés. Nada disso vale na sessão à parte
+ function confere(e){if(e.prova)return;const b=S.fossa.b;let n=0;if(e.i>0)for(const k in e.visto)if(FOSSA.BICHOS[k]&&!b[k]){b[k]=1;n=1}if(n)save()}
  function paga(e){if(pago)return;pago=1;if(e.prova||e.saiu<0)return;const p=FOSSA.premio(S,e),s=S.fossa,g=e.grilo.solto?1:0;
   ECON.recebe(S,p.moedas,'x');S.merc['c:fossa']={u:p.u+1,t:ECON.jogadas(S,p.h)};
   s.e=g?3:Math.max(2,s.e);s.q++;s.m=Math.max(s.m,Math.floor(e.mz));if(e.pote)s.a++;s.t=CLIMA.agora;s.u=e.encontro||'';s.c=e.copo+1;if(g&&foto)s.f=[...s.f,foto].slice(-12);
   // as notícias (nível novo, lugar novo) esperam a pessoa voltar ao convés do jogo
-  RITMO.passo(0,{emerg:1});VIDA.ganha(p.fama);const lv=S.lv,som=SND.level;SND.level=()=>{};try{addXP(p.xp)}finally{SND.level=som}nivel=S.lv>lv?1:0;falta=HORAS*330/24;grava()}
+  RITMO.passo(0,{emerg:1});VIDA.ganha(p.fama);const lv=S.lv,som=SND.level;SND.level=()=>{};try{addXP(p.xp)}finally{SND.level=som}nivel=S.lv>lv?1:0;falta=HORAS*330/24;save()}
  // 5 horas no mundo, em fatias e com a tela escura, pelos passos de sempre (dorme, em bordo.js). O peixe do balde não perde frescor e o prazo do contrato espera: descer não pode custar a pescaria
  let falta=-1;
  function horas(ms){if(falta<0)return true;const a=performance.now(),H=24/330;if(falta==HORAS*330/24){BALDE.passa(S,CLIMA.agora,BALDE.calor(E.id,S.hour));gu.h=CLIMA.agora}
   while(falta>0&&performance.now()-a<ms){const q=Math.min(.25,falta);falta-=q;S.hour=(S.hour+q*H)%24;S.moon=(S.moon+q*1.3/330)%29.53;CLIMA.sinc(S.hour);CLIMA.step(q)}if(falta>0)return false;
-  falta=-1;const n=CLIMA.agora;for(const f of S.balde)f.u=n;if(S.gelo)S.gelo.u=n;if(S.contr)S.contr.ate+=n-gu.h;updSky(0);if(FP.ok)FP.env();grava();return true}
+  falta=-1;const n=CLIMA.agora;for(const f of S.balde)f.u=n;if(S.gelo)S.gelo.u=n;if(S.contr)S.contr.ate+=n-gu.h;updSky(0);if(FP.ok)FP.env();save();return true}
 
  // ---------- Um quadro ----------
  const reparte=mudo=>{for(const n of d.ev){if(!mudo&&FOSSA.A)FOSSA.A.ev(n,d);if(n=='faisca'&&FOSSA.V)FOSSA.V.faisca(d.T);

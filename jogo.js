@@ -59,7 +59,7 @@ const SEMENTE=(q=>q===null||q===''||!isFinite(+q)?null:+q)(new URLSearchParams(l
  // as tempestades do mundo andam com o relógio do clima; o lugar onde a pessoa está decide o que chega
  regiao=()=>{TEMPORAL.poe({modo:S.modo,aqui:S.env,xz:()=>[OFF.x,OFF.z],hora:()=>G.relogio?G.relogio():CLIMA.e.t});CLIMA.fora(TEMPORAL.usa,TEMPORAL.POR['frente-sul'].em.includes(S.env))};comeca();
 // no escuro da viagem o lugar já é o novo e a conta ainda não: quem fechar ali fica onde estava, sem pagar
-const save=()=>{ECON.motor();if(G.prova||G.st=='trip')return;const c=CLIMA.salva();if(c)S.clima=c;MARGEM.guarda();S.dir=CENAS.salva();S.enc=ENCONTROS.salva();if(SEMENTE===null)S.temp=TEMPORAL.salva();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{ECON.motor();if(G.prova||G.st=='trip')return;const c=CLIMA.salva();if(c)S.clima=c;MARGEM.guarda();S.dir=CENAS.salva();S.enc=ENCONTROS.salva();if(SEMENTE===null)S.temp=TEMPORAL.salva();try{localStorage.setItem(KEY,JSON.stringify(FOSSA.vista===undefined?S:{...S,view:FOSSA.vista}))}catch(e){}};
 
 // ---------- Tela ----------
 const cv=$('#cv'),fv=$('#fv');let g=cv.getContext('2d');const cg=g;let W=300,H=200,SC=3,E=ENVS[S.env],far,bed,over=mk(4,4),og,BT,MANT={},camY=-100;
