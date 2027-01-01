@@ -25,6 +25,12 @@ const COLOSSO=(()=>{
  // rumo aberto: água para a pedra e para o vulto. O mais perto do que se pediu
  const aberto=(a,l)=>{const m=M_();for(let i=0;i<16;i++){const b=a+l*(i>>1)*.3*(i&1?-1:1);if([m.pedra.dist,m.vulto.dist].every(d=>MARGEM.livre(Math.sin(b)*d,Math.cos(b)*d,3)))return b}return a};
  const no=(x,z,f)=>SND.em(x,z,f);
+ // para onde ela pode ver: na cabine, o meio da janela mais perto do olhar
+ const visto=()=>{const v=BORDO.dentro&&CABINE[S.boat]?.v;if(!v)return olhar();const e=olhos(),y=vira(FP.look.y),z=CABINE[S.boat].z-e[2];let a=0,d=9;for(const q of v){const g=Math.atan2((q[0]+q[2])/2-e[0],z),k=Math.abs(vira(g-y));if(k<d){d=k;a=g}}return FP.st.yaw+a};
+ // de dentro da cabine só se vê pelo vidro: o corpo que nasce agora vem do lado que tem janela
+ // e a janela desse lado, perto dos 45 graus: o ângulo a partir da proa e o lugar dela na parede
+ const janelaDe=o=>{const w=CABINE[S.boat],e=olhos();let a=.8,x=0,d=9;if(w)for(const v of w.v){const c=(v[0]+v[2])/2,g=Math.atan2((c-e[0])*o.l,w.z-e[2]),k=Math.abs(g-.75);if(g>0&&k<d){d=k;a=g;x=c}}return{a,x}};
+ const doVidro=o=>{const v=BORDO.dentro&&CABINE[S.boat]?.v;if(!v)return;const m=v.reduce((s,q)=>s+(q[0]+q[2])/2,0)/v.length;if(Math.abs(m)>.2)o.l=Math.sign(m)};
 
  // ---------- Sons que só esta cena tem ----------
  const SOM={// a boca abrindo ao lado do casco: ar molhado que sai devagar, e a água que escorre para dentro
@@ -58,7 +64,7 @@ const COLOSSO=(()=>{
   [76,o=>{if(o.bl)return;for(const t of[0,.42])depois(t,()=>{if(o.vai){BI.toc(.7*alto(),1.1+t);treme('u')}})}],
   [80,o=>vivo(o.n)&&o.n.desce({vel:M_().pedra.alto/27})],
   // ---- o segundo reflexo: o do lampião treme, este não
-  [92,o=>{if(o.bl)return;const e=olhos(),b=B_(),z=e[2]+.5,p=rel(o.l*(hbf(b,cl(z,b.za,b.zf))+M_().reflexo),z);o.re=p;o.rz=Math.atan2(p.x,p.z);o.r=COLOSSO3D.nasce({lado:o.l}).tona({...p,brilho:1}).olha('voce',{atraso:.9})}],
+  [92,o=>{if(o.bl)return;doVidro(o);const e=olhos(),b=B_(),z=e[2]+.5,p=rel(o.l*(hbf(b,cl(z,b.za,b.zf))+M_().reflexo),z);if(BORDO.dentro){const a=FP.st.yaw+janelaDe(o).a*o.l,d=e[1]*2.9;p.x=FP.campo.olho[0]+Math.sin(a)*d;p.z=FP.campo.olho[2]+Math.cos(a)*d}o.re=p;o.rz=Math.atan2(p.x,p.z);o.r=COLOSSO3D.nasce({lado:o.l}).tona({...p,brilho:1}).olha('voce',{atraso:.9})}],
   [98,o=>vivo(o.r)&&o.r.pisca({fecha:.5,fica:.35,abre:.8})],
   [101,o=>{if(vivo(o.r)){const d=Math.hypot(o.re.x,o.re.z),k=(d-1.5)/d;o.r.vai({x:o.re.x*k,z:o.re.z*k,vel:.3})}}],
   [105.5,o=>vivo(o.r)&&o.r.pose({palpebra:0,brilho:0})],
@@ -66,7 +72,7 @@ const COLOSSO=(()=>{
   // a névoa clareia e dá a volta toda, e não há pedra. Daqui em diante há claro atrás do que estiver de pé, em qualquer lado
   [110,o=>{if(vivo(o.n))o.n.tira();o.n=null;FP.nevoa({alto:.33,luz:1,larg:3.7,t:12})}],
   // ---- 122 a 148: nada. O pingo dos 140 e o dos 147 não caem, e o próximo é nas costas
-  [148,o=>{if(o.bl)return;const m=M_();o.n=COLOSSO3D.nasce({lado:o.l});o.R=COLOSSO3D.roda(S.boat,o.l).map(az=>({az}));let k=0;o.R.forEach((r,i)=>{if(fora(o,i)>fora(o,k))k=i});if(fora(o,k)<1.15&&o.R.length<8){k=o.R.length;o.R.push({az:vira(-o.l*PI/2+cl(vira(FP.look.y-o.l*PI/2),-.5,.5)),so:1})}
+  [148,o=>{if(o.bl)return;doVidro(o);const m=M_();o.n=COLOSSO3D.nasce({lado:o.l});o.R=COLOSSO3D.roda(S.boat,o.l).map(az=>({az}));let k=0;o.R.forEach((r,i)=>{if(fora(o,i)>fora(o,k))k=i});if(fora(o,k)<1.15&&o.R.length<8){k=o.R.length;o.R.push({az:vira(-o.l*PI/2+cl(vira(FP.look.y-o.l*PI/2),-.5,.5)),so:1})}
     const p=nasceR(o,k,{ja:1});no(p[0],p[1],()=>BI.pingo(.95));treme('h');o.tr=o.T+1}],
   // ---- a roda fecha
   [166,o=>{if(o.bl)return;const m=M_();o.R.forEach((r,k)=>{if(!r.f)nasceR(o,k,{t:3});(r.so?o.n2:o.n).ponta(r.so?0:k,{raio:m.roda.fecha,dobra:.42,t:4})});const p=lugar(o.l*(B_().b+1),olhos()[2]);no(p[0],p[1],()=>BI.couro(.6*alto(),3.2));treme('m')}],
@@ -94,11 +100,11 @@ const COLOSSO=(()=>{
   [214,o=>centra(o,4)],
   // ---- de pé, contra o relâmpago. Fica no miolo da névoa, no rumo dela mais perto do olhar
   [219.8,o=>{o.som=0}],
-  [220,o=>{const m=M_(),d=o.bl?110:m.vulto.dist,az=o.va=o.az+cl(vira(olhar()-o.az),-.3,.3),p=a_(az,d),q={x:p[0]-OFF.x,z:p[1]-OFF.z,alto:o.bl?11:m.vulto.alto,ja:1};o.n=COLOSSO3D.nasce({lado:o.l,...(o.bl?{barco:0}:0)});o.n.vulto(1).depe(q);o.vq=q;FP.nevoa({az,alto:.44,luz:1,t:.01});FP.clarao({az,n:2,d:1.2,vao:2})}],
+  [220,o=>{const m=M_(),w=BORDO.dentro&&CABINE[S.boat],e=w&&olhos(),d=o.bl?110:w?cl((m.vulto.alto+.6-e[1])*(w.z-e[2])/Math.max(.05,w.v[0][3]-e[1]),m.vulto.dist,62)/* inteiro na altura do vidro */:m.vulto.dist,az=o.va=o.az+cl(vira(visto()-o.az),-.3,.3),p=a_(az,d),q={x:p[0]-OFF.x,z:p[1]-OFF.z,alto:o.bl?11:m.vulto.alto,ja:1};o.n=COLOSSO3D.nasce({lado:o.l,...(o.bl?{barco:0}:0)});o.n.vulto(1).depe(q);o.vq=q;FP.nevoa({az,alto:.44,luz:1,t:.01});FP.clarao({az,n:2,d:1.2,vao:2})}],
   [223.15,o=>vivo(o.n)&&o.n.depe({...o.vq,tomba:-.16})],
   [226,o=>vivo(o.n)&&o.n.desce({vel:o.vq.alto/3.1})],
   // ---- o olho, na borda. De dentro da cabine ele fica mais à frente, na altura de quem olha pelo vidro
-  [229.6,o=>{if(vivo(o.n))o.n.tira();o.n=null;if(o.bl)return;const m=M_(),b=B_(),e=olhos(),q={lado:o.l,t:5.2};if(BORDO.dentro){q.z=Math.max(e[2]+.3,e[2]+(b.b+m.encosta.dist+m.olho)/1.25);q.olho=e[1]+.1}else q.z=cl(e[2]+.35,b.za+.6,b.zf*.6);o.n=COLOSSO3D.nasce({lado:o.l}).pose({palpebra:0,pupila:1,vulto:0}).encosta(q);o.ez=q.z;o.tomba=1;FP.prende(.3,{t:2});FP.nevoa({alto:.36,luz:.8,t:5});const p=lugar(o.l*(b.b+2),q.z);FP.EFE.mexe=[p[0],p[1],2,.6]}],
+  [229.6,o=>{if(vivo(o.n))o.n.tira();o.n=null;if(o.bl)return;doVidro(o);const m=M_(),b=B_(),e=olhos(),q={lado:o.l,t:5.2};if(BORDO.dentro){const w=janelaDe(o);o.jx=w.x;q.z=e[2]+(b.b+m.encosta.dist+m.olho*.5-e[0]*o.l)/Math.tan(w.a);q.olho=e[1]+.1}else q.z=cl(e[2]+.35,b.za+.6,b.zf*.6);o.n=COLOSSO3D.nasce({lado:o.l}).pose({palpebra:0,pupila:1,vulto:0}).encosta(q);o.ez=q.z;o.tomba=1;FP.prende(.3,{t:2});FP.nevoa({alto:.36,luz:.8,t:5});const p=lugar(o.l*(b.b+2),q.z);FP.EFE.mexe=[p[0],p[1],2,.6]}],
   [232,o=>{if(o.bl)return;BI.geme(.8,o.ez,2.8);treme('m')}],
   [233.4,o=>{if(!vivo(o.n))return;for(let i=0;i<5;i++)depois(i*.24,()=>{const h=o.vai&&vivo(o.n)&&o.n.maos[i%2];if(h){const q=FP.casco(h.toque);no(q[0]+OFF.x,q[2]+OFF.z,()=>BI.ventosa(.5*alto(),i))}})}],
   [235,o=>{if(!vivo(o.n))return;o.ol=1;o.n.pose({palpebra:1,pupila:1}).olha('voce',{atraso:.5});depois(.7,()=>o.vai&&vivo(o.n)&&o.n.pose({pupila:0}))}],
@@ -121,7 +127,7 @@ const COLOSSO=(()=>{
   [276,o=>{if(o.final=='apertou')FP.prende(0,{t:3});conta(o)}],
   [277.4,o=>{if(vivo(o.r))o.r.tira();o.r=null}]];
  // a névoa vai atrás de quem olha para outro lado, devagar: a coisa tem de estar onde uma pessoa olharia
- const centra=(o,t)=>{const d=vira(olhar()-o.az);if(Math.abs(d)>.5){o.az=aberto(o.az+d-Math.sign(d)*.2,1);FP.nevoa({az:o.az,alto:.44,luz:1,t})}else FP.nevoa({alto:.44,luz:1,t})};
+ const centra=(o,t)=>{const d=vira(visto()-o.az);if(Math.abs(d)>(BORDO.dentro?.1:.5)){o.az=aberto(o.az+d-Math.sign(d)*(BORDO.dentro?0:.2),1);FP.nevoa({az:o.az,alto:.44,luz:1,t})}else FP.nevoa({alto:.44,luz:1,t})};
  // o pingo da pele dele
  const daPele=o=>{if(o.bl)return;const p=lugar(o.l*(B_().b+1.4),o.ez+.5);SIN.anel(p[0],p[1],.3,1.5,.7);no(p[0],p[1],()=>BI.pingo(.6))};
  // a saída. O que ele segurava fica marcado na madeira até o fim da pescaria
@@ -194,6 +200,8 @@ const COLOSSO=(()=>{
   if(o.R&&T>150&&T<166&&T-o.tr>1.3){let k=-1;o.R.forEach((r,i)=>{if(!r.f&&fora(o,i)>1.15&&(k<0||fora(o,i)<fora(o,k)))k=i});if(k>=0&&T<164){const p=nasceR(o,k,{ja:1});no(p[0],p[1],()=>BI.pingo(.5))}else if(T>158.6){k=o.R.findIndex(r=>!r.f);if(k>=0){nasceR(o,k,{t:5});o.tr=T-.6}}}
   // no barco alto a boca só se vê da borda: a pessoa vai até lá com calma, como na briga
   if(grande()&&!o.bl&&!BORDO.dentro&&T>171&&T<204){const e=BORDO.olho(B_()),x=o.l*(hbf(B_(),e[2])*.86-.12)-e[0];o.bx+=(x-o.bx)*Math.min(1,dt*(T<176?1:2));PESCA.Q.x=o.bx;PESCA.Q.z=0;beira=1}if(T>263)meio(dt);
+  // o vidro seca sozinho antes de haver o que ver. No fim, o fôlego dele embaça por fora a janela em que está
+  if(BORDO.dentro&&!o.bl){if(T>80&&T<242)BORDO.vidro(-dt*.14);else if(T>243.4&&T<248&&vivo(o.n))BORDO.vidro(dt*.3,o.jx)}
   // o que ela faz
   o.hit=Math.max(0,o.hit-dt);if(!o.bl&&janela(T)&&mexe()&&(o.mx+=dt)>.35){o.mx=.2;reage(o)}
   if(o.fe>0&&(o.fe-=dt)<=0){if(T<206){if(vivo(o.n))o.n.fecha({q:0,t:2.4})}else if(T<255&&vivo(o.n))o.n.pose({palpebra:1})}
