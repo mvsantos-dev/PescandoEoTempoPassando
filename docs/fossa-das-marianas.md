@@ -1,6 +1,6 @@
 # A Fossa das Marianas: plano da missão
 
-**Nome:** O Grilo não subiu. **Situação:** só plano. Nada daqui está no jogo ainda.
+**Nome:** O Grilo não subiu. **Situação, 1/1/2027:** pronta no branch `trab-fossa-n`, do navio ao convés, nos três modos e nas duas imagens, com convite, pagamento, álbum e celular. Jogada inteira e curta com foto a cada 4 e a cada 8 segundos, e as cinco quedas em filme. Os testes das seções 11.1 e 11.2 passam. **Falta o que só gente faz:** a TV de verdade, ouvir com ouvido, as cinco pessoas da 11.3 e alguém da saúde lendo o aviso da entrada. Onde o texto do plano e o código discordam, vale o código; a seção 15 diz o que mudou em cada pacote e na junção.
 Quem constrói lê este arquivo inteiro uma vez e depois só o seu pacote (seção 12).
 `gra/fossa/` quer dizer `/tmp/claude-0/s/361543620893/scratchpad/gra/fossa/`: a prova da imagem, os sons e a pesquisa, fora do repositório. Copie o que for usar antes que a pasta temporária suma.
 
@@ -160,7 +160,7 @@ Em cada uma: **Vê**, **Ouve**, **Mão** (só no celular), **Faz**, **Muda**. As
 - **Fonte.** O navio pendura a escuta a 200 ou 300 m, longe do próprio barulho [lido][sensors]; em 2012, a uns 100 m [lido][sistemas].
 
 ### 7. Penumbra · `penumbra` · decisão 1: farol ou escuro
-- **Vê.** Sem cabo e sem navio, só os pontinhos dizem que se cai. Azul, azul-escuro, cinza. Perto de **500 m**, por 4 s, a água se enche de pontinhos que fogem do vidro: nas Marianas contaram 14,7 bichos por minuto a 500 m, contra 1 a 4 nas faixas vizinhas [lido][moyer-tab].
+- **Vê.** Sem cabo e sem navio, só os pontinhos dizem que se cai. Azul, azul-escuro, cinza. De **480 a 520 m**, por 11 s (7 na curta), a água se enche de pontinhos que fogem do vidro: nas Marianas contaram 14,7 bichos por minuto a 500 m, contra 1 a 4 nas faixas vizinhas [lido][moyer-tab].
 - **520 m, um por um, cerca de 20 s: o cachalote.** Primeiro o som: estalos secos, compassados, que o casco repete. Depois, embaixo, uma coisa larga que sobe e desce devagar: é a **cauda**. Ele mergulha de cabeça para baixo, na mesma direção que você, e você vem de cima, mais depressa. Por isso o bicho passa ao contrário: cauda, corpo, corpo, corpo, e a **cabeça por último**, quando já parecia ter acabado. Ele não olha. 12 m de corpo levam 17 s [conta: 12 ÷ (2,17 − 1,45)]. Cachalote desce a 1,45 m/s em média [lido, resumo][miller]. Tudo continua subindo no vidro: nenhum sentido se inverte.
 - **Até 600 m:** um resto de cinza. Em 1934 quem olhava viu a última luz a 579 m [lido][beebe]. Em 1960, escuro total a 457 m [lido][piccard].
 - **Faz.** FAROL, à vontade. **Ninguém diz o que custa.**
@@ -287,7 +287,7 @@ Quem sobe na hora não perde moeda nenhuma, fora o pote.
 | Inteira | Fundura | O que há |
 |---|---|---|
 | 14:23 | 10.900 m | o ponteiro corre |
-| 14:28, 10 s | uns 250 a 400 m acima do chão | uma luzinha acima, a cada 2 s. **É o Grilo.** Você sobe a 3,3 m/s e ele a 1,6 [jogo]. Passa ao lado, torto, pingando lama. Cri, na hora. Fica para baixo. Quem ficou mais tempo no fundo o encontra mais alto: 75 s dão 250 m, 2 minutos dão 385 m [conta, simulada] |
+| 14:28, 10 s | uns 230 m acima do chão na curta e 580 na inteira | uma luzinha acima, a cada 2 s. **É o Grilo.** Você sobe a 3,3 m/s e ele a 2,1 [jogo]. Passa ao lado em 3,5 s, torto, pingando lama. Cri, na hora. Fica para baixo. Quem ficou mais tempo no fundo o encontra mais alto [conta, simulada] |
 | 14:38, 8 s | até 3.300 m | farol apaga sozinho. Vazio, mas agora os números diminuem |
 | 14:46, 18 s | 3.300 a 600 m | **as luzes vivas.** Um clarão. Dois. Uma corrente que se parte. Depois tantas quanto estrelas. **A única música da missão**, três notas longas |
 | 15:04, 14 s | 600 a 60 m | um cinza em que não se acredita. Depois azul, azul, azul. Fala 30: a voz perdeu o atraso |
@@ -844,18 +844,20 @@ FOSSA.V={pronto /*0 a 1*/, prog:{agua,tona,solido,pontos,feixe,lama,cabine,paine
 // Chama em todas as fases, também fora d'água: no gancho o copinho já está lá fora, e no convés do fim o Tatuí está atrás da mesa
 // U={C /*câmera*/,N /*o barco*/,ca /*cor da água ali*/,z,fk /*força do farol*/,wt,wh,wb}   colunas de C e N: direita, cima, frente
 // pinta(malha,{R,P,amb,gr,nado,nev,smb,con,bri}): R giro (9 números), P lugar em m a partir do barco, eixos do mundo; o resto pode faltar. nado [força,fase,ondas por m,z de onde começa a mexer]; nev perda por m; smb quanto a água tapa; con contraste do grão; bri brilho próprio; par textura própria: 1 lama, 2 pedra, 0 o resto
+// Também em U: ar 1 quando a vigia está fora d'água. Quem desenha coisa pequena perto do vidro usa a caixa inteira à frente de quem olha, e não em volta do barco: metade dos pontos ficaria nas costas
 // pontos: cx tamanho da caixa, an quanto ela andou (0 a 1), ct centro e raio, tp [tempo,tamanho,maior ponto,força da faixa], viv [parte acesa,ritmo] para luz de bicho, per de que distância a que distância o ponto aparece, amb cor
 // painel: ret e re2 onde caem o painel e o bilhete, vir espelho, kp brilhos, bor cor da moldura
 
 // ---------- fossa-bichos.js (pacote 3)
 FOSSA.B={fatia(ms) /*0 a 1*/, desenha(d,U,pinta), solta(), esquece(),
-         foto({m,a,d,s,h}) /*canvas 160x100*/, objeto(id) /*canvas 96x72, os sete de d.mesa.id; 'foto' sai em 160x100*/, copo(0|1|2) /*o copinho com o desenho*/,
+         foto({m,a,d,s,h}) /*canvas 160x100*/, objeto(id,q) /*canvas 96x72, os sete de d.mesa.id; 'foto' sai em 160x100. q: no copinho, o desenho escolhido; na fita, quanto os rolos já giraram, em radianos*/, copo(0|1|2) /*o copinho com o desenho*/,
          retrato(id) /*canvas 64x48 de cada um de FOSSA.BICHOS, mais 'grilo' e 'tatui'. Não usa placa: serve ao álbum*/,
          gancho(fer,{p,gira}) /*o Tatuí no navio, no convés do jogo, com o pinta de primeira.js. p e gira podem faltar*/,
          VAGA /*onde o Tatuí fica no convés do fim*/, forma /*as malhas, sem placa, para teste e foto*/}
 
 // ---------- fossa-som.js (pacote 4)
-FOSSA.A={liga(), quadro(d,dt), ev(nome,d), desliga() /*cala em meio segundo e joga tudo fora*/, fita(curta) /*a fita do Grilo, no álbum. Devolve os segundos, ou 0 sem som*/, calaFita(), RE:{toc(c,saida,t,sorteio,x)=>segundos,...} /*as receitas*/, CAM /*os sons que duram*/, VOL /*o volume de cada uma, em ventiladores*/, FORCA /*o que a receita pura mede*/}
+FOSSA.A={liga(), quadro(d,dt), ev(nome,d), desliga() /*cala em meio segundo e joga tudo fora*/, fita(curta) /*a fita do Grilo, no álbum. Devolve os segundos, ou 0 sem som*/, calaFita(), RE:{toc(c,saida,t,sorteio,x)=>segundos,...} /*as receitas*/, CAM /*os sons que duram*/, VOL /*o volume de cada uma, em ventiladores*/, FORCA /*o que a receita pura mede*/,
+         FITA(segundos) /*a hora de cada som dentro da fita*/, tempoVoz(frase) /*segundos que a voz leva*/, vivas, nos, E /*só para os testes: fontes tocando agora, o que sobrou e o estado*/}
 FOSSA.pega()                     // no máximo uma letra a cada 90 ms; [] no resto do tempo. Letra com mais de 0,7 s é jogada fora
 
 // ---------- fossa-tela.js (pacote 5)
@@ -869,7 +871,7 @@ FOSSA.cel(m,manda)               // mensagem do celular. manda falso: outro cont
 FOSSA.diz()                      // o que a TV manda ao celular: {e:'fossa',r:0,p:'Chamar',B,D,A,U}
 FOSSA.pode()                     // '' se dá para entrar, o motivo, ou null se há outra coisa acontecendo: aí o gancho nem acende
 FOSSA.aBordo() linha(B) album(B) // no navio, no lugar 6; a linha da aba Missões; a linha do álbum
-FOSSA.Q={d,mando,olhar,anda(s,mao),olha(y,p,pes) /*graus*/,ve(),troca({fase,...})}   // só para testar e fotografar, com ?fossa=fase&parado
+FOSSA.Q={d,cl /*o estado do celular, ou null*/,mando,olhar,anda(s,mao),olha(y,p,pes) /*graus*/,ve(),troca({fase,...})}   // só para testar e fotografar, com ?fossa=fase&parado
 ```
 
 - **Eixos.** O barco fica em (0,0,0). x direita, y cima, z para onde ele apontava ao chegar: são os eixos do mundo lá fora, e não giram. Quem gira é `d.gira`. Só `d.seta` vem nos eixos do barco. Os olhos ficam `V.kit.OLHO` (1,2 m) acima do chão em que ele pousa.
@@ -1305,8 +1307,49 @@ Pacote 1 inteiro e a primeira parte do 5, mais uma base crua da imagem, dos bich
 
 **Conferido no navegador, nas duas imagens:** do convite ao álbum; sessão à parte com o save igual letra por letra; vista de lado; placa perdida; janela que muda de tamanho; mouse, teclado, dois dedos e celular de mentira com a rede caindo no meio. **Falta gente:** o gesto da vigia e a inclinação com a mão de verdade.
 
+## O que a junção mudou
+Uma pessoa de mentira jogou a missão inteira e a curta, do navio ao convés, nas duas imagens. Cada foto foi olhada em ordem com as mesmas perguntas: cai, está fundo, está só? O painel, a fala, o som e a imagem contam a mesma coisa no mesmo segundo?
+
+**Ritmo**
+1. **A camada** vai de 480 a 520 m, a faixa da fonte, e dura 11 s (7 na curta). Com 4 s ela não chegava a encher o vidro.
+2. **O Grilo na subida** passa mais devagar e mais perto: 3,5 s na janela, e não 2,5. Ele sobe a 2,1 m/s, e por isso o encontro ficou mais alto do que o plano dizia.
+3. **A onda da boia** segue o relógio da missão, e o balanço entra e sai em rampa. Antes dava um tranco a cada troca de fase.
+
+**Imagem**
+4. **Para baixo é mais escuro.** O azul de quem olha os pés é quase preto desde os 30 m, e o alto do quadro fica mais claro que o horizonte até os 600 m. É o que diz onde fica o fundo.
+5. **O barbante esticado** de um lado ao outro da cabine afrouxa com a fundura. No fundo, a cabine de 1,46 m mede 6 mm a menos [pesquisa], e um fio de 44 cm que sobra esses 1,8 mm faz 17 mm de barriga [conta]. Na volta ele estica de novo. Ninguém fala dele.
+6. **O bafo** no vidro cresce e some com a respiração depois que a cabine esfria.
+7. **A neve** fica mais rala com a fundura, sem nunca sumir de perto do vidro. A da camada nasce na frente de quem olha.
+8. **A lama que cai da beirada** são migalhas inteiras, desenhadas por `fossa-bichos.js`, e só para quem olha os pés. Em pontinhos parecia purpurina.
+9. **A lama levantada** nasce do chão sem corte reto embaixo.
+10. **O Grilo perdeu a cara.** Vidro escuro, grade de aço e uma câmera pequena fora do centro. Com o aro em volta ele parecia um olho.
+11. **Os objetos da mesa** ficam em cima da mesa, o copinho encolhido aparece ao lado de uma caneca de tamanho normal, e os rolos da fita giram enquanto ela toca.
+12. **O camarãozinho** não some do vidro na hora em que o barco larga o peso: fica para trás.
+
+**Som**
+13. Os estalos da camada param de crescer em 0,55. O resto da mixagem ficou como o pacote 4 deixou: medido segundo a segundo, cada vão cala de 8 a 37 dB e o estalo é seguido de uns 25 s de silêncio.
+
+**Conferido em 1/1/2027, neste computador**
+| O que | Resultado |
+|---|---|
+| `node testes/fossa.js` | 19 de 19, 603 descidas, 17 s |
+| `node testes/fossa-som.js` | tudo certo, 31 s |
+| Descida inteira, curta e calma nas duas imagens | sem erro de página nem de placa; no máximo 6.748 triângulos e 730 KB na TV, 10.360 e 932 KB no PC |
+| Custo na imagem leve contra o quadro do jogo | de 26% a 59%; `cade` antes do chão 36% |
+| Emulador de 16 bits, 13 cenas | diferença média de 0,00 a 0,27 em 255 |
+| Cinco entradas e saídas | nada sobra na placa. A memória do navegador assenta: 340, 167, 19 e 13 KB a mais a cada cinco descidas |
+| Azul do alto do quadro, de 20 a 800 m | só cai |
+| Mouse, teclado, toque, celular de mentira, sinal que cai, placa perdida, janela que muda de tamanho, vista de lado, sessão à parte | tudo certo |
+| `saves`, `economia`, `progresso` (300, 42 e 48), `especies`, `grandes`, `som`, `bichos`, `barcos`, `bordo` | tudo certo, e nenhum número antigo mudou |
+
+**O que continua fraco**
+- As chamadas passam de 12 em três cenas: 13 na beirada, 14 no Grilo e 16 no fundo com tudo à vista. O custo medido cabe; a TV de verdade é que dirá.
+- Da 5:52 à 7:28 da inteira a imagem quase não muda: dois riscos de luz, neve e o copinho. É o vazio que a cena pede, e quem segura são as gotas, as perguntas e os estalinhos. Se alguém da 11.3 se aborrecer, corte ali primeiro.
+- As falas 24 e 25 chegam com o Grilo já solto. É a distância falando, e pode parecer erro.
+- **Girar o aparelho lá embaixo** faz o jogo refazer o mar. O conserto está no branch da lula gigante (`resize(1)` e `buildEnv(1)`): confira ao juntar os dois.
+
 ## Texto para o `CLAUDE.md`
-O pacote 5 não escreveu lá: aquele arquivo é do dono do jogo. Fica aqui, pronto para quem puder colar.
+Nem o pacote 5 nem a junção escreveram lá: aquele arquivo é do dono do jogo, e só ele manda mexer. Fica aqui, pronto para colar.
 
 Na lista de arquivos, depois de `misterio.js`:
 
@@ -1325,6 +1368,8 @@ Como seção, depois de "Sonar, naufrágios e mistério":
 - `G.modal` é `mergulho` na tela de entrada, `fundo` no álbum e `fossa` no mergulho. Só o último não fecha com Esc.
 - A volta deixa o jogo como estava, sem `reset()`, `buildEnv()` nem mar novo. Pegou alguma coisa emprestada do jogo? Guarde em `gu` e devolva em `sobe`.
 - O medo é do mar fundo: nada de monstro, sangue, grito, morte nem acidente com vítima. Dá para subir a qualquer hora e recebe-se pelo que desceu.
+- A neve, o cabo e a parede passam na velocidade de verdade (`d.neve`, `d.z`), mesmo quando o ponteiro do relógio corre. É isso que faz cair; nunca ligue nenhum deles ao relógio.
+- Um texto só de shader serve às duas imagens (`fossa3d.js`, GLSL do WebGL 1). Tetos da TV: 7.500 triângulos e 1,2 MB. O volume de cada som é medido em ventiladores (`VOL`, `fossa-som.js`), e nada passa do estalo.
 - Número com fonte tem a fonte no plano; o resto é "ajuste do jogo" ou "estimado". Nada de nome de empresa, de pessoa ou de submersível de verdade na tela.
 - O pagamento é um só, no convés, por `ECON.recebe(...,'x')`, e cai com a repetição. Na sessão à parte (`d.prova`) nada é gravado.
 - Celular: a TV manda `FOSSA.diz()` e recebe em `FOSSA.cel(m)`. Botão que já estava apertado ao chegar, ao armar a alavanca ou ao voltar o sinal não conta até soltar.
