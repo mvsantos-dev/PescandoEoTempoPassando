@@ -331,7 +331,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - `y=0` é a linha d'água do desenho com o barco carregado. O calado sai do peso. O período natural de cada barco é `per` (`B3`, em `oceano.js`): dele sai a massa de água que o casco leva junto.
 - `G.bail` (0 a 1) é água de verdade: pesa, afunda o bote e corre para o lado baixo.
 - A âncora aguenta até `SEGURA` newtons e depois garra (`NAV.garra`), sem texto: percebe-se pelo rangido e pelo barco andando.
-- O bote e a canoa andam sempre. Os barcos 1 a 4 só andam com alguém no leme (`NAV.movel`); largou o leme, a âncora prende (`LEME.preso`) e eles voltam a balançar parados. `NAV.guia` diz se há remo ou leme para pegar, `NAV.pode()` continua valendo só para quem rema e `NAV.andou` são os metros a motor.
+- O bote e a canoa andam sempre. Os barcos a motor só andam com alguém no leme (`NAV.movel`); largou o leme, a âncora prende (`LEME.preso`) e eles voltam a balançar parados. `NAV.guia` diz se há remo ou leme para pegar, `NAV.pode()` continua valendo só para quem rema e `NAV.andou` são os metros a motor.
 - Com o motor puxando e o leme solto, quem pilota segura o rumo (`rumo` em `leme.js`), senão o vento de lado viraria a lancha leve sozinha. Virou e soltou, vale o rumo novo.
 - `S.sway` (Balanço do barco) só entra no desenho, em `suave` (`primeira.js`). A física sempre usa o balanço inteiro. `CABECA` é a parte do balanço que a câmera segue.
 - `PESCA.Q` está nos eixos do barco; peixe e isca estão nos eixos do mundo. Para passar de um para o outro, `noBarco` (`pesca.js`).
@@ -353,7 +353,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 ## Lancha oceânica (barco 6)
 - Está com `off:1`: fora da loja e da tempestade livre até o dinheiro ser acertado. `?tudo` a mostra. Sem varas laterais, sem cadeira na briga e sem ninguém no leme por enquanto: as bases ficam em `[±1.9,3.4,-1.2]`, e `AJ[6]` é `null`.
 - Pesca-se olhando para a popa (`vira`, na ficha, é meia volta). Conta que soma metros à frente de quem pesca precisa virar: `adiante` e o passo atrás do peixe grande (`namao.js`), a telinha do sonar, a marca da proa em `misterio.js`, o que boia (`FLOATS`) e o covo já viram.
-- Casco: `sq` em `B3` é o degrau da borda, baixa atrás e alta na frente; `shf` é quem sabe. Abaixo da linha d'água ele é reto, porque o mar se corta num prisma. `oceanicaMesh` (`oceano.js`) fica abaixo dos triângulos da traineira: `testes/barcos.js` confere.
+- Casco: `sq` em `B3` é o degrau da borda, baixa atrás e alta na frente; `shf` é quem sabe. Abaixo da linha d'água ele é reto, porque o mar se corta num prisma. `hbf` e `shf` ficam numa expressão só, sem ponto e vírgula no meio: `testes/colosso.js` as lê do texto. `oceanicaMesh` (`oceano.js`) fica abaixo dos triângulos da traineira: `testes/barcos.js` confere.
 - Postos com campo a mais (`POSTOS[6]`, `bordo.js`): `y` altura, `senta`, `olha`, `porta`, `sai`, `de` (só se sobe dali), `timao` e `vao`. Comando e torre são abertos: `CABINE[6]` é `null`, então `BORDO.dentro` não quer dizer atrás de um vidro. Quem precisa do vidro pergunta também por `CABINE[S.boat]` (`noVidro`, em `colosso.js`).
 - `vao` é a beira do teto e a do resguardo: o que é pintado por cima da imagem (aves, chuva, linha) só aparece entre as duas. Mudou o teto ou o resguardo na malha? Mude lá.
 - Leme só existe em cima: R ou W manda subir ao comando (`BORDO.vai`), e a roda é a do posto.
