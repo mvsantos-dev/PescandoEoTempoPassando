@@ -40,7 +40,8 @@ const BALDE=(()=>{
  // peixe que dá para iscar vivo: de pescar, sem cota, sem ser dourado, até 350 g e 28 cm (ajuste do jogo). f: item do balde ou o que NAMAO.item devolve
  const CM=28,iscavel=(f,sp=SP)=>serve(f,sp)&&!f.sh&&!sp[f.id].cota&&!((f.c||(sp[f.id].cm?ESPECIES.cm(sp[f.id],+f.q||0):0))>CM);
  // põe f no anzol. Devolve a isca que estava lá e não coube de volta no viveiro (quem chamou solta), null se não sobrou nenhuma, ou false se f não serve
- function iscar(s,f){if(!iscavel(f))return false;const a=s.viva;s.viva=isca(f);s.bait='viva';if(!a||a.v<=0)return null;if(s.viv.length<viveiro(s)){s.viv.push(a);return null}return a}
+ // quem já era isca (tem v) não é medido de novo: sem o comprimento arredondado da captura, um de 28,3 cm seria recusado depois de sair do viveiro e sumiria
+ function iscar(s,f){if(!(f&&f.v!==undefined?serve(f,SP):iscavel(f)))return false;const a=s.viva;s.viva=isca(f);s.bait='viva';if(!a||a.v<=0)return null;if(s.viv.length<viveiro(s)){s.viv.push(a);return null}return a}
  // a do anzol acabou: vem a próxima do viveiro, e sem nenhuma volta a minhoca
  function outra(s){s.viva=s.viv.shift()||null;if(!s.viva&&s.bait=='viva')s.bait='minhoca';return s.viva}
  // no viveiro a água corre: em DESCANSO segundos jogados a cansada fica boa de novo (ajuste do jogo)

@@ -132,7 +132,7 @@ const MORDIDA=(()=>{
   // ---------- Jig ----------
   // J: t segundos desde a última levantada, m e h o intervalo e a altura de costume, s o quanto o intervalo varia (fração de m), n quantas, ig quantas iguais, cai e sub quanto o metal já caiu e subiu agora, y de que altura se trabalha
   const novoJ=()=>{arma=null;Object.assign(J,{t:9,iv:0,m:0,h:0,s:.15,n:0,ig:0,cai:0,sub:0,up:0,y:0})};novoJ();
-  // o balanço do barco sobe devagar (até uns 0,3 m/s) e não conta como levantada
+  // em água abrigada o balanço do barco sobe devagar e não conta como levantada. Com onda perto de 1 m o próprio barco trabalha o metal: com a mão parada ele rende perto da metade (medido no jogo, com cardume embaixo)
   function lev(h,q){const v=q.vy;J.t+=h;if(v>(J.up?.1:.35)){if(!J.up){J.up=1;J.sub=0;J.iv=J.t;J.t=0;if(Math.abs(q.prof-J.y)>1){J.y=q.prof;J.ig=0}}J.sub+=v*h;J.cai=0}
    else{if(J.up){J.up=0;if(J.sub>.12&&J.iv<8){const d=Math.abs(J.iv-J.m)/(J.m||1),a=Math.abs(J.sub-J.h)/(J.h||1);J.ig=J.n>1&&d<.1&&a<.1?J.ig+1:Math.max(0,J.ig-4);const k=J.n?.35:1;if(J.n)J.s+=(Math.min(.6,d)-J.s)*.3;J.m+=(J.iv-J.m)*k;J.h+=(J.sub-J.h)*k;J.n++}}if(v<-.1)J.cai-=v*h}
    if(J.t>Math.max(J.m,.6)+1)J.ig=0}

@@ -249,6 +249,12 @@ for(const n in PESCA){const linha=[],mot={};let toa=0,horas=0;for(const sp in LU
  {const q=(i,b)=>o.FISH.filter(p=>(p.modo=='pesca')&&(p.es||[p.e]).includes(i)&&MORDIDA.gosta(p.id,i,b)>.05).length;console.log('  espécies que comem metal: '+lugares.concat([0]).map(i=>o.ENVS[i].id+' '+q(i,'jig')).join(', '));for(const i of['arraia','tainha','carpa'])confere(!o.FISH.some(p=>p.id.includes(i)&&MORDIDA.gosta(p.id,p.e,'jig')>.05),i+' não pega metal')}
  Math.random=acaso;delete global.PERFIL}
 
+// ---------- 9e. Viveiro ----------
+// nenhum peixe some nem se multiplica entre a mão, o viveiro e o anzol, com o comprimento arredondado que a captura dá
+{const fs=require('fs'),o=new Function('const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));'+['dados.js','especies.js','balde.js'].map(a=>fs.readFileSync(__dirname+'/../'+a,'utf8').replace(/^if\(typeof module.*$/m,'')).join('\n')+';return{ESPECIES,FISH,BALDE}')(),{BALDE,ESPECIES:E2}=o;let n=0,foi=[];
+ for(const sp of o.FISH)if(sp.modo=='pesca'&&!sp.cota&&sp.cm)for(let q=0;q<1;q+=.004){const kg=E2.peso(sp,q);if(kg>.35)break;const f={id:sp.id,q,kg,c:Math.round(E2.cm(sp,q)),p:5},s={gear:{viveiro:1},boat:1,viv:[],viva:null,balde:[],bait:'minhoca'};if(!BALDE.iscavel(f))continue;n++;BALDE.poeVivo(s,f);BALDE.iscar(s,BALDE.tiraVivo(s,0));if(!s.viva||s.viv.length||s.viva.p!=5)foi.push(sp.id)}
+ console.log('VIVEIRO: '+n+' peixes miúdos do viveiro para o anzol, '+foi.length+' sumiram');confere(n>5000&&!foi.length,'peixe do viveiro nunca some ao ir para o anzol')}
+
 // ---------- 10. Valores extremos e custo ----------
 {const R=sorte(77),X=[NaN,Infinity,-Infinity,undefined,null,-1,0,1e9,'x',{},.5,3],x=()=>X[Math.floor(R()*X.length)],ST=['nada','ronda','belisca','leva'],FA=[null,'siri','galho','onda'],K=['toque','pancada','peso','siri','galho','onda','roca','bolha','anel','sombra','cospe','foge','focinho','queda','sobe'];let mal=0,n=0;
  for(let s=0;s<60;s++){const M=MORDIDA(sorte(s));for(let i=0;i<4000;i++){if(i%400==0)M.povoa(R()<.2?x():[{sp:'corvina',kg:x()},{sp:x(),kg:2},null,{sp:'robalo',kg:3,fuga:x()},{sp:'miraguaia',kg:20}]);if(R()<.002)M.caiu(R()<.5?x():{forca:x(),prof:x()});if(R()<.004)M.susto(x());
