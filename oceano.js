@@ -241,7 +241,7 @@ const B3=[
 // Tabela medida casco por casco (queda, noite, bicho do cerco) se lê por aqui: qual dos cinco cascos medidos é o mais parecido com o barco i, pelo comprimento. Barco novo não fica sem número
 const PORTE=[4.2,5.4,7.6,13.9,37.5],porte=i=>{const b=B3[i]||B3[0],l=b.zf-b.za;let k=0,m=9;PORTE.forEach((q,j)=>{const d=Math.abs(Math.log(l/q));if(d<m){m=d;k=j}});return k};
 // meia boca e altura da borda ao longo do barco. Com zp a popa também afina, e com sp sobe. A meia boca existe ainda nos dois shaders do mar (primeira.js e leve.js), que não desenham água dentro do casco
-const hbf=(b,z)=>b.b*(b.kp===undefined&&z<b.za+.6?.93:1)*Math.pow(Math.max(0,1-Math.pow(z<b.zp?(b.zp-z)*b.kp:Math.max(0,(z-b.zm)/(b.zf-b.zm)),2.1)),.72),shf=(b,z)=>{if(b.sp&&z<b.zp)return b.s0+(b.sp-b.s0)*Math.pow((b.zp-z)/(b.zp-b.za),2);let s=b.s0;if(b.sq){const u=Math.max(0,Math.min(1,(z-b.sq[0])/(b.sq[1]-b.sq[0])));s+=b.sq[2]*u*u*(3-2*u)}return s+(b.s1-s)*Math.pow(Math.max(0,(z-b.zm)/(b.zf-b.zm)),2)};
+const hbf=(b,z)=>b.b*(b.kp===undefined&&z<b.za+.6?.93:1)*Math.pow(Math.max(0,1-Math.pow(z<b.zp?(b.zp-z)*b.kp:Math.max(0,(z-b.zm)/(b.zf-b.zm)),2.1)),.72),shf=(b,z,s0=b.s0)=>b.sp&&z<b.zp?b.s0+(b.sp-b.s0)*Math.pow((b.zp-z)/(b.zp-b.za),2):b.sq&&s0==b.s0&&z>b.sq[0]?shf(b,z,b.s0+b.sq[2]*(u=>u*u*(3-2*u))(Math.min(1,(z-b.sq[0])/(b.sq[1]-b.sq[0])))):s0+(b.s1-s0)*Math.pow(Math.max(0,(z-b.zm)/(b.zf-b.zm)),2);
 // altura do piso: sobe na proa e, na canoa, também na popa
 const pisof=(b,z)=>b.fy+(z>b.zm?Math.pow((z-b.zm)/(b.zf-b.zm),3)*(b.s1-b.fy)*.55:b.sp&&z<b.zp?Math.pow((b.zp-z)/(b.zp-b.za),3)*(b.sp-b.fy)*.55:0);
 function meshKit(){
