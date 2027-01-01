@@ -13,6 +13,8 @@
 //  vem: engole e nada para o barco. A linha amolece, a boia anda sozinha, e o peso só aparece depois que a mão recolhe a sobra.
 // Mais duas coisas mudam a resposta certa. Isca de metal tomada andando: a mão já está puxando, e continuar recolhendo prende. Anzol circular: tranco tira da boca,
 // recolher devagar e sem parar é que prende. Nas duas o peixe entra em r.fisgou, sem ninguém dar o puxão.
+// Focinhada: o peixe que veio e ainda não decidiu encosta o focinho na isca (sinal 'focinho', um toque só, bem fraco, com r.st em 'ronda' ou 'nada').
+// Não é mordida nem mordida falsa: o peixe existe, tem espécie e peso, e pode morder em seguida. Puxar nessa hora assusta. Sem peixe perto ela nunca acontece.
 // r.segue é o peixe que acompanha a isca sem tocar: quem desenha põe a sombra atrás dela. Na linha não chega nada. Mudar o ritmo é o que mais o decide.
 //
 // Uso: const M=MORDIDA(rnd); M.povoa([{sp,kg,env,fuga,y}]); M.caiu({forca,prof,junto}); a cada passo r=M.passo(1/120,q); ao puxar a vara, M.fisga(forca).
@@ -35,18 +37,21 @@ const MORDIDA=(()=>{
    casa:.6,lugar:{canal:.45,pedra:.25,mangue:.1},escuro:.38,grande:45,linha:.75,ouvido:.9,repara:.053,pega:.28,janela:[0,1.8],boca:[.85,1.5],rasga:1.85}};
  const perfil=(id,env)=>ESP[id]||(typeof PERFIL!='undefined'&&PERFIL.morde(id,env))||null,SECO={robalo:1,corrida:1};   // SECO: não avisa nada na linha antes de levar
  const METAL={colher:1};                                                                              // isca artificial: só engana andando
+ // Números da focinhada, ajuste do jogo. d: até que distância (m) o peixe que veio pode ir cheirar; k: chance por segundo; n: vezes por peixe em cada arremesso; gap: segundos entre duas (mais juntas pareceriam a batidinha da corvina);
+ // f: força (N), bem abaixo da batida da corvina (1,5 a 3); t: duração (s); fome: quanto fica mais curioso; vai: chance de desistir. sem: o jig tem a queda e a isca viva tem o nervoso
+ const FOCINHO={d:1.5,k:.5,n:2,gap:1.5,f:[.3,.9],t:[.06,.1],fome:.1,vai:.06,sem:{jig:1,viva:1}};
  const COME={minhoca:1,massa:1,camarao:1.1,sardinha:.9,lula:.8,lume:.3,ouro:0,colher:0};               // o quanto o siri gosta; colher é de metal, ninguém come
 
  function nasce(rnd){
   const en=(a,b)=>a+(b-a)*rnd(),mais=()=>rnd()<.5?-1:1;
   const r={st:'nada',puxa:0,lado:0,sinal:null,peso:0,falso:null,roubou:false,vem:0,segue:null,fisgou:null};
   const N={parada:0,toques:0,arrasto:0,lento:0,rapido:0,chao:0,troca:0};                                     // notas de 0 a 1 do que a isca anda fazendo
-  let P=[],isca=1,cena=null,tarde=0,ult=null,calma=0,pressao=0,acc=0,prox=5,fila=[],ronda=0,resto=0,fase=0,rouba=0,dentro=false;
+  let P=[],isca=1,cena=null,tarde=0,ult=null,calma=0,pressao=0,acc=0,prox=5,fila=[],ronda=0,resto=0,fase=0,rouba=0,dentro=false,fo=null,descansa=0;
   let animo=en(-1.1,1.1),my=0,mh=0,mv=0,mr=0,v1=0,v2=0,muda=0,quieta=0,ritmo=0,sobe=0,sobeT=0,sobeV=0,desde=9;     // animo: fome do lugar; o resto é o medidor do movimento
 
   // ---------- Sinais ----------
-  // Cada passo entrega no máximo um. O próximo acaso é sorteado a cada sinal e nunca passa de 11 s: a espera não fica vazia
-  const emite=(k,d,a,f)=>{const s={k,d:lim(d,.1,30),a,f:lim(f,0,1)};if(r.sinal||!dentro){if(fila.length<4)fila.push(s)}else r.sinal=s;prox=ronda>.35?en(1.8,7.5):en(3,11)};
+  // Cada passo entrega no máximo um. O próximo acaso é sorteado a cada sinal e nunca passa de 11 s: a espera não fica vazia. A focinhada não adia a bolha de quem está em outra altura
+  const emite=(k,d,a,f,kg)=>{const s={k,d:lim(d,.1,30),a,f:lim(f,0,1)};if(kg)s.kg=kg;if(r.sinal||!dentro){if(fila.length<4)fila.push(s)}else r.sinal=s;if(k!='focinho')prox=ronda>.35?en(1.8,7.5):en(3,11)};
   // sinal pequeno: muitas vezes é um peixe de verdade, mostrado onde ele está; outras não é nada
   // isca passando longe da altura de quem a comeria: quase sempre é esse peixe que se mostra, embaixo (bolha) ou em cima (aro)
   function acaso(q){const fora=P.filter(f=>f.fora&&f.d<6),L=fora.length&&rnd()<.75?fora:P,f=L.length&&rnd()<(L==fora?.9:.62)?L[Math.floor(rnd()*L.length)%L.length]:null,u=rnd();let d=en(1.5,9),a=rnd()*PI2,k;
@@ -90,7 +95,7 @@ const MORDIDA=(()=>{
     // isca que ele come passando fora da altura dele: aos poucos vem ver, sem sair muito de onde gosta
     f.fora=gi>.3&&naAltura(e,q,f.y,f.vai)<.55;if(f.fora){const y=q.prof/Math.max(q.fundo,.3),c=f.y!=null&&e.auto?f.y:e.fundo?1:e.fx?(e.fx[0]+e.fx[1])/2:.5;f.vai=lim(f.vai+Math.sign(y-c-f.vai)*dt*(e.fundo?.006:.022),e.fundo?-.12:-.5,.5)}
     f.m+=(teme-f.m)*(1-Math.exp(-dt/(teme>f.m?2.5:15)))+q.barulho*e.ouvido*.1*dt*Math.exp(-f.d/9);f.m=lim(f.m,0,1.3);
-    if(cena&&cena.f==f)continue;
+    if(cena&&cena.f==f||fo&&fo.f==f)continue;
     if(f.ja){f.vem=1;f.g=1;f.m=0;f.d=Math.max(.25,f.d-dt);if(!cena&&!quem&&calma<=0&&f.d<.9&&isca>.02&&rnd()<1.3*dt)quem=f;continue}      // o cardume está em cima: disputam a isca
     // repara na isca, vem ver e às vezes desiste. Tudo errado só torna raro, nunca impossível: a chance cai suave
     const quer=alvo-f.m;if(!f.vem){if(isca>.02&&rnd()<e.repara*(.1+.9*Math.exp(2.7*(quer-.75)))*clima*dt)f.vem=1}else if(isca<=.02||rnd()<(.025+.22*sv(.1,-.4,quer))*dt)f.vem=0;
@@ -98,16 +103,24 @@ const MORDIDA=(()=>{
     f.d=lim(f.d+(f.vem?-lim(.3+.55*v,.08,.85):(f.lar-f.d)/7)*dt+(rnd()-.5)*Math.sqrt(dt)*(f.d<1?.35:.9),.25,14);f.a+=(rnd()-.5)*Math.sqrt(dt)*(f.d<2?1.2:.4);
     if(f.vem&&f.d<3)perto=Math.max(perto,1-sv(1.5,3,f.d));const anda=f.vem&&!e.fundo&&f.d<2.4&&mh>(f.seg?.05:.14);f.seg=anda;if(anda&&(!atras||f.d<atras.d))atras=f;
     if(f.m>.9&&f.d<3&&f.vem)foge(f,.5);
-    if(!cena&&!quem&&calma<=0&&f.vem&&f.d<.8&&rnd()<e.pega*(.16+.84*Math.exp(1.8*(v-.7)))*(1.15-.3*velho)*(anda?.6+2.6*muda:1)*clima*dt)quem=f}
+    if(!cena&&!quem&&!fo&&calma<=0&&f.vem&&f.d<.8&&rnd()<e.pega*(.16+.84*Math.exp(1.8*(v-.7)))*(1.15-.3*velho)*(anda?.6+2.6*muda:1)*clima*dt)quem=f;
+    // isca quase parada, na altura dele, e ele ainda sem decidir: vai lá cheirar. Quem acompanha a isca andando não encosta
+    else if(!cena&&!quem&&!fo&&calma<=0&&descansa<=0&&isca>.02&&f.vem&&!f.fora&&!anda&&f.d<FOCINHO.d&&f.fn<FOCINHO.n&&mh<.35&&my>-.3&&!FOCINHO.sem[q.isca]&&rnd()<FOCINHO.k*dt)cheira(f)}
    ronda=perto;r.segue=atras&&!quem&&!cena?atras:null;if(quem)comeca(quem.kg>.25&&q.longe>7&&q.fundo-q.prof>.3&&VEM[quem.e.cena||quem.tipo]&&rnd()<.17?'vem':quem.e.cena||quem.tipo,quem);
    // mordidas falsas
-   else if(!cena&&calma<=0&&!q.limpo){const l=q.lugar,siri=isca>.02?.02*N.chao*(.25+.75*N.parada)*(COME[q.isca]===undefined?.5:COME[q.isca])*(1+.5*l.mangue):0,
+   else if(!cena&&!fo&&calma<=0&&!q.limpo){const l=q.lugar,siri=isca>.02?.02*N.chao*(.25+.75*N.parada)*(COME[q.isca]===undefined?.5:COME[q.isca])*(1+.5*l.mangue):0,
     galho=.075*N.chao*sv(.04,.2,mh)*(.1+.8*l.mangue+.6*l.pedra)+.8*(q.enrosca||0),onda=.05*sv(.03,.5,q.onda),u=rnd();
     if(u<siri*dt)comeca('siri');else if(u<(siri+galho)*dt)comeca('galho');else if(u<(siri+galho+onda)*dt)comeca('onda')}}
+  // ele chega em t segundos, encosta e recua. Enquanto isso ninguém morde: uma coisa de cada vez na linha
+  function cheira(f){const p=(.6*Math.sqrt(lim(f.kg/f.e.grande,0,1))+.4*rnd())*miudo(f);fo={f,t:-(.2+.35*f.d),T:en(...FOCINHO.t),F:FOCINHO.f[0]+(FOCINHO.f[1]-FOCINHO.f[0])*p,l:en(-.15,.15),i:0};f.fn++}
+  function encosta(h){const o=fo,f=o.f;o.t+=h;if(!o.i){if(!f.vem||!P.includes(f)){fo=null;return}f.d=lim(f.d+(.28-f.d)*h*6,.25,14)}if(o.t<0)return;
+   if(!o.i){o.i=1;emite('focinho',f.d,f.a,o.F/FOCINHO.f[1],f.kg);f.fome+=FOCINHO.fome;if(rnd()<FOCINHO.vai)f.vem=0}
+   if(o.t<o.T){r.puxa=Math.max(r.puxa,o.F*Math.sin(o.t/o.T*Math.PI));r.lado=o.l}else{fo=null;descansa=FOCINHO.gap;f.d=lim(f.d+en(.1,.5),.25,14)}}
   function foge(f,k){emite('foge',f.d,f.a,k);f.d=lim(f.d+en(4,8)*k,.25,14);f.m=lim(f.m+.6*k,0,1.3);f.g*=.35;f.vem=0}
 
   // ---------- As mordidas ----------
   // ini sorteia o que vai acontecer; anda escreve a força e devolve true quando acaba. abre: instante em que ele leva a isca de vez
+  const miudo=f=>f.e.auto?lim(.34+.5*Math.pow(f.kg/3,.3),.34,1):1;                                      // peixe pequeno bate mais fraco
   const tam=(c,a,b)=>lim(a+(b-a)*(.75*Math.sqrt(lim(c.f.kg/c.f.e.grande,0,1))+.35*rnd()),a,b)*c.x;
   const batida=(c,q,n,k)=>{const y=c.t-q.t;if(y>=0&&y<q.d){r.puxa=Math.max(r.puxa,q.f*Math.sin(y/q.d*Math.PI));r.lado=q.l;if(c.i==n){c.i++;emite(k,.1,c.f.a,q.f/(k=='toque'?3:12));return true}}};
   const VEM={corrida:1,robalo:1,succao:1,tranco:1};
@@ -153,7 +166,7 @@ const MORDIDA=(()=>{
     anda(c,h){r.st='belisca';r.falso='galho';if(!c.i){c.i=1;emite('galho',.1,0,c.F/6)}r.puxa=c.F*sv(0,c.s,c.t)*(1-.12*sv(0,4,c.t));r.lado=c.l;return c.t>c.fim||rnd()<.25*mv*h}},
    onda:{ini(c){c.fim=Math.ceil(en(1.2,5));c.F=en(.85,1.15);fase=0},
     anda(c,h,q){r.st='belisca';r.falso='onda';const a=fase;fase+=h/lim(q.ondaT,1,20);const s=Math.sin((fase%1)*Math.PI);r.puxa=lim(2.6*q.onda*c.F,0,2.4)*s*s*s;if((a%1)<.5&&(fase%1)>=.5)emite('onda',.1,0,r.puxa/2.4);return fase>=c.fim}}};
-  function comeca(k,f){cena={k,f:f||null,t:0,i:0,abre:1e9,fecha:1e9,dir:mais(),x:f&&f.e.auto?lim(.34+.5*Math.pow(f.kg/3,.3),.34,1):1};CENA[k].ini(cena);if(f){f.d=.25;cena.metal=METAL[Q.isca]&&mh>.2;cena.mt=0;if(Q.anzol||Q.facil)cena.mais=.9}}
+  function comeca(k,f){cena={k,f:f||null,t:0,i:0,abre:1e9,fecha:1e9,dir:mais(),x:f?miudo(f):1};CENA[k].ini(cena);if(f){f.d=.25;cena.metal=METAL[Q.isca]&&mh>.2;cena.mt=0;if(Q.anzol||Q.facil)cena.mais=.9}}
   // a mão que recolhe prende sozinha: no metal, na hora; no anzol circular, depois de um instante de força crescente e só se for devagar
   function sozinho(c,h){if(!c.f||c.t<c.abre+c.f.e.janela[0])return;const circ=Q.anzol,bom=circ?Q.rec>.08&&Q.rec<1.5||c.F>8&&c.k!='robalo':c.metal&&Q.rec>.25;c.mt=bom?c.mt+h:Math.max(0,c.mt-h);
    if(c.mt>(circ?.42:.2)){const[a,b]=c.f.e.boca,o=julga(c,a+(b-a)*.45);o.firme*=circ?(c.f.e.cena=='belisca'?.72:1):.82;o.motivo=circ?'circular':'mao';r.fisgou=o}}
@@ -169,10 +182,10 @@ const MORDIDA=(()=>{
    Q.fundo=lim(q.fundo||5,.1,2e3);Q.prof=lim(q.prof,0,Q.fundo);Q.vy=lim(+q.vy||0,-6,6);Q.vh=lim(Math.abs(q.vh),0,8);Q.barulho=lim(q.barulho,0,1);Q.rec=lim(q.rec,0,8);Q.folga=lim(q.folga,0,99);Q.longe=lim(q.longe,0,999);Q.anzol=q.anzol===1&&!METAL[q.isca]?1:0;Q.facil=q.facil?1:0;Q.isca=q.isca;Q.quieta=lim(q.quieta||0,0,1);Q.vis=lim(q.vis,0,1);Q.mare=lim(q.mare,0,1);Q.luz=lim(q.luz,0,1);
    o.mangue=lim(l.mangue,0,1);o.pedra=lim(l.pedra,0,1);o.canal=lim(l.canal,0,1);Q.onda=lim(q.onda,0,8);Q.ondaT=lim(q.ondaT,1,20);Q.apetite=q.apetite>=0?lim(q.apetite,0,3):1;Q.enrosca=lim(q.enrosca||0,0,1);Q.limpo=q.limpo?1:0;if(Q.limpo)isca=1;
    dentro=true;r.sinal=fila.length?fila.shift():null;r.roubou=!!rouba;rouba=0;r.st='nada';r.falso=null;r.peso=0;r.puxa=0;r.vem=0;r.fisgou=null;r.lado*=1-h*8;
-   mede(h,Q);if(tarde>0)tarde-=h;acc+=h;if(acc>=.05){nota(acc,Q);mente(acc,Q);acc=0}
+   mede(h,Q);if(tarde>0)tarde-=h;descansa-=h;acc+=h;if(acc>=.05){nota(acc,Q);mente(acc,Q);acc=0}
    if(cena){cena.t+=h;const c=cena,fim=CENA[c.k].anda(c,h,Q);resto=Math.max(resto,r.puxa);if(fim)acaba();else if(c.t>=c.fecha+(c.mais&&c.abre<1e8?c.mais:0))cospe();else sozinho(c,h)}
    else if(ronda>.35)r.st='ronda';
-   if(!cena){if(resto>.004){resto*=Math.exp(-h*22);r.puxa=resto}}else resto=r.puxa;                               // a linha não perde a força de um passo para o outro
+   if(!cena){if(resto>.004){resto*=Math.exp(-h*22);r.puxa=resto}if(fo)encosta(h)}else{resto=r.puxa;fo=null}                               // a linha não perde a força de um passo para o outro
    prox-=h;if(prox<=0)acaso(Q);dentro=false;return r}
   const diz=(ok,motivo,f,firme,rasgo)=>({ok,motivo,firme:firme||0,rasgo:rasgo||0,sp:f?f.sp:null,kg:f?f.kg:0,fuga:f?f.fuga:null});
   // folga: atraso da rede em segundos (G.folga, celular). Quem puxou na hora certa não perde o peixe por causa da rede
@@ -198,16 +211,16 @@ const MORDIDA=(()=>{
    if(cena&&cena.f&&cena.t<cena.abre&&x*cena.f.e.ouvido>.42){const f=cena.f;acaba();foge(f,.8)}else if(pior&&pk>.3)foge(pior,lim(pk*1.2,.3,1))}
   // o que estava preso no fundo largou a isca, de tanto puxar
   const larga=()=>{if(cena&&cena.k=='galho')acaba();r.falso=null;r.puxa=resto=0};
-  const zera=()=>{cena=null;ult=null;tarde=0;calma=en(.5,2.5);fila=[];prox=en(2,7);resto=0;ronda=0;rouba=0;my=mh=mv=mr=quieta=ritmo=sobe=sobeT=sobeV=0;desde=9;for(const k in N)N[k]=0;r.st='nada';r.puxa=r.lado=r.peso=0;r.sinal=r.falso=null;r.roubou=false};
+  const zera=()=>{cena=fo=null;descansa=0;ult=null;tarde=0;calma=en(.5,2.5);fila=[];prox=en(2,7);resto=0;ronda=0;rouba=0;my=mh=mv=mr=quieta=ritmo=sobe=sobeT=sobeV=0;desde=9;for(const k in N)N[k]=0;r.st='nada';r.puxa=r.lado=r.peso=0;r.sinal=r.falso=null;r.roubou=false};
   // junto: a espécie do cardume que veio atrás do último peixe. Ela disputa a isca assim que cai
   function caiu(o){const F=lim(o&&o.forca,0,1),raso=1-.4*sv(2,8,o&&o.prof);zera();isca=1;
-   for(const f of P){f.d=en(1.2,8);f.a=rnd()*PI2;f.g*=.3;f.vem=0;f.ja=!!(o&&o.junto)&&f.sp===o.junto;if(f.ja)f.d=en(.8,2.4)}susto(F*.75*raso);pressao=lim(pressao+.05+.07*F,0,1)}     // isca nova em outro lugar: cada peixe está a uma distância dela
+   for(const f of P){f.d=en(1.2,8);f.a=rnd()*PI2;f.g*=.3;f.vem=0;f.fn=0;f.ja=!!(o&&o.junto)&&f.sp===o.junto;if(f.ja)f.d=en(.8,2.4)}susto(F*.75*raso);pressao=lim(pressao+.05+.07*F,0,1)}     // isca nova em outro lugar: cada peixe está a uma distância dela
   // y: a altura (0 em cima, 1 no fundo) em que ele anda agora, se já se sabe; sem ela vale a de costume da espécie
   // peixe que já estava aqui (mesma espécie e peso) continua com o medo que tinha. Lugar todo novo não sabe de nada
   function povoa(lista){const V=P;P=(Array.isArray(lista)?lista:[]).filter(x=>x).slice(0,8).map(x=>{const e=perfil(x.sp,x.env)||ESP.corvina,tipo=ESP[x.sp]?x.sp:'corvina',kg=e.auto?lim(x.kg,.003,3e3):lim(x.kg,.05,200),i=V.findIndex(v=>v.sp===x.sp&&v.kg===kg);
     if(i>=0){const v=V.splice(i,1)[0];v.fuga=x.fuga===undefined?null:x.fuga;if(x.apr!==undefined)v.apr=x.apr;return v}
-    return{sp:x.sp,tipo,e,kg,y:x.y,fuga:x.fuga===undefined?null:x.fuga,apr:x.apr,d:en(2,7),a:rnd()*PI2,g:0,m:0,vem:0,vai:0,lar:en(3,8),fome:en(-.15,.15),jeito:en(.85,1.15)}});
+    return{sp:x.sp,tipo,e,kg,y:x.y,fuga:x.fuga===undefined?null:x.fuga,apr:x.apr,d:en(2,7),a:rnd()*PI2,g:0,m:0,vem:0,vai:0,fn:0,lar:en(3,8),fome:en(-.15,.15),jeito:en(.85,1.15)}});
    if(cena&&cena.f&&!P.includes(cena.f))acaba();if(ult&&!P.includes(ult.f)){ult=null;tarde=0}if(P.length&&P.every(f=>!f.v))pressao=0;for(const f of P)f.v=1}
   return{caiu,povoa,passo,fisga,susto,larga,get isca(){return isca},get notas(){return N},get peixes(){return P},get certa(){return cena&&cena.f?(cena.f.e.boca[0]+cena.f.e.boca[1])/2:0}}}
- nasce.ESP=ESP;return nasce})();
+ nasce.ESP=ESP;nasce.FOCINHO=FOCINHO;return nasce})();
 if(typeof module!='undefined')module.exports=MORDIDA;
