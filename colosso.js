@@ -32,7 +32,7 @@ const COLOSSO=(()=>{
  // a borda, ou o corrimão, está na frente de um ponto? Eixos do barco
  const tapado=(e,p)=>{const b=B_(),g=GRADE[porte(S.boat)],d=g?g.d:0,em=k=>[0,1,2].map(i=>mi(e[i],p[i],k)),fo=k=>{const q=em(k);return Math.abs(q[0])-hbf(b,q[2])+d};let a=0,c=1;if(fo(1)<0)return 1;for(let i=1;i<=30;i++)if(fo(i/30)>0){c=i/30;break}else a=i/30;for(let i=0;i<8;i++){const m=(a+c)/2;fo(m)>0?c=m:a=m}const q=em(c),h=q[1]-shf(b,q[2]);if(h<.04)return 1;if(!g||q[2]<g.z-.05||h>g.h[g.h.length-1]+.05)return 0;const w=(q[2]-g.z)/g.a;return g.h.some(v=>Math.abs(h-v)<.05)||Math.abs(w-Math.round(w))*g.a<.06?1:0};
  // onde o olho espia: o mais perto do olhar e do casco em que nem a borda nem o corrimão passa na frente dele, com a testa inteira do lado de fora. r é a distância da pessoa
- const mirante=(o,fo)=>{const e=olhos(),m=M_(),y=m.esc*.28,w=m.olho*.42;let b=null,k=9;const de=posto(o,fo,.3);for(let i=0;i<=16;i++){const a=de.a+(i+1>>1)*(i&1?1:-1)*.07;if(grande()&&Math.abs(vira(a-o.l*PI/2))>1.2)continue;const s=Math.sin(a),c=Math.cos(a);if(s*o.l<.3)continue;let r0=0;for(let r=.6;r<16;r+=.2){const x=e[0]+s*r,z=e[2]+c*r;if([-1.5,0,1.5].some(q=>doCasco(x+c*q*m.esc,z-s*q*m.esc)<(q?.4:fo)))continue;r0=r0||r;if(r-r0>4)break;let t=0;for(const[u,v]of[[0,0],[0,w],[0,-w],[w,0],[-w,0]])t+=tapado(e,[x+c*u,y+v,z-s*u]);const n=Math.abs(a-de.a)*1.3+(r-r0)*.14+t*.35;if(n<k){k=n;b={x,z,a,r}}}}return b||de};
+ const mirante=(o,fo)=>{const e=olhos(),m=M_(),y=m.esc*.28,w=m.olho*.42;let b=null,k=9;const de=posto(o,fo,.3);for(let i=0;i<=16;i++){const a=de.a+(i+1>>1)*(i&1?1:-1)*.07;if(grande()&&Math.abs(vira(a-o.l*PI/2))>1.2)continue;const s=Math.sin(a),c=Math.cos(a);if(s*o.l<.3)continue;let r0=0;for(let r=.6;r<16;r+=.2){const x=e[0]+s*r,z=e[2]+c*r;if([-1.5,0,1.5].some(q=>doCasco(x+c*q*m.esc,z-s*q*m.esc)<(q?.4:fo)))continue;r0=r0||r;if(r-r0>4)break;let t=0;for(const[u,v]of[[0,0],[0,w],[0,-w],[w,0],[-w,0]])t+=tapado(e,[x+c*u,y+v,z-s*u]);const n=Math.abs(a-de.a)*1.3+(r-r0)*.14+t*.35+(grande()?r*.12:0)/* da borda alta ele já fica longe: melhor um pouco de lado que miúdo */;if(n<k){k=n;b={x,z,a,r}}}}return b||de};
  // onde o braço passa a borda: perto do rumo do olhar, e nunca colado em quem está a bordo
  const naBorda=o=>{const e=olhos(),b=B_(),a=vira(FP.look.y+.12),s=Math.cos(a)<-.35&&e[2]-1.25>b.za+.5?-1:1,k=Math.abs(Math.tan(a)),d=cl(Math.abs(o.l*b.b-e[0])/Math.max(k,.2),1.15,2);return cl(e[2]+s*d,b.za+.5,b.zf*.62)};
  // rumo aberto: água para a pedra e para o vulto. O mais perto do que se pediu
@@ -77,7 +77,7 @@ const COLOSSO=(()=>{
   [60.4,o=>{if(!o.bl)o.cardume={x:OFF.x,z:OFF.z,p:300,r:16,q:1}}],
   [62.5,o=>{if(o.bl)return;for(const t of[0,.42])depois(t,()=>{if(o.vai){BI.toc(.7*alto(),1.1+t);treme('u')}})}],
   [64,o=>vivo(o.n)&&o.n.desce({vel:M_().pedra.alto/21})],
-  [68,o=>{const s=Math.sin(FP.look.y);if(Math.abs(s)>.12)o.l=Math.sign(s)}],
+  [66,o=>{const s=Math.sin(FP.look.y);if(Math.abs(s)>.12)o.l=Math.sign(s)}],
   // ---- o segundo reflexo: o do lampião treme, este não. Perto, e à esquerda do olhar
   [74,o=>{if(o.bl)return;doVidro(o);let p;if(BORDO.dentro){const e=olhos(),a=FP.st.yaw+janelaDe(o).a*o.l,d=e[1]*2.9;p={x:FP.campo.olho[0]+Math.sin(a)*d,z:FP.campo.olho[2]+Math.cos(a)*d}}else{const q=mirante(o,M_().reflexo),k=(q.r+.9)/q.r,e=olhos();o.rp=rel(q.x,q.z);p=rel(mi(e[0],q.x,k),mi(e[2],q.z,k))/* nasce quase um metro mais longe, e vem */}o.re=p;o.rz=Math.atan2(p.x,p.z);o.r=COLOSSO3D.nasce({lado:o.l}).tona({...p,brilho:.5,palpebra:.44}).olha('voce',{atraso:.9})}],
   // uma fresta; fecha; e então abre inteiro, uma vez só, com a pupila fina e a íris à mostra. Vem um pouco para perto enquanto olha
@@ -97,6 +97,8 @@ const COLOSSO=(()=>{
   // ---- a primeira queda. É o barco que sobe; depois a água vai embora
   [133.5,o=>{corta(o);ferro(o);treme('U');o.peso=1;const q=o.bl?null:posto(o,M_().boca,.3);if(vivo(o.n))o.n.lado=o.l;if(q)o.bo=q;if(BORDO.dentro)o.bo={x:o.l*(hbf(B_(),olhos()[2]+.6)+M_().boca),z:olhos()[2]+.6};const f=M_().cava.funda;
     o.qd=FP.queda({n:1,lado:o.l,cava:f,fundo:22,enche:8,cor:'#07090d',avisa:x=>{if(!o.vai)return;if(x=='cai'){o.peso=0;treme('z');COLOSSO3D.quieto(0,.6)}else if(x=='bate'){treme('Q');SND.dentroDele(1);o.gira=1}else if(x=='enche'){treme('O')}else if(x=='fim'){o.gira=0;SND.dentroDele(0)}}})}],
+  // ---- a luz de dentro do barco engasga e morre enquanto a parede sobe. Só volta no fim
+  [137,o=>FP.cabine(0,{t:3.4,falha:1})],
   [137.6,o=>{if(!vivo(o.n))return;const f=(1-(o.qd?o.qd.f:1))*M_().cava.funda;o.n.funil({t:2.8,dobra:.3});if(f>.2)depois(2.8,()=>o.vai&&vivo(o.n)&&o.n.funil({ergue:f,t:6}))}],
   // ---- a boca, ao lado do casco, onde a pessoa já olhava
   [141,o=>{if(!vivo(o.n)||o.bl)return;o.n.boca({x:o.bo.x,z:o.bo.z});const p=naBoca(o);no(p[0]+OFF.x,p[2]+OFF.z,()=>{SOM.escorre(.8*alto());LEGENDA.diz('água escorrendo para dentro',p[0],p[2],8)});FP.EFE.mexe=[p[0]+OFF.x,p[2]+OFF.z,2.4,.8]}],
@@ -144,7 +146,7 @@ const COLOSSO=(()=>{
   // a cor volta devagar, com um resto de névoa no horizonte, que é o último a sair
   [230.6,o=>{FP.noite(0,{t:15});FP.nevoa({k:.62,alto:.27,luz:.45,t:7})}],[231.6,o=>vivo(o.r)&&o.r.desce({vel:.5})],
   [233,o=>{if(o.final=='apertou')FP.prende(0,{t:3})}],
-  [234,o=>SND.some({ar:0})],[234.4,o=>{if(vivo(o.r))o.r.tira();o.r=null}],[238,o=>{FP.nevoa(null,{t:10})}]];
+  [233.8,o=>FP.cabine(1,{t:2.4,falha:1})],[234,o=>SND.some({ar:0})],[234.4,o=>{if(vivo(o.r))o.r.tira();o.r=null}],[238,o=>{FP.nevoa(null,{t:10})}]];
  // onde ele está agora, encostado no barco (mundo)
  const dele=o=>{const p=rel(o.ex,o.ez);return[p.x+OFF.x,p.z+OFF.z]};
  // a âncora do bote sobe antes da queda
@@ -232,9 +234,9 @@ const COLOSSO=(()=>{
   // nenhum braço nasce à vista. Quem não vira a cabeça vê os últimos subirem da água
   if(o.R&&T>114&&T<127&&T-o.tr>1.1){let k=-1;o.R.forEach((r,i)=>{if(!r.f&&fora(o,i)>1.15&&(k<0||fora(o,i)<fora(o,k)))k=i});if(k>=0&&T<125.4){const p=nasceR(o,k,{ja:1});no(p[0],p[1],()=>BI.pingo(.5))}else if(T>120.4){k=o.R.findIndex(r=>!r.f);if(k>=0){nasceR(o,k,{t:5});o.tr=T-.6}}}
   // no barco alto o reflexo e a boca só se veem da borda: a pessoa vai até lá com calma, como na briga, e fica até ele ir embora. No leme, só quando a água some
-  // do navio também se vai ver o cachalote, na borda do outro lado, e se volta
-  const la=T>70&&T<233?o.l:T>19&&T<40&&porte(S.boat)>3?o.cl||0:0;
-  if(la&&grande()&&!o.bl&&!BORDO.dentro&&(T>132||!NAV.remo)&&!/^(fight|haul)$/.test(G.st)){const e=BORDO.olho(B_()),deb=porte(S.boat)>3&&T>70&&T<89?.42:0/* no navio ela se debruça no corrimão para ver o olho por cima dele, e não entre os paus */,x=la*(hbf(B_(),e[2])*.86-.12+deb)-e[0];o.bx+=(x-o.bx)*Math.min(1,dt*(T<132?.7:T<137?1:2));PESCA.Q.x=o.bx;PESCA.Q.z=porte(S.boat)>3?(.5-((e[2]+2)/1.05)%1)*1.05*Math.min(1,o.bx/(x||1)):0/* entre dois paus da grade do navio (boatMesh) */;beira=1}else if(!la&&T>40){o.bx=0;meio(dt)}
+  // também se vai ver o cachalote, na borda do lado em que ele passa, e se volta: de trás da amurada só se via o lombo
+  const la=T>66&&T<233?o.l:T>18&&T<40&&grande()?o.cl||0:0;
+  if(la&&grande()&&!o.bl&&!BORDO.dentro&&(T>132||!NAV.remo)&&!/^(fight|haul)$/.test(G.st)){const e=BORDO.olho(B_()),deb=porte(S.boat)>3&&T<89?.42:0/* no navio ela se debruça no corrimão para ver o cachalote e o olho por cima dele, e não entre os paus. Sai cedo, porque o lugar do olho se escolhe de onde ela vai estar (mirante) */,x=la*(hbf(B_(),e[2])*.86-.12+deb)-e[0];o.bx+=(x-o.bx)*Math.min(1,dt*(T<132?.7:T<137?1:2));PESCA.Q.x=o.bx;PESCA.Q.z=porte(S.boat)>3?(.5-((e[2]+2)/1.05)%1)*1.05*Math.min(1,o.bx/(x||1)):0/* entre dois paus da grade do navio (boatMesh) */;beira=1}else if(!la&&T>40){o.bx=0;meio(dt)}
   // o vidro seca sozinho antes de haver o que ver. No fim, o fôlego dele embaça por fora a janela em que está
   if(BORDO.dentro&&!o.bl){if(T>60&&T<200.4)BORDO.vidro(-dt*.14);else if(T>200.9&&T<205&&vivo(o.n))BORDO.vidro(dt*.3,o.jx)}
   // o que ela faz
@@ -250,9 +252,9 @@ const COLOSSO=(()=>{
  // rumo (eixos do barco) da reta que sai de u,v e deixa o casco inteiro a m metros, com ele à direita (l 1) ou à esquerda (-1)
  const rente=(u,v,l,m)=>{const B=B_(),a0=Math.atan2(-u,(B.za+B.zf)/2-v);let th=-9;for(let i=0;i<=16;i++){const z=mi(B.za,B.zf,i/16);for(const s of[-1,1]){const x=s*hbf(B,z)-u,w=z-v;th=Math.max(th,vira(Math.atan2(x,w)-a0)*l+Math.asin(Math.min(1,m/Math.hypot(x,w))))}}return a0+l*th};
  function nada_(o,dt,T){const b=o.ca;if(!vivo(b)){o.ca=null;return}if(T>50){b.tira();o.ca=null;return}if(o.bl){if(T>36&&o.ro!=9){o.ro=9;b.nada(b.E[3],1.4,9)}return}
-  const B=B_(),c=b.c,x=b.E[0]-OFF.x,z=b.E[2]-OFF.z,h=FP.st.yaw,s=Math.sin(h),k=Math.cos(h),u=x*k-z*s,v=x*s+z*k,w=o.cw||(o.cw=Math.max(...b.wn)),m=w+(B.b>3?2.2:1.75)+B.b*.25,e=olhos(),pe=a=>{const D=(e[0]-u)*Math.sin(a)+(e[2]-v)*Math.cos(a);return[u+Math.sin(a)*D,v+Math.cos(a)*D,D]};
+  const B=B_(),c=b.c,x=b.E[0]-OFF.x,z=b.E[2]-OFF.z,h=FP.st.yaw,s=Math.sin(h),k=Math.cos(h),u=x*k-z*s,v=x*s+z*k,w=o.cw||(o.cw=Math.max(...b.wn)),m=w+(B.b>3?3.7:1.75)/* na borda alta, mais longe: rente, a amurada tapava metade dele */+B.b*.25,e=olhos(),pe=a=>{const D=(e[0]-u)*Math.sin(a)+(e[2]-v)*Math.cos(a);return[u+Math.sin(a)*D,v+Math.cos(a)*D,D]};
   if(o.ro==1){b.preso=1;if(!o.rl){const L=[-1,1].map(l=>{const a=rente(u,v,l,m),p=pe(a);return{l,c:Math.hypot(p[0]-e[0],p[1]-e[2])+5*Math.abs(vira(Math.atan2(p[0]-e[0],p[1]-e[2])-FP.look.y)),x:p[0]}}).sort((a,b)=>a.c-b.c);o.rl=L[0].l;o.cl=Math.sign(L[0].x)}
-   if(o.ra===undefined||Math.hypot(u,v)>B.zf+b.L*.6+4)o.ra=rente(u,v,o.rl,m)+h;c.rumo=o.ra;const D=pe(o.ra-h)[2];c.vel=D<7?1.5:2.9;if(D<1.4||T>33){o.ro=3;b.faz('fica',{x:b.E[0]+Math.sin(b.E[3])*1.2,z:b.E[2]+Math.cos(b.E[3])*1.2,h:b.E[3],t:60,funda:.75});o.tq=T+1}}
+   if(o.ra===undefined||Math.hypot(u,v)>B.zf+b.L*.6+4)o.ra=rente(u,v,o.rl,m)+h;c.rumo=o.ra;const D=pe(o.ra-h)[2];c.vel=D<7?1.5:2.9;if(D<(B.b>3?5:grande()?3.6:1.4)/* no barco grande a cabeça para na frente de quem olha, e não já para trás */||T>33){o.ro=3;b.faz('fica',{x:b.E[0]+Math.sin(b.E[3])*1.2,z:b.E[2]+Math.cos(b.E[3])*1.2,h:b.E[3],t:60,funda:.75});o.tq=T+1}}
   else if(o.ro==3){b.quer=0;if(T>o.tq&&!o.toc){o.toc=1;const q=Math.hypot(e[0]-u,e[2]-v)||1,f=FP.barco.m*.8*Math.min(1,9/q),X=(e[0]-u)/q,Z=(e[2]-v)/q;GRANDES.leva([-Math.sign(X)*B.b*.7,0,cl(v,B.za*.5,B.zf*.5)],(X*k+Z*s)*f,0,(Z*k-X*s)*f,1.1);SND.oco(.35*alto(),.2);treme('u')}
    // afunda na hora dele, ou antes, se alguém levar o barco para cima dele
    let g=9;for(let i=0;i<9;i+=2){const X=b.nx[i*3]-OFF.x,Z=b.nx[i*3+2]-OFF.z;g=Math.min(g,doCasco(X*k-Z*s,X*s+Z*k)-b.wn[i])}if(g<.6)o.foge=1;if(T>36||o.foge)c.dy-=dt*(o.foge?1.1:Math.min(.62,(T-36)*.2))}}
@@ -265,7 +267,7 @@ const COLOSSO=(()=>{
 
  // tudo que foi ligado se desliga aqui: a cena acabou, a pessoa viajou, trocou de barco, voltou ao porto
  function fim(o){o.vai=0;const fica=fpOn()&&S.boat==o.bt&&S===o.s;if(o.T>212&&!o.final)o.final=o.deu?'comeu':o.brigou?'apertou':'olhou';if(o.T>212)conta(o);FLOATS.t=Math.max(FLOATS.t,45);/* nenhum baú boiando logo depois */if(o.qd&&o.qd.vivo)fica?o.qd.corta():o.qd.tira();
-  for(const n of[o.n,o.r])if(n)n.tira();if(o.d)o.d.tira();for(const b of o.b||[])b.tira&&b.tira();COLOSSO3D.quieto(0,.01);FP.apaga();BORDO.assusta(0);document.body.classList.remove('recua');SND.cala=0;FP.EFE.bio=0;K.fora.k=0;K.fora.m=0;
+  for(const n of[o.n,o.r])if(n)n.tira();if(o.d)o.d.tira();for(const b of o.b||[])b.tira&&b.tira();COLOSSO3D.quieto(0,.01);FP.apaga();FP.cabine(1);BORDO.assusta(0);document.body.classList.remove('recua');SND.cala=0;FP.EFE.bio=0;K.fora.k=0;K.fora.m=0;
   if(CLIMA.forca.V===o.vx){if(o.v0===undefined)delete CLIMA.forca.V;else CLIMA.forca.V=o.v0}if(o.l_&&G.lento===o.l_)G.lento=o.l0;
   if(o.s===S&&o.ferro&&FB().remo&&!NAV.anc)NAV.ancora();o.cardume=o.pe=null;if(cur==o)cur=null;if(beira&&!fica){PESCA.Q.x=PESCA.Q.z=0;beira=0}hist={final:o.final,brigou:o.brigou,deu:o.deu,T:o.T}}
 

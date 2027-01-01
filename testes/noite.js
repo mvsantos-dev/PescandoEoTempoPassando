@@ -15,6 +15,12 @@ const ok=(n,c,d='')=>{if(!c)ruim++;console.log((c?'  ok   ':'FALHOU ')+n+(d?': '
  {NOITE.lampiao({k:.3,dx:.2});anda(1);const a=NOITE.lamp.k;anda(6);ok('lampião enfraquece e volta sozinho',a<.35&&NOITE.lamp.k==1&&NOITE.lamp.x==0,'no meio '+a.toFixed(2))}
  NOITE.noite(0,{t:3});anda(3.2);ok('desliga em 3 s, sem resto',igual()&&EFE.breu==0&&EFE.nev.k==0&&!NOITE.bancos.length);
  NOITE.noite(1,{t:1});NOITE.clarao({});NOITE.prende(1,{t:1});EFE.mexe=[1,1,1,1];EFE.bio=.12;anda(1.5);NOITE.apaga();ok('FP.apaga: tudo a zero na hora',igual()&&EFE.breu==0&&EFE.bio==0&&EFE.mexe===null&&NOITE.preso==0&&NOITE.raio.k==0);
+ // a luz da cabine: engasga, morre e volta; nunca mais de três piscadas num segundo
+ {const roda=(k,t,q)=>{NOITE.cabine(k,{t,falha:1});const L=[];for(let i=0;i<60*(t+.1);i++){NOITE.quadro(1/60);L.push(NOITE.janela)}return L},pisca=L=>{const q=[];let c=0,hi=L[0],lo=L[0];/* um clarão é subir mais de um décimo depois de cair */for(let i=1;i<L.length;i++){if(!c){hi=Math.max(hi,L[i]);if(L[i]<hi-.1){c=1;lo=L[i]}}else{lo=Math.min(lo,L[i]);if(L[i]>lo+.1){c=0;hi=L[i];q.push(i/60)}}}let m=0;for(const a of q)m=Math.max(m,q.filter(b=>b>=a&&b<a+1).length);return[q.length,m]};
+  const M=roda(0,3.4),a=pisca(M),fim=M[M.length-1],V=roda(1,2.4),b=pisca(V);ok('cabine: a luz engasga, morre e volta, no máximo três piscadas por segundo',fim==0&&a[0]>1&&a[1]<4&&b[1]<4&&NOITE.janela==1&&igual(),a[0]+' ao morrer, '+b[0]+' ao voltar, pior segundo '+Math.max(a[1],b[1]));
+  Object.assign(S_(),{clarao:.1});const C=roda(0,3.4);ok('cabine: quem se incomoda com clarão só vê a luz cair',pisca(C)[0]==0&&C[C.length-1]==0);Object.assign(S_(),{clarao:1});NOITE.cabine(.3);NOITE.apaga();ok('cabine: FP.apaga acende de novo na hora',NOITE.janela==1&&igual())}
+ // no relâmpago, a faixa rente ao mar sai na tela da cor da névoa, e não branca
+ {g.NEVOA={fitas:[],fita(o){this.fitas.push(o);return o},tira(o){this.fitas=this.fitas.filter(x=>x!=o)}};NOITE.noite(1,{t:.1});anda(.3);NOITE.clarao({n:1});let pior=0,r=0;for(let i=0;i<70;i++){NOITE.quadro(1/60);const U=U0();NOITE.pinta(U,sky);const f=NOITE.bancos[2];f.c.forEach((v,j)=>{const t=v*(.98*.86*U.lit[j]+.004),n=EFE.nev.c[j];if(t/n>pior){pior=t/n;r=NOITE.raio.k}})}ok('relâmpago: faixa nunca mais clara que a névoa',pior<1.03,'pior '+pior.toFixed(2)+' da cor dela');NOITE.apaga();delete g.NEVOA}
  function S_(){return g.S}for(const k of['FP','OFF','S','G','sky'])delete g[k]}
 if(process.argv[2]=='0')process.exit(ruim?1:0);
 // ---------- Com mar ----------

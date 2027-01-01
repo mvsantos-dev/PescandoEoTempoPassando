@@ -40,22 +40,26 @@ Metros. Moram em `MED`, no `colosso3d.js`, e só se leem por `COLOSSO3D.med(barc
 | olho ao lado: distância da borda / altura | 1,2 / 1,05 | 1,2 / 1,55 | 1,4 / 2,2 | 1,6 / 3 | 2,2 / 6 |
 | maior onda com que a cena corre | 0,2 | 0,5 | 0,7 | 1,1 | 1,6 |
 
-Nos barcos de borda alta a pessoa é levada devagar até a borda aos 70 s, fica lá para ver o reflexo e a boca, e volta sozinha aos 233 s. No leme ou com peixe na linha, só vai quando a água some. No navio ela para entre dois paus da grade, e antes disso, dos 19 aos 40 s, vai à borda ver o cachalote. É a mesma caminhada que a pesca já faz quando o peixe está embaixo do casco. Dos 70 aos 89 s, no navio, ela ainda se debruça 42 cm por cima do corrimão, para ver o primeiro olho por cima dele.
+Nos barcos de borda alta a pessoa vai duas vezes até a borda, devagar: dos 18 aos 40 s, para ver o cachalote, e a partir dos 66 s, para ver o reflexo e a boca; volta sozinha aos 233 s. No leme ou com peixe na linha, só vai quando a água some. É a mesma caminhada que a pesca já faz quando o peixe está embaixo do casco. No navio ela para entre dois paus da grade e, até os 89 s, ainda se debruça 42 cm por cima do corrimão: assim o cachalote e o primeiro olho aparecem inteiros por cima dele, e não entre os paus. Ela sai cedo de propósito: o lugar do olho se escolhe de onde ela está aos 74 s.
 
 **A roda** (`VOLTA`, no `colosso3d.js`) diz, por barco, o rumo de cada braço a partir da proa e quanto ele fica mais perto ou mais longe que o raio da tabela. Os braços do lado de lá ficam mais colados na traineira e no navio, e nenhum entra no casco: a menor folga é 32 cm, e `testes/colosso.js` confere. O vão sem teia do navio fica onde a casa tapa.
 
-**O jeito de cada braço** (`JEITO`): oito formas, uma por braço, com seis números cada (quanto a ponta enrola, para que lado torce, grossura, altura, torção devagar e quanto obedece à dobra pedida). Um gancho, um quase reto, um enrolado, um baixo, um que se torce, outro baixo de gancho fechado, um que vira para fora e um enrolado pela metade. As ventosas têm anel escuro e tamanho, tom e borda sorteados uma a uma.
+**O jeito de cada braço** (`JEITO`): oito formas, uma por braço, com nove números cada: quanto a ponta enrola quando está mais aberta, para que lado torce, grossura, altura, torção devagar, quanto obedece à dobra pedida, quanto enrola a mais quando se fecha, em quantos segundos abre e fecha, e em que plano a volta se vê. Nenhum número de tempo se repete, e por isso cada ponta fecha na sua hora: de 12 a 19 s para abrir e fechar no bote, e mais devagar quanto maior o braço. A ponta mais rápida anda um terço da altura do braço por segundo. De todo esticada ela nunca fica: lisa e em pé, virava um chifre. De lado é que se vê a volta, então quase todas ficam de lado para o barco e para a mesma mão; duas vizinhas viradas uma para a outra pareciam um par de chifres. A ponta acaba com 2 cm no bote. No aviso de silêncio (`quieto`) elas param no meio do movimento. As ventosas têm anel escuro e tamanho, tom e borda sorteados uma a uma; de lado o copo escurece, senão virava uma lasca clara solta embaixo do braço.
+
+**A água no pé** de cada braço é uma marca do mar (`SIN.PE`, `sinais.js`), uma por braço, que o acompanha: lambe a pele um palmo acima da linha d'água, em fios e pontos, e sai em marolas fracas. Dentro do buraco, onde não chega céu, ela se apaga.
+
+**A pele de perto** tem caroços de dois ou três pontos com a beira torta (`caroco`), um pouco mais claros em cima e mais escuros embaixo do que a pele em volta. Um ponto só, claro com o vizinho preto, parecia defeito da imagem.
 
 ## Segundo a segundo
 
-O lado dele é o lado para onde a pessoa olha; se ela olha para a proa ou a popa, o lado da Lua. Nos três barcos pequenos ele se decide de novo a cada coisa que aparece (reflexo, boca, olho), porque a pessoa pode ter se virado; na traineira e no navio vale o dos 68 s, quando ela vai à borda. O relógio espera a pessoa olhar em três lugares (76, 181 e 195), até 5 s cada. Aos 184 ele para por 3,7 s sem esperar ninguém (`PARA`), com o vulto na frente da névoa. Com peixe na linha, ele espera até 75 s antes de o barco parar.
+O lado dele é o lado para onde a pessoa olha; se ela olha para a proa ou a popa, o lado da Lua. Nos três barcos pequenos ele se decide de novo a cada coisa que aparece (reflexo, boca, olho), porque a pessoa pode ter se virado; na traineira e no navio vale o dos 66 s, quando ela vai à borda. O relógio espera a pessoa olhar em três lugares (76, 181 e 195), até 5 s cada. Aos 184 ele para por 3,7 s sem esperar ninguém (`PARA`), com o vulto na frente da névoa. Com peixe na linha, ele espera até 75 s antes de o barco parar.
 
 Tudo o que se tem de ver nasce um pouco à esquerda do olhar, no ponto mais perto em que cabe sem tocar o casco (`posto`): à direita fica a vara. Só os braços de pé nascem fora da vista.
 
 **Noite boa, 0 a 50**
 - 0: um fio de névoa se junta no rumo da Lua (`FP.fio`). Aos 3,6 a pedra nasce atrás dele, já do tamanho certo, e dos 5 aos 12 o fio vai embora de lado: quando se vê a pedra, ela já estava lá. Quem não está olhando para lá não precisa de fio.
 - 2 a 12: névoa baixa com a Lua atrás, e a pedra pequena na frente dela. As estrelas somem. Em Lua nova a névoa fica com metade da luz.
-- 12 a 40: um cachalote, quieto, vem reto do rumo da pedra, passa raspando o casco por fora e para. A onda dele encosta no barco. Aos 36 ele afunda reto. Ele nunca vira ao lado do barco: a cauda entraria no costado.
+- 12 a 40: um cachalote, quieto, vem reto do rumo da pedra, passa raspando o casco por fora e para na frente de quem olha. No navio passa 1,5 m mais longe, para a amurada não tapar o corpo. A onda dele encosta no barco. Aos 36 ele afunda reto. Ele nunca vira ao lado do barco: a cauda entraria no costado.
 - 40 a 50: os sons do mundo saem um por vez: vento, marola, água no casco, madeira. Ficam a chama do lampião e um pingo da vara a cada 7 s.
 
 **O que não mexe, 50 a 91**
@@ -72,12 +76,13 @@ Tudo o que se tem de ver nasce um pouco à esquerda do olhar, no ponto mais pert
 - 113: quem ajuda a bordo para o que fazia, recua, agacha e olha para cima, para o braço mais perto (`BORDO.assusta`). Fica assim até os 172, e outra vez dos 182 aos 217. Depois se levanta e volta ao que fazia.
 - 127: a roda fecha. 131: tudo para. 133: o barco sobe sem onda.
 - 138: a água vai embora e o barco cai (2,4 m de cova no bote; 4,6 m no navio). Entre os braços aparece pele. O céu fica só lá em cima.
+- 137 a 140: a luz de dentro do barco engasga três vezes, esfria e morre, enquanto a parede sobe (`FP.cabine`). As janelas da cabine e da ponte ficam pretas; quem está lá dentro fica no escuro, e o que se vê é o lado de fora. Nunca há mais de três piscadas num segundo, e com Clarões baixo ou Sustos em 0 ela só desce. O lampião e a luz do mastro continuam: é com eles que se vê o bicho.
 - 141: a última água escorre e mostra a boca ao lado do casco. Aos 145 ela abre, e aos 147 fecha.
 - 144 a 158: um braço passa por cima da borda, toca o lampião, toca o balde e para a uns 40 cm da pessoa. Aos 154 a boca abre outra vez.
 - 160: tudo para. 162: a água volta.
 
 **Ele, 167 a 205**
-- 181: relâmpago mudo, dois golpes de luz que acendem o céu inteiro. Ele está de pé na frente da névoa, preto, com alguns braços soltos em volta. Aos 184 a cena inteira para por 3,7 s, com ele imóvel. Só então tomba para cá. Depois desce reto, sem onda.
+- 181: relâmpago mudo, dois golpes de luz que acendem o céu inteiro. As faixas de névoa rentes ao mar ficam da cor da névoa acesa e quase somem: antes saíam três vezes mais claras, e o horizonte virava uma tarja branca. Ele está de pé na frente da névoa, preto, com alguns braços soltos em volta. Aos 184 a cena inteira para por 3,7 s, com ele imóvel. Só então tomba para cá. Depois desce reto, sem onda.
 - 191: a cabeça sobe ao lado do barco e segura na borda com dois braços. O barco inclina para ele.
 - 195: a pálpebra abre. A pupila fecha até virar um risco deitado, com o ponto do lampião em cima. O olho segue a cabeça da pessoa com meio segundo de atraso; se algo se mexe no barco, vai para lá e volta.
 - 198: ele se ergue e vem por cima da borda. 201: respira.
@@ -86,6 +91,7 @@ Tudo o que se tem de ver nasce um pouco à esquerda do olhar, no ponto mais pert
 - 205: o barco sobe com ele ao lado. 211: tudo para. 212: o olho fecha, e ele some num puxão, com a água se fechando em cima da ponta enrugada. Onde estava, não há água, e o barco cai no buraco. A beirada do buraco pega um pouco de luar, e a água desce dela em fios claros (`luar` em `FP.queda`); o meio continua preto.
 - 217: o mar fecha. 220: a noite comum começa a voltar, com os sons na ordem contrária: madeira, casco (223), mar (227) e vento (234).
 - 230: a cor volta devagar, em 15 s, com um resto de névoa no horizonte, que sai dos 238 aos 248. O mar e o vento crescem junto. O placar e os botões voltam por último, a partir dos 244.
+- 234: a luz da cabine pega na segunda tentativa.
 - Por dentro da borda e no piso, ao pé dela, ficam marcas redondas de ventosa até o fim da pescaria.
 - Se houver linha na água na primeira subida, ele a corta; peixe na linha quando ele encosta (191) se solta.
 
