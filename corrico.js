@@ -189,12 +189,13 @@ const CORRICO=(()=>{
  // para-brisa de cada barco, nos eixos dele: [x0,y0,z0,x1,y1,z1]. Na imagem ele é um espelho opaco, e quem está no leme olhando para trás não veria as iscas: o rastro e a sombra são pintados por cima, como através do vidro
  const VIDRO=[null,null,[-.5,1.75,-1.25,.5,2.25,-.95],null,null,null];
  const vidro=(p,e)=>!!VIDRO[S.boat]&&caixa(p,e,...VIDRO[S.boat]);
- // a cabine tapa o que está atrás dela: a linha é pintada por cima da imagem e não saberia
- const cabine=(p,e)=>{const w=typeof CABINE!='undefined'&&CABINE[S.boat];if(w&&caixa(p,e,w.d[0],w.d[1],w.d[2],w.d[3],w.d[4],w.z))return true;/* e o ajudante em pé no convés */const a=w&&typeof BORDO!='undefined'&&BORDO._.aj,f=B3[S.boat].fy;return!!a&&caixa(p,e,a.x-.24,f,a.z-.24,a.x+.24,f+1.75,a.z+.24)};
+ // a cabine e o motor tapam o que está atrás deles: a linha é pintada por cima da imagem e não saberia
+ const MOTOR=[[],[[-.2,.55,-2.45,.2,1.25,-2]],[[-.57,1,-3.95,-.13,1.85,-3.4],[.13,1,-3.95,.57,1.85,-3.4]]];   // motor de popa (oceano.js), nos eixos do barco
+ const cabine=(p,e)=>{for(const m of MOTOR[S.boat]||[])if(caixa(p,e,...m))return true;const w=typeof CABINE!='undefined'&&CABINE[S.boat];if(w&&caixa(p,e,w.d[0],w.d[1],w.d[2],w.d[3],w.d[4],w.z))return true;/* e o ajudante em pé no convés */const a=w&&typeof BORDO!='undefined'&&BORDO._.aj,f=B3[S.boat].fy;return!!a&&caixa(p,e,a.x-.24,f,a.z-.24,a.x+.24,f+1.75,a.z+.24)};
  // a reta do olho ao ponto passa por dentro da caixa?
  function caixa(p,e,...c){const a=noBarco(...e),b=noBarco(...p),lo=c.slice(0,3),hi=c.slice(3);let t0=0,t1=1;for(let i=0;i<3;i++){const v=b[i]-a[i];if(Math.abs(v)<1e-6){if(a[i]<lo[i]||a[i]>hi[i])return false;continue}let u=(lo[i]-a[i])/v,w_=(hi[i]-a[i])/v;if(u>w_)[u,w_]=[w_,u];t0=Math.max(t0,u);t1=Math.min(t1,w_)}return t0<t1&&t1>.02}
- // t: {proj,sh,dentro,px,pline,some,olho}. Dez pontos por linha, e o dobro onde há cabine para a tapar: fora d'água com a barriga que o peso dela faz, e o pedaço de baixo pela refração. A linha só entra na água perto da isca: quanto mais funda, mais longe dela
- function risca(t){if(!ativo||G.remoto)return;const cor=LINES[Math.max(0,Math.min(5,S.line|0))].c,den=typeof BORDO!='undefined'&&BORDO.dentro,NA=typeof CABINE!='undefined'&&CABINE[S.boat]?14:7;
+ // t: {proj,sh,dentro,px,pline,some,olho}. Dezessete pontos por linha: fora d'água com a barriga que o peso dela faz, e o pedaço de baixo pela refração. A linha só entra na água perto da isca: quanto mais funda, mais longe dela
+ function risca(t){if(!ativo||G.remoto)return;const cor=LINES[Math.max(0,Math.min(5,S.line|0))].c,den=typeof BORDO!='undefined'&&BORDO.dentro,NA=14;
   for(const l of linhas){if(l.d>0)continue;const A=saidas[l.i]?FP.casco(saidas[l.i]):l.tip||ponta(l),w=l.ya||0,by=w-l.y*(1-l.out)+l.out*.12,dx=l.x-A[0],dz=l.z-A[2],dist=Math.hypot(dx,dz)||1,ent=lim(1-(.25+l.y*(l.p?.9:1.5))/dist,.25,1),E=[A[0]+dx*ent,0,A[2]+dz*ent];E[1]=FP.agua(E[0],E[2]).y+.02;if(l.out>.5)E[1]=by;const bar=(l.p?.008:.05/(1+l.v*.5))*dist*(l.vem?1.4:1);let u=null;
    for(let i=0;i<=NA+3;i++){const em=i<=NA,k=em?i/NA:(i-NA)/3,P=em?A:E,Q=em?E:[l.x,by,l.z],p=P.map((v,j)=>v+(Q[j]-v)*k);if(em&&i<NA)p[1]-=4*bar*k*(1-k);const d=em?null:t.dentro(p),a=d?d[1]*.75:1,q=(a>.03||!d)&&!(!d&&t.some(p[0],p[1],p[2]))&&(den||!cabine(p,t.olho))?t.proj(d?d[0]:p):null;if(u&&q){g.globalAlpha=Math.min(.92,a);t.pline(u[0],u[1],q[0],q[1],t.sh(cor))}u=q}
    g.globalAlpha=1;
