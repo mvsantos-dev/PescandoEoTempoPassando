@@ -323,6 +323,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - O motivo da loja conta cinco coisas vividas em `S.sinais` (`ECON.sinal(k)`): `susto` (o peixe acompanhou e foi embora), `lento` (a isca demorou a chegar ao fundo), `bulha` (o barco chegou fazendo barulho e o peixe fugiu: quem joga a isca até 20 s depois de andar, em menos de 8 m de água, espanta o mais perto, menos de canoa; `caiu`, em `pesca.js`), `iscou` (isca viva posta na hora) e `mar` (horas de viagem em barco pesado). Cada uma se conta onde acontece. Na sessão à parte nada conta.
 - Quatro compradores em `testes/economia.js` (`COMPRA`): só o tronco, tudo, quem quer pescar andando e quem nunca compra nada novo. Peça nova na loja: ponha em `tudo` e confira que a última compra continua entre 6 e 10 h.
 - Nada de cota diária, prêmio por voltar no dia seguinte ou contador do mundo real.
+- Clique duplo compra uma coisa só: `duplo` (`jogo.js`) recusa por 400 ms uma compra de outro preço, porque a lista se redesenha e outro botão cai debaixo do dedo. A mesma isca pode repetir. Roteiro que compra peças diferentes espera esse tempo entre elas.
 
 ## Covo, catação e visor
 - `S.covo` é um só. O que entra sai de `COLETA.conteudo(covo, agora)`, que depende só da semente e do tempo: abrir duas vezes dá o mesmo bicho. `S.pote` guarda o que já subiu e ainda não foi escolhido; se o jogo fechar ali, vai para o balde.
