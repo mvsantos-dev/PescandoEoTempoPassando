@@ -340,7 +340,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 ## Ficha do barco
 - `BOATS[i].f` (`dados.js`) diz tudo que um barco pode ou não fazer; a lista comentada dos campos fica em cima da tabela. Leia com `FB()` (o barco em uso) ou `FB(b)`. Nenhum arquivo compara o número do barco: `testes/barcos.js` acusa.
 - O número do barco vai no save: barco novo entra no fim. A ordem da loja é `ORDEM_B`, e `TRONCO` são os que contam como avanço.
-- Barco novo também precisa de uma posição nas tabelas de `oceano.js`, `casco.js`, `leme.js`, `ambiente.js`, `som.js`, `hidrofone.js` e `bordo.js` (`BORDO.PORTA` são os suportes das varas, por enquanto vazios).
+- Barco novo também precisa de uma posição nas tabelas de `oceano.js`, `casco.js`, `leme.js`, `ambiente.js`, `som.js`, `hidrofone.js` e `bordo.js` (`BORDO.PORTA` são os suportes das varas).
 
 ## Canoa caiçara (barco 5)
 - Casco fino dos dois lados: `zp`, `kp`, `sp` e `zw` em `B3` (`oceano.js`) dizem onde a popa afina, quanto, a altura da borda atrás e onde a proa corta a água. Meia boca, borda e piso saem de `hbf`, `shf` e `pisof`: nada na canoa usa `b.b` direto, senão fica no ar ou atravessa o casco. A mesma meia boca está nos dois shaders do mar (uniform `pop`): mudou uma, mude as três.
@@ -349,6 +349,14 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - `solto` na ficha é o lugar certo da caixa e do recipiente, e até onde eles correm, para convés comprido e estreito (`null` nos outros barcos). Peixe comprido deita ao longo da canoa (`aoLongo`, `namao.js`).
 - Ninguém sai do banco de ré: atrás do peixe a pessoa só se inclina 0,35 m (`luta`, `pesca.js`), e a corda do covo sobe pelo lado dela (`sobe`, `coleta.js`). `cir` e `cirp` vão até as duas pontas do casco, senão o bico entra na pedra.
 - Ela não gosta de vento: seca até 5 m/s; com 8 m/s enche em cerca de 1 minuto e meio à deriva e, com a âncora na água, fica com mais de metade da água em 3 minutos. É de propósito. Quem confere é `testes/barco.js`, e `testes/baia.js` confere que ela nasce na água em todo lugar do bote.
+
+## Lancha oceânica (barco 6)
+- Está com `off:1`: fora da loja e da tempestade livre até o dinheiro ser acertado. `?tudo` a mostra. Sem varas laterais, sem cadeira na briga e sem ninguém no leme por enquanto: as bases ficam em `[±1.9,3.4,-1.2]`, e `AJ[6]` é `null`.
+- Pesca-se olhando para a popa (`vira`, na ficha, é meia volta). Conta que soma metros à frente de quem pesca precisa virar: `adiante` e o passo atrás do peixe grande (`namao.js`), a telinha do sonar, a marca da proa em `misterio.js`, o que boia (`FLOATS`) e o covo já viram.
+- Casco: `sq` em `B3` é o degrau da borda, baixa atrás e alta na frente; `shf` é quem sabe. Abaixo da linha d'água ele é reto, porque o mar se corta num prisma. `oceanicaMesh` (`oceano.js`) fica abaixo dos triângulos da traineira: `testes/barcos.js` confere.
+- Postos com campo a mais (`POSTOS[6]`, `bordo.js`): `y` altura, `senta`, `olha`, `porta`, `sai`, `de` (só se sobe dali), `timao` e `vao`. Comando e torre são abertos: `CABINE[6]` é `null`, então `BORDO.dentro` não quer dizer atrás de um vidro. Quem precisa do vidro pergunta também por `CABINE[S.boat]` (`noVidro`, em `colosso.js`).
+- `vao` é a beira do teto e a do resguardo: o que é pintado por cima da imagem (aves, chuva, linha) só aparece entre as duas. Mudou o teto ou o resguardo na malha? Mude lá.
+- Leme só existe em cima: R ou W manda subir ao comando (`BORDO.vai`), e a roda é a do posto.
 
 ## Peças novas e canteiros (pesca nova, parte 2)
 - Plano: `docs/pesca-parte-2/plano.md`. Por enquanto só existe a base, e quem joga não vê diferença.
