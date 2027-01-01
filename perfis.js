@@ -55,6 +55,10 @@ const PERFIL=(()=>{
  // Tradução da ficha de cada espécie (mordida, corrida, salto, fuga) em números. O que não está aqui vem do estilo. m: muda a mordida. arranque: vezes a força da primeira corrida.
  // desce: 0 a 1, o quanto aponta para baixo quando corre. dd: vezes a duração de cada arrancada. final: o que faz quando já está cansado. viu: o que faz ao ver o barco. ioio: sobe e desce
  // Robalo e corvina têm ficha, mas quem manda neles é PEIXE; o siri-açu só entra no covo.
+ // medo:1.8 é peixe arisco: repara mais na linha grossa e no barulho. O 1,8 é ajuste do jogo; quem é arisco veio de fonte, lida em 01/01/2027:
+ //  atum-amarelo, atum-negro, cioba e caranha-do-mangue: saltwatersportsman.com, "How to Fish With Long Leaders" ("more cautious"); os dois atuns também em boats.com, "Tuna Slugfest" ("great vision and are leader shy")
+ //  guaiúba: floridasportsman.com, "The Yellowtail Snapper" ("among the wariest of biters") | sernambiguara: inthespread.com, "Permit Fish" ("extremely wary fish with sharp eyesight") | dourada: spearfishingstore.co.uk, "Gilthead Bream" ("intelligent and wary")
+ //  atum-azul, bonefish e camurupim: aftco.com, "When & Why You Should Use a Fluorocarbon Leader" ("leader-shy when pressured"). No bonefish as fontes discordam da linha: midcurrent.com diz que o que o assusta é barulho e sombra
  const FICHA={
   'mugil-liza':{casa:.12,viu:'salta',dd:.8,planos:{lado:4,corre:2,pica:2,salta:.8}},
   'centropomus-parallelus':{ini:['raiz','corre'],para:.55,dd:.6,serie:.15,planos:{corre:4.5,raiz:3,lado:2,salta:2},m:{lugar:{mangue:.45,pedra:.2}}},
@@ -68,14 +72,15 @@ const PERFIL=(()=>{
   'menticirrhus-americanus':{dd:.65,casa:1,planos:{cabeca:4,fundo:4,corre:2.2}},
   'lobotes-surinamensis':{casa:.15,arranque:1.2,giro:3.4,serie:.1,ini:['corre','cabeca'],planos:{cabeca:4,lado:3,vem:1.4,raiz:1,salta:.5},m:{cena:'robalo',mov:{parada:1,toques:.8,lento:.5,arrasto:.2}}},
   'doryteuthis-pleii':{pulsa:1.1},
-  'lutjanus-analis':{toca:6.5,desce:.5,planos:{fundo:4,toca:3.4,corre:1.8,cabeca:1}},
+  'lutjanus-analis':{toca:6.5,desce:.5,planos:{fundo:4,toca:3.4,corre:1.8,cabeca:1},m:{medo:1.8}},
   'lutjanus-cyanopterus':{f:1.12,v:4.5,arranque:1.25,toca:7.5,planos:{toca:6,fundo:3,corre:1.2},m:{cena:'robalo'}},
-  'ocyurus-chrysurus':{casa:.45,toca:8,cardume:2,ini:['lado','toca'],planos:{lado:4,corre:2,toca:2.4,fundo:1},m:{cena:'corrida',mov:{lento:.9,parada:1,toques:.7,arrasto:.2}}},
+  'ocyurus-chrysurus':{casa:.45,toca:8,cardume:2,ini:['lado','toca'],planos:{lado:4,corre:2,toca:2.4,fundo:1},m:{medo:1.8,cena:'corrida',mov:{lento:.9,parada:1,toques:.7,arrasto:.2}}},
   'epinephelus-marginatus':{f:1.1,toca:5,planos:{toca:7,fundo:3},m:{cena:'succao'}},
   'mycteroperca-bonaci':{arranque:1.35,toca:6.5,planos:{toca:6,fundo:2.4,corre:1.4},m:{cena:'robalo'}},
   'gymnothorax-funebris':{toca:4,cabF:1.8,planos:{gira:6,toca:1.6,vem:1},m:{cena:'tranco'}},
-  'thunnus-albacares':{desce:.7,dd:1.2,final:'roda',raio:4.6,planos:{dispara:6,fundo:1.4}},
-  'thunnus-thynnus':{v:5,desce:.55,ini:['dispara','trem'],final:'roda',raio:5,planos:{trem:6,dispara:1.6,roda:1.4}},
+  'thunnus-albacares':{desce:.7,dd:1.2,final:'roda',raio:4.6,planos:{dispara:6,fundo:1.4},m:{medo:1.8}},
+  'thunnus-thynnus':{v:5,desce:.55,ini:['dispara','trem'],final:'roda',raio:5,planos:{trem:6,dispara:1.6,roda:1.4},m:{medo:1.8}},
+  'thunnus-atlanticus':{m:{medo:1.8}},
   'thunnus-obesus':{desce:.95,dd:1.3,casa:.75,final:'roda',raio:4.8,planos:{dispara:6,fundo:2}},
   'coryphaena-hippurus':{casa:.08,giro:4.6,serie:.35,dd:.85,ini:['dispara','salta'],planos:{dispara:5,salta:2.4,lado:2.4}},
   'makaira-nigricans':{v:7.6,arranque:1.2,serie:.55,ini:['dispara','salta'],planos:{salta:5,dispara:2.4,fundo:1.2}},
@@ -83,16 +88,16 @@ const PERFIL=(()=>{
   'xiphias-gladius':{boca:1.05,casa:.8,desce:.8,serie:.3,ini:['fundo','salta'],planos:{salta:3.2,fundo:3.4,trem:1.6},m:{fx:[.1,.95]}},
   'acanthocybium-solandri':{v:11,arranque:1.35,dente:.6,planos:{dispara:7,corre:1,cabeca:.8},m:{cena:'tranco',mov:{lento:1,toques:.5,parada:.2,arrasto:.1,rapido:1}}},
   'scomberomorus-cavalla':{dente:.5,dd:.8,planos:{dispara:5,lado:2.6,pica:1.4},m:{cena:'tranco'}},
-  'megalops-atlanticus':{boca:2,furo:.32,cabA:.24,serie:.7,ini:['salta','salta'],planos:{salta:6,cabeca:2.4,corre:2},m:{forca:[.8,1.5,1.8]}},
-  'albula-vulpes':{v:8.6,dd:1.6,casa:.7,cabF:7,planos:{dispara:9,corre:.8},m:{cena:'succao',fundo:1,mov:{arrasto:1,toques:.9,parada:.7,lento:.4}}},
-  'trachinotus-falcatus':{arranque:1.2,desce:.35,ini:['dispara','roda'],planos:{roda:5,lado:3,dispara:.8},m:{cena:'succao',mov:{parada:1,arrasto:.8,toques:.7,lento:.4}}},
+  'megalops-atlanticus':{boca:2,furo:.32,cabA:.24,serie:.7,ini:['salta','salta'],planos:{salta:6,cabeca:2.4,corre:2},m:{medo:1.8,forca:[.8,1.5,1.8]}},
+  'albula-vulpes':{v:8.6,dd:1.6,casa:.7,cabF:7,planos:{dispara:9,corre:.8},m:{medo:1.8,cena:'succao',fundo:1,mov:{arrasto:1,toques:.9,parada:.7,lento:.4}}},
+  'trachinotus-falcatus':{arranque:1.2,desce:.35,ini:['dispara','roda'],planos:{roda:5,lado:3,dispara:.8},m:{medo:1.8,cena:'succao',mov:{parada:1,arrasto:.8,toques:.7,lento:.4}}},
   'sphyraena-barracuda':{v:8,arranque:1.3,dente:1.2,serie:.15,ini:['dispara','cabeca'],planos:{cabeca:4,corre:3,dispara:1.4,salta:.8,lado:1.6},m:{mov:{lento:.9,toques:.8,parada:.4,arrasto:.2,rapido:1}}},
-  'lutjanus-griseus':{toca:5,ini:['raiz','toca'],planos:{toca:4,raiz:3,fundo:2,lado:1},m:{lugar:{mangue:.5,pedra:.4}}},
+  'lutjanus-griseus':{toca:5,ini:['raiz','toca'],planos:{toca:4,raiz:3,fundo:2,lado:1},m:{medo:1.8,lugar:{mangue:.5,pedra:.4}}},
   'caranx-hippos':{f:1.1,raio:3.4,para:.04,planos:{roda:8,lado:2.4}},
   'seriola-dumerili':{desce:.8,toca:9,raio:4.6,ini:['trem','toca'],planos:{trem:7,roda:1.6,toca:1}},
   'balistes-vetula':{boca:1.7,toca:3.5,planos:{pica:7,fundo:2,toca:1.4},m:{belisca:1.7,forca:[.6,1.25,1.65]}},
   'dicentrarchus-labrax':{casa:.45,dd:.6,desc:[1.5,3.2],serie:.1,planos:{corre:3,cabeca:4,lado:1.4,salta:.5},m:{cena:'robalo',mov:{lento:1,toques:.8,parada:.5,arrasto:.4,rapido:.4}}},
-  'sparus-aurata':{boca:1.3,cabF:4.4,cabA:.22,planos:{cabeca:6,fundo:3.4},m:{forca:[.6,1.2,1.6]}},
+  'sparus-aurata':{boca:1.3,cabF:4.4,cabA:.22,planos:{cabeca:6,fundo:3.4},m:{medo:1.8,forca:[.6,1.2,1.6]}},
   'dentex-dentex':{arranque:1.3,toca:7,ini:['fundo','cabeca'],planos:{cabeca:4,fundo:4,toca:.8},m:{cena:'robalo'}},
   'conger-conger':{T:.9,toca:4,ini:['toca','gira'],planos:{gira:5,toca:2,vem:1.8}},
   'sepia-officinalis':{pulsa:.75,giro:4,planos:{pulsa:7,lado:1.4,vem:.6}},

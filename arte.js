@@ -179,18 +179,19 @@ sardinha:'..........|..kkkkk..k|.kbbbbbkbk|kbkbbbbbbk|kwwsssssbk|kswwwwwsbk|.ksw
 colher:'......kk..|.....kSk..|....krrk..|...kwsk...|..kwwsk...|.kwwssk...|.kwssSk...|.kssSk.k..|..kkk..k..|.....kk...',
 lula:'...kkk....|..kpppk...|.kppppPk..|.kpppPPk..|.kpkpkPk..|.kppppPk..|..kpPpk...|.kpkPkpk..|.kPkpkPk..|..k.k.k...',
 lume:'...c..c...|.c.kkk..c.|..kcwck...|c.kwwwk.c.|..kcwck...|...kck....|..kSSSk...|..kSsSk...|...kSk....|....k.....',
-ouro:'..y....y..|.y.kkk....|..kyyok...|.kywyyokk.|kyyyyyoyok|.kyyyook..|..kyyok...|y..kkkoo..|......k.y.|....kk....',
+ouro:'.kk....kk.|kooy..yook|koykkkkyok|.kkyyyykk.|.kyywwyyk.|koyywwyyok|k.kyyyyk.k|.kykkkkyk.|k.k....k.k|..........',
 balde:'..kkkkkk..|.k......k.|k........k|kkkkkkkkkk|krrrrrrrRk|krwrrrrrRk|.krrrrrRk.|.krrrrrRk.|..krrrRk..|..kkkkkk..',
 onda:'..........|...kkkkk..|..kbbbbbk.|.kbbwwkkbk|.kbwk...kk|kbbk......|kbbbk....k|kBbbbkkkbk|kBBbbbbbBk|kkkkkkkkkk',
 som:'....kk....|...kwk..k.|kkkwwk...k|kwwwwk.k.k|kwwwwk.k.k|kssssk.k.k|kkkssk...k|...ksk..k.|....kk....|..........',
 boia:'....kk....|....kk....|...kkkk...|..krrrrk..|.krwrrrRk.|.krrrrrRk.|.kwwwwwsk.|.kwwwwssk.|..kssssk..|...kkkk...',
-ima:'.kkk..kkk.|kwwsk.kwsk|kwwsk.kwsk|krrRk.krRk|krrRk.krRk|krrRk.krRk|krrrrkrrRk|.krrrrrRk.|..kRRRRk..|...kkkk...',
+ima:'....kh....|...kh.....|...kh.....|...kSSk...|..kSkkSk..|.kkkkkkkk.|krrrrrrrRk|kRRRRRRRRk|kssssssSSk|.kkkkkkkk.',
 sonar:'.kkkkkkkk.|kGGGGGGGGk|kGgggggGGk|kGgGGwgGGk|kGgGwGgGGk|kGgwGGgGGk|kGgggggGGk|kGGGGGGrGk|kSSSSSSSSk|.kkkkkkkk.',
 camera:'....kk....|...kSSk...|.kkkSSkkk.|kSSSSSSSSk|kSkkkkkkSk|kSkccbbkSk|kSkcwbbkyk|kSkbbbbkyk|kSSkkkkSSk|.kkkkkkkk.',
 luvas:'..kkkk....|.knknkk...|.knknknk..|.knnnnnkk.|kknnnnnnnk|knnnnnnnk.|.knnnnnk..|.kEEEEEk..|.keeeeek..|..kkkkk...',
 lanterna:'...kkkk...|..k....k..|.kkkkkkkk.|..kyyyyk..|..kywwyk..|..kywwyk..|..kyooyk..|..kyyyyk..|.kSSSSSSk.|.kkkkkkkk.',
-amuleto:'.h......h.|.h......h.|..h....h..|...h..h...|...kkkk...|..kcwccck.|..kccbbck.|..kcbbBBk.|...kbBBk..|....kkk...',
+amuleto:'.kkkkkkkk.|kBkwwwwwwk|kBkwbwwwwk|kBkbwbwwwk|kBkwwwbwbk|kBkwwwwbwk|kBkwwwwwwk|kBkrrwrrwk|kBkwwwwwwk|.kkkkkkkk.',
 covo:'..kkkkkk..|.khhhhhhk.|khkhkhkhkk|knnnnnnnnk|khkhkhkhkk|kNkkkkkkNk|khkkkkkkhk|kNkhkhkkNk|khhhhhhhhk|kkkkkkkkkk',
+lider:'.......kk.|......kck.|.....kwk..|....kck...|...kwk....|..kck.....|.kckkk....|.kwk..k...|.kccwck...|..kkkk....',
 aco:'.......kk.|......kSk.|.....ksk..|....kSk...|...ksk....|..kSk.....|.kskkk....|.kSk..k...|.kssskk...|..kkkk....',
 visor:'..kkkkkk..|.kSSSSSSk.|kSccccccSk|ksccwwccsk|kscwccccsk|.kscccrsk.|.kSccccSk.|..ksccsk..|..kSSSSk..|...kkkk...',
 fundo:'..kkkkk...|.kSssSSk..|kSskkksSk.|kskccckskk|kskcwckskS|kskccckskk|kSskkksSk.|.kSssSSk..|..kkkkyk..|......kyk.',
@@ -205,7 +206,8 @@ lata:'..........|..kkkkkk..|.kssssssk.|.krrwrrRk.|.krwwwrRk.|.krrwrrRk.|.kronrrR
 pneu:'...kkkk...|.kkSkkSkk.|.kkkkkkkk.|kSkk..kkSk|kkk....kkk|kkk....kkk|kSkk..kkSk|.kkkkkkkk.|.kkSkkSkk.|...kkkk...'};
 const icc={};
 function icon(id){if(icc[id])return icc[id];const r=ICO[id].split('|'),c=mk(10,10),g=c.getContext('2d');r.forEach((l,y)=>[...l].forEach((ch,x)=>{if(PAL[ch]){g.fillStyle=PAL[ch];g.fillRect(x,y,1,1)}}));return icc[id]=c}
-function rodIcon(i){const k='rod'+i;if(icc[k])return icc[k];const B=new Buf(16,16),c=RODS[i].c;B.line(3,13,13,3,c,i>1?2:1);B.line(2,14,5,11,'#8a5a34',2);B.ell(7,12,1.5,1.5,'#7c8f98');if(i==5){B.line(9,4,13,1,c);B.line(12,7,15,3,c)}else for(const q of[7,10])B.set(q+1,16-q+1,'#fff');B.line(13,3,14,9,'#ffffff');B.outline(INK);return icc[k]=B.canvas()}
+// i: número de RODS ou nome de VARAS. A de praia sai fina e vai até o canto, a de fundo e a de corrico são curtas e grossas, e as de roldanas têm a roda na ponta
+function rodIcon(i){const k='rod'+i;if(icc[k])return icc[k];const B=new Buf(16,16),v=typeof i=='string'?VARAS[i]:RODS[i],c=v.c,cu=i=='corrico'||i=='fundo'?2:0;B.line(3,13,13-cu,3+cu,c,i>1||cu?2:1);B.line(2,14,5,11,'#8a5a34',2);B.ell(7,12,1.5,1.5,'#7c8f98');for(const q of i=='praia'?[6,8,10]:cu?[7,9]:[7,10])B.set(q+1,16-q+1,'#fff');if(i==5||i=='corrico')for(const[x,y]of i==5?[[9,8],[13,4]]:[[11,6]]){B.ell(x+1,y+1,1.5,1.5,'#c8d3d6');B.set(x+1,y+1,'#33505c')}B.line(13-cu,3+cu,14-cu,9+cu,'#ffffff');B.outline(INK);return icc[k]=B.canvas()}
 function lineIcon(i){const k='lin'+i;if(icc[k])return icc[k];const B=new Buf(16,16),c=LINES[i].c;B.ell(8,8,5,4,(x,y)=>(x+y)%3?c:mix(c,INK,.3));for(let y=3;y<13;y++){B.set(2,y,'#7c8f98');B.set(3,y,'#c8d3d6');B.set(13,y,'#7c8f98');B.set(12,y,'#c8d3d6')}B.outline(INK);return icc[k]=B.canvas()}
 const show=(cv,z)=>{const c=mk(cv.width,cv.height);c.getContext('2d').drawImage(cv,0,0);c.style.width=cv.width*z+'px';c.style.height=cv.height*z+'px';return c};
 

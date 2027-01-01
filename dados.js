@@ -38,32 +38,35 @@ const BAITS={
  minhoca:{n:'Minhoca',pack:0,cost:0,txt:'Nunca acaba. Serve para quase tudo, mas atrai devagar.'},
  massa:{n:'Massa de milho',pack:10,cost:25,txt:'Preferida de carpa, tilápia, pacu e tainha.'},
  camarao:{n:'Camarão',pack:10,cost:60,txt:'Ótima na baía, no mangue e no recife.'},
- sardinha:{n:'Sardinha viva',pack:10,cost:150,txt:'Para predadores: traíra, robalo, dourado.'},
+ sardinha:{n:'Sardinha fresca',pack:10,cost:150,txt:'Para predadores: traíra, robalo, dourado.'},
  colher:{n:'Colher brilhante',pack:0,cost:900,perm:1,txt:'Isca artificial. Compra uma vez e não gasta.'},
  lula:{n:'Lula fresca',pack:10,cost:380,txt:'Chama os grandes do alto-mar.'},
  lume:{n:'Isca luminosa',pack:10,cost:900,txt:'Brilha no escuro. Feita para o abismo.'},
- ouro:{n:'Isca dourada',pack:3,cost:1500,txt:'Toda espécie morde, até as lendárias.'},
+ ouro:{n:'Siri mole',pack:3,cost:1500,txt:'A isca mais cara da banca. Quase todo peixe aceita.'},
  // >>> iscas
  // off: ainda não está à venda (VENDE). so: não se compra, sai da mão ou do viveiro. ic: desenho emprestado até ela ter o próprio em arte.js
  jig:{n:'Jig de metal',pack:0,cost:600,perm:1,off:1,ic:'colher',txt:'Desce depressa até o cardume. Trabalha em pé, subindo e descendo a vara. Dura sempre.'},
  viva:{n:'Isca viva',pack:0,cost:0,so:1,off:1,ic:'sardinha',txt:'Um peixe pequeno, ainda vivo, no anzol.'}
  // <<< iscas
 };
+// Varas e linhas do caminho da força: quem compra a próxima sobe a força de todas as que tem (S.rod e S.line guardam a maior). Qual está na mão fica no conjunto (tralha.js).
+// pw, reel e d são da pesca antiga. f: até que força (0 a 5) a peça serve. j: o jeito dela, com os nomes de TRALHA.jeito(); o que falta vale 1, e lance em lista é um por chumbo.
+// ga e pe: o que a loja diz que ela ganha e perde. Nenhuma daqui fica pior do que era antes dos jeitos. f e j são ajuste do jogo (docs/pesca-parte-2/plano.md, 2)
 const RODS=[
- {n:'Vara de bambu',cost:0,pw:1,reel:32,c:'#c99a4e'},
- {n:'Vara de fibra',cost:140,pw:1.7,reel:38,c:'#4fae6a'},
- {n:'Vara de grafite',cost:750,pw:2.7,reel:46,c:'#6b7c88'},
- {n:'Vara de carbono',cost:2600,pw:4.2,reel:56,c:'#d8443c'},
- {n:'Vara de titânio',cost:8000,pw:6.5,reel:68,c:'#8fc7e8'},
- {n:'Tridente',cost:20000,pw:10,reel:84,c:'#ffd23f'}
+ {n:'Vara de bambu',cost:0,pw:1,reel:32,c:'#c99a4e',f:1,j:{},ga:'não custa nada.',pe:'não passa da força 1.'},
+ {n:'Vara de fibra de vidro',cost:140,pw:1.7,reel:38,c:'#4fae6a',f:5,j:{rasga:.8,viva:1},ga:'perdoa a mão pesada, e a boca rasga menos.',pe:'sente pouco o toque.'},
+ {n:'Vara de grafite',cost:750,pw:2.7,reel:46,c:'#6b7c88',f:3,j:{lance:1.04,crava:1.05,sente:1.2},ga:'sente o toque e fisga melhor.',pe:'não passa da força 3.'},
+ {n:'Vara de carbono de alto módulo',cost:2600,pw:4.2,reel:56,c:'#d8443c',f:4,j:{lance:1.1,crava:1.1,sente:1.35},ga:'a que mais sente o toque, e vai longe.',pe:'não passa da força 4.'},
+ {n:'Vara oceânica mista',cost:8000,pw:6.5,reel:68,c:'#8fc7e8',f:5,j:{rasga:.95,puxa:1.1},ga:'recolhe com mais força e aguenta tudo.',pe:'sente pouco o toque.'},
+ {n:'Vara oceânica de roldanas',cost:20000,pw:10,reel:84,c:'#ffd23f',f:5,j:{puxa:1.1,gasta:.7},ga:'a linha roda nas roldanas e gasta bem menos.',pe:'sente pouco o toque.'}
 ];
 const LINES=[
- {n:'Linha de algodão',cost:0,d:160,c:'#e8e2cf',txt:'Chega ao meio da baía.'},
- {n:'Náilon',cost:110,d:255,c:'#7fd0e6',txt:'Chega ao fundo da baía, do lago e do manguezal.'},
- {n:'Multifilamento',cost:650,d:320,c:'#8fd15a',txt:'Chega ao fundo do rio.'},
- {n:'Fluorcarbono',cost:2200,d:400,c:'#f48fb0',txt:'Chega ao fundo do recife.'},
- {n:'Cabo de aço',cost:6500,d:560,c:'#aab7bf',txt:'Chega ao fundo do alto-mar.'},
- {n:'Fio abissal',cost:15000,d:760,c:'#b58cf2',txt:'Chega ao fundo da fossa.'}
+ {n:'Linha de algodão',cost:0,d:160,c:'#e8e2cf',f:1,j:{},txt:'Chega ao meio da baía.',ga:'não custa nada.',pe:'não passa da força 1.'},
+ {n:'Náilon',cost:110,d:255,c:'#7fd0e6',f:5,j:{},txt:'Chega ao fundo da baía, do lago e do manguezal.',ga:'estica e perdoa o freio errado.',pe:'de longe, a fisgada chega fraca.'},
+ {n:'Multifilamento',cost:650,d:320,c:'#8fd15a',f:5,j:{lance:[1.1,1.05,1.05,1.05],fina:.6},txt:'Chega ao fundo do rio.',ga:'vai mais longe e fisga fundo.',pe:'aparece na água e rala na pedra.'},
+ {n:'Fluorcarbono',cost:2200,d:400,c:'#f48fb0',f:4,j:{afunda:1.12},txt:'Chega ao fundo do recife.',ga:'quase some na água e afunda mais depressa.',pe:'não passa da força 4.'},
+ {n:'Linha de aço',cost:6500,d:560,c:'#aab7bf',f:5,j:{afunda:1.5,fina:.7},txt:'Chega ao fundo do alto-mar.',ga:'desce depressa, e dente nenhum corta.',pe:'aparece muito e não perdoa.'},
+ {n:'Multifilamento oceânico',cost:15000,d:760,c:'#b58cf2',f:5,j:{fina:.6},txt:'Chega ao fundo da fossa.',ga:'discreta, e aguenta raspão.',pe:'estica pouco: não perdoa a mão pesada.'}
 ];
 // Barcos: b = bônus de venda, cast = alcance extra do arremesso, calma = quanto o casco reduz o balanço
 // ---------- A ficha de cada barco (f) ----------
@@ -140,19 +143,19 @@ const TUDO=typeof location=='object'&&!!location&&/[?&]tudo\b/.test(location.sea
 const INTEIRO=(v,n)=>{const q=typeof v=='string'&&/^\d{1,6}$/.test(v)?+v:v;return Number.isInteger(q)&&q>=0&&q<n?q:-1},POSSE=(l,n)=>{const r=[...new Set((Array.isArray(l)?l:[]).map(v=>INTEIRO(v,n)).filter(v=>v>=0))];return r.includes(0)?r:[0,...r]};
 const GEAR={
  boia:{n:'Boia sensível',cost:220,txt:'Mais tempo para fisgar quando o peixe morde.'},
- ima:{n:'Ímã de tesouro',cost:600,txt:'Baús aparecem com o dobro da frequência.'},
+ ima:{n:'Ímã de pesca',cost:600,txt:'Puxa do fundo metal e baú perdido. Baús aparecem com o dobro da frequência.'},
  sonar:{n:'Sonar',cost:1200,txt:'Mostra o eco do que passa embaixo do barco: fundo, cardume, casco. Apita com peixe perto da isca. Abra com Q.'},
  camera:{n:'Câmera de fundo',cost:2600,txt:'Desce num cabo de até 400 m com uma luz curta. Confirma o que o sonar só sugere e guarda a foto no diário.'},
  luvas:{n:'Luvas de couro',cost:1900,txt:'A tensão da linha sobe 15% mais devagar.'},
  lanterna:{n:'Lanterna submarina',cost:3200,txt:'Acende dentro da água, do lado do barco: de noite dá para ver a linha, a sombra e o peixe. No abismo ilumina bem mais longe.'},
- amuleto:{n:'Amuleto da maré',cost:5500,txt:'Peixes raros aparecem 50% mais.'},
+ amuleto:{n:'Tábua de marés',cost:5500,txt:'Quem sabe a hora encontra mais peixe raro: eles aparecem 50% mais.'},
  covo:{n:'Covo',cost:180,txt:'Armadilha para siri, caranguejo, lagosta e polvo. Largue pela caixa de iscas, espere e puxe.'},
- aco:{n:'Líder de aço',cost:420,txt:'Ponta de linha que dente não corta. Para tubarão, barracuda e peixe-serra.'},
+ aco:{n:'Líder de aço',cost:420,txt:'Ponta de linha que dente não corta. Para tubarão, barracuda e peixe-serra. Vai sozinho no conjunto que está sem líder.'},
  visor:{n:'Visor de fundo',cost:700,txt:'Balde com fundo de vidro. Mostra o que nada embaixo do barco, para olhar e fotografar.'},
  hidrofone:{n:'Hidrofone',cost:1400,txt:'Um fone para pôr na água. Fica no barco: olhe para ele e aperte E. Sons muito agudos foram baixados para o que a gente consegue ouvir.'},
  fundo:{n:'Equipamento de mar profundo',cost:9000,txt:'Carretilha elétrica e cabo comprido. Sem ele, os peixes do fundo não chegam ao anzol.'},
  // >>> tralha
- lider:{n:'Líder de fluorcarbono',cost:120,off:1,ic:'aco',txt:'Ponta de linha que quase não aparece na água. É um nó a mais: a linha aguenta um pouco menos.'},
+ lider:{n:'Líder de fluorcarbono',cost:120,txt:'Ponta de linha que quase não aparece na água. É um nó a mais: a linha aguenta um pouco menos. Vai sozinho no conjunto que está sem líder; com o de aço, escolha em Tralha.'},
  // <<< tralha
  // >>> iscas
  viveiro:{n:'Viveiro de isca viva',cost:380,off:1,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
@@ -260,18 +263,18 @@ const CHUMBOS=[
  {n:'Médio',g:18,txt:'Bom alcance e chega bem ao fundo.'},
  {n:'Pesado',g:34,txt:'Voa longe e gruda no fundo na correnteza. O baque espanta.'},
  // >>> tralha
- {n:'Extra pesado',g:80,off:1,txt:'Chega ao fundo em metade do tempo. Só a vara de fundo joga, e perto.'}
+ {n:'Extra pesado',g:80,txt:'Chega ao fundo em metade do tempo. Só a vara de fundo joga, e perto.'}
  // <<< tralha
 ];
 // >>> tralha
 // As varas que não entram na força (S.vg): cada uma serve até a força f e faz uma coisa melhor e outra pior. Quem lê é tralha.js, e só por TRALHA.jeito() e TRALHA.vara(k).
-// j: os números da vara, com os nomes de TRALHA.jeito(); o que falta vale 1 (quieta vale 0). lance em lista: um por chumbo. Ajuste do jogo (docs/pesca-parte-2/loja.md, 2.3)
+// j, ga e pe são como em RODS. quieta vale 0 quando falta, e viva .85. Ajuste do jogo (docs/pesca-parte-2/loja.md, 2.3). jig e corrico têm off:1 até o modo de pescar delas existir
 const VARAS={
- leve:{n:'Vara leve de ponta fina',cost:180,f:2,off:1,c:'#8fbf5a',j:{lance:[1.15,1,.8,.8],crava:.9,rasga:.85,puxa:.9,sente:1.4,cai:.5,quieta:.5,viva:.95}},
- praia:{n:'Vara de praia comprida',cost:420,f:4,off:1,c:'#e0a84a',j:{lance:1.25,arr:.85,crava:.85,rasga:.95,puxa:.95,cai:1.3,viva:.85}},
- jig:{n:'Vara de jig',cost:950,f:4,off:1,c:'#3f9fc0',j:{lance:.85,rasga:.9,puxa:1.1,sente:1.25,mexe:1.35,viva:.85}},
- fundo:{n:'Vara de fundo',cost:1500,f:5,off:1,c:'#7a5a9c',j:{lance:.8,crava:1.2,rasga:1.1,puxa:1.15,sente:.85,cai:1.2,viva:.85}},
- corrico:{n:'Vara de corrico curta',cost:3200,f:5,off:1,c:'#d86a3c',j:{lance:.65,rasga:.75,puxa:1.1,gasta:.8,sente:.6,cai:1.2,viva:.85}}
+ leve:{n:'Vara leve de ponta fina',cost:180,f:2,c:'#8fbf5a',j:{lance:[1.15,1,.8,.8],crava:.9,rasga:.85,puxa:.9,sente:1.4,cai:.5,quieta:.5,viva:.95},ga:'cai macio e não assusta peixe grande e desconfiado.',pe:'não passa da força 2.'},
+ praia:{n:'Vara de praia comprida',cost:420,f:4,c:'#e0a84a',j:{lance:1.25,arr:.85,crava:.85,rasga:.95,puxa:.95,cai:1.3},ga:'arremesso de 29 m, contra 21 m.',pe:'cai com barulho e fisga mole.'},
+ jig:{n:'Vara de jig',cost:950,f:4,off:1,c:'#3f9fc0',j:{lance:.85,rasga:.9,puxa:1.1,sente:1.25,mexe:1.35},ga:'trabalha o metal com menos esforço.',pe:'vai perto.'},
+ fundo:{n:'Vara de fundo',cost:1500,f:5,c:'#7a5a9c',j:{lance:.8,crava:1.2,rasga:1.1,puxa:1.15,sente:.85,cai:1.2,est:.5},ga:'joga o chumbo extra pesado e fisga bem de longe.',pe:'vai perto e assusta no raso.'},
+ corrico:{n:'Vara de corrico curta',cost:3200,f:5,off:1,c:'#d86a3c',j:{lance:.65,rasga:.75,puxa:1.1,gasta:.8,sente:.6,cai:1.2},ga:'a boca quase não rasga, e a linha gasta menos.',pe:'quase não arremessa nem sente o toque.'}
 };
 // <<< tralha
 // >>> sonar

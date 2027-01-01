@@ -43,7 +43,7 @@ const PROVAS=(()=>{
  const acaba=()=>{const b=document.getElementById('encerra');setTimeout(()=>{if(O&&b&&!b.hidden)b.onclick()},1600)};
  const kit={rod:1,line:1,bait:'camarao'};
  // todo mundo com o mesmo equipamento, seja qual for o save. As ajudas (anzol, fisgada segurando, vista) continuam as da pessoa
- function igual(){S.rod=kit.rod;S.line=kit.line;S.eq=[1,1,1];S.cl=undefined;S.bait=kit.bait;S.baits=S.baits||{};S.baits[kit.bait]=99;S.gear={...S.gear,sonar:0,boia:0,amuleto:0,ima:0};S.sn=0;S.conj=[{v:kit.rod,l:kit.line,d:S.gear.aco?2:0,e:[1,1,1],z:S.anz}];S.cj=0;S.viva=null;S.viv=[];S.balde=[];S.fuga=[];S.lenda={};S.pesca=1;S.combo=0;S.mao=null;S.guara=1}
+ function igual(){S.rod=kit.rod;S.line=kit.line;S.eq=[1,1,1];S.cl=undefined;S.bait=kit.bait;S.baits=S.baits||{};S.baits[kit.bait]=99;S.gear={...S.gear,sonar:0,boia:0,amuleto:0,ima:0,lider:0};S.sn=0;S.conj=[{v:kit.rod,l:kit.line,d:S.gear.aco?2:0,e:[1,1,1],z:S.anz}];S.cj=0;S.viva=null;S.viv=[];S.balde=[];S.fuga=[];S.lenda={};S.pesca=1;S.combo=0;S.mao=null;S.guara=1}
  const min=t=>{const m=Math.round(t/60);return m<2?'um minuto':m+' minutos'};
 
  const L=[

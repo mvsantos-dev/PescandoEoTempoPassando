@@ -490,6 +490,7 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.toLowerCase(
 const ACT={remos:()=>'Pegar '+NAV.nome,leme:()=>'Pegar o leme',sonar:()=>SONAR.texto(),vara:()=>BORDO.dentro?'Largar o leme':'Pegar a vara',ancora:()=>NAV.anc||LEME.preso||LEME.desce?'Puxar a âncora':'Soltar a âncora',caixa:()=>'Abrir a caixa de iscas',balde:()=>(G.bail||0)>.04?'Tirar água do barco':NAMAO.acao(),lampiao:()=>S.lampOff?'Acender o lampião':'Apagar o lampião',item:f=>'Pegar '+{caixote:'caixote',barril:'barril',garrafa:'garrafa',boia:'boia perdida',bau:'baú'}[f.o.k],covo:()=>'Largar o covo aqui',puxa:()=>'Puxar o covo',cata:()=>'Catar',passagua:()=>'Passaguá',solta:()=>'Soltar linha',corta:()=>'Cortar a linha',anzol:()=>'Tirar o anzol',cena:f=>CENAS.nome(f),hidrofone:()=>HIDRO.texto(),...BORDO.ACT};BORDO.comecaTela();
 // Teclas e nomes do E de cada pacote: ACT.tipo=f=>'Texto do botão' e um addEventListener('keydown',...) próprio. Não valem com janela aberta (G.modal), com e.repeat, com Ctrl, Alt ou Cmd, nem dentro de campo de texto
 // >>> tralha: tecla C, troca o conjunto
+addEventListener('keydown',e=>{if(e.key.toLowerCase()=='c'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!G.modal&&!e.target.matches('textarea,input'))TRALHA.proximo()});
 // <<< tralha
 // livres: C, G, L e T. Ctrl+Alt+C abre o painel de teste do clima
 // >>> sonar: teclas T (tela) e G (faixa ou paleta)

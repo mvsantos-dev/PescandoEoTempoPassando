@@ -145,7 +145,16 @@ const BORDO=(()=>{
  // ---------- Vara no suporte e vara fora da vista ----------
  const SUP=[{z:.3,d:[.22,.62,.6]},{z:.75,d:[.22,.66,.6]},{z:1.35,d:[.2,.66,.6]},{z:2.75,d:[.22,.7,.6]},{z:7.9,d:[.22,.7,.6]}],pSup=()=>{const b=B_(),o=SUP[S.boat];return[hbf(b,o.z)-FB().sup[0],shf(b,o.z)+FB().sup[1],o.z]};
  // >>> tralha: os suportes onde descansam as varas prontas, por barco: [{p:[x,y,z] do cabo, d:[x,y,z] para onde a ponta aponta}], nos eixos do barco
- const PORTA=[[],[],[],[],[]];
+ // um a menos que FB().prontos: a outra vara está na mão. De longe a vara engrossa um pouco (g), senão vira pontinhos. Barco novo: PORTA[5]=[...]. testes/loja.js confere que a vara não atravessa nada do barco e que nem mastro nem ajudante a tapam. Ajuste do jogo
+ const PORTA=[
+  [{p:[-.6,.47,.78],d:[-.36,.9,.24]}],
+  [{p:[-.75,.62,.72],d:[-.36,.9,.24]},{p:[-.73,.63,1.28],d:[-.36,.9,.24]}],
+  [{p:[-1.07,1.54,1.15],d:[-.36,.9,.24]},{p:[-1.01,1.57,1.8],d:[-.36,.9,.24]}],
+  [{p:[-1.88,2.24,2.7],d:[-.36,.9,.24]},{p:[-1.77,2.29,3.3],d:[-.36,.9,.24]},{p:[1.71,2.31,3.55],d:[.36,.9,.24]}],
+  [{p:[-3.36,6.22,8.6],d:[-.36,.9,.24]},{p:[-2.45,6.35,10.6],d:[-.36,.9,.24]},{p:[3.12,6.25,9.2],d:[.36,.9,.24]},{p:[2.22,6.38,11],d:[.36,.9,.24]}]];
+ // a vara de pé no suporte: seis pedaços de quatro lados, na cor da peça. u: metros a partir do cabo
+ const COMP={praia:2.05,fundo:1.6,corrico:1.45},noSup=(o,u)=>{const l=Math.hypot(...o.d);return o.p.map((v,i)=>v+o.d[i]/l*u)};
+ function varasDe(l,b){const K=meshKit();l.forEach((c,k)=>{const o=PORTA[b][k];if(!c||!o)return;const C=(typeof c.v=='string'?VARAS:RODS)[c.v].c,L=COMP[c.v]||1.75,g=Math.min(2,Math.max(1,Math.hypot(...o.p.map((v,i)=>v-B3[b].eye[i]))/2)),t=(a,e,r,h,m)=>K.tube(noSup(o,a),noSup(o,e),r*g,h,m,4);t(-.2,-.04,.03,'#4c565c',2);t(-.14,.24,.0165,'#c9a070',1);t(.1,.16,.04,LINES[c.l].c,0);t(.24,L*.55,.0115,C,0);t(L*.55,L,.0065,mix(C,'#ffffff',.25),0);t(L*.54,L*.57,.016,'#e8eef0',2)});return new Float32Array(K.V)}
  // <<< tralha
  const suave=u=>u*u*(3-2*u),mixP=(h,P,Q,u)=>{const v=h.D.map((a,i)=>a*(1-u)+Q[i]*u),l=Math.hypot(...v)||1;return{P:h.P.map((a,i)=>a*(1-u)+P[i]*u),D:v.map(a=>a/l)}};
  function mao(h,casco,Rb,C){if(sup>0){const p=pSup(),d=SUP[S.boat].d,l=Math.hypot(...d);h=mixP(h,casco(p),mv(Rb,d.map(a=>a/l)),suave(sup))}if(baixa>0){const u=baixa,c=mv(C,[.25*u,-.6*u,0]);h=mixP(h,h.P,mv(C,[.86,-.45,.25]),u);h.P=h.P.map((a,i)=>a+c[i])}return h}
@@ -256,8 +265,8 @@ const BORDO=(()=>{
   chapa(K){K.box(-.13,-.09,-.11,.13,-.03,.11,'#39454c');K.box(-.02,-.075,-.118,.02,-.05,-.11,'#d8463a');for(let j=0;j<8;j++){const a=j/8*2*PI;K.box(Math.cos(a)*.05-.007,-.03,Math.sin(a)*.05-.007,Math.cos(a)*.05+.007,-.012,Math.sin(a)*.05+.007,j%2?'#4a9fe8':'#8fe8ec')}cil(K,0,0,0,.12,.135,.026,'#20282e',14);tampo(K,0,.003,0,.12,'#2a343a',14);K.tube([.13,.02,0],[.3,.045,0],.011,'#5c3a22',1,7)},
   pano(K){K.box(-.075,-.055,-.016,.075,.055,.016,'#d8463a');K.box(-.075,-.02,-.018,.075,-.005,.018,'#ffe0bd');K.box(-.075,.02,-.018,.075,.03,.018,'#ffe0bd')},
   // as duas partes da vara de hoje, para montar com as mãos. y ao longo dela
-  cabo_(K){const c=RODS[S.rod].c;K.tube([0,-.28,0],[0,-.02,0],.0165,'#c9a070',1,8);K.tube([0,-.02,0],[0,.02,0],.019,'#2a3238',0,8);K.tube([0,.02,0],[0,.5,0],.0115,c,0,7);K.tube([0,.47,0],[0,.5,0],.0145,'#c3ced2',2,7);K.tube([-.03,-.1,-.045],[.03,-.1,-.045],.034,'#39454c',2,10);K.tube([-.022,-.1,-.045],[.022,-.1,-.045],.0365,LINES[S.line].c,0,10);K.ring(0,.3,-.02,.013,.0022,'#e8eef0','y')},
-  ponta_(K){const c=RODS[S.rod].c;K.tube([0,0,0],[0,.55,0],.0085,c,0,7);K.tube([0,.55,0],[0,1.1,0],.0052,mix(c,'#ffffff',.2),0,6);for(const y of[.2,.45,.68,.88,1.09])K.ring(0,y,-.014,.011*(1.2-y*.5),.0018,'#e8eef0','y')},
+  cabo_(K){const{v:c,l}=TRALHA.cor();K.tube([0,-.28,0],[0,-.02,0],.0165,'#c9a070',1,8);K.tube([0,-.02,0],[0,.02,0],.019,'#2a3238',0,8);K.tube([0,.02,0],[0,.5,0],.0115,c,0,7);K.tube([0,.47,0],[0,.5,0],.0145,'#c3ced2',2,7);K.tube([-.03,-.1,-.045],[.03,-.1,-.045],.034,'#39454c',2,10);K.tube([-.022,-.1,-.045],[.022,-.1,-.045],.0365,l,0,10);K.ring(0,.3,-.02,.013,.0022,'#e8eef0','y')},
+  ponta_(K){const c=TRALHA.cor().v;K.tube([0,0,0],[0,.55,0],.0085,c,0,7);K.tube([0,.55,0],[0,1.1,0],.0052,mix(c,'#ffffff',.2),0,6);for(const y of[.2,.45,.68,.88,1.09])K.ring(0,y,-.014,.011*(1.2-y*.5),.0018,'#e8eef0','y')},
   isca_(K){const c=ISCO[S.bait]||'#ffffff';K.tube([0,0,0],[0,-.03,0],.009,c,0,6);K.tube([0,-.03,0],[.008,-.05,0],.007,c,0,6);K.ring(.004,-.066,0,.011,.0018,'#dfe8ea')},
   folha(K){K.box(-.62,0,-.05,0,2,-.005,'#9a6236',1);for(const y of[.12,.95])K.box(-.55,y,-.005,-.07,y+.62,.006,'#b87c48',1);K.quad([-.47,1.22,.012],[-.15,1.22,.012],[-.15,1.72,.012],[-.47,1.72,.012],'#7fb8cc',6);for(const[a,b,c,d]of[[-.5,1.19,-.12,1.22],[-.5,1.72,-.12,1.75],[-.5,1.19,-.47,1.75],[-.15,1.19,-.12,1.75]])K.box(a,b,-.06,c,d,.02,'#7a4a2a',1);K.tube([-.56,1.02,.01],[-.56,1.02,.05],.014,'#ffcf4a',2,7);K.tube([-.56,1.02,-.05],[-.56,1.02,-.09],.014,'#ffcf4a',2,7)}};
  const ISCO={minhoca:'#f7a1b0',massa:'#ffd23f',camarao:'#ff7a5a',sardinha:'#6fa8e0',colher:'#dfe8ea',lula:'#f0a0b0',lume:'#aefcff',ouro:'#ffd23f'};
@@ -334,8 +343,8 @@ const BORDO=(()=>{
    anda(r){if(r.o.v&&r.u>.1&&r.u<.9){const[x,y]=pano_(r.o.v,r.u);limpa(r.o.v,x,y)}},
    d(F,u,r){if(!r.o.v)return;const[x,y]=pano_(r.o.v,u),q=[x,y,CABINE[S.boat].z-.06],sai=kf(u,[[0,[1]],[.1,[0]],[.9,[0]],[1,[1]]])[0],A=FP.casco(q),B=F.w(.3,-.6,.3),P=A.map((v,i)=>mi(v,B[i],sai));F.fer.pinta(forma(F.fer,'pano'),F.fer.Rb,P);F.mao(V.add(P,mv(F.U.C,[0,-.01,-.03])),[-1,.12,0],[.1,1,.1],1,.018,.045,[.38,-.5,.12])}},
   monta:{duas:1,sons:[[.12,()=>SND.madeira(.25)],[.33,()=>SND.dente(.7)],[.42,()=>SND.freio(3)],[.5,()=>SND.freio(4)],[.58,()=>SND.freio(4)],[.66,()=>SND.freio(3)],[.86,()=>SND.dente(.3)]],
-   d(F,u){const A=nor([.34,.46,.72]),wA=mv(F.U.C,A),X=nor(cruz(wA,mv(F.U.C,[0,0,1]))),Z=cruz(X,wA),R=[...X,...wA,...Z],[bx,by,bz]=kf(u,[[0,[-.2,-.7,.5]],[.12,[-.12,-.1,.56]],[.9,[-.12,-.1,.56]],[1,[-.02,-.75,.5]]]),P=F.w(bx,by,bz),gap=kf(u,[[0,[.5]],[.14,[.3]],[.32,[0]]])[0],gi=kf(u,[[.32,[0]],[.4,[1.1]]])[0],up=t=>V.add(P,wA,t),R2=F.fer.mul(R,F.fer.ry(gi)),J=up(.48+gap),ch=S.rod+'/'+S.line;
-    F.pe('cabo_',R,P,ch);F.pe('ponta_',R2,J,S.rod);F.mao(up(-.2),A,[.9,-.3,.35],1,.018,.018,[-.42,-.5,.16]);
+   d(F,u){const A=nor([.34,.46,.72]),wA=mv(F.U.C,A),X=nor(cruz(wA,mv(F.U.C,[0,0,1]))),Z=cruz(X,wA),R=[...X,...wA,...Z],[bx,by,bz]=kf(u,[[0,[-.2,-.7,.5]],[.12,[-.12,-.1,.56]],[.9,[-.12,-.1,.56]],[1,[-.02,-.75,.5]]]),P=F.w(bx,by,bz),gap=kf(u,[[0,[.5]],[.14,[.3]],[.32,[0]]])[0],gi=kf(u,[[.32,[0]],[.4,[1.1]]])[0],up=t=>V.add(P,wA,t),R2=F.fer.mul(R,F.fer.ry(gi)),J=up(.48+gap),co=TRALHA.cor(),ch=co.v+'/'+co.l;
+    F.pe('cabo_',R,P,ch);F.pe('ponta_',R2,J,co.v);F.mao(up(-.2),A,[.9,-.3,.35],1,.018,.018,[-.42,-.5,.16]);
     const s=cl((u-.42)/.26,0,1),n=V.add(P,Z,-.045);if(s>0)F.fio(V.add(n,wA,-.1),V.add(V.add(n,wA,.3+.62*s),Z,.03*s),.8);
     if(u<.44){const q=V.add(J,wA,.1);F.mao(q,A,[-.9,-.2,.35],-1,.012,.014,[.46,-.5,.2])}else{const[x,y,z]=kf(u,[[.44,[.17,.02,.62]],[.68,[.24,.2,.72]],[.76,[.12,-.09,.44]],[.92,[.12,-.09,.44]],[1,[.4,-.6,.4]]]),q=F.w(x,y,z);F.mao(q,[0,0,1],[-.6,.8,.1],-1,.008,.01,[.45,-.5,.2]);if(u>.7){F.pe('isca_',F.g(0,0,0),V.add(q,mv(F.U.C,[-.004,-.012,-.004])),S.bait,1.5);F.fio(V.add(q,mv(F.U.C,[0,.0,0])),up(.62),.8)}}}},
   isca:{duas:1,sons:[1,2,3,4,5,6].map(i=>[.16+i*.105,()=>SND.toc(.25)]),
@@ -366,6 +375,7 @@ const BORDO=(()=>{
   if(aj&&AJ[b]){const an=!!aj.l,ab=!an&&c.tr=='rede',oi=aj.oi>.3&&!an,k=oi?'oi':ab?'curvo':'pe',y=piso(B_(),aj.z)+.01+(an?Math.abs(Math.sin(aj.t*4.2))*.03:Math.sin(aj.b*1.7)*.004);if(aj.mk>0||aj.ol>.02){const u=Math.round(suave(aj.mk)*10)/10,n=PESC(u),s=Math.sin(aj.a),c=Math.cos(aj.a),t=aj.mk*Math.sin(aj.b*19)*.004/* treme */,A=fer.mul(Rb,fer.ry(aj.a));fer.pinta(malha(fer,'medo'+u,'',()=>pessoa(0,0,u)),A,FP.casco([aj.x+t,y,aj.z]));fer.pinta(malha(fer,'rosto','',cabeca),fer.mul(A,fer.rx(-aj.ol)),FP.casco([aj.x+t+s*n[1],y+n[0],aj.z+c*n[1]]))}
    else fer.pinta(malha(fer,'gente'+k,'',()=>pessoa(ab,oi)),fer.mul(Rb,fer.mul(fer.ry(aj.a),fer.rx(ab?Math.sin(aj.b*2.6)*.05:0))),FP.casco([aj.x,y,aj.z]))}
   // >>> tralha: as varas prontas nos suportes (PORTA)
+  {const u=TRALHA.desce(),l=PESCA.on?TRALHA.portas().map(i=>S.conj[i]):[];if(u>baixa)baixa=u;if(l.some(c=>c))fer.pinta(malha(fer,'portas',b+l.map(c=>c?c.v+'/'+c.l:'-').join(),()=>varasDe(l,b)),Rb,o)}   // no meio da troca a vara da mão desce e some da vista
   // <<< tralha
   // malha(fer,nome,chave,faz) guarda a malha e refaz quando a chave muda
   // >>> corrico: a vara de corrico no suporte. A linha e a isca são de CORRICO.desenha
@@ -381,6 +391,7 @@ const BORDO=(()=>{
  const ACT={badianta:()=>'Adiantar',bcafe:()=>'Tomar um café',blem:()=>'Suas lembranças',bradio:()=>'Ligar o rádio',bsup:()=>quer?'Pegar a vara':'Pôr a vara no suporte',bposto:f=>f.o.i?postoDe(f.o.i).dentro?'Entrar n'+postoDe(f.o.i).n:'Ir para '+postoDe(f.o.i).n:postoDe(posto).dentro?'Sair para '+postoDe(0).n:'Voltar para '+postoDe(0).n,bvidro:()=>'Limpar o vidro',bajuda:()=>'Pedir ajuda',bcama:()=>'Deitar',bfogo:()=>'Cozinhar',bprende:()=>casa(S).p?'Soltar as caixas':'Prender as caixas'};
  // tipo novo: ACT.bvara=f=>'Pegar a vara'. Com nome aqui quem responde é usa(f), logo abaixo
  // >>> tralha: nomes do E
+ ACT.bvara=f=>'Trocar para '+(S.conj[f.o.i]?TRALHA.curto(S.conj[f.o.i]):'outra vara');
  // <<< tralha
  // e o que ele faz entra em usa(f), no canteiro de mesmo nome
  // >>> corrico: nomes do E
@@ -394,13 +405,15 @@ const BORDO=(()=>{
   const r=RADIO[b];q('bradio',[r[0],r[1]+.07,r[2]],0);q('bsup',pSup(),0,12);if(calmo()&&G.st=='idle'){const i=LUG[b].c[c.m[b].caixa];q('bprende',[i[0],piso(B_(),i[1]-.26)+.02,i[1]-.3],0,18)}
   if(AJ[b]&&aj&&!aj.l)q('bajuda',[aj.x,piso(B_(),aj.z)+1.15,aj.z],0,22);
   // >>> tralha: a vara pronta no suporte
+  if(G.st=='idle'&&PESCA.on)TRALHA.portas().forEach((i,k)=>{if(i>=0&&PORTA[b][k])for(let u=0;u<1;u+=.15)q('bvara',noSup(PORTA[b][k],u),{i},16)});   // comprida: vale olhar para qualquer ponto do primeiro metro
   // <<< tralha
   // q(tipo,[x,y,z] no barco,o,raio). O tipo precisa de um nome em ACT, aqui ou em jogo.js
   // >>> corrico: a vara com a linha atrás do barco. alvos() só trabalha em idle e sink: abra para corrico na primeira linha
   // <<< corrico
   POSTOS[b].forEach((p,i)=>{if(i==posto)return;if(!i){const f=FB(b).porte>2?.75:.6,s=P.id=='popa'?-1:1;q('bposto',[P.p[0]*.9,altura(P)+.05,P.p[1]+(s>0?-.05:0)+f*(s>0?1:1)],{i:0},16);return}if(posto&&!p.dentro&&p.p[1]*P.p[1]<0)return;const po=CABINE[b]?.porta;q('bposto',p.dentro?po?[(po[0]+po[2])/2,2.55,z0]:[2.1,6.2,z0]:[p.p[0],altura(p)+.03,p.p[1]],{i},p.dentro?26:15)});return L}
  function usa(f){const k=f&&f.k;if(!k||!ACT[k])return false;
-  // >>> tralha: if(k=='bvara'){...;return true}
+  // >>> tralha: troca pela que está no suporte
+  if(k=='bvara'){TRALHA.veste(f.o.i);return true}
   // <<< tralha
   // f.o: o que alvos() deu
   // >>> corrico: if(k=='bcorrico'){...;return true}
