@@ -92,13 +92,13 @@ const FOSSA=(()=>{
  // O que se lê em d (só passo escreve):
  //   f, i: nome e número da fase. t, T: segundos na fase e na descida, de tela. cena: o trecho da fase ('azul','camada','encontro','corre','sifonoforo','gotas','pergunta','meio','nada','pergunta2','estalo','chega','grilo','vazio','luzes','tona')
  //   z: fundura em metros (negativa no gancho). v: m/s para baixo, no tempo do relógio. rel: segundos do relógio do painel, e relogio(d) dá a hora. ritmo: quantas vezes o relógio corre mais que a tela
- //   neve: metros que a neve andou diante do vidro, para os pontinhos passarem na velocidade de verdade. hv: m/s para a frente. gira: graus que o barco virou no fundo. h: metros de lado até o Grilo
+ //   px, pz: metros que o barco andou de lado, nos eixos do mundo lá fora. neve: metros que a neve andou diante do vidro, para os pontinhos passarem na velocidade de verdade. hv: m/s para a frente. gira: o rumo do barco em graus; ele vira sozinho para a parede depois da beirada, e o fio o vira no fundo. h: metros de lado até o Grilo
  //   onda: altura do mar lá em cima, em metros. bal: o balanço que chega aqui, em metros. tampa: a escotilha, 0 aberta e 1 fechada. porca: a porca no barbante, -1 a 1, para cima positivo. tranco: 0 a 1. motor: força dos motores, 0 a 1
  //   chao: metros até o chão pela sonda, ou null se ela não acha nada. Quem desenha o chão usa chaoEm(d), que não depende da sonda. suja: lama na sonda. parede: metros descidos ao lado dela, ou 0. borda: metros até o fim do patamar, negativo depois dele. deg: altura do degrau
  //   arr: lastro de arranque. tq: tanque, 0 a 1. ps: pesinhos que sobram, de 10. alvo: a velocidade que os motores querem, ou null
  //   farol: 0 ou 1. apagado: 0 a 1, tudo escuro. vigia: 'frente' ou 'pes'. olhos: 0 a 1, fechados. escuta: 0 a 1, o ouvido aberto. lama: 0 a 1, lama na água. pingo: 0 a 1, água no vidro. camarao: 1 quando ele está no vidro. copo: 0 a 2, o desenho do copinho
  //   som: o que viaja, [{q:'toc'|'cri'|'fala',k,falta}]. fala: {k,t} a fala que está no ar, ou null; dura(k) diz quanto ela fica. lz: as luzes de resposta do painel, n do navio e g do Grilo, 0 a 1. seta: [direita, cima, frente], para onde o Grilo respondeu, ou null
- //   grilo: x direita, y cima e z frente, em metros, a partir do barco quando h<80; alto: metros acima do chão; vem: 0 a 1, quanto a lama já largou; solto. fio: perto, roca (roçando no vidro), preso (roçou ao menos uma vez), lado (-1 ou 1)
+ //   grilo: x, y (cima) e z em metros a partir do barco, nos eixos do mundo lá fora, não do barco, valendo quando h<80; alto: metros acima do chão; vem: 0 a 1, quanto a lama já largou; solto. fio: perto, roca (roçando no vidro), preso (roçou ao menos uma vez), lado (-1 ou 1)
  //   motorE: 0 quando o motor da esquerda parou. encontro: 'cachalote'|'sifonoforo'|'atolla'. falha: ''|'voz'|'terra', só da segunda descida em diante. visto: {bicho:1}. mz: a maior fundura. pote: 1 com a lama colhida
  //   mesa: {id,t} no convés, com id 'tampa'|'lama'|'copinho'|'fio'|'fita'|'foto'|'nada'. fim: ''|'grilo'|'voltou'. modo, prova, semente, segunda, subindo, saiu (o relógio na hora em que soltou, -1 antes)
  // d.ev: nomes do que aconteceu neste passo. Quem chama passo lê e esvazia. Som e tato ligam por aqui:
@@ -109,9 +109,9 @@ const FOSSA=(()=>{
  function novo(semente,op={}){const modo=FASES[op.modo]?op.modo:'inteiro';
   const d={f:'navio',i:0,t:0,ta:0,T:0,z:0,v:0,neve:0,h:L.lado,rel:0,ritmo:1,chao:null,tq:0,ps:10,arr:1,farol:0,vigia:'frente',olhos:0,subindo:0,lama:0,tranco:0,porca:0,som:[],fala:null,parede:0,borda:MED[modo].borda,
    grilo:{x:0,z:MED[modo].grilo,y:0,alto:0,solto:0,vem:0},fio:{perto:0,roca:0,preso:0,lado:1},encontro:'cachalote',visto:{caracol:1},mz:0,pote:0,alvo:null,modo,prova:op.prova?1:0,semente:semente>>>0,segunda:op.segunda?1:0,falha:'',fim:'',
-   cena:'',onda:0,bal:0,tampa:0,gira:0,hv:0,motor:0,escuta:0,apagado:0,suja:0,camarao:0,motorE:1,pingo:0,limpo:0,copo:0,seta:null,lz:{n:0,g:0},seguro:0,mesa:null,saiu:-1,deg:L.deg,
+   cena:'',onda:0,bal:0,tampa:0,gira:0,hv:0,motor:0,escuta:0,apagado:0,suja:0,camarao:0,motorE:1,pingo:0,limpo:0,copo:0,seta:null,lz:{n:0,g:0},seguro:0,px:0,pz:0,mesa:null,saiu:-1,deg:L.deg,
    // daqui para baixo só passo usa
-   ev:[],livre:0,fm:0,quer:1,fila:[],dito:{},k:0,j:0,tr:0,tra:0,lab:'',tl:0,trava:0,seg:0,segA:0,tocou:0,m0:null,tc:0,largou:0,sem:0,parado:0,calado:0,ping:9,bip:0,tiq:0,crista:0,pv:0,andou:0,emp:0,vg:0,lamaT:1,aux:0,L:null,mexFarol:0,larga1:2,N:null,chamou:0,vivo:0,preso:0,cabo:0,jaCabo:0,jaDez:0,ja25:0,ja28:0,jaClaro:0,jaNum:0,nc:0,b1:0,sai:0,quieta:0,gt:0,veio:0,passouG:0,fa31:0,tocaFita:0,fl:null,quem:'',seco:0,z1:0,h1:0,apagou:0,rs:(semente>>>0)^0x5bd1e995};
+   ev:[],livre:0,fm:0,quer:1,fila:[],dito:{},k:0,j:0,tr:0,tra:0,lab:'',tl:0,trava:0,seg:0,segA:0,tocou:0,m0:null,tc:0,largou:0,sem:0,parado:0,calado:0,ping:9,bip:0,tiq:0,crista:0,pv:0,andou:0,emp:0,vg:0,lamaT:1,aux:0,L:null,mexFarol:0,larga1:2,N:null,chamou:0,vivo:0,preso:0,cabo:0,jaCabo:0,jaDez:0,ja25:0,ja28:0,jaClaro:0,jaNum:0,nc:0,b1:0,sai:0,quieta:0,gt:0,veio:0,passouG:0,fa31:0,tocaFita:0,fl:null,gq:0,vgq:0,quem:'',seco:0,z1:0,h1:0,apagou:0,rs:(semente>>>0)^0x5bd1e995};
   for(let i=0;i<4;i++)sorte(d);d.fa=sorte(d)*6.28;d.fb=sorte(d)*6.28;d.fio.lado=sorte(d)<.5?-1:1;d.grilo.x=-9*d.fio.lado;d.copo=sorte(d)*3|0;d.larga1=1+3*sorte(d);
   if(d.segunda){const l=ENCONTROS.filter(x=>x!=op.ultimo);d.encontro=l[sorte(d)*l.length|0];d.falha=sorte(d)<.5?'voz':'terra';d.deg=Math.round(120+70*sorte(d))}
   if(ENCONTROS.includes(op.encontro))d.encontro=op.encontro;
@@ -132,7 +132,7 @@ const FOSSA=(()=>{
  function comeca(d,f,z){let cena='';if(onde(f)<0){for(const k of['penumbra','escuro'])if(d.L[k].some(o=>o.cena==f)){cena=f;f=k}if(!cena)f='navio'}
   const i=onde(f),q=MED[d.modo];d.z=z!==undefined?z:f=='cade'?q.cade:Z0[f];d.saiu=i>=3?0:-1;d.rel=i<3?0:d.z<200?120:tempoAte(d.z);if(i>=12)d.rel+=1300;if(i>=3)d.livre=1;if(i>=4)d.arr=0;if(i>=6)d.tq=1;
   if(i>=7){d.farol=1;d.mexFarol=1}d.v=i==5?0:i>=6&&i<9?Math.sqrt(cheio(d.z)*GR/K):0;if(i>=8&&i<17)d.mz=d.z;if(i>=9)d.dito[17]=1;if(i>=9)d.ps=7;if(i>=10&&d.segunda<1)d.visto.pepino=1;
-  if(i>=11)d.borda=-4;if(i>=12){d.h=Math.hypot(0,55);d.parede=q.parede;if(d.modo!='calmo')d.suja=1}else if(i>=10)d.h=L.lado;if(i>=13){d.h=q.grilo;d.ps=5;d.suja=1}if(i>=14){d.grilo.solto=1;d.grilo.vem=1;d.grilo.alto=i==14?8:60;d.h=3;d.grilo.z=3;d.grilo.x=0;d.pote=i>14?1:0}
+  if(i>=11)d.borda=-3.6;if(i==11)d.gira=d.gq=180;if(i>=12){d.h=Math.hypot(0,55);d.parede=q.parede;if(d.modo!='calmo')d.suja=1}else if(i>=10)d.h=L.lado;if(i>=13){d.h=q.grilo;d.ps=5;d.suja=1}if(i>=14){d.grilo.solto=1;d.grilo.vem=1;d.grilo.alto=i==14?8:60;d.h=3.5;d.grilo.z=3.5;d.grilo.x=0;d.pote=i>14?1:0}
   if(i>=16){d.subindo=1;d.v=-3.1;d.mz=L.fundo;if(i==16)d.grilo.alto=160}if(i==17){d.v=0;d.mz=L.fundo;d.fio.preso=0}
   vai(d,f);if(cena||z!==undefined&&d.L[f]){const l=d.L[f],s=d.subindo?-1:1;let j=cena?l.findIndex(o=>o.cena==cena):0;if(cena)d.z=j?l[j-1].z:d.z;else while(j<l.length-1&&s*(l[j].z-d.z)<=.5)j++;d.j=j;d.v=Math.sqrt(Math.max(0,cheio(d.z))*GR/K);d.rel=tempoAte(d.z);d.mz=d.z;abre(d,l)}}
  function naFundura(d,z){z=cl(z,0,L.fundo);comeca(d,z<4?'boia':z<92?'queda1':z<123?'agua':z<205?'queda2':z<600?'penumbra':z<9399?'escuro':z<9460?'estalo':z<L.pat-.5?'freia':z<L.pat+1?'beirada':z<MED[d.modo].cade?'parede':z<L.fundo?'cade':'grilo',z);if(d.f=='queda1'){d.k=2;d.v=Math.min(1.7,Math.sqrt(z-4)*.5)}if(d.f=='parede'){d.k=1;d.parede=Math.max(0,z-L.pat+2)}}
@@ -249,12 +249,12 @@ const FOSSA=(()=>{
     else if(d.k==2){const b0=d.borda,vai_=d.seg&&d.lab=='Andar';anda(d,dt,vai_&&d.borda>-3.4,L.pat-2);d.borda-=d.hv*dt;d.h-=d.hv*dt;
      if(b0>2.5&&d.borda<=2.5)ev(d,'torrao');if(b0>0&&d.borda<=0)ev(d,'borda');if(b0>-1.2&&d.borda<=-1.2&&!calmo(d)&&!d.segunda){d.suja=1;ev(d,'punhado')}else if(b0>-1.2&&d.borda<=-1.2&&d.segunda&&!calmo(d)){d.suja=1;ev(d,'punhado')}
      if(d.borda<=-3.4&&d.hv<.12){d.k=3;d.aux=0}}
-    else{anda(d,dt,false,L.pat-2);d.aux+=dt;if(!d.jaDez&&d.aux>(calmo(d)?4:40)){d.jaDez=1;diz(d,10)}if(d.seg&&d.lab=='Descer')prox(d)}},
+    else{anda(d,dt,false,L.pat-2);d.aux+=dt;if(d.aux>1.5)d.gq=180;if(!d.jaDez&&d.aux>(calmo(d)?4:40)){d.jaDez=1;diz(d,10)}if(d.seg&&d.lab=='Descer')prox(d)}},
    bot:d=>d.k==0?d.t>(curto(d)?2.5:3.5)?B.cheguei:NADA:d.k==2?B.anda:d.k==3?B.desce:NADA},
   parede:{ini(d){ev(d,'vao');},passo(d,dt){d.hv*=1-Math.min(1,dt);const q=MED[d.modo];d.parede=Math.max(0,d.z-L.pat+2);
     if(d.k==0){d.v=0;d.alvo=0;if(passa(d,.05)&&!d.segunda)resp(d,22);if(d.t>1){d.k=1;ev(d,'cai')}}
     else if(d.k==1){const s=segura(d,dt);d.alvo=s?calmo(d)&&d.t>11?.8:1.4:d.sem>12?.3:0;if(d.parede>2)viu(d,'penas');if(d.parede>=q.parede){d.k=2;d.tr=0;d.z1=d.z;d.h1=d.h}}
-    else{d.alvo=.2;if(!d.som.length)d.tr+=dt;const f=corre(d,dt,q.cade,8);d.h=d.h1+(55-d.h1)*cl((d.z-d.z1)/(q.cade-d.z1),0,1);d.hv=Math.min(1,d.hv+dt);if(f){d.h=55;prox(d)}}},
+    else{d.alvo=.2;if(!d.som.length)d.tr+=dt;const f=corre(d,dt,q.cade,8);d.h=d.h1+(55-d.h1)*cl((d.z-d.z1)/(q.cade-d.z1),0,1);d.gq=180;if(d.tr>2.5)d.gq=360;d.hv+=(Math.cos(d.gira*Math.PI/180)-d.hv)*Math.min(1,dt*2);if(f){d.h=55;prox(d)}}},
    bot:d=>B.desce},
   // nada acontece, e é esse o caso
   cade:{ini(d){d.aux=0},passo(d,dt){if(d.z>=L.fundo)return chega(d,L.fundo);d.hv*=1-Math.min(1,dt);d.alvo=segura(d,dt)?.6:d.sem>12?.3:0;pesinho(d,4);
@@ -262,10 +262,10 @@ const FOSSA=(()=>{
     if(!d.jaClaro&&d.z>=L.fundo-18){d.jaClaro=1;ev(d,'claro')}if(!d.jaNum&&d.z>=L.nair){d.jaNum=1;ev(d,'numero')}
     if(calmo(d))if(d.nc<4&&d.z>=10890+10*d.nc)diz(d,d.nc++&1?10:19)},
    bot:d=>B.desce},
-  grilo:{ini(d){d.h=MED[d.modo].grilo;if(d.lama<.3)d.lama=.3},passo(d,dt){const g=d.grilo,w=d.fio;if(esquecido(d,dt))return;
+  grilo:{ini(d){d.gira=d.gq=0;d.h=MED[d.modo].grilo;if(d.lama<.3)d.lama=.3},passo(d,dt){const g=d.grilo,w=d.fio;if(esquecido(d,dt))return;
     if(d.k==0){d.alvo=0;d.z=L.fundo;d.v=0;if(d.t>1.2&&d.tocou){d.k=1;d.aux=d.t;resp(d,23);if(d.tc<-4)chama(d)}}
-    else if(d.k==1){const z0=MED[d.modo].grilo;if(d.t>d.aux+1){anda(d,dt,d.seg&&g.z>2.9,L.fundo-1.2);g.z-=d.hv*dt;g.x=-d.fio.lado*(.5+8.5*sua(cl((g.z-2.6)/(z0-2.6),0,1)));d.h=Math.hypot(g.x,g.z)}if(g.z<=3&&d.hv<.2){d.k=2;d.aux=0;w.perto=1}}
-    else{anda(d,dt,false,L.fundo-1.2);
+    else if(d.k==1){const z0=MED[d.modo].grilo;if(d.t>d.aux+1){anda(d,dt,d.seg&&g.z>3.7,L.fundo-.4);g.z-=d.hv*dt;g.x=-d.fio.lado*(.5+8.5*sua(cl((g.z-3.4)/(z0-3.4),0,1)));d.h=Math.hypot(g.x,g.z)}if(g.z<=3.8&&d.hv<.2){d.k=2;d.aux=0;w.perto=1}}
+    else{anda(d,dt,false,L.fundo-.4);
      if(d.k==2){d.aux+=dt;if(d.tocou){resp(d,24);d.k=3;d.aux=0}else if(d.aux>6){d.k=3;d.aux=0}}
      else if(d.k==3)empurra(d,dt);
      else{g.vem=1;d.aux+=dt;if(d.aux>1.5&&!d.som.length&&!d.fala&&!d.fila.length&&(d.t>=dur(d)||d.aux>24)){prox(d)}}}},
@@ -274,7 +274,7 @@ const FOSSA=(()=>{
     if(d.apagado>0){d.hv*=1-Math.min(1,dt);d.alvo=0;d.aux+=dt;if(d.aux-dt<6&&d.aux>=6)ev(d,'terra');if(d.aux>20){d.apagado=Math.max(0,d.apagado-dt*.5);if(!d.camarao){d.camarao=1;viu(d,'hirondellea');ev(d,'luz-volta')}if(!d.apagado){d.sem=0}}return}
     d.sem=quieto?d.sem+dt:0;if(!d.ja28&&(d.quieta=d.seg?0:d.quieta+dt)>50){d.ja28=1;diz(d,28)}
     if(d.lab=='Colher lama'){if(d.seguro>=3){d.pote=1;ev(d,'pote')}anda(d,dt,false)}
-    else if(d.lab=='Andar'){if(d.motorE)anda(d,dt,d.seg,L.fundo-1.2);else{d.vg+=((d.seg?.14:0)-d.vg)*Math.min(1,dt);d.gira+=d.vg*dt;d.motor=Math.max(d.motor,d.seg?.5:0);if(d.seg)d.andou+=dt*.7}if(d.andou>11)viu(d,'xeno')}
+    else if(d.lab=='Andar'){if(d.motorE)anda(d,dt,d.seg,L.fundo-.4);else{d.vg+=((d.seg?.14:0)-d.vg)*Math.min(1,dt);d.gira+=d.vg*dt;d.motor=Math.max(d.motor,d.seg?.5:0);if(d.seg)d.andou+=dt*.7}if(d.andou>11)viu(d,'xeno')}
     else{anda(d,dt,false);if(d.lab=='Apagar tudo'&&d.tocou){d.apagado=1;d.apagou=1;d.aux=0;d.tocou=0;ev(d,'apaga')}else if(d.lab=='Soltar o peso'&&d.seguro>=1)solta(d)}},
    bot(d){if(d.apagado>0)return NADA;if(!d.pote)return B.lama;if(!d.apagou&&d.sem>10)return B.apaga;return d.andou<MED[d.modo].passeio&&d.sem<25?B.anda:B.peso}},
   // o ímã solta. Um segundo em que nada acontece, e então o chão despenca
@@ -294,7 +294,7 @@ const FOSSA=(()=>{
    passo(d,dt){const o=d.fl[d.k];d.mesa.t+=dt;if(d.mesa.id=='fita'&&d.mesa.t>4&&!d.tocaFita){d.tocaFita=1;ev(d,'fita');viu(d,'bryde')}if(d.mesa.t>o[2]&&!d.fala||d.tocou&&d.mesa.t>.5){if(d.fala)d.fala=null;d.fila.length=0;objeto(d)}},
    bot:d=>d.mesa&&d.mesa.t>.5?B.segue:NADA}};
  function objeto(d){const o=d.fl[++d.k];if(!o){acaba(d);return}d.mesa={id:o[0],t:0};ev(d,'mesa:'+o[0]);if(o[1])d.som.push({q:'fala',k:o[1],falta:0})}
- const naBoia=d=>{d.onda=altura(d,d.t);d.z+=(4+d.onda*.78-d.z)*.05};
+ const naBoia=d=>{d.onda=altura(d,d.t);d.z+=(4-d.onda*.78-d.z)*.05};
  const dur=d=>FASES[d.modo][d.i].seg;
  function acaba(d){if(d.fim)return;d.fim=d.grilo.solto?'grilo':'voltou';ev(d,'fim')}
  function acabaMergulho(d){vai(d,'conves')}
@@ -328,10 +328,13 @@ const FOSSA=(()=>{
   if(d.olhos>0||lab=='Fechar os olhos')d.olhos=cl(d.olhos+(d.seg&&lab=='Fechar os olhos'?dt*1.6:-dt*3),0,1);
   F[d.f].passo(d,dt);if(d.fim)return d;
   // som que viaja. O tempo dele é o da tela, sempre
-  for(let i=0;i<d.som.length;i++){const s=d.som[i];if((s.falta-=dt)>0)continue;d.som.splice(i--,1);if(s.q=='fala')d.fila.push(s.k);else{ev(d,s.q);if(s.q=='toc')d.lz.n=1;else{d.lz.g=1;const x=d.grilo.x*(d.h<80?1:0),y=-(fundoGrilo(d)-d.z),z=d.h<80?d.grilo.z:d.h,q=Math.hypot(x,y,z)||1;d.seta=[x/q,y/q,z/q]}}}
+  for(let i=0;i<d.som.length;i++){const s=d.som[i];if((s.falta-=dt)>0)continue;d.som.splice(i--,1);if(s.q=='fala')d.fila.push(s.k);else{ev(d,s.q);if(s.q=='toc')d.lz.n=1;else{d.lz.g=1;const x=d.grilo.x*(d.h<80?1:0),y=-(fundoGrilo(d)-d.z),z=d.h<80?d.grilo.z:d.h,q=Math.hypot(x,y,z)||1,a=d.gira*Math.PI/180,c=Math.cos(a),e=Math.sin(a);d.seta=[(x*c-z*e)/q,y/q,(x*e+z*c)/q]}}}
   if(d.fala){if((d.fala.t+=dt)>=dura(d.fala.k))d.fala=null}if(!d.fala&&d.fila.length){const k=d.fila.shift();d.fala={k,t:0};d.dito[k]=1;ev(d,'fala:'+k)}
   // com som no caminho, o relógio do painel anda no passo normal
   if(d.som.length)d.quer=1;d.ritmo+=(d.quer-d.ritmo)*Math.min(1,dt*(d.quer<d.ritmo?14:9));if(Math.abs(d.ritmo-1)<.01)d.ritmo=1;
+  // o barco vira sozinho devagar: depois da beirada, para ficar de frente para a parede; longe dela, de volta ao rumo
+  if(d.gq!=d.gira&&(d.i==10||d.i==11||d.i==12)){d.vgq+=(cl((d.gq-d.gira)*.7,-26,26)-d.vgq)*Math.min(1,dt*1.5);d.gira+=d.vgq*dt;if(Math.abs(d.gq-d.gira)<.1){d.gira=d.gq=d.gq%360;d.vgq=0}}
+  if(d.hv){const a=d.gira*Math.PI/180;d.px+=Math.sin(a)*d.hv*dt;d.pz+=Math.cos(a)*d.hv*dt}
   const v0=d.v;if(d.livre&&!d.preso)fisica(d,dt);if(d.z<0&&d.i>=3&&d.livre){d.z=0}d.rel+=dt*d.ritmo;if(d.i<17&&d.z>d.mz&&d.i>=3)d.mz=d.z;
   // o Grilo solto sobe com o relógio
   const g=d.grilo;if(g.solto&&d.i<17){d.gt=Math.min(1,d.gt+dt*.4);g.alto=Math.min(L.fundo,g.alto+1.6*d.gt*dt*d.ritmo)}g.y=d.z-fundoGrilo(d);

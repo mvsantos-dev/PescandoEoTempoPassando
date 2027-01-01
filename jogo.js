@@ -16,7 +16,7 @@ const KEY='mare-funda-2',NEW=()=>({v:1,coins:0,xp:0,lv:1,env:0,
  saida:null,plano:0,lenda:{},
  son:{a:0,c:0,p:0},sn:0,fnd:{},ach:[],mist:null,bl:0,
  casa:null,gelo:null,pin:null,tart:null,
- viva:null,viv:[],...TRALHA.NOVO(),...ECON.NOVO()});
+ viva:null,viv:[],...TRALHA.NOVO(),...ECON.NOVO(),...FOSSA.NOVO()});
 let S=NEW();
 function fix(o){if(!o||typeof o!='object'||typeof o.coins!='number')return null;
  const s={...NEW(),...o};
@@ -48,7 +48,7 @@ function fix(o){if(!o||typeof o!='object'||typeof o.coins!='number')return null;
  s.ach=ACHADO.limpa(s.ach);
  if(!s.mist||typeof s.mist!='object'||Array.isArray(s.mist))s.mist=null;
  if(!s.gra||typeof s.gra!='object'||Array.isArray(s.gra))s.gra=null;
- s.pin=PINGUIM.conserta(s.pin);
+ s.pin=PINGUIM.conserta(s.pin);s.fossa=FOSSA.conserta(s.fossa);
  if(!s.tart||typeof s.tart!='object'||!['e','x','z','h'].every(k=>typeof s.tart[k]=='number'&&isFinite(s.tart[k])))s.tart=null;
  s.bl=s.bl?1:0;
  for(const k of['fuga','diario'])s[k]=(Array.isArray(s[k])?s[k]:[]).filter(f=>f&&PEIXE[f.sp]&&isFinite(f.kg));
@@ -348,7 +348,7 @@ function open_(id){if(['charge','fly','fight','bite','nibble','trip','deck','mao
  if(id=='loja')CORRICO.recolhe('loja');
  // <<< corrico
  SND.click();G.modal=id;G.held=false;$('#veil').hidden=false;$('#sheet').hidden=false;$('#card').hidden=true;render();$('#body').scrollTop=0;$('#shut').focus({preventScroll:true})}
-function close_(){if(G.modal=='card'||G.modal=='dormindo')return;if(G.modal=='pesca')PESCA.fecha();if(G.modal=='covo')COLETA.fecha();G.modal=null;$('#veil').hidden=true;dock();hud();save()}
+function close_(){if(G.modal=='card'||G.modal=='dormindo'||G.modal=='fossa')return;if(G.modal=='pesca')PESCA.fecha();if(G.modal=='covo')COLETA.fecha();G.modal=null;$('#veil').hidden=true;dock();hud();save()}
 $('#shut').onclick=()=>{SND.click();close_()};$('#veil').addEventListener('pointerdown',e=>{if(e.target.id=='veil')close_()});
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 function row(ic,h,btn,fn,dis,on,go){const r=el('div','row'+(on?' on':''));r.append(ic,el('div','',h));if(btn){const b=el('button',go?'go':'',btn);b.disabled=!!dis;b.onclick=fn;r.append(b)}$('#body').append(r);return r}
@@ -434,6 +434,7 @@ function render(){const B=$('#body'),id=G.modal,ti=$('#stt');const sc=B.scrollTo
   if(!S.tank.length)B.append(el('p','','Quando pescar algo bonito, escolha "Aquário" em vez de vender.'));S.tank.forEach((f,i)=>{const sp=SP[f.id],p=Math.round(price(sp,f.q,f.sh)*(1+BOATS[S.boat].b));row(show(sprite(sp,26,f.sh)[0].cv,1.6),'<b>'+sp.n+(f.sh?' dourado':'')+'</b><p>'+kgT(kg(sp,f.q))+', '+rate(f).toLocaleString('pt-BR',{maximumFractionDigits:1})+' por minuto</p>','Vender '+fmt(ECON.quanto(S,[{id:f.id,v:p,sh:f.sh}])),()=>{const g0=tankGot();S.coins+=g0;ECON.vende(S,[{id:f.id,v:p,sh:f.sh}]);S.tt=Date.now();S.tank.splice(i,1);SND.coin();save();render()})})}
  else if(id=='missao'){ti.textContent='Missões';if(!ECON.missoes(B)){S.miss.forEach((m,i)=>{const d=m.c>=m.n,ic=m.t=='sp'?show(sprite(SP[m.id],24)[0].cv,1.6):show(icon({lixo:'garrafa',perf:'boia',combo:'colher',env:'mapa',noite:'lanterna'}[m.t]||'album'),4);row(ic,'<b>'+m.x+'</b>'+meter(m.c+' de '+m.n+'. Prêmio: '+fmt(m.r)+' moedas',m.c/m.n),d?'Pegar prêmio':'Trocar',()=>{if(d){S.coins+=m.r;SND.win(2);addXP(Math.round(ENVS[S.env].xp*3))}else SND.click();S.miss.splice(i,1);const n=newMiss();S.miss.splice(i,0,n);save();render();dock()},false,d,d)});B.append(el('p','','Maior sequência sem perder peixe: '+S.best+'. Cada peixe seguido aumenta o preço em 8%, até 80%.'))}}
  else if(id=='celular')CEL.painel(B,ti);
+ else if(id=='mergulho')FOSSA.tela(B,ti);
  else if(id=='pesca')PESCA.painel(B,ti);
  else if(id=='creditos')VIDA.creditos(B,ti);
  else if(id=='camera')ACHADO.tela(B,ti);
@@ -520,7 +521,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G.s
 document.addEventListener('visibilitychange',()=>{if(document.hidden){up();save();SND.canta(0,true)}});
 fillMiss();WATER.init();FP.init(fv);if(CALM&&S.catches==0){S.sway=.18;S.clarao=.12}resize();updSky(0);
 let last=performance.now(),lastR=last,acc=0;// abaixo de 10 quadros por segundo o jogo anda mais devagar que o relógio; acima disso, o tempo é o de verdade
-function frame(n){const dt=clamp((n-last)/1000,0,.1);last=n;lookKeys(dt);if(fpOn()&&!G.modal)FP.perf((n-lastR)/1000);lastR=n;if(!G.modal)update(dt);else{G.t+=dt;AMBIENTE.quadro(dt);SND.segue(dt);if(G.modal=='aquario')drawTank(dt);else if(G.modal=='visor')COLETA.tela(dt)}if(!G.modal||n%3<1)draw();ui();hudT-=dt;if(hudT<0){hudT=.5;if(G.st!='menu')hud()}acc+=dt;if(acc>8){acc=0;if(G.st!='menu')save()}requestAnimationFrame(frame)}
+function frame(n){const dt=clamp((n-last)/1000,0,.1);last=n;if(typeof FOSSA!='undefined'&&FOSSA.on){FOSSA.quadro(dt,(n-lastR)/1000);lastR=n;requestAnimationFrame(frame);return}lookKeys(dt);if(fpOn()&&!G.modal)FP.perf((n-lastR)/1000);lastR=n;if(!G.modal)update(dt);else{G.t+=dt;AMBIENTE.quadro(dt);SND.segue(dt);if(G.modal=='aquario')drawTank(dt);else if(G.modal=='visor')COLETA.tela(dt)}if(!G.modal||n%3<1)draw();ui();hudT-=dt;if(hudT<0){hudT=.5;if(G.st!='menu')hud()}acc+=dt;if(acc>8){acc=0;if(G.st!='menu')save()}requestAnimationFrame(frame)}
 PESCA.inicia();requestAnimationFrame(frame);
 // O mapa de verdade chega enquanto a tela inicial aparece. Se a pessoa já estiver pescando, ele espera a linha voltar para entrar
 {const entra=()=>{if(S.env){MARGEM.muda();TERRA.liga();return}if(['menu','idle'].includes(G.st)&&!G.modal&&!NAV.remo&&!PESCA.vale){const m=G.st;MARGEM.muda();TERRA.liga();buildEnv();if(m!='menu')hud()}else setTimeout(entra,500)};BAIA.carrega(()=>MARGEM.on?[OFF.x,OFF.z]:MARGEM.inicio(true),()=>{TERRA.planeja();TERRA.refazHorizonte();MARGEM.adianta()}).then(async ok=>{if(!ok)return;if(!S.env){const p=MARGEM.inicio(true);await TERRA.prepara(p[0],p[1],BAIA.mare(S.hour,S.moon,BAIA.doMar(p[0],p[1])))}entra()})}

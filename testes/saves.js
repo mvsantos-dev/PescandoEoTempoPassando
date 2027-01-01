@@ -5,7 +5,7 @@ const fs=require('fs'),D=__dirname+'/../',i0=process.argv.indexOf('--antes'),ANT
 let mal=0;const ok=(n,v,x='')=>{console.log((v?'ok    ':'ERRO  ')+n+(x?'  '+x:''));if(!v)mal++},cp=o=>JSON.parse(JSON.stringify(o)),J=JSON.stringify;
 // ACHADO e PINGUIM são de tela e ficam de fora: entra só o que fix chama deles. VIDA é o de verdade, porque ele lê o save antes dos outros
 function monta(R){const le=f=>fs.readFileSync(R+f,'utf8').replace(/^if\(typeof module.*$/gm,''),tem=f=>fs.existsSync(R+f),g=le('jogo.js'),a=g.indexOf('const KEY='),z=g.indexOf('\n',g.indexOf('return s}',a)),M={exports:{}};
- const F=['dados.js','especies-arte.js','especies.js','perfis.js','clima.js','temporal.js','ritmo.js','lendas.js','encontros.js','bordo.js','balde.js','coleta.js','economia.js','tralha.js','sonda.js','vida.js'].filter(tem).map(le).join('\n');
+ const F=['dados.js','especies-arte.js','especies.js','perfis.js','clima.js','temporal.js','ritmo.js','lendas.js','encontros.js','bordo.js','balde.js','coleta.js','economia.js','tralha.js','sonda.js','vida.js','fossa.js'].filter(tem).map(le).join('\n');
  new Function('module','clamp','document','addEventListener','G','ACHADO','PINGUIM',F+'\n'+g.slice(a,z)+'\nmodule.exports={NEW,fix,BOATS,RODS,LINES,FB,BAITS,GEAR,VARAS:typeof VARAS=="undefined"?null:VARAS,TRALHA:typeof TRALHA=="undefined"?null:TRALHA,SONDA:typeof SONDA=="undefined"?null:SONDA,BALDE,ESPECIES,FISH,POE:x=>{S=x}}')
   (M,(v,a,b)=>Math.min(b,Math.max(a,v)),undefined,()=>{},{t:0},{limpa:l=>Array.isArray(l)?l:[]},{conserta:p=>p||null});return M.exports}
 const A=monta(D),{NEW,fix,BOATS,FB,TRALHA,SONDA,VARAS,BALDE,ESPECIES}=A,novo=o=>({...cp(NEW()),pn:1,pesca:1,...o});
