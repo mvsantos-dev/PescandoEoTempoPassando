@@ -40,11 +40,12 @@ const NAV=(()=>{
 
  // ---------- Remar ou pescar ----------
  function modo(x){if(x&&!guia()||x==remo||G.modal||G.st!='idle')return;remo=G.remo=x;G.rema=false;dedos.clear();SND.toc(1.2);if(!FB().remo){LEME.modo(x);return}if(x){R=so()?[novoC()]:[novo(-1),novo(1)];if(anc&&!avisou){avisou=true;toast('A âncora está na água. Olhe para ela na proa e aperte E para puxar.')}}}
- const troca=()=>{if(G.st!='idle'&&guia()&&G.st!='menu')toast('Recolha a linha antes de '+(!FB().remo?'pegar o leme.':'pegar os remos.'));modo(!remo)};
+ const nome=()=>so()?'o remo':'os remos';
+ const troca=()=>{if(G.st!='idle'&&guia()&&G.st!='menu')toast('Recolha a linha antes de '+(!FB().remo?'pegar o leme.':'pegar '+nome()+'.'));modo(!remo)};
  function ancora(){if(!FB().remo){LEME.ancora();return}garra=false;T0=0;const b=noMundo(proa().cai);if(anc){anc=null;SND.toc(2,2.3);SND.plop();SIN.anel(b[0]+OFF.x,b[2]+OFF.z,1.2,1.6)}else{anc={x:b[0]+OFF.x,z:b[2]+OFF.z};SND.plop();SND.agua(1);SIN.anel(anc.x,anc.z,1.8,2,1);SIN.espuma(anc.x,anc.z,.5,1.6);for(let i=0;i<12;i++)FP.pinga([b[0],.05,b[2]],[rnd(-1,1),rnd(1,2.8),rnd(-1,1)],.6)}}
  // devolve true se o alvo era do barco
  function usa(k){if(k=='remos'||k=='leme')modo(true);else if(k=='vara')modo(false);else if(k=='ancora')ancora();else return false;return true}
- const alvos=()=>pode()&&so()?[remo?['vara',[-.17,.4,.1]]:['remos',[.33,.34,-.6]],...(remo?[]:[['remos',[.32,.33,-.12]]]),['ancora',PROA_C.alvo]]:pode()?[remo?['vara',[-.17,.52,.3]]:['remos',[.36,.46,.35]],...(remo?[]:[['remos',[-.31,.46,.35]]]),['ancora',[.02,.42,1.95]]]:LEME.alvos(remo);
+ const alvos=()=>pode()&&so()?[remo?['vara',[-.17,.4,.1]]:['remos',[.32,.23,-.6]],...(remo?[]:[['remos',[.31,.33,-.12]]]),['ancora',PROA_C.alvo]]:pode()?[remo?['vara',[-.17,.52,.3]]:['remos',[.36,.46,.35]],...(remo?[]:[['remos',[-.31,.46,.35]]]),['ancora',[.02,.42,1.95]]]:LEME.alvos(remo);
  // do barco para o desenho: gira com o casco, a origem continua no barco
  const noMundo=p=>FP.casco(p);
 
@@ -84,19 +85,20 @@ const NAV=(()=>{
  // Com um lado só pedido, a pá abre longe do casco e termina puxada para a popa: a canoa vira para o outro lado. Números de força e de tempo: ajuste do jogo, medidos em testes/barco.js
  // az: a pá para a frente (1) ou para trás (-1); el: altura dela; lx: lado, de -1 a 1; ab: quanto ela abre; rl: giro da pá
  const CC=1.25,CN=.62/CC,CURSO=.65,KC=120,VEZES=3,novoC=()=>({d:1,lx:1,f:.9,n:0,act:0,az:.4,el:.5,rl:1,ab:0,na:0,aj:0,forca:0,va:0,troca:0,pos:[0,0,0]});let rumo=null,leva=0;
- // onde está o meio da pá e a mão de cima, no barco. A distância entre as duas é sempre HC. A mão nunca passa de ALTO: com a pá no ar, o remo deita e a pá abre para fora, como quem rema faz;
- // na troca de lado ele passa deitado por cima da proa. LONGE: o mais que a pá se afasta da mão, para o cabo passar por cima da borda
- const HC=1.3,ALTO=.84,LONGE=1.14;function remoC(o){const z=B3[S.boat].eye[2]+.5-o.az*.1,a=1-o.lx*o.lx,x=o.lx*.06;let rx=o.lx*(.6+.42*o.ab),rz=mist(.05+.75*o.az,.9,a);
-  const k=Math.sqrt(Math.max(0,HC*HC-(ALTO-o.el)**2))/Math.hypot(rx,rz);const l=LONGE/Math.hypot(rx,rz),m=k>1?Math.min(k,l):Math.min(1,l);rx*=m;rz*=m;return[[x+rx,o.el,z+rz],[x,o.el+Math.sqrt(HC*HC-rx*rx-rz*rz),z]]}
+ // onde está o meio da pá e a mão de cima, no barco. A distância entre as duas é sempre HC. A mão fica sempre entre BAIXO e ALTO: com a pá no ar, o remo deita e a pá abre para fora, como quem rema faz;
+ // na troca de lado ele passa deitado por cima da proa. Com a pá abaixo da borda, a mão vai para o lado dela o quanto for preciso para o cabo passar FOLGA além do meio da borda, e nunca por dentro da madeira. LONGE: o mais que a pá se afasta da mão
+ const HC=1.2,ALTO=.86,BAIXO=.6,LONGE=1.15,FOLGA=.045;function remoC(o){const b=B3[S.boat],z=b.eye[2]+.62+o.az*.14,l=Math.abs(o.lx),d=o.lx<0?-1:1,a=1-l*l;let rx=l*(.46+.4*o.ab),rz=mist(.02+.5*o.az,.9,a);
+  const r=Math.hypot(rx,rz),k=Math.sqrt(Math.max(0,HC*HC-(ALTO-o.el)**2))/r,m=Math.min(Math.max(k,1),LONGE/r,Math.sqrt(HC*HC-Math.max(0,BAIXO-o.el)**2)/r);rx*=m;rz*=m;const y=o.el+Math.sqrt(HC*HC-rx*rx-rz*rz),s=b.s0,t=clamp((y-s)/(y-o.el),0,1),x=Math.max(.05*l,o.el<s?b.b+FOLGA-rx*t:0)*d;return[[x+rx*d,o.el,z+rz],[x,y,z]]}
  function unico(dt,cmd,B,u,h,si,co){const o=R[0],b=B3[S.boat],re=cmd.re,freia=cmd.s&&!re,g=clamp(cmd.l-cmd.r,-1,1),vira=Math.abs(g)>.3&&!cmd.s,on=cmd.l>.05||cmd.r>.05||re||freia,w=B.w;
   // de que lado remar: o pedido, ou três de cada vez. Só troca com a pá fora d'água
   const noAr=o.f>=CN||o.act<.3;let quer=vira?(g>0?-1:1):o.d;if(!vira&&o.n>=VEZES)quer=-o.d;if(quer!=o.d&&noAr&&on){o.d=quer;o.n=0;o.troca=1;SND.toc(.35)}
-  o.act+=((on?1:0)-o.act)*Math.min(1,dt*(on?9:5));o.lx+=clamp(o.d-o.lx,-dt*4.4,dt*4.4);o.ab+=((vira?Math.abs(g):0)-o.ab)*Math.min(1,dt*5);const pronto=Math.abs(o.lx-o.d)<.25;
+  o.act+=((on?1:0)-o.act)*Math.min(1,dt*(on?9:5));{const q=dt*(o.el<.38&&o.lx*o.d<-.8?1.4:4.4);o.lx+=clamp(o.d-o.lx,-q,q)}o.ab+=((vira?Math.abs(g):0)-o.ab)*Math.min(1,dt*5);const pronto=Math.abs(o.lx-o.d)<.25;
   let az=.35,agua=0,pena=1.25,fim=0;
   if(freia){az=.1;agua=pronto?1:0;pena=0;o.f=CN*.5}
   else if(on||o.act>.15){const v=dt/CC*(re?-.9:1)*(on?1:.6);o.f+=pronto||o.f<CN?v:Math.min(v,Math.max(0,.97-o.f));if(o.f>=1||o.f<0){o.f=(o.f+1)%1;if(on)o.n++}const q=o.f/CN;
    if(o.f<CN){az=Math.cos(q*Math.PI);agua=pronto?sv(0,.1,q)*(1-sv(.9,1,q)):0;pena=0;fim=sv(.55,.8,q)*agua}else{const r=(o.f-CN)/(1-CN);az=-1+2*sv(0,1,r);pena=1.25*sv(.02,.3,r)*(1-sv(.75,.98,r))}}
-  if(!on)agua=0;const a0=o.az;o.az+=(az-o.az)*Math.min(1,dt*18);o.va=-(o.az-a0)/dt*CURSO;const alto=.14+.46*(1-sv(.3,.95,Math.abs(o.lx)));o.el+=((agua>0?mist(alto,-.27+o.aj,agua*Math.min(1,o.act*1.5)):alto)-o.el)*Math.min(1,dt*17);o.rl+=(pena+(on?0:(1.1-pena)*(1-o.act))-o.rl)*Math.min(1,dt*15);
+  if(!on)agua=0;const a0=o.az;o.az+=(az-o.az)*Math.min(1,dt*18);o.va=-(o.az-a0)/dt*CURSO;const alto=o.lx*o.d<.85?.52:.14;   // trocando de lado, a pá sobe antes de passar por cima da borda e só desce depois dela
+  o.el+=((agua>0?mist(alto,-.27+o.aj,agua*Math.min(1,o.act*1.5)):alto)-o.el)*Math.min(1,dt*17);o.rl+=(pena+(on?0:(1.1-pena)*(1-o.act))-o.rl)*Math.min(1,dt*15);
   const p=o.pos=noMundo(remoC(o)[0]),ag=FP.agua(p[0],p[2]).y,na=e>.9?clamp((ag+.16-p[1])/.26,0,1):0;o.aj=clamp(o.aj+(agua>.5?(ag-.27-p[1])*dt*9:-o.aj*dt*2),-.3,.25);
   // força da pá pela velocidade dela na água, como no bote. No começo da puxada a pá não segura a canoa
   const rel=o.va-u,mole=on&&!freia&&rel*(re?-1:1)<0?.1:1;o.forca=na*mole*Math.cos(o.rl)**2*KC*rel*(Math.abs(rel)+(freia?.8:.25))*(vira?.8:re?.6:1)*(on?Math.max(cmd.l,cmd.r,cmd.s?1:0):1);
@@ -158,18 +160,19 @@ const NAV=(()=>{
   for(const o of R){const g=o.d<0?[-.345,.415,-.62,.04,.045]:[.385,.415,-.55,-.016,.044],p=[mist(g[0],o.d*APOIO[0],k),mist(g[1],APOIO[1],k)+sobe,mist(g[2],APOIO[2],k)],az=mist(g[3],o.d*o.az,k),el=mist(g[4],o.el,k),rl=mist(1.5,o.rl,k)*o.d;t.pinta(mR,t.mul(t.Rb,t.mul(t.ry(az),t.mul(t.rx(el),t.rz(rl)))),noMundo(p))}
   if(!anc)t.pinta(mA,t.mul(t.Rb,t.mul(t.ry(.5),t.rx(-1.25))),noMundo([.03,.42,1.72]))}
  // remo caiçara: cabo roliço e pá em folha, com uma nervura no meio e a ponta fina. A origem é o meio da pá; o cabo sobe em y. Poita: pedra presa entre duas forquilhas
- function malhasC(vao){const k=meshKit(),M='#d3a869',E='#b98a4e',Y=[[-.3,0],[-.25,.035],[-.15,.072],[0,.085],[.13,.07],[.22,.036],[.3,.017]];k.tube([0,.24,0],[0,1.34,0],.0165,M,1,7);k.tube([0,1.32,0],[0,1.4,0],.022,E,1,7);
+ function malhasC(vao){const k=meshKit(),M='#d3a869',E='#b98a4e',Y=[[-.3,0],[-.25,.035],[-.15,.072],[0,.085],[.13,.07],[.22,.036],[.3,.017]];k.tube([0,.24,0],[0,1.25,0],.0165,M,1,7);k.tube([0,1.23,0],[0,1.3,0],.022,E,1,7);
   for(let i=0;i<Y.length-1;i++){const[a,x]=Y[i],[c,z]=Y[i+1],uv=[[a*.3+.3,.02],[a*.3+.3,.12],[c*.3+.3,.12],[c*.3+.3,.02]];for(const d of[-1,1])for(const s of[-1,1])k.quad([0,a,s*.013],[d*x,a,s*.004],[d*z,c,s*.004],[0,c,s*.013],s>0?M:mix(M,E,.35),1,uv)}
   const b=meshKit(),P=(j,y,r,f)=>{const a=j*1.0472;return[Math.cos(a)*r*(1+.16*Math.sin(j*2.7+f)),y,Math.sin(a)*r*.8*(1+.14*Math.cos(j*3.1+f))]},N=[[0,.07,0],[.045,.115,1],[.11,.112,2],[.155,.06,3]];for(let i=0;i<3;i++)for(let j=0;j<6;j++)b.quad(P(j,N[i][0],N[i][1],N[i][2]),P(j+1,N[i][0],N[i][1],N[i][2]),P(j+1,N[i+1][0],N[i+1][1],N[i+1][2]),P(j,N[i+1][0],N[i+1][1],N[i+1][2]),['#77736a','#8a867b','#6b675f'][(i+j)%3],0);for(let j=0;j<6;j++)b.tri([0,.16,0],P(j,.155,.06,3),P(j+1,.155,.06,3),b.C('#8f8b80'),0,[[0,0],[1,0],[1,1]]);
   for(const s of[-1,1]){b.tube([-.15,.03,s*.1],[.16,.05,s*.095],.012,'#7a5632',1,5);b.tube([s*.13,.04,-.12],[s*.1,.2,0],.011,'#7a5632',1,5);b.tube([s*.13,.04,.12],[s*.1,.2,0],.011,'#7a5632',1,5)}b.tube([-.1,.2,0],[.1,.2,0],.013,'#cdb98a',0,5);b.ring(0,.225,0,.03,.008,'#cdb98a');
   const f=k=>{const d=new Float32Array(k.V);return{v:vao(d),n:d.length/12}};mC=f(k);mP=f(b)}
- // remo guardado: o cabo no banco de ré e a pá no banco do meio. Na mão: entre a mão de cima e a pá
- function desenhaC(t,U){if(!mC)malhasC(t.vao);const o=R[0],k=sv(0,1,e),sobe=Math.sin(k*Math.PI)*.22,m3=(a,c)=>a.map((v,i)=>mist(v,c[i],k)+(i==1?sobe:0)),viva=o.ab!==undefined,g=viva?remoC(o):[[.33,.312,-.12],[.37,.335,-1.42]],p=m3([.33,.312,-.12],g[0]),c=m3([.37,.335,-1.42],g[1]);
+ // remo guardado: a pá apoiada na beira do banco do meio e a ponta do cabo no chão. Na mão: entre a mão de cima e a pá
+ const GUARDA=[[.31,.31,-.12],[.345,.012,-1.385]];
+ function desenhaC(t,U){if(!mC)malhasC(t.vao);const o=R[0],k=sv(0,1,e),sobe=Math.sin(k*Math.PI)*.22,m3=(a,c)=>a.map((v,i)=>mist(v,c[i],k)+(i==1?sobe:0)),viva=o.ab!==undefined,g=viva?remoC(o):GUARDA,p=m3(GUARDA[0],g[0]),c=m3(GUARDA[1],g[1]);
   let y=V.sub(c,p);y=y.map(v=>v/V.len(y));const gz=k>.02?[0,mist(1,0,k),mist(0,1,k)]:[0,1,0];let x=[y[1]*gz[2]-y[2]*gz[1],y[2]*gz[0]-y[0]*gz[2],y[0]*gz[1]-y[1]*gz[0]];const l=V.len(x)||1;x=x.map(v=>v/l);const z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];
   t.pinta(mC,t.mul(t.Rb,t.mul([...x,...y,...z],t.ry(viva?o.rl*Math.sign(o.lx||1)*k:0))),noMundo(p));
   // as mãos: a de cima perto da ponta do cabo, a do lado da pá logo acima dela. Cada uma vem do cotovelo, que fica embaixo da vista
   const q=sv(.3,.95,k);if(q>0&&viva&&U&&!BORDO.capa()){const F=BORDO.cena(t,U),C=U.C,vis=v=>[C[0]*v[0]+C[1]*v[1]+C[2]*v[2],C[3]*v[0]+C[4]*v[1]+C[5]*v[2],C[6]*v[0]+C[7]*v[1]+C[8]*v[2]],o0=noMundo([0,0,0]),cabo=vis(V.sub(noMundo(y),o0)),l=o.lx,s=l<0?-1:1;
-   for(const[h,d,c]of[[1.3,s,[-l*.26,-.46,.1]],[.5,-s,[l*.4,-.52,.24]]]){const P=noMundo(V.add(p,y,h)),e=vis(V.sub(P,U.cp));F.mao(V.add(P,[0,-.7*(1-q),0]),cabo,V.sub(e,c),d,.016,.016,c)}}
+   for(const[h,d,c]of[[HC,s,[-l*.26,-.46,.1]],[.5,-s,[l*.4,-.52,.24]]]){const P=noMundo(V.add(p,y,h)),e=vis(V.sub(P,U.cp));F.mao(V.add(P,[0,-.7*(1-q),0]),cabo,V.sub(e,c),d,.016,.016,c)}}
   if(anc&&U){const F=BORDO.cena(t,U),[a,b]=cabo(1);F.fio(a,V.add(b,[0,-.3,0]),3.5);F.fio(a,noMundo([.02,.36,2.5]),3.5)}else t.pinta(mP,t.mul(t.Rb,t.ry(.5)),noMundo([0,pisof(B3[S.boat],2.98)+.01,2.98]))}
  // cabo da âncora, da proa até entrar na água
  function cabo(c3){if(!anc||!FB().remo||so()&&!c3)return null;const a=noMundo(proa().fio),x=anc.x-OFF.x,z=anc.z-OFF.z,dx=x-a[0],dz=z-a[2],d=Math.hypot(dx,dz)||.01,k=Math.min(d,1.5)/d,b=[a[0]+dx*k,0,a[2]+dz*k];
@@ -180,4 +183,4 @@ const NAV=(()=>{
  const dica=()=>!remo||(!FB().remo?LEME.andou:andou)>45?null:!FB().remo?()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure o botão para andar. Incline ou aponte o celular para virar. Aponte para baixo para frear':G.touch?'Segure no meio para andar. Nos lados, vira':'W acelera. A e D viram o leme. S freia e dá ré':()=>typeof CEL!='undefined'&&CEL.estado.st=='ligado'?'Segure o botão para remar. Incline ou aponte o celular para virar. Aponte para baixo para frear':G.touch?so()?'Segure no meio para remar. Nos lados, rema daquele lado e vira':'Segure no meio para remar. Nos lados, rema com um remo só':so()?'W rema. A e D remam só daquele lado e viram a canoa. S freia':'W rema com os dois. A e D remam com um só. S freia';
 
  const bt=document.createElement('button');bt.id='remar';bt.hidden=true;bt.onclick=()=>{troca();bt.blur()};document.getElementById('side').prepend(bt);
- return{esquece,step,reset,alaga,desenha,cabo,descanso,alvos,usa,troca,modo,ancora,pode,get dica(){return dica()},get e(){return e},get h(){return casco().h},anda,get movel(){return !FB().remo?LEME.movel:pode()&&G.st!='menu'},get guia(){return guia()},get andou(){return LEME.andou},get corpo(){return corpo},get remo(){return remo},get anc(){return anc},get solto(){return !FB().remo?LEME.movel:pode()&&!anc},corrente,get vel(){if(!FB().remo&&!LEME.movel)return 0;const B=casco(),c=corrente();return Math.hypot(B.vx-B.wx+c[0],B.vz-B.wz+c[1])},get giro(){return casco().w},get garra(){return garra},get puxao(){return T0},get remos(){return R},SENTA,get senta(){return SENTA.s},poe(x,z,a=casco().h){move(x-OFF.x,z-OFF.z);const B=casco();B.h=a;B.vx=B.vz=B.w=B.wb=0;B.gira&&B.gira();if(!FB().remo)LEME.zera()},get livre(){return!remo&&e<.35}}})();
+ return{esquece,step,reset,alaga,desenha,cabo,descanso,alvos,usa,troca,modo,ancora,pode,get dica(){return dica()},get e(){return e},get h(){return casco().h},anda,get movel(){return !FB().remo?LEME.movel:pode()&&G.st!='menu'},get guia(){return guia()},get andou(){return LEME.andou},get corpo(){return corpo},get remo(){return remo},get anc(){return anc},get solto(){return !FB().remo?LEME.movel:pode()&&!anc},corrente,get vel(){if(!FB().remo&&!LEME.movel)return 0;const B=casco(),c=corrente();return Math.hypot(B.vx-B.wx+c[0],B.vz-B.wz+c[1])},get giro(){return casco().w},get garra(){return garra},get puxao(){return T0},get remos(){return R},get nome(){return nome()},remoC,GUARDA,SENTA,get senta(){return SENTA.s},poe(x,z,a=casco().h){move(x-OFF.x,z-OFF.z);const B=casco();B.h=a;B.vx=B.vz=B.w=B.wb=0;B.gira&&B.gira();if(!FB().remo)LEME.zera()},get livre(){return!remo&&e<.35}}})();

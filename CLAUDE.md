@@ -318,7 +318,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 
 ## Canoa caiçara (barco 5)
 - Casco fino dos dois lados: `zp`, `kp`, `sp` e `zw` em `B3` (`oceano.js`) dizem onde a popa afina, quanto, a altura da borda atrás e onde a proa corta a água. Meia boca, borda e piso saem de `hbf`, `shf` e `pisof`: nada na canoa usa `b.b` direto, senão fica no ar ou atravessa o casco. A mesma meia boca está nos dois shaders do mar (uniform `pop`): mudou uma, mude as três.
-- Remo de um lado só (`remoC` em `remo.js`): a pá nunca passa de `LONGE` da mão, e as duas mãos ficam à distância fixa `HC`. São três remadas de cada lado, e o rumo se acerta no fim da puxada.
+- Remo de um lado só (`remoC` em `remo.js`): a pá nunca passa de `LONGE` da mão, e as duas mãos ficam à distância fixa `HC`. O cabo passa sempre por cima da borda: com a pá baixa, a mão vai para fora o quanto for preciso (`FOLGA`). Guardado, ele fica em `GUARDA`. São três remadas de cada lado, e o rumo se acerta no fim da puxada.
 - `senta` na ficha é o puxão da linha, em newtons, que faz a pessoa sentar (`SENTA`); balanço acima de 10 graus também. Ela levanta quando a linha afrouxa. `NAV.senta` vai de 0 a 1 e já entra na física: quem soma a altura da pessoa usa `FB().pe*(1-NAV.senta)`.
 - `solto` na ficha é o lugar certo da caixa e do recipiente, e até onde eles correm, para convés comprido e estreito (`null` nos outros barcos). Peixe comprido deita ao longo da canoa (`aoLongo`, `namao.js`).
 - Ela não gosta de vento: seca até 5 m/s, cheia em cerca de 1 minuto à deriva com 8 m/s, e em 2 minutos com a âncora na água. É de propósito. Quem confere é `testes/barco.js`, e `testes/baia.js` confere que ela nasce na água em todo lugar do bote.
