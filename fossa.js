@@ -74,21 +74,21 @@ const FOSSA=(()=>{
  // ---------- Bichos ----------
  // Lista própria, fora dos 300, dos 42 e dos 48. min e max: a faixa da fonte. fo: folga aceita no nosso chão, 17 a 30 m mais fundo que o medido. chao: só vive no chão ou na pedra. cm: tamanho
  const BICHOS={
-  xixarro:{n:'Xixarro',c:'Decapterus macarellus',min:0,max:400,cm:30,link:'https://fishbase.se/summary/993',conta:'Junta-se debaixo de qualquer coisa que faça sombra no mar aberto. Hoje a sombra era o navio.'},
+  xixarro:{n:'Xixarro',c:'Decapterus macarellus',min:0,max:400,cm:30,link:'https://fishbase.se/summary/993',conta:'No mar aberto, costuma aparecer em volta do que está boiando. Hoje o que boiava era o navio.'},
   camada:{n:'Camada de pontinhos',c:'Quase tudo crustáceo miúdo',min:480,max:520,cm:1,link:'https://frontiersin.figshare.com/articles/dataset/30881681',conta:'A 500 m contaram perto de 15 bichos por minuto. Cem metros para cima ou para baixo, quase nenhum.'},
   machado:{n:'Peixe-machado',c:'Sternoptychidae',min:480,max:520,cm:5,link:'https://frontiersin.figshare.com/articles/dataset/30881681',conta:'Fino como uma moeda e prateado como ela. De frente, quase some.'},
   clarao:{n:'Lula-de-clarões',c:'Taningia danae',min:240,max:940,cm:170,link:'https://pmc.ncbi.nlm.nih.gov/articles/PMC2124471/',conta:'Acende duas luzes na ponta dos braços antes de chegar. Dura um segundo e meio.'},
   cachalote:{n:'Cachalote',c:'Physeter macrocephalus',min:0,max:985,cm:1200,link:'https://doi.org/10.1111/j.1365-2656.2006.01101.x',conta:'Mergulha de cabeça para baixo e estala no escuro para saber o que há na frente.'},
   sifonoforo:{n:'Sifonóforo comprido',c:'Prayidae',min:350,max:1200,cm:1800,link:'https://frontiersin.figshare.com/articles/dataset/30881681',conta:'Um fio de muitos bichos colados, que vivem como um só.'},
-  tubarao:{n:'Tubarão-dorminhoco',c:'Somniosus pacificus',min:0,max:2205,cm:430,link:'https://www.cambridge.org/core/product/3B566B7ACB955C057C60BBA53C257F9C/core-reader',conta:'Um dos peixes mais lentos do mundo: um palmo por segundo. O fiapo no olho é outro bicho.'},
-  fantasma:{n:'Água-viva fantasma',c:'Stygiomedusa gigantea',min:0,max:6700,cm:1000,link:'https://www.mbari.org/?p=83344',conta:'Um metro de sino e quatro braços de até dez metros. Não queima: abraça.'},
+  tubarao:{n:'Tubarão-dorminhoco',c:'Somniosus pacificus',min:0,max:2205,cm:430,link:'https://www.cambridge.org/core/product/3B566B7ACB955C057C60BBA53C257F9C/core-reader',conta:'Nada um palmo por segundo. O fiapo pendurado no olho é outro bicho, que mora ali.'},
+  fantasma:{n:'Água-viva fantasma',c:'Stygiomedusa gigantea',min:0,max:6700,cm:1000,link:'https://www.mbari.org/?p=83344',conta:'Um metro de sino e quatro braços de dez metros, como panos. Às vezes um peixe mora entre eles.'},
   atolla:{n:'Água-viva de coroa',c:'Atolla',min:500,max:5000,cm:15,link:'https://www.mbari.org/?p=83348',conta:'Quando alguém a toca, acende uma roda azul. É um pedido de socorro.'},
   faisca:{n:'Faíscas vivas',c:'Muitos bichos pequenos',min:600,max:6100,cm:.5,link:'https://nora.nerc.ac.uk/id/eprint/141468/',conta:'Cada ponto é um bicho que se assustou com você.'},
+  magna:{n:'Lula-de-cotovelo',c:'Magnapinna',min:946,max:6212,cm:600,link:'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0241066',conta:'O corpo cabe no colo. Os braços dobram e descem seis metros. Quase ninguém a viu.'},
+  galinha:{n:'Pepino que nada',c:'Enypniastes eximia',min:1225,max:6900,cm:22,link:'https://link.springer.com/article/10.1007/s12526-022-01314-z',conta:'Come lama no chão e depois vai embora nadando. Dá para ver a tripa.'},
+  dumbo:{n:'Polvo-dumbo',c:'Grimpoteuthis',min:5760,max:6957,cm:50,link:'https://doi.org/10.1007/s00227-020-03701-1',conta:'O polvo que vive mais fundo. Nada batendo as abas da cabeça.'},
   // filmado sempre junto do chão. Aqui ele está na água aberta, dois quilômetros acima: ajuste do jogo (plano, 3.3)
   caracol:{n:'Peixe-caracol',c:'Pseudoliparis swirei',min:6198,max:8178,cm:24,link:'https://www.jamstec.go.jp/e/about/press_release/archive/2017/20170824.pdf',conta:'O último. Ninguém nunca viu um peixe nas Marianas abaixo dele.'},
-  magna:{n:'Lula-de-cotovelo',c:'Magnapinna',min:946,max:6212,cm:600,link:'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0241066',conta:'O corpo cabe no colo. Os braços dobram e descem seis metros. Quase ninguém a viu.'},
-  galinha:{n:'Pepino que nada',c:'Enypniastes eximia',min:500,max:6000,cm:22,link:'https://nautiluslive.org/video/2026/08/19/abyssal-plain-animals-squishy-variety',conta:'Come lama no chão e depois vai embora nadando. Dá para ver a tripa.'},
-  dumbo:{n:'Polvo-dumbo',c:'Grimpoteuthis',min:5760,max:6957,cm:50,link:'https://doi.org/10.1007/s00227-020-03701-1',conta:'O polvo que vive mais fundo. Nada batendo as abas da cabeça.'},
   penas:{n:'Penas de pedra',c:'Plumettidae',min:9000,max:10898,chao:1,cm:.5,link:'https://english.cas.cn/newsroom/research-news/202605/t20260521_1159697.shtml',conta:'Bichos de uma célula só, pendurados na pedra de cabeça para baixo.'},
   pepino:{n:'Pepino-do-mar',c:'Elpidiidae',min:4983,max:10908,fo:30,chao:1,cm:12,link:'https://doi.org/10.1016/j.dsr.2014.12.012',conta:'Come lama o dia inteiro. Dá para ver por dentro o que ele comeu.'},
   xeno:{n:'Xenofióforo',c:'Xenophyophoroidea',min:10641,max:10908,fo:30,chao:1,cm:11,link:'https://scripps.ucsd.edu/news/scientists-id-giant-amoebas-extreme-deep',conta:'Parece uma bola de lama. É uma célula só, maior que a sua mão fechada.'},
@@ -428,7 +428,7 @@ const FOSSA=(()=>{
  // alvo e mundo na vertical, para quem desenha: metros do barco até o chão que estiver embaixo dele (a sonda pode não ver), ou null
  const chaoEm=d=>{if(d.i<9||d.i>16)return null;const a=d.i==9||d.i==10&&d.borda>0?L.pat:d.i==10||d.i==11?L.pat+d.deg:L.fundo;return a-d.z};
  // on: 1 enquanto a pessoa está lá embaixo. toc e cri: segundos de ida e volta. som(a,b): ida entre duas funduras. luz(z): [vermelho, verde, azul] que sobra do sol, de 0 a 1. atm em atmosferas, temp em graus. LUGAR: as medidas do lugar
- return{on:0,NOVO,conserta,FASES,ESCURO,PENUMBRA,SUBIDA,VAGA,MED,FALAS,dura,LETRAS,BICHOS,ENCONTROS,LUGAR:L,atm,temp,sobra,som,toc,cri,longe,luz,novo,passo,agir,premio,horas,VEM,relogio,chaoEm,
+ return{on:0,NOVO,conserta,FASES,ESCURO,PENUMBRA,SUBIDA,VAGA,GRANDE,MED,FALAS,dura,LETRAS,BICHOS,ENCONTROS,LUGAR:L,atm,temp,sobra,som,toc,cri,longe,luz,novo,passo,agir,premio,horas,VEM,relogio,chaoEm,
   // daqui para baixo são os lugares vazios: fossa-tela.js troca pelos de verdade. V, B e A nem existem até o arquivo de cada um chegar
   // pega(): o que dá para tocar agora, como NAV.pega. cel(m): junta a fossa na conta do celular. linha(B) e album(B): o que entra na loja e no álbum. pode(): '' ou o motivo de ainda não. aBordo(): a pessoa está no navio
   pega:()=>[],cel(){},linha(){},album(){},pode:()=>'',aBordo:()=>false,painel(){},tela(){},desce:()=>false,sobe(){},quadro(){}}})();
