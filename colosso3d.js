@@ -36,7 +36,7 @@ const COLOSSO3D=(()=>{
  const ESC=[1,1,22/18,26/18,30/18],T_=(...l)=>l;
  const MED=ESC.map((esc,i)=>{const p=l=>l[i];return{esc,total:p([18,18,22,26,30]),manto:p([[4.8,2.2],[4.8,2.2],[5.9,2.7],[6.9,3.2],[8,3.7]]),cabeca:p([[1.5,2],[1.5,2],[1.8,2.4],[2.2,2.9],[2.5,3.3]]),braco:p([11,11,13.4,16,18.3]),olho:p([.85,.85,.95,1.1,1.25]),ventosa:p([.14,.14,.17,.2,.23]),labio:p([.9,.9,1.1,1.3,1.5]),
   pedra:{dist:p([46,46,54,64,78]),alto:p([4.5,4.5,5.5,6.5,7.5])},reflexo:p([5,5,6,8,12]),roda:{n:p([8,8,8,5,5]),abre:p([7,7.5,9,12,20]),fecha:p([4.3,4.8,5.8,9.5,17]),alto:p([3.1,3.3,4,6,10])},cava:{funda:p([2.4,2.6,3,3.8,4.6]),raio:p([7,8,10,16,36])},
-  parede:{alto:p([5,5,5.5,5,6]),oposto:p([1.9,1,1.2,0,0]),teia:p([2.7,2.7,3.1,3.2,4])},boca:p([1.7,1.8,2.2,4,8]),vulto:{dist:p([24,24,28,34,42]),alto:p([9,9,11,13,15])},encosta:{dist:p([1.7,1.7,2,2.3,3.6]),olho:p([1,1.5,2.2,3,6])},
+  parede:{alto:p([5,5,5.5,5,6]),oposto:p([1.9,1,1.2,0,0]),teia:p([2.7,2.7,3.1,3.2,4])},boca:p([1.7,1.8,2.2,4,8]),vulto:{dist:p([20,20,23,29,36]),alto:p([9,9,11,13,15])},encosta:{dist:p([1.7,1.7,2,2.3,3.6]),olho:p([1,1.5,2.2,3,6])},
   mar:p([.2,.5,.7,1.1,1.6]),alcance:p([1,1,.82,.6,.42]),meio:p([.4,.6,.4,1.2,6.4]),
   // braço que entra no barco: altura fora da água, a que distância da borda ele sobe, quanto entra, quanto corre pela borda e quanto demora a descer. mao: os dois que seguram a borda quando ele encosta
   bordo:{alt:p([3.5,4,5,8,14]),dist:p([1.5,1.6,1.8,2.4,3.4]),dentro:p([.62,.7,.9,.9,.9]),corre:p([.5,.5,.4,.3,.3]),desce:p([4,4,4.5,5.5,7]),mao:p([[1.05,2.2],[1.1,2.6],[1.2,3.2],[1.5,5],[2.4,8.5]])}}});

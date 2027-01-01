@@ -13,7 +13,7 @@
 const COLOSSO=(()=>{
  const K=CENAS.kit,{ouve,depois,treme,vol,gotas,rumo,olhar,bicho,chama,alto}=K,{rd,cl}=GRANDES,PI=Math.PI,ID='o-cerco',CACH='physeter-macrocephalus',BI=SND.bicho,TJ=SND.tijolo;
  const mi=(a,b,t)=>a+(b-a)*t,sv=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},vira=a=>Math.atan2(Math.sin(a),Math.cos(a)),FASE=[0,62,122,206,248,280],FINAIS={olhou:1,apertou:2,comeu:4};
- let cur=null,marcas=[],hist=null,volta=null;
+ let cur=null,marcas=[],hist=null,volta=null,beira=0;// beira: a pessoa foi levada até a borda e ainda não voltou
 
  // ---------- Lugares ----------
  const B_=()=>B3[S.boat],M_=()=>COLOSSO3D.med(),grande=()=>B_().b>1.5;// grande: do meio do convés a borda tapa a água de perto
@@ -183,6 +183,7 @@ const COLOSSO=(()=>{
   if(T>=o.pi&&T<136){o.pi+=7;pingo(o,.42)}if(T>210&&T<219&&T>=o.pi){o.pi=o.pi<210?213:o.pi+99;pingo(o,.42)}
   // o que dura: a chama, a nota que sobe com o barco, a água que corre em volta
   o.so_+=((o.som&&!S.lampOff?o.som*mi(.35,1,sv(40,66,T)):0)-o.so_)*Math.min(1,dt*(o.som?.6:5));if(o.so_>.01){const p=FP.casco(B_().lamp);BI.chama(o.so_*.8,p[0]+OFF.x,p[2]+OFF.z)}
+  if(o.re_!=(T>40&&T<270))document.body.classList.toggle('recua',o.re_=T>40&&T<270);// placar e botões recuam para a noite caber na tela
   if(o.peso){o.pe_=Math.min(1,o.pe_+dt/4.6);BI.peso(o.pe_*.9)}else o.pe_=0;if(o.gira)BI.volta(.75*sv(179,182,T)*(1-sv(203,208,T)));
   FP.EFE.bio=(sky.night||0)*.055*(T>148&&T<262?1:0);
   if(o.cardume){const q=o.cardume;q.x=OFF.x;q.z=OFF.z;q.p=T<160?mi(60,9,sv(74,76.4,T)):q.p+dt*20;if(q.p>300)o.cardume=null}
@@ -192,7 +193,7 @@ const COLOSSO=(()=>{
   // nenhum braço nasce à vista. Quem não vira a cabeça vê os últimos subirem da água
   if(o.R&&T>150&&T<166&&T-o.tr>1.3){let k=-1;o.R.forEach((r,i)=>{if(!r.f&&fora(o,i)>1.15&&(k<0||fora(o,i)<fora(o,k)))k=i});if(k>=0&&T<164){const p=nasceR(o,k,{ja:1});no(p[0],p[1],()=>BI.pingo(.5))}else if(T>158.6){k=o.R.findIndex(r=>!r.f);if(k>=0){nasceR(o,k,{t:5});o.tr=T-.6}}}
   // no barco alto a boca só se vê da borda: a pessoa vai até lá com calma, como na briga
-  if(grande()&&!o.bl&&!BORDO.dentro&&T>171&&T<204){const e=BORDO.olho(B_()),x=o.l*(hbf(B_(),e[2])*.86-.12)-e[0];o.bx+=(x-o.bx)*Math.min(1,dt*(T<176?1:2));PESCA.Q.x=o.bx;PESCA.Q.z=0}
+  if(grande()&&!o.bl&&!BORDO.dentro&&T>171&&T<204){const e=BORDO.olho(B_()),x=o.l*(hbf(B_(),e[2])*.86-.12)-e[0];o.bx+=(x-o.bx)*Math.min(1,dt*(T<176?1:2));PESCA.Q.x=o.bx;PESCA.Q.z=0;beira=1}if(T>263)meio(dt);
   // o que ela faz
   o.hit=Math.max(0,o.hit-dt);if(!o.bl&&janela(T)&&mexe()&&(o.mx+=dt)>.35){o.mx=.2;reage(o)}
   if(o.fe>0&&(o.fe-=dt)<=0){if(T<206){if(vivo(o.n))o.n.fecha({q:0,t:2.4})}else if(T<255&&vivo(o.n))o.n.pose({palpebra:1})}
@@ -201,6 +202,8 @@ const COLOSSO=(()=>{
   // a cena molha o fundo do barco, e só: o que entrar além disso escorre (ajuste do jogo)
   if((G.bail||0)>.1)G.bail=Math.max(.1,G.bail-dt*(G.bail>.16?.09:.012));
   if(o.pe){const q=o.pe;q.t+=dt;if(q.b&&!vivo(q.b))q.b=null;if(q.b){if(q.t>1.7&&!q.tem){q.tem=1;treme('c');BI.ventosa(.7*alto(),2)}if(q.t>2.4&&!q.vai){q.vai=1;abre(o,.7);const m=noBarco(naBoca(o));q.b.aponta([mi(q.b.toque[0],m[0],.75),q.b.toque[1]+.1,mi(q.b.toque[2],m[2],.7)])}}if(q.t>q.T){const p=naBoca(o);SND.plop();gotas(p[0]+OFF.x,p[2]+OFF.z,4,1.2);if(q.b){q.b.aponta(null);q.b.desce({t:3})}o.pe=null;depois(.5,()=>o.vai&&fecha_(o,.7))}}}
+ // fica na borda até ele ir embora, e volta para o meio do convés andando. Com peixe na linha, quem manda no lugar dela é a pesca
+ function meio(dt){if(!beira)return;const q=PESCA.Q;if(G.st=='fight'||G.st=='haul'){beira=0;return}const k=Math.max(0,1-dt*1.1);q.x*=k;q.z*=k;if(Math.hypot(q.x,q.z)<.01){q.x=q.z=0;beira=0}}
  // o cachalote: passa pela frente da proa e para ao lado, de comprido. A onda que ele empurra encosta no barco. Depois afunda reto, sem levantar a cauda
  function nada_(o,dt,T){const b=o.ca;if(!vivo(b)){o.ca=null;return}if(T>50){b.tira();o.ca=null;return}if(o.bl){if(T>36&&o.ro!=9){o.ro=9;b.nada(b.E[3],1.4,9)}return}const B=B_(),w=b.wn?b.wn[1]*1.2:1.3,lado=-o.l*Math.max(B.b+w+1.5,Math.min(28,tapa(-o.l)+w*.7)),P=o.ro==1?lugar(o.l*.6,B.zf+b.L*.42+3.2):lugar(lado,B.zf*.2),d=Math.hypot(P[0]-b.E[0],P[1]-b.E[2]);
   if(o.ro<3){b.c.rumo=Math.atan2(P[0]-b.E[0],P[1]-b.E[2]);b.c.vel=o.ro==2&&d<9?1.5:2.9;b.preso=1;if(o.ro==1&&d<5)o.ro=2;else if(o.ro==2&&(d<2.2||T>32)){o.ro=3;b.faz('fica',{x:P[0],z:P[1],h:FP.st.yaw+(Math.cos(b.E[3]-FP.st.yaw)<0?PI:0),t:60,funda:.75});o.tq=T+1}}
@@ -213,9 +216,9 @@ const COLOSSO=(()=>{
 
  // tudo que foi ligado se desliga aqui: a cena acabou, a pessoa viajou, trocou de barco, voltou ao porto
  function fim(o){o.vai=0;const fica=fpOn()&&S.boat==o.bt&&S===o.s;if(o.T>255&&!o.final)o.final=o.deu?'comeu':o.brigou?'apertou':'olhou';if(o.T>255)conta(o);if(o.qd&&o.qd.vivo)fica?o.qd.corta():o.qd.tira();
-  for(const n of[o.n,o.n2,o.r])if(n)n.tira();if(o.d)o.d.tira();for(const b of o.b||[])b.tira&&b.tira();COLOSSO3D.quieto(0,.01);FP.apaga();SND.cala=0;FP.EFE.bio=0;K.fora.k=0;K.fora.m=0;
+  for(const n of[o.n,o.n2,o.r])if(n)n.tira();if(o.d)o.d.tira();for(const b of o.b||[])b.tira&&b.tira();COLOSSO3D.quieto(0,.01);FP.apaga();document.body.classList.remove('recua');SND.cala=0;FP.EFE.bio=0;K.fora.k=0;K.fora.m=0;
   if(CLIMA.forca.V===o.vx){if(o.v0===undefined)delete CLIMA.forca.V;else CLIMA.forca.V=o.v0}if(o.l_&&G.lento===o.l_)G.lento=o.l0;
-  if(o.s===S&&o.ferro&&!S.boat&&!NAV.anc)NAV.ancora();o.cardume=o.pe=null;if(cur==o)cur=null;hist={final:o.final,brigou:o.brigou,deu:o.deu,T:o.T}}
+  if(o.s===S&&o.ferro&&!S.boat&&!NAV.anc)NAV.ancora();o.cardume=o.pe=null;if(cur==o)cur=null;if(beira&&!fica){PESCA.Q.x=PESCA.Q.z=0;beira=0}hist={final:o.final,brigou:o.brigou,deu:o.deu,T:o.T}}
 
  GRANDES.nova({id:ID,n:'O Cerco',tam:'g',longo:1,s:[62,60,84,42,32],onde:[6,5,16,13,14,9,12,10],hora:20,lua:14.8,h:6,arte:'nBK',pesca:{k:[.6,0,0,0,.3]},
   quando:c=>fpOn()&&PESCA.on&&!S.bl&&(c.hora>=20||c.hora<4)&&c.prof>200&&c.vento<=9&&c.chuva<.3&&!(TEMPORAL.agora.k>.2)&&S.catches>=25&&(S.boat>0||(G.bail||0)<.2)&&!/^(nibble|bite|fight|haul|deck|mao|covo)$/.test(G.st),
@@ -239,7 +242,7 @@ const COLOSSO=(()=>{
   const o=cur,q=o&&o.pe;if(q&&q.sp&&PEIXE3D.apronta(q.sp,!!q.f.sh)){const m=PEIXE3D.de(q.sp,!!q.f.sh),e=U.cp,C=U.C,F=[0,1,2].map(i=>e[i]+C[i]*.12-C[3+i]*.24-C[6+i]*.6),Bo=naBoca(o);let P;if(q.b){const k=q.tem?1:sv(.9,1.7,q.t);P=F.map((v,i)=>mi(v,q.b.ponta[i],k));const w=sv(3.5,q.T,q.t);P=P.map((v,i)=>mi(v,Bo[i],w))}else{const w=cl(q.t/q.T,0,1);P=F.map((v,i)=>mi(v,Bo[i],w)+(i==1?1.1*w*(1-w)*2:0))}
    const c=cl(ESPECIES.cm?ESPECIES.cm(q.sp,q.f.q||.3)/100:.3,.16,.7),R=fer.mul(fer.ry(FP.st.yaw+1.2),fer.rz(q.tem?1.1:.15));PEIXE3D.desenha(FP.ctx,U,m,R,P,c,undefined,{mol:1,fr:1})}}
  // fora da cena: as marcas valem até o fim da pescaria, e quem deu peixe ouve dois toques, uma vez, minutos depois
- function anda(dt){if(marcas.length)marcas=marcas.filter(m=>m.b==S.boat&&m.s===S.saida);if(!volta||cur)return;if(volta.s!==S||volta.b!=S.boat||volta.sa!==S.saida){volta=null;return}if((volta.t-=dt)<0&&!OCUPA.test(G.st)&&!CENAS.ativas.length){volta=null;for(const t of[0,.5])depois(t,()=>{SND.bicho.toc(.7*alto(),.4-t);treme('u')})}}
+ function anda(dt){if(!cur)meio(dt);if(marcas.length)marcas=marcas.filter(m=>m.b==S.boat&&m.s===S.saida);if(!volta||cur)return;if(volta.s!==S||volta.b!=S.boat||volta.sa!==S.saida){volta=null;return}if((volta.t-=dt)<0&&!OCUPA.test(G.st)&&!CENAS.ativas.length){volta=null;for(const t of[0,.5])depois(t,()=>{SND.bicho.toc(.7*alto(),.4-t);treme('u')})}}
  // para fotos e testes: corre o jogo sem desenhar até o segundo pedido
  function ate(t,feito){const o=cur;if(!o)return;let n=0;const vai=()=>{const f=performance.now()+45;while(performance.now()<f&&cur==o&&(o.T||0)<t&&n++<6e4)globalThis.passo?globalThis.passo(TIQUE):FP.passo(TIQUE);if(cur==o&&(o.T||0)<t&&n<6e4)setTimeout(vai,0);else feito&&feito()};vai()}
- return{sorteia,desenha,anda,ate,SOM,ID,FINAIS,BAT,acoes,get o(){return cur},get hist(){return hist},get marcas(){return marcas},get volta(){return volta},limpa(){marcas=[];volta=null}}})();
+ return{sorteia,desenha,anda,ate,SOM,ID,FINAIS,BAT,acoes,get o(){return cur},get so(){return!!cur&&cur.T>122&&cur.T<262},get hist(){return hist},get marcas(){return marcas},get volta(){return volta},limpa(){marcas=[];volta=null}}})();

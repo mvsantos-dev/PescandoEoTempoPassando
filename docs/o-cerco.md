@@ -36,7 +36,7 @@ Metros. Moram em `MED`, no `colosso3d.js`, e só se leem por `COLOSSO3D.med(barc
 | parede de pele acima do mar, do lado dele / do outro | 5 / 1,9 | 5 / 1 | 5,5 / 1,2 | 5 / não tem | 6 / não tem |
 | teia entre os braços, acima do mar | 2,7 | 2,7 | 3,1 | 3,2 | 4 |
 | boca: distância da borda | 1,7 | 1,8 | 2,2 | 4 | 8 |
-| de pé, longe: distância / altura | 24 / 9 | 24 / 9 | 28 / 11 | 34 / 13 | 42 / 15 |
+| de pé, longe: distância / altura | 20 / 9 | 20 / 9 | 23 / 11 | 29 / 13 | 36 / 15 |
 | olho ao lado: distância da borda / altura | 1,7 / 1 | 1,7 / 1,5 | 2 / 2,2 | 2,3 / 3 | 3,6 / 6 |
 | maior onda com que a cena corre | 0,2 | 0,5 | 0,7 | 1,1 | 1,6 |
 
