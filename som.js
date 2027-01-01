@@ -57,6 +57,8 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
   [[84,1,.2],[151,.55,.15],[247,.24,.1]],
   [[58,.9,.42],[129,.7,.55],[243,.4,.48],[412,.2,.36]]];
  // >>> canoa: CASCO[5]=[[Hz, volume, segundos],...];
+ // tronco maciço, mais surdo que a tábua do bote. Ajuste do jogo
+ CASCO[5]=[[132,1,.11],[236,.45,.08],[398,.18,.05]];
  // <<< canoa
  // antes de sq, que mede todos
  // >>> oceanica: CASCO[6]

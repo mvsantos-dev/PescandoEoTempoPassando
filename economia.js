@@ -191,7 +191,7 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
   B.append(el('p','','São '+(r.km<10?r.km.toFixed(1).replace('.',','):Math.round(r.km))+' km. Agora são '+relogio(S.hour)+'. Você tem '+fmt(S.coins)+' moedas'+(S.fiado?' e '+fmt(S.fiado)+' fiadas':'')+'.'+(alvo&&!alvo.e&&!FB().remo&&BAIA.pronto&&alvo.f<3.4?' O ponto é raso para este barco: ele para na água funda mais perto.':'')));
   const cr=r.l[1]&&r.l[1].b?r.l[1]:r.l[0],bom=cr.ok?cr:r.l.find(o=>o.ok);
   for(const o of r.l){const h=S.hour+o.h,outro=o.b!=S.boat,dia=Math.floor(h/24),nada=!o.ok,L=S.enco.l.filter(e=>e.e==v.pa.e&&e.ate<agora()+o.h);
-   const t=(o.l?o.n:o.terra?'Bote na carreta':outro?'Deixar o barco '+b+' e ir de bote':'Remando')+', '+(o.c?fmt(o.c)+(o.c==1?' moeda':' moedas'):'de graça');
+   const t=(o.l?o.n:o.terra?(o.b?'Canoa':'Bote')+' na carreta':outro?'Deixar o barco '+b+' e ir de bote':'Remando')+', '+(o.c?fmt(o.c)+(o.c==1?' moeda':' moedas'):'de graça');
    row(show(seta3(o.l?o.k+1:0),3),'<b>'+t+'</b><p>Chega às '+relogio(h)+(dia?dia==1?' de amanhã':', '+dia+' dias depois':'')+', em '+horas(o.h)+'.'+(o.fiado?' Faltam '+fmt(o.fiado)+': ficam fiadas, sem juros, até a próxima venda.':'')+(o.k==1&&o.l?' É onde o motor gasta menos.':'')+(L.length?' A encomenda daqui vence antes.':'')+'</p>',nada?'Faltam '+fmt(o.c-S.coins):'Ir',()=>escolhe(o),nada,o==bom,o==bom)}
   const E0=encomendas(S).filter(e=>e.e==v.pa.e);if(E0.length)B.append(el('p','','<b>Encomendas de lá:</b> '+E0.map(pedido).join('; ')+'.'));
   const n=S.balde.length;if(n)B.append(el('p','',n==1?'Há um peixe '+BALDE.tipo(S).de+': ele perde frescor na viagem.':'Há '+n+' peixes '+BALDE.tipo(S).de+': eles perdem frescor na viagem.'));

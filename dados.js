@@ -73,6 +73,7 @@ const LINES=[
 //  porte   tamanho, de 0 a 4: para tudo que compara barco com mar, bicho e cena     remo   1 anda a remo e ancora na mão; 0 tem motor
 //  vai     até que lugar chega (o número de ENVS.boat)                              guarda maior recipiente de peixe que cabe (BALDE.TIPOS)
 //  pe      quanto o olho sobe quando a pessoa fica em pé (m)                        reb    força de peixe que arrasta o barco (N)
+//  senta   peixe que puxa mais do que isto (N), ou mar que deita muito o casco, faz quem está em pé se sentar; 0 não senta
 //  ica     acima deste peso o peixe fica na água, com o líder (kg)                  raio   até onde procura água funda para fundear (m)
 //  cabe    água mínima onde o barco pode ser posto (m); cala: a que o casco pede andando
 //  beira   1: a linha dá a volta no casco e a pessoa vai à beirada atrás do peixe   bola   perto de coisa boiando o casco vale por um círculo deste raio (m); 0 usa o casco inteiro
@@ -81,43 +82,50 @@ const LINES=[
 //  prev    dias de previsão   baro  mostra a pressão   rotas  mostra a rota das tempestades   radio  a frase do boletim
 //  corda   cabo do covo (m)   longe  de onde ainda se vê a boia dele (m)   passo  metros por mão   gancho  alcance a mais na ostra (m)   covo  recuo dele a partir da proa (m), ou o lugar [x,z]
 //  trilho  corrimão alto na borda   gui  guincho para peixe grande   bomba  bomba de porão   mad  casco de madeira, que range
-//  es, zx  até onde a caixa corre para o lado e onde ela fica   sup  suporte da vara   zb, zd  peixe no chão e peixe batendo no convés (m à frente do olho)
+//  es, zx  até onde a caixa corre para o lado e onde ela fica   solto  lugar certo da caixa e do recipiente [x,z] e até onde eles correm (z), para convés comprido e estreito; null usa es e zx   sup  suporte da vara   zb, zd  peixe no chão e peixe batendo no convés (m à frente do olho)
 //  guina   quanto um bicho vira o barco   tona  folga do bicho à tona do lado do casco (m)   onO  onda da orca (m)   abafa  quanto a cabine abafa o som
 //  tapaB, molhaB, passaB  a baleia que bate perto, a água que entra e a baleia que passa embaixo   mf, espia, bate  a força do bicho grande no casco, a altura de quem espia e a pancada (N)
 //  linhas  quantas linhas de corrico cabem atrás do barco   sonda  até que nível de sonar o casco leva (SONARES)   prontos  conjuntos de vara a um botão de distância   viveiro  quantas iscas vivas cabem
 //  vira    para onde se olha em descanso (rad)   cego  meia largura que a cabine tapa na proa (rad)   ruido  quanto a chegada do barco espanta o peixe
 const BOATS=[
  {n:'Barco a remo',cost:0,b:0,cast:0,calma:0,txt:'De madeira, 4 metros. Leva à baía, ao manguezal e ao lago.',
-  f:{porte:0,remo:1,vai:0,guarda:2,pe:.46,reb:120,ica:150,cabe:.25,cala:0,raio:70,beira:0,bola:1.3,ent:[-1,.2,1.4],pes:[[0,-1.35],[-.4,-.3],[.4,-.3],[0,.7],[0,1.7]],cir:[[1.9,.62],[.6,.62],[-1.2,.62]],cirp:[[1.8,.6],[.6,.6],[-1.1,.6]],
+  f:{porte:0,remo:1,vai:0,guarda:2,pe:.46,senta:0,reb:120,ica:150,cabe:.25,cala:0,raio:70,beira:0,bola:1.3,ent:[-1,.2,1.4],pes:[[0,-1.35],[-.4,-.3],[.4,-.3],[0,.7],[0,1.7]],cir:[[1.9,.62],[.6,.62],[-1.2,.62]],cirp:[[1.8,.6],[.6,.6],[-1.1,.6]],
    vel:4.5,lkm:0,reg:'leve',teto:0,prev:0,baro:0,rotas:0,radio:'O rádio do barco só conta o tempo de agora.',
-   corda:45,longe:0,passo:.42,gancho:0,covo:.95,trilho:0,gui:0,bomba:0,mad:1,es:1,zx:1.75,sup:[.07,.03],zb:1.35,zd:.95,
+   corda:45,longe:0,passo:.42,gancho:0,covo:.95,trilho:0,gui:0,bomba:0,mad:1,es:1,zx:1.75,solto:null,sup:[.07,.03],zb:1.35,zd:.95,
    guina:0,tona:.2,onO:.6,abafa:0,tapaB:1,molhaB:.15,passaB:1.6,mf:1,espia:1,bate:2100,vira:0,cego:0,ruido:1,
    linhas:0,sonda:3,prontos:2,viveiro:0}},
  {n:'Voadeira',cost:900,b:.05,cast:.08,calma:.1,txt:'Casco de alumínio e motor de popa. Encara o rio.',
-  f:{porte:1,remo:0,vai:1,guarda:2,pe:0,reb:400,ica:150,cabe:.9,cala:.5,raio:70,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
+  f:{porte:1,remo:0,vai:1,guarda:2,pe:0,senta:0,reb:400,ica:150,cabe:.9,cala:.5,raio:70,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
    vel:29.6,lkm:.205,reg:'leve',teto:80,prev:0,baro:0,rotas:0,radio:'O rádio do barco só conta o tempo de agora.',
-   corda:45,longe:60,passo:.44,gancho:0,covo:1.15,trilho:0,gui:0,bomba:0,mad:0,es:1.15,zx:2.2,sup:[.06,.03],zb:1.5,zd:.95,
+   corda:45,longe:60,passo:.44,gancho:0,covo:1.15,trilho:0,gui:0,bomba:0,mad:0,es:1.15,zx:2.2,solto:null,sup:[.06,.03],zb:1.5,zd:.95,
    guina:.26,tona:.2,onO:.7,abafa:0,tapaB:1,molhaB:.12,passaB:1.5,mf:1.6,espia:1.2,bate:5000,vira:0,cego:0,ruido:1,
    linhas:2,sonda:5,prontos:3,viveiro:6}},
  {n:'Lancha',cost:2600,b:.1,cast:.16,calma:.2,txt:'Fibra de vidro e motor potente. Chega ao recife.',
-  f:{porte:2,remo:0,vai:2,guarda:3,pe:0,reb:400,ica:150,cabe:1.3,cala:.7,raio:70,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
+  f:{porte:2,remo:0,vai:2,guarda:3,pe:0,senta:0,reb:400,ica:150,cabe:1.3,cala:.7,raio:70,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
    vel:38,lkm:.37,reg:'leve',teto:250,prev:1,baro:0,rotas:0,radio:'A lancha recebe a previsão de um dia.',
-   corda:130,longe:240,passo:.46,gancho:.6,covo:1.35,trilho:0,gui:0,bomba:1,mad:0,es:1.5,zx:2.6,sup:[.12,.05],zb:1.7,zd:.95,
+   corda:130,longe:240,passo:.46,gancho:.6,covo:1.35,trilho:0,gui:0,bomba:1,mad:0,es:1.5,zx:2.6,solto:null,sup:[.12,.05],zb:1.7,zd:.95,
    guina:.21,tona:.8,onO:.8,abafa:0,tapaB:.85,molhaB:.05,passaB:1.2,mf:4,espia:1.35,bate:0,vira:0,cego:0,ruido:1,
    linhas:3,sonda:5,prontos:3,viveiro:6}},
  {n:'Traineira',cost:7500,b:.18,cast:.22,calma:.4,txt:'Barco de pesca de madeira, com porão de gelo. Vai ao alto-mar.',
-  f:{porte:3,remo:0,vai:3,guarda:4,pe:0,reb:400,ica:1e9,cabe:2,cala:1.2,raio:140,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
+  f:{porte:3,remo:0,vai:3,guarda:4,pe:0,senta:0,reb:400,ica:1e9,cabe:2,cala:1.2,raio:140,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
    vel:15,lkm:.7,reg:'pesado',teto:900,prev:3,baro:1,rotas:0,radio:'A traineira recebe três dias e a pressão do ar.',
-   corda:520,longe:900,passo:.5,gancho:3.4,covo:1.8,trilho:0,gui:1,bomba:0,mad:1,es:1.9,zx:3.2,sup:[.17,.08],zb:1.75,zd:.95,
+   corda:520,longe:900,passo:.5,gancho:3.4,covo:1.8,trilho:0,gui:1,bomba:0,mad:1,es:1.9,zx:3.2,solto:null,sup:[.17,.08],zb:1.75,zd:.95,
    guina:.15,tona:1.5,onO:1.05,abafa:.85,tapaB:.55,molhaB:0,passaB:.9,mf:14,espia:1.5,bate:0,vira:0,cego:.4,ruido:1,
    linhas:4,sonda:6,prontos:4,viveiro:12}},
  {n:'Navio de pesquisa',cost:16000,b:.3,cast:.28,calma:.6,txt:'Casco de aço, radar e guindaste. O único que chega à fossa.',
-  f:{porte:4,remo:0,vai:4,guarda:4,pe:0,reb:400,ica:1e9,cabe:3.6,cala:2.8,raio:280,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
+  f:{porte:4,remo:0,vai:4,guarda:4,pe:0,senta:0,reb:400,ica:1e9,cabe:3.6,cala:2.8,raio:280,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
    vel:22,lkm:1.23,reg:'pesado',teto:1700,prev:3,baro:1,rotas:1,radio:'O navio recebe três dias, as rotas e a ondulação.',
-   corda:2600,longe:3000,passo:.42,gancho:5.5,covo:3,trilho:1,gui:1,bomba:0,mad:0,es:2,zx:3.4,sup:[.24,.1],zb:2.1,zd:.95,
+   corda:2600,longe:3000,passo:.42,gancho:5.5,covo:3,trilho:1,gui:1,bomba:0,mad:0,es:2,zx:3.4,solto:null,sup:[.24,.1],zb:2.1,zd:.95,
    guina:.022,tona:.8,onO:1.05,abafa:.75,tapaB:.3,molhaB:0,passaB:.5,mf:60,espia:1.7,bate:0,vira:0,cego:.4,ruido:1,
    linhas:2,sonda:6,prontos:5,viveiro:12}},
  // >>> canoa: barco 5, a canoa caiçara. Ponha a 5 também em ORDEM_B, logo abaixo; TRONCO não muda
+ // as medidas da canoa (comprimento de 7,5 bocas, tábua de 3 a 5 cm) são do dossiê do Iphan e do Nupaub sobre a canoa caiçara; o resto é ajuste do jogo
+ {n:'Canoa caiçara',cost:350,b:0,cast:0,calma:0,txt:'De um tronco só, 8 metros. Vai no remo, em silêncio, e chega sem assustar o peixe. Não gosta de vento.',
+  f:{porte:0,remo:1,vai:0,guarda:1,pe:.6,senta:45,reb:90,ica:60,cabe:.15,cala:0,raio:70,beira:0,bola:1.3,ent:[-2.6,-.5,1.6],pes:[[0,-3.2],[-.35,-1.6],[.35,-1.6],[0,0],[-.35,1.6],[.35,1.6],[0,3.2]],cir:[[3.7,.25],[3.2,.3],[1.6,.5],[0,.55],[-1.6,.5],[-3.2,.3],[-3.7,.25]],cirp:[[3.7,.25],[3.2,.3],[1.6,.5],[0,.55],[-1.6,.5],[-3.2,.3],[-3.7,.25]],
+   vel:5.5,lkm:0,reg:'leve',teto:0,prev:0,baro:0,rotas:0,radio:'O rádio de pilha só conta o tempo de agora.',
+   corda:30,longe:0,passo:.42,gancho:0,covo:[0,1.25],trilho:0,gui:0,bomba:0,mad:1,es:1,zx:1.75,solto:{caixa:[-.12,-.85],balde:[.16,-1.15],z:[-1.3,-.3]},sup:[.05,.03],zb:1.2,zd:.95,
+   guina:.3,tona:.2,onO:.5,abafa:0,tapaB:1,molhaB:.18,passaB:1.7,mf:1.5,espia:1,bate:1500,vira:0,cego:0,ruido:.35,
+   linhas:0,sonda:3,prontos:2,viveiro:0}},
  // <<< canoa
  // um par de marcas por barco
  // >>> oceanica: barco 6, a lancha oceânica
@@ -125,7 +133,7 @@ const BOATS=[
 ];
 const FB=b=>BOATS[b===undefined?S.boat:b].f;
 // Ordem na loja, e o caminho principal: os barcos que abrem lugar novo
-const ORDEM_B=[0,1,2,3,4],TRONCO=[0,1,2,3,4];
+const ORDEM_B=[0,5,1,2,3,4],TRONCO=[0,1,2,3,4];
 // Peça nova nasce com off:1 e não aparece na loja. Com ?tudo no endereço aparece, para testar. Quem tem so:1 nunca se compra
 const TUDO=typeof location=='object'&&!!location&&/[?&]tudo\b/.test(location.search||''),VENDE=x=>!!x&&!x.so&&(!x.off||TUDO);
 // Número vindo do save. INTEIRO: de 0 a n-1, ou -1 se não presta (número guardado como texto vale). POSSE: as peças compradas, sem repetir e sempre com a primeira

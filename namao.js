@@ -17,9 +17,9 @@ const NAMAO=(()=>{
  // a traineira e o navio têm guincho: neles o peixe enorme sobe para o convés
  const jeito=kg=>kg>FB().ica?'a':kg>40?'c':kg>12?'b':'m';
  const dura=()=>modo=='a'?1:.75+Math.min(1.2,Math.pow(d.kg/12,.6)*.7);
- const olhoB=()=>{const b=B3[S.boat];return[b.eye[0],b.eye[1]+FB().pe,b.eye[2]]};
+ const olhoB=()=>{const b=B3[S.boat];return[b.eye[0],b.eye[1]+FB().pe*(1-NAV.senta),b.eye[2]]};
  const luz=U=>{const k=U.nightK*.42+(1-U.nightK)*.04*(1-U.sunI);return[k,k*.92,k*.78]};
- const piso=(b,z)=>b.fy+(z>b.zm?Math.pow((z-b.zm)/(b.zf-b.zm),3)*(b.s1-b.fy)*.55:0);
+ const piso=(b,z)=>pisof(b,z);
 
  // ---------- Começar ----------
  // o que a mão segura, em pontos do corpo. x: posição ao longo do peixe
@@ -68,7 +68,7 @@ const NAMAO=(()=>{
   const L=FP.look,k=lerp(dt,5),Q=PESCA.Q;Q.x*=1-lerp(dt,3.2);Q.z*=1-lerp(dt,3.2);dt*=velo;// quem pescava foi até a borda: volta ao lugar
  t+=dt;uy+=dt;document.body.classList.add('namao');
   // no convés, o peixe empurra a caixa e o balde que estavam onde ele deitou
-  if(modo=='c'&&fase!='fim'){const z=lugarGrande()[2];for(const o of LOOSE.list)if(!o.fixo&&Math.abs(o.x)<d.comp*.5+o.r){const v=o.z-z,f=m.pega.h*d.comp+o.r+.04-Math.abs(v);if(f>0)o.z+=(v<0?-1:1)*Math.min(f,1.6*dt)}}
+  if(modo=='c'&&fase!='fim'&&!aoLongo()){const z=lugarGrande()[2];for(const o of LOOSE.list)if(!o.fixo&&Math.abs(o.x)<d.comp*.5+o.r){const v=o.z-z,f=m.pega.h*d.comp+o.r+.04-Math.abs(v);if(f>0)o.z+=(v<0?-1:1)*Math.min(f,1.6*dt)}}
   // debate no começo, em arrancos cada vez mais fracos; depois só respira e mexe a cauda de vez em quando
   if(!d.item&&fase!='vai'){agita=Math.max(0,agita-dt*(modo=='a'?.09:.13));tremeu-=dt;if(tremeu<-.25-rnd(1.1)*(1.4-agita)){if(agita>.06||rnd()<.12){tremeu=.3+rnd(.35);sinal=(.35+agita)*Math.min(1,.55+d.kg/9);if(agita>.1){SND.bate(agita*.8);fila.push('d')}for(let i=0;i<4+agita*8;i++)gota(1.6*agita)}else tremeu=0}}
   sinal*=1-lerp(dt,tremeu>0?.8:5);mol=Math.max(.45,mol-dt*.018);if(!d.item&&rnd()<dt*(6*Math.exp(-uyT()*.5)+.12))gota(.1);
@@ -85,7 +85,10 @@ const NAMAO=(()=>{
   if(fase=='fim'&&t>.45){acaba();return}}
  const uyT=()=>fase=='sobe'?t:t+1;
  // onde fica o peixe que a mão não levanta, em metros do barco
+ // na canoa, mais comprido que a boca do casco: deita ao longo, em cima dos bancos, com o lado para cima
+ const aoLongo=()=>modo=='c'&&B3[S.boat].kp!==undefined&&d.comp>.9;
  function lugarGrande(){const b=B3[S.boat],z=b.eye[2];if(modo=='a'){if(!ang)ang=gira(FP.look.y)>=0?1:-1;const e=olhoB()[1];return[ang*(Math.max(b.b+.62,b.b*e/Math.max(.3,e-b.s0-.06)+.1)+d.comp*.12),.05,z+.55+FB().porte*.25]}
+  if(aoLongo())return[0,b.s0-.02+d.comp*Math.min(m.pega.w,m.pega.h)*.95,z+.75+d.comp*.5];
   // na lancha, peixe mais comprido que o corredor deita em cima dos bancos
   const zb=z+FB().zb;return[0,(FB().porte<2?Math.max(b.fy,b.s0-.04):S.boat==2&&d.comp>1.1?1.05:piso(b,zb))+d.comp*Math.min(m.pega.w,m.pega.h)*.95,zb]}
  function gota(f){if(!ult||des2||modo=='a'&&f<.3)return;const q=(rnd()-.55)*.6*d.comp,P=V.add(ult.P,mv(ult.R,[q,(m.pega.y+rnd(m.pega.h*.8))*d.comp,0]));FP.pinga(P,[rnd(-1,1)*f,rnd(.2,1)*f,rnd(-1,1)*f],.3+rnd(.3))}
@@ -117,7 +120,7 @@ const NAMAO=(()=>{
   const o={j,maos:[],ag:null};let P,R=mul(B,rot(g+sinal*.1*Math.sin(uy*23),p+sinal*.06*Math.sin(uy*19),0));
   if(modo=='m'||modo=='b'){const f0=U.ft,fx=pe?.9:.62;dist=cl(Math.max(larg/(fx*2*f0*U.asp),alt/((pe?.34:.46)*2*f0)),.26,pe?1.75:modo=='b'?1.15:.95)/zo;dist=Math.max(dist,m.pega.w*comp+.13);
    const y=(pe?.24:.17)*f0*dist-(modo=='b'?.05:.02)-cansa*(modo=='b'?.09:.05)*(1-.35*Math.sin(uy*.8))+.004*Math.sin(uy*1.3);P=cam([sinal*.012*Math.sin(uy*29)-(pe?cx*comp*Math.cos(g)*.42:0),y,dist])}
-  else if(modo=='c'){P=mundo(lugarGrande());o.ch=1;// apoiado: o ponto mais baixo encosta
+  else if(modo=='c'){P=mundo(lugarGrande());o.ch=1;if(aoLongo()){const x=Rb.slice(6),z=Rb.slice(3,6);R=mul([...x,...cruz(z,x),...z],mul(RY(cl(p*.45,-.6,.6)),RX(g*.8+sinal*.3*Math.sin(uy*9))))}// apoiado: o ponto mais baixo encosta
    let lo=0;for(const[a,k]of[[m.boca[0]*.8,.45],[0,1],[m.rabo.x*.85,.3]])lo=Math.min(lo,R[1]*a-k*Math.hypot(R[4]*m.pega.h,R[7]*m.pega.w));P[1]+=Math.max(0,-lo-Math.min(m.pega.w,m.pega.h)*.95)*comp}
   else{const q=mundo(lugarGrande()),w=FP.agua(q[0],q[2]).y,ld=C[0]*Rb[6]+C[2]*Rb[8]<0?-1:1,xr=nor([C[0]*.2+Rb[6]*ld*.8,0,C[2]*.2+Rb[8]*ld*.8]),zt=nor([eye[0]-q[0],0,eye[2]-q[2]]),zr=nor(cruz(xr,[0,1,0])),zz=V.dot(zr,zt)<0?zr.map(v=>-v):zr;P=[q[0],w+comp*m.pega.h*.12+.02*Math.sin(uy*1.1)*comp,q[2]];R=mul([...xr,0,1,0,...zz],mul(RY(cl(p*.45,-.6,.6)),RX(g+.45+sinal*.3*Math.sin(uy*9))));o.ag=w}
   const PM=P,RM=R;
@@ -209,7 +212,7 @@ const NAMAO=(()=>{
  function malhaTampa(n){const k=meshKit(),[X,,Z]=DIM[n],q=[0,['#f2f6f4','#2f7fb8'],['#f0f3ee','#d23f36'],['#eef3f2','#8fa0a6'],['#c48a54','#7a4e2c']][n];k.box(-X-.012,-.022,-2*Z-.012,X+.012,.026,.012,q[0]);if(n==1){k.tube([-.09,.055,-Z],[.09,.055,-Z],.011,q[1]);for(const x of[-.09,.09])k.tube([x,.02,-Z],[x,.055,-Z],.01,q[1])}if(n==2)k.box(-X+.05,.026,-2*Z+.05,X-.05,.034,-.05,'#dfe5e0');if(n==3){k.box(-.12,-.005,-2*Z-.03,.12,.015,-2*Z-.012,q[1])}if(n==4){for(let i=1;i<5;i++)k.box(-X+i*2*X/5-.006,.026,-2*Z,-X+i*2*X/5+.006,.03,0,q[1]);k.ring(0,.05,-Z*1.7,.04,.008,'#c3ced2')}return new Float32Array(k.V)}
  function lugarDoBalde(){const b=B3[S.boat],o=LOOSE.list.find(o=>o.k=='balde');return o?[o.x,piso(b,o.z)+.01,o.z,o.a]:[.24,b.fy,b.eye[2]+1.3,0]}
  // chamado pelo LOOSE.reset: o que é grande não escorrega e fica encostado na borda
- function arruma(l){const o=l.find(o=>o.k=='balde'),n=BALDE.nivel(S),b=B3[S.boat];if(!o||!n)return;o.r=[0,.27,.4,.42,.55][n];if(n==1&&FB().remo)o.x=.2;if(n>=2){const z=o.z+(!FB().remo?.15:-.12)-(n>2?.35:0);o.fixo=1;o.z=z;o.x=Math.max(0,hbf(b,z)*.86-DIM[n][0]-(n<4?.26:.32));
+ function arruma(l){const o=l.find(o=>o.k=='balde'),n=BALDE.nivel(S),b=B3[S.boat];if(!o||!n)return;o.r=[0,.27,.4,.42,.55][n];if(FB().solto){o.a=PI/2;o.r=.2;return}if(n==1&&FB().remo)o.x=.2;if(n>=2){const z=o.z+(!FB().remo?.15:-.12)-(n>2?.35:0);o.fixo=1;o.z=z;o.x=Math.max(0,hbf(b,z)*.86-DIM[n][0]-(n<4?.26:.32));
   // no bote a caixa vai de comprido, entre o banco e quem pesca
   if(FB().remo){o.a=PI/2;o.x=.17;o.r=.27}}}
  const malhaItem=n=>caixa(n),peca=()=>{const n=BALDE.nivel(S);return n?'guarda'+n:'balde'};

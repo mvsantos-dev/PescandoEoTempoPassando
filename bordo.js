@@ -80,6 +80,9 @@ const BORDO=(()=>{
   NOS=[[],[],[[.8,-.6],[.8,-1.95],[-.8,-.6],[-.8,-1.95],[0,.5],[-.3,1.5],[-.3,2.3]],[[.93,-1.9],[.93,-3.05],[1.15,3.1],[1.06,4.5],[-1.42,3.4],[-1.05,4.5],[0,-.4]],[[1.95,8.8],[1.95,10.45],[-1,6.3],[-2.05,8.8],[-2.05,10.45],[.9,6.2]]];
  // barco novo: uma linha por tabela, com o número dele: LUG[5]={p:[...],v:[...],c:[...]}; e assim POSTOS, PAREDE e NOS
  // >>> canoa: barco 5 em LUG, POSTOS, PAREDE e NOS
+ // não se anda na canoa: tudo se alcança do banco de ré. Coisa miúda nos dois bancos fixos e no fundo; a caixa entre os bancos, na proa ou atrás
+ LUG[5]={p:[[-.08,.29,0,.2],[.18,.29,0,-.3],[.43,.29,0,-.5],[-.31,.29,2.3,.4],[-.05,.29,2.3,-.2],[-.3,0,-1.32,.7],[.32,0,-1.55,-.6],[-.16,0,-2.4,1.1]],v:[[-.38,.03,.78,.02],[.38,.03,.78,-.02],[0,.035,1.7,0]],c:[[-.12,-.85,.3],[0,.6,1.5],[.08,-2.88,0]]};
+ POSTOS[5]=[{id:'banco',n:'o banco de ré',p:[0,-1.9]}];PAREDE[5]=[];NOS[5]=[];
  // <<< canoa
  // testes/barcos.js conta estas linhas junto com as da tabela
  // >>> oceanica: barco 6 em LUG, POSTOS, PAREDE e NOS
@@ -112,7 +115,7 @@ const BORDO=(()=>{
 
  // ---------- Tela ----------
  const mv=(m,v)=>[m[0]*v[0]+m[3]*v[1]+m[6]*v[2],m[1]*v[0]+m[4]*v[1]+m[7]*v[2],m[2]*v[0]+m[5]*v[1]+m[8]*v[2]];
- const D=[0,0,0],soma_=[0,0,0],piso=(b,z)=>b.fy+(z>b.zm?Math.pow((z-b.zm)/(b.zf-b.zm),3)*(b.s1-b.fy)*.55:0),B_=()=>B3[S.boat],postoDe=i=>POSTOS[S.boat][i];
+ const D=[0,0,0],soma_=[0,0,0],piso=(b,z)=>pisof(b,z),B_=()=>B3[S.boat],postoDe=i=>POSTOS[S.boat][i];
  // D: quanto os olhos saíram do lugar de costume, nos eixos do barco. R: o ritual de agora. sup e baixa: quanto a vara está no suporte e quanto ela desceu da vista (0 a 1)
  let barco=-1,dono=null,posto=0,mov=null,R=null,sup=0,quer=0,baixa=0,peso={},gol=0,cansaE=0,porta=0,vap=null,aj=null,luz0=0,frase=null,capa_=null,k0=0;
  const altura=p=>p.y===undefined?piso(B_(),p.p[1]):p.y,olhos=(x,y,z)=>{const e=B_().eye;D[0]=x-e[0];D[1]=y-piso(B_(),e[2]);D[2]=z-e[2]};
@@ -168,7 +171,7 @@ const BORDO=(()=>{
  // ---------- Rituais ----------
  const abrigado=()=>{const m=MAR.total();if(G.prova)return'Não dá para dormir numa cena pronta.';if(m>.5||WIND.sp>9)return'O mar está mexido demais para dormir aqui.';if(MARGEM.on?BAIA.dist(OFF.x,OFF.z)>600:!['baia','lago','rio','mangue'].includes(E.id))return'Aqui não há abrigo. Durma perto de um cais ou da margem.';return''};
  // por que não dá agora ('' quando dá)
- function porque(k){const r=RIT[k];if(r.so&&!r.so.includes(S.boat))return'Só na traineira e no navio.';if(R)return'Uma coisa de cada vez.';if(!fpOn()&&(k=='suporte'||k=='vidro'))return'Só na primeira pessoa.';if(k=='dorme')return G.st!='idle'?'Recolha a linha primeiro.':abrigado();if(!['idle','sink'].includes(G.st)||G.remoto)return ['nibble','bite','fight','haul'].includes(G.st)?'Agora não: há peixe na linha.':G.st=='menu'?'Comece a pescaria primeiro.':'Uma coisa de cada vez.';if(G.st=='sink'&&!r.ag)return'Recolha a linha primeiro.';if(NAV.remo&&!['radio',...(!FB().remo?['vidro']:[])].includes(k))return !FB().remo?'Largue o leme primeiro.':'Solte os remos primeiro.';if(k=='vidro'&&!dentro())return'Entre na cabine primeiro.';return k=='cozinha'&&!S.balde.some(f=>f.kg<=4)?'Não há peixe de até 4 kg guardado.':''}
+ function porque(k){const r=RIT[k];if(r.so&&!r.so.includes(S.boat))return'Só na traineira e no navio.';if(R)return'Uma coisa de cada vez.';if(!fpOn()&&(k=='suporte'||k=='vidro'))return'Só na primeira pessoa.';if(k=='dorme')return G.st!='idle'?'Recolha a linha primeiro.':abrigado();if(!['idle','sink'].includes(G.st)||G.remoto)return ['nibble','bite','fight','haul'].includes(G.st)?'Agora não: há peixe na linha.':G.st=='menu'?'Comece a pescaria primeiro.':'Uma coisa de cada vez.';if(G.st=='sink'&&!r.ag)return'Recolha a linha primeiro.';if(NAV.remo&&!['radio',...(!FB().remo?['vidro']:[])].includes(k))return !FB().remo?'Largue o leme primeiro.':'Solte '+NAV.nome+' primeiro.';if(k=='vidro'&&!dentro())return'Entre na cabine primeiro.';return k=='cozinha'&&!S.balde.some(f=>f.kg<=4)?'Não há peixe de até 4 kg guardado.':''}
  const pode=k=>!porque(k);
  // o: {fim(), ...}. Fora da primeira pessoa não há animação: o resultado sai na hora
  function comeca(k,o={}){if(!pode(k)||mov)return false;const r=RIT[k],c=casa(S);if(G.modal)close_();SND.on();if(k=='suporte'){quer=quer?0:1;c.v[k]=1;SND.dente(.4);save();return true}
@@ -275,6 +278,7 @@ const BORDO=(()=>{
  // cores de cada barco na planta e na foto do lugar: [borda, chão da planta, chão da foto]
  const CORES=[['#dca566','#b98050','#8a5430'],['#dfe8ea','#93a2a9','#93a2a9'],['#ffffff','#dfe6e4','#dfe6e4'],['#f4ead0','#8f623c','#8f623c'],['#eef1ee','#51705f','#51705f']];
  // >>> canoa: barco 5 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA
+ SUP[5]={z:-1,d:[.2,.55,.65]};LONGE_[5]=[7.6,2.4];AJ[5]=null;RADIO[5]=[.34,.29,2.3,-.5];MOVEL[5]=()=>{};CORES[5]=['#c2402f','#7f9c84','#7f9c84'];PORTA[5]=[];
  // <<< canoa
  // MOVEL[b] é função mesmo quando o barco não tem móvel: K=>{}
  // >>> oceanica: barco 6 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA

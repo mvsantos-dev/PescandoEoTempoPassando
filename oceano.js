@@ -232,11 +232,16 @@ const B3=[
  {za:-2.1,zf:3.3,b:.8,zm:.8,fy:.14,s0:.6,s1:.95,eye:[0,1.72,-.5],per:[2.3,2,1.8],lamp:[.4,1.25,2.2]},
  {za:-3.4,zf:4.2,b:1.22,zm:.8,fy:.72,s0:1.12,s1:1.5,eye:[0,2.36,-.1],per:[2.9,2.5,2.2],lamp:[-1,2.1,2.6]},
  {za:-7.5,zf:6.4,b:2.15,zm:1.6,fy:1.5,s0:2.15,s1:2.75,eye:[.15,3.2,1.2],per:[4.6,3.6,3.1],lamp:[-1.1,5.4,3.4]},
- {za:-24,zf:13.5,b:4.6,zm:2.5,fy:4.6,s0:5.55,s1:6.1,eye:[.2,6.4,6.4],per:[8.2,5.6,5],lamp:[-1.6,9.4,10]}
+ {za:-24,zf:13.5,b:4.6,zm:2.5,fy:4.6,s0:5.55,s1:6.1,eye:[.2,6.4,6.4],per:[8.2,5.6,5],lamp:[-1.6,9.4,10]},
+ // canoa: fina dos dois lados. zp: onde a popa começa a afinar; kp: quanto (a popa termina num espelho de 42% da boca); sp: altura da borda na ponta de trás; zw: onde a proa corta a água, porque o bico passa dela
+ {za:-4,zf:4,zp:-1,kp:.2813,zw:3.8,b:.535,zm:1,fy:-.02,s0:.38,s1:.66,sp:.52,eye:[0,1,-1.9],per:[2.4,1.5,1.3],lamp:[.17,.86,2.3]}
 ];
 // Tabela medida casco por casco (queda, noite, bicho do cerco) se lê por aqui: qual dos cinco cascos medidos é o mais parecido com o barco i, pelo comprimento. Barco novo não fica sem número
 const PORTE=[4.2,5.4,7.6,13.9,37.5],porte=i=>{const b=B3[i]||B3[0],l=b.zf-b.za;let k=0,m=9;PORTE.forEach((q,j)=>{const d=Math.abs(Math.log(l/q));if(d<m){m=d;k=j}});return k};
-const hbf=(b,z)=>b.b*(z<b.za+.6?.93:1)*Math.pow(Math.max(0,1-Math.pow(Math.max(0,(z-b.zm)/(b.zf-b.zm)),2.1)),.72),shf=(b,z)=>b.s0+(b.s1-b.s0)*Math.pow(Math.max(0,(z-b.zm)/(b.zf-b.zm)),2);
+// meia boca e altura da borda ao longo do barco. Com zp a popa também afina e sobe. A meia boca existe ainda nos dois shaders do mar (primeira.js e leve.js), que não desenham água dentro do casco
+const hbf=(b,z)=>b.b*(b.kp===undefined&&z<b.za+.6?.93:1)*Math.pow(Math.max(0,1-Math.pow(z<b.zp?(b.zp-z)*b.kp:Math.max(0,(z-b.zm)/(b.zf-b.zm)),2.1)),.72),shf=(b,z)=>z<b.zp?b.s0+(b.sp-b.s0)*Math.pow((b.zp-z)/(b.zp-b.za),2):b.s0+(b.s1-b.s0)*Math.pow(Math.max(0,(z-b.zm)/(b.zf-b.zm)),2);
+// altura do piso: sobe na proa e, na canoa, também na popa
+const pisof=(b,z)=>b.fy+(z>b.zm?Math.pow((z-b.zm)/(b.zf-b.zm),3)*(b.s1-b.fy)*.55:z<b.zp?Math.pow((b.zp-z)/(b.zp-b.za),3)*(b.sp-b.fy)*.55:0);
 function meshKit(){
  const V=[],C=h=>hex(h).map(v=>v/255);
  const tri=(p,q,r,c,m,u)=>{const a=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],d=[r[0]-p[0],r[1]-p[1],r[2]-p[2]];let n=[a[1]*d[2]-a[2]*d[1],a[2]*d[0]-a[0]*d[2],a[0]*d[1]-a[1]*d[0]];const l=Math.hypot(...n)||1;n=n.map(v=>v/l);[p,q,r].forEach((k,j)=>V.push(...k,...n,...c,u[j][0],u[j][1],m))};
@@ -247,11 +252,50 @@ function meshKit(){
  const win=(x0,y0,x1,y1,z)=>{quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],'#7fb8cc',6)};
  return{V,C,tri,quad,box,tube,ring,win}}
 // a cabine da traineira e a ponte do navio, por fora e por dentro. d: [x0, y0, z0, x1, y1]; z: a parede da frente; v: janelas [x0, y0, x1, y1]; porta: idem
-const CABINE=[,,,{d:[-1.55,1.5,-6.6,1.55,3.9],z:-2.4,v:[[-1.32,2.75,-.56,3.45],[-.4,2.75,.4,3.45]],porta:[.62,1.5,1.24,3.5]},{d:[-3.7,4.6,-14,3.7,9.4],z:-2.6,v:[0,1,2,3,4,5].map(q=>[-3.3+q*1.12,7.4,-2.5+q*1.12,8.3])}];
+const CABINE=[,,,{d:[-1.55,1.5,-6.6,1.55,3.9],z:-2.4,v:[[-1.32,2.75,-.56,3.45],[-.4,2.75,.4,3.45]],porta:[.62,1.5,1.24,3.5]},{d:[-3.7,4.6,-14,3.7,9.4],z:-2.6,v:[0,1,2,3,4,5].map(q=>[-3.3+q*1.12,7.4,-2.5+q*1.12,8.3])},null];
 // caixa fechada com buracos na parede da frente (em ordem, da esquerda para a direita)
 function cabine(K,x0,y0,z0,x1,y1,z1,cor,m,bur){const q=(a,b,c,d,w,h)=>K.quad(a,b,c,d,cor,m,[[0,0],[w,0],[w,h],[0,h]]),pn=(a,b,c,d)=>K.quad([a,b,z1],[c,b,z1],[c,d,z1],[a,d,z1],cor,m,[[a,b],[c,b],[c,d],[a,d]]),L=z1-z0,W=x1-x0,H=y1-y0;for(const x of[x0,x1])q([x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0],L,H);q([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],W,H);for(const y of[y0,y1])q([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],W,L);let x=x0;for(const[a,b,c,d]of bur){pn(x,y0,a,y1);if(b>y0)pn(a,y0,c,b);pn(a,d,c,y1);x=c}pn(x,y0,x1,y1)}
+// A canoa caiçara: um tronco só, escavado. Desenho nosso a partir das medidas e descrições do dossiê do Iphan e do Nupaub: borda em curva, com a proa mais alta; proa em bico e quilha funda na ponta (a "garra");
+// popa terminando num espelho estreito, que afina até virar uma lâmina; fundo chato com a quina redonda; dois bancos encaixados na borda, com a ponta aparecendo do lado de fora, e um solto para quem rema;
+// três cores: uma por dentro, outra por fora e a terceira na cinta da borda. Não há emenda de tábua: o veio corre o barco inteiro
+const CANOA={dentro:'#7f9c84',fora:'#fff3da',cinta:'#c2402f',crua:'#c2935c'};
+function canoaMesh(b){
+ const{V,C,tri,quad,box,tube,ring}=meshKit(),L=b.zf-b.za,n=20,Z=s=>{const t=s/n;return b.za+L*(.45*t+.55*(.5-.5*Math.cos(Math.PI*t)))},mi=(a,c,t)=>a+(c-a)*t;
+ // e: quanto falta para cada ponta (0 no meio, 1 na ponta); a proa é caída para a frente, a popa é reta
+ const pr=z=>Math.max(0,(z-b.zm)/(b.zf-b.zm)),po=z=>Math.max(0,(b.zp-z)/(b.zp-b.za)),cin=z=>.045+.06*(1-Math.max(pr(z),po(z)));
+ // por fora, pintado (sem veio), de cima para baixo: [parte da meia boca, quanto some nas pontas, altura, quanto a proa recua]
+ const FORA=[[1,0,0,0],[1.01,.1,1,.03],[.99,.42,.1,.19],[.88,.8,-.04,.23],[.56,.95,-.115,.3],[0,0,-.125,.32]],
+  fo=(k,z)=>{const q=FORA[k],e=Math.max(pr(z),po(z)),s=shf(b,z),y=k==0?s:k==1?s-cin(z):q[2],u=pr(z);return[hbf(b,z)*q[0]*(1-q[1]*e*e),y,z-q[3]*u*u*u]};
+ // por dentro: o lado, a quina e o fundo. 86% da meia boca é o que o resto do jogo usa como chão
+ const DENTRO=[[1,0],[.985,.07],[.87,.3],[.6,.6],[0,0]],de=(k,z)=>{const q=DENTRO[k],e=Math.max(pr(z),po(z)),s=shf(b,z),f=pisof(b,z);return[(hbf(b,z)-.034)*q[0]*(1-q[1]*e*e),[s,mi(f,s,.5),mi(f,s,.16),f+.004,f][k],z]};
+ // veio: uma tábua só na textura de madeira (material 1), sem a linha de emenda
+ const ux=z=>(z-b.za)/L*1.95+.04,vy=k=>k&1?.124:.02,uv=(z0,z1,k)=>[[ux(z0),vy(k)],[ux(z1),vy(k)],[ux(z1),vy(k+1)],[ux(z0),vy(k+1)]];let R=5;const rn=()=>(R=(R*16807)%2147483647)/2147483647;
+ const lado=(f,k,z0,z1,d,cor)=>{const m=p=>[p[0]*d,p[1],p[2]];quad(m(f(k,z0)),m(f(k,z1)),m(f(k+1,z1)),m(f(k+1,z0)),cor,f==fo?0:1,uv(z0,z1,k))};
+ const zi=-3.74,zj=3.5;   // onde acaba o oco: dali para as pontas o tronco é maciço
+ for(let s=0;s<n;s++){const z0=Z(s),z1=Z(s+1);for(const d of[-1,1]){for(let k=0;k<5;k++)lado(fo,k,z0,z1,d,k?k>2?mix(CANOA.fora,'#5f6f5a',.45):CANOA.fora:CANOA.cinta);
+   const a=Math.max(z0,zi),c=Math.min(z1,zj);if(c-a>.01){for(let k=0;k<4;k++)lado(de,k,a,c,d,mix(mix(CANOA.dentro,'#4f5b45',k>1?.16:0),'#3a3226',rn()*.13));
+    // a borda, com a madeira gasta aparecendo
+    const g=z=>[[(hbf(b,z)-.034)*d,shf(b,z),z],[hbf(b,z)*d,shf(b,z),z]],[p,q]=g(a),[r,t]=g(c);quad(p,r,t,q,CANOA.crua,1,uv(a,c,0))}}}
+ // as duas pontas maciças: bico da proa e popa, com a parede onde o oco termina
+ for(const[z0,z1,e]of[[zj,b.zf,1],[b.za,zi,-1]]){const N=4;for(let i=0;i<N;i++){const a=mi(z0,z1,i/N),c=mi(z0,z1,(i+1)/N),y=z=>shf(b,z)+.012;quad([-hbf(b,a),y(a),a],[-hbf(b,c),y(c),c],[hbf(b,c),y(c),c],[hbf(b,a),y(a),a],CANOA.cinta,1,uv(a,c,0))}
+  const z=e>0?zj:zi,w=hbf(b,z)-.03,P=[0,1,2,3,4].map(k=>de(k,z));for(let k=0;k<4;k++)quad([-P[k][0],P[k][1]+(k?0:.012),z],[P[k][0],P[k][1]+(k?0:.012),z],[P[k+1][0],P[k+1][1],z],[-P[k+1][0],P[k+1][1],z],mix(CANOA.dentro,'#3a3226',.1+.05*k),1,[[.3,.02],[.5,.02],[.5,.12],[.3,.12]])}
+ // espelho da popa, que afina para baixo
+ for(let k=0;k<5;k++){const p=fo(k,b.za),q=fo(k+1,b.za);quad([-p[0],p[1],b.za],[p[0],p[1],b.za],[q[0],q[1],b.za],[-q[0],q[1],b.za],k?CANOA.fora:CANOA.cinta,0,[[.3,.02],[.5,.02],[.5,.12],[.3,.12]])}
+ // furo do bico, por onde passa o cabo da poita
+ tube([0,shf(b,3.72)+.008,3.72],[0,shf(b,3.72)+.016,3.72],.022,'#3a2c20',0,8);
+ // água de dentro
+ {const f=b.fy+.015,g=8,A=-3.4,B=3.1;for(let s=0;s<g;s++){const z0=mi(A,B,s/g),z1=mi(A,B,(s+1)/g),a=hbf(b,z0)*.9,e=hbf(b,z1)*.9;quad([-a,f,z0],[-e,f,z1],[e,f,z1],[a,f,z0],'#3f8a94',5,[[-a,z0],[-e,z1],[e,z1],[a,z0]])}}
+ // bancos: os da proa e do meio entram na borda em rabo de andorinha; o de trás é solto e fica um pouco torto
+ for(const z of[2.3,0]){const w=hbf(b,z);box(-w+.02,.25,z-.12,w-.02,.285,z+.12,CANOA.crua,1);for(const d of[-1,1]){const x0=d*(w-.03),x1=d*(w+.009);box(Math.min(x0,x1),.25,z-.075,Math.max(x0,x1),.287,z+.075,CANOA.crua,1)}}
+ {const w=hbf(b,-1.92)-.05;quad([-w,.29,-2.06],[w,.29,-2.03],[w,.29,-1.79],[-w,.29,-1.81],CANOA.crua,1,[[0,.02],[1,.02],[1,.12],[0,.12]]);quad([-w,.29,-1.81],[w,.29,-1.79],[w,.255,-1.79],[-w,.255,-1.81],mix(CANOA.crua,'#3a2c20',.3),1,[[0,.02],[1,.02],[1,.06],[0,.06]])}
+ // furo do mastro no banco da proa e a cuia de tirar água
+ {const f=(x,z,y,r,h)=>{for(let j=0;j<8;j++){const a=j*.7854,e=a+.7854;tri([x,y,z],[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(e)*r,y,z+Math.sin(e)*r],C(h),0,[[0,0],[1,0],[1,1]])}};f(0,2.34,.287,.03,'#2c2118');
+  const cx=.19,cz=.3,cy=b.fy+.01;for(let j=0;j<10;j++){const a=j*.62832,e=a+.62832,P=(t,r,y)=>[cx+Math.cos(t)*r,cy+y,cz+Math.sin(t)*r];quad(P(a,.035,0),P(e,.035,0),P(e,.085,.07),P(a,.085,.07),'#8a5a30');quad(P(a,.03,.008),P(e,.03,.008),P(e,.08,.071),P(a,.08,.071),'#4f321b')}f(cx,cz,cy+.01,.032,'#3f2715')}
+ // lampião no banco da proa e o cabo enrolado
+ const l=b.lamp;tube([l[0],.285,l[2]],[l[0],l[1]+.14,l[2]],.012,'#4c565c');box(l[0]-.05,l[1]-.12,l[2]-.05,l[0]+.05,l[1]+.02,l[2]+.05,'#ffe6a0',7);for(const[a,c]of[[.02,.05],[-.15,-.12]])box(l[0]-.065,l[1]+a,l[2]-.065,l[0]+.065,l[1]+c,l[2]+.065,'#39454c');ring(l[0],l[1]+.09,l[2],.045,.008,'#39454c');
+ const y=pisof(b,2.62);ring(.02,y+.055,2.62,.1,.016,'#cdb98a','y');ring(0,y+.022,2.62,.125,.016,'#bda878','y');return new Float32Array(V)}
 function boatMesh(i){
- const b=B3[i],{V,C,tri,quad,box,tube,ring,win}=meshKit();
+ const b=B3[i];if(b.kp!==undefined)return canoaMesh(b);const{V,C,tri,quad,box,tube,ring,win}=meshKit();
  // casco: lado de dentro, borda, lado de fora e piso
  const col=[['#a56b3d','#b98050','#dca566',1],['#a3b2b9','#93a2a9','#dfe8ea',2],['#edf1ee','#dfe6e4','#ffffff',3],['#e9dfc6','#8f623c','#f4ead0',1],['#dfe5e2','#51705f','#eef1ee',4]][i],out=['#8a5430','#9fafb6','#f4f7f5','#2c74a8','#1d3f66'][i],M=col[3],cap=[.05,.04,.09,.13,.2][i],n=30;
  for(let s=0;s<n;s++){const z=t=>b.za+(b.zf-b.za)*(1-Math.pow(1-t/n,1.35)),z0=z(s),z1=z(s+1),h0=hbf(b,z0),h1=hbf(b,z1),y0=shf(b,z0),y1=shf(b,z1),f0=h0*.86,f1=h1*.86,F=b.fy,up=k=>F+(k>b.zm?Math.pow((k-b.zm)/(b.zf-b.zm),3)*(b.s1-F)*.55:0);

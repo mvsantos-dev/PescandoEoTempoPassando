@@ -48,10 +48,11 @@ const ROD={L:1.95,n:20,p:[],F:[0,0,0],vF:[0,0,0],P:[0,0,0],D:[0,0,1],ok:false,Rv
  at(q){const u=clamp(q,0,1)*this.n,i=Math.min(this.n-1,Math.floor(u));return V.add(this.p[i],V.sub(this.p[i+1],this.p[i]),u-i)},tip(){return this.p[this.n]}};
 
 // ---------- Objetos soltos no convés: escorregam conforme o barco inclina ----------
-const LOOSE={list:[],reset(){const b=B3[S.boat],z=b.eye[2],s=FB().es;this.list=[{k:'caixa',x:-.2,z:z+1.15*s,vx:0,vz:0,r:.17,a:.3},{k:'balde',x:.24,z:z+1.3*s,vx:0,vz:0,r:.14,a:0}];if(typeof NAMAO!='undefined')NAMAO.arruma(this.list);if(typeof BORDO!='undefined')BORDO.prende(S,this.list)},
+// solto (ficha do barco): na canoa cada coisa tem o lugar certo dela e só corre entre os dois bancos
+const LOOSE={list:[],reset(){const b=B3[S.boat],z=b.eye[2],s=FB().es,q=FB().solto;this.list=[{k:'caixa',x:q?q.caixa[0]:-.2,z:q?q.caixa[1]:z+1.15*s,vx:0,vz:0,r:.17,a:.3},{k:'balde',x:q?q.balde[0]:.24,z:q?q.balde[1]:z+1.3*s,vx:0,vz:0,r:.14,a:0}];if(typeof NAMAO!='undefined')NAMAO.arruma(this.list);if(typeof BORDO!='undefined')BORDO.prende(S,this.list)},
  step(dt,roll,pitch){const b=B3[S.boat];for(const o of this.list){const ax=9.8*Math.sin(roll),az=-9.8*Math.sin(pitch),mu=o.k=='balde'?1.15:1.5,sp=Math.hypot(o.vx,o.vz),drv=Math.hypot(ax,az);
    if(o.fixo||sp<.02&&drv<mu*.62){o.vx=o.vz=0;continue}o.vx+=ax*dt;o.vz+=az*dt;const s2=Math.hypot(o.vx,o.vz)||1,fr=Math.min(s2,mu*dt);o.vx-=o.vx/s2*fr;o.vz-=o.vz/s2*fr;o.x+=o.vx*dt;o.z+=o.vz*dt;o.a+=o.vx*dt*1.5;
-   const zm=b.eye[2]+.75,zx=b.eye[2]+FB().zx;const lim=Math.max(.05,Math.min(hbf(b,o.z)*.84,1.5)-o.r);if(Math.abs(o.x)>lim){o.x=Math.sign(o.x)*lim;if(Math.abs(o.vx)>.35)SND.toc(Math.abs(o.vx));o.vx*=-.25}if(o.z<zm){o.z=zm;o.vz*=-.25}if(o.z>zx){o.z=zx;o.vz*=-.25}}
+   const q=FB().solto,zm=q?q.z[0]:b.eye[2]+.75,zx=q?q.z[1]:b.eye[2]+FB().zx;const lim=Math.max(.05,Math.min(hbf(b,o.z)*.84,1.5)-o.r);if(Math.abs(o.x)>lim){o.x=Math.sign(o.x)*lim;if(Math.abs(o.vx)>.35)SND.toc(Math.abs(o.vx));o.vx*=-.25}if(o.z<zm){o.z=zm;o.vz*=-.25}if(o.z>zx){o.z=zx;o.vz*=-.25}}
   const[a,c]=this.list,dx=c.x-a.x,dz=c.z-a.z,d=Math.hypot(dx,dz)||.01,m=a.fixo?0:a.r+c.r+.03;if(d<m&&c.fixo){a.x-=dx*(m-d)/d;a.z-=dz*(m-d)/d}else if(d<m){const k=(m-d)/2/d;a.x-=dx*k;a.z-=dz*k;c.x+=dx*k;c.z+=dz*k}}};
 
 // ---------- Itens boiando: o vento e a corrente trazem para perto ----------
