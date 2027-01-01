@@ -308,7 +308,7 @@ const PESCA=(()=>{
  const anota=x=>{if(ficha&&ficha.treino&&x.m!='arrancou')x.tr=1;S.diario.unshift({...x,q:Date.now(),l:S.env?ENVS[S.env].n:MARGEM.on?MARGEM.nome():SPOTS[S.spot].n});S.diario.length=Math.min(S.diario.length,40)};
 
  // ---------- Embarcar ----------
- const perto=()=>G.st=='fight'&&B&&!B.fim&&B.dh<3.7&&B.p[1]>-1.6;
+ const perto=()=>G.st=='fight'&&B&&!B.fim&&B.dh<3.7&&B.p[1]>-1.6&&aqui(),aqui=()=>{const a=BORDO.ate;if(!a)return true;const z=noBarco(B.p)[2];return z>a[0]-4&&z<a[1]+3.4};   // aqui: onde a casa fecha o resto do convés, o passaguá só vale no trecho em que a pessoa está; fora dele o E a leva até lá
  function passagua(){if(G.st!='fight'||!B||rede)return;rede={t:0,foi:0}}
  function bate(dt){const c=conves;c.t+=dt;c.pul-=dt;c.vy-=9.8*dt;c.y+=c.vy*dt;const f=Math.exp(-c.t*.42);if(c.y<=0){c.y=0;if(c.vy<-.5)c.vy*=-.2;else c.vy=0;if(c.pul<0){c.pul=rnd(.16,.6)/(.35+f);c.vy=rnd(.6,1.7)*f*Math.min(1.1,1.5/Math.cbrt(c.kg));c.vr=rnd(-7,7)*f;c.lado=-(c.lado||1);SND.toc(.5+f);SND.bate(f);sente('d')}}c.rot+=(c.vr||0)*dt*(c.y>0?1:0);c.x=clamp(c.x+(c.y>0?(c.lado||1)*.25*dt:0),-.18,.22);
   if(c.t>(NAMAO.jeito(c.kg)=='a'?.2:3.8))carta()}
