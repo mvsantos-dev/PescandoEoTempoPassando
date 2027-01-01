@@ -467,7 +467,8 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   for(const d of drops){g.fillStyle='rgba(225,240,248,'+Math.min(.42,d.l*.4)+')';g.beginPath();g.ellipse(d.x,d.y,d.r*.8,d.r*1.2,0,0,7);g.fill();px(d.x-d.r*.3,d.y-d.r*.5,'rgba(255,255,255,.7)')}}
  // o que está sob o olhar: item do convés, lanterna ou algo boiando
  const ISCOR={minhoca:'#f7a1b0',massa:'#ffd23f',camarao:'#ff7a5a',sardinha:'#6fa8e0',colher:'#ffffff',lula:'#f0a0b0',lume:'#aefcff',ouro:'#ffd23f'};
- // >>> iscas: cor da isca: ISCOR.jig=...;ISCOR.viva=...;
+ // >>> iscas: cor da isca. Por enquanto, a da colher e a da sardinha
+ ISCOR.jig=ISCOR.colher;ISCOR.viva=ISCOR.sardinha;
  // <<< iscas
  // O que está debaixo d'água visto de cima: a refração levanta a imagem, o reflexo da superfície cobre e a água apaga na descida da luz e na subida. Devolve onde parece estar e quanto se vê (0 a 1), ou null se está fora
  const LIMPIDO={baia:2,mangue:1.5,lago:5,rio:1,costa:7,norte:7,japao:8};// metros até a luz cair a um terço. Ajuste do jogo
