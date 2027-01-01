@@ -145,10 +145,10 @@ e=(.16+.84*Math.pow(f*.5+.5,.8))*(.2+.8*Math.pow(Math.max(0,-Math.sin(u*PI2)),.7
   // pesinho de 5 kg, peso de arranque e o peso do fundo: ferro com ferrugem
   pesinho(){return junta(caixa(-.05,.05,-.025,.025,-.1,.1,[.34,.17,.1]),caixa(-.012,.012,.02,.05,-.012,.012,[.5,.5,.46]))},
   arranque(){const g=[];for(let i=0;i<5;i++)g.push(caixa(-.3+.01*(i%2),.3,i*.09,i*.09+.075,-.2,.2-.012*(i%2),i%2?[.42,.2,.11]:[.33,.17,.11]));return junta(...g,caixa(-.03,.03,.44,.56,-.03,.03,[.5,.5,.48]))},
-  // dois maços de lingotes, cada lingote com o canto quebrado e a sua ferrugem, presos por cintas, com um olhal em cima
-  peso(){const g=[],T=[[.2,.155,.135],[.155,.14,.135],[.27,.18,.135],[.18,.16,.15]];
-   for(const s of[-1,1]){for(let i=0;i<3;i++)for(const q of[-1,1]){const c=T[(i*2+(q+1)/2+(s+1))%4],e=.006*((i*7+q*3+s)%3);g.push(caixa(s*.2+q*.075-.07+e,s*.2+q*.075+.07+e,i*.125,i*.125+.112,-.44+e*3,.44-e*2,c),caixa(s*.2+q*.075-.055+e,s*.2+q*.075+.055+e,i*.125+.108,i*.125+.12,-.42,.42,c.map(v=>v*1.25)))}for(const z of[-.26,.26])g.push(caixa(s*.2-.158,s*.2+.158,-.006,.386,z-.025,z+.025,[.12,.12,.12]))}
-   return junta(...g,caixa(-.36,.36,.386,.42,-.05,.05,[.44,.44,.42]),cano([[-.05,.41,0],[-.045,.5,0],[0,.53,0],[.045,.5,0],[.05,.41,0]],()=>.014,()=>[.5,.5,.47,0],4))},
+  // dois maços de lingotes de ferro, cada um partido num lugar, de canto quebrado e com a sua ferrugem, presos por cintas, com um olhal em cima. Metades de duas cores lisas pareciam pilhas de rádio
+  peso(){const g=[],T=[[.21,.125,.08],[.165,.115,.09],[.235,.135,.078],[.15,.11,.092]];
+   for(const s of[-1,1]){for(let i=0;i<3;i++)for(const q of[-1,1]){const n=i*4+q+s*2+7,m=-.2+.4*som(n*3.7);for(const[a,b,j]of[[-.44+.05*som(n),m-.006,0],[m+.006,.44-.05*som(n+9),1]]){const c=T[(n+j*3)%4],e=.011*(som(n*1.9+j*5)-.5);g.push(caixa(s*.2+q*.075-.07+e,s*.2+q*.075+.07+e,i*.125,i*.125+.108,a,b,c.map(v=>v*.8)),caixa(s*.2+q*.075-.055+e,s*.2+q*.075+.055+e,i*.125+.104,i*.125+.12,a+.016,b-.016,c))}}for(const z of[-.26,.26])g.push(caixa(s*.2-.158,s*.2+.158,-.006,.386,z-.02,z+.02,[.11,.09,.08]))}
+   return junta(...g,caixa(-.36,.36,.386,.42,-.045,.045,[.2,.165,.14]),cano([[-.05,.41,0],[-.045,.5,0],[0,.53,0],[.045,.5,0],[.05,.41,0]],()=>.017,()=>[.34,.3,.26,0],4))},
   // as marcas que o barco e o Grilo deixam
   marcas(){const C=[.5,.46,.38],g=[];for(const s of[-1,1])g.push(fita([[s*.62,.006,-1.2],[s*.62,.006,1.3]],.055,[1,0,0],[0,1,0],C));return junta(...g)},
   buracos(){const g=[];for(const[a,r]of[[1.57,.6],[3.67,.62],[5.76,.58]])for(const[q,c,y]of[[.13,[.68,.63,.53],.004],[.085,[.34,.31,.26],.008]])g.push(leque(Array.from({length:8},(_,i)=>{const e=-i/8*PI2;return[Math.cos(a)*r+Math.cos(e)*q*(1+.2*Math.sin(e*2+a)),y,-Math.sin(a)*r+Math.sin(e)*q]}),[0,1,0],c));return junta(...g)},
@@ -402,7 +402,7 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
    const c=Math.floor(t/12.7),h=t%12.7-1.5-6*som(c),pux=h>0&&h<2.4?Math.exp(-h*2)*Math.sin(h*21)*.02:0,raspa=s>.9?1:0;if(w.roca)mem.corre+=dt*.23;
    const V=pr&&!w.roca?roda(U.N,[lado*.262,0,.44]):roda(s>.5?U.N:RI,[lado*.1+(raspa?Math.sin(t*31)*.0012+Math.sin(t*2.1)*.012:0),0,.372]),X=mix(bx,V[0],s),Z=mix(bz,V[2],s);if(Z>.2){const gor=cl(Z/2.4,1,1.8),R=vezes(giro(0,-.012*(1-s)+pux*.4,-lado*.028*(1-s)+pux),[gor,0,0,0,1,0,0,0,gor]),alt=-chao,y=alt>9?-9-(alt%2):chao;
     // de perto ele passa pelo ponto do vidro, e não pelo pé
-    const fn=Z<1.1?.5:1;pinta(M.fio,{R:vezes(R,[fn,0,0,0,1,0,0,0,fn]),P:[X+s*y*R[3],y+s*y*(R[4]-1),Z+s*y*R[5]],gr:[1.3,5,.3,0],con:.1,amb:luzFora.map(v=>v*(.3+.6*s))});if(Z<1.1)pinta(M.trama,{R,P:[X,(mem.corre*1)%.06,Z],gr:[30,90,.3,0],con:.4,nev:0,amb:luzFora.map(v=>v*1.25)});
+    const fn=Z<1.1?.5:1;pinta(M.fio,{R:vezes(R,[fn,0,0,0,1,0,0,0,fn]),P:[X+s*y*R[3],y+s*y*(R[4]-1),Z+s*y*R[5]],gr:[1.3,5,.3,0],con:.1,amb:luzFora.map(v=>v*(.3+.6*s))});if(Z<1.1)pinta(M.trama,{R,P:[X-(1-s)*y*R[3],(mem.corre*1)%.06,Z-(1-s)*y*R[5]],gr:[30,90,.3,0],con:.4,nev:0,amb:luzFora.map(v=>v*1.25)});
     if(s<.05&&alt<6&&d.f!='peso'&&!nA&&!(d.f=='fica'&&mem.rolo&&M.rastroB))pinta(M.rolo,{R:giro(lado>0?0:Math.PI,0,0),P:[bx,chao+noChao([[bx+(d.px||0),bz+(d.pz||0)]])[0],bz],gr:[1,3,.5,0],con:.3})}}else mem.fio=0;
 
   // ---- o camarãozinho, do lado de fora do vidro, quando a luz volta. Anda aos pedaços, para, procura com as antenas, anda de novo; o rabo abana água o tempo todo. Um outro passa nadando por trás, de lado. No fim ele dobra o rabo e some de uma vez para trás, como eles fazem
