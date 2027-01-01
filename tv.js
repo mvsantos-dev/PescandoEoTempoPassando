@@ -112,6 +112,8 @@ const CEL=(()=>{
  function conta(t){if(est.st!='ligado')return;const a=est.atraso||0;lento=a>(lento?60:90);
   const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal||menu?'tela':G.st,r:NAV.guia?NAV.remo?1:0:-1,g:!FB().remo?1:0,l:lento?1:0},p=pegar();sente();if(p)o.p=p;if(ev)o.i=ev+letra;const N=PESCA.on,B=PESCA.B,m=PESCA.r;if(N){o.m=1;o.d=Math.round(PESCA.fr*100);o.dz=PESCA.dz;if(S.nivel==2)o.b=0;if(B)o.z=B.T>B.lim*.86?'r':B.cor}else if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
   const s=JSON.stringify(o),mudou=s!=dito;if(!mudou&&t-disse<(F||N&&m?100:600)||t-disse<30)return;if(N){if(B){o.T=Math.round(clamp(B.T/B.lim,0,1)*100)/100;o.s=Math.round(Math.min(6,B.sai)*10)/10}else if(m&&(G.st=='nibble'||G.st=='bite'))o.w=Math.round(clamp((m.peso||m.puxa/9)*TRALHA.jeito().sente,0,1)*100)/100}else if(F){o.T=Math.round(F.T*100)/100;o.v=Math.round(F.stam*100)/100}
+  // >>> iscas: a isca viva nervosa e o peso do jig: o.w de 0 a 1 com G.st em sink. m é PESCA.r, o resultado da mordida; o celular já lê w em sink
+  // <<< iscas
   dito=s;disse=t;lig.envia(o)}
 
  // ---------- Conexão ----------

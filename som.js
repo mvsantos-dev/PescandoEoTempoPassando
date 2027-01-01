@@ -50,6 +50,11 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
   [[112,1,.16],[218,.42,.11],[356,.16,.07]],
   [[84,1,.2],[151,.55,.15],[247,.24,.1]],
   [[58,.9,.42],[129,.7,.55],[243,.4,.48],[412,.2,.36]]];
+ // >>> canoa: CASCO[5]=[[Hz, volume, segundos],...];
+ // <<< canoa
+ // antes de sq, que mede todos
+ // >>> oceanica: CASCO[6]
+ // <<< oceanica
  // mais forte perto da pessoa. Sem z, foi ali por perto
  const perto=z=>{const p=typeof B3=='undefined'?0:B3[S.boat].eye[2]+(typeof NAV=='undefined'?0:NAV.corpo||0);return 1/(1+(z===undefined?1:Math.abs(z-p))/2.6)};
  // A energia é a da pancada, não uma a mais: o casco é dividido pelo próprio tamanho (sq), então aço ressoa mais comprido, não mais alto. e: volume da pancada x raiz da duração
@@ -72,6 +77,11 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
   // motor: rotação, explosões e passagem das pás (rpm/60, redução e número de pás). q: {rpm, cil, red, pas, ar, corte}
   // Os tons de marcha lenta ficam abaixo de 40 Hz e a caixa da TV não os toca. Quem conta o motor ali é o sopro do escape: ruído médio que bate uma vez por explosão
   motor:g=>{const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=420;f.connect(g);const a=osc('sawtooth',60,.5),b=osc('triangle',25,.7),c=osc('square',30,.16),r=rui('bandpass',330,.6),rg=A.createGain(),p=A.createGain(),s=A.createBiquadFilter();rg.gain.value=.5;for(const n of[a,b,c])n.connect(f);const l=osc('sawtooth',25,-.5);p.gain.value=.5;l.connect(p.gain);r.connect(p);p.connect(s);s.connect(rg);rg.connect(g);s.type='lowpass';s.frequency.value=1200;return(k,t,o)=>{const q=o.q||{},v=(q.rpm||1100)/60,n=A.currentTime;a.o.frequency.setTargetAtTime(v*(q.cil||3)/2,n,.08);b.o.frequency.setTargetAtTime(Math.max(22,v/(q.red||2)*(q.pas||3)),n,.08);c.o.frequency.setTargetAtTime(v,n,.08);l.o.frequency.setTargetAtTime(v*(q.cil||3)/2,n,.08);f.frequency.setTargetAtTime(q.corte||300+v*7,n,.1);s.frequency.setTargetAtTime((q.corte||420)*3,n,.1);rg.gain.setTargetAtTime(5.5+(q.ar||0)*3,n,.1);return k*.2}}};
+ // >>> corrico: som que dura: FAZ.nome=g=>{...;return(k,t,o)=>volume}. Quem toca chama SND.laco(nome,k,x,z,q) a cada quadro
+ // <<< corrico
+ // fica mudo sozinho quando ninguém chama
+ // >>> iscas: som que dura
+ // <<< iscas
  function laco(n,k,x,z,q){if(!(k>.004))return;if(x!==undefined&&k>.1){if(n=='motor')diz(q&&q.red==4?'motor de navio':'motor de barco',k,30,x,z);else if(n=='ferve')diz('água fervilhando',k,30,x,z)}if(!A||S.mute)return;let o=LL[n];if(!o){const g=A.createGain();g.gain.value=0;nasc=[];o=LL[n]={g,k:0,v:0,f:FAZ[n.split(':')[0]](g),fora:true,via:q&&q.via,s0:0,nasc}}if(k>o.k){o.k=k;o.q=q;if(x!==undefined){if(!o.pt){o.g.disconnect();o.pt=ponto(x,z,o.via);o.g.connect(o.pt.ent)}o.pt.x=x;o.pt.z=z;o.fora=false}else if(o.fora){o.g.connect(o.via=='casco'?cas:o.via=='agua'?fun:out);o.fora=false}}}
  // quem ficou calado some de vez: laço parado ainda gasta conta no som, e a TV sente
  const acaba=n=>{const o=LL[n];for(const f of o.nasc)try{f.stop();f.disconnect()}catch(e){}o.g.disconnect();if(o.pt)solta(o.pt);delete LL[n]};
@@ -123,6 +133,17 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
  gelo(v){diz('gelo estalando',v,8);for(let i=0;i<4;i++)R('highpass',3400,900,.07,.42*v,.002,i*rnd(.04,.12));N(170,.5,'sawtooth',.07*v,48,.05);R('lowpass',420,70,3,.7*v,.5,.1)},
  metal(v){diz('metal batendo',v,8);const f=rnd(92,120);[1,2.32,4.25,6.63].forEach((k,i)=>N(f*k,1.5-i*.28,'sine',.13*v/(i+1)));R('lowpass',500,140,.25,.3*v)},
  madeira:v=>{diz('madeira rangendo',v,12);N(rnd(86,110),.7,'sawtooth',.045*v,rnd(118,140),0,.12)},sino(v){diz(typeof COISAS!='undefined'&&COISAS.lista.some(c=>c.k=='boiaN')?'sino de boia':'sino de barco',v,6);[1,1.19,1.5,2,2.74,3.76].forEach((k,i)=>N(526*k,2.8-i*.34,'sine',.12*v/(1+i*.6)))},
+ // >>> trava: som curto: travou(v){...}, com vírgula no fim. N: tom, R: ruído, T: nota; diz(texto,v): legenda
+ // <<< trava
+ // cada som é uma função do próprio SND
+ // >>> sonar: bipe por nível e os sons dos aparelhos. ping() é o de hoje
+ // <<< sonar
+ // ligação de tom: N(Hz, segundos, forma, volume, Hz no fim, atraso, subida)
+ // >>> iscas: jig caindo, isca viva nervosa, a água do viveiro
+ // <<< iscas
+ // ruído: R(filtro, Hz, Hz no fim, segundos, volume, subida, atraso, Q)
+ // >>> corrico: linha armando, catraca do suporte, linha no casco
+ // <<< corrico
  buzina(v,grande){diz(grande?'buzina de navio':'buzina de barco',v);if(grande)T([87,110,131],3.6,.3*v,'sawtooth',520,.3);else T([311,392],1.2,.12*v,'sawtooth',1500,.05)},
  radio(v){diz('rádio chamando',v,8);for(let i=0;i<7;i++){const q=i*.19+rnd(.05);R('bandpass',1700,1500,.17,.1*v,.01,q,1.4);if(rnd()<.8)N(rnd(300,640),.13,'square',.02*v,rnd(260,560),q)}},
  estalo(v){diz('raio bem perto',v);R('highpass',1400,500,.24,1.05*v,.002);R('lowpass',2400,120,1.7,1.1*v,.01,.03);this.boom(.55)},

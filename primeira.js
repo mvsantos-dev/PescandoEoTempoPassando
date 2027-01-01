@@ -388,6 +388,9 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   const fer={vao:vm,pinta:(i,m,o,x)=>peca(U,i,m,o,x),
    // mais uma peça igual à que acabou de sair por pinta: só muda o lugar. Dezenas de pedaços de corda ficam baratos na TV
    outra:(i,m,o)=>{PC.Rb=m;PC.bp=o;set(P.boat,PC);gl.bindVertexArray(i.v);gl.drawArrays(gl.TRIANGLES,0,i.n)},mul,ry,rx,rz,Rb};LUGAR.desenha(fer);NAV.desenha(fer);SONAR.desenha(fer);COISAS.desenha(fer);COLETA.desenha(fer,U);BORDO.desenha(fer,U);BICHOS.ar(FP.ctx,U);NEVOA.desenha(FP.ctx,U);if(!G.remoto)NAMAO.desenha(fer,U,1);
+  // >>> corrico: varas, linhas e iscas em 3D, nas duas imagens. U: céu e luz; Rb: o giro do barco
+  CORRICO.desenha(fer,U);
+  // <<< corrico
   rodMesh();if(!G.remoto){if(NAV.e<.5&&BORDO.sup<.5)gl.clear(gl.DEPTH_BUFFER_BIT);if(NAMAO.baixa<.95&&!BORDO.some)peca(U,{v:rodV.v,n:rodN},[1,0,0,0,1,0,0,0,1],[0,0,0]);if(NAMAO.on)NAMAO.desenha(fer,U,0)}gl.bindVertexArray(null);
   fg.drawImage(cv,0,0);const og=g;g=fg;overlay(lu,un,lp);g=og;q.js+=performance.now()-comeco}
  // ---------- Espelho da água ----------
@@ -445,6 +448,11 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   if(PESCA.ativa&&PESCA.B&&!PESCA.B.ar&&!G.remoto){const e=rope.p[rope.p.length-1],q=PESCA.B.p;let u=proj(e);for(let i=1;i<=6;i++){const k=i/6,v=dentro([e[0]+(q[0]-e[0])*k,e[1]+(q[1]-e[1])*k,e[2]+(q[2]-e[2])*k]);if(!v)continue;const w=proj(v[0]);if(!u||!w||v[1]<.03)break;g.globalAlpha=v[1];pline(u[0],u[1],w[0],w[1],sh(lc));u=w}g.globalAlpha=1}
   // a isca debaixo da boia, enquanto a água deixa ver
   if(PESCA.ativa&&PESCA.I&&!G.remoto){const I=PESCA.I,y=agua(I.x,I.z).y,v=dentro([I.x,y-I.dp,I.z]);if(v&&v[1]>.04){const a=proj([I.x,y-.05,I.z]),b=proj(v[0]);if(a&&b){const w=Math.max(1,Math.round(b[3]/b[2]*.05));g.globalAlpha=v[1];pline(a[0],a[1],b[0],b[1],sh(lc));px(b[0]-w*.5,b[1],sh(ISCOR[S.bait]||'#ffffff'),w,w+1);g.globalAlpha=1}}}
+  // >>> iscas: jig e isca viva de perto, por cima do ponto acima. proj: do mundo para a tela; dentro: por baixo da água; sh: cor na luz de agora
+  // <<< iscas
+  // pontos por cima da imagem: px e pline. Valem para a completa e para a leve
+  // >>> corrico: o que da linha de trás for pintado por cima da imagem: o risco da isca na água
+  // <<< corrico
   if(!un){const e=rp[rp.length-1];if(e){const b=clamp(Math.round(e[3]/e[2]*.03),2,7);px(e[0]-b,e[1]-b,sh('#ff5d4a'),b*2,b);px(e[0]-b,e[1],sh('#ffffff'),b*2,b);px(e[0],e[1]+b,sh('#c8d3d6'),1,b);const bc=ISCOR[S.bait];px(e[0]-b*.5,e[1]+b*2,sh(bc),b,b+1)}}
   const fp=G.remoto||nm_||BORDO.some?[]:fita.p.map(proj);for(let i=0;i<fp.length-1;i++)if(fp[i]&&fp[i+1])pline(fp[i][0],fp[i][1],fp[i+1][0],fp[i+1][1],sh(i%2?'#ff7a3a':'#ffd23f'),0,clamp(Math.round(fp[i][3]/fp[i][2]*.028),1,5));
   const cb=NAV.cabo();if(cb){const a=proj(cb[0]),c=proj(cb[1]);if(a&&c)pline(a[0],a[1],c[0],c[1],sh('#d8cfb0'))}
@@ -459,6 +467,8 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   for(const d of drops){g.fillStyle='rgba(225,240,248,'+Math.min(.42,d.l*.4)+')';g.beginPath();g.ellipse(d.x,d.y,d.r*.8,d.r*1.2,0,0,7);g.fill();px(d.x-d.r*.3,d.y-d.r*.5,'rgba(255,255,255,.7)')}}
  // o que está sob o olhar: item do convés, lanterna ou algo boiando
  const ISCOR={minhoca:'#f7a1b0',massa:'#ffd23f',camarao:'#ff7a5a',sardinha:'#6fa8e0',colher:'#ffffff',lula:'#f0a0b0',lume:'#aefcff',ouro:'#ffd23f'};
+ // >>> iscas: cor da isca: ISCOR.jig=...;ISCOR.viva=...;
+ // <<< iscas
  // O que está debaixo d'água visto de cima: a refração levanta a imagem, o reflexo da superfície cobre e a água apaga na descida da luz e na subida. Devolve onde parece estar e quanto se vê (0 a 1), ou null se está fora
  const LIMPIDO={baia:2,mangue:1.5,lago:5,rio:1,costa:7,norte:7,japao:8};// metros até a luz cair a um terço. Ajuste do jogo
  // o casco está na frente? Acompanha o raio do olho até o ponto e olha onde ele cruza a altura da borda

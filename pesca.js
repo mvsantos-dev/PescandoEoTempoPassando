@@ -155,6 +155,8 @@ const PESCA=(()=>{
   else if(s.k=='sombra'){const g=rnd(6.3),v=rnd(.3,.7);SIN.poe(SIN.SOMBRA,x,z,{r:.4+.7*s.f,along:.5,giro:Math.PI/2-g,vx:Math.sin(g)*v,vz:Math.cos(g)*v,d:rnd(2.4,4),a:.8})}
   else if(s.k=='cospe'){I.mordeu=1;SIN.bolhas(X,Z,.4,1);SIN.anel(X,Z,.7,1.4,.7);SND.agua(.2);sente('n')}
   else if(s.k=='foge'){const a=rnd(6.3);SIN.redemoinho(x,z,.3+.3*s.f,.9);SIN.poe(SIN.SOMBRA,x,z,{r:.6,along:.5,giro:Math.PI/2-a,vx:Math.sin(a)*2.6,vz:Math.cos(a)*2.6,d:1.4,a:.8});SND.agua(.35)}
+  // >>> espera: sinal novo da mordida: else if(s.k=='focinho'){...}. x, z: onde está o peixe; X, Z: onde está a isca, no mundo
+  // <<< espera
  }
  // a isca chegou no barco: o que sobrou no anzol conta a história
  function chegou(){const f=M?M.isca:1;SND.toc(.4);if(f<.06){mostra('limpo',1.9);useBait()}else if(f<.55)mostra('comida',1.6);else if(I.mordeu)mostra('mordida',1.6);else if(I.roc>1)mostra('ralou',1.6);else if(I.arr[1]>3)mostra('lascou',1.3);else if(I.arr[0]>3)mostra('lama',1.3);G.hot=false;I=null;r=null;G.st='idle';G.vx=G.vy=0}
@@ -204,7 +206,10 @@ const PESCA=(()=>{
   {let w=sv(9,4.5,B.dh);if(FB().beira){const T=noBarco(R),x=T[0]-Q.x,z=T[2]-Q.z,t=pb[1]>-.08?1:clamp(T[1]/(T[1]-pb[1]),.02,1);w=Math.max(w,sv(2,.4,Math.hypot(x+(pb[0]-x)*t-e0[0],z+(pb[2]-z)*t-e0[2])-q0))}const n=Math.hypot(pb[0]-e0[0],pb[2]-e0[2])||1,a=(q0-.1)*(FB().beira?1:.65)*w/n,k=Math.min(1,dt*1.6);Q.x+=((pb[0]-e0[0])*a-Q.x)*k;Q.z+=((pb[2]-e0[2])*a-Q.z)*k}
   if((B.tf=(B.tf||0)-dt)<0){B.tf=.2;B.fundo+=(fundo(p[0],p[2])-B.fundo)*.5;ve(.2)}
   if(MARGEM.on)MARGEM.barra(B,dt);
-  const fim=B.step(dt,{R,D:h.D,el:V.el,l:V.l*LADO,rec:G.held&&!rede,vx:c[0],vz:c[1]});
+  // >>> asas: quanto a pessoa tem onde se apoiar: 1 em pé, mais na cadeira. briga.js lê em i.apoia
+  const apoia=1;
+  // <<< asas
+  const fim=B.step(dt,{R,D:h.D,el:V.el,l:V.l*LADO,rec:G.held&&!rede,vx:c[0],vz:c[1],apoia});
   B.mx=Math.max(B.mx,B.T);
   G.F.T=B.T/60/B.lin.cl;G.F.q=B.T/B.lim;G.F.stam=B.stam;G.F.mode=B.sai>.12?'pull':'rest';G.F.jump=B.ar>0?1:0;const e=entrada();G.az=Math.atan2(e[0],e[2]);G.D=Math.hypot(e[0],e[2]);
   // ponteiro com peso: mola amortecida atrás da tensão de verdade
@@ -265,6 +270,8 @@ const PESCA=(()=>{
   else if(k=='casco'){SIN.redemoinho(X,Z,.8,1);SND.agua(.7);SND.creak()}
   else if(k=='calmo'){SIN.anel(X,Z,.5+B.comp*.5,1.8,.6);SND.agua(.15)}
   else if(k=='viu'){SIN.redemoinho(X,Z,.8,1);SND.agua(.9)}
+  // >>> trava: acontecimento novo da briga: else if(k=='travou'){...}. p: o peixe a partir do barco; X, Z: no mundo
+  // <<< trava
  }
  // nuvem de tinta: manchas escuras que se abrem e somem devagar. Vem de baixo, por isso aparece mesmo com a lula funda
  function tinta(X,Z){const k=clamp(.75+B.comp*1.2,.9,2);for(let i=0;i<11;i++){const a=i*2.4+rnd(.8),d=k*.52*Math.sqrt(i);SIN.poe(SIN.SOMBRA,X+Math.sin(a)*d,Z+Math.cos(a)*d,{r:k*rnd(.45,.95),along:rnd(1,1.6),giro:a,c:.17*k,vx:Math.sin(a)*.07,vz:Math.cos(a)*.07,d:rnd(4,8),a:rnd(.4,.72)})}SIN.bolhas(X,Z,.4*k,.8);SND.agua(.55);sente('x')}
@@ -422,10 +429,12 @@ const PESCA=(()=>{
  const icone=k=>show(anzol(k),1.35);
  // a folha cresce com a lista e passava da tela sem rolar (a altura máxima dela é relativa a uma linha de grade que também cresce)
  function painel(B0,ti){B0.parentElement.style.maxHeight='calc(100vh - 36px)';ti.textContent='Pesca nova';tabs([['tralha','Tralha'],['treino','Treino'],['diario','Diário'],['achados','Achados'],['como','Como funciona']],aba,v=>aba=v);
-  if(aba=='tralha'){
+  if(aba=='tralha'&&!TRALHA.painel(B0)){
    row(show(icon('boia'),4),'<b>Pesca nova</b><p>'+(S.pesca?(on()?'Ligada, em todos os lugares e com todos os peixes.':'Ligada, mas só vale em primeira pessoa.'):'Desligada: vale a pesca de antes.')+'</p>',S.pesca?'Desligar':'Ligar',()=>{SND.click();S.pesca=S.pesca?0:1;S.pn=1;reset();save();render();dock()},false,!!S.pesca,!S.pesca);
    row(show(icon('mapa'),4),'<b>Nível: '+NIVEIS[S.nivel].n+'</b><p>'+NIVEIS[S.nivel].txt+'</p>','Mudar',()=>{SND.click();S.nivel=(S.nivel+1)%3;save();render()});
    const L=(ti,arr,i,ic)=>{const o=arr[S.eq[i]];row(ic,'<b>'+ti+': '+o.n.toLowerCase()+'</b><p>'+o.txt+'</p>','Trocar',()=>{SND.click();do S.eq[i]=(S.eq[i]+1)%arr.length;while(arr[S.eq[i]].off);save();render()})};
+   // >>> tralha: linhas a mais na aba, antes do conjunto. Para trocar a aba inteira, TRALHA.painel(B0) devolve verdadeiro
+   // <<< tralha
    const mc=Math.max(S.line,S.rod);
    if(mc){const u=Math.min(teto(),mc);row(show(lineIcon(usa(S.line)),3),'<b>Conjunto: '+LINES[usa(S.line)].n.toLowerCase()+' e '+RODS[usa(S.rod)].n.toLowerCase()+'</b><p>'+(u<mc?'Mais leve que o melhor que você tem.':'O melhor que você tem.')+' Pesado aguenta peixe grande e rasga a boca de peixe miúdo.</p>','Trocar',()=>{SND.click();S.cl=u>0?u-1:mc;if(S.cl==mc)delete S.cl;save();render()})}
    L('Linha',BITOLAS,0,show(lineIcon(usa(S.line)),3));

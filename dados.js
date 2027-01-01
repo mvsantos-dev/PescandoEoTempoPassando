@@ -43,9 +43,11 @@ const BAITS={
  lula:{n:'Lula fresca',pack:10,cost:380,txt:'Chama os grandes do alto-mar.'},
  lume:{n:'Isca luminosa',pack:10,cost:900,txt:'Brilha no escuro. Feita para o abismo.'},
  ouro:{n:'Isca dourada',pack:3,cost:1500,txt:'Toda espécie morde, até as lendárias.'},
+ // >>> iscas
  // off: ainda não está à venda (VENDE). so: não se compra, sai da mão ou do viveiro. ic: desenho emprestado até ela ter o próprio em arte.js
  jig:{n:'Jig de metal',pack:0,cost:600,perm:1,off:1,ic:'colher',txt:'Desce depressa até o cardume. Trabalha em pé, subindo e descendo a vara. Dura sempre.'},
  viva:{n:'Isca viva',pack:0,cost:0,so:1,off:1,ic:'sardinha',txt:'Um peixe pequeno, ainda vivo, no anzol.'}
+ // <<< iscas
 };
 const RODS=[
  {n:'Vara de bambu',cost:0,pw:1,reel:32,c:'#c99a4e'},
@@ -114,7 +116,12 @@ const BOATS=[
    vel:22,lkm:1.23,reg:'pesado',teto:1700,prev:3,baro:1,rotas:1,radio:'O navio recebe três dias, as rotas e a ondulação.',
    corda:2600,longe:3000,passo:.42,gancho:5.5,covo:3,trilho:1,gui:1,bomba:0,mad:0,es:2,zx:3.4,sup:[.24,.1],zb:2.1,zd:.95,
    guina:.022,tona:.8,onO:1.05,abafa:.75,tapaB:.3,molhaB:0,passaB:.5,mf:60,espia:1.7,bate:0,vira:0,cego:.4,ruido:1,
-   linhas:2,sonda:6,prontos:5,viveiro:12}}
+   linhas:2,sonda:6,prontos:5,viveiro:12}},
+ // >>> canoa: barco 5, a canoa caiçara. Ponha a 5 também em ORDEM_B, logo abaixo; TRONCO não muda
+ // <<< canoa
+ // um par de marcas por barco
+ // >>> oceanica: barco 6, a lancha oceânica
+ // <<< oceanica
 ];
 const FB=b=>BOATS[b===undefined?S.boat:b].f;
 // Ordem na loja, e o caminho principal: os barcos que abrem lugar novo
@@ -136,9 +143,15 @@ const GEAR={
  visor:{n:'Visor de fundo',cost:700,txt:'Balde com fundo de vidro. Mostra o que nada embaixo do barco, para olhar e fotografar.'},
  hidrofone:{n:'Hidrofone',cost:1400,txt:'Um fone para pôr na água. Fica no barco: olhe para ele e aperte E. Sons muito agudos foram baixados para o que a gente consegue ouvir.'},
  fundo:{n:'Equipamento de mar profundo',cost:9000,txt:'Carretilha elétrica e cabo comprido. Sem ele, os peixes do fundo não chegam ao anzol.'},
+ // >>> tralha
  lider:{n:'Líder de fluorcarbono',cost:120,off:1,ic:'aco',txt:'Ponta de linha que quase não aparece na água. É um nó a mais: a linha aguenta um pouco menos.'},
+ // <<< tralha
+ // >>> iscas
  viveiro:{n:'Viveiro de isca viva',cost:380,off:1,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
+ // <<< iscas
+ // >>> corrico
  corrico:{n:'Iscas de corrico',cost:900,off:1,ic:'lula',txt:'Para pescar com o barco andando e as linhas atrás. Precisa de barco a motor.'}
+ // <<< corrico
 };
 const CONS={
  chamariz:{n:'Chamariz',cost:50,txt:'Por 90 segundos: mais peixes e mais fome.'},
@@ -238,8 +251,11 @@ const CHUMBOS=[
  {n:'Leve',g:8,txt:'Cai devagar e sem barulho. Vai mais perto e o vento leva.'},
  {n:'Médio',g:18,txt:'Bom alcance e chega bem ao fundo.'},
  {n:'Pesado',g:34,txt:'Voa longe e gruda no fundo na correnteza. O baque espanta.'},
+ // >>> tralha
  {n:'Extra pesado',g:80,off:1,txt:'Chega ao fundo em metade do tempo. Só a vara de fundo joga, e perto.'}
+ // <<< tralha
 ];
+// >>> tralha
 // As varas que não entram na força (S.vg): cada uma serve até a força f e faz uma coisa melhor e outra pior. Quem lê é tralha.js, e só por TRALHA.jeito() e TRALHA.vara(k).
 // j: os números da vara, com os nomes de TRALHA.jeito(); o que falta vale 1 (quieta vale 0). lance em lista: um por chumbo. Ajuste do jogo (docs/pesca-parte-2/loja.md, 2.3)
 const VARAS={
@@ -249,6 +265,8 @@ const VARAS={
  fundo:{n:'Vara de fundo',cost:1500,f:5,off:1,c:'#7a5a9c',j:{lance:.8,crava:1.2,rasga:1.1,puxa:1.15,sente:.85,cai:1.2,viva:.85}},
  corrico:{n:'Vara de corrico curta',cost:3200,f:5,off:1,c:'#d86a3c',j:{lance:.65,rasga:.75,puxa:1.1,gasta:.8,sente:.6,cai:1.2,viva:.85}}
 };
+// <<< tralha
+// >>> sonar
 // Os seis aparelhos de sonar; a posição na lista é o nível (S.sn). Na troca, o velho vale metade. Quem lê é sonda.js. Ajuste do jogo (docs/pesca-parte-2/sonar.md)
 const SONARES=[null,
  {n:'Luz giratória',cost:280,off:1},
@@ -257,6 +275,7 @@ const SONARES=[null,
  {n:'Sonda de imagem',cost:4200,off:1},
  {n:'Sonda ao vivo',cost:12000,off:1},
  {n:'Sonda de fundo em 3D',cost:38000,off:1}];
+// <<< sonar
 // material de cada linha da loja (mesma ordem de LINES). el: quanto estica até arrebentar, vis: quanto aparece, abr: resistência a raspar
 const MATERIA=[{el:.1,vis:1,abr:.85},{el:.22,vis:.8,abr:1},{el:.035,vis:1.25,abr:.7},{el:.15,vis:.45,abr:1.35},{el:.012,vis:1.5,abr:2.4},{el:.05,vis:.6,abr:1.6}];
 // portes: kg em que começa [o menor, o médio, o troféu] e o maior. f: força, v: arrancada em m/s, giro: rad/s para virar,
