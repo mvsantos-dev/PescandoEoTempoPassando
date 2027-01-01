@@ -576,7 +576,7 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 | `solido` | cabine, chão, parede, casco do navio, cabo, mergulhadora, Grilo, fio, bichos próprios. Entradas: `p` 3, `n` 3, `c` 4 (o quarto é brilho próprio) | sim, falta juntar |
 | `tona` | a superfície vista de baixo, com a janela de Snell e o sol; de cima, o mar do convés | sim |
 | `cabine` e `vidro` | a cabine, parada, com a luz do painel e a de fora; o acrílico com o reflexo. Têm faixa própria de profundidade, senão o mar entra na cabine | sim |
-| `pele` | (do pacote 3, ainda não existe) só o cachalote, com `BICHOS._.COR_V` e a luz da fossa | em `copia/fossa.js` |
+| `pele` | só o cachalote, com `BICHOS._.COR_V` e a luz da fossa. Mora em `fossa-bichos.js`, junto com a malha dele | sim |
 | `pontos` | neve, camada, faíscas, luzes vivas (`gl.POINTS`) | neve, sim |
 | `feixe` | duas lâminas por lâmpada, raio de sol, clarão do chão | sim |
 | `lama` | fumaça, leite, torrão desmanchando | sim |
@@ -594,7 +594,7 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 | Navio e gancho | céu liso em grade, convés e amurada simples, guindaste em linha, gente em silhueta de 60 triângulos cada (3) | 3.000 / 5.000 | 0 | 8 |
 | 0 a 200 m | casco preto de 50 m visto de baixo (reaproveite o da prova), espuma por ruído, mancha do sol; cabo com faixa a cada 5 m (tubo de 6 lados, 24 m em volta do olho, que **repete** a cada 5 m); mergulhadora | 4.500 / 7.000 | 350 / 900 | 9 |
 | 200 a 600 m | água, pontos, cachalote (466 vértices na TV, 1.814 no PC) | 2.500 / 5.500 | 500 / 1.400 | 7 |
-| 600 a 10.400 m | dois feixes e neve. Sifonóforo: fita de 120 gomos, 720 triângulos | 1.600 / 3.000 | 350 / 900 | 6 |
+| 600 a 10.400 m | dois feixes e neve. Sifonóforo: fio de 18 m com 72 gomos na TV e 120 no PC | 1.600 / 3.000 | 350 / 900 | 6 |
 | Patamar e beirada | chão em grade de 40 × 40 (TV) e 60 × 60 (PC), de 48 m; a borda é a própria malha dobrada para baixo; torrão de 20 triângulos | 7.000 / 9.500 | 250 / 600 | 8 |
 | Parede | um só pedaço de 12 × 12 m, 24 × 24 quadros, que **repete** subindo; penas de pedra em cruzes de 2 triângulos, 300 na TV e 900 no PC, na mesma malha | 3.800 / 6.500 | 250 / 600 | 7 |
 | Cadê o fundo | feixe, neve e, nos últimos 18 m, o clarão (um disco de `feixe`) e o chão | 1.800 até 10.909; 5.200 depois | 250 / 600 | 7 |
@@ -641,7 +641,7 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 
 Sem arquivo de som. Tudo nasce em `fossa-som.js`; `A.RE` são os sons soltos, `A.CAM` os que duram. **Ninguém com ouvido os ouviu ainda:** foram gravados no navegador e medidos (`node testes/fossa-som.js`), e medir não é ouvir.
 
-**Regra geral.** O silêncio é o melhor som. O ventilador fica por minutos, e então para. Caixa de TV quase não toca abaixo de 100 Hz [estimado]: todo grave leva junto alguma coisa da cabine tremendo entre 130 e 410 Hz. Com corte de 120 Hz, nenhum som perde mais de 40% do lugar que tem contra o ventilador, e o estalo ainda vale 2,2.
+**Regra geral.** O silêncio é o melhor som. O ventilador fica por minutos, e então para. Caixa de TV quase não toca abaixo de 100 Hz [estimado]: todo grave leva junto alguma coisa da cabine tremendo entre 130 e 410 Hz. Com corte de 120 Hz, nenhum som perde mais de 40% do lugar que tem contra o ventilador, e o estalo ainda vale 2,4.
 
 **Calar o mundo de cima:** `SND.hidro=1/.68` zera o caminho do ar. Devolva o valor antigo na volta. Os sons da fossa saem por um nó próprio ligado em `SND.saida`.
 
@@ -688,7 +688,7 @@ Sem arquivo de som. Tudo nasce em `fossa-som.js`; `A.RE` são os sons soltos, `A
 | `cabo` | novo: cada faixa do cabo passa pelo vidro, a cada 5 m. Quando ele acaba, a cabine baixa por 4 s |
 | `motor` | calado nos primeiros 5 s da parede, mesmo com a pessoa segurando `Descer` |
 | `helice` | 0,26, e leva 6 s para chegar: só ouve quem insiste em `Escutar` |
-| `voz` 1,6 · `bota` 1,4 · `musica` 0,9 · `clac` 1,7 · `casco` 0,45 · `chama` 0,85 · `terra` 0,8 · `fita` 1,1 | subiram porque sumiam debaixo da cabine |
+| `voz` 1,45 · `bota` 1,4 · `musica` 0,9 · `clac` 1,7 · `casco` 0,45 · `chama` 0,85 · `terra` 0,8 · `fita` 1,1 | subiram porque sumiam debaixo da cabine |
 | `casco` | dois estalinhos colados, de 1.250 a 1.700 Hz: com um só, a 2.200, parecia o tique da sonda |
 | fio no vidro | 1.750 Hz. Em 400 o ventilador o cobria |
 | com tudo apagado | um tique de relógio por segundo, e mais nada até a terra roncar |
@@ -829,12 +829,17 @@ FOSSA.V={pronto /*0 a 1*/, prog:{agua,tona,solido,pontos,feixe,lama,cabine,paine
  malha(F,I,entradas,prog,solto) /*{v,vb,ib,n}: números de 32 bits, índice de 16. Sem entradas: p 3, n 3, c 4, e o quarto da cor é brilho próprio*/, apaga(malha), bytes(),
  solta() /*apaga tudo da placa*/, esquece() /*só larga: a placa se perdeu*/,
  kit:{sm,mix,giro,vezes,roda,vn,fb,grade,caixa,junta,tubo,corAgua,traca,OLHO,FORMA} /*contas e formas, também para os bichos*/}
-// V chama FOSSA.B.desenha(d,U,pinta) depois do chão e antes do que é transparente
+// V chama FOSSA.B.desenha(d,U,pinta) depois do chão e antes do que é transparente.
+// Chama em todas as fases, também fora d'água: no gancho o copinho já está lá fora, e no convés do fim o Tatuí está atrás da mesa
 // U={C /*câmera*/,N /*o barco*/,ca /*cor da água ali*/,z,fk /*força do farol*/,wt,wh,wb}   colunas de C e N: direita, cima, frente
 // pinta(malha,{R,P,amb,gr,nado,nev,smb,con,bri}): R giro (9 números), P lugar em m a partir do barco, eixos do mundo; o resto pode faltar. nado [força,fase,ondas por m,z de onde começa a mexer]; nev perda por m; smb quanto a água tapa; con contraste do grão; bri brilho próprio
 
 // ---------- fossa-bichos.js (pacote 3)
-FOSSA.B={fatia(ms) /*0 a 1*/, desenha(d,U,pinta), solta(), esquece(), foto({m,a,d,s,h}) /*canvas 160x100*/, objeto(id) /*canvas 96x72, os sete de d.mesa.id*/, copo(0|1|2) /*o copinho com o desenho*/, gancho(fer) /*o Tatuí no navio, no convés do jogo, com o pinta de primeira.js. Hoje vazio*/}
+FOSSA.B={fatia(ms) /*0 a 1*/, desenha(d,U,pinta), solta(), esquece(),
+         foto({m,a,d,s,h}) /*canvas 160x100*/, objeto(id) /*canvas 96x72, os sete de d.mesa.id; 'foto' sai em 160x100*/, copo(0|1|2) /*o copinho com o desenho*/,
+         retrato(id) /*canvas 64x48 de cada um de FOSSA.BICHOS, mais 'grilo' e 'tatui'. Não usa placa: serve ao álbum*/,
+         gancho(fer,{p,gira}) /*o Tatuí no navio, no convés do jogo, com o pinta de primeira.js. p e gira podem faltar*/,
+         VAGA /*onde o Tatuí fica no convés do fim*/, forma /*as malhas, sem placa, para teste e foto*/}
 
 // ---------- fossa-som.js (pacote 4)
 FOSSA.A={liga(), quadro(d,dt), ev(nome,d), desliga() /*cala em meio segundo e joga tudo fora*/, fita(curta) /*a fita do Grilo, no álbum. Devolve os segundos, ou 0 sem som*/, calaFita(), RE:{toc(c,saida,t,sorteio,x)=>segundos,...} /*as receitas*/, CAM /*os sons que duram*/, VOL /*o volume de cada uma, em ventiladores*/, FORCA /*o que a receita pura mede*/}
@@ -1253,4 +1258,4 @@ Pacote 1 inteiro e a primeira parte do 5, mais uma base crua da imagem, dos bich
 10. Apagar um programa não apaga os dois pedaços dele. Cada descida deixava 18 na placa; agora zero.
 11. A tecla Esc não sai do mergulho, e fecha a tela de entrada.
 
-**Continua em aberto:** tudo o que é dos pacotes 2 a 5, o Tatuí visto de fora (gancho e convés), a pele do cachalote, o tato, o celular, o pagamento, a carreira, e a TV de verdade.
+**Continua em aberto:** tudo o que é dos pacotes 2 a 5, o tato, o celular, o pagamento, a carreira, e a TV de verdade.
