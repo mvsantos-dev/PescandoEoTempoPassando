@@ -24,7 +24,7 @@ cinco('campos',(k,b)=>FB(b)[k]);cinco('contas',(k,b)=>CONTAS[k](b));
 // ---------- Vale para qualquer barco, também os que vierem ----------
 const TODOS=BOATS.map((_,i)=>i),ATE=Math.max(...ENVS.map(e=>e.boat)),K=Object.keys(FB(0));
 {const e=[];for(const b of TODOS)for(const k of new Set([...K,...Object.keys(BOATS[b].f||{})]))if(!(k in FB(b))||!(k in FB(0)))e.push(k+' do barco '+b);ok('todo barco tem a ficha inteira',!e.length,e.join(', '))}
-{const e=[];for(const b of TODOS)for(const k of K){const v=FB(b)[k];if(k=='reg'?!ECON.REG[v]:k=='radio'?!v:!['ent','pes','cir','cirp','sup','covo','solto'].includes(k)&&!(isFinite(v)&&v!==null))e.push(k+' do barco '+b)}ok('nenhum número quebrado',!e.length,e.join(', '))}
+{const e=[];for(const b of TODOS)for(const k of K){const v=FB(b)[k];if(k=='reg'?!ECON.REG[v]:k=='radio'?!v:!['ent','pes','cir','cirp','sup','covo','solto','antes'].includes(k)&&!(isFinite(v)&&v!==null))e.push(k+' do barco '+b)}ok('nenhum número quebrado',!e.length,e.join(', '))}
 ok('a loja mostra cada barco uma vez',igual([...ORDEM_B].sort((a,b)=>a-b),TODOS));
 ok('o caminho principal abre um lugar novo por vez, até o último',TRONCO.every((b,i)=>FB(b).vai==i)&&TRONCO.length==ATE+1,TRONCO.join(' '));
 {const R=TODOS.filter(b=>FB(b).remo).map(b=>{const q=B3[b],m=['cir','cirp'].map(k=>Math.max(q.zf-Math.max(...FB(b)[k].map(c=>c[0]+c[1])),Math.min(...FB(b)[k].map(c=>c[0]-c[1]))-q.za));return BOATS[b].n+' '+Math.max(...m).toFixed(2)+' m'});

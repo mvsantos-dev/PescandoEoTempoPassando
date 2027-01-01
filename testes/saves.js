@@ -6,13 +6,15 @@ let mal=0;const ok=(n,v,x='')=>{console.log((v?'ok    ':'ERRO  ')+n+(x?'  '+x:''
 // ACHADO e PINGUIM são de tela e ficam de fora: entra só o que fix chama deles. VIDA é o de verdade, porque ele lê o save antes dos outros
 function monta(R){const le=f=>fs.readFileSync(R+f,'utf8').replace(/^if\(typeof module.*$/gm,''),tem=f=>fs.existsSync(R+f),g=le('jogo.js'),a=g.indexOf('const KEY='),z=g.indexOf('\n',g.indexOf('return s}',a)),M={exports:{}};
  const F=['dados.js','especies-arte.js','especies.js','perfis.js','clima.js','temporal.js','ritmo.js','lendas.js','encontros.js','bordo.js','balde.js','coleta.js','economia.js','tralha.js','sonda.js','vida.js','fossa.js'].filter(tem).map(le).join('\n');
- new Function('module','clamp','document','addEventListener','G','ACHADO','PINGUIM',F+'\n'+g.slice(a,z)+'\nmodule.exports={NEW,fix,BOATS,RODS,LINES,FB,BAITS,GEAR,VARAS:typeof VARAS=="undefined"?null:VARAS,TRALHA:typeof TRALHA=="undefined"?null:TRALHA,SONDA:typeof SONDA=="undefined"?null:SONDA,BALDE,ESPECIES,FISH,POE:x=>{S=x}}')
+ new Function('module','clamp','document','addEventListener','G','ACHADO','PINGUIM',F+'\n'+g.slice(a,z)+'\nmodule.exports={NEW,fix,BOATS,RODS,LINES,FB:typeof FB=="undefined"?null:FB,BAITS,GEAR,VARAS:typeof VARAS=="undefined"?null:VARAS,TRALHA:typeof TRALHA=="undefined"?null:TRALHA,SONDA:typeof SONDA=="undefined"?null:SONDA,BALDE:typeof BALDE=="undefined"?null:BALDE,ESPECIES:typeof ESPECIES=="undefined"?null:ESPECIES,FISH,POE:x=>{S=x}}')
   (M,(v,a,b)=>Math.min(b,Math.max(a,v)),undefined,()=>{},{t:0},{limpa:l=>Array.isArray(l)?l:[]},{conserta:p=>p||null});return M.exports}
 const A=monta(D),{NEW,fix,BOATS,FB,TRALHA,SONDA,VARAS,BALDE,ESPECIES}=A,novo=o=>({...cp(NEW()),pn:1,pesca:1,...o});
 // como era um save de antes desta versão: sem os campos novos
 const velho=o=>{const s=novo({});for(const k of['vg','conj','cj','sn','fnd','viva','viv','cos'])delete s[k];s.son={a:0,c:0};return{...s,...o}};
 const TUDO={rods:[0,1,2,3,4,5],lines:[0,1,2,3,4,5],boats:BOATS.map((_,i)=>i),rod:5,line:5,boat:4,coins:98765,gear:{sonar:1,aco:1,camera:1,fundo:1,visor:1,covo:1},baits:{massa:5,colher:1,ouro:3},bcap:4};
 const peixe=ESPECIES.base.find(s=>s.modo=='pesca'&&s.kgs[0]<.2&&s.kgs[0]>.02),grande=ESPECIES.base.find(s=>s.modo=='pesca'&&s.kgs[0]>5),visto=ESPECIES.base.find(s=>s.modo=='observar');
+
+{const s=o=>fix(velho({...TUDO,...o}));ok('barco que o site de antes não conhece: o save leva o parecido e devolve o de verdade; trocado lá, vale o de lá',s({boat:3,bn:[6,3]}).boat===6&&s({boat:0,bn:[5,0]}).boat===5&&s({boat:1,bn:[6,3]}).boat===1&&!('bn' in s({boat:3,bn:[6,3]}))&&s({boat:3,bn:['x',3]}).boats.includes(s({boat:3,bn:['x',3]}).boat)&&BOATS.every((b,i)=>FB(i).antes===null||FB(FB(i).antes).antes===null))}
 
 // ---------- Save de sempre ----------
 {const s=fix(novo({}));ok('save novo passa pelo conserto sem mudar',J(s)==J({...novo({}),...s})&&s.rod==0&&s.boat==0&&s.sn==0&&J(s.rods)=='[0]'&&s.viv.length==0&&s.viva===null);

@@ -48,7 +48,7 @@ const SAIDAS=(()=>{
  function tela(B,ti){ti.textContent='A pescaria de hoje';const o=S.saida;for(const t of RITMO.resumo(o,VIDA.lugar(),kgT))B.append(el('p','',esc(t)));
   if(o&&o.v.length){const n=o.v.map(id=>EVENTOS.POR[id]?EVENTOS.POR[id].n:ENCONTROS.POR[id]?ENCONTROS.POR[id].n:GRANDES.POR[id]?GRANDES.POR[id].n:'').filter(Boolean);if(n.length)B.append(el('p','','<b>Você viu:</b> '+n.join(', ').toLowerCase()+'.'))}
   const p=RITMO.pista(o);if(p)B.append(el('p','','<b>Para a próxima:</b> '+esc(p)));
-  B.append(el('p','','Está tudo guardado. Pode fechar quando quiser: nada se perde por parar, e o mar espera do mesmo jeito.'));
+  B.append(el('p','',G.semSave?'Este navegador não deixou salvar. Antes de fechar, copie o código do progresso em Ajustes.':'Está tudo guardado. Pode fechar quando quiser: nada se perde por parar, e o mar espera do mesmo jeito.'));
   const b=(t,k,f)=>{const e=el('button',k,t);e.onclick=f;e.style.marginRight='8px';B.append(e)};b('Continuar pescando','go',()=>{SND.click();close_()});b('Voltar à tela inicial','',()=>{save();location.reload()})}
  // ?saida=cafe | pedras | frente   &versao=1 começa direto
  {const q=new URLSearchParams(location.search);if(q.get('saida')){let n=0,s;const v=()=>{if(!(s=POR[q.get('saida')]))return;if(!FP.ok||!s.c.env&&BAIA.pronto!==false&&!TERRA.on&&n++<160){setTimeout(v,250);return}if(!$('#start').hidden)$('#play').onclick();ver=q.get('versao')=='1'?1:0;vai(s)};setTimeout(v,600)}}
