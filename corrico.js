@@ -161,7 +161,7 @@ const CORRICO=(()=>{
  function quadro(dt){
   // quem vai pegar a vara já se vira para o peixe no caminho, devagar no começo: a briga pega a vista quase no lugar
   if(indo&&indo.t>.1&&FP.look){const L=FP.look,l=indo.l,a=Math.atan2(l.x,l.z)-FP.st.yaw-L.base-L.ty;L.base+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-dt*3*lim(indo.t/.7,0,1)))}
- if((tb-=dt)<0&&typeof document!='undefined'){tb=.15;if(!ativo)cena=grande();if(!bt){bt=document.createElement('button');bt.id='linhas';bt.hidden=true;bt.onclick=()=>{usa();bt.blur()};const r=document.getElementById('remar');r?r.after(bt):document.getElementById('side').prepend(bt)}const t=texto();bt.hidden=!t;if(t&&bt.textContent!=t)bt.textContent=t}
+ if((tb-=dt)<0&&typeof document!='undefined'){tb=.15;if(!ativo)cena=grande();if(!bt){bt=document.createElement('button');bt.id='linhas';bt.hidden=true;bt.onclick=()=>{usa();bt.blur()};const r=document.getElementById('remar');r?r.after(bt):document.getElementById('side').prepend(bt)}/* celular deitado: três botões em coluna não cabem acima da barra de baixo */const de=innerHeight<470?'1/2':'';if(bt.de!==de){bt.de=de;bt.style.gridArea=de}const t=texto();bt.hidden=!t;if(t&&bt.textContent!=t)bt.textContent=t}
   if(!ativo)return;let m=0;
   for(const l of linhas){if(l.d>0)continue;const X=OFF.x+l.x,Z=OFF.z+l.z,w=FP.agua(l.x,l.z),q=l.p;
    // mar grosso: na crista a isca de cima sai da água, e o rastro some e volta
@@ -190,13 +190,13 @@ const CORRICO=(()=>{
  const VIDRO=[null,null,[-.5,1.75,-1.25,.5,2.25,-.95],null,null,null];
  const vidro=(p,e)=>!!VIDRO[S.boat]&&caixa(p,e,...VIDRO[S.boat]);
  // a cabine tapa o que está atrás dela: a linha é pintada por cima da imagem e não saberia
- const cabine=(p,e)=>{const w=typeof CABINE!='undefined'&&CABINE[S.boat];return!!w&&caixa(p,e,w.d[0],w.d[1],w.d[2],w.d[3],w.d[4],w.z)};
+ const cabine=(p,e)=>{const w=typeof CABINE!='undefined'&&CABINE[S.boat];if(w&&caixa(p,e,w.d[0],w.d[1],w.d[2],w.d[3],w.d[4],w.z))return true;/* e o ajudante em pé no convés */const a=w&&typeof BORDO!='undefined'&&BORDO._.aj,f=B3[S.boat].fy;return!!a&&caixa(p,e,a.x-.24,f,a.z-.24,a.x+.24,f+1.75,a.z+.24)};
  // a reta do olho ao ponto passa por dentro da caixa?
  function caixa(p,e,...c){const a=noBarco(...e),b=noBarco(...p),lo=c.slice(0,3),hi=c.slice(3);let t0=0,t1=1;for(let i=0;i<3;i++){const v=b[i]-a[i];if(Math.abs(v)<1e-6){if(a[i]<lo[i]||a[i]>hi[i])return false;continue}let u=(lo[i]-a[i])/v,w_=(hi[i]-a[i])/v;if(u>w_)[u,w_]=[w_,u];t0=Math.max(t0,u);t1=Math.min(t1,w_)}return t0<t1&&t1>.02}
- // t: {proj,sh,dentro,px,pline,some,olho}. Dez pontos por linha: fora d'água com a barriga que o peso dela faz, e o pedaço de baixo pela refração. A linha só entra na água perto da isca: quanto mais funda, mais longe dela
- function risca(t){if(!ativo||G.remoto)return;const cor=LINES[Math.max(0,Math.min(5,S.line|0))].c,den=typeof BORDO!='undefined'&&BORDO.dentro;
+ // t: {proj,sh,dentro,px,pline,some,olho}. Dez pontos por linha, e o dobro onde há cabine para a tapar: fora d'água com a barriga que o peso dela faz, e o pedaço de baixo pela refração. A linha só entra na água perto da isca: quanto mais funda, mais longe dela
+ function risca(t){if(!ativo||G.remoto)return;const cor=LINES[Math.max(0,Math.min(5,S.line|0))].c,den=typeof BORDO!='undefined'&&BORDO.dentro,NA=typeof CABINE!='undefined'&&CABINE[S.boat]?14:7;
   for(const l of linhas){if(l.d>0)continue;const A=saidas[l.i]?FP.casco(saidas[l.i]):l.tip||ponta(l),w=l.ya||0,by=w-l.y*(1-l.out)+l.out*.12,dx=l.x-A[0],dz=l.z-A[2],dist=Math.hypot(dx,dz)||1,ent=lim(1-(.25+l.y*(l.p?.9:1.5))/dist,.25,1),E=[A[0]+dx*ent,0,A[2]+dz*ent];E[1]=FP.agua(E[0],E[2]).y+.02;if(l.out>.5)E[1]=by;const bar=(l.p?.008:.05/(1+l.v*.5))*dist*(l.vem?1.4:1);let u=null;
-   for(let i=0;i<=10;i++){const em=i<=7,k=em?i/7:(i-7)/3,P=em?A:E,Q=em?E:[l.x,by,l.z],p=P.map((v,j)=>v+(Q[j]-v)*k);if(em&&i<7)p[1]-=4*bar*k*(1-k);const d=em?null:t.dentro(p),a=d?d[1]*.75:1,q=(a>.03||!d)&&!(!d&&t.some(p[0],p[1],p[2]))&&(den||!cabine(p,t.olho))?t.proj(d?d[0]:p):null;if(u&&q){g.globalAlpha=Math.min(.92,a);t.pline(u[0],u[1],q[0],q[1],t.sh(cor))}u=q}
+   for(let i=0;i<=NA+3;i++){const em=i<=NA,k=em?i/NA:(i-NA)/3,P=em?A:E,Q=em?E:[l.x,by,l.z],p=P.map((v,j)=>v+(Q[j]-v)*k);if(em&&i<NA)p[1]-=4*bar*k*(1-k);const d=em?null:t.dentro(p),a=d?d[1]*.75:1,q=(a>.03||!d)&&!(!d&&t.some(p[0],p[1],p[2]))&&(den||!cabine(p,t.olho))?t.proj(d?d[0]:p):null;if(u&&q){g.globalAlpha=Math.min(.92,a);t.pline(u[0],u[1],q[0],q[1],t.sh(cor))}u=q}
    g.globalAlpha=1;
    if(l.y<1.7&&l.out<.5&&!l.p&&vidro([l.x,w,l.z],t.olho)){const h=T.em(l.s,q_),ux=-h[4],uz=-h[5],r=Math.floor(G.t*6);for(let k=0;k<9;k++){const d=k*.55+((G.t*l.v)%.55),j=Math.sin((r+k)*12.9+l.i*4)*.16,q=t.proj([l.x+ux*d-uz*j,w+.02,l.z+uz*d+ux*j]);if(q){const s=Math.max(1,q[3]/q[2]*(.07+.03*((k*7+r)%3)));g.globalAlpha=lim(l.v*.4,0,.9)*(1-k/10);t.px(q[0]-s,q[1],t.sh('#eef8fa'),s*2,Math.max(1,s*.4))}}
     if(l.g&&l.g.m){const o=l.g,q=t.proj([o.m.x-OFF.x,w,o.m.z-OFF.z]);if(q){const s=q[3]/q[2]*o.c*.5;g.globalAlpha=o.m.a*.6;g.fillStyle=t.sh('#0c2a38');g.beginPath();g.ellipse(q[0],q[1],Math.max(2,s),Math.max(1,s*.22),0,0,7);g.fill()}}g.globalAlpha=1}
@@ -205,7 +205,7 @@ const CORRICO=(()=>{
 
  function prende(i,p){if(!(i>=0&&i<DIST.length))return false;if(p)saidas[i]=p.slice(0,3);else delete saidas[i];return true}
  // as primeiras dezenas de metros dizem os comandos, como o leme faz
- let andou=0;const dica=()=>{if(!ativo||G.st!='corrico'||!NAV.remo||usos>2)return null;const cel=typeof CEL!='undefined'&&CEL.estado.st=='ligado';return()=>cel?'O botão grande sobe a marcha e ela fica. Segure e aponte para baixo para parar. Incline para virar':G.touch?'Segure no meio para subir a marcha, e ela fica. Puxe para baixo para descer. Arraste para virar':'W sobe a marcha e S desce. Ela fica onde você deixar. A e D viram'};
+ let andou=0;const dica=()=>{if(!ativo||G.st!='corrico'||!NAV.remo||usos>2)return null;const cel=typeof CEL!='undefined'&&CEL.estado.st=='ligado';return()=>cel?'O botão grande sobe a marcha e ela fica. Segure e aponte para baixo para parar. Incline para virar':G.touch?G.t%12<7?'Segure para subir a marcha. Ela fica onde você deixar':'Puxe para baixo para descer. Arraste para virar':'W sobe a marcha e S desce. Ela fica onde você deixar. A e D viram'};
  const _={conta,T,get vb(){return vb},get indo(){return indo},get vem(){return vem},get lutou(){return lutou},get dois(){return dois},get passou(){return passou},ataca,segue,rola,suportes,posto,grande,freioDe};
  return{get on(){return on()},linhas,pode,solta,recolhe,pega,usa,passo,quadro,desenha,risca,prende,texto,get dica(){return dica()},get peixe(){return ativo&&comPeixe()},get esperando(){return ativo&&G.st=='corrico'},conta,_}})();
 if(typeof module!='undefined')module.exports=CORRICO;
