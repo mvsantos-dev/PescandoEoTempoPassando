@@ -37,7 +37,7 @@ const FOSSA=(()=>{
   if(d.alvo!==null){const m=d.fm||FM,q=(d.alvo-d.v)*9000-w+K*d.alvo*Math.abs(d.alvo);f=cl(q,-m,m);if(q==f)r+=9000;d.motor=Math.max(d.motor,Math.abs(f)/FM)}
   d.v+=(w+f-k*d.v*Math.abs(d.v))/M*D/(1+r/M*D);d.z+=d.v*D;
   // a água diante do vidro: na velocidade de verdade; com o relógio correndo ela corre também, até 9 vezes (ajuste do jogo), senão o número voa e a neve boia. Nunca com o cabo à vista
-  const c=(calmo(d)?3:8)*(1-Math.exp(-(d.ritmo-1)/14))*sua(cl((d.z-230)/60,0,1));d.vv+=(d.v*(1+c)-d.vv)*Math.min(1,dt*6);d.neve+=(c>.01?d.vv:d.v)*dt}
+  const c=(calmo(d)?3:8)*(1-Math.exp(-Math.max(0,d.ritmo-1)/14))*sua(cl((d.z-230)/60,0,1)),e=Math.min(1,d.ritmo);d.vv+=(d.v*(1+c)*e-d.vv)*Math.min(1,dt*6);d.neve+=(c>.01||e<1?d.vv:d.v)*dt}
 
  // ---------- Fases ----------
  // seg é a duração de quem não espera. Calmo é a lista inteira, com menos peso
@@ -46,12 +46,16 @@ const FOSSA=(()=>{
   curto:lis('navio:30 gancho:29 boia:13 queda1:48 agua:20 queda2:45 penumbra:43 escuro:78 estalo:38 freia:20 beirada:40 parede:25 cade:40 grilo:46 fica:45 peso:12 subida:48 conves:30')};FASES.calmo=FASES.inteiro.map(f=>({...f}));
  // Trechos dentro de uma fase. z: a fundura em que o trecho acaba. seg: quanto dura. cena: o que há nele.
  // Nas cenas de PARA o relógio anda no passo normal, e o z ali é só onde ela começa; nas outras o relógio corre até chegar a z no tempo certo
- const PARA={encontro:1,sifonoforo:1,pergunta:1,pergunta2:1,meio:1,nada:1};
+ const PARA={encontro:1,sifonoforo:1,pergunta:1,pergunta2:1,meio:1,clarao:1,tubarao:1,fantasma:1,magna:1,dumbo:1,galinha:1,peixe:1};
+ // Quem mora no escuro (plano, 3.3). Cada vaga é um trecho de ESCURO, e estes são os bichos que podem estar nela, cada um na sua fundura. '' é a vaga vazia, que só a segunda descida pode ter
+ const VAGA={clarao:{clarao:806,'':0},tubarao:{tubarao:1301,fantasma:1640},magna:{magna:4790},dumbo:{dumbo:6420,galinha:5610}},GRANDE={clarao:1,tubarao:1};
+ // Enquanto o bicho está no vidro o relógio anda mais devagar que a tela, e a água, a neve e o barco vão junto: é o segundo que estica quando alguma coisa aparece. Sem isso, a 2 m/s, um bicho de um palmo dura um segundo. Ajuste do jogo
+ const LENTO={tubarao:.5,fantasma:.8,magna:.7,dumbo:.36,galinha:.36,pergunta:.5,encontro:.5},estica=(d,o,a=.4)=>{const k=LENTO[o.cena];d.quer=1-(1-k)*sua(cl((d.tr-a)/1.2,0,1))*sua(cl((o.seg-d.tr)/1.2,0,1))};
  const tre=s=>s.split(' ').map(x=>{const[cena,z,seg]=x.split(':');return{z:+z,seg:+seg,cena}});
  const PENUMBRA={inteiro:tre('azul:480:20 camada:520:10 encontro:520:20 azul:600:6'),curto:tre('azul:480:11 camada:520:7 encontro:520:20 azul:600:5')};
- // de 600 a 1.200 m ninguém acendeu o farol ainda: só as faíscas. 'nada' é onde o número do painel passa pelo do bilhete
- const ESCURO={inteiro:tre('corre:1172:10 sifonoforo:1172:12 gotas:3445:11 pergunta:3445:9 corre:5372:8 meio:5372:22 corre:8174:11 nada:8174:8 corre:8932:6 pergunta2:8932:14 corre:9399:4'),
-  curto:tre('corre:1190:8 gotas:3445:9 pergunta:3445:9 corre:5372:6 meio:5372:22 corre:8174:7 nada:8174:6 corre:8932:4 pergunta2:8932:14 corre:9399:2')};
+ // de 600 a 1.200 m ninguém acendeu o farol ainda: só as faíscas, e quem faz luz ali. 'peixe' é onde o número do painel passa pelo do bilhete: dali para baixo não há mais peixe nenhum
+ const ESCURO={inteiro:tre('corre:806:4 clarao:806:8 corre:1172:4 sifonoforo:1172:10 corre:1301:3 tubarao:1301:8 gotas:3445:9 pergunta:3445:9 corre:4790:4 magna:4790:10 corre:5372:3 meio:5372:22 corre:6420:4 dumbo:6420:8 corre:8173:5 peixe:8173:15 corre:8932:5 pergunta2:8932:14 corre:9399:3'),
+  curto:tre('corre:1301:6 tubarao:1301:8 gotas:3445:7 pergunta:3445:9 corre:4790:3 magna:4790:9 corre:5372:3 meio:5372:22 corre:8173:5 peixe:8173:14 corre:8932:3 pergunta2:8932:14 corre:9399:2')};
  const SUBIDA={inteiro:tre('corre:0:5 grilo:0:11 vazio:3300:7 luzes:600:18 azul:16:10 tona:0:15'),curto:tre('corre:0:3 grilo:0:11 vazio:3300:4 luzes:600:10 azul:16:6 tona:0:11')};
  for(const o of[PENUMBRA,ESCURO,SUBIDA])o.calmo=o.inteiro;
  // medidas que mudam do inteiro para o curto: tempo até parar na água fria, metros até a beirada, metros de parede, onde o "cadê" começa, metros até o Grilo, metros de passeio, onde está o xenofióforo (e onde, para quem perdeu um motor e não anda), e a folga do último trecho do patamar
@@ -70,12 +74,21 @@ const FOSSA=(()=>{
  // ---------- Bichos ----------
  // Lista própria, fora dos 300, dos 42 e dos 48. min e max: a faixa da fonte. fo: folga aceita no nosso chão, 17 a 30 m mais fundo que o medido. chao: só vive no chão ou na pedra. cm: tamanho
  const BICHOS={
+  xixarro:{n:'Xixarro',c:'Decapterus macarellus',min:0,max:400,cm:30,link:'https://fishbase.se/summary/993',conta:'Junta-se debaixo de qualquer coisa que faça sombra no mar aberto. Hoje a sombra era o navio.'},
   camada:{n:'Camada de pontinhos',c:'Quase tudo crustáceo miúdo',min:480,max:520,cm:1,link:'https://frontiersin.figshare.com/articles/dataset/30881681',conta:'A 500 m contaram perto de 15 bichos por minuto. Cem metros para cima ou para baixo, quase nenhum.'},
+  machado:{n:'Peixe-machado',c:'Sternoptychidae',min:480,max:520,cm:5,link:'https://frontiersin.figshare.com/articles/dataset/30881681',conta:'Fino como uma moeda e prateado como ela. De frente, quase some.'},
+  clarao:{n:'Lula-de-clarões',c:'Taningia danae',min:240,max:940,cm:170,link:'https://pmc.ncbi.nlm.nih.gov/articles/PMC2124471/',conta:'Acende duas luzes na ponta dos braços antes de chegar. Dura um segundo e meio.'},
   cachalote:{n:'Cachalote',c:'Physeter macrocephalus',min:0,max:985,cm:1200,link:'https://doi.org/10.1111/j.1365-2656.2006.01101.x',conta:'Mergulha de cabeça para baixo e estala no escuro para saber o que há na frente.'},
   sifonoforo:{n:'Sifonóforo comprido',c:'Prayidae',min:350,max:1200,cm:1800,link:'https://frontiersin.figshare.com/articles/dataset/30881681',conta:'Um fio de muitos bichos colados, que vivem como um só.'},
+  tubarao:{n:'Tubarão-dorminhoco',c:'Somniosus pacificus',min:0,max:2205,cm:430,link:'https://www.cambridge.org/core/product/3B566B7ACB955C057C60BBA53C257F9C/core-reader',conta:'Um dos peixes mais lentos do mundo: um palmo por segundo. O fiapo no olho é outro bicho.'},
+  fantasma:{n:'Água-viva fantasma',c:'Stygiomedusa gigantea',min:0,max:6700,cm:1000,link:'https://www.mbari.org/?p=83344',conta:'Um metro de sino e quatro braços de até dez metros. Não queima: abraça.'},
   atolla:{n:'Água-viva de coroa',c:'Atolla',min:500,max:5000,cm:15,link:'https://www.mbari.org/?p=83348',conta:'Quando alguém a toca, acende uma roda azul. É um pedido de socorro.'},
   faisca:{n:'Faíscas vivas',c:'Muitos bichos pequenos',min:600,max:6100,cm:.5,link:'https://nora.nerc.ac.uk/id/eprint/141468/',conta:'Cada ponto é um bicho que se assustou com você.'},
-  caracol:{n:'Peixe-caracol',c:'Pseudoliparis swirei',min:6198,max:8178,chao:1,foto:1,cm:20,link:'https://www.jamstec.go.jp/e/about/press_release/archive/2017/20170824.pdf',conta:'O peixe mais fundo já filmado nas Marianas. Vive perto do chão, e por isso só veio na foto.'},
+  // filmado sempre junto do chão. Aqui ele está na água aberta, dois quilômetros acima: ajuste do jogo (plano, 3.3)
+  caracol:{n:'Peixe-caracol',c:'Pseudoliparis swirei',min:6198,max:8178,cm:24,link:'https://www.jamstec.go.jp/e/about/press_release/archive/2017/20170824.pdf',conta:'O último. Ninguém nunca viu um peixe nas Marianas abaixo dele.'},
+  magna:{n:'Lula-de-cotovelo',c:'Magnapinna',min:946,max:6212,cm:600,link:'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0241066',conta:'O corpo cabe no colo. Os braços dobram e descem seis metros. Quase ninguém a viu.'},
+  galinha:{n:'Pepino que nada',c:'Enypniastes eximia',min:500,max:6000,cm:22,link:'https://nautiluslive.org/video/2026/08/19/abyssal-plain-animals-squishy-variety',conta:'Come lama no chão e depois vai embora nadando. Dá para ver a tripa.'},
+  dumbo:{n:'Polvo-dumbo',c:'Grimpoteuthis',min:5760,max:6957,cm:50,link:'https://doi.org/10.1007/s00227-020-03701-1',conta:'O polvo que vive mais fundo. Nada batendo as abas da cabeça.'},
   penas:{n:'Penas de pedra',c:'Plumettidae',min:9000,max:10898,chao:1,cm:.5,link:'https://english.cas.cn/newsroom/research-news/202605/t20260521_1159697.shtml',conta:'Bichos de uma célula só, pendurados na pedra de cabeça para baixo.'},
   pepino:{n:'Pepino-do-mar',c:'Elpidiidae',min:4983,max:10908,fo:30,chao:1,cm:12,link:'https://doi.org/10.1016/j.dsr.2014.12.012',conta:'Come lama o dia inteiro. Dá para ver por dentro o que ele comeu.'},
   xeno:{n:'Xenofióforo',c:'Xenophyophoroidea',min:10641,max:10908,fo:30,chao:1,cm:11,link:'https://scripps.ucsd.edu/news/scientists-id-giant-amoebas-extreme-deep',conta:'Parece uma bola de lama. É uma célula só, maior que a sua mão fechada.'},
@@ -94,7 +107,7 @@ const FOSSA=(()=>{
  const passa=(d,t)=>d.ta<t&&d.t>=t,passaT=(d,t)=>d.tra<t&&d.tr>=t;
 
  // O que se lê em d (só passo escreve):
- //   f, i: nome e número da fase. t, T: segundos na fase e na descida, de tela. cena: o trecho da fase ('azul','camada','encontro','corre','sifonoforo','gotas','pergunta','meio','nada','pergunta2','estalo','chega','grilo','vazio','luzes','tona')
+ //   f, i: nome e número da fase. t, T: segundos na fase e na descida, de tela. cena: o trecho da fase ('azul','camada','encontro','corre','clarao','sifonoforo','tubarao','fantasma','gotas','pergunta','magna','meio','dumbo','galinha','peixe','pergunta2','estalo','chega','grilo','vazio','luzes','tona')
  //   z: fundura em metros (negativa no gancho). v: m/s para baixo, no tempo do relógio. rel: segundos do relógio do painel, e relogio(d) dá a hora. ritmo: quantas vezes o relógio corre mais que a tela
  //   px, pz: metros que o barco andou de lado, nos eixos do mundo lá fora. neve: metros que a neve andou diante do vidro, para os pontinhos passarem na velocidade de verdade. hv: m/s para a frente. gira: o rumo do barco em graus; ele vira sozinho para a parede depois da beirada, e o fio o vira no fundo. h: metros de lado até o Grilo
  //   onda: altura do mar lá em cima, em metros. bal: o balanço que chega aqui, em metros. tampa: a escotilha, 0 aberta e 1 fechada. porca: a porca no barbante, -1 a 1, para cima positivo. tranco: 0 a 1. motor: força dos motores, 0 a 1
@@ -103,17 +116,17 @@ const FOSSA=(()=>{
  //   farol: 0 ou 1. apagado: 0 a 1, tudo escuro. vigia: 'frente' ou 'pes'. olhos: 0 a 1, fechados. escuta: 0 a 1, o ouvido aberto. lama: 0 a 1, lama na água. pingo: 0 a 1, água no vidro. camarao: 1 quando ele está no vidro. copo: 0 a 2, o desenho do copinho
  //   som: o que viaja, [{q:'toc'|'cri'|'fala',k,falta}]. fala: {k,t} a fala que está no ar, ou null; dura(k) diz quanto ela fica. lz: as luzes de resposta do painel, n do navio e g do Grilo, 0 a 1. seta: [direita, cima, frente], para onde o Grilo respondeu, ou null
  //   grilo: x, y (cima) e z em metros a partir do barco, nos eixos do mundo lá fora, não do barco, valendo quando h<80; alto: metros acima do chão; vem: 0 a 1, quanto a lama já largou; solto. fio: perto, roca (roçando no vidro), preso (roçou ao menos uma vez), lado (-1 ou 1)
- //   motorE: 0 quando o motor da esquerda parou. encontro: 'cachalote'|'sifonoforo'|'atolla'. falha: ''|'voz'|'terra', só da segunda descida em diante. visto: {bicho:1}. mz: a maior fundura. pote: 1 com a lama colhida
+ //   motorE: 0 quando o motor da esquerda parou. encontro: 'cachalote'|'sifonoforo'|'atolla'. vida: os bichos do escuro desta descida, na ordem. falha: ''|'voz'|'terra', só da segunda descida em diante. visto: {bicho:1}. mz: a maior fundura. pote: 1 com a lama colhida
  //   mesa: {id,t} no convés, com id 'tampa'|'lama'|'copinho'|'fio'|'fita'|'foto'|'nada'. fim: ''|'grilo'|'voltou'. modo, prova, semente, segunda, subindo, saiu (o relógio na hora em que soltou, -1 antes)
  //   mira: 0 a 1, o quanto a vista se inclina sozinha para os pés (beirada, as duas solturas, o "cadê" e o peso). Quem mexe na vista manda: fossa-tela.js larga a mira. vv: m/s da água diante do vidro, a que se desenha. osc: 0 a 1, o que está pendurado ainda balança. pisca: 0 a 1, o farol falhando. turvo: 0 a 1, a lama do pouso na frente do vidro. estalou: 1 depois do estalo. hora0: a hora do relógio do painel no começo, em segundos
  // d.ev: nomes do que aconteceu neste passo. Quem chama passo lê e esvazia. Som e tato ligam por aqui:
  //   'fase:x' 'encontro:x' 'fala:n' 'mesa:x' | navio e mar: 'clac' 'farol' 'vigia' 'copinho' 'aco' 'larga' 'mergulha' 'bomba' 'bate' 'acena' 'onda' 'tona' | quedas: 'vao' 'solta' 'arranque' 'parou' 'cabo-acaba' 'cai' 'sobe' 'alavanca' 'pesinho'
  //   sons que viajam: 'chama' 'toc' 'cri' 'avisa' 'bipe' | caminho: 'clique' (cachalote) 'gota' 'limpou' 'casco' (o ferro cede) 'faisca' 'estalo' 'terra' 'poeira' | chão: 'tique' 'tique-para' 'pouso:fumaca|leite|duro' 'torrao' 'borda' 'punhado' 'claro' 'numero'
  //   fundo: 'roca' 'escorrega' 'motor-para' 'bota' 'grilo-solto' 'pote' 'apaga' 'luz-volta' | volta: 'grilo-passa' 'musica' 'fita' 'fim'
- // op: modo 'inteiro', 'curto' ou 'calmo'. hora: a hora do mundo em que se entra, de 0 a 24. salvo: já trouxe o Grilo uma vez. prova: sessão à parte. z ou fase: começa ali (fase aceita também uma cena do escuro: 'meio', 'pergunta', 'nada'...). segunda: já desceu antes. ultimo: o encontro da vez passada
+ // op: modo 'inteiro', 'curto' ou 'calmo'. hora: a hora do mundo em que se entra, de 0 a 24. salvo: já trouxe o Grilo uma vez. prova: sessão à parte. z ou fase: começa ali (fase aceita também uma cena do escuro: 'meio', 'pergunta', 'peixe'...; o nome de um bicho de VAGA o põe no lugar dele). segunda: já desceu antes. ultimo: o encontro da vez passada. b: {bicho:1}, os que a pessoa já viu: a segunda descida procura mostrar os outros. bl: 1 se ela pediu bichos grandes longe
  function novo(semente,op={}){const modo=FASES[op.modo]?op.modo:'inteiro';
   const d={f:'navio',i:0,t:0,ta:0,T:0,z:0,v:0,neve:0,h:L.lado,rel:0,ritmo:1,chao:null,tq:0,ps:10,arr:1,farol:0,vigia:'frente',olhos:0,subindo:0,lama:0,tranco:0,porca:0,som:[],fala:null,parede:0,borda:MED[modo].borda,
-   grilo:{x:0,z:MED[modo].grilo,y:0,alto:0,solto:0,vem:0},fio:{perto:0,roca:0,preso:0,lado:1},encontro:'cachalote',visto:{caracol:1},mz:0,pote:0,alvo:null,modo,prova:op.prova?1:0,semente:semente>>>0,segunda:op.segunda?1:0,falha:'',fim:'',
+   grilo:{x:0,z:MED[modo].grilo,y:0,alto:0,solto:0,vem:0},fio:{perto:0,roca:0,preso:0,lado:1},encontro:'cachalote',vida:[],visto:{},mz:0,pote:0,alvo:null,modo,prova:op.prova?1:0,semente:semente>>>0,segunda:op.segunda?1:0,falha:'',fim:'',
    mira:0,vv:0,osc:0,pisca:0,turvo:0,estalou:0,hora0:num(op.hora)?op.hora*3600:HORA,
    cena:'',onda:0,bal:0,tampa:0,gira:0,hv:0,motor:0,escuta:0,apagado:0,suja:0,camarao:0,motorE:1,pingo:0,limpo:0,copo:0,seta:null,lz:{n:0,g:0},seguro:0,px:0,pz:0,mesa:null,saiu:-1,deg:L.deg,
    // daqui para baixo só passo usa
@@ -123,11 +136,14 @@ const FOSSA=(()=>{
   if(ENCONTROS.includes(op.encontro))d.encontro=op.encontro;
   d.L={penumbra:PENUMBRA[modo].map(o=>({...o})),escuro:ESCURO[modo].map(o=>({...o})),freia:null,subida:null};
   {const[a,b,c,e]=MED[modo].freia;d.L.freia=[{cena:'corre',z:a,seg:b},{cena:'chega',z:c,seg:e}]}
-  const E=d.L.escuro,tira=c=>{const i=E.findIndex(o=>o.cena==c);if(i>=0)E.splice(i,1)};
-  if(d.encontro=='sifonoforo')tira('sifonoforo');
-  // a água-viva de coroa só foi vista ali perto de 1.000 m: o encontro desce para lá
-  if(d.encontro=='atolla'){const P=d.L.penumbra,i=P.findIndex(o=>o.cena=='encontro');P.splice(i,1);P[i].seg+=6;tira('sifonoforo');E.splice(0,1,{cena:'corre',z:990,seg:6},{cena:'encontro',z:990,seg:14},{cena:'corre',z:1200,seg:4})}
-  if(d.segunda)tira('nada');if(d.falha=='voz'){const o=E.find(o=>o.cena=='pergunta2');o.cena='corre';o.z=9200;o.seg=5}
+  const E=d.L.escuro;
+  // quem está em cada vaga. Na primeira descida nenhuma fica vazia; nas outras, primeiro os que a pessoa ainda não viu
+  for(const v in VAGA){const i=E.findIndex(o=>o.cena==v),r=sorte(d);if(i<0)continue;let l=Object.keys(VAGA[v]).filter(x=>!op.bl||!GRANDE[x]);if(!d.segunda)l=l.filter((x,_,a)=>x||a.length<2);else{const n=l.filter(x=>x&&!(op.b&&op.b[x]));if(op.b&&n.length)l=n}
+   const c=op.fase in VAGA[v]&&op.fase?op.fase:l[r*l.length|0]||'';if(c){E[i].cena=c;E[i].z=E[i-1].z=VAGA[v][c];d.vida.push(c)}else{E[i+1].seg+=3;E.splice(i-1,2)}}
+  {const i=E.findIndex(o=>o.cena=='sifonoforo');if(i>0&&d.encontro=='sifonoforo'){E[i+1].seg+=3;E.splice(i-1,2)}
+   // a água-viva de coroa só foi vista ali perto de 1.000 m: o encontro desce para lá
+   if(d.encontro=='atolla'){const P=d.L.penumbra,j=P.findIndex(o=>o.cena=='encontro');P.splice(j,1);P[j].seg+=6;if(i>0){E[i]={cena:'encontro',z:990,seg:11};E[i-1].z=990}else E.splice(0,0,{cena:'corre',z:990,seg:5},{cena:'encontro',z:990,seg:11})}}
+  if(d.falha=='voz'){const o=E.find(o=>o.cena=='pergunta2');o.cena='corre';o.z=9200;o.seg=5}
   d.N=NAVIO[d.segunda?'segunda':modo=='curto'?'curto':'inteiro'];if(d.segunda&&op.salvo)d.N={...d.N,f:d.N.f.map(([k,t])=>[k==34?42:k,t])};
   if(op.z!==undefined&&num(+op.z))naFundura(d,+op.z);else if(op.fase)comeca(d,op.fase);else{ev(d,'fase:navio')}
   return d}
@@ -149,7 +165,7 @@ const FOSSA=(()=>{
  // ---------- Passagem de fase e de trecho ----------
  function vai(d,f){d.f=f;d.i=onde(f);d.t=0;d.ta=-1e-9;d.k=0;d.j=0;d.tr=0;d.tra=-1e-9;d.cena='';d.sem=0;d.parado=0;d.aux=0;d.alvo=null;d.fm=0;ev(d,'fase:'+f);if(d.L[f])abre(d,d.L[f]);if(F[f].ini)F[f].ini(d)}
  function prox(d){vai(d,FASES.inteiro[d.i+1].id)}
- function abre(d,l){const o=l[d.j];if(!o)return;d.cena=o.cena;d.tr=0;d.tra=-1e-9;d.k=0;d.z1=d.z;if(o.cena=='encontro'){ev(d,'encontro:'+d.encontro);viu(d,d.encontro)}else if(o.cena=='pergunta'&&d.encontro!='atolla')ev(d,'encontro:atolla');else if(o.cena=='sifonoforo'){ev(d,'encontro:sifonoforo');viu(d,'sifonoforo')}else if(o.cena=='camada')viu(d,'camada')}
+ function abre(d,l){const o=l[d.j];if(!o)return;d.cena=o.cena;d.tr=0;d.tra=-1e-9;d.k=0;d.z1=d.z;if(o.cena=='encontro'){ev(d,'encontro:'+d.encontro);viu(d,d.encontro)}else if(o.cena=='pergunta'&&d.encontro!='atolla')ev(d,'encontro:atolla');else if(o.cena=='sifonoforo'){ev(d,'encontro:sifonoforo');viu(d,'sifonoforo')}else if(o.cena=='camada')viu(d,'camada');else if(o.cena=='peixe'||d.vida.includes(o.cena))ev(d,'encontro:'+(o.cena=='peixe'?'caracol':o.cena))}
  // o relógio corre até z, chegando lá em seg segundos de tela: sai devagar, corre e freia. Com som viajando ele espera. Devolve verdadeiro ao chegar
  function corre(d,dt,z,seg,sente=1){const r=(z-d.z)*sente;if(r<=.4)return true;const s=cl(d.tr/seg,0,.985),w=6*s/(seg*(1-s)*(1+2*s));if(d.tr>seg*.985)d.quer=Math.max(1,r/(.25*Math.max(.3,Math.abs(d.v))));else d.quer=Math.max(1,r*w/Math.max(.3,Math.abs(d.v)));d.quer=Math.min(d.quer,900);return false}
  // anda pelos trechos da fase. Devolve verdadeiro quando acabam
@@ -158,14 +174,19 @@ const FOSSA=(()=>{
   if(!viaja(d)||PARA[o.cena]||o.cena=='gotas')d.tr+=dt*(1+2*d.olhos);
   const C=CENA[o.cena];let fim;if(PARA[o.cena])fim=C?C(d,dt,o):d.tr>=o.seg;else{if(C)C(d,dt,o);fim=corre(d,dt,o.z,o.seg)}
   if(fim){d.j++;if(!l[d.j])return true;abre(d,l)}return false}
+ const passante=t=>(d,dt,o)=>{if(passaT(d,t))viu(d,o.cena);estica(d,o);return d.tr>=o.seg};
  const CENA={
-  encontro(d,dt,o){if(d.encontro=='cachalote')clique(d,dt);return d.tr>=o.seg},
-  camada(d,dt){if(d.encontro=='cachalote')clique(d,dt)},
+  encontro(d,dt,o){if(d.encontro=='cachalote')clique(d,dt);if(d.encontro=='atolla')estica(d,o);return d.tr>=o.seg},
+  // dois clarões ao longe, um mais perto que o outro, e no terceiro ela passa. Só vale como vista aí
+  clarao(d,dt,o){if(passaT(d,5.6))viu(d,'clarao');return d.tr>=o.seg},
+  tubarao:passante(2.6),fantasma:passante(2.4),magna:passante(3),dumbo:passante(2.4),galinha:passante(2.4),
+  // Aos 8.172 m os motores ligam sozinhos e quase param o barco: é a fundura escrita no bilhete. O peixe chega devagar ao vidro, e então os motores desligam. Ele fica, e o barco não. A força é ajuste do jogo; o peixe nunca passa dos 17 cm/s que mediram num parente dele
+  peixe(d,dt,o){const s=o.seg-15;if(d.tr<11+s){d.alvo=.15;d.fm=4700}else if(d.tra<11+s){d.alvo=null;d.fm=0}if(passaT(d,6))viu(d,'caracol');if(passaT(d,13+s))ev(d,'casco');return d.tr>=o.seg},
+  camada(d,dt){if(passaT(d,3))viu(d,'machado');if(d.encontro=='cachalote')clique(d,dt)},
   gotas(d,dt,o){for(const t of[1.2,2.9,4.6])if(passaT(d,t)){ev(d,'gota');d.pingo=Math.min(1,d.pingo+.35)}
    if(d.k==0&&d.tr>1.4&&d.tocou){d.k=1;resp(d,14);d.tocou=0}else if(d.k==1&&(d.dito[14]||d.falha=='voz')&&d.tocou){d.k=2;d.limpo=1;ev(d,'limpou');d.tocou=0}},
   // enquanto a Nair espera, uma água-viva de coroa passa no vidro, se ainda não foi ela o encontro
-  pergunta(d,dt,o){if(passaT(d,5)&&d.z<5000)viu(d,'atolla');return pergunta(d,o,41)},pergunta2(d,dt,o){if(passaT(d,6))ev(d,'casco');return pergunta(d,o,15)},
-  nada(d,dt,o){if(passaT(d,4.4))ev(d,'casco');return d.tr>=o.seg},
+  pergunta(d,dt,o){if(passaT(d,5)&&d.z<5000)viu(d,'atolla');if(!d.segunda&&d.encontro!='atolla')estica(d,o);return pergunta(d,o,41)},pergunta2(d,dt,o){if(passaT(d,6))ev(d,'casco');return pergunta(d,o,15)},
   // o meio do caminho: chama (ou o barco chama sozinho), os dois respondem juntos, e ele avisa o navio sem apertar nada
   meio(d,dt,o){if(d.k==0){if(d.chamou)d.k=1;else if(d.tr>6&&!d.som.length){chama(d);d.k=1}}
    else if(d.k==1){if(!d.som.some(s=>s.q!='fala')){d.k=2;ev(d,'avisa');resp(d,16)}}
@@ -182,7 +203,7 @@ const FOSSA=(()=>{
  const agir=d=>d.fim?NADA:F[d.f].bot&&F[d.f].bot(d)||NADA;
  const botEscuro=d=>{const o=d.L.escuro[d.j];if(!o)return NADA;const c=o.cena;
   // uma vez só: o resto da descida é para ver
-  if(c=='corre')return o.z==5372&&d.tr>.6&&d.tr<o.seg-.8&&!d.som.length&&!d.fala?B.olhos:NADA;
+  if(c=='corre')return o.z==4790&&d.tr>.6&&d.tr<o.seg-.8&&!d.som.length&&!d.fala?B.olhos:NADA;
   if(c=='gotas')return d.k==0?d.tr>1.4&&d.tr<o.seg-1?B.pinga:NADA:d.k==1&&d.dito[14]?B.limpa:NADA;
   if(c=='pergunta'||c=='pergunta2')return d.k==0&&d.tr>1.1?B.bem:NADA;return NADA};
 
@@ -360,7 +381,7 @@ const FOSSA=(()=>{
   for(let i=0;i<d.som.length;i++){const s=d.som[i];if(s.solto)s.falta+=Math.max(0,d.v)*d.ritmo*dt/1540;if((s.falta-=dt)>0)continue;d.som.splice(i--,1);if(s.q=='fala')d.fila.push(s.k);else{ev(d,s.q);if(s.q=='toc')d.lz.n=1;else{d.lz.g=1;const x=d.grilo.x*(d.h<80?1:0),y=-(fundoGrilo(d)-d.z),z=d.h<80?d.grilo.z:d.h,q=Math.hypot(x,y,z)||1,a=d.gira*Math.PI/180,c=Math.cos(a),e=Math.sin(a);d.seta=[(x*c-z*e)/q,y/q,(x*e+z*c)/q]}}}
   if(d.fala){if((d.fala.t+=dt)>=dura(d.fala.k))d.fala=null}if(!d.fala&&d.fila.length){const k=d.fila.shift();d.fala={k,t:0};d.dito[k]=1;ev(d,'fala:'+k)}
   // com som no caminho, o relógio do painel anda no passo normal
-  if(viaja(d))d.quer=1;d.ritmo+=(d.quer-d.ritmo)*Math.min(1,dt*(d.quer<d.ritmo?14:9));if(Math.abs(d.ritmo-1)<.01)d.ritmo=1;
+  if(viaja(d))d.quer=Math.min(1,d.quer);d.ritmo+=(d.quer-d.ritmo)*Math.min(1,dt*(d.quer<d.ritmo?14:9));if(Math.abs(d.ritmo-1)<.01)d.ritmo=1;
   // o barco vira sozinho devagar: depois da beirada, para ficar de frente para a parede; longe dela, de volta ao rumo
   if(d.gq!=d.gira&&(d.i>=10&&d.i<13||(d.i==13||d.i==14)&&!d.fio.roca)){d.vgq+=(cl((d.gq-d.gira)*.7,-26,26)-d.vgq)*Math.min(1,dt*1.5);d.gira+=d.vgq*dt;if(Math.abs(d.gq-d.gira)<.1){d.gira=d.gq=d.gq%360;d.vgq=0}}
   if(d.hv){const a=d.gira*Math.PI/180;d.px+=Math.sin(a)*d.hv*dt;d.pz+=Math.cos(a)*d.hv*dt}
@@ -382,7 +403,8 @@ const FOSSA=(()=>{
   // a lama do pouso sobe em meio segundo, tapa o vidro e assenta
   if(d.tv>=0){d.tv+=dt;d.turvo=d.sujo*Math.min(1,d.tv/.5)*Math.exp(-Math.max(0,d.tv-.9)/1.9);if(d.tv>12){d.tv=-1;d.turvo=0}}d.lama=Math.max(d.i==10||d.i==13||d.i==14?.12:0,d.lama-dt*.8/d.lamaT);d.lz.n=Math.max(0,d.lz.n-dt*.7);d.lz.g=Math.max(0,d.lz.g-dt*.7);d.pingo=Math.max(d.limpo?0:.0,d.pingo-dt*(d.limpo?1.5:.004));
   // bicho aceso que bate no vidro: só com o farol apagado, e só até onde alguém viu brilho
-  if(!d.farol&&d.z>600&&d.z<6100&&(d.f=='escuro'||d.f=='penumbra')&&(d.ping-=dt)<=0){d.ping=1.3+1.3*sorte(d);ev(d,'faisca');viu(d,'faisca')}
+  if(!d.farol&&d.z>600&&d.z<6100&&d.cena!='clarao'&&(d.f=='escuro'||d.f=='penumbra')&&(d.ping-=dt)<=0){d.ping=1.3+1.3*sorte(d);ev(d,'faisca');viu(d,'faisca')}
+  if(d.f=='queda1'&&d.z>34)viu(d,'xixarro');
   if(d.falha=='voz'&&mudo(d)&&(d.bip+=dt)>60){d.bip=0;ev(d,'bipe')}
   return d}
 
@@ -406,7 +428,7 @@ const FOSSA=(()=>{
  // alvo e mundo na vertical, para quem desenha: metros do barco até o chão que estiver embaixo dele (a sonda pode não ver), ou null
  const chaoEm=d=>{if(d.i<9||d.i>16)return null;const a=d.i==9||d.i==10&&d.borda>0?L.pat:d.i==10||d.i==11?L.pat+d.deg:L.fundo;return a-d.z};
  // on: 1 enquanto a pessoa está lá embaixo. toc e cri: segundos de ida e volta. som(a,b): ida entre duas funduras. luz(z): [vermelho, verde, azul] que sobra do sol, de 0 a 1. atm em atmosferas, temp em graus. LUGAR: as medidas do lugar
- return{on:0,NOVO,conserta,FASES,ESCURO,PENUMBRA,SUBIDA,MED,FALAS,dura,LETRAS,BICHOS,ENCONTROS,LUGAR:L,atm,temp,sobra,som,toc,cri,longe,luz,novo,passo,agir,premio,horas,VEM,relogio,chaoEm,
+ return{on:0,NOVO,conserta,FASES,ESCURO,PENUMBRA,SUBIDA,VAGA,MED,FALAS,dura,LETRAS,BICHOS,ENCONTROS,LUGAR:L,atm,temp,sobra,som,toc,cri,longe,luz,novo,passo,agir,premio,horas,VEM,relogio,chaoEm,
   // daqui para baixo são os lugares vazios: fossa-tela.js troca pelos de verdade. V, B e A nem existem até o arquivo de cada um chegar
   // pega(): o que dá para tocar agora, como NAV.pega. cel(m): junta a fossa na conta do celular. linha(B) e album(B): o que entra na loja e no álbum. pode(): '' ou o motivo de ainda não. aBordo(): a pessoa está no navio
   pega:()=>[],cel(){},linha(){},album(){},pode:()=>'',aBordo:()=>false,painel(){},tela(){},desce:()=>false,sobe(){},quadro(){}}})();
