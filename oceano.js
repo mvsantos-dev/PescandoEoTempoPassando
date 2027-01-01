@@ -324,7 +324,8 @@ function oceanicaMesh(b){
  box(-.6,b.fy,-6.36,.6,1.27,-6.1,T.branco);box(-.62,1.27,-6.345,.62,1.3,-6.08,T.gel);ri(-.42,.9,.42,1.16,-6.09,'#5fb2bd');ri(-.42,.9,.42,1,-6.085,'#3d8f9e');
  // convés da frente: fechado, abaulado no meio; a casa fica em cima dele. Escotilha, guincho, ferro e o bico por onde a amarra corre
  for(let i=4;i<Z.length-1;i++){const a=Z[i],c=Z[i+1],q=(z,x)=>[x,shf(b,z)+.036+.13*(1-Math.pow(x/(hbf(b,z)+.04),2))*hbf(b,z)/b.b,z];par(m=>{const u=z=>z<1.9?1.5:hbf(b,z)*.5,n=z=>hbf(b,z)+.035;if(a>=1.8)quad(q(a,0),q(c,0),m(q(c,u(c+.2))),m(q(a,u(a+.2))),T.gel,3,[[a,0],[c,0],[c,1],[a,1]]);quad(m(q(a,u(a+.2))),m(q(c,u(c+.2))),m(q(c,n(c))),m(q(a,n(a))),T.branco,3,[[a,1],[c,1],[c,2],[a,2]])})}
- quad([-2.5,b.fy,-3.1],[2.5,b.fy,-3.1],[2.5,shf(b,-3.1)+.04,-3.1],[-2.5,shf(b,-3.1)+.04,-3.1],T.dentro);
+ // a parede entre a popa e esse convés acompanha o abaulado dele: reta, deixava uma fresta por onde se via o casco por fora
+ {const z=-3.1,h=hbf(b,z)+.035,y=x=>shf(b,z)+.036+.13*(1-Math.pow(x/(h+.005),2))*hbf(b,z)/b.b;par(m=>quad(m([1.5,b.fy,z]),m([2.5,b.fy,z]),m([h,y(h),z]),m([1.5,y(1.5),z]),T.dentro))}
  {const d=z=>shf(b,z)+.15;box(-.36,d(4.9),4.6,.36,d(4.9)+.07,5.25,T.vidro,6);box(-.17,d(6.6)-.08,6.4,.17,d(6.6)+.12,6.7,T.aco,2);tube([-.24,d(6.6)+.04,6.55],[.24,d(6.6)+.04,6.55],.09,T.aco,2,6);box(-.13,2.4,7.1,.13,2.49,8.35,T.branco,3);pc([0,2.43,7.7],[0,2.3,8.5],.035,'aco');pc([-.26,2.16,8.34],[.26,2.16,8.34],.03,'aco');pc([0,2.16,8.34],[0,2.36,8.44],.03,'aco')}
  // casa: quatro alturas. De baixo para cima: parede, peitoril, topo do vidro, teto. Cada uma com [popa, canto, quina da frente, meio]
  const N=[[[1.74,1.5,-3.1],[1.74,1.5,1.25],[1.28,1.62,3.75],[0,1.75,4.05]],[[1.71,2.06,-3.1],[1.7,2.06,1.1],[1.22,2.06,3.2],[0,2.06,3.46]],[[1.63,2.74,-3.1],[1.6,2.74,.72],[1.12,2.74,2.02],[0,2.74,2.22]],[[1.6,3.02,-3.1],[1.56,3.02,.55],[1.07,3.02,1.68],[0,3.02,1.86]]];
