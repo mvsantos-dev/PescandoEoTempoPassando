@@ -85,7 +85,7 @@ const LINES=[
 //  prev    dias de previsão   baro  mostra a pressão   rotas  mostra a rota das tempestades   radio  a frase do boletim
 //  corda   cabo do covo (m)   longe  de onde ainda se vê a boia dele (m)   passo  metros por mão   gancho  alcance a mais na ostra (m)   covo  recuo dele a partir da proa (m), ou o lugar [x,z]
 //  trilho  corrimão alto na borda   gui  guincho para peixe grande   bomba  bomba de porão   mad  casco de madeira, que range
-//  es, zx  até onde a caixa corre para o lado e onde ela fica   solto  lugar certo da caixa e do recipiente [x,z] e até onde eles correm (z), para convés comprido e estreito; null usa es e zx   sup  suporte da vara   zb, zd  peixe no chão e peixe batendo no convés (m à frente do olho)
+//  es, zx  até onde a caixa corre para o lado e onde ela fica   solto  lugar certo da caixa e do recipiente [x,z] e até onde eles correm (z e, se passar de 1,5 m, x), para convés comprido e estreito; parado: onde fica a caixa grande, que não escorrega; null usa es e zx   sup  suporte da vara   zb, zd  peixe no chão e peixe batendo no convés (m à frente do olho)
 //  guina   quanto um bicho vira o barco   tona  folga do bicho à tona do lado do casco (m)   onO  onda da orca (m)   abafa  quanto a cabine abafa o som
 //  tapaB, molhaB, passaB  a baleia que bate perto, a água que entra e a baleia que passa embaixo   mf, espia, bate  a força do bicho grande no casco, a altura de quem espia e a pancada (N)
 //  linhas  quantas linhas de corrico cabem atrás do barco   sonda  até que nível de sonar o casco leva (SONARES)   prontos  conjuntos de vara a um botão de distância   viveiro  quantas iscas vivas cabem
@@ -132,11 +132,19 @@ const BOATS=[
  // <<< canoa
  // um par de marcas por barco
  // >>> oceanica: barco 6, a lancha oceânica
+ // comprimento, boca, calado e cruzeiro seguem barcos de verdade desse porte (docs/pesca-parte-2/barcos.md, 4.1); preço, consumo e o resto são ajuste do jogo. Fica com off:1 até o dinheiro ser acertado
+ // pesca-se virado para a popa (vira): o que os outros contam em metros para a frente do olho aqui é para trás (zb, zd), e a cabine tapa a proa (cego)
+ {n:'Lancha oceânica',cost:11000,b:.24,cast:.22,calma:.45,off:1,txt:'Fibra, dois motores, torre e varas abertas para o corrico. Chega ao alto-mar em uma hora e meia. Bebe muito.',
+  f:{porte:3,remo:0,vai:3,guarda:3,pe:0,senta:0,reb:400,ica:400,cabe:1.3,cala:1.1,raio:140,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
+   vel:68,lkm:1.9,reg:'oce',teto:1700,prev:3,baro:1,rotas:0,radio:'A lancha oceânica recebe três dias e a pressão do ar.',
+   corda:520,longe:900,passo:.5,gancho:.8,covo:[-1.45,-4],trilho:0,gui:0,bomba:0,mad:0,es:2,zx:3.2,solto:{caixa:[-1.6,-6.08],balde:[1.4,-5.2],z:[-6.14,-3.75],x:1.8,parado:[1.25,-3.93]},sup:[.12,.06],zb:-.35,zd:-.4,
+   guina:.15,tona:.9,onO:.95,abafa:.5,tapaB:.55,molhaB:0,passaB:.95,mf:14,espia:1.5,bate:0,vira:3.1416,cego:.65,ruido:1,
+   linhas:7,sonda:6,prontos:5,viveiro:12}},
  // <<< oceanica
 ];
 const FB=b=>BOATS[b===undefined?S.boat:b].f;
 // Ordem na loja, e o caminho principal: os barcos que abrem lugar novo
-const ORDEM_B=[0,5,1,2,3,4],TRONCO=[0,1,2,3,4];
+const ORDEM_B=[0,5,1,2,3,6,4],TRONCO=[0,1,2,3,4];
 // Peça nova nasce com off:1 e não aparece na loja. Com ?tudo no endereço aparece, para testar. Quem tem so:1 nunca se compra
 const TUDO=typeof location=='object'&&!!location&&/[?&]tudo\b/.test(location.search||''),VENDE=x=>!!x&&!x.so&&(!x.off||TUDO);
 // Número vindo do save. INTEIRO: de 0 a n-1, ou -1 se não presta (número guardado como texto vale). POSSE: as peças compradas, sem repetir e sempre com a primeira

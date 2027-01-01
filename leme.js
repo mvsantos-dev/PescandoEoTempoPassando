@@ -18,6 +18,7 @@ const LEME=(()=>{
   {v:1.8,re:.6,ta:4.5,tl:2.6,k:1.25,lenta:450,viagem:750,cil:8,red:4,pas:4,vol:.5,z:-15,corte:180,leme:[0,6.2,-2.5],ferro:[0,5.1,9.5]}];
  B4[5]=null;   // a canoa não tem motor
  // >>> oceanica: B4[6]={...};
+ B4[6]={v:3.6,re:1.5,ta:1.8,tl:1,k:1.1,lenta:650,viagem:2100,cil:6,red:2,pas:4,vol:.55,z:-5.6,corte:320,leme:[0,1.75,-3.4],ferro:[0,2.3,6.6]};
  // <<< oceanica
  const VOLTA=700,PRENDE=.07;                                      // metros do ponto de chegada até o rumo começar a voltar sozinho; velocidade em que a âncora prende (m/s)
  const L={gas:0,leme:0,roda:0,deriva:0};let rumo=null,preso=true,desce=false,tp=0,re=false,tre=0,andou=0,rastro=0,rpm=0,som=0,liga=0,raspou=0,dica=0,pega0=0,calado=1e5;

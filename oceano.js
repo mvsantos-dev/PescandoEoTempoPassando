@@ -234,14 +234,16 @@ const B3=[
  {za:-7.5,zf:6.4,b:2.15,zm:1.6,fy:1.5,s0:2.15,s1:2.75,eye:[.15,3.2,1.2],per:[4.6,3.6,3.1],lamp:[-1.1,5.4,3.4]},
  {za:-24,zf:13.5,b:4.6,zm:2.5,fy:4.6,s0:5.55,s1:6.1,eye:[.2,6.4,6.4],per:[8.2,5.6,5],lamp:[-1.6,9.4,10]},
  // canoa: fina dos dois lados. zp: onde a popa começa a afinar; kp: quanto (a popa termina num espelho de 42% da boca); sp: altura da borda na ponta de trás; zw: onde a proa corta a água, porque o bico passa dela
- {za:-4,zf:4,zp:-1,kp:.2813,zw:3.8,b:.535,zm:1,fy:-.02,s0:.38,s1:.66,sp:.52,eye:[0,1,-1.9],per:[2.4,1.5,1.3],lamp:[.17,.86,2.3]}
+ {za:-4,zf:4,zp:-1,kp:.2813,zw:3.8,b:.535,zm:1,fy:-.02,s0:.38,s1:.66,sp:.52,eye:[0,1,-1.9],per:[2.4,1.5,1.3],lamp:[.17,.86,2.3]},
+ // oceânica: a popa afina até 88% da boca (kp) sem subir (não tem sp). zw: a proa é lançada, e na água o casco acaba antes do bico. sq: a quebra da borda, baixa na popa de pesca e alta dali para a frente: [onde começa, onde acaba, quanto sobe]
+ {za:-6.6,zf:7.9,zp:-2,kp:.0916,zw:6.6,sq:[-3.5,-1.7,.34],b:2.5,zm:1,fy:.75,s0:1.35,s1:2.4,eye:[0,2.35,-5.4],per:[3.6,2.7,2.4],lamp:[-1.5,5.05,-2.7]}
 ];
 // Tabela medida casco por casco (queda, noite, bicho do cerco) se lê por aqui: qual dos cinco cascos medidos é o mais parecido com o barco i, pelo comprimento. Barco novo não fica sem número
 const PORTE=[4.2,5.4,7.6,13.9,37.5],porte=i=>{const b=B3[i]||B3[0],l=b.zf-b.za;let k=0,m=9;PORTE.forEach((q,j)=>{const d=Math.abs(Math.log(l/q));if(d<m){m=d;k=j}});return k};
-// meia boca e altura da borda ao longo do barco. Com zp a popa também afina e sobe. A meia boca existe ainda nos dois shaders do mar (primeira.js e leve.js), que não desenham água dentro do casco
-const hbf=(b,z)=>b.b*(b.kp===undefined&&z<b.za+.6?.93:1)*Math.pow(Math.max(0,1-Math.pow(z<b.zp?(b.zp-z)*b.kp:Math.max(0,(z-b.zm)/(b.zf-b.zm)),2.1)),.72),shf=(b,z)=>z<b.zp?b.s0+(b.sp-b.s0)*Math.pow((b.zp-z)/(b.zp-b.za),2):b.s0+(b.s1-b.s0)*Math.pow(Math.max(0,(z-b.zm)/(b.zf-b.zm)),2);
+// meia boca e altura da borda ao longo do barco. Com zp a popa também afina, e com sp sobe. A meia boca existe ainda nos dois shaders do mar (primeira.js e leve.js), que não desenham água dentro do casco
+const hbf=(b,z)=>b.b*(b.kp===undefined&&z<b.za+.6?.93:1)*Math.pow(Math.max(0,1-Math.pow(z<b.zp?(b.zp-z)*b.kp:Math.max(0,(z-b.zm)/(b.zf-b.zm)),2.1)),.72),shf=(b,z)=>{if(b.sp&&z<b.zp)return b.s0+(b.sp-b.s0)*Math.pow((b.zp-z)/(b.zp-b.za),2);let s=b.s0;if(b.sq){const u=Math.max(0,Math.min(1,(z-b.sq[0])/(b.sq[1]-b.sq[0])));s+=b.sq[2]*u*u*(3-2*u)}return s+(b.s1-s)*Math.pow(Math.max(0,(z-b.zm)/(b.zf-b.zm)),2)};
 // altura do piso: sobe na proa e, na canoa, também na popa
-const pisof=(b,z)=>b.fy+(z>b.zm?Math.pow((z-b.zm)/(b.zf-b.zm),3)*(b.s1-b.fy)*.55:z<b.zp?Math.pow((b.zp-z)/(b.zp-b.za),3)*(b.sp-b.fy)*.55:0);
+const pisof=(b,z)=>b.fy+(z>b.zm?Math.pow((z-b.zm)/(b.zf-b.zm),3)*(b.s1-b.fy)*.55:b.sp&&z<b.zp?Math.pow((b.zp-z)/(b.zp-b.za),3)*(b.sp-b.fy)*.55:0);
 function meshKit(){
  const V=[],C=h=>hex(h).map(v=>v/255);
  const tri=(p,q,r,c,m,u)=>{const a=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],d=[r[0]-p[0],r[1]-p[1],r[2]-p[2]];let n=[a[1]*d[2]-a[2]*d[1],a[2]*d[0]-a[0]*d[2],a[0]*d[1]-a[1]*d[0]];const l=Math.hypot(...n)||1;n=n.map(v=>v/l);[p,q,r].forEach((k,j)=>V.push(...k,...n,...c,u[j][0],u[j][1],m))};
@@ -252,7 +254,7 @@ function meshKit(){
  const win=(x0,y0,x1,y1,z)=>{quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],'#7fb8cc',6)};
  return{V,C,tri,quad,box,tube,ring,win}}
 // a cabine da traineira e a ponte do navio, por fora e por dentro. d: [x0, y0, z0, x1, y1]; z: a parede da frente; v: janelas [x0, y0, x1, y1]; porta: idem
-const CABINE=[,,,{d:[-1.55,1.5,-6.6,1.55,3.9],z:-2.4,v:[[-1.32,2.75,-.56,3.45],[-.4,2.75,.4,3.45]],porta:[.62,1.5,1.24,3.5]},{d:[-3.7,4.6,-14,3.7,9.4],z:-2.6,v:[0,1,2,3,4,5].map(q=>[-3.3+q*1.12,7.4,-2.5+q*1.12,8.3])},null];
+const CABINE=[,,,{d:[-1.55,1.5,-6.6,1.55,3.9],z:-2.4,v:[[-1.32,2.75,-.56,3.45],[-.4,2.75,.4,3.45]],porta:[.62,1.5,1.24,3.5]},{d:[-3.7,4.6,-14,3.7,9.4],z:-2.6,v:[0,1,2,3,4,5].map(q=>[-3.3+q*1.12,7.4,-2.5+q*1.12,8.3])},null,null];
 // caixa fechada com buracos na parede da frente (em ordem, da esquerda para a direita)
 function cabine(K,x0,y0,z0,x1,y1,z1,cor,m,bur){const q=(a,b,c,d,w,h)=>K.quad(a,b,c,d,cor,m,[[0,0],[w,0],[w,h],[0,h]]),pn=(a,b,c,d)=>K.quad([a,b,z1],[c,b,z1],[c,d,z1],[a,d,z1],cor,m,[[a,b],[c,b],[c,d],[a,d]]),L=z1-z0,W=x1-x0,H=y1-y0;for(const x of[x0,x1])q([x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0],L,H);q([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],W,H);for(const y of[y0,y1])q([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],W,L);let x=x0;for(const[a,b,c,d]of bur){pn(x,y0,a,y1);if(b>y0)pn(a,y0,c,b);pn(a,d,c,y1);x=c}pn(x,y0,x1,y1)}
 // A canoa caiçara: um tronco só, escavado. Desenho nosso a partir das medidas e descrições do dossiê do Iphan e do Nupaub: borda em curva, com a proa mais alta; proa em bico e quilha funda na ponta (a "garra");
@@ -294,8 +296,71 @@ function canoaMesh(b){
  // lampião no banco da proa e o cabo enrolado
  const l=b.lamp;tube([l[0],.285,l[2]],[l[0],l[1]+.14,l[2]],.012,'#4c565c');box(l[0]-.05,l[1]-.12,l[2]-.05,l[0]+.05,l[1]+.02,l[2]+.05,'#ffe6a0',7);for(const[a,c]of[[.02,.05],[-.15,-.12]])box(l[0]-.065,l[1]+a,l[2]-.065,l[0]+.065,l[1]+c,l[2]+.065,'#39454c');ring(l[0],l[1]+.09,l[2],.045,.008,'#39454c');
  const y=pisof(b,2.62);ring(.02,y+.055,2.62,.1,.016,'#cdb98a','y');ring(0,y+.022,2.62,.125,.016,'#bda878','y');return new Float32Array(V)}
+// A lancha oceânica de pesca esportiva. Desenho nosso, a partir do que essas lanchas têm em comum: proa alta, aberta e lançada para a frente; borda que desce numa curva até a popa baixa;
+// casa baixa com o vidro escuro em volta; ponte aberta com teto, torre de tubos em cima; popa livre, de teca, com a cadeira no meio. Sem marca e sem nome. Popa em z negativo, que é para onde se olha
+const OCEANICA={lado:'#1f5480',fundo:'#5f2b28',branco:'#f4f6f3',dentro:'#e7ecea',gel:'#dfe6e4',vidro:'#20323c',jan:'#2f5566',teca:'#bd8d5c',tecb:'#a5744a',tubo:'#dfe8ea',aco:'#c3ced2',preto:'#20282e',pano:'#41708c'};
+function oceanicaMesh(b){
+ const{V,C,tri,quad,box,tube}=meshKit(),T=OCEANICA,es=d=>p=>[p[0]*d,p[1],p[2]],par=f=>{f(es(1));f(es(-1))},mi=(a,c,t)=>a+(c-a)*t,pc=(p,q,r,h='tubo',n=4)=>tube(p,q,r,T[h]||h,2,n),dois=(p,q,r,h,n)=>par(m=>pc(m(p),m(q),r,h,n));
+ // casco: cada altura tem o seu comprimento, da linha d'água (zw) até o bico (zf). É isso que abre e lança a proa. Abaixo da água o lado desce a prumo, porque o mar é recortado ali
+ const zb=(y,s)=>b.zw+(b.zf-b.zw)*Math.pow(Math.max(0,y)/s,1.45),haste=(z,s)=>z<=b.zw?-9:s*Math.pow((z-b.zw)/(b.zf-b.zw),1/1.45),larg=(z,y,s)=>hbf(b,z>b.zm?b.zm+(z-b.zm)*(b.zf-b.zm)/(zb(y,s)-b.zm):z);
+ const Z=[-6.6,-5.5,-4.4,-3.5,-3.1,-2.6,-2.1,-1.7,-.5,.7,1.8,2.8,3.7,4.5,5.2,5.8,6.35,6.85,7.3,7.65,7.9],cv=(k,z)=>{const s=shf(b,z),y=Math.max([s+.035,s-.055,mi(.22,s,.52),.22,.1,-.7][k],haste(z,s));return k<2?[hbf(b,z)+.035,Math.max(y,[s+.035,s-.055][k]),z]:[Math.min(hbf(b,z)+.03,larg(z,y,s)*(k>4?.985:1)+(k==3||k==4?.008:0)),y,z]},COR=[T.branco,T.lado,T.lado,T.branco,T.fundo];
+ for(let i=0;i<Z.length-1;i++)for(let k=0;k<5;k++)par(m=>quad(m(cv(k,Z[i])),m(cv(k,Z[i+1])),m(cv(k+1,Z[i+1])),m(cv(k+1,Z[i])),COR[k],3,[[Z[i],k],[Z[i+1],k],[Z[i+1],k+1],[Z[i],k+1]]));
+ for(let i=8;i<Z.length-5;i++)par(m=>quad(m(cv(5,Z[i])),m(cv(5,Z[i+1])),[0,-.95+.25*Math.pow(Math.max(0,Z[i+1]-.7)/5.6,2),Z[i+1]],[0,-.95+.25*Math.pow(Math.max(0,Z[i]-.7)/5.6,2),Z[i]],T.fundo,3));
+ // espelho da popa, com o risco da porta por onde entra o peixe grande e as duas saídas do motor
+ for(let k=0;k<5;k++){const p=cv(k,b.za),q=cv(k+1,b.za);quad([-p[0],p[1],b.za],p,q,[-q[0],q[1],b.za],COR[k],3)}
+ const ri=(x0,y0,x1,y1,z,c=T.preto)=>quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],c);
+ for(const x of[.72,1.62])ri(x,.72,x+.016,1.3,b.za-.008,'#0f2a42');ri(.72,.72,1.636,.736,b.za-.008,'#0f2a42');for(const x of[-1.55,1.55])tube([x,.26,b.za+.05],[x,.26,b.za-.1],.1,T.preto,0,7);
+ // entrada de ar do motor, dos dois lados
+ par(m=>{for(let i=0;i<3;i++){const y=1.02+i*.11,X=z=>hbf(b,z)+.016;quad(m([X(-2.5),y,-2.5]),m([X(-1.5),y+.03,-1.5]),m([X(-1.5),y+.09,-1.5]),m([X(-2.35),y+.06,-2.35]),'#10202c')}});
+ // popa de pesca: tábuas da borda, acolchoado, parede, chão e os dois alçapões
+ const P=[-6.34,-5.5,-4.4,-3.5,-3.1],be=z=>hbf(b,z)-.24,te=[[0,0],[1,0],[1,.25],[0,.25]];
+ for(let i=0;i<4;i++){const a=P[i],c=P[i+1],s=shf(b,a)+.036,r=shf(b,c)+.036;par(m=>{quad(m([be(a),s,a]),m([be(c),r,c]),m([hbf(b,c)+.03,r,c]),m([hbf(b,a)+.03,s,a]),T.teca,1,[[a,.01],[c,.01],[c,.25],[a,.25]]);
+   quad(m([be(a),s,a]),m([be(c),r,c]),m([be(c)-.03,r-.26,c]),m([be(a)-.03,s-.26,a]),T.gel);quad(m([be(a)-.01,s-.26,a]),m([be(c)-.01,r-.26,c]),m([be(c)-.05,b.fy,c]),m([be(a)-.05,b.fy,a]),T.dentro)});
+  quad([-be(a)+.05,b.fy,a],[-be(c)+.05,b.fy,c],[be(c)-.05,b.fy,c],[be(a)-.05,b.fy,a],T.teca,1,[[a,-be(a)*1.7],[c,-be(c)*1.7],[c,be(c)*1.7],[a,be(a)*1.7]])}
+ {const a=P[0],s=shf(b,a)+.036,w=be(a),h=hbf(b,b.za)+.03;quad([-h,s,b.za-.02],[h,s,b.za-.02],[hbf(b,a)+.03,s,a],[-hbf(b,a)-.03,s,a],T.teca,1,[[0,.01],[4.4,.01],[4.4,.25],[0,.25]]);quad([-w,s,a],[w,s,a],[w-.03,s-.26,a+.03],[-w+.03,s-.26,a+.03],T.gel);quad([-w+.01,s-.26,a+.01],[w-.01,s-.26,a+.01],[w-.05,b.fy,a+.01],[-w+.05,b.fy,a+.01],T.dentro);
+  for(const x of[.72,1.62])ri(x,b.fy,x+.014,s-.27,a+.018,'#8fa0a8')}
+ const al=(x0,z0,x1,z1)=>{const y=b.fy+.011,l=(a,c,e,f)=>quad([a,y,c],[e,y,c],[e,y,f],[a,y,f],'#5d3f28');l(x0,z0,x1,z0+.022);l(x0,z1-.022,x1,z1);l(x0,z0,x0+.022,z1);l(x1-.022,z0,x1,z1);box((x0+x1)/2-.05,y,z0+.09,(x0+x1)/2+.05,y+.008,z0+.13,T.aco,2)};al(-1.5,-5.35,-.6,-4.5);al(.6,-5.35,1.5,-4.5);
+ // viveiro no meio do espelho, com a janela da água
+ box(-.6,b.fy,-6.36,.6,1.27,-6.1,T.branco);box(-.62,1.27,-6.345,.62,1.3,-6.08,T.gel);ri(-.42,.9,.42,1.16,-6.09,'#5fb2bd');ri(-.42,.9,.42,1,-6.085,'#3d8f9e');
+ // convés da frente: fechado, abaulado no meio; a casa fica em cima dele. Escotilha, guincho, ferro e o bico por onde a amarra corre
+ for(let i=4;i<Z.length-1;i++){const a=Z[i],c=Z[i+1],q=(z,x)=>[x,shf(b,z)+.036+.13*(1-Math.pow(x/(hbf(b,z)+.04),2))*hbf(b,z)/b.b,z];par(m=>{const u=z=>z<1.9?1.5:hbf(b,z)*.5,n=z=>hbf(b,z)+.035;if(a>=1.8)quad(q(a,0),q(c,0),m(q(c,u(c+.2))),m(q(a,u(a+.2))),T.gel,3,[[a,0],[c,0],[c,1],[a,1]]);quad(m(q(a,u(a+.2))),m(q(c,u(c+.2))),m(q(c,n(c))),m(q(a,n(a))),T.branco,3,[[a,1],[c,1],[c,2],[a,2]])})}
+ quad([-2.5,b.fy,-3.1],[2.5,b.fy,-3.1],[2.5,shf(b,-3.1)+.04,-3.1],[-2.5,shf(b,-3.1)+.04,-3.1],T.dentro);
+ {const d=z=>shf(b,z)+.15;box(-.36,d(4.9),4.6,.36,d(4.9)+.07,5.25,T.vidro,6);box(-.17,d(6.6)-.08,6.4,.17,d(6.6)+.12,6.7,T.aco,2);tube([-.24,d(6.6)+.04,6.55],[.24,d(6.6)+.04,6.55],.09,T.aco,2,6);box(-.13,2.4,7.1,.13,2.49,8.35,T.branco,3);pc([0,2.43,7.7],[0,2.3,8.5],.035,'aco');pc([-.26,2.16,8.34],[.26,2.16,8.34],.03,'aco');pc([0,2.16,8.34],[0,2.36,8.44],.03,'aco')}
+ // casa: quatro alturas. De baixo para cima: parede, peitoril, topo do vidro, teto. Cada uma com [popa, canto, quina da frente, meio]
+ const N=[[[1.74,1.5,-3.1],[1.74,1.5,1.25],[1.28,1.62,3.75],[0,1.75,4.05]],[[1.71,2.06,-3.1],[1.7,2.06,1.1],[1.22,2.06,3.2],[0,2.06,3.46]],[[1.63,2.74,-3.1],[1.6,2.74,.72],[1.12,2.74,2.02],[0,2.74,2.22]],[[1.6,3.02,-3.1],[1.56,3.02,.55],[1.07,3.02,1.68],[0,3.02,1.86]]];
+ // pano de vidro um palmo para dentro do escuro em volta. a, c: parte do comprimento, de 0 a 1
+ const vid=(p,q,r,t,a,c,m)=>{const e=(u,v)=>[0,1,2].map(j=>mi(mi(p[j],q[j],u),mi(t[j],r[j],u),v)),L=[e(a,.14),e(c,.14),e(c,.88),e(a,.88)],A=[0,1,2].map(j=>L[1][j]-L[0][j]),B=[0,1,2].map(j=>L[3][j]-L[0][j]);let n=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];const k=.018/Math.hypot(...n)*(n[0]+n[2]>0?1:-1);n=n.map(v=>v*k);quad(...L.map(o=>m(o.map((v,j)=>v+n[j]))),T.jan,6)};
+ for(let k=0;k<3;k++)for(let i=0;i<3;i++){const[p,q]=[N[k][i],N[k][i+1]],[r,t]=[N[k+1][i+1],N[k+1][i]];if(k!=1){par(m=>quad(m(p),m(q),m(r),m(t),T.branco,3));continue}
+  if(i){par(m=>{quad(m(p),m(q),m(r),m(t),T.vidro);vid(p,q,r,t,i>1?.07:.1,i>1?.97:.9,m)});continue}const g=[mi(1.71,1.7,.22),2.06,-2.15],h=[mi(1.63,1.6,.1),2.74,-2.75];par(m=>{quad(m(p),m(g),m(h),m(t),T.branco);quad(m(g),m(q),m(r),m(h),T.vidro);vid(g,q,r,h,.1,.5,m);vid(g,q,r,h,.55,.93,m)})}
+ quad([-1.74,b.fy,-3.11],[1.74,b.fy,-3.11],[1.6,3.02,-3.11],[-1.6,3.02,-3.11],T.branco);ri(-.5,.82,.2,2.66,-3.125,T.vidro);quad([-.47,.85,-3.13],[.17,.85,-3.13],[.17,2.63,-3.13],[-.47,2.63,-3.13],T.vidro,6);quad([.5,1.95,-3.13],[1.42,1.95,-3.13],[1.38,2.6,-3.13],[.5,2.6,-3.13],T.vidro,6);pc([.1,1.5,-3.16],[.1,1.95,-3.16],.014);
+ // banco virado para a popa, bancada das iscas com gavetas e pia, degrau e escada da ponte
+ box(-1.6,b.fy,-3.6,-.6,1.16,-3.1,T.branco);box(-1.58,1.16,-3.58,-.62,1.205,-3.13,T.pano);box(-1.58,1.36,-3.17,-.62,1.82,-3.11,T.pano);box(.35,b.fy,-3.6,1.6,1.62,-3.1,T.branco);box(.32,1.62,-3.62,1.63,1.655,-3.1,T.aco);for(const[x,y,X,Y]of[[.42,.95,.94,1.24],[.42,1.29,.94,1.55],[1.02,.85,1.53,1.55]]){ri(x,y,X,Y,-3.608,'#b9c6c8');ri(x+.012,y+.012,X-.012,Y-.012,-3.614,T.branco)}box(1.74,b.fy,-3.42,2.13,1.12,-3.1,T.branco,3);
+ for(const x of[1.76,2.1])pc([x,1.12,-3.78],[x,3.95,-3.36],.022);for(let i=0;i<6;i++){const y=1.22+i*.32,z=-3.78+.42*(y-1.12)/2.83;pc([1.76,y,z],[2.1,y,z],.017)}for(const x of[1.76,2.1])pc([x,1.12,-3.78],[x,b.fy,-3.83],.022);
+ // laje com a frente afinada: o piso da ponte e o teto dela
+ const laje=(y0,y1,L,cor)=>{const n=L.length;for(const y of[y0,y1])for(let i=0;i<n-1;i++){const[a,c]=[L[i],L[i+1]];quad([-a[0],y,a[1]],[a[0],y,a[1]],[c[0],y,c[1]],[-c[0],y,c[1]],cor,3,[[0,a[1]],[2*a[0],a[1]],[2*a[0],c[1]],[0,c[1]]])}for(let i=0;i<n-1;i++)par(m=>quad(m([L[i][0],y0,L[i][1]]),m([L[i+1][0],y0,L[i+1][1]]),m([L[i+1][0],y1,L[i+1][1]]),m([L[i][0],y1,L[i][1]]),cor,3));for(const a of[L[0],L[n-1]])quad([-a[0],y0,a[1]],[a[0],y0,a[1]],[a[0],y1,a[1]],[-a[0],y1,a[1]],cor,3)};
+ laje(3,3.1,[[1.84,-3.35],[1.84,.45],[1.2,1.98]],T.branco);
+ // resguardo da ponte: por fora, por dentro e a borda de cima
+ {const G=[[1.82,-2.35,3.42,1.8,-2.2],[1.82,.4,3.74,1.76,.3],[1.17,1.95,3.78,1.12,1.6]],e=.06,se=(a,c,m,w)=>{quad(m([a[0],3.1,a[1]]),m([c[0],3.1,c[1]]),m([c[3],c[2],c[4]]),m([a[3],a[2],a[4]]),T.branco);quad(m([a[0]-e,3.1,a[1]-w]),m([c[0]-e,3.1,c[1]-w]),m([c[3]-e,c[2],c[4]-w]),m([a[3]-e,a[2],a[4]-w]),T.dentro);quad(m([a[3],a[2],a[4]]),m([c[3],c[2],c[4]]),m([c[3]-e,c[2],c[4]-w]),m([a[3]-e,a[2],a[4]-w]),T.gel)};par(m=>{se(G[0],G[1],m,0);se(G[1],G[2],m,.05)});const c=G[2],f=(x,y,z)=>[[-x,y,z],[x,y,z]];for(const[w,k]of[[0,T.branco],[.07,T.dentro]]){const[a,d]=f(c[0],3.1,c[1]-w),[g,h]=f(c[3],c[2],c[4]-w);quad(a,d,h,g,k)}const[a,d]=f(c[3],c[2],c[4]),[g,h]=f(c[3],c[2],c[4]-.07);quad(a,d,h,g,T.gel);par(m=>quad(m([1.82,3.1,-2.35]),m([1.76,3.1,-2.35]),m([1.74,3.42,-2.2]),m([1.8,3.42,-2.2]),T.gel))}
+ // painel do comando com as telas apagadas, banco da frente e as duas cadeiras de quem acompanha
+ {const y=3.98,w=.72;box(-w,3.1,-1.84,w,y-.1,-1.3,T.branco);quad([-w,y-.1,-1.84],[w,y-.1,-1.84],[w,y+.3,-1.42],[-w,y+.3,-1.42],T.gel);quad([-w,y-.1,-1.3],[w,y-.1,-1.3],[w,y+.3,-1.42],[-w,y+.3,-1.42],T.branco,3);par(m=>tri(m([w,y-.1,-1.84]),m([w,y-.1,-1.3]),m([w,y+.3,-1.42]),C(T.branco),3,[[0,0],[1,0],[1,1]]));const L=(x0,x1,a,c,k)=>{const q=(x,u)=>[x,mi(y-.1,y+.3,u)+.012,mi(-1.84,-1.42,u)-.012];quad(q(x0,a),q(x1,a),q(x1,c),q(x0,c),k)};L(-.64,-.2,.4,.94,T.preto);L(-.16,.16,.5,.94,T.preto);L(.2,.64,.4,.94,T.preto);L(-.6,-.24,.46,.88,'#24505c');L(.24,.6,.46,.88,'#24505c');pc([.34,y-.02,-1.78],[.34,y+.14,-1.86],.014,'preto');pc([.44,y-.02,-1.78],[.44,y+.14,-1.86],.014,'preto')}
+ box(-1.3,3.1,-.75,1.3,3.46,-.15,T.branco,3);box(-1.28,3.46,-.73,1.28,3.53,-.17,T.pano);
+ for(const x of[-1.15,1.15]){pc([x,3.1,-2.55],[x,3.72,-2.55],.05,'aco');box(x-.26,3.72,-2.8,x+.26,3.82,-2.32,T.gel);box(x-.25,3.82,-2.86,x+.25,4.34,-2.78,T.gel)}
+ // teto da ponte, com a caixa dos rádios por baixo, e a luz que ilumina a popa
+ dois([1.79,3.5,-2.15],[1.62,5.2,-2.6],.032);dois([1.72,3.74,.4],[1.45,5.2,.1],.032);laje(5.2,5.29,[[1.72,-2.95],[1.72,.1],[1.15,.95]],T.branco);box(-.62,5.03,-1.5,.62,5.2,-1.15,T.gel);
+ {const[x,y,z]=b.lamp;box(x-.13,y-.06,z-.05,x+.13,y+.04,z+.05,'#ffe6a0',7);box(x-.15,y+.04,z-.07,x+.15,y+.1,z+.07,'#39454c');pc([x,y+.1,z],[x,5.2,z],.02,'aco')}
+ // torre: quatro pernas que fecham para cima, travessas, a plataforma com o parapeito, o segundo comando e o toldo com o radar e as antenas
+ const pe=(y,f)=>y<7.3?[mi(1.62,.76,(y-5.29)/2.01),y,f?mi(.35,-.46,(y-5.29)/2.01):mi(-2.7,-1.9,(y-5.29)/2.01)]:[mi(.76,.66,(y-7.3)/2.05),y,f?mi(-.46,-.55,(y-7.3)/2.05):mi(-1.9,-1.75,(y-7.3)/2.05)],cin=(y,r,fecha)=>{const a=pe(y,0),c=pe(y,1);dois(a,c,r);pc([-c[0],y,c[2]],c,r);if(fecha)pc([-a[0],y,a[2]],a,r)};
+ for(const f of[0,1]){dois(pe(5.29,f),pe(7.3,f),.034);dois(pe(7.3,f),pe(9.35,f),.027)}cin(6.3,.022,1);cin(8.28,.022,1);box(-.84,7.24,-1.98,.84,7.3,-.38,T.gel,3);laje(9.35,9.4,[[.78,-1.88],[.78,-.42]],T.branco);
+ for(let i=0;i<5;i++){const y=5.65+i*.33,x=pe(y,0)[0],z=pe(y,0)[2];if(Math.abs(y-6.3)>.1)pc([-x,y,z],[-x+.34,y,z],.014)}box(-.3,8.02,-.6,.3,8.2,-.44,T.branco,3);tube([0,9.4,-1.2],[0,9.6,-1.2],.3,T.branco,0,8);for(let j=0;j<8;j++){const a=j*.7854,e=a+.7854;tri([0,9.63,-1.2],[Math.cos(a)*.3,9.6,-1.2+Math.sin(a)*.3],[Math.cos(e)*.3,9.6,-1.2+Math.sin(e)*.3],C(T.branco),0,[[0,0],[1,0],[1,1]])}dois([.7,9.4,-1.8],[.84,12,-2.3],.012,'branco',3);
+ // cadeira de briga, virada para a popa: pé, assento e encosto de ripas, braços, apoio dos pés e o copo da vara
+ {const z=-4.35;tube([0,b.fy,z],[0,b.fy+.03,z],.26,T.aco,2,8);tube([0,b.fy,z],[0,1.3,z],.075,T.aco,2,8);for(let i=0;i<4;i++)box(-.29,1.3,z-.28+i*.145,.29,1.34,z-.155+i*.145,i%2?T.teca:T.tecb,1);for(let i=0;i<3;i++)box(-.28+i*.19,1.36,z+.27,-.1+i*.19,1.98,z+.31,i%2?T.tecb:T.teca,1);par(m=>{pc(m([.3,1.32,z+.24]),m([.33,1.62,z+.24]),.016,'aco');pc(m([.33,1.3,z-.22]),m([.33,1.62,z-.22]),.016,'aco');pc(m([.17,1.31,z-.24]),m([.17,.98,z-.58]),.02,'aco')});for(const d of[-1,1])box(d*.34-.045,1.62,z-.27,d*.34+.045,1.65,z+.28,T.teca,1);for(const q of[0,1])box(-.27,.93+q*.1,z-.62+q*.06,.27,.96+q*.1,z-.52+q*.06,T.teca,1);tube([0,1.34,z-.24],[0,1.46,z-.3],.03,T.preto,0,6)}
+ // porta-varas embutidos na borda e no espelho: os quatro de trás são os das varas prontas (PORTA, bordo.js)
+ par(m=>{for(const z of[-6,-5,-4.05]){const x=hbf(b,z)-.1,y=shf(b,z)+.036;tube(m([x,y-.01,z]),m([x+.012,y+.022,z-.006]),.036,T.aco,2,6)}});for(const x of[-1.3,1.3])tube([x,1.376,-6.47],[x,1.408,-6.478],.036,T.aco,2,6);
+ // guarda-corpo da proa
+ {const R=z=>[hbf(b,z)-.07,shf(b,z)+.5,z],L=[2.5,4,5.4,6.6,7.5],s=[1.98,shf(b,1.5)+.04,1.5];dois([hbf(b,1.5)-.08,s[1],1.5],R(2.5),.02);for(let i=0;i<4;i++)dois(R(L[i]),R(L[i+1]),.02);pc([-R(7.5)[0],R(7.5)[1],7.5],R(7.5),.02);for(const z of L)dois([R(z)[0],shf(b,z)+.03,z],R(z),.015,'aco',3)}
+ return new Float32Array(V)}
 function boatMesh(i){
- const b=B3[i];if(b.kp!==undefined)return canoaMesh(b);const{V,C,tri,quad,box,tube,ring,win}=meshKit();
+ const b=B3[i];if(b.sp)return canoaMesh(b);if(b.sq)return oceanicaMesh(b);const{V,C,tri,quad,box,tube,ring,win}=meshKit();
  // casco: lado de dentro, borda, lado de fora e piso
  const col=[['#a56b3d','#b98050','#dca566',1],['#a3b2b9','#93a2a9','#dfe8ea',2],['#edf1ee','#dfe6e4','#ffffff',3],['#e9dfc6','#8f623c','#f4ead0',1],['#dfe5e2','#51705f','#eef1ee',4]][i],out=['#8a5430','#9fafb6','#f4f7f5','#2c74a8','#1d3f66'][i],M=col[3],cap=[.05,.04,.09,.13,.2][i],n=30;
  for(let s=0;s<n;s++){const z=t=>b.za+(b.zf-b.za)*(1-Math.pow(1-t/n,1.35)),z0=z(s),z1=z(s+1),h0=hbf(b,z0),h1=hbf(b,z1),y0=shf(b,z0),y1=shf(b,z1),f0=h0*.86,f1=h1*.86,F=b.fy,up=k=>F+(k>b.zm?Math.pow((k-b.zm)/(b.zf-b.zm),3)*(b.s1-F)*.55:0);

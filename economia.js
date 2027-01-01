@@ -54,7 +54,7 @@ const ECON=(()=>{
   // velocidade e litros por quilômetro no cruzeiro são de cada barco: vel e lkm, na ficha (dados.js). A velocidade da voadeira vem do ensaio de docs/progressao-economia.md; a do remo e as outras são estimadas
   MOEDA=2,                                                          // moedas por litro
   // [velocidade, litros por quilômetro] em relação ao cruzeiro. Casco leve: ensaio de 13,4, 29,6 e 51,0 km/h, com 6,44, 6,06 e 15,90 L/h. Abaixo do planeio ele empurra água e gasta mais
-  REG={leve:[[.45,2.36],[1,1],[1.72,1.52]],pesado:[[.6,1.3],[1,1],[1.35,1.7]]},PASSO=['Devagar','Cruzeiro','Pressa'];
+  REG={leve:[[.45,2.36],[1,1],[1.72,1.52]],pesado:[[.6,1.3],[1,1],[1.35,1.7]],oce:[[.6,1.15],[1,1],[1.16,1.3]]},PASSO=['Devagar','Cruzeiro','Pressa'];
  // dentro da mesma região, só o que separa os dois pontos
  const km=(de,pa)=>de.e!=pa.e?Math.max(KM[de.e],KM[pa.e]):Math.hypot(de.x-pa.x,de.z-pa.z)/1000*VOLTAS;
  // de e pa: {e, x, z} em metros reais. Devolve os três passos do barco b
