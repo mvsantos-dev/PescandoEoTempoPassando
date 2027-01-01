@@ -65,7 +65,7 @@ const NAMAO=(()=>{
   tampa+=((fase=='vai'&&aco&&aco.k=='guarda'&&aco.t<1.25?1:0)-tampa)*lerp(dt,7);onda=Math.max(0,onda-dt*.7);
   const quer=on()&&fase!='fim'||COLETA.maos?1:0;baixa+=cl(quer-baixa,-dt*2.6,dt*3);
   if(!on())return;if(G.st!='mao'){larga();return}
-  const L=FP.look,k=lerp(dt,5),Q=PESCA.Q;Q.x*=1-lerp(dt,3.2);Q.z*=1-lerp(dt,3.2);dt*=velo;// quem pescava foi até a borda: volta ao lugar
+  const L=FP.look,k=lerp(dt,5),Q=PESCA.Q,ao=modo=='c'&&FB().vira&&(fase=='sobe'||fase=='mao')?1:0;Q.x+=(.62*ao-Q.x)*lerp(dt,3.2);Q.z+=(.8*ao-Q.z)*lerp(dt,3.2);dt*=velo;// quem pescava foi até a borda: volta ao lugar. Perto do espelho da popa, abre espaço para o peixe grande e fica ao lado da cadeira
  t+=dt;uy+=dt;document.body.classList.add('namao');
   // no convés, o peixe empurra a caixa e o balde que estavam onde ele deitou
   if(modo=='c'&&fase!='fim'&&!aoLongo()){const z=lugarGrande()[2];for(const o of LOOSE.list)if(!o.fixo&&Math.abs(o.x)<d.comp*.5+o.r){const v=o.z-z,f=m.pega.h*d.comp+o.r+.04-Math.abs(v);if(f>0)o.z+=(v<0?-1:1)*Math.min(f,1.6*dt)}}
@@ -84,10 +84,12 @@ const NAMAO=(()=>{
   if(fase=='fim'&&volta!=null)y=volta;L.tp+=(a-L.tp)*k;if(y!=null)L.base+=gira(y-L.base)*k;L.ty*=1-k;
   if(fase=='fim'&&t>.45){acaba();return}}
  const uyT=()=>fase=='sobe'?t:t+1;
+ // quem pesca olhando para a popa não tem lugar na frente: o peixe da água fica quase ao lado
+ const adiante=m=>FB().vira?-Math.min(m,.3):m;
  // onde fica o peixe que a mão não levanta, em metros do barco
  // na canoa, mais comprido que a boca do casco: deita ao longo, em cima dos bancos, com o lado para cima
- const aoLongo=()=>modo=='c'&&B3[S.boat].kp!==undefined&&d.comp>.9;
- function lugarGrande(){const b=B3[S.boat],z=b.eye[2];if(modo=='a'){if(!ang)ang=gira(FP.look.y)>=0?1:-1;const e=olhoB()[1];return[ang*(Math.max(b.b+.62,b.b*e/Math.max(.3,e-b.s0-.06)+.1)+d.comp*.12),.05,z+.55+FB().porte*.25]}
+ const aoLongo=()=>modo=='c'&&!!B3[S.boat].sp&&d.comp>.9;
+ function lugarGrande(){const b=B3[S.boat],z=b.eye[2];if(modo=='a'){if(!ang)ang=gira(FP.look.y)>=0?1:-1;const e=olhoB()[1];return[ang*(Math.max(b.b+.62,b.b*e/Math.max(.3,e-b.s0-.06)+.1)+d.comp*.12),.05,z+adiante(.55+FB().porte*.25)]}
   if(aoLongo())return[0,b.s0-.02+d.comp*Math.min(m.pega.w,m.pega.h)*.95,z+.75+d.comp*.5];
   // na lancha, peixe mais comprido que o corredor deita em cima dos bancos
   const zb=z+FB().zb;return[0,(FB().porte<2?Math.max(b.fy,b.s0-.04):S.boat==2&&d.comp>1.1?1.05:piso(b,zb))+d.comp*Math.min(m.pega.w,m.pega.h)*.95,zb]}
@@ -99,7 +101,7 @@ const NAMAO=(()=>{
   if(A.k=='guarda'){const l=A.l,q=V.sub(l,e);A.olha=[Math.atan2(q[0],q[2]),Math.atan2(q[1]+.1,Math.hypot(q[0],q[2]))+.1];if(T>1&&!A.foi){A.foi=1;onda=1;SND.agua(.5+Math.min(.5,d.kg*.1));if(BALDE.nivel(S))SND.toc(.8);else SND.plop();for(let i=0;i<14;i++)FP.pinga(mundo([l[0]+rnd(-.08,.08),l[1]+alturaB(),l[2]+rnd(-.08,.08)]),[rnd(-.7,.7),rnd(.6,1.9),rnd(-.7,.7)],.5)}
    if(T>1.75){fase='fim';t=0}return}
   // soltar
-  const s=A.s,z=e[2]+.5+FB().porte*.2,x=s*forDaBorda(T);A.olha=[Math.atan2(x-e[0],z+(T>1.8?(T-1.8)*.55*A.d:0)-e[2]),-Math.atan2(e[1],Math.abs(x)+.25)+.1];
+  const s=A.s,z=e[2]+adiante(.5+FB().porte*.2),x=s*forDaBorda(T);A.olha=[Math.atan2(x-e[0],z+(T>1.8?(T-1.8)*.55*A.d:0)-e[2]),-Math.atan2(e[1],Math.abs(x)+.25)+.1];
   // borda alta: o olhar fica nela, porque a água ao lado do casco não aparece dali
   if(A.alto){const k=FB().porte>2?0:sv(.7,1.2,T);A.olha[1]=mi(-Math.atan2(e[1]-alturaBorda()-d.comp*.1,b.b+.3)+.08,A.olha[1],k)}
   const w=mundo([x,0,z]),ag=FP.agua(w[0],w[2]).y;
@@ -130,7 +132,7 @@ const NAMAO=(()=>{
   if(fase=='vai'){const A=aco,T=A.t;
    if(A.k=='desce')P=V.add(PM,mv(C,[.05,-1.4*sv(0,.5,T)*dist*1.4,0]));
    if(A.k=='guarda'){const l=A.l,topo=mundo([l[0],l[1]+alturaB()+.06+comp*(m.caixa[1])*1,l[2]]),fundo=mundo([l[0],l[1]+alturaB()-comp*(-m.caixa[0])-.02,l[2]]),x=[0,-1,0],y=nor([C[6],0,C[8]]).map(v=>-v),R1=[...x,...y,...cruz(x,y).map(v=>-v)],s=sv(0,.8,T);P=m3(PM,topo,s);P[1]+=Math.sin(s*PI)*.12;R=mixR(RM,R1,sv(.05,.72,T));if(T>.8){const q=(T-.8)/.38;P=m3(topo,fundo,cl(q*q,0,1.15))}o.solto=T>.9;if(T>1.25)o.some=1}
-   if(A.k=='solta'){const b=B3[S.boat],e=olhoB(),z=e[2]+.5+FB().porte*.2,xb=A.s*forDaBorda(T),n=A.t1?T-A.t1:0,f=n>0?n*n*.9*Math.max(.7,comp)+n*.25:0,q=mundo([xb,0,z+f*A.d]),w=FP.agua(q[0],q[2]).y,frente=nor([Rb[6]*A.d,0,Rb[8]*A.d]),R1=[...frente,0,1,0,...cruz(frente,[0,1,0])],s=sv(0,.9,T);
+   if(A.k=='solta'){const b=B3[S.boat],e=olhoB(),z=e[2]+adiante(.5+FB().porte*.2),xb=A.s*forDaBorda(T),n=A.t1?T-A.t1:0,f=n>0?n*n*.9*Math.max(.7,comp)+n*.25:0,q=mundo([xb,0,z+f*A.d]),w=FP.agua(q[0],q[2]).y,frente=nor([Rb[6]*A.d,0,Rb[8]*A.d]),R1=[...frente,0,1,0,...cruz(frente,[0,1,0])],s=sv(0,.9,T);
      const Pa=[q[0],A.alto&&!A.t1?Math.max(w-.1,mundo([xb,alturaBorda()+A.y,z])[1]):w-.02-comp*m.pega.h*.35-(n>0?n*n*.42+(A.alto?.12:0):0),q[2]];
      P=m3(PM,Pa,s);if(!A.alto)P[1]+=Math.sin(s*PI)*.1;let R2=R1;if(A.alto&&!A.t1)R2=mul(R1,RZ(-.5*sv(.75,1.2,T)));if(n>0)R2=mul(R1,RZ(-.42*sv(0,.7,n)));R=mixR(RM,R2,s);o.ag=w;o.solto=A.alto?T>.75:T>2;if(!d.item&&!m.duro){const v=T<1?0:T<2?(T-1)*.6:1.2;j.amp=.02+.13*v;j.fase=uy*4+T*T*3.2*v}}}
   if(fase=='fim'){o.some=1;o.solto=1}
@@ -142,7 +144,7 @@ const NAMAO=(()=>{
    if(fase=='vai'&&aco.k=='solta'&&!aco.alto){const s=sv(.25,.85,aco.t),n=o.maos.length;o.maos.forEach((q,i)=>{const x=n<2?0:(i?-.2:.22)*comp;q.w=m3(q.w,V.add(P,V.add(mv(R,[x,0,0]),[0,m.pega.h*comp*.75,0])),s);q.R=mixR(q.R,mul(B,mul(RY(q.s*.25),RX(2.5))),s);q.e=m3(q.e,[q.s*.36,-.5,.3],s)})}
    if(o.pre!=null&&o.pre<1)for(const q of o.maos)q.sai=1-o.pre}
   else if(modo=='c'){const sai=fase=='vai'?sv(0,.4,aco.t):fase=='fim'?1:fase=='sobe'?1-sv(.2,.9,t):0;for(const s of[1,-1]){const x=s*.17*comp,q=corpo2(x/comp*(Math.cos(g)>=0?1:-1)),w=V.add(P,V.add(mv(B,[x*Math.max(.35,Math.abs(Math.cos(g))),q.h*comp*.5,0]),mv(B,[0,0,q.w*comp*.75])));o.maos.push({c:{w:.09,h:.12},w,R:mul(B,mul(RX(2.25),RY(0))),e:[s*.36,-.6,.15],s,sai,cima:1})}}
-  else{const s=ang||1,b=B3[S.boat],hz=olhoB()[2]+.42+FB().porte*.2,w=mundo([s*(hbf(b,hz)-.02),shf(b,hz)+.1,hz]),sai=fase=='vai'?sv(0,.5,aco.t):fase=='fim'?1:fase=='sobe'?1-sv(.1,.7,t):0;if(FB().porte<2)o.maos.push({c:{w:.004/d.comp,h:.008/d.comp},w,R:mul(B,RY(.5)),e:[s*.2,-.62,.1],s:1,sai});if(!sai)o.lider=[w,V.add(P,mv(R,[m.boca[0]*comp,m.boca[1]*comp,0]))]}
+  else{const s=ang||1,b=B3[S.boat],hz=olhoB()[2]+adiante(.42+FB().porte*.2),w=mundo([s*(hbf(b,hz)-.02),shf(b,hz)+.1,hz]),sai=fase=='vai'?sv(0,.5,aco.t):fase=='fim'?1:fase=='sobe'?1-sv(.1,.7,t):0;if(FB().porte<2)o.maos.push({c:{w:.004/d.comp,h:.008/d.comp},w,R:mul(B,RY(.5)),e:[s*.2,-.62,.1],s:1,sai});if(!sai)o.lider=[w,V.add(P,mv(R,[m.boca[0]*comp,m.boca[1]*comp,0]))]}
   // no barco com guincho, é o cabo que leva o peixe enorme até a borda
   if(modo=='c'&&FB().gui&&fase=='vai'&&!o.solto){const q=V.add(P,mv(R,[-.05*comp,m.pega.h*comp*.8,0]));o.lider=[V.add(q,[0,6,0]),q]}
   o.P=V.sub(P,mv(R,[(modo=='m'||modo=='b')&&fase!='vai'?0:0,0,0]));o.R=R;if(modo=='m'||modo=='b'||modo=='c'){const k=fase=='vai'&&aco.k=='guarda'?1-sv(.1,.7,aco.t):fase=='vai'?1-sv(0,.8,aco.t):1;const v=mv(R,[cx*comp*k*Math.abs(Math.cos(g)),cy*comp*k,0]);o.P=V.sub(P,v);for(const q of o.maos)if(!q.cima)q.w=V.sub(q.w,v)}
@@ -212,7 +214,7 @@ const NAMAO=(()=>{
  function malhaTampa(n){const k=meshKit(),[X,,Z]=DIM[n],q=[0,['#f2f6f4','#2f7fb8'],['#f0f3ee','#d23f36'],['#eef3f2','#8fa0a6'],['#c48a54','#7a4e2c']][n];k.box(-X-.012,-.022,-2*Z-.012,X+.012,.026,.012,q[0]);if(n==1){k.tube([-.09,.055,-Z],[.09,.055,-Z],.011,q[1]);for(const x of[-.09,.09])k.tube([x,.02,-Z],[x,.055,-Z],.01,q[1])}if(n==2)k.box(-X+.05,.026,-2*Z+.05,X-.05,.034,-.05,'#dfe5e0');if(n==3){k.box(-.12,-.005,-2*Z-.03,.12,.015,-2*Z-.012,q[1])}if(n==4){for(let i=1;i<5;i++)k.box(-X+i*2*X/5-.006,.026,-2*Z,-X+i*2*X/5+.006,.03,0,q[1]);k.ring(0,.05,-Z*1.7,.04,.008,'#c3ced2')}return new Float32Array(k.V)}
  function lugarDoBalde(){const b=B3[S.boat],o=LOOSE.list.find(o=>o.k=='balde');return o?[o.x,piso(b,o.z)+.01,o.z,o.a]:[.24,b.fy,b.eye[2]+1.3,0]}
  // chamado pelo LOOSE.reset: o que é grande não escorrega e fica encostado na borda
- function arruma(l){const o=l.find(o=>o.k=='balde'),n=BALDE.nivel(S),b=B3[S.boat];if(!o||!n)return;o.r=[0,.27,.4,.42,.55][n];if(FB().solto){o.a=PI/2;o.r=.2;return}if(n==1&&FB().remo)o.x=.2;if(n>=2){const z=o.z+(!FB().remo?.15:-.12)-(n>2?.35:0);o.fixo=1;o.z=z;o.x=Math.max(0,hbf(b,z)*.86-DIM[n][0]-(n<4?.26:.32));
+ function arruma(l){const o=l.find(o=>o.k=='balde'),n=BALDE.nivel(S),b=B3[S.boat];if(!o||!n)return;o.r=[0,.27,.4,.42,.55][n];const so=FB().solto;if(so&&so.parado){if(n>1){[o.x,o.z]=so.parado;o.fixo=1}return}if(so){o.a=PI/2;o.r=.2;return}if(n==1&&FB().remo)o.x=.2;if(n>=2){const z=o.z+(!FB().remo?.15:-.12)-(n>2?.35:0);o.fixo=1;o.z=z;o.x=Math.max(0,hbf(b,z)*.86-DIM[n][0]-(n<4?.26:.32));
   // no bote a caixa vai de comprido, entre o banco e quem pesca
   if(FB().remo){o.a=PI/2;o.x=.17;o.r=.27}}}
  const malhaItem=n=>caixa(n),peca=()=>{const n=BALDE.nivel(S);return n?'guarda'+n:'balde'};

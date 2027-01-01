@@ -182,9 +182,9 @@ const SONAR=(()=>{
  const GL={0:[7,5,5,5,7],1:[2,6,2,2,7],2:[7,1,7,4,7],5:[7,4,7,1,7],m:[0,0,30,21,21],' ':[0,0,0,0,0]};const letra=(t,x,y,c)=>{for(const k of t){const q=GL[k]||GL[0],w=k=='m'?5:3;for(let j=0;j<5;j++)for(let i=0;i<w;i++)if(q[j]>>(w-1-i)&1)ret(x+i,y+j,1,1,c);x+=w+1}};
 
  // ---------- Telinha no barco ----------
- // num pé, à esquerda da pessoa, virada para ela. A caixa é 3D; a imagem é a mesma do painel, colada nos cantos da tela. Redonda no nível 1, com o rolo de papel em cima no 2, a de sempre no 3, larga do 4 para cima
+ // num pé, à esquerda da pessoa, virada para ela (em quem pesca olhando para a popa, entre ela e o espelho). A caixa é 3D; a imagem é a mesma do painel, colada nos cantos da tela. Redonda no nível 1, com o rolo de papel em cima no 2, a de sempre no 3, larga do 4 para cima
  let mC=null,P0=null,pB=-1;const JEITO=()=>{const n=nivel();return n>3?4:n};
- function lugar(){if(pB==S.boat)return P0;pB=S.boat;const b=B3[S.boat],z=b.eye[2]+1.12,l=Math.min(hbf(b,z)-.1,.92),y=(!FB().remo?b.fy+1.02:.66),g=Math.atan2(l*.75,-(z-b.eye[2])),r=-.32,s=Math.sin(g),c=Math.cos(g),cr=Math.cos(r),sr=Math.sin(r);
+ function lugar(){if(pB==S.boat)return P0;pB=S.boat;const b=B3[S.boat],pr=!FB().vira,z=b.eye[2]+(pr?1.12:-.78),l=Math.min(hbf(b,z)-.1,.92)*(pr?1:-1),y=(!FB().remo?b.fy+1.02:.66),g=Math.atan2(l*.75,-(z-b.eye[2])),r=-.32,s=Math.sin(g),c=Math.cos(g),cr=Math.cos(r),sr=Math.sin(r);
    // eixos da caixa: u para a direita de quem lê, v para cima, n para a pessoa
    const n=[s*cr,-sr,c*cr],u=[-c,0,s],v=[s*sr,cr,c*sr];return P0={o:[-l,y,z],u,v,n,b}}
  const em=(p,a,b,n)=>p.o.map((q,i)=>q+p.u[i]*a+p.v[i]*b+p.n[i]*n);
