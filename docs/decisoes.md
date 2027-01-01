@@ -46,6 +46,17 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Manivela forçada torce a linha antes de gastá-la, e dá para destorcer soltando. Antes ela se gastava calada, e o peixe do estilo trem tomava um terço das brigas assim.
 - Luvas, café, linha reserva e lanterna passam a valer na pesca nova. O sonar da loja não promete mais o nome do peixe, que a pesca nova nunca diz.
 
+## Pesca nova, parte 2
+
+- Peixe que trava: no nível Pescador, quem nunca pescou pegava só 30% (colado) e 38% (peso morto) dos peixes de mais de 1 kg. Nas oito primeiras travas da partida (`S.trv`) o furo abre bem menos, com os mesmos avisos, e a captura foi a 59% e 62%.
+- Focinhada: a espera sem nenhum contato caiu de perto de 47% para perto de 30% dos arremessos. Ela nunca diz que peixe é nem onde ele está.
+- Corrico: virar muda a água por onde a isca passa, e quem guia pesca mais do que quem anda reto (`MUDA` em 0,35; o plano dizia 0,16, que não fazia diferença).
+- Isca viva: peixe que vale mais de 3 vezes o médio do lugar continua raro para ela. Sem isso, um peixe miúdo virava dinheiro fácil na baía.
+- Jig: às cegas a firmeza fica perto de 0,55, em qualquer ritmo. Só quem sente a batida e levanta logo prende bem.
+- Lancha oceânica: fundeado, o mestre só levanta a âncora se o peixe passar do lado do barco ou se faltar linha. O plano mandava manter a popa no peixe a briga toda, mas aí qualquer peixe miúdo ligava o motor.
+- Lancha oceânica: o mestre pede até 3,6 graus por segundo. Com vento forte a onda soma e o barco chega a 5 por instantes.
+- Canoa: com 8 m/s de vento, à deriva, ela enche em cerca de um minuto e meio. É de propósito: ela é barco de água calma.
+
 ## O ritmo da pescaria
 - Com peixe na linha ou na mão, ou numa emergência (água alta no barco, vento acima de 18 m/s, encontro forte em cima), nada novo começa. O que já estava acontecendo segue. O tubarão ladrão continua valendo, porque faz parte da briga.
 - Depois disso há um respiro: 4 s de um peixe, 12 s de uma fuga, 25 s de uma emergência. E só conta quando a pessoa volta a fazer algo.

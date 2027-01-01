@@ -172,3 +172,24 @@ Pedido: "o que tá fraco você melhora". Metas de cada frente:
 - **Cores:** as 300 cores que faltavam comparadas com descrição publicada.
 
 O que o computador não resolve: testar na TV e no iPhone de verdade, medir com placa de vídeo e ouvir os sons.
+
+## Etapa 20: pesca nova, parte 2
+
+Pedido: "Pode fazer tudo isso então que vc apontou eu gostei e o sonar começamos sem mas podemos comprar um depois com upgrades". Plano fechado, com números e fontes: `docs/pesca-parte-2/plano.md`.
+
+O que entra:
+
+1. **Três jeitos novos de pescar.** Corrico (com o barco andando), jig (metal para baixo, embaixo do barco) e isca viva (o peixe miúdo que a pessoa pegou).
+2. **Peixe que trava.** Peso morto e colado no fundo: param e pesam sem ritmo, e puxar nessa hora abre o furo do anzol.
+3. **Espera menos seca.** O peixe cheira a isca antes de decidir, e isso se sente.
+4. **Varas, linhas e líder com jeito próprio,** em três conjuntos prontos para trocar na hora.
+5. **Sonar em seis degraus,** do número que pisca ao que varre em volta. Começa-se sem nenhum.
+6. **Dois barcos.** Canoa caiçara (350 moedas) e lancha oceânica, com varas laterais, cadeira de briga e mestre no leme.
+
+## Etapa 21: O Cerco
+
+Pedido: "aquela Lula entidade do lov craft mas sendo uma Lula gigante", sem ir muito para a fantasia. Roteiro, fontes e cortes: `docs/o-cerco.md`. É o maior acontecimento do jogo, de noite, em mar fundo, com três finais. O corpo está em `colosso3d.js` e a noite em `noite.js`.
+
+## Etapa 22: o mergulho na Fossa das Marianas
+
+Pedido: "criar uma missão no jogo para mergulhar na fossa das marianas, fazer mar realista ecossistema e trazer a talassofobia". Plano, tempos, fontes e o que cada rodada mudou: `docs/fossa-das-marianas.md`. Cada rodada termina com um crítico que não conhece o roteiro; a nota dele e o que ele pediu ficam no plano.

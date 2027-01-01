@@ -1,6 +1,6 @@
 # Estudo: mais tipos de embarcação
 
-Pedido: "Estude mais tipos de embarcações para evoluir". Isto é estudo. Nenhum barco daqui está no jogo ainda.
+Pedido: "Estude mais tipos de embarcações para evoluir". Isto é o estudo. Dele saíram dois barcos que já estão no jogo: a canoa caiçara e a lancha oceânica (`docs/pesca-parte-2/barcos.md`). Os outros continuam como ideia.
 
 Como ler os números: **lido** quer dizer que o documento foi aberto e o número está nele. **Busca** quer dizer que veio do resumo de uma busca e ainda precisa ser conferido. **Ajuste** é escolha nossa para o jogo.
 
