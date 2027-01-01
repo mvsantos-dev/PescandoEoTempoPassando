@@ -46,7 +46,7 @@ const FOSSA=(()=>{
  // Nas cenas de PARA o relógio anda no passo normal, e o z ali é só onde ela começa; nas outras o relógio corre até chegar a z no tempo certo
  const PARA={encontro:1,sifonoforo:1,pergunta:1,pergunta2:1,meio:1,nada:1};
  const tre=s=>s.split(' ').map(x=>{const[cena,z,seg]=x.split(':');return{z:+z,seg:+seg,cena}});
- const PENUMBRA={inteiro:tre('azul:478:31 camada:520:11 encontro:520:20 azul:600:8'),curto:tre('azul:478:11 camada:520:7 encontro:520:20 azul:600:7')};
+ const PENUMBRA={inteiro:tre('azul:480:31 camada:520:11 encontro:520:20 azul:600:8'),curto:tre('azul:480:11 camada:520:7 encontro:520:20 azul:600:7')};
  const ESCURO={inteiro:tre('corre:1172:10 sifonoforo:1172:12 gotas:3445:12 pergunta:3445:9 corre:5372:10 meio:5372:22 corre:7200:9 nada:7200:8 corre:8932:8 pergunta2:8932:14 corre:9399:4'),
   curto:tre('corre:1190:7 gotas:3445:9 pergunta:3445:9 corre:5372:8 meio:5372:22 corre:8932:9 pergunta2:8932:14 corre:9399:2')};
  const SUBIDA={inteiro:tre('corre:0:5 grilo:0:10 vazio:3300:8 luzes:600:18 azul:16:14 tona:0:15'),curto:tre('corre:0:3 grilo:0:10 vazio:3300:5 luzes:600:10 azul:16:6 tona:0:11')};

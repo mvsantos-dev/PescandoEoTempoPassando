@@ -224,7 +224,7 @@
   'tique-para'(){leg('o tique parou')},
   clique(d){mao('w',1);leg('estalos, perto',0,12);
    // chega de longe, passa e fica para trás. O som vem antes do bicho
-   E.bic=E.T+1.6;const n=E.nc++,v=d.cena=='camada'?.3+.06*n:lim(.55+.45*Math.sin(lim(d.tr/17,0,1)*3.14),0,1);toca('clique',v*(1-.5*sua(535,562,d.z)))},
+   E.bic=E.T+1.6;const n=E.nc++,v=d.cena=='camada'?Math.min(.55,.18+.035*n):lim(.55+.45*Math.sin(lim(d.tr/17,0,1)*3.14),0,1);toca('clique',v*(1-.5*sua(535,562,d.z)))},
   faisca(d){if(!d.subindo)mao('w',1)},
   farol(){mao('D');toca('chave')},vigia(){mao('D');toca('chave',.7)},copinho(){mao('D');toca('pesinho',.45)},apaga(){mao('D');toca('chave',1.5)},'luz-volta'(){toca('chave',.8)},limpou(){mao('D');toca('pano')},pote(){mao('D');toca('pote')},
   avisa(){toca('chave',.5)},alavanca(){mao('D');toca('chave',1.6,0,{direto:1})},
