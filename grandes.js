@@ -43,7 +43,7 @@ const GRANDES=(()=>{
  CENA.leme=function*(b,o){const{E,c,e,L}=b,l=o.lado||(rd()<.5?1:-1),k=F.oCasco();solta(b);b.preso=1;c.curva=.6;const alvo=(d,a)=>{const B=onde(),h=F.rumoB(),S=Math.sin(h),C=Math.cos(h),f=k.za-.3-d+(b.modo=='pose'?F.VB.v/(c.k||1.6):0);return[B.x+S*f+C*a,B.z+C*f-S*a,h]};
   let t=0;while(t<22){t+=DT;const[x,z]=alvo(L*.62+2,l*.6),d=Math.hypot(x-E[X],z-E[Z]);c.rumo=Math.atan2(x-E[X],z-E[Z]);c.vel=cl(F.VB.v+d*.5,.8,e.v*1.6);c.y=-(k.s0*.4+b.wn[3]*.9+.25);if(d<L*.3+1)break;yield}
   const n=o.n||3;F.naPose(b,1);b.preso=1;c.k=1.6;c.incl=.2;c.onda=.6;c.p=.08;c.dy=-Math.min(k.s0*.4+b.wn[3]*.55+.1,b.wn[3]*.35+.3+k.s0*.12);
-  for(let i=0;i<n;i++){let g=0;for(t=0;t<rd(1.6,2.8);t+=DT){const[x,z,h]=alvo(L*.35+1.1,l*1.1);c.px=x;c.pz=z;c.h=h-l*.16;c.r=l*.35;b.forca=.12;yield}
+  for(let i=0;i<n;i++){let g=0;const T=rd(1.6,2.8);for(t=0;t<T;t+=DT){const[x,z,h]=alvo(L*.35+1.1,l*1.1);c.px=x;c.pz=z;c.h=h-l*.16;c.r=l*.35;b.forca=.12;yield}
    for(t=0;t<1.15;t+=DT){const[x,z,h]=alvo(L*.375-.12,-l*.35);c.k=3.4;c.px=x;c.pz=z;c.h=h-l*.42;c.r=l*.7;b.forca=.4;b.frq=1.1;if(!g&&t>.42){g=1;o.aoBater&&o.aoBater(b,-l,i)}yield}c.k=1.6;b.frq=0}
   solta(b);const h=F.rumoB()+PI+l*.9;c.rumo=h;c.vel=e.v*1.3;c.y=-L*.35;yield*F.esp(2)};
  // tubarão ou orca que vem buscar o peixe da linha: chega por baixo, abre a boca, sacode e some. aoPegar(b)
