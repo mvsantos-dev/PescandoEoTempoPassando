@@ -29,6 +29,8 @@ canvas{image-rendering:pixelated;display:block}
 #act{position:fixed;left:0;top:0;margin:0;font-size:20px;white-space:nowrap}#act b{display:inline-block;background:var(--k);color:#fff;padding:0 8px;margin-right:4px}
 #tidet{white-space:pre-line;line-height:1.25}
 #side{position:fixed;left:14px;top:194px;display:grid;gap:12px;justify-items:start}#side button{font-size:18px;min-height:44px}#gear{display:flex;align-items:center;gap:8px}
+/* celular deitado: só cabem duas fileiras acima da barra de baixo (numa tela bem baixa, uma). Os botões que sobram vão para o lado */
+@media(max-height:470px){#side{grid-auto-flow:column;grid-template-rows:auto auto}}@media(max-height:365px){#side{grid-template-rows:auto}}
 #hud{position:fixed;left:0;right:0;top:0;padding:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
 #hud>div{padding:6px 12px;line-height:1.2}
 #hud .r{display:flex;gap:8px;align-items:center;justify-content:flex-end}
@@ -55,7 +57,7 @@ canvas{image-rendering:pixelated;display:block}
 #stam{height:8px;background:#0f2a33;margin-top:16px;box-shadow:0 0 0 3px var(--k)}#stam i{display:block;height:100%;background:#ff8fa0;width:100%}
 #fl{display:flex;justify-content:space-between;color:#fff;font-size:18px;text-shadow:1px 1px 0 var(--k),-1px 0 0 var(--k);margin-top:6px}
 #dock{position:fixed;left:0;right:0;bottom:0;padding:10px 12px 12px;display:flex;justify-content:center;gap:8px}
-#dock button{display:flex;align-items:center;gap:8px;position:relative;min-height:52px}
+#dock{pointer-events:none}#dock button{display:flex;align-items:center;gap:8px;position:relative;min-height:52px;pointer-events:auto}#dock button::before{content:'';position:absolute;inset:-4px -7px -10px}
 #dock .n{position:absolute;right:-5px;top:-8px;background:var(--coral);color:#fff;font-size:17px;line-height:1;padding:3px 6px;box-shadow:0 0 0 2px var(--k)}
 #dock canvas{flex:none}
 @media(max-width:760px){#toast{top:176px;padding:0 14px 0 170px}#toast div{font-size:19px}#dock{gap:4px;padding-inline:6px}#dock button{flex:1;flex-direction:column;gap:2px;font-size:17px;padding:6px 2px;line-height:1.1}#hint{bottom:104px;font-size:22px}#power,#fight{bottom:150px}}

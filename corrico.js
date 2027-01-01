@@ -207,7 +207,7 @@ const CORRICO=(()=>{
  function quadro(dt){
   // quem vai pegar a vara já se vira para o peixe no caminho, devagar no começo: a briga pega a vista quase no lugar
   if(indo&&indo.t>.1&&FP.look){const L=FP.look,l=indo.l,a=Math.atan2(l.x,l.z)-FP.st.yaw-L.base-L.ty;L.base+=Math.atan2(Math.sin(a),Math.cos(a))*(1-Math.exp(-dt*3*lim(indo.t/.7,0,1)))}
- if((tb-=dt)<0&&typeof document!='undefined'){tb=.15;if(!ativo)cena=grande();if(!bt){bt=document.createElement('button');bt.id='linhas';bt.hidden=true;bt.onclick=()=>{usa();bt.blur()};const r=document.getElementById('remar');r?r.after(bt):document.getElementById('side').prepend(bt)}/* celular deitado: três botões em coluna não cabem acima da barra de baixo */const de=innerHeight<470?'1/2':'';if(bt.de!==de){bt.de=de;bt.style.gridArea=de}const t=texto();bt.hidden=!t;if(t&&bt.textContent!=t)bt.textContent=t}
+ if((tb-=dt)<0&&typeof document!='undefined'){tb=.15;if(!ativo)cena=grande();if(!bt){bt=document.createElement('button');bt.id='linhas';bt.hidden=true;bt.onclick=()=>{usa();bt.blur()};const r=document.getElementById('remar');r?r.after(bt):document.getElementById('side').prepend(bt)}const t=texto();bt.hidden=!t;if(t&&bt.textContent!=t)bt.textContent=t}
   if(!ativo)return;let m=0;
   for(const l of linhas){if(l.d>0)continue;const X=OFF.x+l.x,Z=OFF.z+l.z,w=FP.agua(l.x,l.z),q=l.p;
    // mar grosso: na crista a isca de cima sai da água, e o rastro some e volta
