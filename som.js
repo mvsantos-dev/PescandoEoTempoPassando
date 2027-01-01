@@ -137,6 +137,9 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
  // <<< trava
  // cada som é uma função do próprio SND
  // >>> sonar: bipe por nível e os sons dos aparelhos. ping() é o de hoje
+ // no feixe largo o bipe é mais grave. agulha: risco no papel, mais comprido no fundo duro (d de 0 a 1). varre: a varredura, com um tom para cada lado. tique: a batida rápida do ao vivo. toque: o relevo cruzou algo alto
+ // Todos baixos, e só tocam com o painel aberto. Os que duram (sondagiro, sondaservo, sondamapa) estão em sonda.js
+ ping:()=>{const l=typeof SONAR!='undefined'&&SONAR.largo;N(l?820:1240,l?.2:.16,'sine',.05,l?765:1160)},agulha:d=>{R('bandpass',5400,3600,.03+.3*Math.min(.5,d),.022,.004,0,1.6);N(2300,.015,'triangle',.005,1900)},varre:l=>N(l<0?1350:l>0?1700:1500,.1,'sine',.011,l<0?2900:l>0?3650:3300,0,.02),tique:()=>N(2700,.014,'triangle',.0055,2300),toque:()=>{N(392,.8,'sine',.026,392,0,.06);N(588,1,'sine',.016,588,.07,.08)},
  // <<< sonar
  // ligação de tom: N(Hz, segundos, forma, volume, Hz no fim, atraso, subida)
  // >>> iscas: jig caindo, isca viva nervosa, a água do viveiro
