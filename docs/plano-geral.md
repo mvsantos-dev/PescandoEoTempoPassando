@@ -193,3 +193,15 @@ Pedido: "aquela Lula entidade do lov craft mas sendo uma Lula gigante", sem ir m
 ## Etapa 22: o mergulho na Fossa das Marianas
 
 Pedido: "criar uma missão no jogo para mergulhar na fossa das marianas, fazer mar realista ecossistema e trazer a talassofobia". Plano, tempos, fontes e o que cada rodada mudou: `docs/fossa-das-marianas.md`. Cada rodada termina com um crítico que não conhece o roteiro; a nota dele e o que ele pediu ficam no plano.
+
+## Etapa 23: revisão geral antes de publicar
+
+Seis pessoas que não participaram da construção passaram o jogo inteiro a limpo: jogador caótico, iniciante, partidas antigas, TV fraca, controles e código. Foram 52 pontos: 45 consertados, 3 repetidos e 4 para depois. Quem conferiu achou mais dois travamentos antigos, também consertados.
+
+Ficou para depois:
+
+- **Peso para abrir.** Os arquivos novos deixaram a primeira abertura mais pesada. A saída é carregar a Fossa, o Cerco e os grandes encontros só quando forem usados.
+- **Varas do corrico.** Cada vara é desenhada em muitas peças. Dá para juntar numa malha só, nas duas imagens.
+- **Mar da imagem leve.** Usa 10 ligações entre vértice e fragmento. Cabe na placa da TV (12), mas não em placa que só tenha 8: nela o jogo cai na vista de lado.
+- **Código sem uso** em quatro arquivos.
+- **Imagem que cai.** Se a placa de vídeo larga a imagem, a pessoa é avisada e precisa recarregar a página.
