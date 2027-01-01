@@ -380,7 +380,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Peixe que trava (`trava` em `JEITO`, `perfis.js`; conta em `Briga.trava`): peso morto e colado, de 700 g para cima, param e pesam sem ritmo; puxar nessa hora abre o furo. Nas oito primeiras vezes (`S.trv`) o furo abre menos, com os mesmos avisos.
 - Focinhada (`MORDIDA.FOCINHO`): o peixe que veio cheira a isca antes de decidir. Não é mordida, `G.st` continua `sink`, e puxar nessa hora espanta. `sem` lista as iscas que não se cheira.
 - Corrico: reto rende no máximo 70% de quem guia, com onda e tudo, e nenhum lendário vem dali. O botão diz "Recolher linhas" com ou sem peixe. Cena grande, viagem, loja, raso e troca de barco recolhem; a âncora só desce com as linhas dentro. Quanto cada lugar rende está em `ONDE` e o geral em `CORRICO.conta.P0`. Entre os que correm atrás da isca, quem vale muito mais que o peixe médio dali ataca menos (`pouco`).
-- Testes: `node testes/corrico.js` (50 s, ou `1/3`, `2/3`, `3/3`; `--tabela` em 1 s) e `node testes/loja.js` (15 s: varas, linhas, suportes de cada barco e peixe arisco). Rode o primeiro sempre que mudar `corrico.js` ou `leme.js` e o segundo sempre que mudar `tralha.js`, `PORTA` ou a ficha.
+- Testes: `node testes/corrico.js` (1 minuto e meio, ou `1/3`, `2/3`, `3/3`; `--tabela` em 1 s) e `node testes/loja.js` (15 s: varas, linhas, suportes de cada barco e peixe arisco). Rode o primeiro sempre que mudar `corrico.js` ou `leme.js` e o segundo sempre que mudar `tralha.js`, `PORTA` ou a ficha.
 - Canteiro é um par de linhas `// >>> nome` e `// <<< nome`: cada pacote do plano só escreve dentro do seu, e a linha comum entre dois deles fica como está. Na junção as marcas saem.
 
 ## Mundo e clima

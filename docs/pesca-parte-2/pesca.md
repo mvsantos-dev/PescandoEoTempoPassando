@@ -118,7 +118,7 @@ O corrico **não** usa `MORDIDA` para a chegada. Lá o peixe nada até a isca a 
 | robalo, peva | 0,5 / 0,9 / 1,8 / 2,7 | 1,8 a 3,5 | baía e mangue, na beira do canal |
 
    A velocidade é a **da isca**, não a do barco: `v ± giro × distância`. Numa curva a linha de dentro vai devagar e afunda, a de fora corre.
-4. Chance no quadrado = `P0 × raiz(parte de quem persegue) × (quanto a velocidade agrada) × peso da linha × lugar`. `P0 = 0,045` [ajuste]. `lugar` = 2,2 na baía, 1,5 no rio, 1,6 no Mediterrâneo, 1 no resto [ajuste]. A raiz existe para um lugar com pouca espécie veloz não ficar mudo.
+4. Chance no quadrado = `P0 × raiz(parte de quem persegue) × (quanto a velocidade agrada) × peso da linha × lugar`. `P0 = 0,045` [ajuste]. `lugar` é a tabela `ONDE` de `corrico.js`, de 0,36 no recife a 3,5 no Mediterrâneo [ajuste, medido em `testes/jeitos.js`]. A raiz existe para um lugar com pouca espécie veloz não ficar mudo.
 5. Perto de um cardume de `RELEVO.cardumes`, até 40 m: vezes 2,2 [ajuste]. É por isso que gaivota, estrutura e sonar valem a pena. O jogo não diz nada.
 6. O barco passando assusta quem mora no raso (`M.susto` no arremesso seguinte, em até 25 m, por 90 s) [ajuste]. Quem acaba de passar de corrico pega menos lançando no mesmo lugar.
 
