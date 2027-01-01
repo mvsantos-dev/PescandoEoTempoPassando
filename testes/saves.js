@@ -57,6 +57,7 @@ const LIXO=[undefined,null,0,-1,99,1.5,'x','2','',[],{},[3,3,3],['2','2',1],[99,
 // ---------- A versão de antes ----------
 if(ANTES){const B=monta(ANTES),e=new Set,NOVOS=new Set(['vg','conj','cj','sn','fnd','viva','viv']);let n=0;
  const casos=[velho({}),velho(TUDO)];for(let r=0;r<6;r++)for(let l=0;l<6;l++)for(const cl of[undefined,0,3])for(let b=0;b<5;b++)casos.push(velho({...TUDO,rod:r,line:l,cl,boat:b,eq:[r%3,l%3,b%3],anz:r%2,son:{a:b%2,c:1},coins:r*1000+l,balde:[{id:peixe.id,q:.4,kg:.1,p:9,h:3,g:.2,u:5}],bait:l%2?'colher':'minhoca',sinais:{cheio:4}}));
- for(const c of casos){const a=fix(cp(c)),b=B.fix(cp(c));n++;for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(NOVOS.has(k))continue;const x=cp(a[k]===undefined?null:a[k]),y=cp(b[k]===undefined?null:b[k]);if(k=='son')delete x.p;if(k=='tt'||k=='saida')continue;if(J(x)!=J(y))e.add(k+': '+J(y).slice(0,60)+' virou '+J(x).slice(0,60))}}
+ for(const c of casos){const a=fix(cp(c)),b=B.fix(cp(c));n++;for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(NOVOS.has(k))continue;let x=cp(a[k]===undefined?null:a[k]);let y=cp(b[k]===undefined?null:b[k]);if(k=='son'&&y.p===undefined)delete x.p;if(k=='boats')[x,y]=[x,y].map(l=>l.filter(b=>b<B.BOATS.length));   // barco que a versão de antes não tinha
+ if(k=='tt'||k=='saida')continue;if(J(x)!=J(y))e.add(k+': '+J(y).slice(0,60)+' virou '+J(x).slice(0,60))}}
  ok('save inteiro de antes sai igual nos campos que já existiam ('+n+' saves)',!e.size,[...e].slice(0,6).join(' | '))}
 console.log(mal?mal+' com erro':'tudo certo');process.exit(mal?1:0);
