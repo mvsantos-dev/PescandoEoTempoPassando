@@ -14,7 +14,7 @@
  const PASSO=1/120,GR=Math.PI/180,LADO=22*GR,ALTO=15*GR,ALAV=1.5,VIRA=.65,LER=3.2,DIA=12;   // LER: segundos da última linha na tela. DIA: horas do mundo até ele descer de novo, depois de salvo (o convite é só de manhã, então é no dia seguinte)
  const COPO='Amarrar o copinho';
  let d=null,gu=null,op={},resta=0,ui=null,esc=1,fim=0,pis=0,mexeu=0,ult='',mesa='',rolo=-1,copo=-1,dedo=false,pago=0,foto=null,nivel=0;
- const MEIO=.42,fontes=new Set(),olhar={y:0,p:0,pes:0,tx:0,ty:0,ve:0},mando={agir:0,a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0},seta={x:0,y:0};let sub=0,puxa=false,ry=0,rp=0,arr=null,lugar='',parada=false,mi=0,mi0=null,lg=null;
+ const MEIO=.42,fontes=new Set(),olhar={y:0,p:0,pes:0,tx:0,ty:0,ve:0},mando={agir:0,a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0},seta={x:0,y:0};let sub=0,puxa=false,ry=0,rp=0,arr=null,lugar='',tampo='',parada=false,mi=0,mi0=null,lg=null;
  document.head.append(el('style','',`body.fossa #dock,body.fossa #hud,body.fossa #side,body.fossa #hint,body.fossa #act,body.fossa #depth,body.fossa #toast{display:none!important}
 #fos{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;color:#bfe9d8;font-size:24px;line-height:1.2;cursor:crosshair}#fos.quieto{cursor:none}
 #fos p{position:absolute;left:50%;top:9vh;transform:translateX(-50%);width:max-content;max-width:min(30em,calc(100% - 28px));margin:0;padding:.3em .7em;font-size:clamp(23px,min(4.3vh,5.6vw),52px);background:rgba(3,12,12,.82);box-shadow:0 0 0 3px #17323a;min-height:1.8em}#fos p.sem{top:auto;bottom:var(--pb,16px);font-size:19px;color:#ffd48a}
@@ -96,7 +96,7 @@
   // a missão é só em primeira pessoa: da vista de lado, a câmera troca e volta no fim
   FOSSA.vista=S.view;if(!S.view){S.view=1;resize();$('#fv').hidden=false;$('#cv').hidden=true}// quem troca a tela no jogo é ui(), que não roda aqui embaixo
   d=FOSSA.novo(o.semente===undefined?(Math.random()*1e9|0):o.semente,o);if(o.farol!==undefined)d.farol=+o.farol?1:0;if(o.vigia)d.vigia=o.vigia;
-  solta();cl=null;Object.assign(mando,{a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0});delete mando.copo;Object.assign(olhar,{y:0,p:0,pes:0,tx:0,ty:0,ve:0});mi=0;mi0=lg=null;parada=false;resta=0;esc=1;fim=pago=nivel=0;foto=null;falta=-1;olhar.pes=pis=d.vigia=='pes'?1:0;ult=mesa=lugar='';copo=-1;mexeu=0;ry=rp=0;dedo=!!(G.touch||G.cel);
+  solta();cl=null;Object.assign(mando,{a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0});delete mando.copo;Object.assign(olhar,{y:0,p:0,pes:0,tx:0,ty:0,ve:0});mi=0;mi0=lg=null;parada=false;resta=0;esc=1;fim=pago=nivel=0;foto=null;falta=-1;olhar.pes=pis=d.vigia=='pes'?1:0;ult=mesa=lugar=tampo='';copo=-1;mexeu=0;ry=rp=0;dedo=!!(G.touch||G.cel);
   FOSSA.on=1;G.modal='fossa';document.body.classList.add('fossa');$('#hud').hidden=true;SND.canta(0,true);SND.hidro=1/.68;monta();if(o.limpo)ui.hidden=true;document.activeElement&&document.activeElement.blur();return true};
  FOSSA.sobe=(motivo='sai')=>{if(!FOSSA.on)return;FOSSA.pausa(false);const e=d,lado=!gu.view;if(motivo!='sai'){confere(e);paga(e);horas(1e9)}
   if(FOSSA.A)FOSSA.A.desliga();if(FOSSA.V)joga(motivo=='placa'||!FP.ok);
@@ -168,7 +168,7 @@ function desenha(){const V=FOSSA.V,{W,H,r,e:am,fora}=folha(),x=$('#fv').getConte
  // sem janela e sem nome de tecla nas falas: letra por letra, e a tira some no fim
  // os botões nunca tapam o painel nem o bilhete à esquerda dele (bx e BW em fossa3d.js): se não cabem ao lado, sobem
  // --mb: onde fica o tampo da mesa do convés, que com a tela em pé está mais alto
- function ajeita(){const r=FOSSA.V&&FOSSA.V.ret;if(!r)return;const k=innerWidth/r[4],j=[innerWidth,innerHeight,ui.q.ag.offsetHeight,...r].join();if(j==lugar)return;lugar=j;const e=r[0]*k,di=innerWidth-(r[0]+r[2])*k,ac=innerHeight-r[1]*k+12,cabe=di>=150,b=cabe?16:ac,v=(n,x)=>ui.style.setProperty(n,Math.round(x)+'px');v('--agw',cabe?Math.min(230,di-26):210);v('--mb',innerHeight*(.5-.252/Math.max(.6,.66*innerHeight/innerWidth)));v('--agb',b);v('--pb',ac);v('--le',e<124?ac:r[4]>r[2]+136?Math.min(ac+6*k,innerHeight-236):16);v('--cob',Math.max(b+(ui.q.ag.offsetHeight||76)+14,di>=300?0:ac))}
+ function ajeita(){const r=FOSSA.V&&FOSSA.V.ret,mb=Math.round(innerHeight*(.5-.252/Math.max(.6,.66*innerHeight/innerWidth)))+'px';if(mb!=tampo)ui.style.setProperty('--mb',tampo=mb);if(!r)return;const k=innerWidth/r[4],j=[innerWidth,innerHeight,ui.q.ag.offsetHeight,...r].join();if(j==lugar)return;lugar=j;const e=r[0]*k,di=innerWidth-(r[0]+r[2])*k,ac=innerHeight-r[1]*k+12,cabe=di>=150,b=cabe?16:ac,v=(n,x)=>ui.style.setProperty(n,Math.round(x)+'px');v('--agw',cabe?Math.min(230,di-26):210);v('--agb',b);v('--pb',ac);v('--le',e<124?ac:r[4]>r[2]+136?Math.min(ac+6*k,innerHeight-236):16);v('--cob',Math.max(b+(ui.q.ag.offsetHeight||76)+14,di>=300?0:ac))}
  // quão alto a fita toca no segundo s: gemido, hélice, ronco, estalo e motorzinho, nas horas que fossa-som.js dá
  const daFita=(s,x)=>{const q=FOSSA.A&&FOSSA.A.FITA?FOSSA.A.FITA(x):null;let v=.1;if(q)for(const[k,n,f]of[['baleia',2.6,.62],['helice',1.5,.5],['terra',1.9,.72],['estalo',.9,1],['motor',q.fim-q.motor,.58]]){const a=(s-q[k])/n;if(a>0&&a<1)v=Math.max(v,k=='estalo'?1-a*.8:f*(k=='motor'?.3+.7*a:Math.sin(Math.PI*a)))}return s>(q?q.fim:0)?0:v};
  const mostra=(e,on)=>{if(e.hidden==on)e.hidden=!on};

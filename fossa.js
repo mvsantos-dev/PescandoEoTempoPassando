@@ -42,8 +42,8 @@ const FOSSA=(()=>{
  // ---------- Fases ----------
  // seg é a duração de quem não espera. Calmo é a lista inteira, com menos peso
  const lis=s=>s.split(' ').map(x=>{const[id,seg]=x.split(':');return{id,seg:+seg}});
- const FASES={inteiro:lis('navio:28 gancho:23 boia:9 queda1:42 agua:20 queda2:47 penumbra:48 escuro:155 estalo:37 freia:27 beirada:47 parede:37 cade:44 grilo:50 fica:42 peso:12 subida:73 conves:41'),
-  curto:lis('navio:27 gancho:17 boia:8 queda1:41 agua:17 queda2:45 penumbra:42 escuro:127 estalo:36 freia:21 beirada:40 parede:32 cade:39 grilo:44 fica:41 peso:12 subida:54 conves:30')};FASES.calmo=FASES.inteiro.map(f=>({...f}));
+ const FASES={inteiro:lis('navio:28 gancho:23 boia:9 queda1:42 agua:20 queda2:47 penumbra:48 escuro:155 estalo:37 freia:27 beirada:45 parede:40 cade:45 grilo:50 fica:42 peso:12 subida:73 conves:41'),
+  curto:lis('navio:27 gancho:17 boia:8 queda1:41 agua:17 queda2:45 penumbra:42 escuro:127 estalo:36 freia:21 beirada:40 parede:33 cade:40 grilo:44 fica:41 peso:12 subida:54 conves:30')};FASES.calmo=FASES.inteiro.map(f=>({...f}));
  // Trechos dentro de uma fase. z: a fundura em que o trecho acaba. seg: quanto dura. cena: o que há nele.
  // Nas cenas de PARA o relógio anda no passo normal, e o z ali é só onde ela começa; nas outras o relógio corre até chegar a z no tempo certo
  const PARA={encontro:1,gotas:1,sifonoforo:1,pergunta:1,pergunta2:1,meio:1,clarao:1,tubarao:1,fantasma:1,vibora:1,magna:1,dumbo:1,galinha:1,peixe:1};
