@@ -170,7 +170,7 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
  // bicho grande visto com calma. Sem aviso na tela: as moedas entram e a aba Caminhos conta
  const bandos={};function viu(b,d){if(!ha()||doBando(bandos,b.id,G.t))return;const c=avista(S,b.id,b.L||4,d,CENAS.quieto,NAV.vel>.35,S.env,agora());if(c){ultima=(SP[b.id]||{n:nomeG(b.id)}).n+(d<respeito(b.L||4)?', perto demais':', de longe e com calma')+': '+fmt(c)+' moedas.';SND.coin();save()}}
  const nomeG=id=>(VIDA.GIG.find(g=>g.id==id)||{n:'Bicho grande'}).n;
- function cena(id,tam){if(CENAS.quieto<.3||!ha())return;const c=presencia(S,id,tam,S.env,agora());if(c){ultima='Acontecimento no mar: '+fmt(c)+' moedas.';SND.coin();save()}}
+ function cena(id,tam){if(CENAS.quieto<.3||!ha())return;const c=presencia(S,id,tam,S.env,agora());if(c){ultima='Acontecimento no mar: '+fmt(c)+' moedas.';if(typeof COLOSSO=='undefined'||!COLOSSO.o)SND.coin();/* o cerco paga calado */save()}}
  const ajuda=(v,e=S.env)=>recebe(S,apoio(v,e),'x');
  // andar a motor por conta própria gasta igual: a conta corre devagar e nunca para o barco
  let gota=0;function motor(){const a=typeof NAV!='undefined'&&NAV.andou;if(!num(a))return;const d=a-roda;roda=a;if(!(d>0)||!S.boat||G.prova)return;gota+=d/BAIA.ESCALA/1000*LKM[S.boat]*MOEDA;const c=Math.floor(gota);if(c<1)return;gota-=c;const p=Math.min(c,S.coins);S.coins-=p;deve(S,S.boat,c-p)}
