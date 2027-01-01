@@ -53,7 +53,7 @@ const COLOSSO=(()=>{
 
  // ---------- A roda: os braços de pé em volta do barco ----------
  // lugares de costume: oito, a volta toda (VOLTA, colosso3d.js)
- const nasceR=(o,k,q)=>{const m=M_();o.R[k].f=1;o.tr=o.T;o.n.ponta(k,{raio:m.roda.abre,alto:m.roda.alto,dobra:.12,...q});const p=naRoda(o,k);FP.EFE.mexe=[p[0],p[1],1.6,.5];return p};
+ const nasceR=(o,k,q)=>{const m=M_();o.R[k].f=1;o.ult=k;o.tr=o.T;o.n.ponta(k,{raio:m.roda.abre,alto:m.roda.alto,dobra:.12,...q});const p=naRoda(o,k);FP.EFE.mexe=[p[0],p[1],1.6,.5];return p};
  const naRoda=(o,k)=>{const a=FP.st.yaw+o.R[k].az,m=M_(),z=lugar(0,m.meio),r=m.roda.abre*m.roda.volta[k][1];return[z[0]+Math.sin(a)*r,z[1]+Math.cos(a)*r]};
  const fora=(o,k)=>Math.abs(vira(FP.st.yaw+o.R[k].az-olhar()));
  // onde está a boca, no mundo (a partir do barco)
@@ -218,6 +218,8 @@ const COLOSSO=(()=>{
   {const r=T>30;if(o.re_!=r)document.body.classList.toggle('recua',o.re_=r)}// placar e botões somem para a noite caber na tela, e só voltam quando tudo acabou
   if(o.peso){o.pe_=Math.min(1,o.pe_+dt/4.6);BI.peso(o.pe_*.9)}else o.pe_=0;if(o.gira)BI.volta(.75*sv(140,143,T)*(1-sv(164,169,T)));
   FP.EFE.bio=(sky.night||0)*.035*(T>112&&T<169?1:0);
+  // quem ajuda, na traineira e no navio, também vê: recua, agacha e olha para cima, e se levanta quando acaba
+  if(!o.bl){const m=M_(),q=T>113.6&&T<172?1:T>182.3&&T<217?2:0;let p;if(q==2)p=T<190?[Math.sin(o.va-FP.st.yaw)*m.vulto.dist,m.vulto.alto,Math.cos(o.va-FP.st.yaw)*m.vulto.dist]:[o.ex||0,m.encosta.olho+1.5,o.ez||0];else if(q){const l=o.R||[],r=l[T<141?o.ult||0:(T/3.4|0)*3%8],a=r?r.az:o.l*PI/2;p=[Math.sin(a)*m.roda.fecha,m.parede.alto,m.meio+Math.cos(a)*m.roda.fecha]}BORDO.assusta(q,p)}
   if(o.cardume){const q=o.cardume;q.x=OFF.x;q.z=OFF.z;q.p=T<120?mi(60,9,sv(60.5,62.8,T)):q.p+dt*20;if(q.p>300)o.cardume=null}
   if(o.ca)nada_(o,dt,T);
   // a deriva não leva a pedra para longe; o remo, sim
@@ -254,11 +256,11 @@ const COLOSSO=(()=>{
   if(o.dis>-3)o.dis-=dt;const a=o.dis>0?o.dp||t:null;if(a)o.n.olha([a[0]+OFF.x,a[1],a[2]+OFF.z],{atraso:.35});else o.n.olha('voce',{atraso:.5})}
 
  // a pessoa ligou "Bichos grandes: longe" no meio da cena: tudo que estiver perto afunda já, e daqui em diante ela corre de longe
- function longe_(o){o.bl=1;for(const n of[o.n,o.r])if(vivo(n)&&n.modo!='pedra'){for(const b of n.maos)b.escorrega({t:1.5});for(let k=0;k<8;k++){if(n.R[k])n.R[k].des=2;n.ponta(k,null)}n.funil({teia:-.6,t:2});n.boca(null);if(!n.some)n.desce({vel:3})}if(vivo(o.d)){o.d.aponta(null);o.d.desce({t:2})}o.tomba=0;o.ol=0;o.cardume=o.pe=null;if(vivo(o.ca)){o.ca.faz('nada',{vel:1.6,fundo:12});o.ro=9}}
+ function longe_(o){o.bl=1;BORDO.assusta(0);for(const n of[o.n,o.r])if(vivo(n)&&n.modo!='pedra'){for(const b of n.maos)b.escorrega({t:1.5});for(let k=0;k<8;k++){if(n.R[k])n.R[k].des=2;n.ponta(k,null)}n.funil({teia:-.6,t:2});n.boca(null);if(!n.some)n.desce({vel:3})}if(vivo(o.d)){o.d.aponta(null);o.d.desce({t:2})}o.tomba=0;o.ol=0;o.cardume=o.pe=null;if(vivo(o.ca)){o.ca.faz('nada',{vel:1.6,fundo:12});o.ro=9}}
 
  // tudo que foi ligado se desliga aqui: a cena acabou, a pessoa viajou, trocou de barco, voltou ao porto
  function fim(o){o.vai=0;const fica=fpOn()&&S.boat==o.bt&&S===o.s;if(o.T>212&&!o.final)o.final=o.deu?'comeu':o.brigou?'apertou':'olhou';if(o.T>212)conta(o);FLOATS.t=Math.max(FLOATS.t,45);/* nenhum baú boiando logo depois */if(o.qd&&o.qd.vivo)fica?o.qd.corta():o.qd.tira();
-  for(const n of[o.n,o.r])if(n)n.tira();if(o.d)o.d.tira();for(const b of o.b||[])b.tira&&b.tira();COLOSSO3D.quieto(0,.01);FP.apaga();document.body.classList.remove('recua');SND.cala=0;FP.EFE.bio=0;K.fora.k=0;K.fora.m=0;
+  for(const n of[o.n,o.r])if(n)n.tira();if(o.d)o.d.tira();for(const b of o.b||[])b.tira&&b.tira();COLOSSO3D.quieto(0,.01);FP.apaga();BORDO.assusta(0);document.body.classList.remove('recua');SND.cala=0;FP.EFE.bio=0;K.fora.k=0;K.fora.m=0;
   if(CLIMA.forca.V===o.vx){if(o.v0===undefined)delete CLIMA.forca.V;else CLIMA.forca.V=o.v0}if(o.l_&&G.lento===o.l_)G.lento=o.l0;
   if(o.s===S&&o.ferro&&FB().remo&&!NAV.anc)NAV.ancora();o.cardume=o.pe=null;if(cur==o)cur=null;if(beira&&!fica){PESCA.Q.x=PESCA.Q.z=0;beira=0}hist={final:o.final,brigou:o.brigou,deu:o.deu,T:o.T}}
 
