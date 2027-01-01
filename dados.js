@@ -161,7 +161,7 @@ const GEAR={
  viveiro:{n:'Viveiro de isca viva',cost:380,off:1,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
  // <<< iscas
  // >>> corrico
- corrico:{n:'Iscas de corrico',cost:900,ic:'lula',txt:'Para pescar com o barco andando e as linhas atrás. Precisa de barco a motor.'}
+ corrico:{n:'Iscas de corrico',cost:900,ic:'lula',txt:'Para pescar com o barco andando e as linhas atrás. Precisa de barco a motor e só vale na primeira pessoa, com a pesca nova.'}
  // <<< corrico
 };
 const CONS={
