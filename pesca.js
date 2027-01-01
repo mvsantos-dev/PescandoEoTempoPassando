@@ -81,7 +81,7 @@ const PESCA=(()=>{
  // [no nariz, nas costas]. vive: segundos na água; anda: velocidade que ela aguenta, em m/s; custa: segundos para morrer 1 m/s acima disso. Tudo ajuste do jogo
  const VIV={vive:[480,300],anda:[1.8,.5],custa:[20,30],raio:1.25};
  // passa por perto alguém que comeria esta isca: gosta de peixe e pesa dez vezes mais
- function cacador(){const m=S.viva.kg*MORDIDA.VIVA.vezes,q=quem(I.x,I.z,I.dp).filter(([p])=>p.kg[1]>=m&&MORDIDA.gosta(p.id,S.env,'viva')>=MORDIDA.VIVA.gosto);if(q.length)for(let i=0;i<12;i++){const sp=ESPECIES.escolhe(q),kg=sp?kgDe(sp):0;if(kg>=m)return{sp:sp.id,kg,env:S.env,fuga:null}}return null}
+ function cacador(){const m=S.viva.kg*MORDIDA.VIVA.vezes,q=quem(I.x,I.z,I.dp).filter(([p])=>p.kg[1]>=m&&MORDIDA.gosta(p.id,S.env,'viva')>=MORDIDA.VIVA.gosto);if(q.length)for(let i=0;i<12;i++){const sp=ESPECIES.escolhe(q),kg=sp?kgDe(sp):0;if(kg>=m)return Math.random()<MORDIDA.raro(sp.v*RMUL[sp.r]*1.14,ECON.ref(S.env))?{sp:sp.id,kg,env:S.env,fuga:null}:null}return null}
  // arremesso forte machuca, e às vezes ela se solta no ar. A vara de fibra de vidro perdoa (TRALHA.jeito().viva)
  function lancada(f,j){const p=clamp((1-j.viva)/.15,0,1);Object.assign(I,{vz:0,nf:rnd(1),tr:0,tb:-9,ng:rnd(6.28),nl:Math.random()<.5?-1:1,ox:0,oz:0,nv:0,vr:0});if((G.pw||0)<=.6||!p)return;f.v=Math.max(0,f.v-.4*p);
   if(Math.random()<.15*p){I.vz=1;M.perde();const g=rnd(6.28);SIN.anel(I.x+OFF.x,I.z+OFF.z,.35,1,.5);SIN.poe(SIN.SOMBRA,I.x+OFF.x,I.z+OFF.z,{r:compr(f.kg)*.9,along:.5,giro:Math.PI/2-g,vx:Math.sin(g)*1.4,vz:Math.cos(g)*1.4,d:1.3,a:.7})}}

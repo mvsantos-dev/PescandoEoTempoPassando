@@ -46,11 +46,11 @@ const MORDIDA=(()=>{
  // f: força (N), bem abaixo da batida da corvina (1,5 a 3); t: duração (s); fome: quanto fica mais curioso; vai: chance de desistir. sem: o jig tem a queda e a isca viva tem o nervoso
  const FOCINHO={d:1.5,k:.5,n:2,gap:1.5,f:[.3,.9],t:[.06,.1],fome:.1,vai:.06,sem:{jig:1,viva:1}};
  // Isca viva, ajuste do jogo. vezes: o caçador pesa no mínimo isto em relação a ela; gosto: e gosta de sardinha no mínimo isto; d: a quantos metros dele ela fica nervosa; nota: o quanto ela nadando vale como movimento;
- // chama: de quem passa por perto (visita, pesca.js), quantos vêm por causa dela. vem, pega e chega: quanto ele demora mais para reparar, para decidir e para encostar (bicho vivo foge dele, e ele estuda). Cansada, a isca chama menos. engole: segundos do miúdo e do grande (gr, em kg); fundo: segundos depois disso até engolir fundo; larga: e até desistir
- const VIVA={vezes:10,gosto:.5,d:4,nota:.85,vem:.6,pega:.4,chega:.4,chama:.6,engole:[1.5,4],gr:30,fundo:4,larga:7,cedo:.3,perde:.35};
+ // chama: de quem passa por perto (visita, pesca.js), quantos vêm por causa dela. caro: mas peixe que vale mais que isto em relação ao peixe médio dali continua raro também para ela, na mesma proporção (nasce.raro); sem isto um xaréu de alto preço vinha atrás de cada peixinho da baía, e a isca viva rendia o dobro de qualquer outra. vem, pega e chega: quanto ele demora mais para reparar, para decidir e para encostar (bicho vivo foge dele, e ele estuda). Cansada, a isca chama menos. engole: segundos do miúdo e do grande (gr, em kg); fundo: segundos depois disso até engolir fundo; larga: e até desistir
+ const VIVA={vezes:10,gosto:.5,d:4,nota:.85,vem:.6,pega:.4,chega:.4,chama:.6,caro:3,engole:[1.5,4],gr:30,fundo:4,larga:7,cedo:.3,perde:.35};
  // Jig, ajuste do jogo. alto: metros de água, para cima e para baixo do peixe, em que ele repara no metal; pe: a que distância (m) do pé da linha ainda vale; vem: chance por segundo de reparar; anda: m/s com que chega; pega: chance por segundo de atacar, de perto;
- // cai: das batidas, quantas vêm na queda; bom e meio: segundos depois da batida em que levantar prende bem, e prende mais ou menos; fecha: quando ele cospe; igual: toques no mesmo compasso até cansar; raso: com menos água (m) que isto rende bem menos
- const JIG={alto:2.5,pe:4,vem:.05,anda:1.1,pega:.18,cai:.7,bom:.9,meio:2,fecha:[2.2,3],igual:12,raso:4};
+ // cai: das batidas, quantas vêm na queda; bom e meio: segundos depois da batida em que levantar prende bem, e prende mais ou menos; fecha: quando ele cospe; solto: quanto o compasso alarga para quem varia o intervalo; igual: toques no mesmo compasso até cansar; raso: com menos água (m) que isto rende bem menos
+ const JIG={alto:2.5,pe:4,vem:.05,anda:1.1,pega:.18,cai:.7,bom:.9,meio:2,fecha:[2.2,3],igual:12,solto:1.35,raso:4};
  const COME={viva:0,minhoca:1,massa:1,camarao:1.1,sardinha:.9,lula:.8,lume:.3,ouro:0,colher:0,jig:0};               // o quanto o siri gosta; colher é de metal, ninguém come
 
  // jig. yj: a altura em que o peixe anda, de 0 (em cima) a 1 (pesca.js); sem ela vale a de costume da espécie
@@ -130,14 +130,14 @@ const MORDIDA=(()=>{
     galho=.075*N.chao*sv(.04,.2,mh)*(.1+.8*l.mangue+.6*l.pedra)+.8*(q.enrosca||0),onda=.05*sv(.03,.5,q.onda),u=rnd();
     if(u<siri*dt)comeca('siri');else if(u<(siri+galho)*dt)comeca('galho');else if(u<(siri+galho+onda)*dt)comeca('onda')}}
   // ---------- Jig ----------
-  // J: t segundos desde a última levantada, m e h o intervalo e a altura de costume, n quantas, ig quantas iguais, cai e sub quanto o metal já caiu e subiu agora, y de que altura se trabalha
-  const novoJ=()=>{arma=null;Object.assign(J,{t:9,iv:0,m:0,h:0,n:0,ig:0,cai:0,sub:0,up:0,y:0})};novoJ();
+  // J: t segundos desde a última levantada, m e h o intervalo e a altura de costume, s o quanto o intervalo varia (fração de m), n quantas, ig quantas iguais, cai e sub quanto o metal já caiu e subiu agora, y de que altura se trabalha
+  const novoJ=()=>{arma=null;Object.assign(J,{t:9,iv:0,m:0,h:0,s:.15,n:0,ig:0,cai:0,sub:0,up:0,y:0})};novoJ();
   // o balanço do barco sobe devagar (até uns 0,3 m/s) e não conta como levantada
   function lev(h,q){const v=q.vy;J.t+=h;if(v>(J.up?.1:.35)){if(!J.up){J.up=1;J.sub=0;J.iv=J.t;J.t=0;if(Math.abs(q.prof-J.y)>1){J.y=q.prof;J.ig=0}}J.sub+=v*h;J.cai=0}
-   else{if(J.up){J.up=0;if(J.sub>.12&&J.iv<8){const d=Math.abs(J.iv-J.m)/(J.m||1),a=Math.abs(J.sub-J.h)/(J.h||1);J.ig=J.n>1&&d<.1&&a<.1?J.ig+1:Math.max(0,J.ig-4);const k=J.n?.35:1;J.m+=(J.iv-J.m)*k;J.h+=(J.sub-J.h)*k;J.n++}}if(v<-.1)J.cai-=v*h}
+   else{if(J.up){J.up=0;if(J.sub>.12&&J.iv<8){const d=Math.abs(J.iv-J.m)/(J.m||1),a=Math.abs(J.sub-J.h)/(J.h||1);J.ig=J.n>1&&d<.1&&a<.1?J.ig+1:Math.max(0,J.ig-4);const k=J.n?.35:1;if(J.n)J.s+=(Math.min(.6,d)-J.s)*.3;J.m+=(J.iv-J.m)*k;J.h+=(J.sub-J.h)*k;J.n++}}if(v<-.1)J.cai-=v*h}
    if(J.t>Math.max(J.m,.6)+1)J.ig=0}
-  // levantou no compasso de sempre? De 0 a 1. Quem sente a batida levanta fora dele
-  const compasso=()=>J.n<3?0:sv(.24,.1,Math.abs(J.t-J.m)/J.m);
+  // levantou no compasso de sempre? De 0 a 1. Quem sente a batida levanta fora dele. Mão que varia muito tem compasso mais largo: sem isto, bastava subir e descer fora de ritmo, às cegas, para prender como quem sente
+  const compasso=()=>{if(J.n<3)return 0;const k=lim(JIG.solto*J.s,.1,.35);return sv(2.3*k,k,Math.abs(J.t-J.m)/J.m)};
   // o metal à altura do peixe e quase embaixo do barco
   function menteJ(dt,q){pressao*=1-dt/100;calma-=dt;animo+=-animo*dt/25+(rnd()+rnd()-1)*Math.sqrt(dt)*.5;const clima=Math.exp(.4*animo),raso=sv(.5,2*JIG.raso,q.fundo)*.5+.5*sv(.5,JIG.raso*1.05,q.fundo),vivo=.06+.94*Math.max(N.toques,.8*sv(.5,1.3,-my)),ted=J.ig>=JIG.igual?.5:1;let quem=null,perto=0;
    for(const f of P){const e=f.e,gi=e.isca.jig||0,dy=Math.abs(q.prof-altura(f)*q.fundo),ve=gi>.05&&(f.ja&&f.yj==null||dy<JIG.alto&&q.pe<JIG.pe);f.seg=false;f.fora=gi>.05&&!ve;
@@ -292,6 +292,8 @@ const MORDIDA=(()=>{
   const perde=()=>{isca=0;nv=0};
   return{caiu,povoa,passo,fisga,susto,larga,perde,get isca(){return isca},get notas(){return N},get peixes(){return P},get certa(){return cena&&cena.f?(cena.f.e.boca[0]+cena.f.e.boca[1])/2:0}}}
  nasce.ESP=ESP;nasce.FOCINHO=FOCINHO;nasce.VIVA=VIVA;nasce.JIG=JIG;nasce.METAL=METAL;nasce.altura=altura;
+ // v: o preço de tabela do peixe que a isca viva chamou; ref: o do peixe médio do lugar. A chance de ele vir mesmo
+ nasce.raro=(v,ref)=>v>0&&ref>0?Math.min(1,VIVA.caro*ref/v):1;
  // o quanto a espécie gosta de uma isca, de 0 a 1
  nasce.gosta=(id,env,b)=>{const e=perfil(id,env);return e&&e.isca[b]||0};return nasce})();
 if(typeof module!='undefined')module.exports=MORDIDA;
