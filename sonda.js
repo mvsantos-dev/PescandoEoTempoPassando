@@ -27,7 +27,7 @@ const SONDA=(()=>{
  const u32=h=>{const n=parseInt(h.slice(1),16);return(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0},lista=l=>Uint32Array.from(l.map(u32));
  // cada uma em duas versões: a de costume e a de contraste alto
  const PAPEL=[['#e9dfc4','#cfc3a4','#a89a7c','#7a6d56','#574c3c','#3a3228','#241e18','#15110d'],['#ffffff','#d2d2d2','#9c9c9c','#6a6a6a','#404040','#202020','#000000','#000000']];
- const AMBAR=[['#10181c','#7a3a12','#e0701c','#ffb648'],['#000000','#8a6a00','#ffd000','#ffffff']],DOURO=[['#0a0603','#2c1a0a','#54330f','#80501a','#ab7328','#d29a3e','#eec468','#fff0b0'],['#000000','#1c1c1c','#3c3c3c','#646464','#929292','#c0c0c0','#ffffff','#ffe600']];
+ const AMBAR=[['#10181c','#a04c18','#e8781e','#ffc05a'],['#000000','#8a6a00','#ffd000','#ffffff']],DOURO=[['#0a0603','#2c1a0a','#54330f','#80501a','#ab7328','#d29a3e','#eec468','#fff0b0'],['#000000','#1c1c1c','#3c3c3c','#646464','#929292','#c0c0c0','#ffffff','#ffe600']];
  const VIVO=[['#0a0d14','#2b3350','#24304a','#8a4a20','#e88b34','#ffcf6a','#7a4a22','#d98a3a','#ffe9a8','#3a2616','#4a6a8a','#cfe8ff','#ffffff'],['#000000','#303030','#444444','#7a7a7a','#d0d0d0','#ffffff','#5a5a5a','#b0b0b0','#ffffff','#2c2c2c','#8a7c00','#ffe600','#ffe600']];
  const TERRA_=[['#142c5c','#186e84','#46a860','#e8c448','#e25430'],['#101040','#2040c0','#20a0c0','#f0f040','#ffffff']],CEU=['#07111a','#000000'];
  const AMB=AMBAR.map(lista),DOU=DOURO.map(lista),VIV=VIVO.map(lista),CEU_=CEU.map(u32);
@@ -79,10 +79,10 @@ const SONDA=(()=>{
  function vivo(q,out,c=0,rnd=Math.random){const K=VIV[c],sx=W/q.alc,sy=H/q.J,Y=p=>(p-q.y0)*sy;out.set(FV[c]);for(let i=0;i<40;i++){const a=rnd()*1.5,r=Math.sqrt(rnd())*W,x=Math.cos(a)*r|0,y=Math.sin(a)*r|0;if(x<W&&y<H)out[y*W+x]=K[1]}
   const n=q.chao.length/2,w=W/n;for(let i=0;i<n;i++){const y=Y(q.chao[i*2]);if(y>=H)continue;const a=q.chao[i*2+1]>.3,x=i*w|0,l=((i+1)*w|0)-x;caixa(out,x,y,l,2,K[a?8:7]);caixa(out,x,y+2,l,4,K[a?4:6]);if(rnd()<.3)caixa(out,x,y+7,2,1,K[9])}
   for(const[u,p,f]of q.pontos||[]){const y=Y(p);if(y>=0&&y<H)caixa(out,u*sx,y,f>.6?2:1,1,K[f>.6?5:4])}
-  // o corpo encurta quando o peixe vira de frente, e a cauda balança atrás
-  for(const[u,p,L,d,f,t]of q.peixes){const y=Y(p),x=u*sx,h=lim(L*sx*.5*(.35+.65*Math.abs(d)),1.5,15),a=d<0?-1:1,k=L*sx>9?1:0;if(y<-2||y>H+1)continue;const g=f>.45;caixa(out,x-h,y-k,h*2,2+k,K[g?5:4]);if(h>1.6){caixa(out,x-h+1,y-1-k,h*2-2,1,K[g?4:3]);caixa(out,x-h+1,y+2,h*2-2,1,K[g?4:3])}const b=Math.sin(q.t*7*(1+.6/Math.max(.3,L))+t);caixa(out,a>0?x-h-2:x+h,y+(b>.3?1:b<-.3?-1:0),2,1+k,K[3])}
+  // o corpo encurta quando o peixe vira de frente, e a cauda balança atrás. O eco espalha: a mancha é maior que o bicho, e assim se lê do sofá (ajuste do jogo)
+  for(const[u,p,L,d,f,t]of q.peixes){const y=Y(p),x=u*sx,h=lim((L*.85+.12)*sx*(.35+.65*Math.abs(d)),2,18),a=d<0?-1:1,k=L*sx>5?1:0;if(y<-2||y>H+1)continue;const g=f>.45;caixa(out,x-h,y-k,h*2,2+k,K[g?5:4]);if(h>1.6){caixa(out,x-h+1,y-1-k,h*2-2,1,K[g?4:3]);caixa(out,x-h+1,y+2,h*2-2,1,K[g?4:3])}const b=Math.sin(q.t*7*(1+.6/Math.max(.3,L))+t);caixa(out,a>0?x-h-2:x+h,y+(b>.3?1:b<-.3?-1:0),2,1+k,K[3])}
   for(const[u,p]of q.rastro||[]){const y=Y(p);if(y>=0&&y<H)caixa(out,u*sx,y,1,1,K[10])}
-  if(q.isca){const y=Y(q.isca[1]);caixa(out,q.isca[0]*sx-1,y-1,3,2,K[12]);caixa(out,q.isca[0]*sx,y+1,1,1,K[11])}return out}
+  if(q.isca){const y=Y(q.isca[1]);caixa(out,q.isca[0]*sx-2,y-1,4,3,K[12]);caixa(out,q.isca[0]*sx-1,y+2,2,1,K[11])}return out}
 
  // ---------- Nível 6: o relevo ----------
  // cada batida mede NF pontos de um lado a outro do barco. As fileiras ficam em Z, a mais nova no fim; NaN é o que ainda não foi medido
