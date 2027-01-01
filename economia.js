@@ -123,7 +123,7 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
   if(Z.iscou>=3&&!s.gear.viveiro&&FB(s.boat).viveiro)return{aba:'item',i:'viveiro',n:GEAR.viveiro.n,c:GEAR.viveiro.cost,t:'Três vezes você iscou um peixe vivo assim que ele saiu da água. No viveiro cabem '+FB(s.boat).viveiro+', vivos até a hora de usar.'};
   if(Z.lento>=4&&falta('fundo'))return{aba:'vara',i:'fundo',n:VARAS.fundo.n,c:VARAS.fundo.cost,t:'Quatro vezes a isca levou mais de 14 segundos até o fundo. A vara de fundo joga um chumbo que desce em metade do tempo.'};
   // quanto ela anda e bebe contra a traineira: testes/economia.js confere com a ficha
-  if(Z.mar>=40&&!meus(s).includes(oce)&&VENDE(BOATS[oce])&&meus(s).some(b=>FB(b).reg=='pesado'))return{aba:'barco',i:oce,n:BOATS[oce].n,c:BOATS[oce].cost,t:'Você já passou '+Math.floor(Z.mar/10)*10+' horas só viajando. A lancha oceânica faz o mesmo caminho em um quarto do tempo e gasta quase três vezes mais.'};
+  if(Z.mar>=40&&!meus(s).includes(oce)&&VENDE(BOATS[oce])&&meus(s).some(b=>FB(b).reg=='pesado'))return{aba:'barco',i:oce,n:BOATS[oce].n,c:BOATS[oce].cost,t:'Você já passou '+Math.floor(Z.mar/10)*10+' horas só viajando. A lancha oceânica faz o mesmo caminho em um quarto do tempo e gasta mais que o dobro.'};
   // <<< dinheiro
   const T=BALDE.tipo(s),k=(s.bcap|0)+1,N=BALDE.TIPOS[k];
   if(N&&FB(s.boat).guarda>=k&&(s.sinais.cheio!=null&&Math.abs(jogadas(s,h)-s.sinais.cheio)<72||s.balde.length>=T.un||BALDE.peso(s)>T.kg*.9))return{aba:'guardar',i:k,n:N.n,c:N.cost,t:'Não coube mais peixe '+T.de+'. '+N.n+' leva '+N.un+' peixes e '+N.kg+' kg, e o frescor dura '+(N.dura/T.dura>=1.8?Math.round(N.dura/T.dura)+' vezes mais':'mais')+'.'};
