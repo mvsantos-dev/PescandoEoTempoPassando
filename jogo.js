@@ -22,12 +22,14 @@ function fix(o){if(!o||typeof o!='object'||typeof o.coins!='number')return null;
  const s={...NEW(),...o};
  // o barco vem primeiro: balde, dinheiro e coisas de bordo leem a ficha dele. Barco que não existe vira o comprado que vai mais longe
  s.boats=POSSE(s.boats,BOATS.length);{const v=INTEIRO(s.boat,BOATS.length);s.boat=v<0?s.boats.reduce((a,b)=>FB(b).vai>FB(a).vai?b:a):v}if(!s.boats.includes(s.boat))s.boats.push(s.boat);
+ // VIDA.conserta lê as linhas e as missões antes da vez delas: lista estragada não pode derrubar o save inteiro
+ s.rods=POSSE(s.rods,RODS.length);s.lines=POSSE(s.lines,LINES.length);if(!Array.isArray(s.miss))s.miss=[];
  s.env=clamp(s.env|0,0,ENVS.length-1);
  if(!isFinite(o.fama))s.fama=VIDA.herda(s);s.fama=Math.max(0,+s.fama||0);
  for(const k of['visto','viu','gear','album','cons','baits','clean'])if(!s[k]||typeof s[k]!='object'||Array.isArray(s[k]))s[k]={};
  VIDA.conserta(s,o);COLETA.conserta(s,SP);LENDAS.conserta(s);BALDE.conserta(s,SP);ECON.conserta(s,SP);BORDO.conserta(s,SP);
  s.spot=clamp(s.spot|0,0,3);
- if(!Array.isArray(s.tank))s.tank=[];s.tank=s.tank.filter(f=>f&&SP[f.id]);if(!Array.isArray(s.miss))s.miss=[];
+ if(!Array.isArray(s.tank))s.tank=[];s.tank=s.tank.filter(f=>f&&SP[f.id]);
  if(!BAITS[s.bait]||s.bait=='viva'&&!s.viva)s.bait='minhoca';
  if(!Array.isArray(s.eq)||s.eq.length!=3)s.eq=[1,1,1];s.eq=s.eq.map(i=>clamp(i|0,0,2));
  s.nivel=clamp(s.nivel|0,0,2);s.modo=s.modo===0?0:1;
