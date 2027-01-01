@@ -138,7 +138,7 @@ const FOSSA=(()=>{
  function comeca(d,f,z){let cena='';if(onde(f)<0){for(const k of['penumbra','escuro'])if(d.L[k].some(o=>o.cena==f)){cena=f;f=k}if(!cena)f='navio'}
   const i=onde(f),q=MED[d.modo];d.z=z!==undefined?z:f=='cade'?q.cade:Z0[f];d.saiu=i>=3?0:-1;d.rel=i<3?0:d.z<200?120:tempoAte(d.z);if(i>=12)d.rel+=1300;if(i>=3)d.livre=1;if(i>=4)d.arr=0;if(i>=6)d.tq=1;
   d.v=i==5?0:i>=6&&i<9?Math.sqrt(cheio(d.z)*GR/K):0;if(i>=8&&i<17)d.mz=d.z;if(i>=9){d.dito[17]=1;d.estalou=1}if(i>=9)d.ps=7;if(i>=10&&d.segunda<1)d.visto.pepino=1;
-  if(i>=11)d.borda=-3.6;if(i==11)d.gira=d.gq=180;if(i>=12){d.h=Math.hypot(0,55);d.parede=q.parede;if(d.modo!='calmo')d.suja=1}else if(i>=10)d.h=L.lado;if(i>=13){d.h=q.grilo;d.ps=5;d.suja=1}if(i>=14){d.grilo.solto=1;d.grilo.vem=1;d.grilo.alto=i==14?8:60;d.h=3.5;d.grilo.z=3.5;d.grilo.x=0;d.pote=i>14?1:0}
+  if(i>=11){d.borda=-3.6;if(d.modo!='calmo')d.suja=1}if(i==11)d.gira=d.gq=180;if(i>=12){d.h=Math.hypot(0,55);d.parede=q.parede}else if(i>=10)d.h=L.lado;if(i>=13){d.h=q.grilo;d.ps=5;d.suja=1}if(i>=14){d.grilo.solto=1;d.grilo.vem=1;d.grilo.alto=i==14?8:60;d.h=3.5;d.grilo.z=3.5;d.grilo.x=0;d.pote=i>14?1:0}
   if(i>=16){d.subindo=1;d.v=-3.1;d.mz=L.fundo;if(i==16)d.grilo.alto=160}if(i==17){d.v=0;d.mz=L.fundo;d.fio.preso=0}
   vai(d,f);if(cena||z!==undefined&&d.L[f]){const l=d.L[f],s=d.subindo?-1:1;let j=cena?l.findIndex(o=>o.cena==cena):0;if(cena)d.z=j?l[j-1].z:d.z;else while(j<l.length-1&&s*(l[j].z-d.z)<=.5)j++;d.j=j;d.v=Math.sqrt(Math.max(0,cheio(d.z))*GR/K);d.rel=tempoAte(d.z);d.mz=d.z;abre(d,l)}
   if(i>=7&&i<17&&d.z>1195||i==16){d.farol=1;d.mexFarol=1}}
