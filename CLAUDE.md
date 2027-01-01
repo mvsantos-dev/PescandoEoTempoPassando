@@ -305,7 +305,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - `y=0` é a linha d'água do desenho com o barco carregado. O calado sai do peso. O período natural de cada barco é `per` (`B3`, em `oceano.js`): dele sai a massa de água que o casco leva junto.
 - `G.bail` (0 a 1) é água de verdade: pesa, afunda o bote e corre para o lado baixo.
 - A âncora aguenta até `SEGURA` newtons e depois garra (`NAV.garra`), sem texto: percebe-se pelo rangido e pelo barco andando.
-- O bote anda sempre. Os barcos 1 a 4 só andam com alguém no leme (`NAV.movel`); largou o leme, a âncora prende (`LEME.preso`) e eles voltam a balançar parados. `NAV.guia` diz se há remo ou leme para pegar, `NAV.pode()` continua valendo só para o bote e `NAV.andou` são os metros a motor.
+- O bote e a canoa andam sempre. Os barcos 1 a 4 só andam com alguém no leme (`NAV.movel`); largou o leme, a âncora prende (`LEME.preso`) e eles voltam a balançar parados. `NAV.guia` diz se há remo ou leme para pegar, `NAV.pode()` continua valendo só para quem rema e `NAV.andou` são os metros a motor.
 - Com o motor puxando e o leme solto, quem pilota segura o rumo (`rumo` em `leme.js`), senão o vento de lado viraria a lancha leve sozinha. Virou e soltou, vale o rumo novo.
 - `S.sway` (Balanço do barco) só entra no desenho, em `suave` (`primeira.js`). A física sempre usa o balanço inteiro. `CABECA` é a parte do balanço que a câmera segue.
 - `PESCA.Q` está nos eixos do barco; peixe e isca estão nos eixos do mundo. Para passar de um para o outro, `noBarco` (`pesca.js`).
@@ -315,6 +315,13 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - `BOATS[i].f` (`dados.js`) diz tudo que um barco pode ou não fazer; a lista comentada dos campos fica em cima da tabela. Leia com `FB()` (o barco em uso) ou `FB(b)`. Nenhum arquivo compara o número do barco: `testes/barcos.js` acusa.
 - O número do barco vai no save: barco novo entra no fim. A ordem da loja é `ORDEM_B`, e `TRONCO` são os que contam como avanço.
 - Barco novo também precisa de uma posição nas tabelas de `oceano.js`, `casco.js`, `leme.js`, `ambiente.js`, `som.js`, `hidrofone.js` e `bordo.js` (`BORDO.PORTA` são os suportes das varas, por enquanto vazios).
+
+## Canoa caiçara (barco 5)
+- Casco fino dos dois lados: `zp`, `kp`, `sp` e `zw` em `B3` (`oceano.js`) dizem onde a popa afina, quanto, a altura da borda atrás e onde a proa corta a água. Meia boca, borda e piso saem de `hbf`, `shf` e `pisof`: nada na canoa usa `b.b` direto, senão fica no ar ou atravessa o casco. A mesma meia boca está nos dois shaders do mar (uniform `pop`): mudou uma, mude as três.
+- Remo de um lado só (`remoC` em `remo.js`): a pá nunca passa de `LONGE` da mão, e as duas mãos ficam à distância fixa `HC`. São três remadas de cada lado, e o rumo se acerta no fim da puxada.
+- `senta` na ficha é o puxão da linha, em newtons, que faz a pessoa sentar (`SENTA`); balanço acima de 10 graus também. Ela levanta quando a linha afrouxa. `NAV.senta` vai de 0 a 1 e já entra na física: quem soma a altura da pessoa usa `FB().pe*(1-NAV.senta)`.
+- `solto` na ficha é o lugar certo da caixa e do recipiente, e até onde eles correm, para convés comprido e estreito (`null` nos outros barcos). Peixe comprido deita ao longo da canoa (`aoLongo`, `namao.js`).
+- Ela não gosta de vento: seca até 5 m/s, cheia em cerca de 1 minuto à deriva com 8 m/s, e em 2 minutos com a âncora na água. É de propósito. Quem confere é `testes/barco.js`, e `testes/baia.js` confere que ela nasce na água em todo lugar do bote.
 
 ## Peças novas e canteiros (pesca nova, parte 2)
 - Plano: `docs/pesca-parte-2/plano.md`. Por enquanto só existe a base, e quem joga não vê diferença.
@@ -327,7 +334,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 
 ## Mundo e clima
 - O barco fica sempre na origem. Andar muda `OFF` (`oceano.js`); o que está no mundo é desenhado menos `OFF`. `oc.agua(x,z)` recebe posição a partir do barco.
-- Só barco com `remo:1` na ficha tem remos (hoje, o inicial). Os outros têm motor em marcha lenta, com os mesmos comandos (`leme.js`).
+- Só barco com `remo:1` na ficha tem remos (hoje, o bote e a canoa). Os outros têm motor em marcha lenta, com os mesmos comandos (`leme.js`).
 - `?semente=123` repete a mesma partida. Sem ela, cada save tem a sua, guardada em `S.clima`.
 - As fases das ondas não mudam depois do `oc.build()`. Para mudar o mar, use `oc.espectro()` e `oc.longe()`, que não dão salto. Quem chama são `mar` e `ondula` (`primeira.js`).
 - Pista e fundo são fáceis de trocar pelo mapa real: `MAR.mapa.pista=(rumo,lugar,ponto)=>metros` e `MAR.mapa.fundo=(x,z)=>metros de água já com a maré`, com `x` e `z` a partir do barco. Sem eles valem a tabela `SETOR` (`mar.js`, ajuste do jogo) e `PESCA.fundo`.
