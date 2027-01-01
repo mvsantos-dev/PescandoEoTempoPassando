@@ -1,6 +1,6 @@
 # O Cerco (`o-cerco`)
 
-O maior acontecimento do jogo e o único feito para dar medo. Uma noite de mar aberto, 280 segundos. Código: `colosso.js` (a história), `colosso3d.js` (o corpo), `noite.js` (a noite), `FP.queda` (a água que some) e `SND.bicho` (os sons).
+O maior acontecimento do jogo e o único feito para dar medo. Uma noite de mar aberto, 237 segundos. Código: `colosso.js` (a história), `colosso3d.js` (o corpo), `noite.js` (a noite), `FP.queda` (a água que some) e `SND.bicho` (os sons).
 
 **Nome.** Pesca de cerco é a rede que dá a volta no cardume e fecha por baixo. Aqui o cardume é o barco. O título não entrega nada antes da hora.
 
@@ -29,64 +29,66 @@ Metros. Moram em `MED`, no `colosso3d.js`, e só se leem por `COLOSSO3D.med(barc
 |---|---|---|---|---|---|
 | comprimento dele | 18 | 18 | 22 | 26 | 30 |
 | pedra: distância / altura | 46 / 4,5 | 46 / 4,5 | 54 / 5,5 | 64 / 6,5 | 78 / 7,5 |
-| segundo reflexo: distância da borda | 5 | 5 | 6 | 8 | 8,5 |
+| segundo reflexo: distância da borda | 2,5 | 2,6 | 3 | 3,6 | 8,5 |
 | roda: braços | 8, volta toda | 8 | 8 | 5, meia volta | 5, meia volta |
 | roda: raio aberta / fechada | 7 / 4,3 | 7,5 / 4,8 | 9 / 5,8 | 12 / 9,5 | 20 / 17 |
 | cava: fundura / raio | 2,4 / 7 | 2,6 / 8 | 3 / 10 | 3,8 / 16 | 4,6 / 36 |
-| parede de pele acima do mar, do lado dele / do outro | 5 / 1,9 | 5 / 1 | 5,5 / 1,2 | 5 / não tem | 6 / não tem |
-| teia entre os braços, acima do mar | 2,7 | 2,7 | 3,1 | 3,2 | 4 |
-| boca: distância da borda | 1,7 | 1,8 | 2,2 | 4 | 8 |
-| de pé, longe: distância / altura | 20 / 9 | 20 / 9 | 23 / 11 | 29 / 13 | 36 / 15 |
-| olho ao lado: distância da borda / altura | 1,7 / 1 | 1,7 / 1,5 | 2 / 2,2 | 2,3 / 3 | 3,6 / 6 |
+| parede de pele acima do mar, do lado dele / do outro | 5 / 1,9 | 5 / 1 | 5,5 / 1,2 | 6,6 / não tem | 9,5 / não tem |
+| teia entre os braços, acima do mar | 2,7 | 2,7 | 3,1 | 4,4 | 7,4 |
+| boca: distância da borda | 1,7 | 1,8 | 2,1 | 2,9 | 8,2 |
+| de pé, longe: distância / altura | 18 / 10 | 18 / 10 | 21 / 12 | 26 / 14,2 | 33 / 16,5 |
+| olho ao lado: distância da borda / altura | 1,2 / 1,05 | 1,2 / 1,55 | 1,4 / 2,2 | 1,6 / 3 | 2,2 / 6 |
 | maior onda com que a cena corre | 0,2 | 0,5 | 0,7 | 1,1 | 1,6 |
 
-Nos barcos de borda alta a pessoa é levada devagar até a borda aos 86 s, fica lá para ver o reflexo e a boca, e volta sozinha aos 276 s. No leme ou com peixe na linha, só vai quando a água some. No navio ela para entre dois paus da grade, e antes disso, dos 21 aos 40 s, vai à borda do outro lado ver o cachalote. É a mesma caminhada que a pesca já faz quando o peixe está embaixo do casco.
+Nos barcos de borda alta a pessoa é levada devagar até a borda aos 70 s, fica lá para ver o reflexo e a boca, e volta sozinha aos 233 s. No leme ou com peixe na linha, só vai quando a água some. No navio ela para entre dois paus da grade, e antes disso, dos 19 aos 40 s, vai à borda ver o cachalote. É a mesma caminhada que a pesca já faz quando o peixe está embaixo do casco.
 
 ## Segundo a segundo
 
-O lado dele é decidido no segundo 0 e fica até o fim: o lado para onde a pessoa olha; se ela olha para a proa ou a popa, o lado da Lua. O relógio espera a pessoa olhar em três lugares (92, 220 e 235), até 5 s cada. Com peixe na linha, ele espera até 75 s antes de o barco parar. Tudo o que assusta nasce onde ela olha ou a menos de 25 graus disso, menos os braços de pé, que nascem sempre fora da vista.
+O lado dele é o lado para onde a pessoa olha; se ela olha para a proa ou a popa, o lado da Lua. Nos três barcos pequenos ele se decide de novo a cada coisa que aparece (reflexo, boca, olho), porque a pessoa pode ter se virado; na traineira e no navio vale o dos 68 s, quando ela vai à borda. O relógio espera a pessoa olhar em três lugares (76, 181 e 195), até 5 s cada. Com peixe na linha, ele espera até 75 s antes de o barco parar.
 
-**Noite boa, 0 a 62**
-- 0: névoa baixa com a Lua atrás, e uma pedra pequena na frente dela. As estrelas somem.
-- 12 a 40: um cachalote, quieto, cruza a proa e para do outro lado do barco. O barco fica no meio. A onda dele encosta no casco. Aos 36 ele afunda reto.
-- 44 a 60: os sons do mundo saem um por vez: vento, marola, água no casco, madeira. Ficam a chama do lampião e um pingo da vara a cada 7 s.
+Tudo o que se tem de ver nasce um pouco à esquerda do olhar, no ponto mais perto em que cabe sem tocar o casco (`posto`): à direita fica a vara. Só os braços de pé nascem fora da vista.
 
-**O que não mexe, 62 a 122**
-- 62: o barco para. A água anda, ele não. Remo e motor funcionam, e nada sai do lugar.
-- 70 e 76: toques embaixo do casco. Quem tem sonar vê o fundo subir até perto do barco.
-- 80 a 108: a pedra desce, 16 cm por segundo.
-- 92: do lado dele, na água, há um segundo reflexo do lampião. O verdadeiro treme; este não. Aos 98 pisca. Aos 101 vem para perto. Aos 105 apaga.
-- 110: a névoa clareia. Não há mais pedra.
+**Noite boa, 0 a 50**
+- 0: névoa baixa com a Lua atrás, e uma pedra pequena na frente dela. As estrelas somem. Em Lua nova a névoa fica com metade da luz.
+- 12 a 40: um cachalote, quieto, vem reto do rumo da pedra, passa raspando o casco por fora e para. A onda dele encosta no barco. Aos 36 ele afunda reto. Ele nunca vira ao lado do barco: a cauda entraria no costado.
+- 40 a 50: os sons do mundo saem um por vez: vento, marola, água no casco, madeira. Ficam a chama do lampião e um pingo da vara a cada 7 s.
 
-**Nada, 122 a 148**
-- Vinte e seis segundos de água parada. O pingo dos 140 não cai.
+**O que não mexe, 50 a 91**
+- 50: o barco para. A água anda, ele não. Remo e motor funcionam, e nada sai do lugar.
+- 57 e 62: toques embaixo do casco. Quem tem sonar vê o fundo subir até perto do barco.
+- 64 a 85: a pedra desce, 20 cm por segundo.
+- 74: na água, perto, um olho só até a metade, com um segundo reflexo do lampião dentro. O verdadeiro treme; este não. Aos 80 pisca devagar. Aos 83 vem meio metro para perto. Aos 87 fecha, e só então afunda.
 
-**O cerco, 148 a 206**
-- 148: um pingo atrás da pessoa, no alto. Quem se vira acha um braço de pé, grosso como tronco, que já estava lá. A cada vez que ela olha para outro lado há mais um.
-- 166: a roda fecha. 170: tudo para. 172: o barco sobe sem onda.
-- 177: a água vai embora e o barco cai (3,3 m no bote; 6,5 m no navio). Entre os braços aparece pele. O céu fica só lá em cima.
-- 180: a última água escorre e mostra a boca ao lado do casco. Aos 184 ela abre e fecha.
-- 185 a 198: uma ponta passa por cima da borda, toca o lampião, toca o balde e para a uns 40 cm da pessoa. A boca abre outra vez.
-- 201: a água volta.
+**Nada, 91 a 112**
+- Vinte e um segundos de água parada. A névoa clareia e já não há pedra. O último pingo cai aos 98; o dos 105 não.
 
-**Ele, 206 a 248**
-- 220: relâmpago mudo. Ele está de pé na frente da névoa, inteiro. Aos 223, outro clarão: está tombado para cá. Depois desce reto, sem onda.
-- 232: ele sobe ao lado do barco e segura na borda com dois braços. O barco inclina para ele.
-- 235: a pálpebra abre. A pupila fecha até virar um risco deitado, com o ponto do lampião em cima. O olho segue a cabeça da pessoa com meio segundo de atraso; se algo se mexe no barco, vai para lá e volta.
+**O cerco, 112 a 167**
+- 112: um pingo atrás da pessoa, no alto. Quem se vira acha um braço de pé, grosso como tronco, que já estava lá. A cada vez que ela olha para outro lado há mais um.
+- 127: a roda fecha. 131: tudo para. 133: o barco sobe sem onda.
+- 138: a água vai embora e o barco cai (2,4 m de cova no bote; 4,6 m no navio). Entre os braços aparece pele. O céu fica só lá em cima.
+- 141: a última água escorre e mostra a boca ao lado do casco. Aos 145 ela abre, e aos 147 fecha.
+- 144 a 158: um braço passa por cima da borda, toca o lampião, toca o balde e para a uns 40 cm da pessoa. Aos 154 a boca abre outra vez.
+- 160: tudo para. 162: a água volta.
 
-**O lugar onde ele estava, 248 a 280**
-- 248: o barco sobe com ele ao lado. 254: tudo para. 255: o olho fecha, e ele some num puxão. Onde estava, não há água, e o barco cai no buraco.
-- 260: o mar fecha. 263: a noite comum volta, com os sons na ordem contrária.
+**Ele, 167 a 205**
+- 181: relâmpago mudo, dois golpes de luz que acendem o céu inteiro. Ele está de pé na frente da névoa, preto, com alguns braços soltos em volta. Aos 184 está tombado para cá. Depois desce reto, sem onda.
+- 191: a cabeça sobe ao lado do barco e segura na borda com dois braços. O barco inclina para ele.
+- 195: a pálpebra abre. A pupila fecha até virar um risco deitado, com o ponto do lampião em cima. O olho segue a cabeça da pessoa com meio segundo de atraso; se algo se mexe no barco, vai para lá e volta.
+- 198: ele se ergue e vem por cima da borda. 201: respira.
+
+**O lugar onde ele estava, 205 a 237**
+- 205: o barco sobe com ele ao lado. 211: tudo para. 212: o olho fecha, e ele some num puxão. Onde estava, não há água, e o barco cai no buraco.
+- 217: o mar fecha. 220: a noite comum volta, com os sons na ordem contrária.
 - Por dentro da borda e no piso, ao pé dela, ficam marcas redondas de ventosa até o fim da pescaria.
-- Se houver peixe na linha quando ele encosta (229), o peixe se solta.
+- Se houver linha na água na primeira subida, ele a corta; peixe na linha quando ele encosta (191) se solta.
 
 ### De dentro da cabine ou da ponte
 
-Vê-se pelo vidro, e tudo vem do lado que tem janela. O vidro seca a partir dos 80 s. A ponta do braço apalpa o vidro em vez do rosto. De pé (220), ele fica longe o bastante para caber inteiro na janela. Na borda (230), o olho fica na altura de quem olha, no meio da janela; aos 243 o fôlego dele embaça esse vidro por fora, e é assim que ele some da vista.
+Vê-se pelo vidro, e tudo vem do lado que tem janela. O vidro seca a partir dos 60 s. A ponta do braço apalpa o vidro em vez do rosto. De pé (181), ele fica longe o bastante para caber inteiro na janela. Na borda (191), o olho fica na altura de quem olha, no meio da janela; aos 201 o fôlego dele embaça esse vidro por fora, e é assim que ele some da vista.
 
 ### A tela
 
-Dos 40 aos 270 s o placar, os botões e o painel do sonar quase se apagam. Continuam funcionando e voltam ao passar por cima. Dos 122 aos 262 s a tecla E só oferece o que é do cerco, o lampião, os remos e o leme.
+Dos 30 s até o fim o placar, os botões e o painel do sonar somem quase de todo. Continuam funcionando e voltam ao passar por cima. Dos 91 aos 219 s a tecla E só oferece o que é do cerco, o lampião, os remos e o leme. O letreiro dela é escuro e pequeno, e só aparece dos 149 aos 159 s: a tecla vale desde os 146. Ao lado do olho não há letreiro nem mira; quem apertar E, bate. No toque o letreiro continua, porque é o botão.
 
 ## O que a pessoa muda
 
@@ -96,23 +98,24 @@ Nada disso é explicado. Os três finais pagam igual, nada quebra e nada comprad
 |---|---|
 | fica parada | a ponta espera e volta; o olho fica nela |
 | apaga o lampião | a ponta apalpa o vidro e vai embora mais cedo; a boca passa a ser só som |
-| rema, liga o motor ou bate (`Bater com o remo`, `Bater com o gancho`) | no funil, as pontas se fecham por cima e o barco escorrega para a boca; ao lado dele, o olho fecha e a borda desce mais 3 graus |
+| rema ou liga o motor | no funil, as pontas se fecham por cima e o barco escorrega meio metro para a boca; ao lado dele, o olho fecha e a borda desce mais 3 graus |
+| bate (`Bater com o remo`, `Bater com o gancho`) | o braço atingido encolhe na hora e tudo para. Um segundo e meio de nada. Depois vem a mesma resposta, maior: a boca abre inteira, e o barco escorrega quase um metro para ela |
 | larga um peixe (`Largar um peixe`, o mais barato do balde) | a ponta leva, e a boca abre fora de hora |
 | corta a linha (`Cortar a linha`), com isca na água antes da queda | a isca volta e a linha não vai junto |
 
-- **`olhou`** (bit 1): não fez nada, ou só apagou a luz. Aos 268, já com a água lisa, um reflexo acende e não treme. Ele não tinha ido embora.
-- **`apertou`** (bit 2): mexeu ou bateu. A marca na madeira sai arrastada. Aos 272, um toque do lado oposto, e o barco anda dois metros sozinho.
-- **`comeu`** (bit 4): largou peixe. Nada aos 268. De 4 a 6 minutos depois, já pescando, dois toques embaixo do barco, uma vez só.
+- **`olhou`** (bit 1): não fez nada, ou só apagou a luz. Aos 225, já com a água lisa, um reflexo acende e não treme. Ele não tinha ido embora.
+- **`apertou`** (bit 2): mexeu ou bateu. A marca na madeira sai arrastada. Aos 229, um toque do lado oposto, e o barco anda dois metros sozinho.
+- **`comeu`** (bit 4): largou peixe. Nada aos 225. De 4 a 6 minutos depois, já pescando, dois toques embaixo do barco, uma vez só.
 
 ## Quando vem
 
-Fora da fila dos outros grandes encontros (`longo:1`). Uma chance por noite, tirada da semente do mundo: 4%, ou 12% depois de 8 noites sem vir, e nunca duas vezes em 6 horas jogadas. Só de noite, com mais de 200 m de água, vento até 9 m/s, sem tempestade, com 25 peixes ou mais já pescados e com as mãos livres. No teste isso dá uma vez a cada 6 ou 7 horas de mar fundo.
+Fora da fila dos outros grandes encontros (`longo:1`). Uma chance por noite, tirada da semente do mundo: 4%, ou 12% depois de 8 noites sem vir, e nunca duas vezes em 6 horas jogadas. Só das 20h às 2h, para nunca amanhecer no meio, com mais de 200 m de água, vento até 9 m/s, sem tempestade, com 25 peixes ou mais já pescados e com as mãos livres. No teste isso dá uma vez a cada 6 ou 7 horas de mar fundo.
 
 Quem quer ver sem esperar abre **O Cerco** nas cenas prontas do Boletim.
 
 ## Ajustes da pessoa
 
-- **Bichos grandes longe** (`S.bl`): nunca vem no jogo comum. Aberta pelo Boletim, a cena corre sem toque, reflexo, roda, parede, ponta nem olho; ficam a pedra que some, o barco que para, o silêncio, as duas quedas a 15% e um vulto a 110 m.
+- **Bichos grandes longe** (`S.bl`): nunca vem no jogo comum. Aberta pelo Boletim, a cena corre sem toque, reflexo, roda, parede, ponta nem olho; ficam a pedra que some, o barco que para, o silêncio, as duas quedas a 15% e um vulto a 110 m. Ligada no meio da cena, tudo o que está perto afunda na hora.
 - **Sustos** (`S.susto`) em 0: pingo e baque pela metade, o relâmpago vira névoa que clareia devagar e as pontas não fecham o céu.
 - **Clarões** (`S.clarao`) baixo: relâmpago trocado pela mesma névoa.
 - **Balanço** (`S.sway`) e horizonte firme (`S.hor`): encolhem a queda, e a parede sobe para compensar.

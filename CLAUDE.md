@@ -78,7 +78,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
 - `node testes/encontros.js`: de quanto em quanto tempo o mar muda, folga depois de uma emergência, onda anômala e contratos, em 5 processos (cerca de 1 minuto). Rode sempre que mudar `encontros.js`. `node testes/temporal.js` confere as tempestades e `node testes/eventos.js 400` o diretor.
 - `node testes/tartaruga.js`: a tartaruga na linha: calma, corte, força, anzol circular, barco à deriva e nada de troféu (poucos segundos). Rode sempre que mudar `tartaruga.js` ou `briga.js`.
-- `node testes/grandes.js 40`: fichas, textos, lugares e meses das cenas de `GRANDES`, e a agenda delas (poucos segundos). Rode sempre que mudar `grandes.js` ou um arquivo de cena dele.
+- `node testes/grandes.js 40`: fichas, textos, lugares e meses das cenas de `GRANDES`, e a agenda delas, com sorteio de semente fixa (poucos segundos). Rode sempre que mudar `grandes.js` ou um arquivo de cena dele.
 - `node testes/ritmo.js`: três saídas com gente de mentira, com e sem espera dos convites (cerca de 20 s). Rode sempre que mudar `ritmo.js`, `eventos.js` ou `encontros.js`. Roteiro para gente: `docs/teste-ritmo.md`.
 - `node testes/provas.js`: mesma oferta de peixe nas duas versões, rotas e valores dos experimentos (1 s). Rode sempre que mudar `provas.js`.
 - `node testes/lendas.js`: um indivíduo nunca em dois lugares, marcas iguais ao recarregar, os cinco estados, fotos, e a chance de achar e pegar em 10.000 saídas (cerca de 20 s). Rode sempre que mudar `lendas.js` ou `mordida.js`.
@@ -139,16 +139,17 @@ Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca
 - `x` e `z` são a partir do barco, no rumo do mundo; braço com `lado` e `z` anda com o barco, e `aponta`, `toque` são nos eixos do barco. Braço nunca atravessa o costado: `parede` e a ordem dos movimentos. Mudou a curva? Rode o teste.
 
 ## O Cerco
-- Relógio próprio: `o.T` vai de 0 a 280 s, somando as cinco fases (`FASE`). Batida nova entra em `BAT` na ordem do tempo. Ele para à espera do olhar em três lugares (`ESPERA`) e com peixe na linha.
-- O silêncio dos 122 aos 148 s é de propósito: não ponha nada ali.
-- O que assusta nasce onde a pessoa olha (`o.az`, `centra`), menos os braços de pé, que nascem fora da vista. Na borda alta, `tapa` diz a que distância a água volta a aparecer.
+- Relógio próprio: `o.T` vai de 0 a 237 s, somando as cinco fases (`FASE`, igual à soma de `s` na ficha). Batida nova entra em `BAT` na ordem do tempo. Ele para à espera do olhar em três lugares (`ESPERA`) e com peixe na linha.
+- O silêncio dos 91 aos 112 s é de propósito: não ponha nada ali.
+- O que assusta nasce onde a pessoa olha: longe por `o.az` e `centra`, perto por `posto`, que dá o lugar mais próximo sem tocar o casco, um pouco à esquerda por causa da vara. Só os braços de pé nascem fora da vista. O cachalote anda em linha reta rente ao casco (`rente`) e nunca vira ao lado do barco. Na borda alta, `tapa` diz a que distância a água volta a aparecer.
 - Tudo o que ele liga (noite, barco preso, queda, sons calados, vento, `EFE.bio`, `G.lento`, âncora) se desliga em `fim(o)`, que vale também para viagem, loja, troca de barco, vista de lado e sessão à parte. Ligou coisa nova? Desligue ali e ponha na lista do teste.
 - Os braços puxam a borda para baixo e cedem quando ela chega perto da água (`o.ce`): o bote inclina e não enche.
 - Marca de ação nunca em cima do olho nem da boca de quem só olha: no encosto, bate-se nos braços que seguram a borda.
 - `longo:1` na ficha: até 330 s, fora da agenda de `grandes.js`. Quem sorteia é `COLOSSO.sorteia`: só à noite, em mar fundo, com 25 peixes ou mais, e nunca com "Bichos grandes" afastados. `S.gra.f` guarda em bits os finais já vistos. O nome antigo no save vira o novo por `GRANDES.VELHO`.
 - De dentro da cabine ou da ponte só se vê pelo vidro: `doVidro` escolhe o lado que tem janela, `janelaDe` e `visto` dizem para que janela, e `BORDO.vidro(d,x)` seca ou embaça. Barco novo com cabine: ponha as janelas em `CABINE` (`oceano.js`) e confira por dentro.
-- Dos 40 aos 270 s a classe `recua` no corpo da página apaga placar, botões e painel do sonar quase de todo (continuam funcionando e voltam ao passar por cima). `COLOSSO.so` é verdadeiro dos 122 aos 262 s: a tecla E só fala do cerco, do lampião, dos remos e do leme.
-- No barco de borda alta a pessoa vai até a borda com calma aos 86 s (`beira`) e volta andando aos 276 s; no leme ou com peixe, só vai quando a água some. No navio ela também vai ver o cachalote, dos 21 aos 40 s, na borda do outro lado.
+- Dos 30 s até o fim a classe `recua` no corpo da página apaga placar, botões e painel do sonar quase de todo (continuam funcionando e voltam ao passar por cima). `COLOSSO.so` é verdadeiro dos 91 aos 219 s: a tecla E só fala do cerco, do lampião, dos remos e do leme. `COLOSSO.mudo` esconde o letreiro do E e a mira enquanto a tecla já vale; no toque não, porque ali o letreiro é o botão.
+- Faixa de névoa (`FX`, `noite.js`) nunca na mesma distância de quem está de pé: ela corta o corpo em retalhos. Nada claro na tela além do lampião, da névoa e do olho.
+- No barco de borda alta a pessoa vai até a borda com calma aos 70 s (`beira`) e volta andando aos 233 s; no leme ou com peixe, só vai quando a água some. No navio ela também vai ver o cachalote, dos 19 aos 40 s.
 - O texto do álbum é a única frase que fala do bicho de verdade. Não há mais nenhum texto na cena, e a escolha não é explicada.
 
 ## Celular como vara
