@@ -339,7 +339,7 @@ const FOSSA=(()=>{
  let dt0=1/120;
  const VEM=1.7;
  // para onde a vista se inclina sozinha: 1 é a janela dos pés. Curto, e só onde o que importa está embaixo
- const olhaPes=d=>d.f=='queda1'?d.k==2&&d.aux<4.2:d.f=='queda2'?d.t>.6&&d.t<4.4:d.f=='beirada'?d.k==2&&d.borda<1.3||d.k==3&&d.aux<1.4:d.f=='cade'?d.t>4&&d.t<10:d.f=='peso'?d.t>.9&&d.t<(d.seco?2.6:4):false;
+ const olhaPes=d=>d.f=='queda1'?d.k==2&&d.aux<4.2:d.f=='queda2'?d.t>.6&&d.t<4.4:d.f=='beirada'?d.k==2&&d.borda<2.2||d.k==3&&d.aux<1.4:d.f=='cade'?d.t>4&&d.z<L.fundo-11:d.f=='peso'?d.t>.9&&d.t<(d.seco?2.6:4):false;
  // mando: agir 0 ou 1 (segurando). a, chama, farol, vigia: contas que só sobem, um aperto cada. sobe: 1 quando a alavanca foi confirmada. mexe: conta que sobe quando a pessoa vira a vista. copo: 0 a 2, o desenho do copinho
  function passo(d,dt,m){if(d.fim)return d;dt0=dt;const o=d.m0||(d.m0={a:m.a|0,chama:m.chama|0,farol:m.farol|0,vigia:m.vigia|0,mexe:m.mexe|0});
   d.T+=dt;d.ta=d.t;d.t+=dt;d.quer=1;d.motor*=1-Math.min(1,dt*3);d.chamou=0;
@@ -406,7 +406,7 @@ const FOSSA=(()=>{
  // alvo e mundo na vertical, para quem desenha: metros do barco até o chão que estiver embaixo dele (a sonda pode não ver), ou null
  const chaoEm=d=>{if(d.i<9||d.i>16)return null;const a=d.i==9||d.i==10&&d.borda>0?L.pat:d.i==10||d.i==11?L.pat+d.deg:L.fundo;return a-d.z};
  // on: 1 enquanto a pessoa está lá embaixo. toc e cri: segundos de ida e volta. som(a,b): ida entre duas funduras. luz(z): [vermelho, verde, azul] que sobra do sol, de 0 a 1. atm em atmosferas, temp em graus. LUGAR: as medidas do lugar
- return{on:0,NOVO,conserta,FASES,ESCURO,PENUMBRA,SUBIDA,MED,FALAS,dura,LETRAS,BICHOS,ENCONTROS,LUGAR:L,atm,temp,sobra,som,toc,cri,longe,luz,novo,passo,agir,premio,horas,relogio,chaoEm,
+ return{on:0,NOVO,conserta,FASES,ESCURO,PENUMBRA,SUBIDA,MED,FALAS,dura,LETRAS,BICHOS,ENCONTROS,LUGAR:L,atm,temp,sobra,som,toc,cri,longe,luz,novo,passo,agir,premio,horas,VEM,relogio,chaoEm,
   // daqui para baixo são os lugares vazios: fossa-tela.js troca pelos de verdade. V, B e A nem existem até o arquivo de cada um chegar
   // pega(): o que dá para tocar agora, como NAV.pega. cel(m): junta a fossa na conta do celular. linha(B) e album(B): o que entra na loja e no álbum. pode(): '' ou o motivo de ainda não. aBordo(): a pessoa está no navio
   pega:()=>[],cel(){},linha(){},album(){},pode:()=>'',aBordo:()=>false,painel(){},tela(){},desce:()=>false,sobe(){},quadro(){}}})();
