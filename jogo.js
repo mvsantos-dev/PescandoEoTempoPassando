@@ -194,6 +194,7 @@ function stepFight(dt){const F=G.F,f=G.f,tp=tip(),tx=tp.x+3,ty=3;if(fpOn()&&F.T>
  if(r=='escapou'){lose('Linha frouxa demais, o peixe escapou.');return}
  dx=tx-f.x;dy=ty-f.y;if(Math.hypot(dx,dy)<9&&!F.jump)landed()}
 const price=(sp,q,sh,v)=>(v||sp.v)*RMUL[sp.r]*(.7+.9*q)*(stars(q)==3?1.5:1)*(sh?5:1),stars=q=>q>.86?3:q>.5?2:1,kg=(sp,q)=>ESPECIES.peso(sp,q);
+const puxaT=n=>kgT(n/9.81);   // força na linha, em newtons na conta e em quilos na tela
 const kgT=k=>k<1?fmt(k*1000)+' g':k.toLocaleString('pt-BR',{maximumFractionDigits:k<20?1:0})+' kg';
 function addXP(n){S.xp+=n;let up=0;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;up=1}if(up){const e=ENVS.find(e=>!e.fama&&e.lv==S.lv);SND.level();avisa('Nível '+S.lv+'!'+(e?' '+e.n+' liberado'+(FB().vai<e.boat?', mas precisa de: '+BOATS[e.boat].n.toLowerCase():'')+'.':''),'hot')}hud()}
 const need=l=>Math.round(38*Math.pow(l,1.5));
@@ -208,7 +209,7 @@ function gotObj(o,keep){if(!keep){objs=objs.filter(x=>x!=o);setTimeout(()=>addOb
 // ---------- Missões ----------
 function newMiss(){const OR=VIDA.ORDEM,mi=OR.reduce((a,e,i)=>canGo(e)?i:a,0),mx=OR[mi],v=ENVS[mx].v,al=S.miss.map(m=>m.t+m.id);let m;for(let i=0;i<20;i++){const t=pick(['sp','sp','env','star','rar','lixo','noite','perf','combo']),n=t=='env'?5+(rnd(3)|0):t=='combo'?4+(rnd(3)|0):t=='lixo'||t=='perf'||t=='noite'?3:t=='rar'?1+(S.lv>5?1:0):2;
   if(t=='sp'){const c=FISH.filter(f=>f.modo=='pesca'&&!f.cota&&(!f.fundo||has('fundo'))&&f.es.some(e=>canGo(e)&&OR.indexOf(e)>=mi-1)&&f.r<=(S.lv>4?2:1)&&f.c!='c');const f=pick(c);m={t,id:f.id,n:f.r==2?1:f.r==1?2:3,x:'Pesque '+f.n}}
-  else if(t=='env'){const e=OR[Math.max(0,mi-(rnd(2)|0))];m={t,id:e,n,x:'Pesque em '+ENVS[e].n}}
+  else if(t=='env'){const e=OR[Math.max(0,mi-(rnd(2)|0))];m={t,id:e,n,x:'Pesque '+noLugar(ENVS[e].n)}}
   else m={t,id:'',n,x:{star:'Pesque peixes de 2 estrelas ou mais',rar:'Pesque peixe raro ou melhor',lixo:'Retire lixo da água',noite:'Pesque durante a noite',perf:'Faça fisgadas perfeitas',combo:'Pesque em sequência sem perder nenhum'}[t]};
   if(!al.includes(m.t+m.id))break}
  m.c=0;m.r=Math.round(v*rnd(6,10)*(m.t=='rar'?1.5:1)/5)*5+20;return m}

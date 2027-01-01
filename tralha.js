@@ -107,7 +107,7 @@ const TRALHA=(()=>{
  // o que o conjunto faz de bom e o que ele aguenta. Fala das peças, nunca do lugar nem de peixe por perto
  function frase(c){const j=de(c),v=BITOLAS[c.e[0]].vis*MATERIA[c.l].vis,p=[];if(c.v=='leve')p.push('Cai macio e não assusta peixe desconfiado.');if(c.v=='praia')p.push('Para jogar longe do barco.');if(c.v=='fundo')p.push('Para o fundo de pedra.');if(c.v=='jig')p.push('Para trabalhar o metal em pé.');if(c.v=='corrico')p.push('Para o suporte, com o barco andando.');
   if(j.aco)p.push('Dente não corta.');else if(j.vis(v)<.2)p.push('A linha quase não aparece.');else if(j.vis(v)>.8)p.push('A linha aparece muito.');
-  return p.slice(0,2).join(' ')+' Arremesso de '+Math.round(alcance(j,CHUMBOS[c.e[2]].g))+' m, linha de '+Math.round(BITOLAS[c.e[0]].N*PERFIL.CLASSE[j.cL]*j.no)+' N.'}
+  return p.slice(0,2).join(' ')+' Arremesso de '+Math.round(alcance(j,CHUMBOS[c.e[2]].g))+' m. A linha segura um puxão de '+puxaT(BITOLAS[c.e[0]].N*PERFIL.CLASSE[j.cL]*j.no)+'.'}
  // as linhas dos conjuntos: as mesmas na janela da isca e na Tralha. fim: o que fazer depois de trocar
  function lista(fim){const L=abordo(),q=trava(),pr=L[(L.indexOf(S.cj)+1)%L.length];S.conj.forEach((c,i)=>{const on=i==S.cj,a=L.includes(i);row(ico(c),'<b>'+(i+1)+'. '+nome(c)+'</b><p>'+(a?'':'Ficou em terra: neste barco '+(L.length==1?'cabe um.':'cabem '+L.length+'.')+' ')+frase(c)+'</p>',on?'Na mão':a?'Usar':'',()=>{if(veste(i))fim()},on||!!q,on,a&&!on&&i==pr&&!q)});
   if(q&&L.length>1)$('#body').append(el('p','',q))}
@@ -117,7 +117,7 @@ const TRALHA=(()=>{
  const pes=(a,b)=>'<p>Ganha: '+a+' Perde: '+b+'</p>',titulo=t=>{const h=el('h3','',t);h.style.cssText='margin:10px 0 0;font-size:26px;font-weight:400;line-height:1';$('#body').append(h)};
  function compra(custo,fn){if(!pay(custo))return;fn();copia();save();render()}
  function loja(aba){const V=aba=='vara',A=V?RODS:LINES,K=V?'rods':'lines',F=V?S.rod:S.line,k=V?'v':'l',B=$('#body'),ic=i=>show(V?rodIcon(i):lineIcon(i),3),c=mao(),N=V?'varas':'linhas';abordo();
-  B.append(el('p','','<b>Força das suas '+N+': '+F+' de 5.</b> Vale para todas, cada uma até onde aguenta. '+ECON.pratica(aba,F)+(S.pesca?'':' Você está na pesca antiga: nela só a força conta.')));
+  B.append(el('p','','<b>Força das suas '+N+': '+F+' de 5.</b> Vale para todas, cada uma até onde aguenta. '+ECON.pratica(aba,F)+(PESCA.on?'':' Você está na pesca antiga: nela só a força conta.')));
   // sobe a força de todas. Se a peça na mão é do caminho da força, a nova vai para a mão; vara especial continua onde está
   const passo=i=>{const r=A[i];row(ic(i),'<b>'+r.n+'</b><p>As suas '+N+' sobem para a força '+i+', cada uma até onde aguenta. '+ECON.pratica(aba,i)+(S.pesca||V?'':' '+r.txt)+'</p>'+pes(r.ga,r.pe),mil(r.cost),()=>compra(r.cost,()=>{S[K].push(i);S[V?'rod':'line']=i;if(typeof c[k]!='string'&&!molhada())poe(k,i);delete mao().t}),S.coins<r.cost,false,true)};
   if(F<5){titulo('Mais força');passo(F+1);if(F<4){if(mais)for(let i=F+2;i<6;i++)passo(i);const b=el('button','',mais?'Ver só o próximo':F==3?'Ver o outro':'Ver os próximos');b.onclick=()=>{SND.click();mais=!mais;render()};B.append(b)}}
@@ -155,7 +155,7 @@ const TRALHA=(()=>{
   if(S.viva||S.gear.viveiro){const[l,x]=PESCA.viva.lado();li(show(icon('sardinha'),4),'Anzol na isca viva: '+l,x,()=>PESCA.viva.troca(),'Trocar',agua)}
   li(bo(),'Fisgada: '+(S.fs?'segurando':'no puxão'),S.fs?'Segure o botão enquanto ele leva a isca. O tempo para fisgar é maior.':'Um movimento rápido para cima. Dá para trocar por segurar o botão.',()=>S.fs=S.fs?0:1);
   if(tem){nivel();nova()}
-  B.append(el('p','','Nada aqui é melhor que o resto. Cada escolha ganha de um lado e perde do outro. O que aguenta mais é a força da linha e da vara, na loja: com as suas, a linha vai até '+Math.round(G_.N*PERFIL.CLASSE[j.cL]*j.no)+' N. Peixe de alto-mar pede as melhores.'));
+  B.append(el('p','','Nada aqui é melhor que o resto. Cada escolha ganha de um lado e perde do outro. O que aguenta mais é a força da linha e da vara, na loja: com as suas, a linha segura um puxão de '+puxaT(G_.N*PERFIL.CLASSE[j.cL]*j.no)+'. Peixe de alto-mar pede as melhores.'));
   return true}
  return{NEUTRO,NOVO,jeito,de,vara,suporte,abordo,veste,proximo,cor,desce,portas,nome,curto,alcance,arruma,mao,lider,poe,varas,linhas,escolhe,frase,loja,janela,painel,conserta,TROCA}})();
 if(typeof module!='undefined')module.exports=TRALHA;

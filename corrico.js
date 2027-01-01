@@ -56,7 +56,7 @@ const CORRICO=(()=>{
 
  // ---------- O que anda ----------
  const linhas=[],T=trilha(),visto=new Map(),saidas={},passou=[],q_=[0,0,0,0,0,1];
- let ativo=false,cx=0,cz=0,lutou=false,indo=null,vem=null,dois=null,solo=0,vE=-1,tc=0,tg=0,cheio=0,vb=0,bx=null,bz=0,stA='',mar=0,cena=false,quaseS=0,rs=0,usos=0;
+ let ativo=false,cx=0,cz=0,lutou=false,indo=null,vem=null,dois=null,solo=0,vE=-1,tc=0,tg=0,cheio=0,vb=0,bx=null,bz=0,stA='',mar=0,cena=false,quaseS=0,rs=0,usos=0,tso=-99;
  const on=()=>ativo,comPeixe=()=>linhas.some(l=>l.p),rd=(a,b)=>a+(b-a)*Math.random();
  const n_=()=>FB().linhas|0;
  // ---------- De onde cada linha sai ----------
@@ -115,7 +115,7 @@ const CORRICO=(()=>{
  const pode=()=>!ativo&&G.st=='idle'&&!G.modal&&fpOn()&&!G.remoto&&NAV.remo&&!FB().remo&&n_()>0&&has('corrico')&&PESCA.on&&!PESCA.prova&&!LEME.preso&&!LEME.desce&&!cena;
  const nova=(i,a,d)=>({i,a,d,L:0,s:T.S,x:0,y:0,z:0,v:0,ux:0,uz:0,vl:0,qx:null,qz:0,ac:0,k0:'',k:0,f:20,tf:Math.random()*.25,p:null,g:null,vem:0,ar:0,ras:0,tr:Math.random()*.5,out:0,tip:null,f3:null,raiz:0});
  function solta(){if(ativo&&G.st=='corrico'&&!comPeixe()&&vem&&NAV.remo){/* mudou de ideia no meio: as que faltam voltam para a água */vem=null;for(const l of linhas)l.vem=0;const L=LADO[n_()]||[];L.forEach((a,i)=>{if(!linhas.some(l=>l.i==i))linhas.push(nova(i,a,i*.25))});SND.dente(.5);return true}
-  if(!pode())return false;ativo=true;usos++;G.st='corrico';T.zera();cx=cz=0;bx=null;if(vE!=S.env){vE=S.env;visto.clear()}/* recolher e soltar de novo não sorteia outra vez a mesma água */solo=rs=0;vem=dois=indo=null;lutou=false;LEME.corrico(true);(LADO[n_()]||[]).forEach((a,i)=>linhas.push(nova(i,a,i*.35)));SND.dente(.5);return true}
+  if(!pode())return false;ativo=true;usos++;tso=G.t;G.st='corrico';T.zera();cx=cz=0;bx=null;if(vE!=S.env){vE=S.env;visto.clear()}/* recolher e soltar de novo não sorteia outra vez a mesma água */solo=rs=0;vem=dois=indo=null;lutou=false;LEME.corrico(true);(LADO[n_()]||[]).forEach((a,i)=>linhas.push(nova(i,a,i*.35)));SND.dente(.5);return true}
  function some(g){if(g&&g.m){g.m.d=g.m.t+.7;g.m=null}}
  function guardaTudo(){for(const l of linhas){some(l.g);delete saidas[l.i]}linhas.length=0;ativo=false;vem=dois=indo=null;lutou=false;solo=0;if(G.st=='corrico')G.st='idle';LEME.corrico(false);LEME.L.deriva=0}
  function recolhe(por){if(!ativo)return false;const tinha=linhas.length>0||!!indo;
@@ -193,7 +193,7 @@ const CORRICO=(()=>{
    if((l.tf-=dt)<0){l.tf=.25;l.f=LEME.fundo(OFF.x+l.x,OFF.z+l.z)}
    const fu=Math.min(fundura(l.i,l.v)*lim(at/8,.15,1)+(l.p?Math.min(3,l.p.t*.3)*(l.p.kg>4?1:.4):0),Math.max(.15,l.f-.4));l.y+=lim(fu-l.y,-1.1*dt,.55*dt);if(l.y>l.f-.15)l.y=Math.max(.1,l.f-.15);
    // raspou no fundo: entram sozinhas, uma a cada 1,5 s
-   if(!l.vem&&!l.p&&(raso||l.f<2.5&&at>4)&&rs<=0){rs=1.5;l.vem=1;some(l.g);l.g=null;som(l,()=>{SND.lodo();SND.reel(.4)})}
+   if(!l.vem&&!l.p&&(raso||l.f<2.5&&at>4)&&rs<=0){rs=1.5;l.vem=1;some(l.g);l.g=null;som(l,()=>{SND.lodo();SND.reel(.4)});/* acabou de soltar: sem isto parece que o botão não pegou */if(G.t-tso<8){tso=-99;if(typeof toast=='function')toast('Aqui é raso demais para as linhas.')}}
    if(l.p){const q=l.p;q.t+=dt;if(vb>.8&&!indo)q.and+=dt;q.esp=(q.esp||0)+(lutou||indo?dt:0);const pegando=indo&&indo.l==l,tx=pegando?0:q.seg||lutou?q.t>40?.03:.012:q.t>12?.06:0;if(Math.random()<tx*dt){solto(l);continue}}
    else if(l.g){const g=l.g;g.t+=dt;g.vr+=(l.vl-g.vr)*Math.min(1,dt/5);g.mu-=dt;if(Math.abs(l.vl-g.vr)>muda())g.mu=2.5;if(g.mu>0)g.t=Math.min(g.t,g.T);if(peixe||g.t>g.T||l.vem){some(g);l.g=null}else if(Math.random()<(g.mu>0?MUDA:RETO)*dt){ataca(l,g.sp,g.kg)}}
    else if(l.ac>=QUAD){l.ac-=QUAD;rola(l)}}
