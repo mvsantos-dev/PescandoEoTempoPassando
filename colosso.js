@@ -113,7 +113,7 @@ const COLOSSO=(()=>{
   [184.3,o=>vivo(o.n)&&o.n.depe({...o.vq,tomba:-.18,ja:0,t:3.4})],
   [187.4,o=>{if(!vivo(o.n))return;o.n.desce({vel:o.vq.alto/2.7});for(let k=0;k<6;k++)if(o.n.R[k]){o.n.R[k].des=2.4;o.n.ponta(k,null)}}],
   // ---- o olho, na borda, em cima de quem está a bordo. De dentro da cabine ele fica mais à frente, na altura de quem olha pelo vidro
-  [190.6,o=>{if(vivo(o.n))o.n.tira();o.n=null;if(o.bl)return;if(/^(fight|haul)$/.test(G.st))corta(o);/* o peixe não fica com ele ao lado */doVidro(o);const m=M_(),b=B_(),e=olhos(),q={t:4.6};let x,z;if(BORDO.dentro){const w=janelaDe(o);o.jx=w.x;q.z=z=e[2]+(b.b+m.encosta.dist+1.1*m.esc+m.olho*.5-e[0]*o.l)/Math.tan(w.a);q.olho=e[1]+.1;x=o.l*(b.b+2)}else{const p=posto(o,m.encosta.dist+1.05*m.esc+.18,.34);x=q.x=p.x;z=q.z=p.z;q.h=.34}q.lado=o.l;
+  [190.6,o=>{if(vivo(o.n))o.n.tira();o.n=null;if(o.bl)return;if(/^(fight|haul)$/.test(G.st))corta(o);/* o peixe não fica com ele ao lado */doVidro(o);const m=M_(),b=B_(),e=olhos(),q={t:4.6};let x,z;if(BORDO.dentro){const w=janelaDe(o);o.jx=w.x;q.z=z=e[2]+(b.b+m.encosta.dist+1.1*m.esc+m.olho*.5-e[0]*o.l)/Math.tan(w.a);q.olho=e[1]+.1;x=o.l*(b.b+2)}else{const p=posto(o,m.encosta.dist+1.05*m.esc+(S.boat==3?.42:.2),.34);x=q.x=p.x;z=q.z=p.z;q.h=.34}q.lado=o.l;
     o.n=COLOSSO3D.nasce({lado:o.l}).pose({palpebra:0,pupila:1,vulto:0}).encosta(q);o.ez=z;o.ex=x;o.tomba=1;FP.prende(.3,{t:2});FP.nevoa({alto:.36,luz:.8,t:5});const p=dele(o);FP.EFE.mexe=[p[0],p[1],2,.6]}],
   [192.8,o=>{if(o.bl)return;BI.geme(.8,o.ez,2.8);treme('m')}],
   [194,o=>{if(!vivo(o.n))return;for(let i=0;i<5;i++)depois(i*.24,()=>{const h=o.vai&&vivo(o.n)&&o.n.maos[i%2];if(h){const q=FP.casco(h.toque);no(q[0]+OFF.x,q[2]+OFF.z,()=>BI.ventosa(.5*alto(),i))}})}],
