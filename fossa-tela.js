@@ -21,7 +21,7 @@
 #fos button{position:absolute;margin:0;background:#0b1f20;color:#bfe9d8;box-shadow:0 0 0 3px #2b4b4b;font-size:20px;min-height:48px;touch-action:none}#fos button b{font-weight:400;color:#6fa391;margin-right:7px}#fos.dedo button b{display:none}
 #fos .ag{right:14px;bottom:var(--agb,16px);width:var(--agw,210px);min-height:76px;padding:6px 8px;font-size:25px;line-height:1.05;color:#ffd48a;box-shadow:0 0 0 3px #7a5a16;overflow:hidden}#fos .ag small{display:block;margin-top:3px;font-size:17px;color:#a98b4c}#fos .ag.on{background:#3a2a08}
 #fos .ch{left:16px;bottom:var(--le,16px)}#fos .fa{left:16px;bottom:calc(var(--le,16px) + 58px)}#fos .vi{left:16px;bottom:calc(var(--le,16px) + 116px)}#fos .su{left:16px;bottom:calc(var(--le,16px) + 174px);color:#ffb3a6;box-shadow:0 0 0 3px #7c2c22;overflow:hidden}#fos .su i{position:absolute;left:0;top:0;bottom:0;width:0;background:#c93a30;opacity:.55}#fos .su.on{background:#4a130d;box-shadow:0 0 0 3px #ff8d7a}#fos .su small{font-size:15px;margin-left:7px;color:#c98a7e}
-#fos .pz{right:16px;top:14px;min-height:44px;font-size:18px}#fos .ch,#fos .fa,#fos .vi,#fos .su,#fos .pz{transition:opacity .9s}#fos.quieto .ch,#fos.quieto .fa,#fos.quieto .vi,#fos.quieto .su,#fos.quieto .pz{opacity:.24}#fos.negro .ch,#fos.negro .fa,#fos.negro .vi,#fos.negro .su,#fos.negro .pz{opacity:.03}#fos .su.ja,#fos .su.on{opacity:1!important;transition:none}
+#fos .pz{right:16px;top:14px;min-height:44px;font-size:18px}#fos .ch,#fos .fa,#fos .vi,#fos .su,#fos .pz{transition:opacity .9s}#fos.quieto .ch,#fos.quieto .fa,#fos.quieto .vi,#fos.quieto .su,#fos.quieto .pz{opacity:.24}#fos.negro .ch,#fos.negro .fa,#fos.negro .vi,#fos.negro .su,#fos.negro .pz{opacity:0;transition:opacity .25s}#fos .su.ja,#fos .su.on{opacity:1!important;transition:none}
 #fos .pa{position:absolute;inset:0;background:rgba(0,0,0,.72);display:grid;place-content:center;gap:14px;text-align:center;font-size:30px}#fos .pa[hidden]{display:none}#fos .pa button{position:static;min-width:220px;min-height:60px;font-size:24px}
 #fos canvas{position:absolute;left:50%;bottom:8vh;transform:translate(-50%,0);width:min(56vw,480px,80vh);height:auto;image-rendering:pixelated}
 #fos .co{position:absolute;right:16px;bottom:var(--cob,110px);display:flex;gap:10px}#fos .co canvas{position:static;transform:none;width:84px;padding:4px;background:#0b1f20;box-shadow:0 0 0 3px #2b4b4b;cursor:pointer}#fos .co canvas.on{box-shadow:0 0 0 4px #ffd48a}#fos .co[hidden]{display:none}
@@ -34,6 +34,8 @@
  const liga=(k,on)=>{const a=fontes.size;if(on)fontes.add(k);else fontes.delete(k);if(on&&!a)mando.a++;mando.agir=fontes.size?1:0};
  const solta=()=>{fontes.clear();mando.agir=0;sub=0;puxa=false;arr=null;seta.x=seta.y=0};
  // alguém usou um botão ou mexeu na vista: eles voltam a aparecer. O botão grande não conta: é ele que se segura quase o tempo todo
+ const escuro=()=>d&&(d.apagado>.05||d.olhos>.3);
+ // com tudo apagado eles somem na hora, e só um toque ou uma tecla os traz: mexer no mouse, não
  const aqui=()=>{mexeu=0;if(ui)ui.classList.remove('quieto','negro')};
  FOSSA.pausa=on=>{if(!FOSSA.on||!ui||d.fim||on==parada)return;parada=on;solta();aqui();ui.q.pa.hidden=!on;const A=SND.ac;if(A)try{on?A.suspend():A.resume()}catch(e){}if(on)ui.q.pa.lastChild.focus()};
  const noMar=()=>d&&d.i>=3&&d.i<17,daSubir=()=>d&&!d.subindo&&d.i<16&&!d.fim,escolhe=q=>{mando.copo=((q%3)+3)%3};
@@ -54,7 +56,7 @@
   ui.append(q.m,q.p,q.s,q.co,q.h,q.pa);ui.q=q;ui.classList.toggle('dedo',dedo);
   // mouse: a vista segue o ponteiro, e o botão age. Dedo: arrastar vira a vista
   ui.addEventListener('pointerdown',e=>{e.preventDefault();SND.on();comDedo(e);if(e.pointerType=='mouse'){if(!e.button)liga('m',true)}else if(!arr)arr={id:e.pointerId,x:e.clientX,y:e.clientY,a:olhar.tx,b:olhar.ty}});
-  ui.addEventListener('pointermove',e=>{aqui();if(e.pointerType=='mouse'){olhar.tx=(e.clientX/innerWidth*2-1)*LADO;olhar.ty=-(e.clientY/innerHeight*2-1)*ALTO}else if(arr&&arr.id==e.pointerId){olhar.tx=clamp(arr.a-(e.clientX-arr.x)*.003,-LADO,LADO);olhar.ty=clamp(arr.b+(e.clientY-arr.y)*.003,-ALTO,ALTO)}});
+  ui.addEventListener('pointermove',e=>{if(!escuro())aqui();if(e.pointerType=='mouse'){olhar.tx=(e.clientX/innerWidth*2-1)*LADO;olhar.ty=-(e.clientY/innerHeight*2-1)*ALTO}else if(arr&&arr.id==e.pointerId){olhar.tx=clamp(arr.a-(e.clientX-arr.x)*.003,-LADO,LADO);olhar.ty=clamp(arr.b+(e.clientY-arr.y)*.003,-ALTO,ALTO)}});
   ui.addEventListener('contextmenu',e=>e.preventDefault());document.body.append(ui)}
 
  // ---------- Celular ----------
@@ -118,7 +120,7 @@
   falta=-1;S.fossa.h=0;const n=CLIMA.agora;for(const f of S.balde)f.u=n;if(S.gelo)S.gelo.u=n;if(S.contr)S.contr.ate+=n-desde;updSky(0);if(FP.ok)FP.env();save();return true}
 
  // ---------- Um quadro ----------
- const reparte=mudo=>{for(const n of d.ev){if(!mudo&&FOSSA.A)FOSSA.A.ev(n,d);if(n=='faisca'&&FOSSA.V)FOSSA.V.faisca(d.T);
+ const reparte=mudo=>{for(const n of d.ev){if(n=='apaga')mexeu=9;if(!mudo&&FOSSA.A)FOSSA.A.ev(n,d);if(n=='faisca'&&FOSSA.V)FOSSA.V.faisca(d.T);
    // a última foto do Grilo: só números. Ele olha para o barco que vem de cima
    if(n=='grilo-solto'){const g=d.grilo;foto={m:Math.round(FOSSA.LUGAR.fundo),a:+Math.atan2(-g.x,-g.z).toFixed(3),d:+Math.hypot(g.x,g.z).toFixed(1),s:d.semente>>>0,h:+(FOSSA.relogio(d)/3600).toFixed(2)}}}d.ev.length=0};
  const dentro=(a,b,q)=>a+(b-a)*q;
@@ -134,7 +136,7 @@
   if(seta.x||seta.y){olhar.tx=clamp(olhar.tx+seta.x*dt*.7,-LADO,LADO);olhar.ty=clamp(olhar.ty+seta.y*dt*.5,-ALTO,ALTO)}
   olhar.y=dentro(olhar.y,olhar.tx,1-Math.exp(-dt*9));olhar.p=dentro(olhar.p,olhar.ty,1-Math.exp(-dt*9));if(Math.hypot(olhar.y-ry,olhar.p-rp)>3*GR){ry=olhar.y;rp=olhar.p;mando.mexe++}
   // os botões que ninguém usa somem quase de todo, e de todo quando a cena é o escuro. Continuam funcionando
-  mexeu+=dt;if(ui){ui.classList.toggle('quieto',mexeu>3);ui.classList.toggle('negro',mexeu>1.2&&(d.apagado>.3||d.olhos>.3)||mexeu>4&&(d.i==7||d.i==8||d.i==12))}
+  mexeu+=dt;if(ui){ui.classList.toggle('quieto',mexeu>3);ui.classList.toggle('negro',mexeu>.2&&escuro()||mexeu>4&&(d.i==7||d.i==8||d.i==12))}
   // a vista se inclina sozinha para os pés (d.mira). Mexeu na vista, a pessoa manda: volta devagar até a próxima vez
   if(d.mira<=0)mi0=null;else if(!mi0)mi0=[olhar.tx,olhar.ty,0];if(mi0&&Math.hypot(olhar.tx-mi0[0],olhar.ty-mi0[1])>7*GR)mi0[2]=1;mi+=((mi0&&!mi0[2]?d.mira:0)-mi)*(1-Math.exp(-dt*(mi0&&mi0[2]?2.2:9)));if(mi<.002)mi=0;
   // trocar de vigia: a cabeça desce até os pés, e a cabine passa diante dos olhos

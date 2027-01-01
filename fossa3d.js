@@ -283,12 +283,12 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   for(let x=0;x<27;x++){const h=x<7?2.2+1.5*Math.sin((x+.6)/7*1.9):3.6*Math.pow(1-(x-7)/20,.85),y=13.5+Math.sin(x*.22+.5)*1.1,a=Math.round(y-h*.9),b=Math.max(1,Math.round(h*1.7));r(14+x,a,1,b,x<9?'#f4dcd6':'#e8c9c6');r(14+x,a+b-1,1,1,'#b58f92')}r(17,12,1,1,'#1a1216');r(20,16,4,2,'#d9b3b3');r(15,19,20,1,'#2c2f2a');
   r(22,0,12,3,'#c9b98366');le3('8.178 M',4,25,'#23305a');le3('ULTIMO PEIXE',4,32,'#23305a');r(5,31,1,1,'#23305a');px=g;return c}
  function painel(d){if(!pc){pc=document.createElement('canvas');pc.width=PW;pc.height=PH;px=pc.getContext('2d')}
-  const esc=d.apagado>.5||d.escuta>.72,z=String(Math.max(0,Math.round(d.z))),a=String(Math.round(FOSSA.atm(Math.max(0,d.z)))),t=FOSSA.temp(d.z).toFixed(1).replace('.',','),c=d.chao===null?'---':String(Math.round(d.chao)),w=FOSSA.relogio(d),hm=Math.floor(w/20),es=d.som,vn_=es.some(s=>s.q=='toc'),vg=es.some(s=>s.q=='cri'),n=d.lz.n>.35?2:vn_?1:0,g=d.lz.g>.35?2:vg?1:0,s=d.seta;
-  const ch=[esc,z,a,t,c,d.ps,d.arr,d.subindo,hm,n,g,s?s.map(v=>v.toFixed(1)).join():''].join('|');if(ch==ult||Math.abs(d.T-pt)<.06&&d.T>pt)return;ult=ch;pt=d.T;
+  const esc=d.apagado>.5||d.escuta>.72,z=String(Math.max(0,Math.round(d.z))),a=String(Math.round(FOSSA.atm(Math.max(0,d.z)))),t=FOSSA.temp(d.z).toFixed(1).replace('.',','),c=d.chao===null?'---':String(Math.round(d.chao)),w=FOSSA.relogio(d),hm=Math.floor(w/20),es=d.som,vn_=es.some(s=>s.q=='toc'),vg=es.some(s=>s.q=='cri'),nt=d.i||d.segunda?6:d.fala&&d.fala.k==2?Math.max(0,Math.min(6,Math.floor((d.fala.t-1.5)/.24))):d.dito[2]?6:0,n=d.lz.n>.35?2:vn_?1:0,g=d.lz.g>.35?2:vg?1:0,s=d.seta;
+  const ch=[esc,nt,z,a,t,c,d.ps,d.arr,d.subindo,hm,n,g,s?s.map(v=>v.toFixed(1)).join():''].join('|');if(ch==ult||Math.abs(d.T-pt)<.06&&d.T>pt)return;ult=ch;pt=d.T;
   const cx=175,cy=15,po=(a,r,c)=>{px.fillStyle=c;for(let i=0;i<=r;i+=.5)px.fillRect(Math.round(cx+Math.sin(a)*i),Math.round(cy-Math.cos(a)*i),1,1)},H=[w/43200*T2,w/3600*T2,Math.floor(w%60)/60*T2];
   // tudo apagado: só a tinta dos ponteiros, que brilha sozinha
   if(esc){px.fillStyle='#000';px.fillRect(0,0,PW,PH);px.fillStyle='#3f8f5a';for(let i=0;i<12;i++){const a=i*PI/6;px.fillRect(Math.round(cx+Math.sin(a)*12),Math.round(cy-Math.cos(a)*12),1,1)}po(H[0],7,'#9dffb0');po(H[1],11,'#9dffb0')}
-  else{px.fillStyle='#04100e';px.fillRect(0,0,PW,PH);px.fillStyle='#123a34';for(const x of[37,67,95])px.fillRect(x,2,1,16);for(const x of[119,158])px.fillRect(x,2,1,28);px.fillRect(3,19,112,1);const v='#4bab94',k='#a6ffd8';
+  else{px.fillStyle='#04100e';px.fillRect(0,0,PW,PH);px.fillStyle='#123a34';for(const x of[37,67,95])px.fillRect(x,2,1,16);for(const x of[119,158])px.fillRect(x,2,1,28);px.fillRect(3,19,88,1);const v='#4bab94',k='#a6ffd8';
    le3('PROF',3,3,v);le5(z,3,10,k);le3('ATM',41,3,v);le5(a,41,10,k);le3('TEMP',71,3,v);le5(t,71,10,k);le3('CHAO',99,3,v);px.fillStyle=v;for(let i=0;i<4;i++)px.fillRect(106+i,1-i%2,1,1);le5(c,99,10,d.chao===null?'#2f7a69':k);
    // as duas luzes: apagada, à espera, e a resposta
    const luz=(x,y,q,a,b,c)=>{px.fillStyle=q==2?c:q==1?b:a;px.fillRect(x+1,y,4,6);px.fillRect(x,y+1,6,4);if(q==2){px.fillStyle='#fff';px.fillRect(x+2,y+2,2,2)}};
@@ -296,6 +296,8 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
    // a seta do Grilo: para o lado e para cima ou para baixo; um ponto quando é bem em frente
    if(s){const X=84,Y=25,l=Math.hypot(s[0],s[1]);px.fillStyle=g==2?'#ffd24a':'#a8842c';if(l>.2)for(let i=0;i<=6;i++)px.fillRect(Math.round(X+s[0]/l*i),Math.round(Y-s[1]/l*i),i>4?2:1,i>4?2:1);if(s[2]>.5)px.fillRect(X-1,Y-1,3,3)}
    le3('LASTRO',123,3,'#c98424');for(let i=0;i<10;i++){px.fillStyle=i<d.ps?'#ffb040':'#3a2408';px.fillRect(123+i%5*6,10+(i/5|0)*5,4,3)}px.fillStyle=d.arr?'#ffb040':'#3a2408';px.fillRect(123,21,13,8);px.fillStyle=d.subindo?'#3a2408':'#ffb040';px.fillRect(139,21,13,8);
+   // a fita de papel embaixo do CHÃO: quem está dentro anota a lápis o número que a Nair diz. Ninguém fala dela quando a fundura passa dele
+   px.fillStyle='#8d845f';px.fillRect(93,20,25,10);px.fillStyle='#a79c72';px.fillRect(93,20,25,8);px.fillStyle='#04100e';px.fillRect(93,20,1,2);px.fillRect(117,27,1,3);px.fillRect(93,25,1,1);for(let i=0,x=94;i<nt;i++){const k='10.910'[i];le3(k,x,22+[0,1,0,0,1,0][i],'#26242c');x+=k=='.'?3:4}
    // relógio de ponteiro: um ponto por pixel, sem suavizar
    px.fillStyle='#e6dfc8';for(let y=-14;y<=14;y++){const m=Math.floor(Math.sqrt(14.5*14.5-y*y));px.fillRect(cx-m,cy+y,m*2+1,1)}px.fillStyle='#55503f';for(let i=0;i<12;i++){const a=i*PI/6;px.fillRect(Math.round(cx+Math.sin(a)*12),Math.round(cy-Math.cos(a)*12),1,1)}
    po(H[0],7,'#1c1a14');po(H[1],11,'#1c1a14');po(H[2],11,'#b02a18')}
