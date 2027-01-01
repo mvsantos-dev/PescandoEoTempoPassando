@@ -96,7 +96,7 @@
   onda(c,s,t,r=.5,x=0){const f=F(c,env(c,s,t,.2,.3,1.1+.6*x),'lowpass',480+120*r);R(c,f,t,1.9+.6*x);R(c,F(c,env(c,s,t+.16,.05+.1*x,.1,.7+x),'bandpass',950,.7),t+.16,1+x);if(x)R(c,F(c,env(c,s,t+.25,.06,.3,2.6),'highpass',2600),t+.25,3);return 1.8+1.5*x},
   // a terra ronca: cresce, e vai embora. x: segundos que dura
   terra(c,s,t,r,x=20){const a=x*.3,cresce=(v,q)=>{const g=G(c,s,0),p=g.gain;p.setValueAtTime(0,t);p.linearRampToValueAtTime(v,t+a);p.exponentialRampToValueAtTime(v*.002,t+x*q);p.linearRampToValueAtTime(0,t+x*q+.05);return g};R(c,F(c,F(c,cresce(.6,1),'lowpass',75),'highpass',20),t,x+.1,.7);R(c,F(c,cresce(.6,.95),'bandpass',138,2.2),t,x+.1);
-   const m=G(c,cresce(.55,.85),.55);O(c,G(c,m.gain,.45),t,x+.1,10.6);R(c,F(c,m,'bandpass',392,6),t,x+.1,.9);return x+.2},
+   const m=G(c,cresce(1.5,.85),.55);O(c,G(c,m.gain,.45),t,x+.1,10.6);R(c,F(c,m,'bandpass',392,6),t,x+.1,.9);return x+.2},
   // a única música: três notas longas que se encontram. x: segundos entre uma e outra
   musica(c,s,t,r,x=5.2){const e=c.createDelay(1);e.delayTime.value=.43;const v=G(c,F(c,e,'lowpass',1800),.5);e.connect(v);e.connect(G(c,s,.5));[196,247,294].forEach((f,i)=>{const u=t+i*x,g=pata(c,s,u,.07,2,7.5,4);g.connect(e);O(c,g,u,7.6,f);O(c,G(c,g,.5),u,7.6,f*1.0025);O(c,G(c,g,.28),u,7.6,f*2.002);O(c,G(c,g,.07),u,7.6,f*3.01)});return 2*x+9},
   voz,
@@ -117,9 +117,24 @@
   pote(c,s,t){O(c,env(c,s,t,.06,.001,.22),t,.3,1620);O(c,env(c,s,t,.03,.001,.13),t,.2,2710);R(c,F(c,env(c,s,t+.25,.12,.002,.07),'bandpass',700,1.5),t+.25,.12);return .5},
   // a mão no vidro molhado
   pano(c,s,t){[0,.24].forEach(a=>{const f=F(c,pata(c,s,t+a,.07,.05,.24,.12),'bandpass',760,2.5);f.frequency.linearRampToValueAtTime(1150,t+a+.2);R(c,f,t+a,.26)});return .55},
+  // o relé dos faróis: um golpe seco na parede, e a mola dele
+  rele(c,s,t){R(c,F(c,env(c,s,t,.3,.0006,.018),'bandpass',880,1.3),t,.04);O(c,env(c,s,t,.3,.0008,.07),t,.1,214,'triangle');O(c,env(c,s,t+.004,.035,.001,.16),t+.004,.2,702);R(c,F(c,env(c,s,t+.05,.12,.0006,.014),'bandpass',1250,1.6),t+.05,.03);return .26},
+  // um corpo grande e mole encosta no casco: um baque surdo, e depois o couro dele raspa devagar no ferro, prendendo e soltando. O casco inteiro responde
+  encosta(c,s,t){O(c,env(c,s,t,.26,.02,.5),t,.6,74);O(c,env(c,s,t,.5,.014,.42),t,.5,163,'triangle');O(c,env(c,s,t+.02,.1,.01,1.5),t+.02,1.6,311);O(c,env(c,s,t+.02,.04,.01,1.1),t+.02,1.2,467);R(c,F(c,env(c,s,t,.7,.012,.16),'bandpass',260,1),t,.24);
+   const g=pata(c,s,t+.35,.34,.5,2.9,1.5),m=G(c,g,.55),f=F(c,m,'bandpass',300,1.5);O(c,G(c,m.gain,.4),t+.35,2.9,5.3);f.frequency.setValueAtTime(260,t+.35);f.frequency.linearRampToValueAtTime(560,t+1.5);f.frequency.linearRampToValueAtTime(230,t+3.2);R(c,f,t+.35,2.9,.8);R(c,F(c,G(c,m,.5),'bandpass',830,3),t+.35,2.9);return 3.4},
+  // fios finos arrastam no vidro: guincho de dedo molhado, baixinho, em três puxadas
+  fios(c,s,t,r=.5){[[0,1.5,690],[1.9,1.2,820],[3.5,1.9,610]].forEach(([a,d,f],i)=>{const u=t+a,g=pata(c,s,u,.07,d*.35,d,d*.5),m=G(c,g,.6),o=O(c,m,u,d,f+40*r);o.frequency.linearRampToValueAtTime(f*1.22,u+d*.6);o.frequency.linearRampToValueAtTime(f*.96,u+d);O(c,G(c,m.gain,.45),u,d,31);O(c,G(c,g,.18),u,d,f*2.03);R(c,F(c,G(c,g,1.5),'bandpass',1250,2),u,d)});return 5.5},
+  // água empurrada por uma coisa grande que passa perto
+  vulto(c,s,t){const g=pata(c,s,t,.3,2.2,5.2,2.6),f=F(c,g,'bandpass',170,.9);f.frequency.linearRampToValueAtTime(420,t+2.6);f.frequency.linearRampToValueAtTime(150,t+5.2);R(c,f,t,5.3,.7);return 5.3},
+  // alguma coisa roça do lado de fora, no escuro. Para, e roça outra vez, mais adiante. x: 1 mais longe
+  roca(c,s,t,r=.5,x=0){[[0,.9],[1.5,.55],[2.3,1.3]].forEach(([a,d],i)=>{const u=t+a,f=F(c,pata(c,s,u,.14*(1-.25*i),d*.4,d,d*.45),'bandpass',430+150*i,2.2);f.frequency.linearRampToValueAtTime(760-130*i,u+d*.5);f.frequency.linearRampToValueAtTime(390,u+d);R(c,f,u,d,.85);R(c,F(c,env(c,s,u+d*.5,.05,.002,.05),'bandpass',900,3),u+d*.5,.07)});return 3.7},
   mesa(c,s,t){O(c,env(c,s,t,.3,.002,.09),t,.14,172,'triangle');R(c,F(c,env(c,s,t,.25,.0008,.03),'bandpass',560,1),t,.05);return .2},
   // tique do relógio do painel: só se ouve com tudo apagado
   relogio(c,s,t,r=.5){R(c,F(c,env(c,s,t,.06,.0004,.01),'bandpass',3600+500*r,3),t,.02);return .03},
+  // lama e pedrinhas que passam rente ao casco, mais depressa que o barco: chega de cima, arranha e vai sumindo para baixo. Não bate em nada
+  escorre(c,s,t){const f=F(c,pata(c,s,t,.16,1.1,4.6,3.2),'bandpass',1500,.9);f.frequency.setValueAtTime(1700,t+1);f.frequency.exponentialRampToValueAtTime(210,t+4.5);R(c,f,t,4.7,.8);for(let i=0;i<13;i++){const u=t+.7+i*.13+Math.random()*.1;R(c,F(c,env(c,s,u,.16*(1-i/16),.001,.03),'bandpass',900+Math.random()*900,2),u,.06)}return 4.8},
+  // o ar que sai do tanque, do lado do vidro
+  borbulha(c,s,t){const f=F(c,pata(c,s,t,.2,.12,3.4,2.4),'bandpass',520,.7);R(c,f,t,3.5,.9);let u=t+.05;for(let i=0;i<26;i++){const q=190+Math.random()*520;cai(O(c,env(c,s,u,.09*(1-i/32),.008,.06),u,.09,q),q*1.7,u+.06);u+=.05+Math.random()*.14}return 3.6},
   // baleia-de-bryde, de longe: um gemido de 40 a 34 Hz (as caixas só tocam os harmônicos dele) e um fio de metal que sobe. Lido: Allen e outros, 2024
   bryde(c,s,t){const g=pata(c,s,t,.3,.35,2.4,.9);[[1,1],[2,.5],[3,.5],[4,.5],[5,.46],[6,.34],[8,.2]].forEach(([n,v])=>{const o=O(c,G(c,g,v),t,2.45,40*n);o.frequency.linearRampToValueAtTime(34*n,t+2.3)});const m=pata(c,s,t+1.8,.03,.3,1.5,.6);[1,1.414].forEach((n,i)=>cai(O(c,G(c,m,1/(1+i)),t+1.8,1.55,600*n),2900*n,t+3.2));return 3.4},
   // navio muito longe, para a fita. x: segundos
@@ -150,22 +165,28 @@
   helice(c,g,t){const m=G(c,g,.6);O(c,G(c,m.gain,.4),t,0,7.5);R(c,F(c,m,'bandpass',430,.7),t,0,.85);R(c,F(c,G(c,m,1.6),'lowpass',110),t);O(c,G(c,g,.16),t,0,104);O(c,G(c,g,.09),t,0,156);return()=>{}},
   // o mundo lá de fora. f: 5.000 com a escotilha aberta, perto de 400 com ela fechada
   fora(c,g,t){const l=F(c,g,'lowpass',5000,.5),m=G(c,l,.7);O(c,G(c,m.gain,.3),t,0,.13);R(c,F(c,m,'lowpass',600),t,0,.9);R(c,F(c,G(c,m,.3),'bandpass',2400,.5),t);return p=>alvo(c,l.frequency,p.f,.25)},
+  // quem está dentro, respirando. f: entra mais agudo do que sai
+  respira(c,g,t){const f=F(c,g,'bandpass',480,1.1);R(c,f,t,0,.9);R(c,F(c,G(c,g,.25),'bandpass',1150,1.4),t,0,.77);return p=>alvo(c,f.frequency,p.f,.2)},
+  // o ferro do casco, apertado: três notas que incham e murcham, cada uma no seu tempo
+  metal(c,g,t){[[171,.083,16,1],[313,.061,22,.75],[442,.137,26,.5]].forEach(([f,l,q,v])=>{const m=G(c,g,.5*v);O(c,G(c,m.gain,.45*v),t,0,l);R(c,F(c,G(c,m,3),'bandpass',f,q),t,0,.9)});return()=>{}},
+  // a cabine inteira treme quando a água corre depressa
+  treme(c,g,t){const m=G(c,g,.5),n=G(c,g,.28);O(c,G(c,m.gain,.45),t,0,16.3);O(c,G(c,n.gain,.26),t,0,23.7);R(c,F(c,m,'bandpass',196,2.4),t,0,.8);R(c,F(c,n,'bandpass',545,4),t);return()=>{}},
   // esqui na lama, e fio no vidro (f mais alto)
   raspa(c,g,t){const f=F(c,g,'bandpass',420,1.8);R(c,f,t,0,.9);return p=>alvo(c,f.frequency,p.f,.05)}};
 
  // ---------- Volumes ----------
- const VOL={toc:1.6,cri:1.35,chama:.85,clac:1.7,pesinho:.65,estalo:4.5,casco:.45,gota:.45,oxigenio:.55,tique:.5,chave:.5,clique:.9,bomba:.85,pouso:2.3,bota:1.4,raspa:.5,onda:.8,terra:.8,musica:.9,voz:1.45,bipe:.5,tampa:1.4,aco:.6,guincho:.6,bate:.8,mergulho:1.3,para:.8,pote:.5,pano:.45,mesa:.6,relogio:.16,bryde:.7,longe:.5,fita:1.1,
-  ar:1,agua:.5,cabo:.42,navio:.8,motor:.6,parede:.7,helice:.26,fora:.8,esqui:.45};
- const FORCA={toc:6.54,cri:4.78,chama:2.78,clac:7.91,pesinho:1.73,estalo:12.42,casco:0.527,gota:0.485,oxigenio:0.982,tique:0.791,chave:0.202,clique:1.2,bomba:2,pouso:10.81,bota:7.64,raspa:0.386,onda:1.06,terra:1.8,musica:3.32,voz:9.04,bipe:3.66,tampa:5.42,aco:0.283,guincho:1.77,bate:1.59,mergulho:5.23,para:2.63,pote:1.25,pano:0.35,mesa:2.29,relogio:0.047,bryde:12.04,longe:3.66,fita:9.64,ar:6.21,agua:9.04,cabo:11.96,navio:4.66,motor:41.25,parede:2.49,helice:7.74,fora:5.63,esqui:4.01};
+ const VOL={toc:1.6,cri:1.35,chama:.85,clac:1.7,pesinho:.65,estalo:4.5,casco:.45,gota:.45,oxigenio:.55,tique:.5,chave:.5,clique:.9,bomba:.85,pouso:2.9,bota:1.4,raspa:.5,onda:.8,terra:.8,musica:.9,voz:1.45,bipe:.5,tampa:1.4,aco:.6,guincho:.6,bate:.8,mergulho:1.3,para:.8,pote:.5,pano:.45,mesa:.6,escorre:.5,borbulha:.75,relogio:.16,bryde:.7,longe:.5,fita:1.1,rele:.9,encosta:1.9,fios:.6,vulto:.75,roca:.5,
+  ar:1,agua:.5,cabo:.42,navio:.8,motor:.6,parede:.7,helice:.26,fora:.8,esqui:.45,respira:.5,metal:.42,treme:.7};
+ const FORCA={escorre:2.21,borbulha:1.77,toc:6.54,cri:4.78,chama:2.78,clac:7.91,pesinho:1.73,estalo:12.42,casco:0.527,gota:0.485,oxigenio:0.982,tique:0.791,chave:0.202,clique:1.2,bomba:2,pouso:10.81,bota:7.64,raspa:0.386,onda:1.06,terra:2.75,musica:3.32,voz:9.04,bipe:3.66,tampa:5.42,aco:0.283,guincho:1.77,bate:1.59,mergulho:5.23,para:2.63,pote:1.25,pano:0.35,mesa:2.29,relogio:0.053,bryde:12.04,longe:3.66,fita:9.64,ar:6.21,agua:9.04,cabo:11.96,navio:4.66,motor:41.25,parede:2.49,helice:7.74,fora:5.63,esqui:4.01,encosta:9.74,rele:2.1,fios:2.08,vulto:2.03,roca:0.753,respira:6.1,metal:2.45,treme:1.66};
  const AR=.26,K=n=>AR/.16*VOL[n]/(FORCA[n]||1);
 
  // ---------- Mesa de som ----------
- let c=null,no=null,fixo=null,L={},soltos=[],fila=[],E=null,fitaS=null;
- const novoE=()=>({T:0,calado:0,ven:1,sem:0,ox:12,cl:0,surdo:0,esp:1,tq:0,cabo:0,dt:0,mx:1,vz:null,ft:null,ra:1,tr:0,rl:0,rr:0,nc:0,he:0,rn:0,tp:0,mus:0,bic:0,pre:0,h:0,f:''});
+ let c=null,no=null,fixo=null,cam=null,L={},soltos=[],fila=[],E=null,fitaS=null;
+ const novoE=()=>({T:0,calado:0,ven:1,sem:0,ox:12,cl:0,surdo:0,esp:1,tq:0,cabo:0,dt:0,mx:1,vz:null,ft:null,ra:1,tr:0,rl:0,rr:0,nc:0,he:0,rn:0,tp:0,mus:0,bic:0,pre:0,as:0,h:0,f:''});
  // um som solto. v multiplica o volume da tabela. direto: sai mesmo no vão. lado: -1 a 1
  function toca(n,v=1,x,{direto,lado,del=0}={}){if(!no)return null;let s=direto?no:fixo;const o={};if(lado&&c.createStereoPanner){s=o.p=c.createStereoPanner();s.pan.value=lado;s.connect(direto?no:fixo)}o.g=G(c,s,v*K(n));const t=A0()+.01+del;o.ate=t+RE[n](c,o.g,t,Math.random(),x)+.4;soltos.push(o);return o}
  const cala=(o,k=.05)=>{if(o){poe(o.g.gain,0,k);o.ate=Math.min(o.ate,A0()+k*9)}};
- function dura(n,v,p){let o=L[n];v*=n=='raspa'?K('esqui'):K(n);if(!o){if(v<.0015)return;const a=new Set(todas);o=L[n]={g:G(c,fixo,0),v:0,q:0};o.muda=CAM[n](c,o.g,A0());o.src=[...todas].filter(x=>!a.has(x));if(p)o.muda(p,.005)}
+ function dura(n,v,p){let o=L[n];v*=n=='raspa'?K('esqui'):K(n);if(!o){if(v<.0015)return;const a=new Set(todas);o=L[n]={g:G(c,n=='raspa'?fixo:cam,0),v:0,q:0};o.muda=CAM[n](c,o.g,A0());o.src=[...todas].filter(x=>!a.has(x));if(p)o.muda(p,.005)}
   if(Math.abs(v-o.v)>.012*Math.max(v,o.v)){o.v=v;poe(o.g.gain,v,p&&p.k||.15)}if(p&&v>0)o.muda(p);if(v<.0015){if((o.q+=E.dt)>1.5){const t=A0();for(const s of o.src)try{s.stop(t)}catch(e){}try{o.g.disconnect()}catch(e){}delete L[n]}}else o.q=0}
  // o vão: cala tudo em 80 ms. Volta quando o barco larga, e o ventilador só volta "sem" segundos depois
  const vao=()=>{E.calado=1e-6;E.ven=E.tq=0;const p=fixo.gain;p.cancelScheduledValues(A0());p.setTargetAtTime(0,A0(),.02)};
@@ -178,15 +199,22 @@
  function mistura(d){const v=Math.min(3.4,Math.abs(d.v)),f=d.f,i=d.i,z=d.z,sub=d.subindo,aba=(1-d.escuta)*(1-d.apagado),m={},so=E.esp*(1-.75*E.surdo),fundo=i>=8&&i<16;
   // no "cadê o fundo" o ventilador vai sumindo sem ninguém notar
   const some=f=='cade'?1-.55*sua(4,45,d.t):1;
-  m.ar=[E.ven*aba*so*some*(1+.05*Math.sin(E.T*.41)+.035*Math.sin(E.T*.173))*(f=='conves'?0:1),{g:Math.min(E.ven,aba),k:d.apagado||d.escuta>.02?.45:.2}];
+  // cada etapa é mais surda do que a de cima: o ventilador some aos poucos, a água perde o chiado, e no fundo sobram a respiração e o ferro
+  const su=sub?0:sua(250,9000,z),vv=Math.abs(d.vv||0),co=sub||i<6?0:sua(2.6,22,vv);
+  m.ar=[E.ven*aba*so*some*(1-.6*su)*(1+.05*Math.sin(E.T*.41)+.035*Math.sin(E.T*.173))*(f=='conves'?0:1),{g:Math.min(E.ven,aba),k:d.apagado||d.escuta>.02?.45:.2}];
   // a água. Nas quedas ela começa alta, escorrega para o grave e vira costume; sem o cabo, perde um tom na hora; quanto mais fundo, mais quieta; subindo, clareia
   const q=E.tq,fa=f=='queda1'?370+620*Math.exp(-q/11):f=='queda2'?(330+520*Math.exp(-q/12))*(d.cabo?.89:1):f=='parede'?320+480*Math.exp(-q/9):sub?330+420*sua(900,0,z):285+22*v,passa=.6+.4*Math.exp(-Math.max(0,q-9)/11),calma=f=='queda2'?passa*(d.cabo?.72:1):f=='queda1'||f=='parede'?passa:sub?.62:f=='cade'?.9:.6-.3*sua(300,5000,z);
-  m.agua=[z>.3&&i<17?v*calma*(1-.88*d.escuta)*(1-.35*d.olhos)*E.esp*(1-.6*E.surdo):0,{f:fa,k:.12}];
+  m.agua=[z>.3&&i<17?(v*calma+1.5*co)*(1-.88*d.escuta)*(1-.35*d.olhos)*E.esp*(1-.6*E.surdo):0,{f:fa+(sub?0:900*co),k:.12}];
+  // com o relógio correndo a água sobe de tom e de força, e a cabine treme; quando ele freia, tudo isso cai de uma vez
+  m.treme=[co*E.esp,{k:.2}];
+  // a respiração anda com o embaçado do vidro (fossa3d.js). No escuro do fundo ela para por uns segundos, e volta
+  const r=(d.T*.19%1)*5.26,sai_=r<1.7?Math.sin(r/1.7*3.14):0,en=r>3&&r<4.6?Math.sin((r-3)/1.6*3.14):0,seg=d.apagado&&d.aux>7.5&&d.aux<12.4?0:1,pe=i<4||i==17||sub?0:.25+.75*sua(600,9000,z);m.respira=[pe*seg*(sai_+.62*en)*Math.max(E.esp,d.apagado?.9:0)*(1-.7*E.surdo)*(1+.35*d.apagado+.3*d.escuta),{f:en?640:430,k:.09}];
+  m.metal=[i<7||sub?0:sua(2500,9500,z)*(1-.5*d.olhos)*E.esp*(1-.4*E.surdo)*(d.apagado?.5:1)*(f=='cade'?1.25:1),{k:.6}];
   // faixa do cabo: uma a cada 5 m, e só enquanto o relógio anda no passo normal
   const p=Math.abs(((z/5)%1+1)%1-.5)*2,cb=(f=='queda1'||f=='queda2')&&!sub&&z>5&&z<200&&d.ritmo<2.5&&v>.25;m.cabo=[cb?Math.min(1,v/1.7)*Math.pow(p,7):0,{f:1550-650*(1-p),k:.04}];
   // o navio fica para cima: cai com a distância, e o agudo vai primeiro. Largou, ele já ficou para trás: cai-se ouvindo a água chegar
   m.navio=[i<2?.28:sub||z>=230?i==17?.25:0:13/(9+Math.max(4,z))*(1-sua(150,230,z))*(f=='queda1'&&d.v>.02?.35:1)*(i<2||i==17?E.esp:1),{f:120+1100*Math.exp(-Math.max(0,z-4)/26),k:.35}];
-  m.motor=[Math.pow(lim(d.motor,0,1),.8)*(d.apagado?0:1)*(f=='parede'?.5*sua(5,13,q):1)*(E.esp<.5?.5:1),{m:d.motor,e:d.motorE}];
+  m.motor=[Math.pow(lim(d.motor,0,1),.8)*(d.apagado?0:1)*(f=='parede'?.5*sua(5,13,q):i==7?.5:1)*(E.T<E.pre?0:E.esp<.5?.5:1),{m:d.motor,e:d.motorE}];
   m.parede=[f=='parede'?sua(0,5,d.parede)*(1-sua(0,13,d.parede-FOSSA.MED[d.modo].parede-1)):0,{k:.4}];
   m.helice=[E.he,{k:.5}];
   m.fora=i==17?[E.esp,{f:5200}]:i<2?[E.esp*Math.max(1-.93*d.tampa,i?.3*(z<0?1:0):0),{f:420+4600*Math.pow(1-d.tampa,2)}]:!sub&&i<5?[.5*Math.exp(-z/11),{f:330}]:sub&&z<14?[.5*(1-z/14),{f:520}]:[0,{f:400}];
@@ -212,7 +240,7 @@
   // em queda1, o gancho abre com um clique, e por meio segundo não há som nenhum
   vao(d){mao('V');if(no)vao();if(d.f=='queda1')toca('clac',.34,1,{direto:1})},
   // a trava solta em queda1. Em queda2 é só o barco que escorrega: nada bate
-  solta(d){if(d.f=='queda1')ima(d,.9);E.tq=0;if(no)volta(d.f=='queda1'?6:5)},
+  solta(d){if(d.f=='queda1')ima(d,.9);else toca('borbulha',1,0,{direto:1});E.tq=0;if(no)volta(d.f=='queda1'?6:5)},
   cai(){E.tq=0;if(no)volta(7)},
   clac(d){ima(d,1);if(d.f=='peso'&&no)vao()},
   // largou o peso com o barco no chão: a lama segura, e solta
@@ -220,6 +248,8 @@
   arranque(d){ima(d,.6)},
   // pouco antes do estalo o ventilador vai sumindo. Ninguém repara, até vir o som
   prende(d){E.pre=E.T+1.75},
+  // e pouco antes de tocar o fundo os motores param, e ele desce o último metro calado
+  quase(){E.pre=E.T+2},
   estalo(d){const q=d.modo=='calmo';E.pre=0;mao('E');leg('estalo');toca('estalo',q?.3:1,suave()||q?1:0,{direto:1});if(!q)E.surdo=suave()?.5:1},
   terra(d){leg('ronco comprido',0,30);if(d.f=='estalo')mao('B');toca('terra',1,d.f=='estalo'?14:20)},
   pesinho(){mao('D');toca('pesinho')},
@@ -231,12 +261,15 @@
    // chega de longe, passa e fica para trás. O som vem antes do bicho
    E.bic=E.T+1.6;const n=E.nc++,v=d.cena=='camada'?Math.min(.55,.18+.035*n):lim(.55+.45*Math.sin(lim(d.tr/17,0,1)*3.14),0,1);toca('clique',v*(1-.5*sua(535,562,d.z)))},
   faisca(d){if(!d.subindo)mao('w',1)},
+  // os faróis caem e voltam sozinhos com o relógio. Com um deles voltando, alguma coisa pode estar ali
+  rele(){mao('D');toca('rele')},encosta(){mao('B');leg('baque no casco',0,8);toca('encosta')},'fio-vidro'(){mao('R',1);leg('guincho fino no vidro',0,8);toca('fios')},vulto(){toca('vulto')},esfrega(){leg('roçado do lado de fora',[-1,0,0],8);toca('roca',1,0,{lado:-.5})},
   farol(){mao('D');toca('chave')},vigia(){mao('D');toca('chave',.7)},copinho(){mao('D');toca('pesinho',.45)},apaga(){mao('D');toca('chave',1.5)},'luz-volta'(){toca('chave',.8)},limpou(){mao('D');toca('pano')},pote(){mao('D');toca('pote')},
   avisa(){toca('chave',.5)},alavanca(){mao('D');toca('chave',1.6,0,{direto:1})},
   // um punhado de lama escorrega debaixo do barco. O torrão que cai na borda não faz som nenhum, e é de propósito: ninguém ouve bater
   punhado(){toca('raspa',.5)},
+  escorre(){leg('raspado por fora',[1,0,0]);toca('escorre',1,0,{lado:.45})},
   bomba(d){toca('bomba',d.i<3?.8:1,d.i<3?1:0)},
-  pouso(d,k){mao('G');toca('pouso',k=='duro'?1.25:k=='leite'?1:.8,k=='duro'?1:k=='leite'?.6:.2)},
+  pouso(d,k){E.pre=0;mao('G');if(k!='fumaca')E.as=E.T+1.7;toca('pouso',k=='duro'?1.25:k=='leite'?1:.8,k=='duro'?1:k=='leite'?.6:.2)},
   bota(){mao('v');E.esp=Math.min(E.esp,.5);toca('bota')},
   roca(){mao('R');leg('fio no vidro',0,8)},
   escorrega(){toca('raspa',.8)},
@@ -257,7 +290,7 @@
  function tocaFita(x){E.ft=toca('fita',1,x);const q=FITA(x);for(const k in TEXTO)E['q'+k]=E.T+q[k];E.qf=E.T+q.fim+.2;E.leg=Object.keys(TEXTO)}
 
  const A={RE,CAM,VOL,FORCA,FITA,tempoVoz,
-  liga(){if(no||!SND.ac||!SND.saida)return;c=SND.ac;no=G(c,SND.saida,0);poe(no.gain,1,.4);fixo=G(c,no,1);L={};soltos=[];fila=[];const e=novoE();if(E)e.T=E.T,e.f=E.f;E=e},
+  liga(){if(no||!SND.ac||!SND.saida)return;c=SND.ac;no=G(c,SND.saida,0);poe(no.gain,1,.4);fixo=G(c,no,1);cam=F(c,fixo,'lowpass',9000,.5);L={};soltos=[];fila=[];const e=novoE();if(E)e.T=E.T,e.f=E.f;E=e},
   quadro(d,dt){if(!E)E=novoE();E.T+=dt;if(!no)A.liga();
    if(E.f!=d.f){if(d.f=='boia')leg('ronco do navio',[0,1,0],60);E.f=d.f;if(d.f!='queda1'&&d.f!='queda2'&&d.f!='parede')E.tq=0;E.nc=0}
    // raspar na mão: seguido no começo, depois só lembra. Zumbido sem fim adormece a mão
@@ -276,7 +309,7 @@
    // raspar prende e solta
    if((E.rr-=dt)<0){E.rr=.03+Math.random()*.08;E.ra=.35+.65*Math.random()}
    // os sons que duram se acertam 20 vezes por segundo: quem alisa é o próprio áudio, e a TV não junta lixo a cada quadro
-   if((E.mx+=dt)>=.045){E.dt=E.mx;E.mx=0;const m=mistura(d);E.raspando=m.raspa[0]>.15&&!d.fio.roca;for(const n in m)dura(n,m[n][0],m[n][1])}
+   if((E.mx+=dt)>=.045){E.dt=E.mx;E.mx=0;const m=mistura(d),z=d.z,vv=Math.abs(d.vv||0);poe(cam.frequency,d.i<2||d.i==17?9000:Math.max(390,(d.subindo?1500+3500*Math.exp(-z/500):330+5200*Math.exp(-z/420)+1100*Math.exp(-z/3600)))*(1+(d.i>5?vv/11:0)),.25);E.raspando=m.raspa[0]>.15&&!d.fio.roca;for(const n in m)dura(n,m[n][0],m[n][1])}
    // a escotilha encosta
    if(E.h<.97&&d.tampa>=.97&&d.i==1&&E.T>.5)toca('tampa');E.h=d.tampa;
    // quem passou adiante não ouve o resto da fala
@@ -286,10 +319,12 @@
    if(fila.length&&!quieto(d)){const o=fila.shift();if(E.T<o.t){o.f();E.cl=Math.max(E.cl,E.T+.5)}}
    // oxigênio: a cada 18 a 30 s, e nunca perto de uma resposta, num vão, num pico nem de ouvido aberto
    E.ox-=dt;if(E.ox<0&&!quieto(d)&&!E.calado&&d.z>20&&d.i<17&&d.escuta<.05&&!d.apagado&&!E.surdo&&!(d.subindo&&!d.passouG)&&!(E.tq<20&&/^(queda|parede|peso)/.test(d.f))){E.ox=18+Math.random()*12;toca('oxigenio')}
+   // o ferro se acomoda depois do pouso, se ninguém estiver respondendo
+   if(E.as&&E.T>E.as){E.as=0;if(!quieto(d)&&!E.calado)toca('casco',1.3)}
    // com tudo apagado, o relógio
    if(d.apagado>.5&&(E.rl-=dt)<0){E.rl+=1;if(E.rl<0)E.rl=1;toca('relogio')}},
   ev(n,d){if(!E)E=novoE();const i=n.indexOf(':'),k=i<0?n:n.slice(0,i);if(Object.prototype.hasOwnProperty.call(EV,k))EV[k](d,i<0?'':n.slice(i+1))},
-  desliga(){letras=[];if(!no){E=null;return}const n=no,t=A0(),p=n.gain;p.cancelScheduledValues(t);p.setTargetAtTime(0,t,.1);for(const o of[...todas])try{o.stop(t+.6)}catch(e){}no=fixo=null;L={};soltos=[];fila=[];E=null;setTimeout(()=>{todas.clear();try{n.disconnect()}catch(e){}},900)},
+  desliga(){letras=[];if(!no){E=null;return}const n=no,t=A0(),p=n.gain;p.cancelScheduledValues(t);p.setTargetAtTime(0,t,.1);for(const o of[...todas])try{o.stop(t+.6)}catch(e){}no=fixo=cam=null;L={};soltos=[];fila=[];E=null;setTimeout(()=>{todas.clear();try{n.disconnect()}catch(e){}},900)},
   fita(curta){if(!SND.ac||!SND.saida)return 0;A.calaFita();const k=SND.ac;fitaS=G(k,SND.saida,K('fita'));return RE.fita(k,fitaS,k.currentTime+.02,Math.random(),curta?.62:1)},
   calaFita(){if(!fitaS)return;const g=fitaS,k=SND.ac;fitaS=null;g.gain.setTargetAtTime(0,k.currentTime,.06);setTimeout(()=>{try{g.disconnect()}catch(e){}},500)},
   // para o teste
