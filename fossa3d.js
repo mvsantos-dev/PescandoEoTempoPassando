@@ -303,7 +303,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  // quanta neve há: o que cai de cima vai sendo comido no caminho, e perto do chão a lama que anda sobe de novo (ajuste do jogo). A luz do farol aparece menos onde há menos neve
  const ralo=z=>1-.55*sm(900,6500,z)+.4*sm(9300,10600,z),fr=v=>((v%1)+1)%1,volta15=v=>mo(v+7.5,15)-7.5;
  // a poeira fina que faz o farol virar nuvem. Lido (Oguri e outros, 2013, fossa do Japão): a água clareia diante da câmera dos 6.400 m para baixo, e de uma vez nos últimos 30 m, onde a poeira fica em camadas de 30 a 50 m. Quanto em cada fundura é ajuste do jogo
- const turva=z=>.5+.5*sm(440,500,z)*(1-sm(520,640,z))+.08*sm(900,2000,z)+.3*sm(6400,10300,z);
+ const turva=z=>(1-.85*sm(8120,8176,z)*(1-sm(8240,8700,z)))*(.5+.5*sm(440,500,z)*(1-sm(520,640,z))+.08*sm(900,2000,z)+.3*sm(6400,10300,z));
  // camadas mais leitosas, finas como a da água que esfria: fundura, grossura e força. Vê-se a de baixo chegando como um chão, e ela não é chão. A dos 10.898 m fica 30 m acima do fundo de verdade. O lugar das outras é ajuste do jogo
  const CAM_=[[133,3,.55],[3454,2.6,.8],[5393,3.2,1.1],[8942,2.6,.8],[9447,3,.9],[10898.6,2,1.9]];
  const leite=z=>{let m=null,b=45;for(const c of CAM_){const q=Math.abs(c[0]-z);if(q<b){b=q;m=c}}return m};
