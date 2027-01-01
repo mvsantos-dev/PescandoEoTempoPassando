@@ -228,6 +228,8 @@ function update(dt){
  // <<< corrico
  // o que é só aparência fica neste trecho: roda uma vez por quadro
  // >>> sonar: bipe e telas que andam por quadro. O painel já roda em SONAR.quadro
+ // luz giratória e sonda de papel não apitam: ali quem avisa é o olho
+ if(has('sonar')&&SONAR.nivel<3)G.pg=G.t;
  // <<< sonar
  resto+=dt;let n=Math.floor(resto/TIQUE+1e-6);resto=Math.max(0,resto-n*TIQUE);while(n-->0){if(!n)FP.foto();passo(TIQUE);if(G.modal){FP.foto();break}}
  const wetR=FB().porte<3&&!G.remoto?sky.r:0;G.bail=clamp((G.bail||0)+((wetR>.25?wetR*.0075:-.004)-(FB().bomba?.005:0))*dt,0,1);if(G.bail>.4&&!G.bw1){G.bw1=1;toast('Está entrando água! Olhe para o balde e aperte E.')}if(G.bail<.1)G.bw1=0;
@@ -494,6 +496,8 @@ addEventListener('keydown',e=>{if(e.key.toLowerCase()=='c'&&!e.repeat&&!e.ctrlKe
 // <<< tralha
 // livres: C, G, L e T. Ctrl+Alt+C abre o painel de teste do clima
 // >>> sonar: teclas T (tela) e G (faixa ou paleta)
+// T troca de tela, Shift+T a faixa e G aperta o botão da própria tela (feixe, rolo, girar). Só com o painel aberto
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k=='t'||k=='g')&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!G.modal&&SONAR.aberto&&!e.target.matches('textarea,input'))SONAR.tecla(k,e.shiftKey)});
 // <<< sonar
 // a tecla de um não pode chamar a do outro
 // >>> corrico: tecla L, solta e recolhe as linhas

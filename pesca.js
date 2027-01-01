@@ -53,13 +53,18 @@ const PESCA=(()=>{
   const f=S.fuga.filter(f=>f.e==S.env&&f.s==(S.env?0:S.spot)&&Math.hypot(f.x-X,f.z-Z)<15).sort(antes).slice(0,4).map(f=>({sp:f.sp,kg:cresce(f),env:S.env,fuga:f,apr:LENDAS.aprendeu(f,S.bait,Math.atan2(x,z),(Date.now()-f.t)/36e5)}));
   c.l=c.l.filter(p=>!p.foi);return[...LENDAS.mora(X,Z),...f,...c.l].slice(0,8)}
  // os mesmos moradores, com lugar e fundura (m de verdade), para o sonar. Com a isca na água, quem está em volta dela é o cardume de mordida.js
- function vizinhos(X,Z){const l=[],m=v=>E.pf?ESPECIES.real(E,v):v,t=G.t,D=S.view?fundo(X-OFF.x,Z-OFF.z):0,perto=3+m(D)*.18;if(!S.view)return l;if(casa.size>160)casa.delete(casa.keys().next().value);
-  if(B&&!B.ar)l.push({X:B.p[0]+OFF.x,Z:B.p[2]+OFF.z,p:m(Math.max(.3,-B.p[1])),kg:B.kg});else if(I&&M)for(const s of M.peixes){const[a,b]=no(s,s.d);l.push({X:a,Z:b,p:m(clamp((s.y===undefined?.6:s.y)*I.f,.4,I.f)),kg:s.kg})}
-  const k0=I?chave(I.x,I.z):'';for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const x=(Math.round(X/12)+i)*12,z=(Math.round(Z/12)+j)*12,k=chave(x-OFF.x,z-OFF.z);if(k==k0)continue;moradores(x-OFF.x,z-OFF.z).forEach((p,n)=>{const c=PERFIL(p.sp).casa,a=RELEVO.ac(x,z,n),b=RELEVO.ac(z,x,n+9),w=.1+.25*b,u=x+(a-.5)*12+Math.sin(t*w+n)*1.2,v=z+(b-.5)*12+Math.cos(t*w*.8+n)*1.2;if(Math.hypot(u-X,v-Z)>perto)return;
+ // r (até 30 m): quem quer ver mais longe que os 9 quadrados de sempre. Os de fora nascem um por chamada, para não sortear todos no mesmo quadro. Quem tem história (fuga, lenda) vale em mais de um quadrado: de longe não conta, senão apareceria repetido
+ const ANEL=[];for(let i=-3;i<4;i++)for(let j=-3;j<4;j++)ANEL.push([i,j,Math.abs(i)>1||Math.abs(j)>1]);ANEL.sort((a,b)=>a[2]-b[2]||(a[2]?Math.hypot(a[0],a[1])-Math.hypot(b[0],b[1]):0));
+ function vizinhos(X,Z,r){const l=[],m=(v,f,x,z)=>RELEVO.nado(x,z,v,f),t=G.t,D=S.view?fundo(X-OFF.x,Z-OFF.z):0,perto=r||3+m(D,D,X,Z)*.18;if(!S.view)return l;if(casa.size>400)casa.delete(casa.keys().next().value);
+  if(B&&!B.ar)l.push({X:B.p[0]+OFF.x,Z:B.p[2]+OFF.z,p:m(Math.max(.3,-B.p[1]),fundo(B.p[0],B.p[2]),B.p[0]+OFF.x,B.p[2]+OFF.z),kg:B.kg,o:B});else if(I&&M){
+   // mordida.js sabe a que distância da isca cada um está e em que altura da água ele anda. Isca na altura dele: está em volta dela, a d metros. Fora da altura: ele fica na dele, e a tela mostra isso
+   const q=I.dp/Math.max(I.f,.3),IX=I.x+OFF.x,IZ=I.z+OFF.z;for(const s of M.peixes){const e=s.e,[a,b]=no(s,s.d),y=s.y!=null&&e.auto?[s.y-.1,s.y+.1]:e.fundo?[1-.4/Math.max(I.f,.5),1]:e.fx||[.26,.76];l.push({X:a,Z:b,p:clamp(m(clamp(clamp(q,y[0]+s.vai,y[1]+s.vai),0,1)*I.f,I.f,IX,IZ)+Math.sin(s.a*3+s.lar*9)*s.d*.45,.4,Math.max(.4,m(I.f,I.f,IX,IZ)-.15)),kg:s.kg,o:s})}}
+  const k0=I?chave(I.x,I.z):'';let um=1;for(const[i,j,fora]of ANEL){if(fora&&(!r||prova))break;const x=(Math.round(X/12)+i)*12,z=(Math.round(Z/12)+j)*12,k=chave(x-OFF.x,z-OFF.z);if(k==k0)continue;if(fora){if(Math.hypot(x-X,z-Z)>perto+10)continue;const c=casa.get(k);if(!c||c.t<t-600){if(!um||seco(x-OFF.x,z-OFF.z))continue;um=0}}
+   moradores(x-OFF.x,z-OFF.z).forEach((p,n)=>{if(fora&&p.fuga)return;const c=PERFIL(p.sp).casa,a=RELEVO.ac(x,z,n),b=RELEVO.ac(z,x,n+9),w=.1+.25*b,u=x+(a-.5)*12+Math.sin(t*w+n)*1.2,v=z+(b-.5)*12+Math.cos(t*w*.8+n)*1.2;if(Math.hypot(u-X,v-Z)>perto)return;
    // a fundura é a do chão onde o peixe está, não a de onde o barco está: senão ele subiria quando o barco passa por cima de um casco
-   const f=fundo(u-OFF.x,v-OFF.z);l.push({X:u,Z:v,p:m(clamp(f*(c===undefined?.7:c)+Math.sin(t*.2+n)*.3,.4,Math.max(.4,f-.25))),kg:p.kg})})}return l}
+   const f=fundo(u-OFF.x,v-OFF.z);l.push({X:u,Z:v,p:m(clamp(f*(c===undefined?.7:c)+Math.sin(t*.2+n)*.3,.4,Math.max(.4,f-.25)),f,u,v),kg:p.kg,o:p})})}return l}
  // a isca como o sonar a vê: lugar no mundo, fundura em metros de verdade e força do eco. null sem isca na água. Anzol, chumbo e isca devolvem pouco som (ajuste do jogo)
- const naAgua=()=>on()&&I&&!I.seco?{x:I.x+OFF.x,z:I.z+OFF.z,p:E.pf?ESPECIES.real(E,I.dp):I.dp,eco:.28}:null;
+ const naAgua=()=>on()&&I&&!I.seco?{x:I.x+OFF.x,z:I.z+OFF.z,p:RELEVO.nado(I.x+OFF.x,I.z+OFF.z,I.dp,I.f),eco:.28}:null;
  // de tempos em tempos passa alguém que anda na altura em que a isca está: em lugar fundo, quem espera no meio da água não fica falando só com peixe de fundo
  function visita(){if(prova)return;const p=novo(I.x,I.z,I.dp),c=casa.get(chave(I.x,I.z));if(!p)return;if(c){c.l=c.l.filter(q=>!q.foi);if(c.l.length>5)c.l.shift();c.l.push(p)}
   // quem já está por perto continua, com o medo e a vontade que tinha. Com a água cheia, vai embora o mais distante

@@ -280,12 +280,12 @@ const VARAS={
 // >>> sonar
 // Os seis aparelhos de sonar; a posição na lista é o nível (S.sn). Na troca, o velho vale metade. Quem lê é sonda.js. Ajuste do jogo (docs/pesca-parte-2/sonar.md)
 const SONARES=[null,
- {n:'Luz giratória',cost:280,off:1},
- {n:'Sonda de papel',cost:750,off:1},
- {n:'Sonda colorida',cost:1200,off:1},
- {n:'Sonda de imagem',cost:4200,off:1},
- {n:'Sonda ao vivo',cost:12000,off:1},
- {n:'Sonda de fundo em 3D',cost:38000,off:1}];
+ {n:'Luz giratória',cost:280},
+ {n:'Sonda de papel',cost:750},
+ {n:'Sonda colorida',cost:1200},
+ {n:'Sonda de imagem',cost:4200},
+ {n:'Sonda ao vivo',cost:12000},
+ {n:'Sonda de fundo em 3D',cost:38000}];
 // <<< sonar
 // material de cada linha da loja (mesma ordem de LINES). el: quanto estica até arrebentar, vis: quanto aparece, abr: resistência a raspar
 const MATERIA=[{el:.1,vis:1,abr:.85},{el:.22,vis:.8,abr:1},{el:.035,vis:1.25,abr:.7},{el:.15,vis:.45,abr:1.35},{el:.012,vis:1.5,abr:2.4},{el:.05,vis:.6,abr:1.6}];

@@ -2,7 +2,7 @@
 // Tudo aqui é inventado para o jogo: nenhum naufrágio nem posição é de verdade. A posição de cada um é fixa por lugar, sempre a mesma em todas as partidas.
 // Sem tela; roda no node (testes/sonar.js). Quem desenha o eco é sonar.js; quem guarda o que a pessoa descobriu é achados.js.
 //   fundo(X,Z)   metros de água do jogo num ponto do mundo, sem maré; null na baía (lá vale o mapa)      alto(X,Z)  quanto uma estrutura sobe do chão ali (m de verdade)
-//   real(X,Z)    a mesma fundura em metros de verdade      duro(X,Z)  0 lama, 1 pedra ou ferro
+//   real(X,Z)    a mesma fundura em metros de verdade      duro(X,Z)  0 lama, 1 pedra ou ferro      nado(X,Z,y,f)  onde aparece, em metros de verdade, quem nada a y metros do jogo
 //   lista        as estruturas do lugar de agora: {id,k,x,z,h,L,b,alt,pro}. k: casco, laje, toras, estacas. pro: sítio protegido, só olhar
 //   cardumes(t)  os cardumes que ficam por ali na hora t do mundo      tona(t)  onde o peixe miúdo está comendo na superfície      isca(x,z,dp,cn)  junta o que a isca encontra (cenas.js)      atrai(sp,X,Z)  quanto a espécie gosta dali
 // Tamanhos, fundura dos bancos e dureza: ajuste do jogo.
@@ -48,11 +48,13 @@ const RELEVO=(()=>{
  const local=(o,X,Z)=>{const x=X-o.x,z=Z-o.z;return[x*o.sn+z*o.c,x*o.c-z*o.sn]},perto=(o,X,Z)=>Math.hypot(X-o.x,Z-o.z);
  const lista=()=>extra&&extra.env==S.env?[...de(S.env),extra]:de(S.env);
  function alto(X,Z){let h=0;for(const o of lista()){if(Math.abs(X-o.x)>o.L||Math.abs(Z-o.z)>o.L)continue;const[u,w]=local(o,X,Z);h=Math.max(h,forma(o,u,w))}return h}
- // chão sem a estrutura, em metros de verdade
- function chao(X,Z){const E=ENV(),c=cen(X,Z);let r=R_(E,c===null?limpo0(E,S.env,X,Z):c);for(const o of lista())if(o.banco){const d=perto(o,X,Z),R=o.L*.5+24;if(d>R*3.2)continue;const t=o.banco*(1+.035*Math.sin(X*.06+o.s)+.035*Math.cos(Z*.053)+.12*sv(R*.5,R*1.4,d));r=Math.min(r,r+(t-r)*sv(R*3.1,R*1.05,d))}return r}
- function fundo(X,Z){if(naBaia())return null;const E=ENV(),l=lista();let mexe=false;for(const o of l)if(perto(o,X,Z)<(o.banco?(o.L*.5+24)*3.2:o.L)){mexe=true;break}if(!mexe){const c=cen(X,Z);return c===null?limpo0(E,S.env,X,Z):c}return Math.max(1.6,J_(E,chao(X,Z)-alto(X,Z)))}
+ // chão sem a estrutura, em metros de verdade. CENARIO já fala em metros de verdade (ENVS.m): não se converte. jg: a conta que fundo() usa perto de estrutura, onde a fundura do cenário entra como metro do jogo; mexer nela muda a pesca
+ function chao(X,Z,jg){const E=ENV(),c=cen(X,Z);let r=c===null?R_(E,limpo0(E,S.env,X,Z)):jg?R_(E,c):Math.max(0,c);for(const o of lista())if(o.banco){const d=perto(o,X,Z),R=o.L*.5+24;if(d>R*3.2)continue;const t=o.banco*(1+.035*Math.sin(X*.06+o.s)+.035*Math.cos(Z*.053)+.12*sv(R*.5,R*1.4,d));r=Math.min(r,r+(t-r)*sv(R*3.1,R*1.05,d))}return r}
+ function fundo(X,Z){if(naBaia())return null;const E=ENV(),l=lista();let mexe=false;for(const o of l)if(perto(o,X,Z)<(o.banco?(o.L*.5+24)*3.2:o.L)){mexe=true;break}if(!mexe){const c=cen(X,Z);return c===null?limpo0(E,S.env,X,Z):c}return Math.max(1.6,J_(E,chao(X,Z,1)-alto(X,Z)))}
  const mare=()=>typeof tide!='undefined'&&tide.h||0;
  function real(X,Z){if(naBaia())return Math.max(.3,PESCA.fundo(X-OFF.x,Z-OFF.z));return Math.max(.5,chao(X,Z)-alto(X,Z)+mare())}
+ // a fundura de verdade de quem está a y metros do jogo, num ponto em que a água do jogo tem f. Onde há cenário as duas não têm a mesma medida: vale a mesma parte da coluna de água. Sem ele é a conta de ESPECIES.real
+ function nado(X,Z,y,f){const E=ENV();return!E.pf?y:cen(X,Z)===null?Math.min(E.m,R_(E,y)):real(X,Z)*Math.pow(lim(y/Math.max(.1,f),0,1),1/esc(E))}
  // chão duro em manchas largas. Canal e barra da baía: areia grossa
  function duro(X,Z){const E=ENV(),n=Math.sin(X*.021+S.env*3)*Math.cos(Z*.017+S.env)+.5*Math.sin(X*.05+Z*.043);let d=(DURO[E.id]||.3)+.16*n;for(const o of lista()){const r=perto(o,X,Z);if(r<o.L*.6){const[u,w]=local(o,X,Z);if(forma(o,u,w)>.2)return o.k=='toras'?.55:.97}if(o.k=='laje'||o.banco)d=Math.max(d,.75*sv(o.L*1.6,o.L*.5,r))}return lim(d,.05,1)}
 
@@ -72,5 +74,5 @@ const RELEVO=(()=>{
  function isca(X,Z,dp,cn,v=0){const l=lista();let k=cn.k,g=dp<3?cn.galho:0; // alga, rede e carga das cenas boiam: isca funda passa por baixo
   for(const o of l){const d=perto(o,X,Z);if(d>o.L*.7+12)continue;if(o.pro)continue;const h=alto(X,Z),f=PESCA.fundo(X-OFF.x,Z-OFF.z);if(h>.3&&dp>f-.45)g=Math.max(g,(o.k=='laje'?.02:.045)*(1+6*Math.min(1,v)))}
   for(const c of cardumes(hora()))if(!c.o.pro&&Math.hypot(c.x-X,c.z-Z)<c.r+3)k=Math.max(k,1.6);return k==cn.k&&g==cn.galho?cn:{k,galho:g}}
- return{T,de,prepara,forma,local,alto,chao,fundo,real,duro,cardumes,tona,hora,abrigo,protegido,atrai,isca,perto,ac,J:J_,R:R_,get lista(){return lista()},poe(o){extra=o?prepara({n:9,env:S.env,...o},o.s||77):null;return extra},get extra(){return extra},esquece(){G_.clear();extra=null}}})();
+ return{T,de,prepara,forma,local,alto,chao,fundo,real,nado,duro,cardumes,tona,hora,abrigo,protegido,atrai,isca,perto,ac,J:J_,R:R_,get lista(){return lista()},poe(o){extra=o?prepara({n:9,env:S.env,...o},o.s||77):null;return extra},get extra(){return extra},esquece(){G_.clear();extra=null}}})();
 if(typeof module!='undefined')module.exports=RELEVO;
