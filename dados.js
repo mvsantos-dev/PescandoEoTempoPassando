@@ -161,7 +161,7 @@ const GEAR={
  viveiro:{n:'Viveiro de isca viva',cost:380,off:1,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
  // <<< iscas
  // >>> corrico
- corrico:{n:'Iscas de corrico',cost:900,off:1,ic:'lula',txt:'Para pescar com o barco andando e as linhas atrás. Precisa de barco a motor.'}
+ corrico:{n:'Iscas de corrico',cost:900,ic:'lula',txt:'Para pescar com o barco andando e as linhas atrás. Precisa de barco a motor e só vale na primeira pessoa, com a pesca nova.'}
  // <<< corrico
 };
 const CONS={
@@ -268,13 +268,13 @@ const CHUMBOS=[
 ];
 // >>> tralha
 // As varas que não entram na força (S.vg): cada uma serve até a força f e faz uma coisa melhor e outra pior. Quem lê é tralha.js, e só por TRALHA.jeito() e TRALHA.vara(k).
-// j, ga e pe são como em RODS. quieta vale 0 quando falta, e viva .85. Ajuste do jogo (docs/pesca-parte-2/loja.md, 2.3). jig e corrico têm off:1 até o modo de pescar delas existir
+// j, ga e pe são como em RODS. quieta vale 0 quando falta, e viva .85. Ajuste do jogo (docs/pesca-parte-2/loja.md, 2.3). jig tem off:1 até o modo de pescar dela existir
 const VARAS={
  leve:{n:'Vara leve de ponta fina',cost:180,f:2,c:'#8fbf5a',j:{lance:[1.15,1,.8,.8],crava:.9,rasga:.85,puxa:.9,sente:1.4,cai:.5,quieta:.5,viva:.95},ga:'cai macio e não assusta peixe grande e desconfiado.',pe:'não passa da força 2.'},
  praia:{n:'Vara de praia comprida',cost:420,f:4,c:'#e0a84a',j:{lance:1.25,arr:.85,crava:.85,rasga:.95,puxa:.95,cai:1.3},ga:'arremesso de 29 m, contra 21 m.',pe:'cai com barulho e fisga mole.'},
  jig:{n:'Vara de jig',cost:950,f:4,off:1,c:'#3f9fc0',j:{lance:.85,rasga:.9,puxa:1.1,sente:1.25,mexe:1.35},ga:'trabalha o metal com menos esforço.',pe:'vai perto.'},
  fundo:{n:'Vara de fundo',cost:1500,f:5,c:'#7a5a9c',j:{lance:.8,crava:1.2,rasga:1.1,puxa:1.15,sente:.85,cai:1.2,est:.5},ga:'joga o chumbo extra pesado e fisga bem de longe.',pe:'vai perto e assusta no raso.'},
- corrico:{n:'Vara de corrico curta',cost:3200,f:5,off:1,c:'#d86a3c',j:{lance:.65,rasga:.75,puxa:1.1,gasta:.8,sente:.6,cai:1.2},ga:'a boca quase não rasga, e a linha gasta menos.',pe:'quase não arremessa nem sente o toque.'}
+ corrico:{n:'Vara de corrico curta',cost:3200,f:5,c:'#d86a3c',j:{lance:.65,rasga:.75,puxa:1.1,gasta:.8,sente:.6,cai:1.2},ga:'a boca quase não rasga, e a linha gasta menos.',pe:'quase não arremessa nem sente o toque.'}
 };
 // <<< tralha
 // >>> sonar

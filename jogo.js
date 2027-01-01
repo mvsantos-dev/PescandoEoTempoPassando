@@ -140,12 +140,14 @@ function stepFish(dt){
 const flee=f=>{if(!f)return;f.st='flee';f.t=0;f.dir=f.x>W/2?1:-1;f.hy=clamp(f.y+20,10,E.dp-9)};
 
 // ---------- Ação ----------
-function useBait(){
+function useBait(){if(CORRICO.briga)return;   // o peixe veio na linha de trás: a isca do anzol ficou no convés
  // >>> iscas: a isca viva não tem quantidade: ela é S.viva. Gaste aqui e volte
  // <<< iscas
  const b=BAITS[S.bait];if(!b.pack)return;S.baits[S.bait]=(S.baits[S.bait]||0)-1;if(S.baits[S.bait]<=0){delete S.baits[S.bait];toast('Acabou: '+b.n+'. Voltando para a minhoca.');S.bait='minhoca'}dock()}
 function down(){SND.on();RITMO.agiu();if(G.remoto||G.modal||G.st=='menu'||G.st=='trip'||BORDO.aperta())return;G.held=true;
  // >>> corrico: o que o botão de pesca faz com as linhas atrás do barco. G.held já vale
+ // no leme ele sobe a marcha, que fica onde parar (leme.js). Fora dele não há o que apertar
+ if(G.st=='corrico'){G.rema=NAV.remo;return}
  // <<< corrico
  if(PESCA.ativa){PESCA.aperta();return}
  if(G.st=='idle'&&!NAV.livre){G.rema=true;return}
@@ -342,7 +344,7 @@ const HINT={idle:()=>S.catches<3?(fpOn()?'Mire na água, segure para carregar e 
 const HCEL={idle:()=>'Aponte e puxe o celular para trás até o alvo chegar onde você quer. Depois jogue para a frente',charge:()=>'Solte quando o alvo estiver onde você quer',bite:()=>'Agora! Puxe o celular para cima ou toque no botão'};
 function ui(){const un0=['sink','nibble','bite','fight','haul'].includes(G.st);if(cv.hidden!=fpOn()){cv.hidden=fpOn()}fv.hidden=!fpOn();const fo=PESCA.ativa?PESCA.botao():fpOn()&&!G.modal&&G.st!='menu'&&G.st!='fight'&&G.st!='bite'?FP.foc:null,ab=$('#act');ab.hidden=!fo||COLOSSO.mudo;/* no cerco a tecla vale antes de o letreiro aparecer, e ao lado do olho não há letreiro */if(fo){const t=ACT[fo.k](fo);if(ab.dataset.t!=t){ab.dataset.t=t;ab.innerHTML='<b>E</b> '+t}ab.style.transform='translate('+Math.round(clamp(fo.x*FP.scl,110,innerWidth-110))+'px,'+Math.round(clamp(fo.y*FP.scl-74,60,innerHeight-190))+'px) translateX(-50%)'}const f=G.st=='fight'&&!PESCA.on&&G.F,on=!G.modal&&G.st!='menu';document.body.classList.toggle('ptoque',PESCA.ativa&&!!G.touch&&!G.cel&&!G.modal&&G.st!='deck');$('#power').hidden=G.st!='charge';if(G.st=='charge'){const i=$('#power i');i.style.width=G.pow*100+'%';i.style.background=G.pow>.93?'#ff5d4a':'#ffd23f'}
  $('#fight').hidden=!f;if(f){const c=$('#cmd'),p=f.mode=='pull',tx=f.jump?'Saltou! Solte!':p&&f.T>.5&&G.held?'Solte!':p?(fpOn()?((G.lean||0)*-f.side>.3?'Isso, segure firme!':(G.cel?'Incline para a ':'Puxe a vara para a ')+(f.side>0?'esquerda':'direita')+'!'):'Ele está puxando'):f.warn?'Cuidado…':'Recolha!';if(c.textContent!=tx)c.textContent=tx;f.cmd=tx;c.className=p||f.warn?'pull':'';$('#tens b').style.left=f.T*100+'%';$('#stam i').style.width=f.stam*100+'%';$('#fn').textContent=S.album[f.sp.id]||has('sonar')?f.sp.n:'O que será?';$('#fd').textContent='Fôlego do peixe'}
- const h=G.st=='idle'&&NAV.remo?NAV.dica:novato()&&!PESCA.ativa&&!PESCA.perda&&(G.cel&&HCEL[G.st]||HINT[G.st]);$('#hint').hidden=!(on&&h);if(h){const t=h();if($('#hint').textContent!=t)$('#hint').textContent=t}
+ const h=G.st=='corrico'?CORRICO.dica:G.st=='idle'&&NAV.remo?NAV.dica:novato()&&!PESCA.ativa&&!PESCA.perda&&(G.cel&&HCEL[G.st]||HINT[G.st]);$('#hint').hidden=!(on&&h);if(h){const t=h();if($('#hint').textContent!=t)$('#hint').textContent=t}
  const dp=$('#depth'),un=['sink','nibble','bite','fight','haul'].includes(G.st);dp.hidden=!(on&&un&&novato()&&!PESCA.on);if(un&&novato()&&!PESCA.on){const m=Math.max(0,G.hy/E.dp*E.m),lim=G.hy>=lineD()-1&&LINES[S.line].d<E.dp-7;dp.innerHTML=(E.m>99?fmt(Math.round(m/10)*10):m.toFixed(1).replace('.',','))+' m'+(lim?'<small>fim da linha</small>':'')}}
 
 let tab={loja:'vara',album:0};
@@ -501,6 +503,8 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k=='t'||k=='g')&&
 // <<< sonar
 // a tecla de um não pode chamar a do outro
 // >>> corrico: tecla L, solta e recolhe as linhas
+// com peixe numa delas, a mesma tecla pega a vara
+addEventListener('keydown',e=>{if(e.key.toLowerCase()=='l'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!G.modal&&!e.target.matches('textarea,input'))CORRICO.usa()});
 // <<< corrico
 function act(q){RITMO.agiu();if(!G.modal&&BORDO.acelera())return;if(PESCA.ativa&&!G.modal&&PESCA.acao(q))return;
  const f=q||FP.foc;if(!f||G.modal||!fpOn())return;SND.on();

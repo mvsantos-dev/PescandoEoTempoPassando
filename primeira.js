@@ -524,6 +524,7 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   // <<< iscas
   // pontos por cima da imagem: px e pline. Valem para a completa e para a leve
   // >>> corrico: o que da linha de trás for pintado por cima da imagem: o risco da isca na água
+  CORRICO.risca({proj,sh,dentro,px,pline,some,olho:eye});
   // <<< corrico
   if(!un){const e=rp[rp.length-1];if(e){const b=clamp(Math.round(e[3]/e[2]*.03),2,7);px(e[0]-b,e[1]-b,sh('#ff5d4a'),b*2,b);px(e[0]-b,e[1],sh('#ffffff'),b*2,b);px(e[0],e[1]+b,sh('#c8d3d6'),1,b);const bc=ISCOR[S.bait];px(e[0]-b*.5,e[1]+b*2,sh(bc),b,b+1)}}
   const fp=G.remoto||nm_||BORDO.some?[]:fita.p.map(proj);for(let i=0;i<fp.length-1;i++)if(fp[i]&&fp[i+1])pline(fp[i][0],fp[i][1],fp[i+1][0],fp[i+1][1],sh(i%2?'#ff7a3a':'#ffd23f'),0,clamp(Math.round(fp[i][3]/fp[i][2]*.028),1,5));

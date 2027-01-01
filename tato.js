@@ -65,7 +65,8 @@ const TATO=(()=>{
  // >>> iscas: h, a batida com a isca caindo
  // <<< iscas
  // varia(q): um pouco diferente a cada vez
- // >>> corrico: u, o peixe bateu na linha de trás
+ // >>> corrico: L, a linha de trás armou: a vara verga e a catraca corre
+ FAZ.L=()=>{treme([90,30,18,26,18,24,18,22,18,22,18,22,18]);soco(210,70,.16,.95);for(let i=0;i<8;i++)estalo(2500,.55,.1+i*.04)};
  // <<< corrico
  const esvazia=ms=>{const t=performance.now();vazio=t+ms;volta=t+600};
  const toca=k=>{if(on&&FAZ[k]&&!(k=='q'&&performance.now()<vazio))FAZ[k]()};

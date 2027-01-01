@@ -37,10 +37,13 @@ const CEL=(()=>{
   down()}
  // Soltar o arremesso: a pessoa solta pelo que vê, e o que ela vê já está atrasado
  function solta(){seg=false;if(preso)return;if(G.st=='charge'&&G.cel&&!G.arma){const q=Math.max(0,G.pt-1.15*((G.folga||0)/2+.03))%2;G.pow=q<1?q:2-q}up()}
- function pega(){if(G.modal)return;act(balde()?{k:'balde'}:0)}
+ function pega(){if(G.modal)return;if(!balde()&&linhas()){CORRICO.usa();return}act(balde()?{k:'balde'}:0)}
  // entrando muita água, o balde fica à mão sem precisar olhar para ele
- const balde=()=>(G.bail||0)>.3&&fpOn()&&!G.modal&&['idle','sink'].includes(G.st);
- const pegar=()=>{if(balde())return ACT.balde();if(PESCA.ativa){const b=PESCA.botao();return b?ACT[b.k](b):''}const f=fpOn()&&!G.modal&&!['menu','fight','bite','charge','fly'].includes(G.st)&&FP.foc;return f?ACT[f.k](f):''};
+ const balde=()=>(G.bail||0)>.3&&fpOn()&&!G.modal&&['idle','sink','corrico'].includes(G.st);
+ // no leme de um barco que leva linhas, com ele andando, não há o que mirar: o botão solta e recolhe as de corrico
+ // parado, ou com uma cena pedindo a mão, vale o que se olha
+ const linhas=()=>{const f=FP.foc;return G.modal||f&&(f.k=='cena'||G.st=='idle'&&NAV.vel<.8)?'':CORRICO.texto()};
+ const pegar=()=>{if(balde())return ACT.balde();{const t=linhas();if(t)return t}if(PESCA.ativa){const b=PESCA.botao();return b?ACT[b.k](b):''}const f=fpOn()&&!G.modal&&!['menu','fight','bite','charge','fly'].includes(G.st)&&FP.foc;return f?ACT[f.k](f):''};
 
  // ---------- Menus pelo celular ----------
  // Deslizar o dedo anda pelos botões da tela e tocar escolhe. O botão Menu abre a barra de baixo ou fecha a janela.
@@ -49,7 +52,7 @@ const CEL=(()=>{
  function atual(){const L=botoes();if(sel&&L.includes(sel))return sel;return(G.modal=='card'||NAMAO.on)&&L.includes($('#sell'))?$('#sell'):G.modal?L.find(b=>b.closest('#body')&&b.className=='go')||L.find(b=>b.closest('#body'))||L[0]:L.find(b=>b.closest('#dock'))||L[0]}
  function marca(b){if(sel==b&&(!b||b.classList.contains('cf')))return;for(const q of document.querySelectorAll('.cf'))q.classList.remove('cf');sel=b;if(b){b.classList.add('cf');b.scrollIntoView({block:'nearest'})}}
  function fecha(){menu=false;marca(null)}
- function abreMenu(){if(G.modal){if(G.modal!='card')close_();fecha();return}if(menu){fecha();return}if(!['idle','sink'].includes(G.st))return;menu=true;SND.click();marca(atual())}
+ function abreMenu(){if(G.modal){if(G.modal!='card')close_();fecha();return}if(menu){fecha();return}if(!['idle','sink','corrico'].includes(G.st))return;menu=true;SND.click();marca(atual())}
  // vai para o botão mais perto naquela direção
  function anda(x,y){const a=atual();if(!a)return;const m=b=>{const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},[X,Y]=m(a);let me=null,q=1e9;for(const b of botoes()){if(b==a)continue;const[p,t]=m(b),d=(p-X)*x+(t-Y)*y,l=Math.abs((p-X)*y)+Math.abs((t-Y)*x);if(d<6)continue;const c=d+l*(x?2.5:.6);if(c<q){q=c;me=b}}if(me){SND.click();marca(me)}else if(y)for(const q of['#body','#sheet'])$(q).scrollTop+=y*170}
  function desliza(u,v){nx+=u;ny+=v;const P=.13;if(Math.abs(nx)>P||Math.abs(ny)>P){if(Math.abs(nx)>Math.abs(ny))anda(Math.sign(nx),0);else anda(0,Math.sign(ny));nx=ny=0}}
@@ -73,7 +76,7 @@ const CEL=(()=>{
  function quadro(t){requestAnimationFrame(quadro);const dt=clamp((t-ant)/1000,0,.1);ant=t;
   const livre=performance.now()>local,on=est.st=='ligado'&&livre,rema=NAV.remo,nova=PESCA.ativa,naMao=NAMAO.on,covo=COLETA.maos,briga=G.st=='fight'||nova||naMao||covo;// puxando o covo, os olhos seguem a corda e não a mão
   conta(t);G.cel=on;G.folga=on?Math.min(.35,(est.atraso||0)/1000):0;if(!on)G.arma=0;
-  if(menu&&(!on||G.modal||!['idle','sink'].includes(G.st)))menu=false;if(on&&(G.modal||menu||naMao))marca(atual());else if(sel)marca(null);
+  if(menu&&(!on||G.modal||!['idle','sink','corrico'].includes(G.st)))menu=false;if(on&&(G.modal||menu||naMao))marca(atual());else if(sel)marca(null);
   // rede lenta chega aos trancos: suaviza mais
   const m=lento?11:22;w+=((on?1:0)-w)*lerp(dt,7);x+=(ax-x)*lerp(dt,m);y+=(ay-y)*lerp(dt,m);
   // a vara segue a mão 1 para 1. O envio chega atrasado: a velocidade diz onde a mão já está.
@@ -110,7 +113,7 @@ const CEL=(()=>{
 
  // ---------- O que o celular precisa saber ----------
  function conta(t){if(est.st!='ligado')return;const a=est.atraso||0;lento=a>(lento?60:90);
-  const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal||menu?'tela':G.st,r:NAV.guia?NAV.remo?1:0:-1,g:!FB().remo?1:0,l:lento?1:0},p=pegar();sente();if(p)o.p=p;if(ev)o.i=ev+letra;const N=PESCA.on,B=PESCA.B,m=PESCA.r;if(N){o.m=1;o.d=Math.round(PESCA.fr*100);o.dz=PESCA.dz;if(S.nivel==2)o.b=0;if(B)o.z=B.T>B.lim*.86?'r':B.cor}else if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
+  const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal||menu?'tela':G.st=='corrico'?'idle':G.st,r:NAV.guia?NAV.remo?1:0:-1,g:!FB().remo?1:0,l:lento?1:0},p=pegar();sente();if(p)o.p=p;if(ev)o.i=ev+letra;const N=PESCA.on,B=PESCA.B,m=PESCA.r;if(N){o.m=1;o.d=Math.round(PESCA.fr*100);o.dz=PESCA.dz;if(S.nivel==2)o.b=0;if(B)o.z=B.T>B.lim*.86?'r':B.cor}else if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
   const s=JSON.stringify(o),mudou=s!=dito;if(!mudou&&t-disse<(F||N&&m?100:600)||t-disse<30)return;if(N){if(B){o.T=Math.round(clamp(B.T/B.lim,0,1)*100)/100;o.s=Math.round(Math.min(6,B.sai)*10)/10}else if(m&&(G.st=='nibble'||G.st=='bite'))o.w=Math.round(clamp((m.peso||m.puxa/9)*TRALHA.jeito().sente,0,1)*100)/100}else if(F){o.T=Math.round(F.T*100)/100;o.v=Math.round(F.stam*100)/100}
   // >>> iscas: a isca viva nervosa e o peso do jig: o.w de 0 a 1 com G.st em sink. m é PESCA.r, o resultado da mordida; o celular já lê w em sink
   // <<< iscas

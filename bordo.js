@@ -395,11 +395,12 @@ const BORDO=(()=>{
  // <<< tralha
  // e o que ele faz entra em usa(f), no canteiro de mesmo nome
  // >>> corrico: nomes do E
+ ACT.bcorrico=()=>CORRICO.texto()||'Recolher linhas';   // a mesma palavra com ou sem peixe: quem diz é a vara
  // <<< corrico
  const calmo=()=>MAR.total()<.5&&NAV.vel<.6,AG=/^b(cafe|radio|sup|posto|vidro|ajuda|prende)$/,marca=k=>G.st=='sink'&&AG.test(k)&&!(PESCA.podeSoltar&&PESCA.podeSoltar()),foco=()=>R&&!R.novo&&!G.modal&&(G.touch||G.cel)?{k:'badianta',x:FP.W/2,y:FP.H*.66}:null,tapado=k=>!!R||!!mov||dentro()&&!ACT[k]&&k!='leme'&&k!='vara';
  // de dentro, o que voa, a linha e a chuva só aparecem pelo vidro
  function janela(g,proj){if(!dentro()||!CABINE[S.boat])return false;g.save();g.beginPath();for(const[a,b,c,d]of CABINE[S.boat].v){const z=CABINE[S.boat].z,p=[[a,b],[c,b],[c,d],[a,d]].map(q=>proj(FP.casco([q[0],q[1],z])));if(p.every(q=>q))p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))}g.clip();return true}
- function alvos(){const L=[];if(!['idle','sink'].includes(G.st)||R||mov||G.remoto||NAV.remo&&!dentro()||NAMAO.on)return L;const b=S.boat,c=casa(S),q=(k,p,o,r=12)=>L.push([k,FP.casco(p),o,r]),en=dentro(),P=postoDe(posto),z0=CABINE[b]?CABINE[b].z:-99;
+ function alvos(){const L=[];if(!['idle','sink','corrico'].includes(G.st)||R||mov||G.remoto||NAV.remo&&!dentro()||NAMAO.on)return L;const b=S.boat,c=casa(S),q=(k,p,o,r=12)=>(G.st!='corrico'||/^b(posto|corrico|vidro)$/.test(k))&&L.push([k,FP.casco(p),o,r]),en=dentro(),P=postoDe(posto),z0=CABINE[b]?CABINE[b].z:-99;
   const J=en?i=>LUG[b].p[i][2]<z0:i=>LUG[b].p[i][2]>=z0;for(const k of PEQ){const i=c.m[b][k];if(!J(i)||!tem(S,k,SP))continue;const p=ponto(i);q(k=='caneca'?'bcafe':'blem',[p[0],p[1]+.06,p[2]],k,k=='caneca'?16:10)}
   if(en){const w=CABINE[b],g4=b==4,F=w.z,y=g4?6.2:1.5,sx=w.d[3],nv=()=>{if(vap){const v=vap[vidroDe()];if(fosco(v)>.14)q('bvidro',[v.a+v.w*v.cw/2,v.b+v.h*v.ch/2,F],v,40)}};if(NAV.remo){L.length=0;nv();return L}q('bposto',w.porta?[(w.porta[0]+w.porta[2])/2,2.55,F]:[3.2,7.3,F-1.6],{i:0},24);nv();q('bcama',[w.d[0]+.8,y+.5,(g4?-7.4:-6.6)+.5],0,30);q('bfogo',[sx-.28,y+.95,F-1.45],0,26);q('bradio',[(g4?-1.7:w.d[0])+.35,w.v[0][1]-.04,F-.2],0,16);return L}
   const r=RADIO[b];q('bradio',[r[0],r[1]+.07,r[2]],0);q('bsup',pSup(),0,12);if(calmo()&&G.st=='idle'){const i=LUG[b].c[c.m[b].caixa];q('bprende',[i[0],piso(B_(),i[1]-.26)+.02,i[1]-.3],0,18)}
@@ -409,6 +410,7 @@ const BORDO=(()=>{
   // <<< tralha
   // q(tipo,[x,y,z] no barco,o,raio). O tipo precisa de um nome em ACT, aqui ou em jogo.js
   // >>> corrico: a vara com a linha atrás do barco. alvos() só trabalha em idle e sink: abra para corrico na primeira linha
+  if(G.st=='corrico')for(const l of CORRICO.linhas)if(l.f3)for(const p of l.f3.slice(0,4))q('bcorrico',p,{},18);
   // <<< corrico
   POSTOS[b].forEach((p,i)=>{if(i==posto)return;if(!i){const f=FB(b).porte>2?.75:.6,s=P.id=='popa'?-1:1;q('bposto',[P.p[0]*.9,altura(P)+.05,P.p[1]+(s>0?-.05:0)+f*(s>0?1:1)],{i:0},16);return}if(posto&&!p.dentro&&p.p[1]*P.p[1]<0)return;const po=CABINE[b]?.porta;q('bposto',p.dentro?po?[(po[0]+po[2])/2,2.55,z0]:[2.1,6.2,z0]:[p.p[0],altura(p)+.03,p.p[1]],{i},p.dentro?26:15)});return L}
  function usa(f){const k=f&&f.k;if(!k||!ACT[k])return false;
@@ -417,6 +419,7 @@ const BORDO=(()=>{
   // <<< tralha
   // f.o: o que alvos() deu
   // >>> corrico: if(k=='bcorrico'){...;return true}
+  if(k=='bcorrico'){CORRICO.usa();return true}
   // <<< corrico
   if(k=='bcafe')comeca('cafe');else if(k=='blem')abre('coisas',f.o);else if(k=='bradio')comeca('radio');else if(k=='bsup')comeca('suporte');else if(k=='bposto')vai(f.o.i);else if(k=='bvidro')comeca('vidro',{v:f.o});else if(k=='bajuda')abre('ajuda');else if(k=='bcama')abre('sono');else if(k=='bfogo')abre('cozinha');else if(k=='bprende')conves();return true}
  function conves(){const v=casa(S).p?0:1;return comeca('prende',{v,antes(){const c=LUG[S.boat].c[casa(S).m[S.boat].caixa];R.o.de=caixas().map(o=>[o,o.x,o.z,o.a]);if(v)for(const o of caixas()){o.fixo=o.fixo||2;o.vx=o.vz=0;if(o.k=='caixa')o.a0=c[2]}},para(){if(v)solto()}})}
