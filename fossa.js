@@ -108,7 +108,7 @@ const FOSSA=(()=>{
  //   mira: 0 a 1, o quanto a vista se inclina sozinha para os pés (beirada, as duas solturas, o "cadê" e o peso). Quem mexe na vista manda: fossa-tela.js larga a mira. vv: m/s da água diante do vidro, a que se desenha. osc: 0 a 1, o que está pendurado ainda balança. pisca: 0 a 1, o farol falhando. turvo: 0 a 1, a lama do pouso na frente do vidro. estalou: 1 depois do estalo. hora0: a hora do relógio do painel no começo, em segundos
  // d.ev: nomes do que aconteceu neste passo. Quem chama passo lê e esvazia. Som e tato ligam por aqui:
  //   'fase:x' 'encontro:x' 'fala:n' 'mesa:x' | navio e mar: 'clac' 'farol' 'vigia' 'copinho' 'aco' 'larga' 'mergulha' 'bomba' 'bate' 'acena' 'onda' 'tona' | quedas: 'vao' 'solta' 'arranque' 'parou' 'cabo-acaba' 'cai' 'sobe' 'alavanca' 'pesinho'
- //   sons que viajam: 'chama' 'toc' 'cri' 'avisa' 'bipe' | caminho: 'clique' (cachalote) 'gota' 'limpou' 'casco' (o ferro cede) 'faisca' 'estalo' 'terra' 'poeira' | chão: 'tique' 'tique-para' 'pouso:fumaca|leite|duro' 'torrao' 'borda' 'punhado' 'claro' 'numero'
+ //   sons que viajam: 'chama' 'toc' 'cri' 'avisa' 'bipe' | caminho: 'clique' (cachalote) 'gota' 'limpou' 'casco' (o ferro cede) 'faisca' 'estalo' 'terra' 'poeira' | chão: 'tique' 'tique-para' 'pouso:fumaca|leite|duro' 'torrao' 'borda' 'punhado' 'escorre' (lama que passa por fora e continua) 'claro' 'numero'
  //   fundo: 'roca' 'escorrega' 'motor-para' 'bota' 'grilo-solto' 'pote' 'apaga' 'luz-volta' | volta: 'grilo-passa' 'musica' 'fita' 'fim'
  // op: modo 'inteiro', 'curto' ou 'calmo'. hora: a hora do mundo em que se entra, de 0 a 24. salvo: já trouxe o Grilo uma vez. prova: sessão à parte. z ou fase: começa ali (fase aceita também uma cena do escuro: 'meio', 'pergunta', 'nada'...). segunda: já desceu antes. ultimo: o encontro da vez passada
  function novo(semente,op={}){const modo=FASES[op.modo]?op.modo:'inteiro';
@@ -278,6 +278,8 @@ const FOSSA=(()=>{
   cade:{ini(d){d.aux=0},passo(d,dt){if(d.z>=L.fundo)return chega(d,L.fundo);d.hv*=1-Math.min(1,dt);d.alvo=segura(d,dt)?.85:d.sem>12?.3:0;pesinho(d,4);
     // a 18 m o preto embaixo fica menos preto. Logo depois passa o número que o navio deu, e o chão não está ali
     if(!d.jaClaro&&d.z>=L.fundo-18){d.jaClaro=1;ev(d,'claro')}if(!d.jaNum&&d.z>=L.nair){d.jaNum=1;ev(d,'numero')}
+    // lama que se soltou lá em cima passa por ele aos 10.903 m e continua (o desenho é procura, em fossa3d.js). No fim o sopro dos motores levanta lama antes de ele tocar
+    if(!d.jaCai&&d.z>=10904.5){d.jaCai=1;if(d.z<10908)ev(d,'escorre')}if(d.z>L.fundo-1.5)d.lama=Math.max(d.lama,.34*(1-(L.fundo-d.z)/1.5))
     if(calmo(d))if(d.nc<4&&d.z>=10890+10*d.nc)diz(d,d.nc++&1?10:19)},
    bot:d=>B.desce},
   grilo:{ini(d){d.gira=d.gq=0;d.h=MED[d.modo].grilo;if(d.lama<.3)d.lama=.3},passo(d,dt){const g=d.grilo,w=d.fio;if(esquecido(d,dt))return;
@@ -339,7 +341,7 @@ const FOSSA=(()=>{
  let dt0=1/120;
  const VEM=1.7;
  // para onde a vista se inclina sozinha: 1 é a janela dos pés. Curto, e só onde o que importa está embaixo
- const olhaPes=d=>d.f=='queda1'?d.k==2&&d.aux<4.2:d.f=='queda2'?d.z>181&&d.z<197.5:d.f=='beirada'?d.k==2&&d.borda<2.2||d.k==3&&d.aux<1.4:d.f=='cade'?d.t>4&&d.z<L.fundo-11:d.f=='peso'?d.t>.9&&d.t<(d.seco?2.6:8.4):false;
+ const olhaPes=d=>d.f=='queda1'?d.k==2&&d.aux<4.2:d.f=='queda2'?d.z>181&&d.z<197.5:d.f=='beirada'?d.k==2&&d.borda<2.2||d.k==3&&d.aux<1.4:d.f=='cade'?d.t>4&&d.z<L.fundo-3.7:d.f=='peso'?d.t>.9&&d.t<(d.seco?2.6:8.4):false;
  // mando: agir 0 ou 1 (segurando). a, chama, farol, vigia: contas que só sobem, um aperto cada. sobe: 1 quando a alavanca foi confirmada. mexe: conta que sobe quando a pessoa vira a vista. copo: 0 a 2, o desenho do copinho
  function passo(d,dt,m){if(d.fim)return d;dt0=dt;const o=d.m0||(d.m0={a:m.a|0,chama:m.chama|0,farol:m.farol|0,vigia:m.vigia|0,mexe:m.mexe|0});
   d.T+=dt;d.ta=d.t;d.t+=dt;d.quer=1;d.motor*=1-Math.min(1,dt*3);d.chamou=0;

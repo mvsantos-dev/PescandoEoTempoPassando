@@ -120,6 +120,10 @@
   mesa(c,s,t){O(c,env(c,s,t,.3,.002,.09),t,.14,172,'triangle');R(c,F(c,env(c,s,t,.25,.0008,.03),'bandpass',560,1),t,.05);return .2},
   // tique do relógio do painel: só se ouve com tudo apagado
   relogio(c,s,t,r=.5){R(c,F(c,env(c,s,t,.06,.0004,.01),'bandpass',3600+500*r,3),t,.02);return .03},
+  // lama e pedrinhas que passam rente ao casco, mais depressa que o barco: chega de cima, arranha e vai sumindo para baixo. Não bate em nada
+  escorre(c,s,t){const f=F(c,pata(c,s,t,.16,1.1,4.6,3.2),'bandpass',1500,.9);f.frequency.setValueAtTime(1700,t+1);f.frequency.exponentialRampToValueAtTime(210,t+4.5);R(c,f,t,4.7,.8);for(let i=0;i<13;i++){const u=t+.7+i*.13+Math.random()*.1;R(c,F(c,env(c,s,u,.16*(1-i/16),.001,.03),'bandpass',900+Math.random()*900,2),u,.06)}return 4.8},
+  // o ar que sai do tanque, do lado do vidro
+  borbulha(c,s,t){const f=F(c,pata(c,s,t,.2,.12,3.4,2.4),'bandpass',520,.7);R(c,f,t,3.5,.9);let u=t+.05;for(let i=0;i<26;i++){const q=190+Math.random()*520;cai(O(c,env(c,s,u,.09*(1-i/32),.008,.06),u,.09,q),q*1.7,u+.06);u+=.05+Math.random()*.14}return 3.6},
   // baleia-de-bryde, de longe: um gemido de 40 a 34 Hz (as caixas só tocam os harmônicos dele) e um fio de metal que sobe. Lido: Allen e outros, 2024
   bryde(c,s,t){const g=pata(c,s,t,.3,.35,2.4,.9);[[1,1],[2,.5],[3,.5],[4,.5],[5,.46],[6,.34],[8,.2]].forEach(([n,v])=>{const o=O(c,G(c,g,v),t,2.45,40*n);o.frequency.linearRampToValueAtTime(34*n,t+2.3)});const m=pata(c,s,t+1.8,.03,.3,1.5,.6);[1,1.414].forEach((n,i)=>cai(O(c,G(c,m,1/(1+i)),t+1.8,1.55,600*n),2900*n,t+3.2));return 3.4},
   // navio muito longe, para a fita. x: segundos
@@ -154,9 +158,9 @@
   raspa(c,g,t){const f=F(c,g,'bandpass',420,1.8);R(c,f,t,0,.9);return p=>alvo(c,f.frequency,p.f,.05)}};
 
  // ---------- Volumes ----------
- const VOL={toc:1.6,cri:1.35,chama:.85,clac:1.7,pesinho:.65,estalo:4.5,casco:.45,gota:.45,oxigenio:.55,tique:.5,chave:.5,clique:.9,bomba:.85,pouso:2.3,bota:1.4,raspa:.5,onda:.8,terra:.8,musica:.9,voz:1.45,bipe:.5,tampa:1.4,aco:.6,guincho:.6,bate:.8,mergulho:1.3,para:.8,pote:.5,pano:.45,mesa:.6,relogio:.16,bryde:.7,longe:.5,fita:1.1,
+ const VOL={toc:1.6,cri:1.35,chama:.85,clac:1.7,pesinho:.65,estalo:4.5,casco:.45,gota:.45,oxigenio:.55,tique:.5,chave:.5,clique:.9,bomba:.85,pouso:2.3,bota:1.4,raspa:.5,onda:.8,terra:.8,musica:.9,voz:1.45,bipe:.5,tampa:1.4,aco:.6,guincho:.6,bate:.8,mergulho:1.3,para:.8,pote:.5,pano:.45,mesa:.6,escorre:.5,borbulha:.75,relogio:.16,bryde:.7,longe:.5,fita:1.1,
   ar:1,agua:.5,cabo:.42,navio:.8,motor:.6,parede:.7,helice:.26,fora:.8,esqui:.45};
- const FORCA={toc:6.54,cri:4.78,chama:2.78,clac:7.91,pesinho:1.73,estalo:12.42,casco:0.527,gota:0.485,oxigenio:0.982,tique:0.791,chave:0.202,clique:1.2,bomba:2,pouso:10.81,bota:7.64,raspa:0.386,onda:1.06,terra:1.8,musica:3.32,voz:9.04,bipe:3.66,tampa:5.42,aco:0.283,guincho:1.77,bate:1.59,mergulho:5.23,para:2.63,pote:1.25,pano:0.35,mesa:2.29,relogio:0.047,bryde:12.04,longe:3.66,fita:9.64,ar:6.21,agua:9.04,cabo:11.96,navio:4.66,motor:41.25,parede:2.49,helice:7.74,fora:5.63,esqui:4.01};
+ const FORCA={escorre:2.21,borbulha:1.77,toc:6.54,cri:4.78,chama:2.78,clac:7.91,pesinho:1.73,estalo:12.42,casco:0.527,gota:0.485,oxigenio:0.982,tique:0.791,chave:0.202,clique:1.2,bomba:2,pouso:10.81,bota:7.64,raspa:0.386,onda:1.06,terra:1.8,musica:3.32,voz:9.04,bipe:3.66,tampa:5.42,aco:0.283,guincho:1.77,bate:1.59,mergulho:5.23,para:2.63,pote:1.25,pano:0.35,mesa:2.29,relogio:0.047,bryde:12.04,longe:3.66,fita:9.64,ar:6.21,agua:9.04,cabo:11.96,navio:4.66,motor:41.25,parede:2.49,helice:7.74,fora:5.63,esqui:4.01};
  const AR=.26,K=n=>AR/.16*VOL[n]/(FORCA[n]||1);
 
  // ---------- Mesa de som ----------
@@ -212,7 +216,7 @@
   // em queda1, o gancho abre com um clique, e por meio segundo não há som nenhum
   vao(d){mao('V');if(no)vao();if(d.f=='queda1')toca('clac',.34,1,{direto:1})},
   // a trava solta em queda1. Em queda2 é só o barco que escorrega: nada bate
-  solta(d){if(d.f=='queda1')ima(d,.9);E.tq=0;if(no)volta(d.f=='queda1'?6:5)},
+  solta(d){if(d.f=='queda1')ima(d,.9);else toca('borbulha',1,0,{direto:1});E.tq=0;if(no)volta(d.f=='queda1'?6:5)},
   cai(){E.tq=0;if(no)volta(7)},
   clac(d){ima(d,1);if(d.f=='peso'&&no)vao()},
   // largou o peso com o barco no chão: a lama segura, e solta
@@ -235,6 +239,7 @@
   avisa(){toca('chave',.5)},alavanca(){mao('D');toca('chave',1.6,0,{direto:1})},
   // um punhado de lama escorrega debaixo do barco. O torrão que cai na borda não faz som nenhum, e é de propósito: ninguém ouve bater
   punhado(){toca('raspa',.5)},
+  escorre(){leg('raspado por fora',[1,0,0]);toca('escorre',1,0,{lado:.45})},
   bomba(d){toca('bomba',d.i<3?.8:1,d.i<3?1:0)},
   pouso(d,k){mao('G');toca('pouso',k=='duro'?1.25:k=='leite'?1:.8,k=='duro'?1:k=='leite'?.6:.2)},
   bota(){mao('v');E.esp=Math.min(E.esp,.5);toca('bota')},

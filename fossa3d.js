@@ -21,8 +21,8 @@ float b2(vec2 a){a=mod(floor(a),4.);return fract(a.x*.5+a.y*a.y*.75);}float by(v
 vec3 sai(vec3 c){c=floor(sqrt(clamp(c,0.,1.))*40.+by(gl_FragCoord.xy)*.94)*.025;return c*c;}`;
  const VER=`precision highp float;uniform mat3 C;uniform vec3 cp;uniform float ft,asp;
 vec4 proj(vec3 w){vec3 v=(w-cp)*C;const float n=.05,f=160.;return vec4(v.x/(ft*asp),v.y/ft,(v.z*(f+n)-2.*f*n)/(f-n),v.z);}`;
- // agua: a cor da água em cada direção (wt em cima, wh no horizonte, wb embaixo). luz: o farol num ponto, com o que sobra depois do caminho todo. K: perda por metro, ajuste do jogo (a de verdade dá lama ciano)
- const AGUA=`uniform vec3 wt,wh,wb;vec3 agua(vec3 d){float u=max(d.y,0.);return mix(wb*(.22+1.9*smoothstep(-1.,-.5,d.y)),wh,smoothstep(-.6,.14,d.y))+(wt-wh)*(u*u*.7+u*.3);}`;
+ // agua: a cor da água em cada direção (wt em cima, wh no horizonte, wb embaixo; nad: quanto sobra de wb reto para baixo, onde o poço é mais preto). luz: o farol num ponto, com o que sobra depois do caminho todo. K: perda por metro, ajuste do jogo (a de verdade dá lama ciano)
+ const AGUA=`uniform vec3 wt,wh,wb;uniform float nad;vec3 agua(vec3 d){float u=max(d.y,0.);return mix(wb*mix(nad,1.,smoothstep(-1.,-.5,d.y)),wh,smoothstep(-.6,.14,d.y))+(wt-wh)*(u*u*.7+u*.3);}`;
  const LUZ=`uniform vec3 fa[2],fd[2];uniform float fk;uniform vec2 fz;const vec3 K=vec3(.13,.05,.03);
 float facho(vec3 p,int i,out float d){vec3 q=p-(i==0?fa[0]:fa[1]);d=length(q);return smoothstep(fz.x,fz.y,dot(q,i==0?fd[0]:fd[1])/max(d,.01))/(1.+d*d*.05);}
 vec3 luz(vec3 p,vec3 n,float de){vec3 s=vec3(0.);for(int i=0;i<2;i++){float d,e=facho(p,i,d);vec3 l=normalize((i==0?fa[0]:fa[1])-p);s+=e*max(dot(n,l)*.8+.2,0.)*exp(-K*(d+de)-.035*(d+de));}s*=fk;return s/(1.+s*.55);}`;
@@ -321,10 +321,11 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   const li=d.farol*apa*(navio?0:1)*pk,pn=(pnl.luz===undefined?1:pnl.luz)*apa*(1-.85*d.escuta)*(pk<1?.55:1),ca=corAgua(zz),q6=sm(20,600,zz),cla=li*(1-sm(2,19,alt))*(d.i==10?sm(5,16,d.borda):1);
   let wt=ca.map(v=>v*1.7*Math.pow(2.75,q6)+.003),wh=ca.map((v,i)=>v*.5*Math.pow(2.7,q6)+[.003,.011,.021][i]+cla*[.008,.017,.018][i]),fb_=.13+.24*Math.exp(-zz/110),wb=ca.map((v,i)=>v*fb_*[.5,.8,1][i]+[.002,.006,.012][i]+cla*[.1,.19,.19][i]);
   if(ar){wt=[.2,.47,.78];wh=[.74,.87,.93];wb=[.5,.66,.74]}
+  if(!ar)wb=wb.map(v=>v*(1+ps*(1-cla)));
   if(d.apagado){const k=.04+.96*apa;for(const w of[wt,wh,wb])for(let i=0;i<3;i++)w[i]*=k}
-  // quem olha para os pés leva as lâmpadas junto: são outras duas, embaixo do barco
-  const NL=vezes(N,giro(0,-1.134*ps,0)),LA=[-1,1].map(s=>roda(NL,[s*mix(1.35,.7,ps),mix(1,.35,ps),mix(1.1,.1,ps)])),LD=[1,-1].map(s=>[s*mix(.2,.07,ps),mix(-.24,-.06,ps),1]).map(v=>{const l=Math.hypot(...v);return roda(NL,v.map(q=>q/l))}),OL=[0,0,0];
-  U={C,cp:OL,ft,asp,wt,wh,wb,fa:[...LA[0],...LA[1]],fd:[...LD[0],...LD[1]],fk:li*FK*mix(1,mix(.34,.62,sm(.3,3.5,alt)),ps),fz:[mix(.72,.8,ps),mix(.97,.995,ps)],ras:0,ru:7,tl:7,z,N,ca,ar,ps};
+  // quem olha para os pés leva as lâmpadas junto: são outras duas, embaixo do barco. Entre a parede e o chão elas balançam devagar, e a luz varre o vazio sem achar nada
+  const bf=d.i==12?sm(0,5,d.t)*(1-sm(3,9,alt))*Math.min(1,sw):0,NL=vezes(N,giro(.1*bf*Math.sin(t*.83),-1.134*ps+.07*bf*Math.sin(t*.61+1),0)),LA=[-1,1].map(s=>roda(NL,[s*mix(1.35,.7,ps),mix(1,.35,ps),mix(1.1,.1,ps)])),LD=[1,-1].map(s=>[s*mix(.2,.07,ps),mix(-.24,-.06,ps),1]).map(v=>{const l=Math.hypot(...v);return roda(NL,v.map(q=>q/l))}),OL=[0,0,0];
+  U={C,cp:OL,ft,asp,wt,wh,wb,nad:mix(.16,1.1,cla),fa:[...LA[0],...LA[1]],fd:[...LD[0],...LD[1]],fk:li*FK*mix(1,mix(.34,.62,sm(.3,3.5,alt)),ps),fz:[mix(.72,.8,ps),mix(.97,.995,ps)],ras:0,ru:7,tl:7,z,N,ca,ar,ps};
   const fora=ar?[.86,.94,1]:ca.map((v,i)=>v*mix(1.3,.9,sm(120,260,zz))*apa+li*[.04,.07,.08][i]+cla*.06),cima=(1-d.tampa)*(d.i<2&&!sobe?1:0);
   gl.activeTexture(gl.TEXTURE7);painel(d);gl.viewport(0,0,W,H);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 
@@ -357,7 +358,8 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
    // a pedra repete a cada 12 m, e por isso a queda não acaba
    if(d.i>9&&d.borda<0){const so=ps>.15?d.i==11?-17:-11:-7,ci=ps>.6?-2.4:4;for(let k=Math.max(0,Math.floor((yl-.3-ci)/12));k<99;k++){const y=yl-.3-12*k;if(y<so)break;pinta(M.muro,{P:[0,y,zl],...TERRA,gr:[.61,.17+.05*((k*7)%4),0,0],par:2,nev:.05+re*.05,smb:1})}}
    if(d.borda<2.5&&yl<2){const s=Math.min(9,(2.5-d.borda)*1.3);if(s<8)pinta(M.torrao,{R:giro(s,s*.7,0),P:[.35,yl+.1-.17*s*s,zl+.12+s*.1],...TERRA,par:1})}}
-  if(d.i>=12&&d.i<17&&alt<24){const x=-(d.px||0),zc=-(d.pz||0),fl={...TERRA,par:1,amb:solido.map((v,i)=>v+cla*[.045,.055,.05][i])};pinta(M.chao,{P:[mo(x+6,12)-6,-alt-OLHO,mo(zc+6,12)-6],...fl});if(alt<9&&zc>-16)pinta(M.riscos,{P:[x,-alt-OLHO,zc],...fl})}
+  if(d.i==12)procura(d,z);
+  if(d.i>=12&&d.i<17&&alt<(d.i==12?13.5:24)){const x=-(d.px||0),zc=-(d.pz||0),fl={...TERRA,par:1,amb:solido.map((v,i)=>v+cla*[.045,.055,.05][i])};pinta(M.chao,{P:[mo(x+6,12)-6,-alt-OLHO,mo(zc+6,12)-6],...fl});if(alt<9&&zc>-16)pinta(M.riscos,{P:[x,-alt-OLHO,zc],...fl})}
   if(B&&B.desenha)B.desenha(d,U,pinta);
 
   // 3. água por trás de tudo, e a superfície
@@ -370,7 +372,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   if(!ar){if(zz<120)raios(zz,t);
    // a água acesa pelo farol, no lugar dos dois fachos lisos que havia: nas bordas ela brilha, e no meio fica o buraco
    const ly=leite(z),lq=ly?ly[2]*(1-sm(26,42,Math.abs(ly[0]-z))):0;if(li>.01||lq>.01&&zz<300){const nv=d.neve,Hp=6,f1=fr(nv/Hp),f2=fr(nv/Hp+.5),k1=Math.floor(nv/Hp),k2=Math.floor(nv/Hp+.5),va=Math.abs(d.vv||0),me=(1-sm(5,14,va))*Math.abs(1-2*ps);
-    const tu=turva(z)*(d.f=='cade'?mix(1,.5,sm(10900,10902.5,z))*mix(1,2.1,sm(10908,10920,z)):1)*(c0!==null?mix(1,sm(1,7,c0),ps):1)*(d.i==11||d.i==10&&d.borda<-2?.5:1);
+    const tu=turva(z)*(d.f=='cade'?mix(1,.5,sm(10900,10902.5,z))*mix(1,1.5,sm(10908,10916,z)):1)*(c0!==null?mix(1,sm(1,7,c0),ps):1)*(d.i==11||d.i==10&&d.borda<-2?.5:1);
     set(P.bruma,{...U,tu:[tu,lq,ly?z-ly[0]:99,ly?ly[1]:1],ca:ca.map((v,i)=>v*[.3,.42,.5][i]),dx:[N[0],0,N[2]],fr:[N[6],0,N[8]],ps:ps>.5?1:0,an:[fr((d.px||0)*.1+t*.004),fr(-nv*.1),Hp*(1-f1)+.3,Hp*(1-f2)+.3],pz:ps>.5?[1.1*(1-Math.abs(2*f1-1))*me,1.1*(1-Math.abs(2*f2-1))*me,fr(k1*.37),fr(k2*.61+.2)]:[.7*me,.5*me,0,0]});
     gl.blendFunc(gl.ONE,gl.ONE);traca(M.bruma)}
    if(vq){gl.bindBuffer(gl.ARRAY_BUFFER,M.veu.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb.subarray(0,vq));M.veu.usa=vq/9;vq=0;gl.blendFunc(gl.ONE,gl.ONE);set(P.feixe,{...U,des:[1,1,0,0]});traca(M.veu)}}
@@ -381,6 +383,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
    if(cor_>.02)pa(M.ri,2*Math.round((cego?90:leve?700:1500)*Math.max(.9,ralo(z))*cor_),{cx:[7,7,7],ct:[0,0,0,3.5],an:an(7).map((v,i)=>fr(v+i*.17+.4)),tp:[t%80,tam*1.7,zz>700?1.7:1.5,0],ras:Math.max(.03,Math.min(.55,va/(d.i==5?13:26)))*(d.v<0?-1:1)*(cego?.5:1),per:[.3,.9],amb:am});
    if(d.i>3||sobe||z>5.5)pa(M.po,(cego?260:leve?1150:2600)*(1-.72*cor_)*(1+.45*ban)*ralo(z)*(z<30?.7:1)*(d.i<4&&!sobe?sm(5.5,8,z):1),{cx:[cx,cx,cx],ct:[0,0,0,cx/2],an:an(cx),tp:[t%80,tam*(zz>700?2.1:1.55),zz>700?.6:1,ban*.9*Math.max(.3,li)],per:[.14,.42],amb:am});
    if(zz>60&&alt>20&&!cego&&FP.nivel<3&&cor_<.6)pa(M.po,(leve?420:1300)*ralo(z),{cx:[20,20,20],ct:[0,0,0,10],an:an(20).map((v,i)=>fr(v+i*.31+.2)),tp:[t%80,tam*1.9,zz>700?.8:1.5,0],per:[2.6,4],amb:am.map(v=>v*1.3)})}
+  if(d.i==12&&z>LA0&&z<LA0+10){const e=(z-LA0)/.85,y=5-1.62*e;for(const[n,a,b,c,v]of[[leve?90:170,3,9.5,2.8,3.6],[leve?170:330,1.35,5,1.3,4.6]])pa(M.po,n,{cx:[a,b,c],ct:[1.15,y+(b-5)*.4,1.5,30],an:[fr(t*.012),fr(-e*.03),0],tp:[t%80,tam*v,.55,0],per:[.4,.8],amb:OL})}
   // a camada de bichinhos dos 500 m: pontos maiores, perto do vidro, que se abrem para os lados quando o barco chega
   if(ban_>.03){const o=roda(C,[0,0,1.75]);pa(M.po,leve?520:800,{cx:[3.4,2.6,2.8],ct:[...o,3],an:an2(d,3.4,2.6,2.8,o),tp:[t%80,tam*2.9,.8,1.1],per:[.35,.8],amb:ca.map((v,i)=>v*[8,8.5,6.5][i]*ban_)})}
   // bolhas: a coluna do cilindro da mergulhadora e a nuvem de quem acabou de entrar na água
@@ -403,6 +406,11 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  // chame com a faísca que passo avisou: V.faisca(d.T)
  V.faisca=t=>{tFa=t};
 
+ // "Cadê o fundo": o que passa pelo vidro entre a parede e o chão. A parede volta de um lado, perto, e vai embora de vez. Lama solta lá de cima desce mais depressa que o barco, e some embaixo sem ninguém ouvir bater
+ const LA0=10903.2;
+ function procura(d,z){const q=sm(10900.6,10904.4,z)*(1-sm(10905.6,10909.8,z));
+  if(q>.02){const X=mix(8.5,2.5,q),y=mo(z-10890,12),fl={...TERRA,R:giro(-PI/2+.16*(1-q),0,0),par:2,gr:[.61,.2,0,0],nev:.085,smb:1};for(let k=0;k<2;k++)pinta(M.muro,{...fl,P:[X,y-12*k,1.5]})}
+  const e=(z-LA0)/.85;if(e>0&&e<11)for(let i=0;i<(FP.leve?2:3);i++){const y=4.2-1.75*e+[0,-1.3,1.1][i]-i*.1*e,g=d.T*(1.1+i*.5)+i*2;if(y<3&&y>-15)pinta(M.torrao,{R:giro(g,g*.6+i,g*.3),P:[1.25-i*.42,y,1.15+i*.5],...TERRA,par:1,nev:.05})}}
  // raios de sol: fitas que descem da tona, abertas do lado do sol
  function raios(z,t){const k=Math.exp(-z*.028)*.2,D=[.3,-1,-.36];for(let i=0;i<14;i++){const g=i*2.399+.4,r=5+((i*7.13)%1)*3+i*.9,X=Math.sin(g)*r,Z=7+Math.cos(g)*r,w=.9+((i*3.7)%1)*1.6,a=k*(.35+.65*Math.abs(Math.sin(t*.35+i*1.7))),L=17+i%5*3,c3=[.5,.86,1],A=[X-w,z,Z],B=[X+w,z,Z],E=[X+D[0]*L-w*1.9,z+D[1]*L,Z+D[2]*L],F=[X+D[0]*L+w*1.9,z+D[1]*L,Z+D[2]*L],m=(a,b,q)=>a.map((v,j)=>mix(v,b[j],q)),m0=m(A,B,.5),m1=m(E,F,.5),at=q=>[m(A,E,q),m(m0,m1,q),m(B,F,q)],H3=[[at(0),0,0],[at(.2),a,.07],[at(1),0,.3]];
    for(let j=0;j<2;j++){const[[p0,q0,r0],ka,ua]=H3[j],[[p1,q1,r1],kb,ub]=H3[j+1],x=i*.3+(t*.006)%1,y=x+.05;vv(p0,c3,0,x,ua);vv(q0,c3,ka,y,ua);vv(p1,c3,0,x,ub);vv(q0,c3,ka,y,ua);vv(q1,c3,kb,y,ub);vv(p1,c3,0,x,ub);vv(q0,c3,ka,y,ua);vv(r0,c3,0,x,ua);vv(r1,c3,0,x,ub);vv(q0,c3,ka,y,ua);vv(r1,c3,0,x,ub);vv(q1,c3,kb,y,ub)}}}
