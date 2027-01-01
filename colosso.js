@@ -138,7 +138,7 @@ const COLOSSO=(()=>{
   [219,o=>{COLOSSO3D.quieto(0,1);o.final=o.pede2 in FINAIS?o.pede2:o.deu?'comeu':o.brigou?'apertou':'olhou';if(o.final=='apertou')for(const m of marcas)if(m.o===o)m.e=1}],
   // ---- o mundo volta na ordem contrária
   [220,o=>{const f=o.final=='olhou'&&!o.bl;FP.noite(f?.72:.6,{t:7});/* ainda há escuro bastante para o olho acender mais uma vez */SND.some({madeira:0});if(o.ferro){o.ferro=0;if(!NAV.anc&&FB().remo)NAV.ancora()}}],[223,o=>SND.some({casco:0})],
-  [225,o=>{if(o.final!='olhou'||o.bl)return;const a=FP.st.yaw+o.l*PI/2,b=grande()?a+cl(vira(olhar()-a),-1.2,1.2)*.9:olhar()-.2,B=B_().b,d=B>3?(B+8.5)/Math.max(.45,Math.cos(b-a)):9.5+B;/* no navio, entre as barras da grade */o.r=COLOSSO3D.nasce({lado:o.l}).tona({x:Math.sin(b)*d,z:Math.cos(b)*d,brilho:1}).olha('voce',{atraso:.9})}],
+  [225,o=>{if(o.final!='olhou'||o.bl)return;const a=FP.st.yaw+o.l*PI/2,b=grande()?a+cl(vira(olhar()-a),-1.2,1.2)*.9:olhar()-.2,B=B_().b,d=B>3?(B+8.5)/Math.max(.45,Math.cos(b-a)):Math.min(9.5+B,NOITE.V.pe.v*.21-3.1*M_().esc);/* no navio, entre as barras da grade. Nos pequenos, antes da primeira faixa de névoa (0,21 de pe): ela cortava o lombo, e as pontas dele ficavam de vidro */o.r=COLOSSO3D.nasce({lado:o.l}).tona({x:Math.sin(b)*d,z:Math.cos(b)*d,brilho:1}).olha('voce',{atraso:.9})}],
   [227,o=>SND.some({mar:0})],
   [229,o=>{if(vivo(o.r))o.r.pose({palpebra:0});if(o.final=='apertou'&&!o.bl){const q=BORDO.dentro?0:olhos()[2];SND.em(...lugar(-o.l*B_().b,q),()=>BI.toc(.9*alto(),q));treme('u');FP.prende(1,{t:.8,leva:para(o,2)})}}],
   // a cor volta devagar, com um resto de névoa no horizonte, que é o último a sair
