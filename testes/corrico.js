@@ -31,7 +31,7 @@ if(require.main===module){
  const P0=K.P0,CASOS=[['Voadeira',2.5,2],['Lancha',2.5,3],['Traineira',2.2,4],['Navio',1.8,2],['Oceânica',3.6,7]];
 
  // ---------- Contas ----------
- const TAB={baia:[295,227,161,330,176],rio:[216,165],costa:[189,161,146,278,93],recife:[0,279,211,355,225],mar:[0,0,66,186,36],caribe:[0,0,141,253,94],africa:[0,0,161,287,88],indico:[0,0,127,271,64],pacifico:[0,0,174,463,96],australia:[0,0,89,278,57],japao:[0,0,166,344,93],norte:[0,0,88,192,43],medit:[0,0,143,372,80]},ZERO=['mangue','lago','artico','antartida','abismo'];
+ const TAB={baia:[811,624,443,908,484],rio:[648,495],costa:[151,129,117,222,74],recife:[0,775,586,986,625],mar:[0,0,140,396,77],caribe:[0,0,74,133,49],africa:[0,0,161,287,88],indico:[0,0,79,169,40],pacifico:[0,0,193,514,107],australia:[0,0,89,278,57],japao:[0,0,133,275,74],norte:[0,0,59,128,29],medit:[0,0,72,186,40]},ZERO=['mangue','lago','artico','antartida','abismo'];
  // a lista de quem está na água não muda num dia claro: a conta sai exata, sem sorteio
  const lista=(e,y)=>{const N=ENVS[e],o={env:e,noite:false,chuva:0,fundo:false};if(N.pf){const r=v=>ESPECIES.real(N,v);o.lamina=r(N.pf);o.y=Math.min(r(y),o.lamina)}return ESPECIES.naAgua(o)};
  const entre=(e,v,n)=>{let p=0;for(let i=0;i<n;i++)p+=K.chance(lista(e,K.FUN[i]),e,v,i).p;return p?K.QUAD/v/p:Infinity};
