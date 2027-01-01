@@ -269,8 +269,8 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
     pinta(M.fio,{R,P:[X+s*y*R[3],y+s*y*(R[4]-1),Z+s*y*R[5]],gr:[1.3,5,.3,0],con:.1,amb:luzFora.map(v=>v*(.3+.6*s))});if(Z<1.1)pinta(M.trama,{R,P:[X,(mem.corre*1)%.06,Z],gr:[6,19,.3,0],con:.35,nev:0,amb:luzFora.map(v=>v*1.25)});
     if(s<.05&&alt<6&&d.f!='peso'||d.f=='fica'&&an<6&&!pr)pinta(M.rolo,{R:giro(lado>0?0:Math.PI,0,0),P:[bx,chao+noChao([[bx+(d.px||0),bz+(d.pz||0)]])[0],bz],gr:[1,3,.5,0],con:.3})}}else mem.fio=0;
 
-  // ---- o camarãozinho, pousado do lado de fora do vidro. Anda um palmo de formiga e para
-  if(d.camarao&&d.f=='fica'&&d.apagado<1){if(mem.cam<0)mem.cam=t;const s=t-mem.cam,n=Math.floor(s/4.6),r=s%4.6,an=r<1.7&&s>3,q=.0085*(n+Math.min(r,1.7)/1.7),N=U.N,x=-.062+q*.8,y=.004+q*.55,A=[.34,.35,.33].map(v=>v*vivo),R=vezes(N,giro(0,0,.35+.08*Math.sin(n*2.1))),P=roda(N,[x,y,.335]);
+  // ---- o camarãozinho, pousado do lado de fora do vidro. Anda um palmo de formiga e para. Quando o barco sobe, a água o leva para baixo
+  if(d.camarao&&(d.f=='fica'||d.f=='peso'&&d.t<2.6)&&d.apagado<1&&d.vigia!='pes'){const cai=d.f=='peso'?.14*Math.pow(Math.max(0,d.t-1.1),2):0;if(mem.cam<0)mem.cam=t;const s=t-mem.cam,n=Math.floor(s/4.6),r=s%4.6,an=r<1.7&&s>3,q=.0085*(n+Math.min(r,1.7)/1.7),N=U.N,x=-.062+q*.8,y=.004+q*.55-cai,A=[.34,.35,.33].map(v=>v*vivo),R=vezes(N,giro(0,0,.35+.08*Math.sin(n*2.1)-cai*9)),P=roda(N,[x,y,.335]);
    pinta(M.camarao,{R,P,amb:A,gr:[12,40,.1,0],con:.1,nev:0});pinta(M.patas,{R:vezes(R,giro(0,0,an?Math.sin(t*19)*.14:Math.sin(t*1.3)*.02)),P,amb:A,con:0,nev:0})}
 
   // ---- o Tatuí por fora, pousado no convés do fim, ainda molhado, virado para quem voltou
