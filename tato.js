@@ -51,7 +51,8 @@ const TATO=(()=>{
   j(){treme([45,40,120]);sopro(900,280,.38,.5);soco(150,58,.2,.9,.06)},                               // passaguá acertou: água e peso
   k(){treme([22]);sopro(1500,520,.22,.4)},                                                            // passaguá errou: só água
   d(){treme([26,30+Math.random()*30,16]);const v=varia(.3);soco(125*v,62*v,.08,.8);soco(150*v,70*v,.06,.5,.06+Math.random()*.05)}}; // batendo no casco
- // letra nova: FAZ.T=()=>{treme([...]);soco(...)}. A TV manda com sente(letra), em pesca.js. Livres: T, F, h e u
+ // letra nova: FAZ.Z=()=>{treme([...]);soco(...)}. A TV manda com sente(letra), em pesca.js, ou K.treme(letra), nas cenas. Livres: A, H, I, M, N, W, X, Y e Z
+ // as letras da linha (n, b, t, o, e e q) são só dela: contra o casco é P, Q, O ou u
  // T, o peixe parou e pesa
  // toques que crescem e se juntam, como alguém se apoiando na linha, e ficam: nada de pancada. O som desce devagar
  FAZ.T=()=>{treme([10,60,16,46,26,34,42,24,70,16,130]);soco(150,74,.9,.6*som,0,'triangle',.3);soco(75,52,1,.5*som,.1,'triangle',.35)};

@@ -68,8 +68,8 @@ const Remoto=(()=>{
 
  // ---------- Lado da TV ----------
  function tv({codigo,estado,dados}){
-  let peer=null,con=null,e=null,dono=null,fim=false,falhas=0,relogio=0,ultimo=null,teimosia=limpa(codigo).length==4?4:0;codigo=limpa(codigo);if(codigo.length<4)codigo=sorteia(4);
-  const diz=(st,x)=>{if(!fim)estado({st,codigo,atraso:e?e.atraso:null,rota:e?e.rota:null,...ultimo,...x})};
+  let peer=null,con=null,e=null,dono=null,fim=false,falhas=0,relogio=0,ultimo=null,vez=0,teimosia=limpa(codigo).length==4?4:0;codigo=limpa(codigo);if(codigo.length<4)codigo=sorteia(4);
+  const diz=(st,x)=>{if(!fim)estado({st,codigo,vez,atraso:e?e.atraso:null,rota:e?e.rota:null,...ultimo,...x})};
   const situa=()=>{if(con)e.mudo?diz('caiu'):(ultimo=null,diz('ligado'));else if(dono)diz('caiu');else diz('esperando')};
   const larga=()=>{if(e)e.fim();e=null;const c=con;con=null;if(c)try{c.close()}catch(_){}};
   // O servidor só apresenta os aparelhos. Se ele cair, a conexão com o celular continua e a TV volta a se registrar.
@@ -89,7 +89,7 @@ const Remoto=(()=>{
    if(!con)diz('ligando');
    const falha=m=>{if(acabou)return;acabou=true;clearTimeout(lim);if(!con){ultimo=explica(erro('direta',m));diz('falhou')}try{c.close()}catch(_){}};
    const lim=setTimeout(()=>falha(ice(c)),T.direta);
-   c.on('open',()=>{if(acabou)return;acabou=true;clearTimeout(lim);const velho=con;if(velho&&velho!==c)manda(velho,{_nao:'trocada'});if(e)e.fim();con=c;dono=quem;e=elo(c,T.mudoTV,situa,dados);situa();if(velho&&velho!==c)setTimeout(()=>velho.close(),400)});
+   c.on('open',()=>{if(acabou)return;acabou=true;clearTimeout(lim);const velho=con;if(velho&&velho!==c)manda(velho,{_nao:'trocada'});if(e)e.fim();con=c;vez++;dono=quem;e=elo(c,T.mudoTV,situa,dados);situa();if(velho&&velho!==c)setTimeout(()=>velho.close(),400)});
    c.on('data',m=>{if(c===con)e.recebe(m)});
    c.on('error',()=>falha(ice(c)));
    c.on('close',()=>{if(c===con){larga();situa()}else falha(ice(c))})}

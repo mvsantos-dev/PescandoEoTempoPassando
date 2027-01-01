@@ -363,7 +363,7 @@
  CENA.abordo=function*(b,o){const{E,c,L}=b,l=o.l;F.solta(b);F.naPose(b,4);b.preso=1;c.solto=1;c.onda=0;c.k=12;c.kv=140;let u=0,t=0,me=rd(9);const poe=(x,y,p,r)=>{const w=FP.casco([x,y,o.z]),s=FP.st;E[X]=c.px=w[0]+OFF.x;E[Z]=c.pz=w[2]+OFF.z;E[Y]=c.dy=w[1];b.vy=0;E[H]=c.h=s.yaw-l*PI/2+.18*l;c.p=p+l*o.rol();E[P]+=(c.p-E[P])*.2;c.r=r||0};
   b.corta=1;b.forca=.4;b.frq=1.6;
   // o impulso: sai da água colado no casco e deita o peito na borda
-  while(u<1){u=Math.min(1,u+DT/1.15);const q=sv(0,1,u);poe(l*(o.m+mi(1.15,L*.17,q)),mi(-.95,o.y+L*.03,sv(0,.8,u)),mi(1.15,.5,q));o.k=sv(.55,1,u);if(!o.b1&&u>.75){o.b1=1;SND.pancada();SND.oco(1,o.z);K.treme('o');K.gotas(E[X],E[Z],20,3)}yield}
+  while(u<1){u=Math.min(1,u+DT/1.15);const q=sv(0,1,u);poe(l*(o.m+mi(1.15,L*.17,q)),mi(-.95,o.y+L*.03,sv(0,.8,u)),mi(1.15,.5,q));o.k=sv(.55,1,u);if(!o.b1&&u>.75){o.b1=1;SND.pancada();SND.oco(1,o.z);K.treme('P');K.gotas(E[X],E[Z],20,3)}yield}
   o.on=1;b.forca=.03;b.frq=.5;b.fd=[-.5,0,-.6];b.fe=b.fd;c.kd=4;while(!o.sai){t+=DT;b.dob=[-.42+.16*S_(t*.9+me),-.18,.05,0];b.dol=[.5*S_(t*.55+me)*(1+.6*S_(t*1.7)),0,0,0];b.boca=o.fala>0?.6:.05;if(o.fala>0)o.fala-=DT;poe(l*(o.m+L*.17),o.y+L*.03+.012*S_(t*1.8),.5);yield}
   // escorrega de costas para a água
   o.on=0;u=0;while(u<1){u+=DT/.9;const q=sv(0,1,u);o.k=1-q;poe(l*(o.m+mi(L*.17,1.3,q)),mi(o.y+L*.03,-.9,q*q),mi(.5,.9,q));if(!o.b2&&u>.8){o.b2=1;K.gotas(E[X],E[Z],26,3.4);SIN.anel(E[X],E[Z],3,1.6,.9);K.ouve(E[X],E[Z],d=>SND.tapa(K.vol(d,20)))}yield}

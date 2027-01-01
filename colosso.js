@@ -60,7 +60,7 @@ const COLOSSO=(()=>{
  const fora=(o,k)=>Math.abs(vira(FP.st.yaw+o.R[k].az-olhar()));
  // onde está a boca, no mundo (a partir do barco)
  const naBoca=o=>{const r=rel(o.bo.x,o.bo.z);return[r.x,FP.agua(r.x,r.z).y+.35,r.z]};
- const abre=(o,t=1.5)=>{if(!vivo(o.n)||o.bl)return;o.n.boca({abre:1,t});const p=naBoca(o);no(p[0]+OFF.x,p[2]+OFF.z,()=>{SOM.boca(.8*alto());LEGENDA.diz('um sopro molhado',p[0],p[2],6)})},fecha_=(o,t=2)=>{if(!vivo(o.n)||o.bl)return;o.n.boca({abre:0,t});depois(t*.92,()=>{if(o.vai){BI.bico(.62);treme('t')}})};
+ const abre=(o,t=1.5)=>{if(!vivo(o.n)||o.bl)return;o.n.boca({abre:1,t});const p=naBoca(o);no(p[0]+OFF.x,p[2]+OFF.z,()=>{SOM.boca(.8*alto());LEGENDA.diz('um sopro molhado',p[0],p[2],6)})},fecha_=(o,t=2)=>{if(!vivo(o.n)||o.bl)return;o.n.boca({abre:0,t});depois(t*.92,()=>{if(o.vai){BI.bico(.62);treme('u')}})};
 
  // ---------- Batida por batida: [segundo, o que acontece] ----------
  const BAT=[

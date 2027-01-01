@@ -118,7 +118,7 @@
        if(Math.random()<dt*7)SIN.anel(c[0]+rd(-2,2),c[1]+rd(-2,2),rd(.8,1.6),1.2,.8);o.segura=u>.45&&o.t<95?1:0}
      else{o.segura=0;
        // o peixe acompanha a sombra do barco devagar; quem anda deixa o cardume para trás
-       const D=Math.hypot(OFF.x-o.p[0],OFF.z-o.p[1]);o.k=Math.min(1,o.k+dt*.3);if(D>7+B3[S.boat].b){ferve(K,o.p[0],o.p[1],4,o.k,dt,.25);o.x=o.p[0];o.z=o.p[1]}else{cerco(o,o.k*(u>.96?.4:1),dt,K);o.x=OFF.x;o.z=OFF.z;if(linha(OFF.x,OFF.z)!==null&&LINHA.includes(G.st)&&Math.random()<dt*1.1){FP.nib();K.treme('n')}}
+       const D=Math.hypot(OFF.x-o.p[0],OFF.z-o.p[1]);o.k=Math.min(1,o.k+dt*.3);if(D>7+B3[S.boat].b){ferve(K,o.p[0],o.p[1],4,o.k,dt,.25);o.x=o.p[0];o.z=o.p[1]}else{cerco(o,o.k*(u>.96?.4:1),dt,K);o.x=OFF.x;o.z=OFF.z;if(linha(OFF.x,OFF.z)!==null&&LINHA.includes(G.st)&&Math.random()<dt*1.1){FP.nib();K.treme('u')}}
        // barco solto que só deriva leva o cardume junto
        if(anda()<.6&&D>.1&&D<9){const q=Math.min(1,dt*1.4/D);o.p[0]+=(OFF.x-o.p[0])*q;o.p[1]+=(OFF.z-o.p[1])*q}}
      if(o.av){const q=o.chegou?o.p:c;o.av.x+=(q[0]-o.av.x)*dt*.7;o.av.z+=(q[1]-o.av.z)*dt*.7;o.av.merg=o.chegou?.05:.2}}
@@ -357,7 +357,7 @@
    if(i==2&&o.vi){// ele vem até a borda, encosta o olho e espia
     const a=K.rumo(w.E[0],w.E[2]),q=borda(a)+w.wn[3]+1.7,x=Math.sin(a)*q+OFF.x,z=Math.cos(a)*q+OFF.z,d=K.dist(w.E[0],w.E[2]);
     if(o.vi==1){if(w.livre||w.nome!='nada')w.nada(a+PI,1.9,1.4);if(w.modo=='nado'){w.c.rumo=a+PI;w.c.vel=d>q+8?2.2:1.2;w.preso=d<q+8?1:0}if(d<q+2.4){o.vi=2;o.tv=0;w.faz('fica',{h:a+PI/2*o.sg,t:9,funda:.95})}}
-    else if(o.vi==2&&(o.tv+=dt)>9){o.vi=3;w.faz('espia',{quanto:.3,t:7.5});K.treme('n')}
+    else if(o.vi==2&&(o.tv+=dt)>9){o.vi=3;w.faz('espia',{quanto:.3,t:7.5});K.treme('u')}
     else if(o.vi==3&&w.livre){o.vi=0;w.respira({rumo:a})}}
    else if(i==1||i==2&&!o.vi&&m.nome=='fica'){if(w.livre||w.nome=='nada'){if((o.tw-=dt)<0&&m.nome=='fica'){o.tw=rd(1.5,3);o.nr++;w.faz(o.nr%4==3?'nadadeira':'rola',{em:m,bate:(x,z)=>K.ouve(x,z,d=>SND.tapa(K.vol(d,24)*.8)),lado:(w.E[0]-m.E[0])*Math.cos(m.E[3])-(w.E[2]-m.E[2])*Math.sin(m.E[3])>0?1:-1})}else junto(w,m,-fora*5,1,.8)}}
    else{if((o.tw-=dt)<0&&(w.livre||w.nome=='nada')){o.tw=rd(6,9);w.respira({rumo:w.E[3],depois:0,fundo:2})}junto(w,m,-fora*(m.wn[3]+w.wn[3]+1.6),1.5,i<1?1.4:m.c.vel||1.5);if(w.livre)w.nada(w.E[3],1.5,2)}}});

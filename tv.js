@@ -38,8 +38,8 @@ const CEL=(()=>{
  // Soltar o arremesso: a pessoa solta pelo que vê, e o que ela vê já está atrasado
  function solta(){seg=false;if(preso)return;if(G.st=='charge'&&G.cel&&!G.arma){const q=Math.max(0,G.pt-1.15*((G.folga||0)/2+.03))%2;G.pow=q<1?q:2-q}up()}
  function pega(){if(G.modal)return;if(!balde()&&linhas()){CORRICO.usa();return}act(balde()?{k:'balde'}:0)}
- // entrando muita água, o balde fica à mão sem precisar olhar para ele
- const balde=()=>(G.bail||0)>.3&&fpOn()&&!G.modal&&['idle','sink','corrico'].includes(G.st);
+ // entrando muita água, o balde fica à mão sem precisar olhar para ele. Uma cena que pede a mão vem antes
+ const balde=()=>(G.bail||0)>.3&&fpOn()&&!G.modal&&!(FP.foc&&FP.foc.k=='cena')&&['idle','sink','corrico'].includes(G.st);
  // no leme de um barco que leva linhas, com ele andando, não há o que mirar: o botão solta e recolhe as de corrico
  // parado, ou com uma cena pedindo a mão, vale o que se olha
  const linhas=()=>{const f=FP.foc;return G.modal||f&&(f.k=='cena'||G.st=='idle'&&NAV.vel<.8)?'':CORRICO.texto()};
@@ -128,8 +128,9 @@ const CEL=(()=>{
   dito=s;disse=t;lig.envia(o)}
 
  // ---------- Conexão ----------
- function mudou(e){const antes=est.st;est=e;document.body.classList.toggle('cel',e.st=='ligado');try{sessionStorage.setItem(GUARDA,e.codigo)}catch(_){}
-  if(e.st=='ligado'&&antes!='ligado'){ult=-1;novo=true;FOSSA.cel(null);toast('Celular conectado!','hot');if(G.modal=='celular')close_()}
+ function mudou(e){const antes=est.st,outro=e.vez!==est.vez;est=e;document.body.classList.toggle('cel',e.st=='ligado');try{sessionStorage.setItem(GUARDA,e.codigo)}catch(_){}
+  // outra aba ou outro navegador do mesmo celular troca a conexão sem ela cair, e as contas dele recomeçam do zero
+  if(e.st=='ligado'&&(antes!='ligado'||outro)){if(seg)solta();ult=-1;novo=true;FOSSA.cel(null);if(antes!='ligado')toast('Celular conectado!','hot');if(G.modal=='celular')close_()}
   if(e.st!='ligado'&&antes=='ligado'){if(seg)solta();toast('O celular perdeu o sinal. Reconectando…')}
   mostra()}
  function liga(cod){if(lig||Remoto.falta())return;lig=Remoto.tv({codigo:cod,estado:mudou,dados});requestAnimationFrame(quadro)}

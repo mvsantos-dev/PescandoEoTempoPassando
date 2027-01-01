@@ -172,7 +172,7 @@
    if(o.ru>1&&i<4||S.bl&&!o.lg&&d<40)o.q.acorda(o);
    if((o.sp-=dt)<0){o.sp=rd(14,24);const b=o.w5[Math.floor(rd(4))];if(!b.acorda)b.sopra=1}
    // encostou no casco: acordam todas
-   if(!o.ac)for(const b of o.w5){if(b.nome!='empe'||b.T<1)continue;const e=BICHOS.doCasco(b.nx[3],b.nx[5])-b.wn[1];if(e<.05){const h=FP.st.yaw,x=b.nx[3]-OFF.x,z=b.nx[5]-OFF.z,l=x*Math.cos(h)-z*Math.sin(h)>0?-1:1,f=2200*Math.sqrt(FB().mf);leva([-l*B3[S.boat].b,.2,cl(x*Math.sin(h)+z*Math.cos(h),-2,2)],Math.cos(h)*l*f,0,-Math.sin(h)*l*f,.7);SND.oco(.7,0);SND.creak();K.treme('x');o.q.acorda(o,b);break}}
+   if(!o.ac)for(const b of o.w5){if(b.nome!='empe'||b.T<1)continue;const e=BICHOS.doCasco(b.nx[3],b.nx[5])-b.wn[1];if(e<.05){const h=FP.st.yaw,x=b.nx[3]-OFF.x,z=b.nx[5]-OFF.z,l=x*Math.cos(h)-z*Math.sin(h)>0?-1:1,f=2200*Math.sqrt(FB().mf);leva([-l*B3[S.boat].b,.2,cl(x*Math.sin(h)+z*Math.cos(h),-2,2)],Math.cos(h)*l*f,0,-Math.sin(h)*l*f,.7);SND.oco(.7,0);SND.creak();K.treme('P');o.q.acorda(o,b);break}}
    // passou sem encostar: uma acorda sozinha, sopra, mostra a cauda, e os estalos voltam
    if(!o.ac&&i==3&&u>.2&&!o.nat){o.nat=1;VIDA.ganha(6);let m=o.w5[0];for(const b of o.w5)if(K.dist(b.E[X],b.E[Z])>K.dist(m.E[X],m.E[Z]))m=b;m.acorda=1;m.mudo=0;o.um=m}
    if(i>2&&!o.ac)estala(o,dt,i==3?u>.75?1:0:u<.5?2:3,.8);
@@ -346,7 +346,7 @@
    if(FB().porte>2){o.ta=.5;return}
    K.treme('S');w.faz('debaixo',{fundo:k.s0+w.wn[3]+.75,vel:1.7,rol:.8*w.ld})},
   bateu(o,b){const l=o.lb,k=B3[S.boat],h=FP.st.yaw,x=b.nx[0]-OFF.x,z=b.nx[2]-OFF.z,f=FB().bate,a=K.alto();if(f)leva([l*k.b,-.05,cl(x*Math.sin(h)+z*Math.cos(h),k.za*.6,k.zf*.6)],-Math.cos(h)*l*f,f*.3,Math.sin(h)*l*f,.75);
-   SND.oco((f?.95:.45)*a,l*.5);if(f){SND.creak();K.treme('x');K.treme('P')}else K.treme('c');LEGENDA.diz('baque surdo no casco');SIN.anel(b.nx[0],b.nx[2],2.4,2,.9);SIN.espuma(b.nx[0],b.nx[2],.6,2.4,.7);K.depois(2.6,()=>SND.oco((f?.4:.2)*a,l*.5))},
+   SND.oco((f?.95:.45)*a,l*.5);if(f){SND.creak();K.treme('P')}else K.treme('c');LEGENDA.diz('baque surdo no casco');SIN.anel(b.nx[0],b.nx[2],2.4,2,.9);SIN.espuma(b.nx[0],b.nx[2],.6,2.4,.7);K.depois(2.6,()=>SND.oco((f?.4:.2)*a,l*.5))},
   p(o,dt,i,u){const w=o.w,B=PESCA.B&&!PESCA.B.fim,com=B||PESCA.I;
    o.lg=S.bl?44:0;if(i==0){if(u<.42)K.ferve(o.x,o.z,3.6,.55,dt,.25);else if(!o.cal){// tudo pula de uma vez, as aves saem e a água fica quieta
       o.cal=1;for(let k=0;k<7;k++)SIN.salto(o.x+rd(-3,3),o.z+rd(-3,3));K.gotas(o.x,o.z,16,2.6);K.solta(o.av);K.ouve(o.x,o.z,d=>SND.ave(K.vol(d,30)))}if(u>.55&&!o.w)o.q.nasce(o)}
@@ -379,7 +379,7 @@
    o=>o.w.forEach(b=>b.some())],
   // ponto da água a s metros da borda que ainda se vê, na altura da lâmpada
   luz(o,s,dz=0,y=0){const q=beira(o.l,some()+s,dz);return[q[0],q[1],y||FP.st.yaw+o.l*(PI/2+(o.vi||(o.vi=rd()<.5?1:-1))*(PI/2+.5))]},
-  gole(o,b){const x=b.nx[0],z=b.nx[2];K.ouve(x,z,d=>{const v=K.vol(d,9);SND.borbulha(v*.7);SND.agua(v*.5)});SIN.anel(x,z,2.2,2.4,.85);SIN.bolhas(x,z,.7,1);K.gotas(x,z,5,1.1);if(b.D<9)K.treme('t');LEGENDA.diz('goles grossos na água',x,z,15)},
+  gole(o,b){const x=b.nx[0],z=b.nx[2];K.ouve(x,z,d=>{const v=K.vol(d,9);SND.borbulha(v*.7);SND.agua(v*.5)});SIN.anel(x,z,2.2,2.4,.85);SIN.bolhas(x,z,.7,1);K.gotas(x,z,5,1.1);if(b.D<9)K.treme('u');LEGENDA.diz('goles grossos na água',x,z,15)},
   // perto deles a linha enrosca no corpo e larga sozinha
   enrosca(o,X,Z){if(o.i<1||o.i>3||!o.w)return 0;for(const b of o.w)if(bem(b)&&Math.hypot(b.nx[9]-X,b.nx[11]-Z)<b.L*.3+1)return .35;return 0},
   p(o,dt,i,u){const on=acesa(),q=o.q.luz(o,1.6);o.x=q[0];o.z=q[1];
