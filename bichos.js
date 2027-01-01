@@ -564,9 +564,9 @@ void main(){vec3 P=p*v_L,N=n.xyz;float s=.5-p.z,k=floor(a.x*255.+.5),u=a.y,L=v_L
  wp=v_Rb*P+v_bp;wn=v_Rb*N;uv=q;ex=vec4(n.w,wp.y-mix(E.x,F.x,f)-dot(mix(E.yz,F.yz,f),O.xz),u,k);
  ${som?'vec2 m=wp.xz-v_so.xy;gl_Position=vec4(dot(m,v_so.zw)/v_sc.x,dot(m,vec2(v_so.w,-v_so.z))/v_sc.y,clamp(-ex.y*.03,-1.,1.),1.);':'gl_Position=proj(wp);'}}`;
  const tx=()=>FP.leve?'texture2D':'texture';
- const COR_F=C=>C+`uniform vec3 olho,lamp;in vec3 wp;in vec3 wn;in vec2 uv;in vec4 ex;uniform sampler2D pel;uniform vec3 boc;uniform float bab,ver,esq,brb,pgo;uniform vec4 cfg;out vec4 o;
+ const COR_F=C=>C+`uniform vec3 olho,lamp;in vec3 wp;in vec3 wn;in vec2 uv;in vec4 ex;uniform sampler2D pel;uniform vec3 boc;uniform float bab,ver,esq,brb,pgo,bre;uniform vec4 cfg;out vec4 o;
 // cfg: molhado, água escorrendo, comprimento, fase
-void main(){vec3 vv=olho-wp;float D=length(vv);vec3 n=normalize(wn),v=vv/max(D,.01);if(dot(n,v)<0.)n=-n;vec3 c=${tx()}(pel,uv).rgb;if(ex.x>.96){vec3 z=boc*(.55+.45*c.g);
+void main(){vec3 vv=olho-wp;float D=length(vv);vec3 n=normalize(wn),v=vv/max(D,.01);if(dot(n,v)<0.)n=-n;vec3 c=${tx()}(pel,uv).rgb;c=mix(c,min(c*1.5+.02,vec3(.3,.285,.27)),.85*bre);/* na noite do cerco a pele clareia um pouco e as marcas dela quase somem */if(ex.x>.96){vec3 z=boc*(.55+.45*c.g);
  // barbatanas: pente escuro dos dois lados do céu da boca; o fundo da mandíbula é escuro, com água
  if(brb>.5){float q=uv.y*1.376;z=ex.w<.5?mix(mix(vec3(.13,.11,.1),vec3(.44,.4,.33),step(.5,fract(uv.x*96.))),z,smoothstep(.8,.86,q)):mix(z,vec3(.2,.13,.15),smoothstep(.12,.42,q));}c=mix(c*.3,z,bab);}
  // papo esticado: as pregas abrem e a pele clara aparece entre elas
@@ -596,7 +596,7 @@ void main(){vec3 v=normalize(olho-wp);float nv=max(v.y,0.),b=by(gl_FragCoord.xy)
   // f.w: quanto ele remexe a água; abaixo de -0,5 a pele é vermelha (as lulas) e o resto é -1 menos o valor
   float ver=step(f.w,-.5),rem=mix(f.w,-1.-f.w,ver);
   // à noite, o que chega perto da lâmpada clareia embaixo d'água: a água devolve pouco, a pele devolve mais, até a escura. Lâmpada no mastro é mais forte e alcança mais longe (ajuste do jogo)
-  float ld=distance(wp,lamp),lm=ld/max(1.,lamp.y*.55);c+=mix(mix(vec3(1.,.74,.4),vec3(1.,.36,.21),ver),w0+.25,.42-.34*ver)*nightK*(.1+.95*sqrt(s.r/s.a))*exp(-dp*.45)*(2.6/(1.+lm*lm*.05))*(1.-.68*bre);/* na noite do cerco a lâmpada não faz dele uma faixa acesa */
+  float ld=distance(wp,lamp),lm=ld/max(1.,lamp.y*.55);c+=mix(mix(vec3(1.,.74,.4),vec3(1.,.36,.21),ver),w0+.25,.42-.34*ver)*nightK*(.1+.95*sqrt(s.r/s.a))*exp(-dp*.45)*(2.6/(1.+lm*lm*.05))*(1.-.86*bre);/* na noite do cerco a lâmpada não faz dele uma faixa acesa */
   // brilho natural do plâncton (pla): a água remexida acende onde o corpo e a cauda passam. O grão fica parado na água e o corpo passa por ele: sem contorno fechado
   // f.y: 1 no focinho, -1 na cauda
   float gr=ns(wp.xz*3.1+ofn.xy)*.45+ns(wp.xz*9.+ofn.zw+t*.6)*.55,lu=pla*rem*(co*(1.-co)*2.+.12+.3*smoothstep(.1,-.9,f.y))*smoothstep(.24,.84,gr)*exp(-dp*.3)/(1.+30./(6.+ld*ld));c+=vec3(.2,.6,.7)*lu*2.2;A=max(A,min(lu*2.6,.85)*smoothstep(.03,.4,co));
@@ -678,7 +678,7 @@ precision highp float;in vec3 p,v;in vec4 h;in vec4 q;${P}uniform vec4 v_ve;unif
  // os mesmos corpos no espelho da água: só quem tem um pedaço de fora, cada um virado em torno da água onde está
  function espelho(x,U){if(!L0.length||ctx0!=x.gl||!P0||!P0.cor)return 0;const{gl,set}=x,O=OFF;kq=cl(REL.n-(passos-1),0,1);nq++;let k=0;
   for(const b of L0){const m=M3[b.id];if(!m||!m.ok||!b.vis&&!b.solto)continue;let alto=b.ar||b.solto?1:0,h=0;for(let i=0;i<NP;i++){h+=b.ha[i]/NP;if(b.nx[i*3+1]+b.rn[i]>b.ha[i]+.03)alto=1}if(!alto)continue;const d=b.dv;for(let i=X;i<=Z;i++)d[i]=mi(b.A[i],b.E[i],kq);const zz=ve(U,b.nx[12]-O.x,b.nx[13]>0?0:b.nx[13],b.nx[14]-O.z,b.L*.8+Math.max(0,b.nx[13]));if(zz<0||b.L/(zz*2*U.ft)*FP.H<3)continue;
-   if(!k++){set(P0.cor,Object.assign({},U,{olho:U.cp,lamp:U.lampP,pel:7,bio:0}));gl.uniform1i(loc(gl,P0.cor,'pel'),7);gl.activeTexture(gl.TEXTURE7)}gl.uniform2f(loc(gl,P0.cor,'esp'),U.esp[0],h);const n=m.nv[1];poePose(b);manda(gl,P0.cor,b,O);const bo=b.e.bocaV||[.62,.3,.32];gl.uniform3fv(loc(gl,P0.cor,'boc'),bo);gl.uniform1f(loc(gl,P0.cor,'bab'),0);gl.uniform1f(loc(gl,P0.cor,'brb'),0);gl.uniform1f(loc(gl,P0.cor,'pgo'),0);gl.uniform1f(loc(gl,P0.cor,'ver'),.5);gl.uniform1f(loc(gl,P0.cor,'esq'),0);gl.uniform4f(loc(gl,P0.cor,'cfg'),.5,0,b.L,999);gl.bindTexture(gl.TEXTURE_2D,m.tx);gl.bindVertexArray(n.va);gl.drawElements(gl.TRIANGLES,n.n,gl.UNSIGNED_SHORT,0)}
+   if(!k++){set(P0.cor,Object.assign({},U,{olho:U.cp,lamp:U.lampP,pel:7,bio:0,bre:FP.EFE&&FP.EFE.breu||0}));gl.uniform1i(loc(gl,P0.cor,'pel'),7);gl.activeTexture(gl.TEXTURE7)}gl.uniform2f(loc(gl,P0.cor,'esp'),U.esp[0],h);const n=m.nv[1];poePose(b);manda(gl,P0.cor,b,O);const bo=b.e.bocaV||[.62,.3,.32];gl.uniform3fv(loc(gl,P0.cor,'boc'),bo);gl.uniform1f(loc(gl,P0.cor,'bab'),0);gl.uniform1f(loc(gl,P0.cor,'brb'),0);gl.uniform1f(loc(gl,P0.cor,'pgo'),0);gl.uniform1f(loc(gl,P0.cor,'ver'),.5);gl.uniform1f(loc(gl,P0.cor,'esq'),0);gl.uniform4f(loc(gl,P0.cor,'cfg'),.5,0,b.L,999);gl.bindTexture(gl.TEXTURE_2D,m.tx);gl.bindVertexArray(n.va);gl.drawElements(gl.TRIANGLES,n.n,gl.UNSIGNED_SHORT,0)}
   if(k){gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0)}return k}
  // gotas e névoa, por cima de tudo
  // esp: a chamada do espelho da água, sem mistura, porque lá a transparência guarda a distância
