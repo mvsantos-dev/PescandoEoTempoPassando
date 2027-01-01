@@ -397,8 +397,8 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  else if(k>5.5&&k<6.5){L=vec3(.44,.225,.19)*(.3+.85*ex.z);E=vec3(.075,.037,.047)*(.4+ex.z);mol=1.5;q.r=mix(.45,q.r,.55);rel*=.6;}
  else if(k>6.5&&k<7.5){L*=.3;E*=.4;}
  if(q.a<.2){E*=.4;L*=.15;}else if(q.a<.5){L=vec3(.56,.54,.48);mol=0.;}else if(q.a<.75){L=mix(L,vec3(.5,.4,.36),.55);}else if(q.a<.92){float g=ns(vec2(ex.y*47.+cfg.z,step(.5,uv.x)*7.));L=mix(vec3(.3,.18,.16),vec3(.58,.47,.38),g*g);E=vec3(.07,.045,.052)*(.6+.7*g);}
- if(k>1.5&&k<2.5){float r=length(uv);if(r>1.)discard;float s=.5+.5*dot(uv/max(r,.01),vec2(.4,.9)),f1=ex.z;E=vec3(.066,.043,.05)*(.7+.6*f1);
-  if(r<.4){L=vec3(.106,.063,.055);E*=.35;mol=0.;}else if(r<.78)L=mix(vec3(.34,.2,.18),vec3(.55,.45,.36),f1*f1)*(1.1-.42*s);else L=vec3(.27,.19,.15)*(.55+.45*s)*(1.-.4*step(.5,fract(atan(uv.y,uv.x)*2.55)));if(f1<.16){L=vec3(.2,.12,.11)*(.7+.5*s);E*=.7;}/* aro escuro, da cor da carne; umas mais claras, outras fechadas */q.r=.62;}
+ if(k>1.5&&k<2.5){float r=length(uv);if(r>1.)discard;float s=.5+.5*dot(uv/max(r,.01),vec2(.4,.9)),f1=ex.z;E=vec3(.05,.032,.038)*(.55+.8*f1);
+  if(r<.4){L=vec3(.106,.063,.055);E*=.35;mol=0.;}else if(r<.78)L=mix(vec3(.28,.165,.15),vec3(.5,.4,.31),f1*f1*f1)*(1.1-.42*s);else L=vec3(.19,.125,.105)*(.55+.45*s)*(1.-.4*step(.5,fract(atan(uv.y,uv.x)*2.55)));if(f1<.16){L=vec3(.2,.12,.11)*(.7+.5*s);E*=.7;}/* aro escuro, da cor da carne; umas mais claras, outras fechadas */q.r=.62;}
  else if(k>2.5&&k<3.5){L=mix(vec3(.16,.09,.06),vec3(.5,.37,.24),ex.z);E*=.6;q.r=.6;}
  else if(k>7.5&&k<8.5){float f=smoothstep(.3,.95,ex.z);L=mix(vec3(.12,.085,.075),vec3(.62,.5,.38),f*f);E=mix(vec3(.039,.031,.035),vec3(.17,.135,.12),f*f);q.r=.75;mol=1.6;}
  else if(k>8.5){L=vec3(.1,.035,.035)*(1.-ex.y*.7);E=vec3(.016,.008,.01);mol=.4;}
@@ -422,8 +422,9 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  float dp=max(-ex.w,0.),x=exp(-dp*1.5/vis);if(k>4.5&&k<5.5)x*=exp(-dp*2.2)*smoothstep(0.,.1,ex.z);/* a teia some aos poucos para baixo: com a beira inteira parecia recortada */vec3 a=c*exp(-dp*.45)*mix(vec3(1.),w0*1.5+.2,clamp(dp*.3,0.,.8));a=mix(a,w1*.05,clamp(dp*.12,0.,.6));o=vec4(a*x,x*.97);}`:`// pele molhada: só pontos, onde a dobra vira para a luz
  vec3 es=vec3(.79,.66,.494);float nv=max(dot(n,v),0.),ri=1.-nv,co=0.;
  if(cfg.y>.01&&!ol){co=smoothstep(.84-.1*cfg.y,.97,ns(vec2((k<.5?uv.y*330.:k>5.5?uv.y*9.:uv.x*44.)+cfg.z,k>5.5?uv.x*30.+t:wp.y*1.7+t*2.1)));q.b+=co*.5;if(k<5.5)c+=(es*lu*.1+nvc*.02*(1.-vul.x)*(.3+moonI))*co*mol;}
- float mo=clamp(q.b*1.5-.55+(ns(uv*vec2(310.,390.))-.5)*1.9,0.,1.)*mol,sp=pow(max(dot(nn,normalize(v+ld)),0.),26.)*sqrt(lu);c+=es*.62*smoothstep(.14,.7,sp*mo+b*.1);
- float sm=pow(max(dot(nn,normalize(v+md)),0.),16.)*moonI;c+=vec3(.37,.435,.525)*step(.4,sm*mo+b*.08)*.45*(1.-vul.x);
+ // a água se junta em poucas manchas compridas, que escorrem devagar: em pontos soltos parecia purpurina
+ float mo=smoothstep(.47,.66,ns(k<.5?vec2(uv.y*64.+cfg.z,wp.y*.9+t*.4):k>5.5?vec2(uv.y*4.+cfg.z,uv.x*5.+t*.3):vec2(uv.x*17.+cfg.z,wp.y*.95+t*.42))*.72+q.b*.34)*mol*(ol?.6:k>5.5?.45:1.);vec3 n2=normalize(n*1.7+nn);float sp=pow(max(dot(n2,normalize(v+ld)),0.),22.)*sqrt(lu);c+=es*.36*smoothstep(.12,.8,sp*mo+b*.06);
+ float sm=pow(max(dot(n2,normalize(v+md)),0.),16.)*moonI;c+=vec3(.37,.435,.525)*step(.4,sm*mo+b*.08)*.45*(1.-vul.x);
  // a névoa acesa passa pela teia fina e mostra a veia
  if(k>4.5&&k<5.5){c*=1.-vei*.62;c.r+=vei*.018*(.4+lu);float T=nvd.z*(.11*smoothstep(-2.,1.5,wp.y)+.93*smoothstep(.52,1.02,ex.z+.16*(q.r-.4)))*(.3+.7*smoothstep(-.4,.7,dot(normalize(wp.xz-olho.xz+.001),nvd.xy)));c+=vec3(.245,.115,.11)*T*(1.-.85*vei)*(.25+1.1*q.r);}
  // relâmpago: acende a beirada do que está molhado
