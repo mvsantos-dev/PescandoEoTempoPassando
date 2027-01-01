@@ -111,7 +111,7 @@ const PESCA=(()=>{
    for(const f of S.balde)if(BALDE.vivo(S,f,CLIMA.agora)&&BALDE.iscavel(f))linha({...f,v:1},'Vivo no balde','Iscar',()=>{S.balde=S.balde.filter(x=>x!=f);poe(f)})},
   // o viveiro não atravessa de uma água para outra, e no barco menor cabem menos: o que foi para o balde e o que voltou para a água
   sobrou(o,viagem){const a=o.balde.length,b=o.solto.length,n=a+b;if(!n)return;const q=(k,u,v)=>k==1?u:k+v,t=a&&b?q(a,'Um foi',' foram')+' para o balde e '+q(b,'um voltou',' voltaram')+' para a água.':a?(n==1?'Ele foi':'Foram todos')+' para o balde.':(n==1?'Ele voltou':'Todos voltaram')+' para a água.',f=[...o.balde,...o.solto].sort((x,y)=>y.kg-x.kg)[0];
-   ficha=null;anota({sp:f.id,kg:f.kg,m:'viveiro',n,v:viagem?1:0,x:t});avisa((viagem?'Peixe vivo não vai de uma água para outra. ':'O viveiro deste barco é menor. ')+t)}};
+   ficha=null;anota({sp:f.id,kg:f.kg,m:'viveiro',n,v:viagem?1:0,x:t});avisa((viagem?'Peixe vivo não vai de uma água para outra. ':FB().viveiro?'O viveiro deste barco é menor. ':'Este barco não leva viveiro. ')+t)}};
 
  // ---------- Jig ----------
  // Metal pesado que desce em pé, debaixo da ponta da vara, e trabalha subindo e descendo. Parar: botão. Toque: a vara para cima e de volta, ou um aperto curto. Descer mais: E.
