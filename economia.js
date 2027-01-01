@@ -121,7 +121,7 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
   // quem já usa linha de fluorcarbono não ganha nada com a ponta: para ele vem logo a vara
   const flu=s.conj&&s.conj[s.cj]&&s.conj[s.cj].l==3;
   if(Z.susto>=3&&!s.gear.lider&&!flu)return{aba:'item',i:'lider',n:GEAR.lider.n,c:GEAR.lider.cost,t:'Três peixes vieram olhar e foram embora. Uma linha que aparece menos ajuda com os desconfiados.'};
-  if(Z.susto>=(s.gear.lider?6:3)&&(s.gear.lider||flu)&&falta('leve'))return{aba:'vara',i:'leve',n:VARAS.leve.n,c:VARAS.leve.cost,t:(s.gear.lider?'Mais três':'Três')+' peixes vieram olhar e foram embora. Com a vara leve, a isca cai macia e para mais quieta na água.'};
+  if(Z.susto>=(s.gear.lider?6:3)&&(s.gear.lider||flu)&&falta('leve'))return{aba:'vara',i:'leve',n:VARAS.leve.n,c:VARAS.leve.cost,t:(s.gear.lider?'Mais três':'Três')+' peixes vieram olhar e foram embora. Com a vara leve, a isca cai macia e fica mais quieta na água.'};
   if(Z.iscou>=3&&!s.gear.viveiro&&FB(s.boat).viveiro)return{aba:'item',i:'viveiro',n:GEAR.viveiro.n,c:GEAR.viveiro.cost,t:'Você já pôs três peixes vivos no anzol. No viveiro cabem '+FB(s.boat).viveiro+', vivos até a hora de usar.'};
   if(Z.lento>=4&&falta('fundo'))return{aba:'vara',i:'fundo',n:VARAS.fundo.n,c:VARAS.fundo.cost,t:'Quatro vezes a isca levou mais de 14 segundos até o fundo. A vara de fundo joga um chumbo que desce em metade do tempo.'};
   // quanto ela anda e bebe contra a traineira: testes/economia.js confere com a ficha
@@ -229,7 +229,8 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
  const recado=()=>(S.enco.l.some(o=>serve(S,o).length)?' Há peixe aqui que serve para uma encomenda, que paga mais: veja em Mercado.':'')+(S.fiado?' Saem '+fmt(S.fiado)+' moedas do combustível fiado.':'');
 
  // ---------- Loja: motivo e balcão ----------
- function topo(B){motor();const m=motivo(S);if(m){const r=row(show(m.aba=='vara'?rodIcon(m.i):m.aba=='linha'?lineIcon(m.i):icon(m.aba=='barco'?'boia':m.aba=='guardar'?'balde':GEAR[m.i]?.ic||m.i),m.aba=='vara'||m.aba=='linha'?3:4),'<b>Ideia para a próxima saída: '+m.n+'</b><p>'+m.t+'</p>',tab.loja==m.aba?'':'Ver, '+fmt(m.c),()=>{SND.click();tab.loja=m.aba;$('#body').scrollTop=0;render()},false,true,true);r.classList.add('motivo')}
+ const casco=i=>{const b=boatSprite(i,'#2f7f9a'),c=mk(b.w,b.h),x=c.getContext('2d');x.drawImage(b.back,0,0);x.drawImage(b.front,0,0);const s=show(c,1),l=innerWidth<560?72:110;s.style.width=l+'px';s.style.height=b.h*l/b.w+'px';return s};
+ function topo(B){motor();const m=motivo(S);if(m){const r=row(m.aba=='barco'?casco(m.i):show(m.aba=='vara'?rodIcon(m.i):m.aba=='linha'?lineIcon(m.i):icon(m.aba=='guardar'?'balde':GEAR[m.i]?.ic||m.i),m.aba=='vara'||m.aba=='linha'?3:4),'<b>Ideia para a próxima saída: '+m.n+'</b><p>'+m.t+'</p>',tab.loja==m.aba?'':'Ver, '+fmt(m.c),()=>{SND.click();tab.loja=m.aba;$('#body').scrollTop=0;render()},false,true,true);r.classList.add('motivo')}
   if(tab.loja!='mercado')B.append(el('p','balcao',limita(S).t))}
 
  // ---------- Missões: encomendas e caminhos ----------
