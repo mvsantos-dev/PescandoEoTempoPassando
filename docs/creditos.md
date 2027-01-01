@@ -54,5 +54,5 @@ O desenho, o som e o texto da missão são nossos, feitos por código: nenhuma i
 - Medido: a fundura do poço, a faixa de fundura em que cada bicho foi visto, a demora do som, a pressão e a temperatura no fundo.
 - Estimado: o tamanho do cachalote, do sifonóforo e do pepino-do-mar na tela, a temperatura entre 100 e 1.000 m, e o quanto cada cena assusta.
 - Ajuste do jogo: o patamar a 10.610 m e o degrau de 155 m. Degraus assim existem naquela encosta, mas ninguém viu este. O álbum diz isso.
-- Ajuste do jogo: o relógio do painel anda mais depressa que o de quem joga (mais de três horas cabem em 16 minutos). A demora da voz, as quedas, a parede e a busca do fundo correm em tempo de verdade.
-- Ajuste do jogo: o peso do Tatuí, a distância em que o Grilo é ouvido, os horários e o mar em que se pode descer, o prêmio e as 5 horas que passam.
+- Ajuste do jogo: o relógio do painel anda mais depressa que o de quem joga (mais de três horas cabem em 14 minutos, e a neve na janela corre junto). A demora da voz, as quedas, a parede e a busca do fundo correm em tempo de verdade.
+- Ajuste do jogo: o peso do Tatuí, a distância em que o Grilo é ouvido, os horários e o mar em que se pode descer, o prêmio e as horas que passam na volta, até 5.
