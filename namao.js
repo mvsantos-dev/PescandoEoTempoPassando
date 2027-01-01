@@ -35,12 +35,16 @@ const NAMAO=(()=>{
  // ---------- As escolhas ----------
  function aquario(o){const g0=tankGot();S.coins+=g0;S.tt=Date.now();S.tank.push({id:o.sp.id,q:o.q,sh:!!o.sh});if(!o.item)VIDA.guardou(o.sp)}
  function tiraItem(o){const i=S.balde.indexOf(o.item);if(i>=0)BALDE.tira(S,i)}
- function opcoes(o){const de=VIDA.destino(o.sp),L=[],T=BALDE.tipo(S),cheio=S.tank.length>=S.cap,volta=()=>{ECON.solto(o);if(o.antiga)addXP(Math.round(E.xp*1.5));else PESCA.solta({sp:o.sp.id,kg:o.kg},1)},b=(t,anim,faz,go)=>L.push({t,anim,faz,go}),mais=ECON.valeSolto(o),ganha=mais?' e '+fmt(mais)+' moedas':'';
+ // engoliu o anzol fundo (isca viva, fisgada tarde demais): solto assim ele rende metade
+ const dest=o=>{const d=VIDA.destino(o.sp);return o.engoliu&&d.fama?{...d,fama:Math.ceil(d.fama/2)}:d};
+ function opcoes(o){const de=dest(o),L=[],T=BALDE.tipo(S),cheio=S.tank.length>=S.cap,pg=o.engoliu?{...o,cb:(o.cb||1)/2}:o,volta=()=>{ECON.solto(pg);if(o.antiga)addXP(Math.round(E.xp*1.5));else PESCA.solta({sp:o.sp.id,kg:o.kg},1)},b=(t,anim,faz,go)=>L.push({t,anim,faz,go}),mais=ECON.valeSolto(pg),ganha=mais?' e '+fmt(mais)+' moedas':'',iscar='Iscar vivo, '+PESCA.viva.lado()[0];
   if(o.treino){b('Outra briga','',()=>o.treino.outra(),1);b('Parar o treino','',()=>o.treino.para());return L}
-  if(o.item){b('Pôr de volta','guarda',()=>{},1);if(BALDE.vivo(S,o.item,CLIMA.agora)){b('Soltar','solta',()=>{tiraItem(o);volta()});L.push({t:cheio?'Aquário cheio':'Aquário',nao:cheio,anim:'guarda',faz(){tiraItem(o);aquario(o)}})}return L}
-  if(de.solta){b('Soltar, +'+de.fama+' de fama'+ganha,'solta',()=>{VIDA.ganha(de.fama);if(!o.antiga)volta();else ECON.solto(o)},1);return L}
+  if(o.item){b('Pôr de volta','guarda',()=>{},1);if(BALDE.vivo(S,o.item,CLIMA.agora)){if(BALDE.iscavel(o.item))b(iscar,'guarda',()=>{tiraItem(o);PESCA.viva.isca(o.item)});b('Soltar','solta',()=>{tiraItem(o);volta()});L.push({t:cheio?'Aquário cheio':'Aquário',nao:cheio,anim:'guarda',faz(){tiraItem(o);aquario(o)}})}return L}
+  if(de.solta){b('Soltar, +'+de.fama+' de fama'+ganha,'solta',()=>{VIDA.ganha(de.fama);if(!o.antiga)volta();else ECON.solto(pg)},1);return L}
   if(BALDE.cabe(S,o.kg))b('Guardar '+T.de,'guarda',()=>{BALDE.guarda(S,item(o),CLIMA.agora);o.novo=S.balde[S.balde.length-1];VIDA.guardou(o.sp);if(S.catches<4)toast('Guardado '+T.de+'. Venda na loja ou no mapa quando quiser.')},1);
   else b('Vender por '+fmt(ECON.quanto(S,[{id:o.sp.id,v:o.p,sh:o.sh}])),'desce',()=>{ECON.vende(S,[{id:o.sp.id,v:o.p,sh:o.sh}]);VIDA.guardou(o.sp);SND.coin()},1);
+  // peixe pequeno: serve de isca viva, na hora ou guardado no viveiro. O que já tem história com a pessoa não
+  if(!o.fuga){const f=item(o),n=BALDE.viveiro(S);if(BALDE.iscavel(f)){b(iscar,'guarda',()=>{VIDA.guardou(o.sp);PESCA.viva.isca(f)});if(S.viv.length<n)b('Pôr no viveiro, '+S.viv.length+' de '+n,'guarda',()=>{VIDA.guardou(o.sp);BALDE.poeVivo(S,f)})}}
   L.push({t:cheio?'Aquário cheio':'Aquário',nao:cheio,anim:'guarda',faz(){aquario(o)}});b(mais?'Soltar, +'+fmt(mais)+' moedas':'Soltar','solta',volta);
   // o lendário: soltar vem primeiro, porque a história continua
   if(o.fuga&&o.fuga.lenda){const s=L.pop();for(const q of L)q.go=0;s.go=1;L.unshift(s)}return L}
@@ -232,7 +236,7 @@ const NAMAO=(()=>{
 @media(min-width:761px){body.namao #toast{top:10px;gap:6px}}body.namao #dock,body.namao #remar,body.namao #hint,body.namao #act,body.namao #gear,body.namao #power{display:none!important}.fres{height:8px;background:#0002;box-shadow:0 0 0 2px var(--k);margin:5px 0 3px;max-width:190px}.fres i{display:block;height:100%}#card .gi{cursor:grab;touch-action:none}
 @media(max-width:760px),(max-height:560px){#mao .bt i{display:none}}@media(max-width:760px){#mao{grid-template-columns:1fr;font-size:17px;padding:8px 12px 10px;bottom:8px}#mao h2{font-size:26px}#mao .bt{justify-content:flex-start;max-width:none;gap:6px}#mao .bt button,#mao .bt .p{font-size:16px;padding:9px 7px}#mao .cu{font-size:16px}}@media(max-height:560px){#mao .cu{display:none}#mao h2{font-size:24px}#mao{bottom:6px;padding:6px 12px}#mao .bt{max-width:560px;gap:7px}#mao .bt button{font-size:17px;padding:6px 10px}}`;document.head.append(s);const a=document.createElement('section');a.id='mao';a.className='box';a.hidden=true;const f=document.createElement('div');f.id='flash';document.body.append(a,f)}
  const ESTR=n=>n+(n>1?' estrelas':' estrela')+' de 3';
- function linhas(o){const de=VIDA.destino(o.sp),L=[];if(o.fuga&&!o.fuga.lenda)L.push('Você já conhecia este: '+(o.fuga.n?'escapou '+(o.fuga.n>1?o.fuga.n+' vezes':'antes'):'você o soltou')+', com '+kgT(o.fuga.kg)+'.'+(o.fuga.a?' O seu anzol ainda estava na boca.':'')+(o.reg?' O registro da volta rendeu '+fmt(o.reg)+' moedas.':''));if(o.treino)L.push('Treino: ele volta para a água.');else if(de.txt&&!o.item)L.push(de.txt);
+ function linhas(o){const de=VIDA.destino(o.sp),L=[];if(o.fuga&&!o.fuga.lenda)L.push('Você já conhecia este: '+(o.fuga.n?'escapou '+(o.fuga.n>1?o.fuga.n+' vezes':'antes'):'você o soltou')+', com '+kgT(o.fuga.kg)+'.'+(o.fuga.a?' O seu anzol ainda estava na boca.':'')+(o.reg?' O registro da volta rendeu '+fmt(o.reg)+' moedas.':''));if(o.engoliu)L.push('Engoliu o anzol fundo. Solto assim, rende metade.');if(o.treino)L.push('Treino: ele volta para a água.');else if(de.txt&&!o.item)L.push(de.txt);
   if(!o.treino&&!o.item&&!de.solta&&!BALDE.cabe(S,o.kg))L.push('Não cabe '+BALDE.tipo(S).de+(BALDE.falta(S,o.kg)=='conta'?': está cheio.':o.kg>BALDE.tipo(S).kg?': aguenta até '+fmt(BALDE.tipo(S).kg)+' kg.':': pesa mais do que o espaço que sobrou.'));return L}
  // na balança, medido. Peixe que ficou na água, preso pelo líder, só dá para estimar
  const quanto=kg=>jeito(kg)=='a'?'cerca de '+kgT(Math.round(kg/10)*10)+' (estimado, ele não saiu da água)':kgT(kg);

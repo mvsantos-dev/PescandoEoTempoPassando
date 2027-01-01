@@ -16,7 +16,7 @@ const KEY='mare-funda-2',NEW=()=>({v:1,coins:0,xp:0,lv:1,env:0,
  saida:null,plano:0,lenda:{},
  son:{a:0,c:0,p:0},sn:0,fnd:{},ach:[],mist:null,bl:0,
  casa:null,gelo:null,pin:null,tart:null,
- viva:null,viv:[],...TRALHA.NOVO(),...ECON.NOVO()});
+ viva:null,viv:[],cos:0,...TRALHA.NOVO(),...ECON.NOVO()});
 let S=NEW();
 function fix(o){if(!o||typeof o!='object'||typeof o.coins!='number')return null;
  const s={...NEW(),...o};
@@ -122,7 +122,7 @@ const maxFish=()=>Math.round((8+E.dp/60)*clamp(W/280,.75,1.3)*(G.cham>0?1.5:1)*L
 function spawnAll(){fish=[];objs=[];for(let i=0;i<maxFish();i++)spawn(true);for(let i=0;i<2;i++)addObj()}
 function addObj(){const bau=Math.random()<(has('ima')?.34:.17);const t=pick(TRASH);objs.push(bau?{k:'bau',id:'bau',n:'Baú',x:rnd(W*.45,W-14),y:0}:{k:'lixo',id:t[0],n:t[1],x:rnd(W*.4,W-12),y:0,d:rnd(.4,1)});const o=objs[objs.length-1];o.y=o.d&&o.d<.8?o.d*E.dp:bed.bed(o.x)-4;o.fl=!!(o.d&&o.d<.8)}
 const tideK=()=>TIDE[E.id]?.8+.5*Math.abs(tide.cur):1;
-function likes(sp){if(S.bait=='ouro')return .95;if(sp.b.includes(S.bait))return sp.r>=3?.7:.85;return sp.r>=3?0:S.bait=='minhoca'?.3:.14}
+function likes(sp){if(S.bait=='ouro')return .95;if(sp.b.includes(PERFIL.COMO[S.bait]||S.bait))return sp.r>=3?.7:.85;return sp.r>=3?0:S.bait=='minhoca'?.3:.14}
 function stepFish(dt){
  const fishing=G.st=='sink'&&!PESCA.on,R=(44+E.dp*.02)*(G.cham>0?1.4:1)*(G.perf?1.2:1)*(fpOn()?1.2:1);
  for(const f of fish){f.t+=dt;f.cd-=dt;f.life-=dt;f.ph+=dt*(f.st=='flee'?16:f.st=='swim'?5:9);
@@ -142,6 +142,7 @@ const flee=f=>{if(!f)return;f.st='flee';f.t=0;f.dir=f.x>W/2?1:-1;f.hy=clamp(f.y+
 // ---------- Ação ----------
 function useBait(){
  // >>> iscas: a isca viva não tem quantidade: ela é S.viva. Gaste aqui e volte
+ if(S.bait=='viva'){const n=BALDE.outra(S);if(!n)toast('A isca viva acabou. Voltando para a minhoca.');dock();return}
  // <<< iscas
  const b=BAITS[S.bait];if(!b.pack)return;S.baits[S.bait]=(S.baits[S.bait]||0)-1;if(S.baits[S.bait]<=0){delete S.baits[S.bait];toast('Acabou: '+b.n+'. Voltando para a minhoca.');S.bait='minhoca'}dock()}
 function down(){SND.on();RITMO.agiu();if(G.remoto||G.modal||G.st=='menu'||G.st=='trip'||BORDO.aperta())return;G.held=true;
@@ -248,6 +249,8 @@ function passo(dt){
  // <<< corrico
  // a isca viva cansa com a hora do jogo (S.hour), não com o passo
  // >>> iscas: a vida da isca viva, no anzol e no viveiro
+ // no anzol quem conta é pesca.js, só com ela na água; no viveiro ela descansa
+ if(S.viv.length)BALDE.descansa(S,dt);
  // <<< iscas
  if(PESCA.ativa){PESCA.passo(dt);return}
  if(G.st=='sink'&&!G.held&&!NAV.solto)G.hx=clamp(G.hx+(MARGEM.on?(c=>(c[0]*Math.sin(G.az)+c[1]*Math.cos(G.az))/.16)(MARGEM.corrente()):tide.cur)*5*dt,tip().x+8,W-8);
@@ -373,6 +376,7 @@ function render(){const B=$('#body'),id=G.modal,ti=$('#stt');const sc=B.scrollTo
     S[key]=i;
     if(key=='boat'){FP.ok&&FP.setBoat();G.bail=0;BT=boatSprite(i,mix(E.w[0],E.w[1],.25));MANT={};NAV.reset();LOOSE.reset()}
     // >>> iscas: trocou de barco: o viveiro muda de tamanho. S.boat já é o novo
+    if(key=='boat')PESCA.viva.sobrou(BALDE.aperta(S,CLIMA.agora));
     // <<< iscas
     save();render()},on||!o&&S.coins<arr[i].cost,on,!o)};
   const feita=(tab.loja=='vara'||tab.loja=='linha')&&TRALHA.loja(tab.loja);   // a tela nova das varas e linhas (tralha.js). Falso: vale a de sempre
@@ -403,6 +407,7 @@ function render(){const B=$('#body'),id=G.modal,ti=$('#stt');const sc=B.scrollTo
   for(const k in BAITS){const b=BAITS[k];
    if(k!='minhoca'&&!S.baits[k])continue;
    // >>> iscas: linha própria da isca viva. S.baits.viva não existe: ponha a linha antes do laço ou mude a linha de cima
+   if(k=='minhoca')PESCA.viva.janela();
    // <<< iscas
    row(show(icon(b.ic||k),4),'<b>'+b.n+(b.pack?' x'+S.baits[k]:'')+'</b><p>'+b.txt+'</p>',S.bait==k?'Em uso':'Usar',()=>sel(k),S.bait==k,S.bait==k)}
   for(const k of['chamariz','cafe'])if(S.cons[k])row(show(icon(k),4),'<b>'+CONS[k].n+' x'+S.cons[k]+'</b><p>'+CONS[k].txt+'</p>','Usar agora',()=>{S.cons[k]--;if(!S.cons[k])delete S.cons[k];if(k=='cafe')S.cafe=3;else G.cham=90;toast(CONS[k].n+' ativado!','hot');SND.coin();close_()},false,false,true);
@@ -472,6 +477,8 @@ function travel(i,sp,ini){if(ECON.segura(i,sp,ini))return;
  const de=S.env,w=i?null:MARGEM.vai(sp===undefined?S.spot:sp,ECON.poe()||!ini&&S.env);
  fade(()=>{ECON.navega();S.env=i;S.cota=null;if(sp!==undefined)S.spot=sp;S.saida=RITMO.nova(i,S.spot,S.coins);RITMO.zera();
   // >>> iscas: chegou: S.env já é o lugar novo, e o barco ainda não foi montado. O que houver no viveiro vai para o balde se couber
+  // de um ponto a outro da mesma baía a água é a mesma: o viveiro segue como está. A não ser que a pessoa tenha ido com outro barco
+  PESCA.viva.sobrou(de===i?BALDE.aperta(S,CLIMA.agora):BALDE.esvazia(S,CLIMA.agora),de!==i);
   // <<< iscas
   if(!i)NAV.esquece();reset();buildEnv();ECON.chegou();ENCONTROS.chegou(de);AMBIENTE.chega();hud();save();
   {const p=i==0?SPOTS[S.spot]:E;toast(p.n+': '+p.txt)}},w)}

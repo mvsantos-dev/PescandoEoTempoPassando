@@ -521,6 +521,11 @@ void main(){vec3 n=normalize(wn),v=normalize(cp-wp);if(dot(n,v)<0.)n=-n;vec3 c=c
   // a isca debaixo da boia, enquanto a água deixa ver
   if(PESCA.ativa&&PESCA.I&&!G.remoto){const I=PESCA.I,y=agua(I.x,I.z).y,v=dentro([I.x,y-I.dp,I.z]);if(v&&v[1]>.04){const a=proj([I.x,y-.05,I.z]),b=proj(v[0]);if(a&&b){const w=Math.max(1,Math.round(b[3]/b[2]*.05));g.globalAlpha=v[1];pline(a[0],a[1],b[0],b[1],sh(lc));px(b[0]-w*.5,b[1],sh(ISCOR[S.bait]||'#ffffff'),w,w+1);g.globalAlpha=1}}}
   // >>> iscas: jig e isca viva de perto, por cima do ponto acima. proj: do mundo para a tela; dentro: por baixo da água; sh: cor na luz de agora
+  if(S.bait=='viva'&&S.viva&&!G.remoto&&!BORDO.some){const f=S.viva,I=PESCA.ativa&&PESCA.I,L=ESPECIES.cm(SP[f.id],f.q)/100||.12,peixe=(q,w,vira,rot,a)=>{const s=sprite(SP[f.id],24,false)[f.v>0?Math.floor(G.t*(5+9*(PESCA.r?PESCA.r.nervo:0)))%4:0].cv,e=w/s.width;g.save();g.globalAlpha=a;g.translate(q[0],q[1]);g.scale(vira,1);g.rotate(rot);g.drawImage(s,-s.width*e/2,-s.height*e/2,s.width*e,s.height*e);g.restore()};
+   // na água: nada para o lado em que vai, de verdade; morta, boia de barriga para cima
+   if(I&&!I.vz&&!I.seco){const y=agua(I.x,I.z).y-I.dp,v=dentro([I.x,y,I.z]),q=v&&v[1]>.06&&proj(v[0]);if(q){const w=q[3]/q[2]*L,o=dentro([I.x+Math.sin(I.ng||0)*.3,y,I.z+Math.cos(I.ng||0)*.3]),b=o&&proj(o[0]),d=b&&b[0]<q[0]?-1:1;if(w>5)peixe(q,w*1.15,d,f.v>0?0:Math.PI,Math.min(1,v[1]*1.5))}}
+   // no ar, pendurada no anzol
+   else if(!un){const e=rp[rp.length-1];if(e){const w=e[3]/e[2]*L;if(w>4)peixe([e[0],e[1]+w*.55+clamp(Math.round(e[3]/e[2]*.03),2,7)*2],w,1,-Math.PI/2+.2*Math.sin(G.t*9)*f.v,1)}}}
   // <<< iscas
   // pontos por cima da imagem: px e pline. Valem para a completa e para a leve
   // >>> corrico: o que da linha de trás for pintado por cima da imagem: o risco da isca na água

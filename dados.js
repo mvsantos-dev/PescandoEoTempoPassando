@@ -46,7 +46,7 @@ const BAITS={
  // >>> iscas
  // off: ainda não está à venda (VENDE). so: não se compra, sai da mão ou do viveiro. ic: desenho emprestado até ela ter o próprio em arte.js
  jig:{n:'Jig de metal',pack:0,cost:600,perm:1,off:1,ic:'colher',txt:'Desce depressa até o cardume. Trabalha em pé, subindo e descendo a vara. Dura sempre.'},
- viva:{n:'Isca viva',pack:0,cost:0,so:1,off:1,ic:'sardinha',txt:'Um peixe pequeno, ainda vivo, no anzol.'}
+ viva:{n:'Isca viva',pack:0,cost:0,so:1,ic:'sardinha',txt:'Um peixe pequeno, ainda vivo, no anzol.'}
  // <<< iscas
 };
 // Varas e linhas do caminho da força: quem compra a próxima sobe a força de todas as que tem (S.rod e S.line guardam a maior). Qual está na mão fica no conjunto (tralha.js).
@@ -54,7 +54,7 @@ const BAITS={
 // ga e pe: o que a loja diz que ela ganha e perde. Nenhuma daqui fica pior do que era antes dos jeitos. f e j são ajuste do jogo (docs/pesca-parte-2/plano.md, 2)
 const RODS=[
  {n:'Vara de bambu',cost:0,pw:1,reel:32,c:'#c99a4e',f:1,j:{},ga:'não custa nada.',pe:'não passa da força 1.'},
- {n:'Vara de fibra de vidro',cost:140,pw:1.7,reel:38,c:'#4fae6a',f:5,j:{rasga:.8,viva:1},ga:'perdoa a mão pesada, e a boca rasga menos.',pe:'sente pouco o toque.'},
+ {n:'Vara de fibra de vidro',cost:140,pw:1.7,reel:38,c:'#4fae6a',f:5,j:{rasga:.8,viva:1},ga:'perdoa a mão pesada, a boca rasga menos e a isca viva não se machuca no arremesso.',pe:'sente pouco o toque.'},
  {n:'Vara de grafite',cost:750,pw:2.7,reel:46,c:'#6b7c88',f:3,j:{lance:1.04,crava:1.05,sente:1.2},ga:'sente o toque e fisga melhor.',pe:'não passa da força 3.'},
  {n:'Vara de carbono de alto módulo',cost:2600,pw:4.2,reel:56,c:'#d8443c',f:4,j:{lance:1.1,crava:1.1,sente:1.35},ga:'a que mais sente o toque, e vai longe.',pe:'não passa da força 4.'},
  {n:'Vara oceânica mista',cost:8000,pw:6.5,reel:68,c:'#8fc7e8',f:5,j:{rasga:.95,puxa:1.1},ga:'recolhe com mais força e aguenta tudo.',pe:'sente pouco o toque.'},
@@ -158,7 +158,7 @@ const GEAR={
  lider:{n:'Líder de fluorcarbono',cost:120,txt:'Ponta de linha que quase não aparece na água. É um nó a mais: a linha aguenta um pouco menos. Vai sozinho no conjunto que está sem líder; com o de aço, escolha em Tralha.'},
  // <<< tralha
  // >>> iscas
- viveiro:{n:'Viveiro de isca viva',cost:380,off:1,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
+ viveiro:{n:'Viveiro de isca viva',cost:380,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
  // <<< iscas
  // >>> corrico
  corrico:{n:'Iscas de corrico',cost:900,off:1,ic:'lula',txt:'Para pescar com o barco andando e as linhas atrás. Precisa de barco a motor.'}

@@ -162,6 +162,8 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
  // <<< sonar
  // ligação de tom: N(Hz, segundos, forma, volume, Hz no fim, atraso, subida)
  // >>> iscas: jig caindo, isca viva nervosa, a água do viveiro
+ // a batida do rabo da isca viva, que vem pela linha: um toque surdo, quase nada quando ela está calma
+ rabo(v){N(92+46*v,.07,'sine',.006+.022*v,70,0,.012);if(v>.45)R('bandpass',420,260,.05,.03*v,.006,0,1.4)},
  // <<< iscas
  // ruído: R(filtro, Hz, Hz no fim, segundos, volume, subida, atraso, Q)
  // >>> corrico: linha armando, catraca do suporte, linha no casco

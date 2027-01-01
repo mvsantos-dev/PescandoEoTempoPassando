@@ -32,18 +32,32 @@ const BALDE=(()=>{
  const pode=(s,k)=>k==(s.bcap|0)+1||k>(s.bcap|0)?FB(s.boat).guarda>=k:false;
  function compra(s,k){const t=TIPOS[k];if(!t||k<=(s.bcap|0)||FB(s.boat).guarda<k||s.coins<t.cost)return false;s.coins-=t.cost;s.bcap=k;return true}
  // ---------- Viveiro ----------
- // isca viva, em S.viv e no anzol em S.viva: {id, q, kg, v (vida, de 0 a 1), p (preço da captura)}. Por enquanto só guarda e devolve: quem mexe na vida dela e a põe no anzol ainda não existe
+ // isca viva, em S.viv e no anzol em S.viva: {id, q, kg, v (vida, de 0 a 1), p (preço da captura)}. S.cos: 0 o anzol vai no nariz, 1 nas costas. Como ela nada e cansa na água está em pesca.js
  const ISCA=.35,viveiro=s=>s.gear&&s.gear.viveiro?FB(s.boat).viveiro:0;   // peso máximo de uma isca, em kg, e quantas cabem no barco de agora
  const serve=(f,sp)=>!!f&&typeof f=='object'&&!!sp[f.id]&&sp[f.id].modo=='pesca'&&isFinite(f.kg)&&f.kg>0&&f.kg<=ISCA,isca=f=>({id:f.id,q:cl(+f.q||0,0,1),kg:+f.kg,v:isFinite(f.v)&&f.v!==null?cl(+f.v,0,1):1,p:f.p>0&&isFinite(f.p)?+f.p:1});
  function poeVivo(s,f){if(!serve(f,SP)||s.viv.length>=viveiro(s))return false;s.viv.push(isca(f));return true}
  const tiraVivo=(s,i)=>s.viv.splice(i,1)[0]||null;
+ // peixe que dá para iscar vivo: de pescar, sem cota, sem ser dourado, até 350 g e 28 cm (ajuste do jogo). f: item do balde ou o que NAMAO.item devolve
+ const CM=28,iscavel=(f,sp=SP)=>serve(f,sp)&&!f.sh&&!sp[f.id].cota&&!((f.c||(sp[f.id].cm?ESPECIES.cm(sp[f.id],+f.q||0):0))>CM);
+ // põe f no anzol. Devolve a isca que estava lá e não coube de volta no viveiro (quem chamou solta), null se não sobrou nenhuma, ou false se f não serve
+ function iscar(s,f){if(!iscavel(f))return false;const a=s.viva;s.viva=isca(f);s.bait='viva';if(!a||a.v<=0)return null;if(s.viv.length<viveiro(s)){s.viv.push(a);return null}return a}
+ // a do anzol acabou: vem a próxima do viveiro, e sem nenhuma volta a minhoca
+ function outra(s){s.viva=s.viv.shift()||null;if(!s.viva&&s.bait=='viva')s.bait='minhoca';return s.viva}
+ // no viveiro a água corre: em DESCANSO segundos jogados a cansada fica boa de novo (ajuste do jogo)
+ const DESCANSO=420,descansa=(s,dt)=>{for(const f of s.viv)if(f.v<1)f.v=Math.min(1,f.v+dt/DESCANSO)};
+ // peixe que morreu para o balde. velho: já não dá para soltar nem iscar de novo
+ const praBalde=(s,f,agora)=>guarda(s,{id:f.id,q:f.q,sh:false,kg:f.kg,c:SP[f.id].cm?Math.round(ESPECIES.cm(SP[f.id],f.q)):undefined,p:f.p,cb:1,h:agora-5,g:0},agora);
+ // viagem: ninguém leva peixe vivo de uma água para outra. O que cabe vai para o balde, o resto volta para a água antes de sair. Devolve {balde:[], solto:[]}
+ function esvazia(s,agora){const l=[...(s.viva&&s.viva.v>0?[s.viva]:[]),...s.viv],o={balde:[],solto:[]};s.viva=null;s.viv=[];if(s.bait=='viva')s.bait='minhoca';for(const f of l)(praBalde(s,f,agora)?o.balde:o.solto).push(f);return o}
+ // trocou de barco: o viveiro de agora pode ser menor. O que sobra segue o mesmo caminho
+ function aperta(s,agora){const o={balde:[],solto:[]};for(const f of s.viv.splice(viveiro(s)))(praBalde(s,f,agora)?o.balde:o.solto).push(f);return o}
  // save: o que não cabe no viveiro do barco de agora vai para o balde, mesmo cheio: ninguém perde peixe por abrir o jogo
- function consertaVivo(s,sp){s.viva=serve(s.viva,sp)?isca(s.viva):null;const l=(Array.isArray(s.viv)?s.viv:[]).filter(f=>serve(f,sp)).map(isca),n=viveiro(s);s.viv=l.slice(0,n);for(const f of l.slice(n))s.balde.push({id:f.id,q:f.q,kg:f.kg,p:f.p})}
+ function consertaVivo(s,sp){s.cos=s.cos===1?1:0;s.viva=serve(s.viva,sp)?isca(s.viva):null;const l=(Array.isArray(s.viv)?s.viv:[]).filter(f=>serve(f,sp)).map(isca),n=viveiro(s);s.viv=l.slice(0,n);for(const f of l.slice(n))s.balde.push({id:f.id,q:f.q,kg:f.kg,p:f.p})}
 
  // save: joga fora só o que não é peixe e completa o que faltar
  function conserta(s,sp){s.balde=(Array.isArray(s.balde)?s.balde:[]).filter(f=>f&&typeof f=='object'&&sp[f.id]&&isFinite(f.kg)&&f.kg>0);if(s.mao&&sp[s.mao.id]&&isFinite(s.mao.kg)){s.balde.push(s.mao);
    // ficou com ele: se é espécie de uma por saída, a de hoje já foi
    if(sp[s.mao.id].cota){const d=Math.floor((+s.mao.h||0)/24);if(!s.cota||s.cota.d!=d||!s.cota.l)s.cota={d,l:{}};s.cota.l[s.mao.id]=1}}s.mao=null;consertaVivo(s,sp);
   for(const f of s.balde){f.q=cl(+f.q||0,0,1);f.sh=!!f.sh;f.g=cl(+f.g||0,0,1);if(!isFinite(f.h))f.h=0;if(!(f.p>0&&isFinite(f.p)))f.p=Math.max(1,Math.round((sp[f.id].v||1)*(.7+.9*f.q)))}if(!s.foto||typeof s.foto!='object'||Array.isArray(s.foto))s.foto={};for(const k in s.foto)if(!sp[k]||!s.foto[k]||!isFinite(s.foto[k].k))delete s.foto[k]}
- return{TIPOS,MIN,nivel,tipo,peso,falta,cabe,calor,fresco,passa,vale,paga,total,vivo,guarda,tira,vende,vendeTudo,pode,compra,conserta,viveiro,poeVivo,tiraVivo}})();
+ return{TIPOS,MIN,nivel,tipo,peso,falta,cabe,calor,fresco,passa,vale,paga,total,vivo,guarda,tira,vende,vendeTudo,pode,compra,conserta,viveiro,poeVivo,tiraVivo,iscavel,iscar,outra,descansa,esvazia,aperta}})();
 if(typeof module!='undefined')module.exports=BALDE;

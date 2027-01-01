@@ -151,6 +151,8 @@ const TRALHA=(()=>{
   if(tem){const k=TIPOS[(ja+1)%3],Q={discreto:'Discreto',longe:'Longe',fundo:'Fundo'};li(show(icon('ajuste'),4),'Arrumar sozinho','Monta este conjunto com o que você tem. Aperte de novo para o próximo jeito: discreto, longe ou fundo.'+(ja<0?'':' Agora: '+TIPOS[ja]+'.'),()=>{arruma(k);ja=TIPOS.indexOf(k)},Q[k],agua);
    if(S.conj.length>1)li(ico(c),'Desmontar este conjunto','As peças continuam suas. Fica na mão o conjunto '+(S.cj?'de cima':'de baixo')+'.',()=>{if(trava()){toast(trava());return}S.conj.splice(S.cj,1);S.cj=Math.max(0,S.cj-1);copia()},'Desmontar');
    titulo('Vale para todos')}
+  // quem já tem isca viva ou viveiro escolhe por onde vai o anzol (pesca.js)
+  if(S.viva||S.gear.viveiro){const[l,x]=PESCA.viva.lado();li(show(icon('sardinha'),4),'Anzol na isca viva: '+l,x,()=>PESCA.viva.troca(),'Trocar',agua)}
   li(bo(),'Fisgada: '+(S.fs?'segurando':'no puxão'),S.fs?'Segure o botão enquanto ele leva a isca. O tempo para fisgar é maior.':'Um movimento rápido para cima. Dá para trocar por segurar o botão.',()=>S.fs=S.fs?0:1);
   if(tem){nivel();nova()}
   B.append(el('p','','Nada aqui é melhor que o resto. Cada escolha ganha de um lado e perde do outro. O que aguenta mais é a força da linha e da vara, na loja: com as suas, a linha vai até '+Math.round(G_.N*PERFIL.CLASSE[j.cL]*j.no)+' N. Peixe de alto-mar pede as melhores.'));
