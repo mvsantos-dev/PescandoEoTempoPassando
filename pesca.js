@@ -271,6 +271,10 @@ const PESCA=(()=>{
   else if(k=='calmo'){SIN.anel(X,Z,.5+B.comp*.5,1.8,.6);SND.agua(.15)}
   else if(k=='viu'){SIN.redemoinho(X,Z,.8,1);SND.agua(.9)}
   // >>> trava: acontecimento novo da briga: else if(k=='travou'){...}. p: o peixe a partir do barco; X, Z: no mundo
+  // parou e pesa: a vara desce devagar e geme, o anel na água é largo e calmo; no fundo, sobe areia. Puxou nessa hora: a vara range a cada pedaço que o furo cede. Largou: a vara endireita
+  else if(k=='travou'){CAUSA.travado=CAUSA.travado||'Ele travou e pesou, e a vara ou a manivela continuou puxando: o furo do anzol foi abrindo. Mão firme enquanto ele pesa, traga quando ele larga.';SND.travou(Math.min(1,.55+B.kg*.03));sente('T');if(p[1]>-2.5)SIN.anel(X,Z,1.2+B.comp*.7,2.6,.45);else if(p[1]<-B.fundo+.9)SIN.bolhas(X,Z,.35,.8)}
+  else if(k=='abre'){SND.creak();sente('i')}
+  else if(k=='largou'){SND.batida(.3);sente('t');if(p[1]>-2.5)SIN.anel(X,Z,.4+B.comp*.4,1.2,.6)}
   // <<< trava
  }
  // nuvem de tinta: manchas escuras que se abrem e somem devagar. Vem de baixo, por isso aparece mesmo com a lula funda
