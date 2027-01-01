@@ -398,7 +398,7 @@ Poucos, pequenos e no lugar certo. Nenhum ataca. O nome só aparece no álbum, d
 
 **Não entram:** a água-viva *Pectis* no meio do caminho. Ela vive encostada no chão e sobe até algumas centenas de metros [lido][pectis-modo]; na nossa passagem por 8.932 m o chão está 2 km abaixo. É o mesmo motivo do peixe-caracol. E no fundo também não: nas Marianas só foi vista até 9.066 m [lido][pectis]. Não entram também: peixe no fundo (nenhum filmado abaixo de 8.336 m [lido][nhm]); o "linguado" de 1960, que ninguém confirmou **[pesquisa]**; lula de cotovelo na coluna; enxame no fundo (só vem com isca); tapete de bactéria; lixo com marca.
 
-**Nas descidas seguintes** o encontro de 520 m é sorteado entre três, nunca o mesmo duas vezes seguidas: cachalote, sifonóforo (350 a 1.200 m) e uma **Atolla**, a água-viva que acende uma roda azul uma vez só, perto de 1.000 m [lido][moyer-tab].
+**Nas descidas seguintes** o encontro de 520 m é sorteado entre três, nunca o mesmo duas vezes seguidas: cachalote, sifonóforo (350 a 1.200 m) e uma **Atolla**, a água-viva que acende uma roda azul uma vez só, perto de 1.000 m [lido][moyer-tab]. Com 15 cm e o barco a 2,1 m/s ela cruzaria o vidro em 1 s. Na tela passa a 42% disso, para dar tempo de ver (ajuste do jogo). Com `S.bl` o cachalote só se ouve.
 
 ---
 
