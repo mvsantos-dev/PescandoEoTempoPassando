@@ -434,7 +434,7 @@ function render(){const B=$('#body'),id=G.modal,ti=$('#stt');const sc=B.scrollTo
   if(!S.tank.length)B.append(el('p','','Quando pescar algo bonito, escolha "Aquário" em vez de vender.'));S.tank.forEach((f,i)=>{const sp=SP[f.id],p=Math.round(price(sp,f.q,f.sh)*(1+BOATS[S.boat].b));row(show(sprite(sp,26,f.sh)[0].cv,1.6),'<b>'+sp.n+(f.sh?' dourado':'')+'</b><p>'+kgT(kg(sp,f.q))+', '+rate(f).toLocaleString('pt-BR',{maximumFractionDigits:1})+' por minuto</p>','Vender '+fmt(ECON.quanto(S,[{id:f.id,v:p,sh:f.sh}])),()=>{const g0=tankGot();S.coins+=g0;ECON.vende(S,[{id:f.id,v:p,sh:f.sh}]);S.tt=Date.now();S.tank.splice(i,1);SND.coin();save();render()})})}
  else if(id=='missao'){ti.textContent='Missões';if(!ECON.missoes(B)){S.miss.forEach((m,i)=>{const d=m.c>=m.n,ic=m.t=='sp'?show(sprite(SP[m.id],24)[0].cv,1.6):show(icon({lixo:'garrafa',perf:'boia',combo:'colher',env:'mapa',noite:'lanterna'}[m.t]||'album'),4);row(ic,'<b>'+m.x+'</b>'+meter(m.c+' de '+m.n+'. Prêmio: '+fmt(m.r)+' moedas',m.c/m.n),d?'Pegar prêmio':'Trocar',()=>{if(d){S.coins+=m.r;SND.win(2);addXP(Math.round(ENVS[S.env].xp*3))}else SND.click();S.miss.splice(i,1);const n=newMiss();S.miss.splice(i,0,n);save();render();dock()},false,d,d)});B.append(el('p','','Maior sequência sem perder peixe: '+S.best+'. Cada peixe seguido aumenta o preço em 8%, até 80%.'))}}
  else if(id=='celular')CEL.painel(B,ti);
- else if(id=='mergulho')FOSSA.tela(B,ti);
+ else if(id=='mergulho'||id=='fundo')FOSSA.tela(B,ti);
  else if(id=='pesca')PESCA.painel(B,ti);
  else if(id=='creditos')VIDA.creditos(B,ti);
  else if(id=='camera')ACHADO.tela(B,ti);

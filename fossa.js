@@ -359,9 +359,9 @@ const FOSSA=(()=>{
   return{moedas:Math.round((PESO.desce*f+PESO.grilo*g+PESO.pote*(d.pote?1:0))*R*k),fama:(s.q?0:20)+15*MARCAS.filter(m=>s.m<m&&d.mz>=m).length+(g?s.e>2?10:60:0),xp:Math.round((g?900:300)*f*k),fator:k,u,h}}
 
  // ---------- Save ----------
- const NOVO=()=>({fossa:{e:0,q:0,m:0,b:{},f:[],a:0,t:0,u:''}});
- // e: 0 não ouviu falar, 1 convidado, 2 já desceu, 3 o Grilo voltou. q: descidas. m: maior fundura. b: bichos vistos. f: fotos em números. a: potes de lama. t: hora do mundo da última descida. u: último encontro
- function conserta(x){const o=x&&typeof x=='object'&&!Array.isArray(x)?x:{},r=NOVO().fossa,int=(v,a,b)=>num(v)&&v>=a&&v<=b?Math.floor(v):0;r.e=int(o.e,0,3);r.q=int(o.q,0,1e6);r.m=int(o.m,0,L.fundo);r.a=int(o.a,0,1e6);r.t=num(o.t)&&o.t>0?o.t:0;r.u=ENCONTROS.includes(o.u)?o.u:'';
+ const NOVO=()=>({fossa:{e:0,q:0,m:0,b:{},f:[],a:0,t:0,u:'',c:0}});
+ // e: 0 não ouviu falar, 1 convidado, 2 já desceu, 3 o Grilo voltou. q: descidas. m: maior fundura. b: bichos vistos. f: fotos em números. a: potes de lama. t: hora do mundo da última descida. u: último encontro. c: o desenho do último copinho, de 1 a 3, ou 0
+ function conserta(x){const o=x&&typeof x=='object'&&!Array.isArray(x)?x:{},r=NOVO().fossa,int=(v,a,b)=>num(v)&&v>=a&&v<=b?Math.floor(v):0;r.e=int(o.e,0,3);r.q=int(o.q,0,1e6);r.m=int(o.m,0,L.fundo);r.a=int(o.a,0,1e6);r.t=num(o.t)&&o.t>0?o.t:0;r.u=ENCONTROS.includes(o.u)?o.u:'';r.c=int(o.c,0,3);
   if(o.b&&typeof o.b=='object')for(const k in BICHOS)if(Object.prototype.hasOwnProperty.call(o.b,k)&&o.b[k])r.b[k]=1;
   if(Array.isArray(o.f))r.f=o.f.filter(f=>f&&typeof f=='object'&&['m','a','d','s','h'].every(k=>num(f[k]))).slice(-12).map(f=>({m:f.m,a:f.a,d:f.d,s:f.s,h:f.h}));return r}
 
