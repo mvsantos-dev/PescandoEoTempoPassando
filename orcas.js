@@ -416,7 +416,7 @@ const ORCAS=(()=>{
    o=>{const L=o.b.filter(b=>b.o0!==undefined&&vivo(b));o.h=saida(o.az+rd(.5,.9)*(rd()<.5?1:-1));o.et='';if(!o.fora)olheiro(L,7,{quanto:.27,t:4.5})},
    null],
   // onde a presa fica, junto do casco. Do meio do convés a borda tapa quem está colado: ela sai o bastante para ser vista quando pode, e volta a encostar quando uma orca chega perto
-  em(o){const B=B3[S.boat],e=BORDO.olho(B),g=Math.max(.3,B.b-o.ls*e[0]),ver=g*(e[1]-.28)/Math.max(.3,e[1]-B.s0-.11)-g+(FB().porte>2?1.3:.2),a=mi(.42,cl(ver,.42,6.2),o.fo)+(o.lava||0),z=cl(e[2]+(o.zz||0),B.za*.55,B.zf*.45),p=doBarco(o.ls*(B.b+a),z);return[p[0],p[1],FP.st.yaw+(o.zl||1)*.35]},
+  em(o){const B=B3[S.boat],e=BORDO.olho(B),g=Math.max(.3,B.b-o.ls*e[0]),ver=g*(e[1]-.28)/Math.max(.3,e[1]-B.s0-.11)-g+(FB().porte>2?1.3:.2),a=mi(.42,cl(ver,.42,6.2),o.fo)+(o.lava||0),z=cl(e[2]+(o.zz||0),B.za*(FB().vira?.9:.55),B.zf*.45),p=doBarco(o.ls*(B.b+a),z);return[p[0],p[1],FP.st.yaw+(o.zl||1)*.35]},
   cola(o){const b=o.f;o.medo=1;b.faz('cola',{em:()=>o.q.em(o),medo:()=>o.medo,fim:()=>o.solta,olha:()=>o.vira===undefined?o.az:o.vira,aoEncostar:b=>{const{treme,alto}=K();SND.oco(.5*alto(),0);SND.toc(.35);treme('P');SIN.anel(b.E[X],b.E[Z],1.5,1.8,.9);SIN.bolhas(b.E[X],b.E[Z],.5,1);o.col=1;LEGENDA.diz('batida por baixo do casco',b.E[X]-OFF.x,b.E[Z]-OFF.z,3)}})},
   p(o,dt,i,u){const{dist,rumo,treme,ouve,vol,gotas,alto,depois,olhar}=K(),f=o.f,B=B3[S.boat];if(!f)return;const L=o.b.filter(b=>b.o0!==undefined&&vivo(b)),tem=vivo(f)&&!o.solta;if(i>2)o.segura=0;
    // a presa: chega, encosta, respira curto e olha para trás
@@ -445,7 +445,7 @@ const ORCAS=(()=>{
     if(o.et=='roda'&&N<HO.length&&o.ti>HO[N]&&(N<4||o.pac>.35)){o.nf++;const q=L.slice().sort((a,b)=>BICHOS.doCasco(a.E[X],a.E[Z])-BICHOS.doCasco(b.E[X],b.E[Z])),longe=q.filter(b=>(b.livre||b.nome=='cerca')&&BICHOS.doCasco(b.E[X],b.E[Z])>7);      // quem está de pé olhando não é chamado: sairia voando
     
      // quem olha e quem passa por baixo vem do lado da presa, que é o que a pessoa vê; espera até 9 s por uma que esteja ali
-     const vem=longe.find(b=>{const q=noBarco(b);return q[0]*o.ls>B.b+4&&q[1]>(FB().porte>2?-3:-9)&&q[1]<10})||(o.ti>HO[N]+9?longe[0]:null);
+     const vem=longe.find(b=>{const q=noBarco(b);return q[0]*o.ls>B.b+4&&(FB().vira?q[1]<0:q[1]>(FB().porte>2?-3:-9)&&q[1]<10)})||(o.ti>HO[N]+9?longe[0]:null);
      if(N==0||N==3||N==1||o.leao){if(!vem)o.nf--;else if(N==0||N==3)vem.faz('espia',{quanto:.27,t:6});else vem.faz('rente',{rol:2.3*(rd()<.5?1:-1),aoPassar:()=>{treme('S');SND.oco(.2,0);SND.creak()}})}
      else o.q.linha(o,L)}
     if(o.et=='linha'){o.tl+=dt;const j=junto.filter(b=>b.pronta).length;if(!o.ja&&(j>=Math.min(3,junto.length)&&o.tl>4||o.tl>13)){o.ja=1;o.tj=0;o.on=null}
