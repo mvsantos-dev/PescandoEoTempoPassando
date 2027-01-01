@@ -137,10 +137,12 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  const trilha=(pts,w,y,c0,c1)=>{const d=[],ix=[];pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*w,nz=(b[0]-a[0])/l*w;for(const[s,c]of[[-1,c1],[0,c0],[.9,c0],[1.9,c1]])d.push(p[0]+nx*s,y(p[0],p[1])+(s==1.9?.02:s==-1?.012:0),p[1]+nz*s,0,1,0,...c,0);if(i)for(let j=0;j<3;j++){const k=i*4+j;ix.push(k-4,k-3,k,k-3,k+1,k)}});return{d,ix}};
 
  // o patamar e a parede: onde fica a quina em cada x, e quanto a pedra sai para fora em cada ponto. A parede repete a cada 12 m
- const qui=x=>(fb(x*.22,3)-.5)*3+(vn(x*.9,8)-.5)*.5+(vn(x*2.7,5)-.5)*.26,CAM=[0,1.3,3.3,4.4,6.8,8.5,10.3,12],SAI=[.3,.85,.15,.7,.4,1,.2],NC=7,ond=(x,i)=>(vn(x*.42+(i%NC)*5.3,i%NC+2)-.5)*.9;
+ const qui=x=>(fb(x*.22,3)-.5)*3+(vn(x*.9,8)-.5)*.5+(vn(x*2.7,5)-.5)*.26,CAM=[0,1.3,3.3,4.4,6.8,8.5,10.3,12],SAI=[.2,.34,.15,.75,.35,1,.2],NC=7,ond=(x,i)=>((vn(x*.42+(i%NC)*5.3,i%NC+2)-.5)*1.3+(vn(x*1.7+(i%NC)*3.1,i%NC+40)-.5)*.5)*(i%NC?1:.3);
+ // costelas que descem a parede inteira, e quanto de prateleira há em cada lugar: em metade da largura não há nenhuma, e a pedra cai lisa
+ const cost=(x,y)=>(vn(x*.8+4,11+Math.sin(y*T2/12)*.8)-.5)*1.5+(vn(x*2.1,21+Math.cos(y*T2/12)*1.3)-.5)*.8+(vn(x*4.3,31+Math.sin(y*T2/6)*2)-.5)*.3,prat=(x,c)=>1.25*sm(.42,.8,vn(x*.5+c*9.7,c*3+1));
  // uma linha da parede: camada i e t de 0 (prateleira, recuada) a 1. Devolve [metros para baixo, metros para fora, lama 0 a 1, sombra]
- const pedra=(x,i,t)=>{const c=i%NC,b=(c+NC-1)%NC,g=mix(CAM[c]+ond(x,c),CAM[c+1]+ond(x,c+1),t),lab=.45+.8*vn(x*.7+c*9,c*3),ab=.45+.8*vn(x*.7+b*9,b*3),y=Math.min(g,12),x0=2.1+Math.sin(y*T2/6)*.45+Math.sin(y*T2/12)*.3,fen=-1.5*Math.exp(-Math.pow((x-x0)/.2,2))*sm(2.2,3.6,y)*(1-sm(8,10.2,y));
-  const z=t<.01?-.35+SAI[b]*ab*.25:SAI[c]*lab*(t<.1?1:t<.6?.86:.97)+(fb(x*1.5+c*7.3,t*2+c)-.5)*.5;return[g,z+fen,t<.1?.9:t<.6?.28*sm(.4,.75,vn(x*1.9,c*4)):0,(t<.01?.75:t>.9?.62:1)*(fen<-.4?.35:1)]};
+ const pedra=(x,i,t)=>{const c=i%NC,b=(c+NC-1)%NC,g=mix(CAM[c]+ond(x,c),CAM[c+1]+ond(x,c+1),t),lab=prat(x,c),ab=prat(x,b),y=Math.min(g,12),x0=2.1+Math.sin(y*T2/6)*.45+Math.sin(y*T2/12)*.3,fen=-1.5*Math.exp(-Math.pow((x-x0)/.2,2))*sm(2.2,3.6,y)*(1-sm(8,10.2,y));
+  const z=(t<.01?-.12+SAI[b]*ab*.3:SAI[c]*lab*(t<.1?1:t<.6?.8:.6)+(fb(x*1.5+c*7.3,t*2+c)-.5)*.42)+cost(x,y)-1.15;return[g,z+fen,t<.1?.75*Math.min(1,lab*1.4):t<.6?.22*sm(.4,.75,vn(x*1.9,c*4)):0,(t<.01?.8:t>.9?.7:1)*(fen<-.4?.35:1)*Math.max(.3,Math.min(1.25,.62+cost(x,y)*.75+.5*(vn(x*3.3+c*7,y*1.9)-.5)))]};
  const ROCHA=[[.17,.158,.145],[.35,.325,.285]],LAMA=[.66,.6,.49];
  const ychao=(x,z)=>{const t=PI/6,s=(a,b,f)=>Math.sin(x*t*a+z*t*b+f);return(s(1,0,1)+s(0,1,2.1)+s(1,2,.4)+s(2,-1,3)*.8+s(3,1,5)*.6+s(-2,3,1.7)*.5)*.028},ypat=(x,z)=>(fb(x*.5,z*.5+20)-.5)*.34;
  // rastro de bicho: um risco fino que anda, faz volta e volta; e montinhos com um furo no meio
@@ -192,9 +194,9 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   chao(){const N=FP.leve?32:42;return grade(N,N,(u,v)=>{const x=(u-.5)*48,z=(v-.5)*48,b=.97+.05*(Math.sin(x*PI/6*2+z*PI/6+1)+Math.sin(x*PI/6-z*PI/2+2));return[x,ychao(x,z),z,.8*b,.745*b,.63*b,0]},-1)},
   riscos(){return rastros(ychao,[[-2.2,1.2,.9,64,.02],[2.6,4.2,-.7,58,.028],[-3.4,9,1.4,50,.022]],1.5)},
   // patamar: 48 m de chão que acaba num corte torto, com o beiço da lama e o começo da pedra
-  beira(){const A=FP.leve?26:34,C=FP.leve?20:28,BE=[[.03,-.02],[.02,.1],[-.1,.17],[-.34,.13],[-.62,-.3]],
+  beira(){const A=FP.leve?26:34,C=FP.leve?20:28,BE=[[.01,.03],[-.05,.1],[-.19,.08],[-.45,-.16],[-.95,-1.5]],
    // o beiço não é reto: torrões que sobraram em pé e mordidas de onde a lama já caiu. A parede começa 30 cm abaixo, e nenhuma mordida passa disso
-   beico=x=>.42*Math.pow(vn(x*.75+3,31),2)+.3*(vn(x*2.3,17)-.45)+.12*(vn(x*6.1,5)-.5)-.24*sm(.6,.82,vn(x*.62+9,2));const m=grade(A,C+BE.length,(u,v)=>{const s_=u*2-1,x=Math.sign(s_)*Math.pow(Math.abs(s_),1.6)*18,j=Math.round(v*(C+BE.length));let y,z,c;if(j<=C){const t=1-j/C,s=Math.pow(t,1.45);z=-s*48+qui(x)*(1-sm(.0,.3,t));y=ypat(x,z)*sm(0,.06,t)+(.05+beico(x))*(1-sm(0,.035,t));c=mi3([.8,.745,.63],[.62,.57,.47],.5*fb(x*.8+3,z*.7))}else{const[a,b]=BE[j-C-1];y=a+beico(x)*(1-.2*(j-C));z=qui(x)+b+(vn(x*2.3,j*3)-.5)*.14;c=mi3([.86,.8,.68],ROCHA[1],sm(.3,1,(j-C)/BE.length))}return[x,y,z,...c,0]},-1);
+   beico=x=>.42*Math.pow(vn(x*.75+3,31),2)+.3*(vn(x*2.3,17)-.45)+.12*(vn(x*6.1,5)-.5)-.24*sm(.6,.82,vn(x*.62+9,2));const m=grade(A,C+BE.length,(u,v)=>{const s_=u*2-1,x=Math.sign(s_)*Math.pow(Math.abs(s_),1.95)*18,j=Math.round(v*(C+BE.length));let y,z,c;if(j<=C){const t=1-j/C,s=Math.pow(t,1.45);z=-s*48+qui(x)*(1-sm(.0,.3,t));y=ypat(x,z)*sm(0,.06,t)+(.05+beico(x))*(1-sm(0,.035,t));c=mi3([.8,.745,.63],[.62,.57,.47],.5*fb(x*.8+3,z*.7))}else{const[a,b]=BE[j-C-1];y=a+beico(x)*(1-.2*(j-C));z=qui(x)+b+(vn(x*2.3,j*3)-.5)*.14+(vn(x*6.7,j*1.7)-.5)*.2;c=mi3(mi3([.62,.57,.47],ROCHA[1],sm(.1,.8,(j-C)/BE.length)),[.2,.18,.15],.6*vn(x*4.1,j*2))}return[x,y,z,...c,0]},-1);
    return junta(m,rastros(ypat,[[-1.9,-17.5,.5,56,.022],[2.7,-15,-.9,52,.026],[-3.6,-9.5,1.2,40,.022]],-20,(x,z)=>z<-1.5))},
   // parede: um pedaço de 12 m, com prateleiras, lama pousada em cima delas, uma fenda e, penduradas por baixo, as penas de pedra (bichos de uma célula só)
   muro(){const A=FP.leve?22:30,Tt=[0,.07,.45,.94],L=NC*4,X=u=>{const s=u*2-1;return Math.sign(s)*Math.pow(Math.abs(s),1.45)*10};const m=grade(A,L,(u,v)=>{const x=X(u),j=Math.round(v*L),i=j>>2,[g,z,la,so]=pedra(x,i%NC,Tt[j%4]),c=mi3(mi3(ROCHA[0],ROCHA[1],fb(x*.8,(i%NC)*2+j%4)),LAMA,la).map(q=>q*so);return[x,-(i>=NC?12+ond(x,0):g),z+qui(x),...c,0]},-1),d=[],ix=[];
@@ -345,7 +347,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   if(d.apagado){const k=.04+.96*apa;for(const w of[wt,wh,wb])for(let i=0;i<3;i++)w[i]*=k}
   // quem olha para os pés leva as lâmpadas junto: são outras duas, embaixo do barco. Entre a parede e o chão elas balançam devagar, e a luz varre o vazio sem achar nada
   const bf=d.i==12?sm(0,5,d.t)*(1-sm(3,9,alt))*Math.min(1,sw):0,NL=vezes(N,giro(.1*bf*Math.sin(t*.83),-1.134*ps+.07*bf*Math.sin(t*.61+1),0)),LA=[-1,1].map(s=>roda(NL,[s*mix(1.35,.7,ps),mix(1,.35,ps),mix(1.1,.1,ps)])),LD=[1,-1].map(s=>[s*mix(.2,.07,ps),mix(-.24,.0,ps),1]).map(v=>{const l=Math.hypot(...v);return roda(NL,v.map(q=>q/l))}),OL=[0,0,0];
-  U={C,cp:roda(N,olho),ft,asp,wt,wh,wb,nad:mix(.16,1.1,cla),fa:[...LA[0],...LA[1]],fd:[...LD[0],...LD[1]],fk:li*FK*mix(1,mix(.34,.62,sm(.3,3.5,alt)),ps),fe:mix(.42,.7,ps),fz:[mix(.72,.8,ps),mix(.97,.995,ps)],ras:0,ru:7,tl:7,z,N,ca,ar,ps};
+  U={C,cp:roda(N,olho),ft,asp,wt,wh,wb,nad:mix(.16,1.1,cla),fa:[...LA[0],...LA[1]],fd:[...LD[0],...LD[1]],fk:li*FK*mix(1,mix(.34,.62,sm(.3,3.5,alt))*(d.i==11||d.i==10?1+4*sm(1,2.4,-d.borda):1),ps),fe:mix(.42,.7,ps),fz:[mix(.72,.8,ps),mix(.97,.995,ps)],ras:0,ru:7,tl:7,z,N,ca,ar,ps};
   const fora=ar?[.86,.94,1]:ca.map((v,i)=>v*mix(1.3,.9,sm(120,260,zz))*apa+li*[.08,.13,.14][i]+cla*.06),cima=(1-d.tampa)*(d.i<2&&!sobe?1:0);
   gl.activeTexture(gl.TEXTURE7);painel(d);gl.viewport(0,0,W,H);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 
@@ -378,8 +380,8 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   const re=d.f=='parede'&&d.k>1?d.tr:0,yl=(re?d.z1+re*.5:z)-FOSSA.LUGAR.pat-OLHO,zl=d.borda-re*re*.32;
   if(d.i==9&&alt<32||d.i==10||d.i==11&&re<7.5){if(yl<5.3)pinta(M.beira,{P:[0,yl,zl],...TERRA,par:1});
    // a pedra repete a cada 12 m, e por isso a queda não acaba
-   if(d.i>9&&d.borda<0){const so=ps>.15?d.i==11?-17:-11:-7,ci=ps>.6?-2.4:4;for(let k=Math.max(0,Math.floor((yl-.3-ci)/12));k<99;k++){const y=yl-.3-12*k;if(y<so)break;pinta(M.muro,{P:[0,y,zl],...TERRA,gr:[.61,.17+.05*((k*7)%4),0,0],par:2,nev:.05+re*.05,smb:1})}}
-   if(d.borda<2.5&&yl<2){const s=Math.min(9,(2.5-d.borda)*1.3);if(s<8)pinta(M.torrao,{R:giro(s,s*.7,0),P:[.35,yl+.1-.17*s*s,zl+.12+s*.1],...TERRA,par:1})}}
+   if(d.i>9&&d.borda<-.7){const so=ps>.15?-13:-7,ci=ps>.6?-2.4:4;for(let k=Math.max(0,Math.floor((yl-.3-ci)/12));k<99;k++){const y=yl-.3-12*k;if(y<so)break;pinta(M.muro,{P:[0,y,zl],...TERRA,gr:[.61,.17+.05*((k*7)%4),0,0],par:2,nev:.05+re*.05,smb:1})}}
+   if(d.tor>=0&&d.tor<14){const q=torr(d,yl,zl),r=d.tor*.8;pinta(M.torrao,{R:giro(r,r*.7,r*.3).map(v=>v*1.25),P:q,...TERRA,par:1,nev:.05})}}
   if(d.i==12)procura(d,z);
   if(d.i>=12&&d.i<17&&alt<(d.i==12?13.5:24)){const x=-(d.px||0),zc=-(d.pz||0),fl={...TERRA,par:1,amb:solido.map((v,i)=>v+cla*[.045,.055,.05][i])};pinta(M.chao,{P:[mo(x+6,12)-6,-alt-OLHO,mo(zc+6,12)-6],...fl});if(alt<9&&zc>-16)pinta(M.riscos,{P:[x,-alt-OLHO,zc],...fl})}
   if(B&&B.desenha)B.desenha(d,U,pinta);
@@ -394,17 +396,20 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   if(!ar){if(zz<120)raios(zz,t);
    // a água acesa pelo farol, no lugar dos dois fachos lisos que havia: nas bordas ela brilha, e no meio fica o buraco
    const ly=leite(z),lq=ly?ly[2]*(1-sm(26,42,Math.abs(ly[0]-z))):0;if(li>.01||lq>.01&&zz<300){
-    const tu=turva(z)*(1+.7*ps)*(d.f=='cade'?mix(1,.5,sm(10900,10902.5,z))*mix(1,1.5,sm(10908,10916,z)):1)*(c0!==null?mix(1,sm(1,7,c0),ps):1)*(d.i==11||d.i==10&&d.borda<-2?.5:1);
+    const tu=turva(z)*(1+.7*ps)*(d.f=='cade'?mix(1,.5,sm(10900,10902.5,z))*mix(1,1.5,sm(10908,10916,z)):1)*(c0!==null?mix(1,sm(1,7,c0),ps):1)*(d.i==11?mix(.5,.16,ps):d.i==10?mix(1,mix(.5,.16,ps),1-sm(-.6,1.2,d.borda)):1);
     set(P.bruma,{...U,fz:FZ,tu:[tu,lq,ly?z-ly[0]:99,ly?ly[1]:1],ca:ca.map((v,i)=>v*[.3,.42,.5][i])});
     gl.blendFunc(gl.ONE,gl.ONE);traca(M.bruma)}
    if(vq){gl.bindBuffer(gl.ARRAY_BUFFER,M.veu.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb.subarray(0,vq));M.veu.usa=vq/9;vq=0;gl.blendFunc(gl.ONE,gl.ONE);set(P.feixe,{...U,des:[1,1,0,0]});traca(M.veu)}}
   const lam=d.lama*(d.i==10?sm(1,5,d.borda):1);if(lam>.02&&alt<8&&FP.nivel<4){if(Math.abs(t-nuv.t)>.1||li!=nuv.l){nuv.t=t;nuv.l=li;nuvem(C,d,lam,li,t,-alt-OLHO);gl.bindBuffer(gl.ARRAY_BUFFER,M.nuvem.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb.subarray(0,vq));M.nuvem.usa=vq/9;vq=0}if(M.nuvem.usa){gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);set(P.lama,{...U,des:[1,1,(t*.004)%1,-(t*.006)%1]});traca(M.nuvem)}}
+  // a lama que o barco soltou ao passar escorre da quina como fumaça, e a poeira que o torrão deixa atrás dele
+  if((d.i==10||d.i==11&&re<4)&&d.derr>0&&d.derr<26){nuv.t=-9;escorre(d,li,t,yl,zl);if(vq){gl.bindBuffer(gl.ARRAY_BUFFER,M.nuvem.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb.subarray(0,vq));M.nuvem.usa=vq/9;vq=0;gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);set(P.lama,{...U,des:[1,1,0,0]});traca(M.nuvem)}}
   // 5. neve: anda com d.neve, na velocidade de verdade, e mais depressa quando o relógio corre. Parada, são flocos; passando, riscos que apontam para onde se cai. Duas camadas: a que passa perto do vidro e uma poeira longe, que dá o tamanho do vazio
   gl.blendFunc(gl.ONE,gl.ONE);const tam=H/ft/2,pa=(m,n,o)=>{m.usa=Math.min(m.n,Math.round(n));set(P.pontos,{...U,fz:FZ,jun:.11,viv:[0,1],...o});traca(m,o.ras?gl.LINES:gl.POINTS)},va=Math.abs(d.vv||0),cor_=sm(.9,2.2,va)*(d.i>4||sobe?1:0);
   const ban_=d.i==6?Math.exp(-Math.pow((z-502)/17,2)):0;if(!ar){const cego=zz>700&&li<.01,cx=zz<60?12:cego?3:zz>700?11:7,cr=zz>700&&!cego?10:7,ban=ban_,am=zz<750?ca.map((v,i)=>v*[2.4,2.7,2.3][i]*mix(1,2.6,q6)+[.004,.008,.011][i]*(1-sm(500,750,zz))):cego?[.03,.045,.04].map(v=>v*pn*(1+5*tre)):OL,an=c=>[fr(t*.0004-(d.px||0)/c),fr(d.neve/c),fr(-t*.0006-(d.pz||0)/c)];
    if(cor_>.02)pa(M.ri,2*Math.round((cego?260:leve?700:1500)*Math.max(.9,ralo(z))*cor_),{cx:[cr,cr,cr],ct:[0,0,0,cr/2],an:an(cr).map((v,i)=>fr(v+i*.17+.4)),tp:[t%80,tam*1.7,zz>700?1.7:1.5,0],ras:Math.max(.03,Math.min(.55,va/(d.i==5?13:26)))*(d.v<0?-1:1)*(cego?.5:1),per:[.3,.9],amb:am});
    // no escuro, caindo: o que bate no casco acende e passa riscado para cima, azul, até onde alguém viu brilho. Abaixo de 6.100 m só o que a luz da cabine alcança
-   if(d.i==7&&!sobe&&li<.5&&va>3&&z>600){const b=sm(3,9,va)*(1-li*2)*(1-sm(5700,6150,z));if(b>.02)pa(M.ri,2*(leve?170:260),{cx:[6,6,6],ct:[0,0,0,3],an:an(6),tp:[t%80,tam*3.2,0,0],ras:Math.min(1.5,va*.05),per:[.35,1],amb:[.07*b,.62*b,1.02*b],fk:0})}
+   if(d.i==7&&!sobe&&li<.5&&va>3&&z>600){const b=sm(3,9,va)*(1-li*2)*(1-sm(5700,6150,z));if(b>.02)pa(M.ri,2*(leve?400:520),{cx:[6,6,6],ct:[0,0,0,3],an:an(6),tp:[t%80,tam*3.2,0,0],ras:Math.min(1.5,va*.05),per:[.3,.8],amb:[.1*b,.8*b,1.3*b],fk:0})}
+   if(d.tor>.2&&d.tor<11){const q=torr(d,yl,zl),h=Math.min(2.6,d.tor*.9);pa(M.po,leve?90:160,{cx:[.34+h*.12,h,.34+h*.12],ct:[q[0],q[1]+h*.5,q[2],22],an:[0,fr(d.tor*.1),0],tp:[t%80,tam*1.5,2.2,0],per:[.3,.8],amb:OL})}
    if(d.i>3||sobe||z>5.5)pa(M.po,(cego?260:leve?1150:2600)*(1-.72*cor_)*(1+.45*ban)*ralo(z)*(z<30?.7:1)*(d.i<4&&!sobe?sm(5.5,8,z):1),{cx:[cx,cx,cx],ct:[0,0,0,cx/2],an:an(cx),tp:[t%80,tam*(zz>700?2.1:1.55),zz>700?2.8:1,ban*.9*Math.max(.3,li)],per:[.14,.42],amb:am});
    if(zz>60&&alt>20&&!cego&&FP.nivel<3&&cor_<.6)pa(M.po,(leve?420:1300)*ralo(z),{cx:[20,20,20],ct:[0,0,0,10],an:an(20).map((v,i)=>fr(v+i*.31+.2)),tp:[t%80,tam*1.9,zz>700?3:1.5,0],per:[2.6,4],amb:am.map(v=>v*1.3)})}
   if(d.i==12&&z>LA0&&z<LA0+10){const e=(z-LA0)/.85,y=5-1.62*e;for(const[n,a,b,c,v]of[[leve?90:170,3,9.5,2.8,3.6],[leve?170:330,1.35,5,1.3,4.6]])pa(M.po,n,{cx:[a,b,c],ct:[1.15,y+(b-5)*.4,1.5,30],an:[fr(t*.012),fr(-e*.03),0],tp:[t%80,tam*v,.55,0],per:[.4,.8],amb:OL})}
@@ -442,6 +447,13 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  function cumulo(){const R=rede(16),f=(x,y)=>le(16,R,x,y);for(let i=0;i<15;i++){const a=(i*.618%1)*T2,e=.07+.5*Math.pow(f(i*1.7,3),1.5),D=118,n=3+i%3,lg=7+11*f(i*2.3,8);for(let j=0;j<n;j++){const b=a+(j-(n-1)/2)*lg*.0052+.01*f(j*3,i),s=lg*(.55+.5*f(i*3,j*2))*(j==0||j==n-1?.6:1),cy=e*D,P_=(x,y)=>[Math.sin(b)*D+Math.cos(b)*x,cy+y,Math.cos(b)*D-Math.sin(b)*x];let an=null;const u0=i*.37+j*.13,v0=i*.21;
    for(let k=0;k<=10;k++){const h=k/10*T2,x=Math.cos(h)*s,y=Math.sin(h)*s*(Math.sin(h)<0?.16:.62),cr=Math.sin(h)<-.1?[.7,.79,.86]:[1,1,.99],q=[P_(x,y),cr,u0+x*.014,v0+y*.02];if(an){vv(P_(0,s*.12),[.97,.98,.98],1.25,u0,v0);vv(an[0],an[1],0,an[2],an[3]);vv(q[0],q[1],0,q[2],q[3])}an=q}}}}
  // lama levantada: bolos baixos e largos, e fitas que nascem do nada rente ao chão, sobem devagar e entortam. Refeita 10 vezes por segundo
+ // o torrão: pega velocidade em meio segundo e desce a 1,2 m/s (estimado, para um punhado de lama frouxa de um palmo)
+ const torr=(d,yl,zl)=>{const s=d.tor;return[.35,yl-.12-1.2*(s-.5*(1-Math.exp(-s*2))),zl+qui(.35)+.22+.05*s+.06*Math.sin(s*1.7)]};
+ // fitas de lama que descem da quina, cada uma com o seu comprimento, rente à pedra. Elas se abrem e somem
+ function escorre(d,li,t,yl,zl){const n=FP.leve?4:6,S=7,tom=q=>{const r=Math.hypot(...q),e=U.fk*.5*li/(1+r*r*.05);return[.92,.9,.78].map((v,j)=>Math.min(.8,v*e*.3*Math.exp(-[.13,.05,.03][j]*r*1.8)))};
+  for(let i=0;i<n;i++){const x=[.3,-.55,1.3,-1.5,2.2,-2.4][i],L=Math.min(6.5-i*.5,Math.max(0,d.derr-i*.35)*.62),al=(.85-i*.08)*(1-sm(9+i*1.5,16+i*2,d.derr)),z=zl+qui(x)+.16,o=i*.37;if(L<.15||al<.02)continue;let an=null;
+   for(let k=0;k<=S;k++){const q=k/S,y=yl-.02-q*L,w=.1+.12*i%.07+.34*q*Math.sqrt(L),X=x+Math.sin(q*4+i*2+t*.4)*.09*q*L*.4,Z=z+.1*q*L*.5+.05*Math.sin(q*5+t*.6+i),c=tom([X,y,Z]),a=al*sm(0,.12,q)*Math.pow(1-q,.8),v=q*L*.11-t*.045,nn=[[X-w,y,Z],[X,y,Z+w*.5],[X+w,y,Z],c,a,v];
+    if(an)for(const m of[0,2]){const u=o+(m-1)*.11;vv(an[m],an[3],0,u,an[5]);vv(an[1],an[3],an[4],o,an[5]);vv(nn[1],c,a,o,v);vv(an[m],an[3],0,u,an[5]);vv(nn[1],c,a,o,v);vv(nn[m],c,0,u,v)}an=nn}}}
  function nuvem(C,d,la,li,t,y0){const Cx=C.slice(0,3),Cy=C.slice(3,6),f=1-la*.6,n=FP.leve?6:9,tom=(p,r)=>{const q=Math.hypot(...p),lz=FK*.4*li*(.2+.8*sm(.9,2.6,r))/(1+q*q*.06);return[.92,.9,.78].map((v,j)=>Math.min(.95,v*lz*.42*Math.exp(-[.13,.05,.03][j]*q*1.7)))},G=d.gira*PI/180;
   for(let i=0;i<n;i++){const g=G-.95+i*2.1/n+Math.sin(i*5.1)*.1,r=(1.7+(i*37%11)/11*2.2)*(.6+.4*f),s=1.6*(.5+.6*f),p=[Math.sin(g)*r,y0+.3*(.35+.65*f)+Math.sin(t*.1+i)*.04,Math.cos(g)*r+.4],cor=tom(p,r),al=.8*Math.min(1,la*1.3),e=(a,b)=>p.map((v,j)=>v+Cx[j]*a*s+Cy[j]*b*s*(b<0?.16:.42));let an=null;for(let k=0;k<=7;k++){const h=k/7*T2,q=e(Math.sin(h),Math.cos(h)),uu=[i*.37+Math.sin(h)*.13,i*.21+Math.cos(h)*.1];if(an){vv(e(0,0),cor,al,i*.37,i*.21);vv(an[0],cor,0,...an[1]);vv(q,cor,0,...uu)}an=[q,uu]}}
   for(let i=0;i<n;i++){const g=G-.8+i*1.8/n+Math.sin(i*3.7)*.12,r=2+(i*53%7)/7*1.9,al=(.3+.95*la)*Math.min(1,la*2)*(.7+(i*29%5)*.09),alt=(1+(i*31%7)/7*1.3)*(.3+.7*f),lg=.15+.3*f,o=[Math.sin(g)*r,y0+.02,Math.cos(g)*r+.4],cor=tom(o,r).map(v=>Math.min(.95,v*1.35));let an=null;

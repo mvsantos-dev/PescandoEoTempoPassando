@@ -361,9 +361,6 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
     if(g(zx)>-1&&g(zx)<15)pinta(M.xeno,{R:giro(.7,0,0).map(v=>v*1.35),P:[.62,chao+px[1]-.006,g(zx)],gr:[5,13,1.2,0],con:.55})}
    if(d.f=='grilo'&&!d.fio.perto&&(d.pz||0)-mem.z0<3&&c0>.05)junto(()=>pinta(M.marcas,{P:[0,chao+noChao([[mem.x0,mem.z0]])[0]+.005,mem.z0-(d.pz||0)],gr:[1,3,.5,0]}))}
 
-  // ---- um punhado de lama escorrega da quina por baixo do barco, cai abrindo e some: é a única coisa que diz que ali não há chão. Só quem olha os pés vê
-  if(d.f=='beirada'&&d.borda<-1.2&&U.ps>.2&&d.modo!='calmo'){const s=d.k==3?d.aux+2.2:(-1.2-d.borda)/1.1,e=3.3+s*.18;if(s<22)for(const q of[0,1])pinta(M.migalhas,{R:vezes(giro(q*2+.4,0,0),[e,0,0,0,1.7,0,0,0,e]),P:[.2,1.6-s*.55-q*2.2,.5+s*.19+q*.3],gr:[3,9,.4,0],con:.3})}
-
   // ---- o Grilo
   const g=d.grilo,lado=d.fio.lado,LG=i>=12&&i<17&&(i>12||c0!==null);
   if(LG){const D=Math.hypot(g.x,g.y-OLHO,g.z),no=d.f=='grilo'||d.f=='fica';// lá no alto, fora da vista, ele não se desenha
