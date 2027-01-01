@@ -3,7 +3,7 @@
 // Parado, o barco fica preso no lugar como sempre foi (preso): a pesca, a briga e o balanço não mudam. Só anda com alguém no leme.
 //   movel    o barco está solto?       gas -1 a 1   leme -1 (esquerda) a 1      andou  metros a motor nesta sessão
 //   livre()     dá para pilotar agora? Sem linha na água, ou com as de corrico atrás do barco
-//   larga()     a pessoa sai do leme e o barco segue em marcha, sem baixar a âncora (L.deriva), pelo que L.auto mandar. Acaba ao pegar o leme, em zera() ou quando quem chamou põe L.deriva em 0: aí a âncora desce
+//   larga()     a pessoa sai do leme e o barco segue em marcha, sem baixar a âncora (L.deriva), pelo que L.auto mandar. Devolve se saiu. Acaba ao pegar o leme, em zera() ou quando quem chamou põe L.deriva em 0: aí a âncora desce
 //   L.auto      função que pilota: devolve {g:-1 a 1, l:-1 a 1, s:0 ou 1}, num objeto novo a cada vez
 //   fundo(X,Z)  metros de água num ponto do mundo, já com a maré: o mapa, o cenário do lugar ou, sem eles, o relevo do sonar
 // Velocidades, tempos e forças: ajuste do jogo. A viagem pelo mapa continua a mesma e não passa por aqui.
@@ -52,7 +52,7 @@ const LEME=(()=>{
   if(L.auto){if(o.g||o.s||o.l)L.auto=null;else return L.auto()}return o}
  // no leme ou na vara. A âncora sobe e desce junto: quem volta a pescar encontra o barco parado
  function modo(x){if(x){if(!na()&&typeof BORDO!='undefined'&&BORDO.vai)BORDO.vai(0,1);if(preso){preso=false;ferro(true)}desce=false;tp=0;liga=1;pega0=0;L.deriva=0}else if(!L.deriva){desce=true;tp=0}}
- const larga=()=>{if(!pode()||preso)return false;L.deriva=1;desce=false;tp=0;if(NAV.remo)NAV.modo(false);return true};
+ const larga=()=>{if(!pode()||preso)return false;L.deriva=1;if(NAV.remo)NAV.modo(false);if(NAV.remo){L.deriva=0;return false}desce=false;tp=0;return true};   // com janela aberta ou linha na água a pessoa não sai do leme, e nada muda
  function ferro(sobe){const b=B3[S.boat],p=FP.casco([0,0,b.zf*.92]),f=fundo(p[0]+OFF.x,p[2]+OFF.z);if(f>90)return;const k=FB().porte;if(sobe){SND.toc(2);SND.plop();SIN.anel(p[0]+OFF.x,p[2]+OFF.z,.8+k*.3,1.6)}else{SND.plop();SND.agua(1);SND.toc(1.4);SIN.anel(p[0]+OFF.x,p[2]+OFF.z,1.2+k*.5,2,1);SIN.espuma(p[0]+OFF.x,p[2]+OFF.z,.4+k*.15,1.6)}}
  // âncora pedida no leme: desce e segura; de novo, sobe
  function ancora(){if(preso){preso=false;desce=false;ferro(true)}else desce=!desce;tp=0}
@@ -74,7 +74,7 @@ const LEME=(()=>{
  // depois do passo do casco: pedra, cais e navio param o barco; o que sobra é o quanto ele andou
  function anda(dt,B){const h=B.h,s=Math.sin(h),c=Math.cos(h);let dx=B.dx,dz=B.dz;const b=bate(OFF.x+dx,OFF.z+dz,h);
   if(b){dx+=b[0];dz+=b[1];const n=Math.hypot(b[0],b[1]),k=(B.vx*b[0]+B.vz*b[1])/n;if(k<0){if(k<-.25&&raspou<=0){raspou=1.5;SND.toc(-k*2);SND.creak()}B.vx-=b[0]/n*k*1.15;B.vz-=b[1]/n*k*1.15;B.wb*=.9}}
-  const v=Math.hypot(B.vx-B.wx,B.vz-B.wz);andou+=NAV.remo?Math.hypot(dx,dz):0;esteira(dt,B,v,s,c);return[dx,dz]}
+  const v=Math.hypot(B.vx-B.wx,B.vz-B.wz);andou+=NAV.remo||L.deriva&&L.auto?Math.hypot(dx,dz):0;esteira(dt,B,v,s,c);return[dx,dz]}
  function bate(x,z,h){const C=casca();if(MARGEM.on)return MARGEM.bate(x,z,h,C);let bx=0,bz=0;const s=Math.sin(h),c=Math.cos(h),lista=typeof CENARIO!='undefined'&&CENARIO.batidas||[];
   for(const[l,k]of[[LUGAR.coisas||[],1],[lista,0]])for(const o of l)for(const[f,r]of C){const dx=x+bx+s*f-o.x,dz=z+bz+c*f-o.z,d=Math.hypot(dx,dz)||.01,m=(k?o.rc:o.r)+r;if(d<m){const e=Math.min(.05,m-d);bx+=dx/d*e;bz+=dz/d*e}}return bx||bz?[bx,bz]:null}
 

@@ -10,7 +10,8 @@
 //     m      posição em MATERIA           cL e cV  classe da linha e da vara, de 0 a 5 (PERFIL.CLASSE)
 //     vis(v) visibilidade da linha, depois do líder                              aco    dente não corta
 //     Valem 1 (quieta vale 0) quando a peça não muda nada.
-//   vara(k)     os mesmos números de uma vara de VARAS, num objeto novo, ou null se a pessoa não comprou. Serve para o suporte do corrico
+//   vara(k)     os mesmos números de uma vara de VARAS com a força inteira de S.rod e S.line (sem S.cl), num objeto novo, ou null se a pessoa não comprou
+//   suporte()   a vara do suporte do corrico: a de corrico, se comprada, ou uma sem jeito próprio. Nos dois casos, a força inteira da pessoa
 //   veste(i)    troca para o conjunto i. Devolve se trocou        arruma(k)  monta sozinho: 'discreto', 'longe' ou 'fundo'
 //   loja(aba)   desenha a aba 'vara' ou 'linha' da loja. Devolve se desenhou: se não, vale a tela de sempre (jogo.js)
 //   janela()    as primeiras linhas da janela "Escolher isca"     painel(B)  a aba Tralha. Devolve se desenhou (pesca.js)
@@ -29,7 +30,9 @@ const TRALHA=(()=>{
  const UM=()=>({lance:1,arr:1,cai:1,crava:1,rasga:1,puxa:1,gasta:1,sente:1,quieta:0,mexe:1,viva:1,afunda:1,fina:1,est:1,no:1}),igual=v=>v;
  const NEUTRO=Object.freeze({...UM(),m:0,cL:0,cV:0,vis:igual,aco:false}),J={...UM(),m:0,cL:0,cV:0,vis:igual,aco:false};
  function jeito(){J.m=J.cL=usa(S.line);J.cV=usa(S.rod);J.aco=!!S.gear.aco;return J}
- function vara(k){const v=S.vg&&S.vg[k]&&VARAS[k];if(!v)return null;const o={...UM(),...v.j,m:usa(S.line),cL:usa(S.line),cV:Math.min(usa(S.rod),v.f),vis:igual,aco:!!S.gear.aco};if(Array.isArray(o.lance))o.lance=o.lance[S.eq[2]];return o}
+ const solta=()=>({...UM(),m:lim(S.line|0,0,5),cL:lim(S.line|0,0,5),cV:lim(S.rod|0,0,5),vis:igual,aco:!!S.gear.aco});
+ function vara(k){const v=S.vg&&S.vg[k]&&VARAS[k];if(!v)return null;const q=solta(),o={...q,...v.j,cV:Math.min(q.cV,v.f)};if(Array.isArray(o.lance))o.lance=o.lance[S.eq[2]];return o}
+ const suporte=()=>vara('corrico')||solta();
  const veste=i=>false,arruma=k=>false,loja=aba=>false,janela=()=>{},painel=B=>false;
 
  // ---------- Save ----------
@@ -47,5 +50,5 @@ const TRALHA=(()=>{
    if(!forca){c.x=1;return s}
   }else{s.conj=gr.slice(0,5).map(c=>confere(s,c));s.cj=Math.max(0,INTEIRO(s.cj,s.conj.length))}
   const c=s.conj[s.cj];s.rod=R;s.line=L;s.eq=[...c.e];s.anz=c.z;s.cl=c.t===undefined?null:c.t;return s}
- return{FORCA,NEUTRO,NOVO,jeito,vara,veste,arruma,loja,janela,painel,conserta}})();
+ return{FORCA,NEUTRO,NOVO,jeito,vara,suporte,veste,arruma,loja,janela,painel,conserta}})();
 if(typeof module!='undefined')module.exports=TRALHA;
