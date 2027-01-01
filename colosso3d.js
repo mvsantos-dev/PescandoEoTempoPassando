@@ -344,6 +344,9 @@ const COLOSSO3D=(()=>{
   // marca velha de ventosa: anel alto e claro, falhado, com o meio afundado
   anel(x,y,rx,ry,R,f=.8){for(let j=-ry-1;j<=ry+1;j++)for(let i=-rx-1;i<=rx+1;i++){const d=Math.hypot(i/rx,j/ry);if(d<.72)o.bota(x+i,y+j,.2,.3,.2);else if(d<1.05&&R()<f)o.bota(x+i,y+j,.5+R()*.2,.85,.5,170);else if(d<1.3)o.bota(x+i,y+j,.16,.35)}},
   risco(x,y,dx,dy,L,R,leve){for(let i=0;i<L;i++){const X=x+dx*i+Math.sin(i*.19+x)*1.4,Y=y+dy*i+Math.sin(i*.13+y)*1.2;if(R()<.9){if(leve){o.bota(X,Y,.3+R()*.14,.6);continue}o.bota(X,Y,.45+R()*.2,.8,.4,170);o.bota(X,Y+1,.12,.25)}}},
+  // caroço de pele: dois ou três pontos de largura, beira torta, um pouco mais claro em cima e mais escuro embaixo do que a pele em volta. Um ponto só, claro com o vizinho preto, visto de perto parecia defeito da imagem
+  caroco(x,y,R,f=1){const r=1.15+R()*.75,e=.7+.6*R(),g=(R()-.5)*1.2;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const u=i+g*j*.5,d=Math.hypot(u/e,j*e)/r+(R()-.5)*.5;if(d<1)o.soma(x+i,y+j,f*(.13-.05*j),.22);else if(d<1.7&&j>=0)o.soma(x+i,y+j,-.11*f,-.1)}},
+  soma(x,y,r,g){x=((x|0)%w+w)%w;y=((y|0)%h+h)%h;const i=(y*w+x)*4;D[i]=cl(D[i]/255+r,.03,.8)*255;D[i+1]=cl(D[i+1]/255+g,0,1)*255},
   craca(x,y,r){for(let j=-r-1;j<=r+1;j++)for(let i=-r-1;i<=r+1;i++){const d=Math.hypot(i,j)/r;if(d<=1)o.bota(x+i,y+j,d<.4?0:.4+.55*(1-d)+(i<0?.12:-.1),d<.4?0:1-d*.4,0,d<.4?0:85);else if(d<1.4)o.bota(x+i,y+j,.08,.2)}}};return o};
  const ondula=(a)=>1-Math.abs(2*a-1);// crista fina: dobra de couro
  function peleCorpo(){const R=sorteio(417),w=PW(),h=w,k_=w/256,CP=Math.round(h*VCP),T=tela(w,h),n1=ruido(w,h,6,9,R),n2=ruido(w,h,30,34,R),n3=ruido(w,h,88,96,R),d1=ruido(w,h,5,24,R),d2=ruido(w,h,13,54,R),d3=ruido(w,h,46,18,R),fr=ruido(w,h,64,7,R),br=ruido(w,h,120,120,R),nu=ruido(w,h,17,26,R),
@@ -358,7 +361,7 @@ const COLOSSO3D=(()=>{
   // pintas miúdas, mais onde a pele já é escura: de um ponto só
   for(let i=0;i<5200*k_;i++){const x=R()*w,y=R()*h,q=nu(x,y);if(R()>q*q*1.7)continue;T.bota(x,y,.08+.1*R(),.3);if(R()<.3)T.bota(x+1,y,.1,.3)}
   // verrugas poucas, longe do olho: ponta clara, sombra embaixo
-  for(let i=0;i<300*k_;i++){const x=R()*w,y=R()*CP;if(Math.hypot((x/k_-ox)/44,(y/k_-oy)/34)<1)continue;T.bota(x,y,.5,.9,.9);T.bota(x,y+1,.1,.1)}
+  for(let i=0;i<300*k_;i++){const x=R()*w,y=R()*CP;if(Math.hypot((x/k_-ox)/44,(y/k_-oy)/34)<1)continue;T.caroco(x,y,R,k_<1?.5:.8)}
   // riscos paralelos de dente de cachalote, finos e apagados. Na pele da imagem leve cada ponto é o dobro, e claros eles pareciam um zíper: ali são só um vinco
   for(let k=0;k<7;k++){const x0=(10+R()*110)*k_,y0=R()*CP,L=(20+R()*40)*k_,d=(R()-.5)*.8,n=2+(R()*3|0),e=(4+R()*3)*k_;for(let j=0;j<n;j++)T.risco(x0+j*4*k_,y0+j*e,1,d,L-j*5,R,w<512)}
   // marcas redondas de outros braços: poucas, pequenas, em fila e quase sempre só um pedaço do anel. Nenhuma na testa, onde pareceriam pintadas
@@ -368,7 +371,7 @@ const COLOSSO3D=(()=>{
  function peleBraco(){const R=sorteio(93),w=BW,h=BW,T=tela(w,h),n1=ruido(w,h,6,7,R),n2=ruido(w,h,26,28,R),ru=ruido(w,h,7,34,R),r2=ruido(w,h,20,14,R),br=ruido(w,h,40,40,R);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=Math.abs(x+.5-64)/64,m=n1(x,y);// o: 0 no meio das ventosas, 1 nas costas. Por fora, anéis de couro atravessados
    const A=ondula(ru(x+m*8,y+m*7)),B=ondula(r2(x,y));let H=(.62*A*A+.25*B*B)*sv(.22,.5,o)+.2*n2(x,y),r=.2+.6*H+(m-.5)*.34+(n2(x,y)-.5)*.16;if(o<.3)r=.34+(n2(x,y)-.5)*.3+(m-.5)*.25;if(o>.27&&o<.31)r=.62;if(o>.31&&o<.35)r=.06;T.bota(x,y,r,H,br(x,y)*.6+H*.5,255)}
-  for(let i=0;i<150;i++){const x=R()<.5?R()*40:128-R()*40,y=R()*h;T.bota(x,y,.9,1,.9);T.bota(x+1,y,.7,.8);T.bota(x,y+1,.05,0);T.bota(x+1,y+1,.05,0)}
+  for(let i=0;i<110;i++)T.caroco(R()<.5?R()*38:128-R()*38,R()*h,R);
   for(let i=0;i<4;i++)T.anel((R()*40+108)%128,R()*h,4.6,4,R,.7);for(let k=0;k<3;k++){const x0=98+R()*50,y0=R()*h;for(let j=0;j<2;j++)T.risco(x0+j*5,y0,.5,1,16+R()*10,R)}
   // ventosas: copo de osso velho, aro com dente, fundo preto
   for(let r=0;r<8;r++)for(const l of[-1,1]){const p=R(),g=.72+.36*R(),cx=64+l*(9.7+(R()-.5)*2.4),cy=(r+(l>0?.75:.25)+(R()-.5)*.3)*16;if(p<.14)continue;/* esta se perdeu */for(let j=-8;j<=8;j++)for(let i=-9;i<=9;i++){const d=Math.hypot(i/8,j/6.8)/g;if(d>1.14)continue;const a=Math.atan2(j,i);if(d>1)T.bota(cx+i,cy+j,.12,.1,0,255);else if(d>.8)T.bota(cx+i,cy+j,((a*5+20|0)%2)?.16:.27,.7,.15,255);else if(d>.5)T.bota(cx+i,cy+j,.36+.12*p+(j<0?-.14:.14)+(R()-.5)*.12,.6,.25,215);else T.bota(cx+i,cy+j,.1,.1,0,255)}}
@@ -408,7 +411,7 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  else if(k>6.5&&k<7.5){L*=.3;E*=.4;}
  if(q.a<.2){E*=.4;L*=.15;}else if(q.a<.5){L=vec3(.56,.54,.48);mol=0.;}else if(q.a<.75){L=mix(L,vec3(.5,.4,.36),.55);}else if(q.a<.92){float g=ns(vec2(ex.y*47.+cfg.z,step(.5,uv.x)*7.));L=mix(vec3(.3,.18,.16),vec3(.58,.47,.38),g*g);E=vec3(.07,.045,.052)*(.6+.7*g);}
  if(k>1.5&&k<2.5){float r=length(uv);if(r>1.)discard;float s=.5+.5*dot(uv/max(r,.01),vec2(.4,.9)),f1=ex.z;E=vec3(.05,.032,.038)*(.55+.8*f1);
-  if(r<.4){L=vec3(.106,.063,.055);E*=.35;mol=0.;}else if(r<.78)L=mix(vec3(.28,.165,.15),vec3(.5,.4,.31),f1*f1*f1)*(1.1-.42*s);else L=vec3(.19,.125,.105)*(.55+.45*s)*(1.-.4*step(.5,fract(atan(uv.y,uv.x)*2.55)));if(f1<.16){L=vec3(.2,.12,.11)*(.7+.5*s);E*=.7;}/* aro escuro, da cor da carne; umas mais claras, outras fechadas */q.r=.62;}
+  if(r<.4){L=vec3(.106,.063,.055);E*=.35;mol=0.;}else if(r<.78)L=mix(vec3(.28,.165,.15),vec3(.5,.4,.31),f1*f1*f1)*(1.1-.42*s);else L=vec3(.19,.125,.105)*(.55+.45*s)*(1.-.4*step(.5,fract(atan(uv.y,uv.x)*2.55)));if(f1<.16){L=vec3(.2,.12,.11)*(.7+.5*s);E*=.7;}/* aro escuro, da cor da carne; umas mais claras, outras fechadas */L*=.3+.7*smoothstep(.1,.6,abs(dot(n,v)));/* de lado o copo só mostra a beira: claro, ele virava uma lasca solta embaixo do braço */q.r=.62;}
  else if(k>2.5&&k<3.5){L=mix(vec3(.16,.09,.06),vec3(.5,.37,.24),ex.z);E*=.6;q.r=.6;}
  else if(k>7.5&&k<8.5){float f=smoothstep(.3,.95,ex.z);L=mix(vec3(.12,.085,.075),vec3(.62,.5,.38),f*f);E=mix(vec3(.039,.031,.035),vec3(.17,.135,.12),f*f);q.r=.75;mol=1.6;}
  else if(k>8.5){L=vec3(.1,.035,.035)*(1.-ex.y*.7);E=vec3(.016,.008,.01);mol=.4;}
