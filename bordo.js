@@ -243,7 +243,7 @@ const BORDO=(()=>{
  const pedeLeme=()=>!!AJ[S.boat].leme&&!naProa()&&G.st=='fight'&&!!PESCA.B&&!PESCA.B.fim&&!PESCA.bicho&&!sus.q&&!NAV.remo&&fpOn()&&!(typeof COLOSSO!='undefined'&&COLOSSO.o);
  // o susto (o-cerco): recua de costas, agacha e olha para cima, para o ponto p do barco [x,y,z]. Com 0 ele se levanta devagar e volta
  const sus={q:0,p:[0,6,9]};const assusta=(q,p)=>{sus.q=q?1:0;if(p)sus.p=p};
- function ajudante(dt){const T=AJ[S.boat];if(!T){LEME.mestre();return}const pede=pedeLeme();naRoda=pede?4:sus.q||NAV.remo?0:Math.max(0,naRoda-dt);const al=ALTO[S.boat],tr=naRoda>0?'leme':T[casa(S).tr]?casa(S).tr:'',t=T[tr];if(!aj)aj={x:t[0],z:t[1],a:t[2],oi:0,b:0,mk:0,ol:0};aj.b+=dt;aj.oi=sus.q?0:Math.max(0,aj.oi-dt);const ch=tr+(sus.q?'!':''),pa=sus.q?[t[3],t[4]]:t;
+ function ajudante(dt){const T=AJ[S.boat];if(!T){LEME.mestre();return}const pede=pedeLeme();naRoda=pede?4:sus.q||NAV.remo||!T.leme?0:Math.max(0,naRoda-dt);const al=ALTO[S.boat],tr=naRoda>0?'leme':T[casa(S).tr]?casa(S).tr:'',t=T[tr];if(!aj)aj={x:t[0],z:t[1],a:t[2],oi:0,b:0,mk:0,ol:0};aj.b+=dt;aj.oi=sus.q?0:Math.max(0,aj.oi-dt);const ch=tr+(sus.q?'!':''),pa=sus.q?[t[3],t[4]]:t;
   aj.mk=sus.q?Math.min(1,aj.mk+(aj.l||aj.vai!=ch?0:dt/.75)):Math.max(0,aj.mk-dt/2.4);{const d=Math.hypot(sus.p[0]-aj.x,sus.p[2]-aj.z),q=sus.q?cl(Math.atan2(sus.p[1]-solo(aj.z)-1.1,d),-.2,1):0;aj.ol+=(q-aj.ol)*Math.min(1,dt*(sus.q?3.5:1.6))}
   if(aj.vai!=ch){if(aj.vai!==undefined&&aj.oi<=.5&&(sus.q||aj.mk<.04)){aj.l=caminho(al?al.m:S.boat,[aj.x,aj.z],[pa[0],pa[1]],al?null:tapa())||[[aj.x,aj.z],[pa[0],pa[1]]];aj.t=0;aj.vai=ch}else if(aj.vai===undefined)aj.vai=ch}
   const medo=Math.atan2(sus.p[0]-aj.x,sus.p[2]-aj.z),gira=(a,v)=>aj.a+=Math.atan2(Math.sin(a-aj.a),Math.cos(a-aj.a))*Math.min(1,dt*v);

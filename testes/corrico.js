@@ -106,10 +106,11 @@ if(require.main===module){
     else if(!NAV.remo&&G.st=='corrico'&&!px.length&&!CORRICO._.indo&&R()<dt*.1){keys.w=1;espera=1}
     if(CORRICO.on&&NAV.remo&&LEME.L.fica>=1)delete keys.w;else if(CORRICO.on&&NAV.remo)keys.w=1;
     if((vira-=dt)<0){vira=4+R()*9;delete keys.a;delete keys.d;const u=R();if(u<.3)keys.a=1;else if(u<.6)keys.d=1;if(Math.hypot(OFF.x,OFF.z)>500)OFF.x=OFF.z=0,CORRICO.recolhe('tela')}});
+   for(const[,t0]of ant){const q=G.t-t0;if(process.env.VE)console.log('   o tempo acabou com um segundo peixe há',q.toFixed(0),'s');if(q<60)segundos--}   // chegou no fim do tempo e ainda não teve como acabar
    for(const o of ENTROU.slice(n0)){lutas++;const d=Math.hypot(o.pos[0],o.pos[2]);minD=Math.min(minD,d);maxD=Math.max(maxD,d);if(o.fuga!==undefined)fuga++;if(!o.jeito||!o.jeito.suporte||!(o.kg>=.4)||o.firme<.45||o.firme>.8||o.rasgo>.8||o.pos[1]>0)lim_++}for(const k in keys)delete keys[k]}
   K.P0=P0;
   ok('nunca duas brigas, nem mais de duas varas com peixe',!duas&&!mais&&lutas>40,lutas+' brigas em 150 min de jogo, '+segundos+' vezes com um segundo peixe');
-  ok('todo segundo peixe acaba: na mão ou solto',segundos>8&&segundos-acabou<=1,segundos+' chegaram, '+acabou+' acabaram; espera do meio '+(esp.sort((a,b)=>a-b)[esp.length>>1]||0).toFixed(0)+' s, a maior '+(esp[esp.length-1]||0).toFixed(0)+' s');
+  ok('todo segundo peixe acaba: na mão ou solto',segundos>8&&segundos==acabou,segundos+' chegaram, '+acabou+' acabaram; espera do meio '+(esp.sort((a,b)=>a-b)[esp.length>>1]||0).toFixed(0)+' s, a maior '+(esp[esp.length-1]||0).toFixed(0)+' s');
   ok('a âncora nunca desce com linha ou peixe',!ancora,ancora+' passos');
   ok('a briga começa de 25 a 45 m, com a vara do suporte e firmeza de 0,45 a 0,8',minD>=24.9&&maxD<=45.1&&!lim_,minD.toFixed(0)+' a '+maxD.toFixed(0)+' m');
   ok('nenhum peixe com história (lendário ou fuga) sai do corrico',!fuga);
