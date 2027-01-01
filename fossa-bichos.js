@@ -147,7 +147,7 @@ e=(.16+.84*Math.pow(f*.5+.5,.8))*(.2+.8*Math.pow(Math.max(0,-Math.sin(u*PI2)),.7
   arranque(){const g=[];for(let i=0;i<5;i++)g.push(caixa(-.3+.01*(i%2),.3,i*.09,i*.09+.075,-.2,.2-.012*(i%2),i%2?[.42,.2,.11]:[.33,.17,.11]));return junta(...g,caixa(-.03,.03,.44,.56,-.03,.03,[.5,.5,.48]))},
   // dois maços de lingotes de ferro, cada um partido num lugar, de canto quebrado e com a sua ferrugem, presos por cintas, com um olhal em cima. Metades de duas cores lisas pareciam pilhas de rádio
   peso(){const g=[],T=[[.21,.125,.08],[.165,.115,.09],[.235,.135,.078],[.15,.11,.092]];
-   for(const s of[-1,1]){for(let i=0;i<3;i++)for(const q of[-1,1]){const n=i*4+q+s*2+7,m=-.2+.4*som(n*3.7);for(const[a,b,j]of[[-.44+.05*som(n),m-.006,0],[m+.006,.44-.05*som(n+9),1]]){const c=T[(n+j*3)%4],e=.011*(som(n*1.9+j*5)-.5);g.push(caixa(s*.2+q*.075-.07+e,s*.2+q*.075+.07+e,i*.125,i*.125+.108,a,b,c.map(v=>v*.8)),caixa(s*.2+q*.075-.055+e,s*.2+q*.075+.055+e,i*.125+.104,i*.125+.12,a+.016,b-.016,c))}}for(const z of[-.26,.26])g.push(caixa(s*.2-.158,s*.2+.158,-.006,.386,z-.02,z+.02,[.11,.09,.08]))}
+   for(const s of[-1,1]){for(let i=0;i<3;i++)for(const q of[-1,1]){const n=i*4+q+s*2+7,m=-.2+.4*som(n*3.7);for(const[a,b,j]of[[-.44+.05*som(n),m-.006,0],[m+.006,.44-.05*som(n+9),1]]){const c=T[(n+j*3)%4],e=.011*(som(n*1.9+j*5)-.5);g.push(caixa(s*.2+q*.075-.07+e,s*.2+q*.075+.07+e,i*.125,i*.125+.108,a,b,c.map(v=>v*(i<2?.9:.8))),...i<2?[]:[caixa(s*.2+q*.075-.055+e,s*.2+q*.075+.055+e,i*.125+.104,i*.125+.12,a+.016,b-.016,c)])}}for(const z of[-.26,.26])g.push(caixa(s*.2-.158,s*.2+.158,-.006,.386,z-.02,z+.02,[.11,.09,.08]))}
    return junta(...g,caixa(-.36,.36,.386,.42,-.045,.045,[.2,.165,.14]),cano([[-.05,.41,0],[-.045,.5,0],[0,.53,0],[.045,.5,0],[.05,.41,0]],()=>.017,()=>[.34,.3,.26,0],4))},
   // as marcas que o barco e o Grilo deixam
   marcas(){const C=[.5,.46,.38],g=[];for(const s of[-1,1])g.push(fita([[s*.62,.006,-1.2],[s*.62,.006,1.3]],.055,[1,0,0],[0,1,0],C));return junta(...g)},
@@ -270,9 +270,9 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
  const VEU=[['p',3],['c',4],['u',2]],LUZES=8;let fila=null,total=1;
  const faz=(n,g)=>{if(M[n])FOSSA.V.apaga(M[n]);M[n]=FOSSA.V.malha(g.d,g.ix)},some=n=>{if(M[n]){FOSSA.V.apaga(M[n]);delete M[n]}};
  // as malhas de quem passa na coluna d'água: PECAS diz quais são de cada cena. Montam uma por quadro na cena de antes, e saem da placa quando ela acaba: a memória da TV não dá para todos juntos
- const PECAS={queda1:['cardume'],queda2:['dorminhoco'],camada:['machado'],clarao:['taningia','asa'],tubarao:['dorminhoco'],vibora:['vibora'],fantasma:['sino','bracos'],magna:['magna','aba'],dumbo:['dumbo','saia','orelha'],galinha:['galinha','veu'],peixe:['caracol','peito'],manto:['manto']},SOB=Object.values(PECAS).flat();
+ const PECAS={queda1:['cardume'],queda2:['dorminhoco'],camada:['machado'],clarao:['taningia','asa'],tubarao:['dorminhoco'],vibora:['vibora'],fantasma:['sino','bracos'],magna:['magna','aba'],dumbo:['dumbo','saia','orelha'],galinha:['galinha','veu'],peixe:['caracol','peito'],manto:['manto'],sifonoforo:['sifonoforo'],atolla:['atolla']},DOMAR=['pepino','nadador','peso','arranque','xeno','rolo'],SOB=Object.values(PECAS).flat();
  const pega=n=>{if(!M[n])faz(n,FORMA[n]());return M[n]};
- function apronta(d){const l=d.L&&d.L[d.f],c=l&&l[d.j]?[l[d.j].cena,l[d.j+1]&&l[d.j+1].cena,l[d.j+2]&&l[d.j+2].cena]:[d.f=='boia'||d.f=='queda1'?'queda1':d.f=='agua'||d.f=='queda2'&&d.z<172?'queda2':''];if(d.f=='penumbra'&&l&&d.j>=l.length-1)c.push(d.L.escuro[0].cena,d.L.escuro[1].cena);if(d.f=='escuro'&&d.cena=='corre'&&l[d.j]&&l[d.j].seg>=7)c.push(d.z1>4000?'manto':'fantasma');const q=c.flatMap(x=>PECAS[x]||[]);for(const n of SOB)if(M[n]&&!q.includes(n)){some(n);return}for(const n of q)if(!M[n]){faz(n,FORMA[n]());return}}
+ function apronta(d){const l=d.L&&d.L[d.f],c=l&&l[d.j]?[l[d.j].cena,l[d.j+1]&&l[d.j+1].cena,l[d.j+2]&&l[d.j+2].cena]:[d.f=='boia'||d.f=='queda1'?'queda1':d.f=='agua'||d.f=='queda2'&&d.z<172?'queda2':''];if(d.f=='penumbra'&&l&&d.j>=l.length-1)c.push(d.L.escuro[0].cena,d.L.escuro[1].cena);if(d.f=='escuro'&&d.cena=='corre'&&l[d.j]&&l[d.j].seg>=7)c.push(d.z1>4000?'manto':'fantasma');const q=c.flatMap(x=>PECAS[x=='encontro'?d.encontro:x]||[]);for(const n of SOB)if(M[n]&&!q.includes(n)){some(n);return}for(const n of q)if(!M[n]){faz(n,FORMA[n]());return}}
  const NAFILA=Object.keys(FORMA).filter(n=>n!='tatui'&&!SOB.includes(n));
  B.fatia=(ms=2)=>{const V=FOSSA.V;if(!V||!V.prog.solido)return 0;
   if(!fila){fila=[...NAFILA.map(n=>()=>faz(n,FORMA[n]())),()=>{M.luz=V.malha(new Float32Array(LUZES*24*9),null,VEU,'feixe',1)},()=>guarda('beira'),()=>guarda('chao')];total=fila.length}
@@ -326,13 +326,13 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
 
   // ---- sifonóforo: 18 m de fio em pé, parado na água. O barco é que passa por ele, a 2,1 m/s. Os sinos vêm por último
   if(d.cena=='sifonoforo'||d.cena=='encontro'&&d.encontro=='sifonoforo'){const e=d.cena=='encontro',q=z-d.z1,y=q-(e?7.5:1.9)-18,D=e?1.75:1.5;if(y<3.2&&y+18>-3){const am=U.ca.map((v,j)=>v*1.5+(e?.004:0)+[.36,.42,.44][j]*far*vivo),R=giro(1.15,Math.PI/2,0),P=[.28+.05*Math.sin(t*.3),y,D];
-    pinta(M.sifonoforo,{R,P,nev:.05,nado:[.00012,t*.6283,.42,19],amb:am,bri:.25+.75*far*vivo,gr:[3,9,.2,0],con:.15});
+    pinta(pega('sifonoforo'),{R,P,nev:.05,nado:[.00012,t*.6283,.42,19],amb:am,bri:.25+.75*far*vivo,gr:[3,9,.2,0],con:.15});
     // com o farol apagado, uma vez só, um pedaço dele acende e corre
     if(e&&far<.3){const s=d.tr-7.5;if(s>0&&s<1.1){const h=-y+mix(-1.3,1.6,s/1.1),c=[Math.sin(h*.9)*.1+Math.sin(h*2.3+1)*.035,Math.cos(h*.7)*.05,h],p=roda(R,c).map((v,j)=>v+P[j]),f=Math.sin(s/1.1*Math.PI);pinta(M.corrente,{R,P:p,bri:f*.9,nev:.02,con:0});luzinha(p,.24,[.2,.5,1],f*.3)}}}}
 
   // ---- águas-vivas de coroa: três, uma depois da outra, da mais longe para a mais perto. Cada uma pulsa, e acende a roda azul uma vez só quando o barco mexe a água perto dela. Uma só passava depressa demais para se ver (ajuste do jogo; o pulso também)
   const o=d.L&&d.L[d.f]&&d.L[d.f][d.j],q0=z-d.z1,am=(a,f)=>U.ca.map((v,j)=>v*a+[.3,.335,.35][j]*f*far*vivo+.002);apronta(d);
-  if(d.cena=='encontro'&&d.encontro=='atolla'){const e=.9;[[.95,2.7,2.7,.85,.95],[-.5,1.7,4.7,.6,.42],[.1,1.05,6.6,.42,.2]].forEach(([x,D,a,r,l],i)=>{const y=(q0*e-a)*r;if(y<-.9*D||y>.95*D)return;const s=Math.sin(d.tr*PI2/1.5+i*2),c=1+.11*s,P=[x+.05*Math.sin(d.tr*.9+i),y,D],R=vezes(giro(.5+i*1.9,-.62+.25*i,.3-.35*i),[c,0,0,0,1-.16*s,0,0,0,c]),n=(y+l)/[1.3,.8,.55][i];pinta(M.atolla,{R,P,amb:am(1.2,[1.2,1.6,2.3][i]),gr:[7,21,.3,0],con:.12,bri:1});
+  if(d.cena=='encontro'&&d.encontro=='atolla'){const e=.9;[[.95,2.7,2.7,.85,.95],[-.5,1.7,4.7,.6,.42],[.1,1.05,6.6,.42,.2]].forEach(([x,D,a,r,l],i)=>{const y=(q0*e-a)*r;if(y<-.9*D||y>.95*D)return;const s=Math.sin(d.tr*PI2/1.5+i*2),c=1+.11*s,P=[x+.05*Math.sin(d.tr*.9+i),y,D],R=vezes(giro(.5+i*1.9,-.62+.25*i,.3-.35*i),[c,0,0,0,1-.16*s,0,0,0,c]),n=(y+l)/[1.3,.8,.55][i];pinta(pega('atolla'),{R,P,amb:am(1.2,[1.2,1.6,2.3][i]),gr:[7,21,.3,0],con:.12,bri:1});
     if(n>0&&n<1.05){const g=Math.sin(Math.min(1,n/1.05)*Math.PI);pinta(M.roda,{R:vezes(R,giro(n*5.5,0,0)),P,bri:g*1.6,nev:.02,con:0});luzinha(P,.2+.07*D,[.18,.48,1],g*(.4+.05*D))}})}
 
   // ---- quem vive na coluna d'água, de faixa em faixa: plano, 3.3. RV põe de pé quem nasceu com z para cima, com o lado da malha no lado da janela. y cresce quando o barco desce: cada um entra por baixo e sai por cima
@@ -414,7 +414,9 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
    const q=s-1.9;if(q>0&&q<2.6&&!(FP.leve&&FOSSA.V.baixa))pinta(M.nadador,{R:vezes(N,poeEscala(vezes(giro(.5+.12*Math.sin(t*23),.5,0),rola(1.75+.55*q-.1*Math.sin(t*9))),1.9)),P:roda(N,[.42-.36*q+.02*q*q,-.17+.2*q-.055*q*q,.8-.07*q]),amb:A.map(v=>v*.55),nev:0,gr:[12,40,.1,0],con:.1})}}
 
   // ---- o Tatuí por fora, pousado no convés do fim, ainda molhado, virado para quem voltou
-  if(d.f=='conves'){if(!M.tatui)faz('tatui',FORMA.tatui());pinta(M.tatui,{R:giro(2.3,0,0),P:B.VAGA,nev:.0005,gr:[.3,1,.15,0],con:.12})}};
+  // no convés o que era do fundo sai da placa, para o Tatuí inteiro caber
+  if(d.f!='conves'&&M.tatui){some('tatui');for(const n of DOMAR)faz(n,FORMA[n]())}
+  if(d.f=='conves'){if(!M.tatui){DOMAR.forEach(some);faz('tatui',FORMA.tatui())}pinta(M.tatui,{R:giro(2.3,0,0),P:B.VAGA,nev:.0005,gr:[.3,1,.15,0],con:.12})}};
  // onde o Tatuí fica no convés do fim, nos eixos de V: o pé dos esquis
  B.VAGA=[.9,-.78,11.6];
  const poeEscala=(R,e)=>R.map(v=>v*e);
