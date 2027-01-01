@@ -56,6 +56,9 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `sonar.js`: o sonar (`SONAR`): eco, feixe em cone, painel (Q abre, T e Shift+T trocam a tela, G o alcance) e a telinha no barco. O nível 3 é o sonar antigo. A conta roda no node.
 - `achados.js`: marcas, as três etapas e a câmera de fundo (`ACHADO`), na aba Achados do painel da pesca.
 - `misterio.js`: as cenas de `docs/exploracao-e-misterio.md` que faltavam e a cena pronta de 3 minutos (`MISTERIO`). O cabeçalho diz onde está cada uma das doze.
+- `fossa.js`: as contas, o roteiro e o save da missão da Fossa das Marianas (`FOSSA`): 18 fases, água, som, lastro, falas e prêmio. Não usa tela; roda no node. Plano: `docs/fossa-das-marianas.md`.
+- `fossa3d.js`, `fossa-bichos.js`, `fossa-som.js`: a imagem do lugar e da cabine (`FOSSA.V`), os bichos e as coisas (`FOSSA.B`) e o som com a mão no celular (`FOSSA.A`).
+- `fossa-tela.js`: convite, gancho do navio, tela de entrada, controles, volta, pagamento e o Fundo do mar do álbum. Carrega depois de `provas.js`.
 - `margem.js`: o que o mapa muda no jogo (`MARGEM`): maré, corrente, fundo, encalhe, abrigo, pontos de pesca, cor da água e onde o barco começa.
 - `pontos.js`: pontos de pesca invisíveis e cenário de perto (`LUGAR`): qualidade por maré e hora, esfriamento, abrigo do vento, colisão.
 - `perfis.js`: como cada espécie morde e briga (`PERFIL`): 13 estilos, fichas feitas à mão e o que o equipamento da loja aguenta. Não usa tela; roda no node.
@@ -91,6 +94,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/coleta.js`: quem se alcança com covo, mão e visor, quanto entra e quanto rende, e o conserto do save. Rode sempre que mudar `coleta.js` ou `especies.js`.
 - `node testes/economia.js`: regras do dinheiro e 200 partidas por caso, nos quatro caminhos e com três habilidades: moedas por minuto, tempo entre compras, falta de dinheiro sem saída e recuperação do preço (cerca de 1 minuto). `--regras` roda só as regras; `--mede` mede de novo as brigas que servem de entrada (3 minutos). Rode sempre que mudar `economia.js`, preços em `dados.js` ou espécies.
 - `node testes/progresso.js`: conta pelo código quantos bichos, gigantes e acontecimentos o jogo entrega (300, 42 e 48) e reescreve `docs/progresso.md`. Rode sempre que mudar espécies, gigantes, cenas ou `coleta.js`.
+- `node testes/fossa.js`: as contas, os tempos dos três jeitos, as falas e o prêmio da missão (40 s). Rode sempre que mudar `fossa.js`. `node testes/fossa-som.js` confere o som.
 - `node testes/sonar.js`: tempo do eco e largura do feixe contra as tabelas do documento, arco, risco comprido, cone, estrutura parada e cardume que anda (poucos segundos). `--mostra mar 0` desenha a passada em letras. Rode sempre que mudar `sonar.js` ou `relevo.js`.
 - `node testes/bichos.js`: malha e medida dos 42 gigantes, movimento, salto da jubarte e distância do barco (cerca de 10 s). Rode sempre que mudar `bichos.js`.
 - `node testes/colosso.js`: triângulos, medidas, contorno de pé, roda, parede e braços nos 5 barcos com o casco balançando, olho, saída, custo, a ordem das batidas e a limpeza do fim (cerca de 10 s). Rode sempre que mudar `colosso3d.js`, `colosso.js` ou as medidas em `B3`. `node testes/noite.js` faz o mesmo com `noite.js` (20 s).
@@ -423,6 +427,22 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - As cenas de `misterio.js` não contam nos 48, têm agenda própria (`S.mist`) e nunca começam com mordida, briga, visita, encontro ou outro acontecimento. Se um peixe entra na linha antes de a cena se explicar, ela vai embora calada e fica para outra hora. Ver uma: `?misterio=luz-entre-ondas` (as cinco no arquivo) e `?cena=eco`.
 - Na neblina some primeiro a costa e o casco, por último a luz: `COISAS.brilha` desenha o clarão das lâmpadas com um terço da perda. `l.k` (0 a 1) tapa uma lâmpada.
 - `S.bl` (Ajustes, Bichos grandes) afasta baleia e tubarão: quem faz cena com bicho grande usa `frente` ou confere `S.bl`.
+
+## Fossa das Marianas
+- Plano, tempos e fontes: `docs/fossa-das-marianas.md`.
+- Lá embaixo (`FOSSA.on`) `update` e `passo` do jogo não rodam: `frame` chama `FOSSA.quadro`. Só `FOSSA.passo(d,dt,mando)` muda `d`, e a mesma semente com os mesmos comandos dá a mesma descida.
+- `G.modal` é `mergulho` na tela de entrada, `fundo` no álbum e `fossa` no mergulho. No último Esc e P são a pausa (`FOSSA.pausa`).
+- A volta deixa o jogo como estava, sem `reset()`, `buildEnv()` nem mar novo. Pegou alguma coisa emprestada do jogo? Guarde em `gu` e devolva em `sobe`.
+- O medo é do mar fundo: nada de monstro, sangue, grito, morte nem acidente com vítima. Dá para subir a qualquer hora e recebe-se pelo que desceu.
+- O cabo e a parede passam na velocidade de verdade (`d.z`). A neve também, menos quando o ponteiro do relógio corre: aí ela vira risco e sobe até 9 vezes mais depressa (`d.vv`). É ela que faz cair.
+- A vista vai para os pés sozinha em cinco momentos (`d.mira`, `olhaPes` em `fossa.js`). Mexeu mais de 7 graus, a pessoa manda. Não ponha um sexto.
+- Subir cedo não gasta nada: segunda descida é a de quem já passou dos 9.399 m, e a curva do prêmio só conta o que foi pago (`usa`).
+- Entra-se das 7 h às 12 h. As horas que faltam passar ficam em `S.fossa.h`, para quem fecha o jogo no convés.
+- Um texto só de shader serve às duas imagens (`fossa3d.js`, GLSL do WebGL 1). Tetos da TV: 7.500 triângulos e 1,2 MB. O volume de cada som é medido em ventiladores (`VOL`, `fossa-som.js`), e nada passa do estalo.
+- Número com fonte tem a fonte no plano; o resto é "ajuste do jogo" ou "estimado". Nada de nome de empresa, de pessoa ou de submersível de verdade na tela.
+- O pagamento é um só, no convés, por `ECON.recebe(...,'x')`, e cai com a repetição. Na sessão à parte (`d.prova`) nada é gravado.
+- Celular: a TV manda `FOSSA.diz()` e recebe em `FOSSA.cel(m)`. Botão que já estava apertado ao chegar, ao armar a alavanca ou ao voltar o sinal não conta até soltar.
+- Ver uma: `?fossa=cade` (qualquer fase), com `&z= &modo=curto &semente=5 &farol=0 &parado &limpo`. Sessão à parte: `?saida=fossa`.
 
 ## Cuidados
 - Não quebrar saves: a chave é `mare-funda-2`; novos campos entram em `NEW()`.
