@@ -42,8 +42,8 @@ const FOSSA=(()=>{
  // ---------- Fases ----------
  // seg é a duração de quem não espera. Calmo é a lista inteira, com menos peso
  const lis=s=>s.split(' ').map(x=>{const[id,seg]=x.split(':');return{id,seg:+seg}});
- const FASES={inteiro:lis('navio:28 gancho:21 boia:9 queda1:50 agua:25 queda2:47 penumbra:50 escuro:118 estalo:44 freia:26 beirada:44 parede:28 cade:48 grilo:50 fica:49 peso:12 subida:66 conves:42'),
-  curto:lis('navio:27 gancho:19 boia:8 queda1:48 agua:20 queda2:45 penumbra:43 escuro:92 estalo:38 freia:20 beirada:38 parede:24 cade:40 grilo:42 fica:45 peso:12 subida:48 conves:30')};FASES.calmo=FASES.inteiro.map(f=>({...f}));
+ const FASES={inteiro:lis('navio:28 gancho:23 boia:9 queda1:47 agua:20 queda2:47 penumbra:48 escuro:142 estalo:37 freia:25 beirada:47 parede:27 cade:44 grilo:50 fica:42 peso:12 subida:68 conves:41'),
+  curto:lis('navio:27 gancho:17 boia:8 queda1:46 agua:17 queda2:45 penumbra:42 escuro:115 estalo:36 freia:19 beirada:40 parede:25 cade:39 grilo:44 fica:41 peso:12 subida:51 conves:30')};FASES.calmo=FASES.inteiro.map(f=>({...f}));
  // Trechos dentro de uma fase. z: a fundura em que o trecho acaba. seg: quanto dura. cena: o que há nele.
  // Nas cenas de PARA o relógio anda no passo normal, e o z ali é só onde ela começa; nas outras o relógio corre até chegar a z no tempo certo
  const PARA={encontro:1,sifonoforo:1,pergunta:1,pergunta2:1,meio:1,clarao:1,tubarao:1,fantasma:1,vibora:1,magna:1,dumbo:1,galinha:1,peixe:1};
@@ -438,9 +438,9 @@ const FOSSA=(()=>{
  const horas=d=>Math.min(5,.5+d.rel/3600*1.25);
 
  // ---------- Save ----------
- const NOVO=()=>({fossa:{e:0,q:0,m:0,b:{},f:[],a:0,t:0,u:'',c:0,g:0,h:0}});
+ const NOVO=()=>({fossa:{e:0,q:0,m:0,b:{},f:[],a:0,t:0,u:'',c:0,g:0,h:0,l:0}});
  // e: 0 não ouviu falar, 1 convidado, 2 já desceu e ele está lá, 3 o Grilo voltou da última vez. g: quantas vezes ele voltou. h: horas do mundo que a última descida ainda deve (a página fechou no convés). q: descidas. m: maior fundura. b: bichos vistos. f: fotos em números. a: potes de lama. t: hora do mundo da última descida. u: último encontro. c: o desenho do último copinho, de 1 a 3, ou 0
- function conserta(x){const o=x&&typeof x=='object'&&!Array.isArray(x)?x:{},r=NOVO().fossa,int=(v,a,b)=>num(v)&&v>=a&&v<=b?Math.floor(v):0;r.e=int(o.e,0,3);r.q=int(o.q,0,1e6);r.m=int(o.m,0,L.fundo);r.a=int(o.a,0,1e6);r.t=num(o.t)&&o.t>0?o.t:0;r.u=ENCONTROS.includes(o.u)?o.u:'';r.c=int(o.c,0,3);r.g=int(o.g,0,1e6)||(r.e>2?1:0);r.h=num(o.h)&&o.h>0&&o.h<=5?o.h:0;
+ function conserta(x){const o=x&&typeof x=='object'&&!Array.isArray(x)?x:{},r=NOVO().fossa,int=(v,a,b)=>num(v)&&v>=a&&v<=b?Math.floor(v):0;r.e=int(o.e,0,3);r.q=int(o.q,0,1e6);r.m=int(o.m,0,L.fundo);r.a=int(o.a,0,1e6);r.t=num(o.t)&&o.t>0?o.t:0;r.u=ENCONTROS.includes(o.u)?o.u:'';r.c=int(o.c,0,3);r.g=int(o.g,0,1e6)||(r.e>2?1:0);r.h=num(o.h)&&o.h>0&&o.h<=5?o.h:0;r.l=int(o.l,0,2);
   if(o.b&&typeof o.b=='object')for(const k in BICHOS)if(Object.prototype.hasOwnProperty.call(o.b,k)&&o.b[k])r.b[k]=1;
   if(Array.isArray(o.f))r.f=o.f.filter(f=>f&&typeof f=='object'&&['m','a','d','s','h'].every(k=>num(f[k]))).slice(-12).map(f=>({m:f.m,a:f.a,d:f.d,s:f.s,h:f.h}));return r}
 

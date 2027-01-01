@@ -52,7 +52,7 @@
   q.co=el('div','co');q.co.hidden=true;if(FOSSA.B&&FOSSA.B.copo)for(let i=0;i<3;i++){const c=FOSSA.B.copo(i);c.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();comDedo(e);escolhe(i)});q.co.append(c)}
   q.pa=el('div','pa','<span>Parado aqui.</span>');q.pa.hidden=true;{const b=el('button','','Continuar');b.type='button';b.onclick=()=>{SND.on();FOSSA.pausa(false)};for(const n of['pointerdown','pointermove'])q.pa.addEventListener(n,e=>e.stopPropagation());
    // o jogo só tem som ligado ou desligado, e é o que se oferece aqui. Continuar fica por último: é nele que o foco começa
-   const m=el('button','som'),diz=()=>{m.textContent='Som: '+(S.mute?'desligado':'ligado')};m.type='button';m.onclick=()=>{S.mute=!S.mute;SND.mute();const P=BOLETIM.P;if(P){const o=JSON.parse(P.s);o.mute=S.mute;P.s=JSON.stringify(o)}else if(!G.prova)save();diz()};diz();q.pa.append(m,b)}
+   const m=el('button','som'),diz=()=>{m.textContent='Som: '+(S.mute?'desligado':'ligado')};m.type='button';m.onclick=()=>{S.mute=!S.mute;SND.mute();const P=BOLETIM.P;if(P){const o=JSON.parse(P.s);o.mute=S.mute;P.s=JSON.stringify(o)}else if(!G.prova)save();diz()};diz();q.pa.append(m,sala(),b)}
   ui.append(q.m,q.p,q.s,q.co,q.h,q.pa);ui.q=q;ui.classList.toggle('dedo',dedo);
   // mouse: a vista segue o ponteiro, e o botão age. Dedo: arrastar vira a vista
   ui.addEventListener('pointerdown',e=>{e.preventDefault();SND.on();comDedo(e);if(e.pointerType=='mouse'){if(!e.button)liga('m',true)}else if(!arr)arr={id:e.pointerId,x:e.clientX,y:e.clientY,a:olhar.tx,b:olhar.ty}});
@@ -198,10 +198,15 @@ function desenha(){const V=FOSSA.V,{W,H,r,e:am,fora}=folha(),x=$('#fv').getConte
   for(const[a,b]of[[120,40],[203,35],[166,58],[96,66],[222,70],[150,78],[184,84],[128,88]])r(a,b,1,1,'#5f9fb4');
   // o Tatuí: uma bola clara com a vigia acesa
   for(const[R,q]of[[13,.05],[9,.08],[6,.12]])for(let y=-R;y<=R;y++){const m=Math.floor(Math.sqrt(R*R-y*y));r(176-m,68+y,m*2+1,1,'rgba(255,226,150,'+q+')')}r(173,64,7,8,'#c9d2c4');r(172,66,9,4,'#c9d2c4');r(174,62,5,2,'#e0a52a');r(175,67,3,3,'#ffe28a');r(174,72,5,1,'#55605c');c.id='fent';c.setAttribute('aria-hidden','true');return banner=c}
- const MODOS=[['inteiro','Inteiro, 14 min'],['curto','Curto, 11 min'],['calmo','Calmo, 14 min']];
+ const MODOS=[['inteiro','Inteiro, 13 min'],['curto','Curto, 11 min'],['calmo','Calmo, 13 min']];
+ // Na claridade do dia o escuro daqui vira um vidro preto. Em vez de clarear a missão para todos, a pessoa acerta pela figura: ela tem de quase sumir. O quadradinho usa a mesma conta da imagem (sai, em fossa3d.js)
+ const LZ=[0,.3,.6],SALA=['escura','com luz','clara'];
+ function sala(){const s=S.fossa,z=el('div'),c=mk(150,30),b=el('button'),x=c.getContext('2d');b.type='button';z.style.cssText='display:flex;gap:8px 12px;align-items:center;justify-content:center;flex-wrap:wrap';c.style.cssText='position:static;transform:none;width:200px;height:40px;image-rendering:pixelated';c.setAttribute('role','img');c.setAttribute('aria-label','Figura quase invisível, para acertar o brilho');
+  const pinta=()=>{const g=(v,...r)=>{let q=Math.sqrt(v);q+=LZ[s.l]*q*(1-q);q*=q*255;x.fillStyle='rgb('+[.75,1,1.05].map(k=>Math.round(q*k))+')';x.fillRect(...r)};x.fillStyle='#000';x.fillRect(0,0,150,30);for(const[v,X]of[[.022,44],[.045,90]]){for(let i=-5;i<6;i++){const h=Math.round(Math.sqrt(30-i*i));g(v,X+i+8,11-h,1,h*2)}g(v,X+7,0,1,6);for(const[a,y,w]of[[1,14,2],[-1,18,2],[-3,22,2],[-4,26,2],[14,14,2],[16,18,2],[18,22,2],[19,26,2],[8,16,1],[8,20,1],[8,24,1]])g(v,X+a,y,w,4)}b.textContent='Sala: '+SALA[s.l];if(FOSSA.V)FOSSA.V.lz=LZ[s.l]};
+  b.onclick=()=>{SND.click();s.l=(s.l+1)%3;const P=BOLETIM.P;if(P){const o=JSON.parse(P.s);if(o.fossa){o.fossa.l=s.l;P.s=JSON.stringify(o)}}else if(!G.prova)save();pinta();if(FOSSA.on)FOSSA.Q.ve()};pinta();const t=el('small','','A figura da esquerda tem de quase sumir.');t.style.cssText='flex:1 1 9em;max-width:13em;font-size:17px;line-height:1.2;text-align:left';z.append(c,t,b);return z}
  function entrada(B,ti){ti.textContent='Fossa das Marianas';const z=el('div','fcena');B.append(z);z.append(faixa(),el('p','','Mar fundo, escuro, lugar apertado e sensação de queda. Dá para subir a qualquer hora, pela alavanca vermelha.'),el('p','','O relógio do painel anda mais depressa que o seu: passam nele mais de três horas.'));
   if(FOSSA.quebrou){z.append(el('p','','<b>'+TEXTO.nao+'</b>'));const n=el('button','','Voltar');n.onclick=()=>{SND.click();close_()};B.append(n);return}
-  if(daqui)z.append(el('p','','Nada desta sessão mexe no seu progresso.'));const g=el('div','fjeito');for(const[m,t]of MODOS){const b=el('button',m=='inteiro'?'go':'',t);b.onclick=()=>{SND.on();SND.click();FOSSA.desce({modo:m,prova:daqui})};g.append(b)}const n=el('button','','Hoje não');n.onclick=()=>{SND.click();close_()};B.append(g,n)}
+  if(daqui)z.append(el('p','','Nada desta sessão mexe no seu progresso.'));z.append(sala());const g=el('div','fjeito');for(const[m,t]of MODOS){const b=el('button',m=='inteiro'?'go':'',t);b.onclick=()=>{SND.on();SND.click();FOSSA.desce({modo:m,prova:daqui})};g.append(b)}const n=el('button','','Hoje não');n.onclick=()=>{SND.click();close_()};B.append(g,n)}
  FOSSA.tela=(B,ti)=>(G.modal=='fundo'?fundo:entrada)(B,ti);
 
  // ---------- No navio: convite, gancho e a aba Missões ----------

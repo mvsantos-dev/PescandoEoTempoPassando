@@ -15,10 +15,10 @@
  const G2=Array.from({length:4096},ac),vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=sm(0,1,x-i),v=sm(0,1,y-j),q=(a,b)=>G2[((b&63)<<6)+(a&63)];return mix(mix(q(i,j),q(i+1,j),u),mix(q(i,j+1),q(i+1,j+1),u),v)},fb=(x,y)=>vn(x,y)*.55+vn(x*2.1+7,y*2.1)*.3+vn(x*4.3,y*4.3+9)*.15;
 
  // ---------- Shaders ----------
- // sai: poucas cores, com os degraus na raiz do brilho. No escuro os degraus iguais do jogo viram xadrez
- const PIX=`precision mediump float;
+ // sai: poucas cores, com os degraus na raiz do brilho. No escuro os degraus iguais do jogo viram xadrez. lz: a sala clara. Levanta o que é escuro e deixa o preto no preto e o branco no branco (ajuste do jogo)
+ const PIX=`precision mediump float;uniform float lz;
 float b2(vec2 a){a=mod(floor(a),4.);return fract(a.x*.5+a.y*a.y*.75);}float by(vec2 p){return b2(p*.5)*.25+b2(p);}
-vec3 sai(vec3 c){c=floor(sqrt(clamp(c,0.,1.))*40.+by(gl_FragCoord.xy)*.94)*.025;return c*c;}`;
+vec3 sai(vec3 c){c=sqrt(clamp(c,0.,1.));c+=lz*c*(1.-c);c=floor(c*40.+by(gl_FragCoord.xy)*.94)*.025;return c*c;}`;
  const VER=`precision highp float;uniform mat3 C;uniform vec3 cp;uniform float ft,asp;
 vec4 proj(vec3 w){vec3 v=(w-cp)*C;const float n=.05,f=160.;return vec4(v.x/(ft*asp),v.y/ft,(v.z*(f+n)-2.*f*n)/(f-n),v.z);}`;
  // agua: a cor da água em cada direção (wt em cima, wh no horizonte, wb embaixo; nad: quanto sobra de wb reto para baixo, onde o poço é mais preto). luz: o farol num ponto, com o que sobra depois do caminho todo. K: perda por metro, ajuste do jogo (a de verdade dá lama ciano)
@@ -94,7 +94,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  T.lama=[T.feixe[0],PIX+`uniform sampler2D ru;varying vec4 k;varying vec4 uv;void main(){vec4 m=texture2D(ru,uv.xy);float a=k.a*smoothstep(.34-.2*k.a,.85,m.g*.6+texture2D(ru,uv.zw).r*.4);gl_FragColor=vec4(sai(k.rgb*a),a*.9);}`];
 
  // ---------- Placa ----------
- let gl=null,P={},M={},tR=null,tP=null,tM=null,fila=null,total=1,ult=null,vq=0;const V={pronto:0,prog:P};
+ let gl=null,P={},M={},tR=null,tP=null,tM=null,fila=null,total=1,ult=null,vq=0;const V={pronto:0,prog:P,lz:0};let lzA=null;
  const SOL=[['p',3],['n',3],['c',4]],VEU=[['p',3],['c',4],['u',2]],CAB=[['p',3],['n',3],['c',3],['m',3]],A2=[['a',2]];
  function malha(F,I,en=SOL,pr='solido',solto){F=F instanceof Float32Array?F:new Float32Array(F);if(I&&!(I instanceof Uint16Array))I=new Uint16Array(I);const p=typeof pr=='string'?P[pr]:pr,v=gl.createVertexArray(),vb=gl.createBuffer(),ib=I?gl.createBuffer():null,st=en.reduce((a,l)=>a+l[1],0)*4;
   gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,F,solto?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);let o=0;for(const[n,s]of en){const l=gl.getAttribLocation(p.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,st,o)}o+=s*4}
@@ -271,7 +271,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   for(const k of['marujo','marujo2','braco','casco','cabo','ponta','gente','nado1','nado2','boia','naviozinho','beira','muro','torrao','chao','riscos'])f(k);return l}
  V.fatia=(ms=2)=>{if(!FP.ok)return 0;const x=FP.ctx;if(gl!=x.gl){V.esquece();gl=x.gl}if(!fila){fila=plano();total=fila.length}const t=performance.now();gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE7);while(fila.length){fila[0]();fila.shift();if(performance.now()-t>=ms)break}
   const B=FOSSA.B;let b=1;if(!fila.length&&B&&B.fatia){const r=B.fatia(Math.max(0,ms-(performance.now()-t)));b=r===undefined?1:+r}return V.pronto=(total-fila.length)/total*(fila.length?.9:.9+.1*b)};
- V.esquece=()=>{P=V.prog={};M={};tR=tP=tM=gl=fila=ult=null;V.pronto=0;if(FOSSA.B&&FOSSA.B.esquece)FOSSA.B.esquece()};
+ V.esquece=()=>{lzA=null;P=V.prog={};M={};tR=tP=tM=gl=fila=ult=null;V.pronto=0;if(FOSSA.B&&FOSSA.B.esquece)FOSSA.B.esquece()};
  V.solta=()=>{if(!gl)return;gl.bindVertexArray(null);if(FOSSA.B&&FOSSA.B.solta)FOSSA.B.solta();for(const m of new Set(Object.values(M)))apaga(m);for(const k in P){for(const s of gl.getAttachedShaders(P[k].p)||[])gl.deleteShader(s);gl.deleteProgram(P[k].p)}gl.activeTexture(gl.TEXTURE7);usaT(null);for(const t of[tR,tP,tM])if(t)gl.deleteTexture(t);gl.useProgram(null);V.esquece()};
  V.malha=(F,I,en,pr,solto)=>malha(F,I,en,pr,solto);V.apaga=apaga;V.bytes=()=>[...new Set(Object.values(M))].reduce((a,m)=>a+m.by,0);
 
@@ -333,7 +333,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  function cabo(d){const dn=d.neve-fN,dt=d.T-fT;fN=d.neve;fT=d.T;if(dt<0||dt>.5||Math.abs(dn)>3)fC=d.z;else{fC+=dn;const e=volta15(d.z-fC),k=Math.abs(dn)*(d.z>175?.6:.15);fC+=Math.max(-k,Math.min(k,e))}return volta15(fC)}
 
  // ---------- Um quadro ----------
- V.desenha=(d,olhar={},pnl={})=>{if(!FP.ok||!gl||!P.vidro)return false;const{set}=FP.ctx,W=FP.W,H=FP.H,asp=W/H,ft=Math.max(.6,.66/asp),t=d.T,cf=(k,p)=>typeof S!='undefined'&&S[k]!==undefined?S[k]:p,sw=cf('sway',1),leve=FP.leve;V.tri=V.chamadas=0;vq=0;
+ V.desenha=(d,olhar={},pnl={})=>{if(!FP.ok||!gl||!P.vidro)return false;const{set}=FP.ctx,W=FP.W,H=FP.H,asp=W/H,ft=Math.max(.6,.66/asp),t=d.T,cf=(k,p)=>typeof S!='undefined'&&S[k]!==undefined?S[k]:p,sw=cf('sway',1),leve=FP.leve;V.tri=V.chamadas=0;vq=0;if(lzA!==V.lz){lzA=V.lz;for(const k in P)set(P[k],{lz:lzA})}
   const z=d.z,navio=d.f=='navio',fora_=d.f=='conves',gan=d.f=='gancho',sobe=d.subindo,ton=d.cena=='tona'&&d.k==1,ps=Math.min(1,Math.max(0,+olhar.pes||0)),pk=d.pisca>.45?.05:1;
   // onde está a linha d'água, em metros acima dos olhos. No convés ela fica 4,2 m abaixo; no gancho, à distância que d.z diz; na volta o barco salta para fora, afunda de novo e boia com o vidro meio fora (ajuste do jogo)
   const n0=navio||fora_?-4.2:gan&&!d.k?-4.2+z*.3:ton?z-1.3*sm(0,.8,d.aux)-.9*Math.min(1,sw)*Math.sin(Math.min(1,d.aux/1.1)*PI)-d.onda*.35:z+(d.i<4?d.onda*.25:0);
