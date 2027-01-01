@@ -17,11 +17,12 @@ const save=()=>{ECON.motor();if(G.prova||G.st=='trip')return;const c=CLIMA.salva
 // ---------- Tela ----------
 const cv=$('#cv'),fv=$('#fv');let g=cv.getContext('2d');const cg=g;let W=300,H=200,SC=3,E=ENVS[S.env],far,bed,over=mk(4,4),og,BT,MANT={},camY=-100;
 const EXT=60,fpOn=()=>S.view==1&&FP.ok,baseCam=()=>-Math.round(H*(fpOn()?.2:.54));let RC={x:0,y:0,w:300,h:200};
-function resize(){
+// so: só o tamanho da janela mudou (girar o celular, tela cheia)
+function resize(so){
  const vw=innerWidth,vh=innerHeight,po=vh>vw;RC=fpOn()?(po?{x:8,y:Math.round(vh*.53),w:vw-16,h:Math.round(vh*.47-98)}:{x:vw-Math.round(clamp(vw*.36,250,480))-14,y:Math.round(vh*.4),w:Math.round(clamp(vw*.36,250,480)),h:Math.round(vh*.6-92)}):{x:0,y:0,w:vw,h:vh};const w=RC.w,h=RC.h;
  // em primeira pessoa RC não aparece mais: só mantém o tamanho do mundo dos peixes, que continua simulado por trás
- document.body.style.setProperty('--cx',vw/2+'px');document.body.style.setProperty('--cw',Math.min(420,vw-48)+'px');document.body.classList.toggle('fp',fpOn());cv.style.left=RC.x+'px';cv.style.top=RC.y+'px';if(FP.ok)FP.size();SC=Math.max(1.2,Math.round(Math.min(w/215,h/205)*2)/2*(fpOn()?1:[1.3,1,.78][S.fov]));W=(fpOn()?Math.floor:Math.ceil)(w/SC);H=(fpOn()?Math.floor:Math.ceil)(h/SC);cv.width=W;cv.height=H;cv.style.width=W*SC+'px';cv.style.height=H*SC+'px';over=mk(W,H);og=over.getContext('2d');g.imageSmoothingEnabled=false;buildEnv();}
-function buildEnv(){E=ENVS[S.env];regiao();CLIMA.gira(MARGEM.on?MARGEM.GIRO:0);far=farScene(E,W,76);bed=waterScene(E,W,E.dp,EXT);WATER.scene(far);if(MARGEM.on)NAV.reset();FP.env();NAV.reset();G.hs=null;G.hsT=4;BT=boatSprite(S.boat,mix(E.w[0],E.w[1],.25));MANT={};spawnAll();camY=baseCam();
+ document.body.style.setProperty('--cx',vw/2+'px');document.body.style.setProperty('--cw',Math.min(420,vw-48)+'px');document.body.classList.toggle('fp',fpOn());cv.style.left=RC.x+'px';cv.style.top=RC.y+'px';if(FP.ok)FP.size();SC=Math.max(1.2,Math.round(Math.min(w/215,h/205)*2)/2*(fpOn()?1:[1.3,1,.78][S.fov]));W=(fpOn()?Math.floor:Math.ceil)(w/SC);H=(fpOn()?Math.floor:Math.ceil)(h/SC);cv.width=W;cv.height=H;cv.style.width=W*SC+'px';cv.style.height=H*SC+'px';over=mk(W,H);og=over.getContext('2d');g.imageSmoothingEnabled=false;buildEnv(so);}
+function buildEnv(so){E=ENVS[S.env];regiao();CLIMA.gira(MARGEM.on?MARGEM.GIRO:0);far=farScene(E,W,76);bed=waterScene(E,W,E.dp,EXT);WATER.scene(far);if(!so||!fpOn()){if(MARGEM.on)NAV.reset();FP.env();NAV.reset()}/* girar a tela não refaz o mar: refazer apagava a onda, a noite e o que estivesse acontecendo nela */G.hs=null;G.hsT=4;BT=boatSprite(S.boat,mix(E.w[0],E.w[1],.25));MANT={};spawnAll();camY=baseCam();
  weeds=[];const R=rng(E.dp+W);for(let i=0;i<W/(E.id=='abismo'?26:11);i++)weeds.push({x:R()*W,h:(8+R()*26)*(E.id=='mar'?.7:1),c:E.weed[R()*2|0],p:R()*6,k:E.id=='abismo'?1:0});
  shoal=[0,1,2].map(i=>({x:rnd(W),y:E.dp*(.18+i*.2)+rnd(20),v:(i%2?-1:1)*rnd(5,9),n:7+i*3}))}
 let weeds=[],shoal=[],fish=[],objs=[],parts=[];
@@ -377,7 +378,7 @@ FP.lost=()=>{if(S.view){const d=NAMAO.larga(1);if(G.st=='mao')G.st='idle';if(S.p
 cv.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();down()});addEventListener('pointercancel',up);addEventListener('blur',()=>{up();for(const k in keys)delete keys[k]});cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key=='Escape'){close_();return}if(e.code!='Space')return;if(G.modal){if(G.modal!='card')return;if(e.repeat)e.preventDefault();return}if(NAMAO.on){if(e.repeat||NAMAO.fase!='mao')e.preventDefault();return}if(G.st=='menu')return;e.preventDefault();if(!e.repeat)down()});addEventListener('keyup',e=>{if(e.code=='Space'&&!G.modal&&!NAMAO.on){e.preventDefault();up()}});
 $('#play').onclick=()=>{SND.on();SND.click();$('#start').hidden=true;$('#hud').hidden=false;$('#dock').hidden=false;$('#side').hidden=false;if(!S.saida||Date.now()-S.saida.d>144e5)S.saida=RITMO.nova(S.env,S.spot,S.coins);reset();hud();dock();const t=tankGot();if(t>5)toast('Seu aquário rendeu '+fmt(t)+' moedas. Colete lá!','hot');document.activeElement&&document.activeElement.blur()};
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G.st!='menu'&&G.st!='idle'&&!PESCA.ativa&&!NAMAO.on)reset();resize();if(G.modal&&G.modal!='card')render()},120)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G.st!='menu'&&G.st!='idle'&&!PESCA.ativa&&!NAMAO.on)reset();resize(1);if(G.modal&&G.modal!='card')render()},120)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){up();save();SND.canta(0,true)}});
 fillMiss();WATER.init();FP.init(fv);if(CALM&&S.catches==0){S.sway=.18;S.clarao=.12}resize();updSky(0);
 let last=performance.now(),lastR=last,acc=0;// abaixo de 10 quadros por segundo o jogo anda mais devagar que o relógio; acima disso, o tempo é o de verdade
