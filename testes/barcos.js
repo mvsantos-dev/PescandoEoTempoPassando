@@ -57,7 +57,7 @@ const posicoes=(f,n)=>{const t=le(f).replace(/^\s*\/\/.*$/gm,'');let v=daTabela(
 {const o=FB(6),abre=L=>ENVS.map((e,i)=>e.boat<=ECON.barcoMax({boat:L[L.length-1],boats:L})?i:-1).filter(i=>i>=0),tri=b=>boatMesh(b).length/36;
  ok('oceânica: abre os mesmos lugares da traineira',igual(abre([0,6]),abre([0,3]))&&igual(ENVS.map((_,i)=>!!ECON.pode({boat:6,boats:[0,6],lv:99,fama:1e9},i)),ENVS.map((_,i)=>!!ECON.pode({boat:3,boats:[0,3],lv:99,fama:1e9},i))),abre([0,6]).length+' de '+ENVS.length+' lugares');
  ok('oceânica: fora do caminho principal, na loja entre a traineira e o navio, no preço também',!TRONCO.includes(6)&&ORDEM_B.indexOf(6)==ORDEM_B.indexOf(3)+1&&ORDEM_B.indexOf(4)==ORDEM_B.indexOf(6)+1&&BOATS[6].cost>BOATS[3].cost&&BOATS[6].cost<BOATS[4].cost,BOATS[3].cost+', '+BOATS[6].cost+' e '+BOATS[4].cost+' moedas');
- ok('oceânica: ainda fora da loja, até o dinheiro ser acertado',BOATS[6].off===1);
+ ok('oceânica: à venda, e vende menos caro que a traineira, que tem porão',VENDE(BOATS[6])&&BOATS[6].b<BOATS[3].b);
  ok('oceânica: sete linhas de corrico, viveiro de 12, sonar até o nível 6 e cinco conjuntos',o.linhas==7&&o.viveiro==12&&o.sonda==6&&o.prontos==5);
  ok('oceânica: pesca-se olhando para a popa, com pouco barco entre a pessoa e a água',Math.abs(o.vira-Math.PI)<1e-3&&B3[6].eye[2]-B3[6].za<1.3&&B3[6].eye[0]==0,(B3[6].eye[2]-B3[6].za).toFixed(2)+' m até o espelho da popa');
  ok('oceânica: menos triângulos que a traineira',tri(6)<tri(3),tri(6)+' contra '+tri(3));

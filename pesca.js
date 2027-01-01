@@ -232,7 +232,7 @@ const PESCA=(()=>{
   else if(s.k=='anel'){SIN.anel(x,z,.5+.9*s.f,1.8,.7)}
   else if(s.k=='sombra'){const g=rnd(6.3),v=rnd(.3,.7);SIN.poe(SIN.SOMBRA,x,z,{r:.4+.7*s.f,along:.5,giro:Math.PI/2-g,vx:Math.sin(g)*v,vz:Math.cos(g)*v,d:rnd(2.4,4),a:.8})}
   else if(s.k=='cospe'){I.mordeu=1;SIN.bolhas(X,Z,.4,1);SIN.anel(X,Z,.7,1.4,.7);SND.agua(.2);sente('n')}
-  else if(s.k=='foge'){if(G.t-zoada<20&&!E.boat){zoada=-99;ECON.sinal('bulha')}const a=rnd(6.3);SIN.redemoinho(x,z,.3+.3*s.f,.9);SIN.poe(SIN.SOMBRA,x,z,{r:.6,along:.5,giro:Math.PI/2-a,vx:Math.sin(a)*2.6,vz:Math.cos(a)*2.6,d:1.4,a:.8});SND.agua(.35)}
+  else if(s.k=='foge'){if(G.t-zoada<20&&ECON.pode(S,S.env,0)){zoada=-99;ECON.sinal('bulha')}const a=rnd(6.3);SIN.redemoinho(x,z,.3+.3*s.f,.9);SIN.poe(SIN.SOMBRA,x,z,{r:.6,along:.5,giro:Math.PI/2-a,vx:Math.sin(a)*2.6,vz:Math.cos(a)*2.6,d:1.4,a:.8});SND.agua(.35)}
   // >>> espera: sinal novo da mordida: else if(s.k=='focinho'){...}. x, z: onde está o peixe; X, Z: onde está a isca, no mundo
   // focinhada: a boia afunda até a metade e volta e a ponta da vara dá um cabeceio só (a força vem em r.puxa), com um anel miúdo e um toque surdo, sem o estalo da batida. Em água limpa se vê quem foi, recuando sem pressa; quem já vinha atrás da isca (I.sg) continua desenhado lá
   else if(s.k=='focinho'){const h=s.a+G.az,v=FP.dentro([x-OFF.x,-I.dp,z-OFF.z]);SIN.anel(X,Z,.22+.14*s.f,1,.42);SND.tijolo.N(168,.1,'sine',.016+.016*s.f,102,0,.014);sente('F');

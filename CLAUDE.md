@@ -360,7 +360,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Ela não gosta de vento: seca até 5 m/s; com 8 m/s enche em cerca de 1 minuto e meio à deriva e, com a âncora na água, fica com mais de metade da água em 3 minutos. É de propósito. Quem confere é `testes/barco.js`, e `testes/baia.js` confere que ela nasce na água em todo lugar do bote.
 
 ## Lancha oceânica (barco 6)
-- Está com `off:1`: fora da loja e da tempestade livre até o dinheiro ser acertado. `?tudo` a mostra. Sem varas laterais, sem cadeira na briga e sem ninguém no leme por enquanto: as bases ficam em `[±1.9,3.4,-1.2]`, e `AJ[6]` é `null`.
+- À venda por 11.000, entre a traineira e o navio. Vende 14% mais caro (a traineira, 18%), e é isso que deixa as duas rendendo parecido no corrico: mudou `b`, `vel` ou `lkm` (`dados.js`), rode `node testes/economia.js --jeitos`. Sem varas laterais, sem cadeira na briga e sem ninguém no leme por enquanto: as bases ficam em `[±1.9,3.4,-1.2]`, e `AJ[6]` é `null`.
 - Pesca-se olhando para a popa (`vira`, na ficha, é meia volta). Conta que soma metros à frente de quem pesca precisa virar: `adiante` e o passo atrás do peixe grande (`namao.js`), a telinha do sonar, a marca da proa em `misterio.js`, o que boia (`FLOATS`) e o covo já viram.
 - Casco: `sq` em `B3` é o degrau da borda, baixa atrás e alta na frente; `shf` é quem sabe. Abaixo da linha d'água ele é reto, porque o mar se corta num prisma. `hbf` e `shf` ficam numa expressão só, sem ponto e vírgula no meio: `testes/colosso.js` as lê do texto. `oceanicaMesh` (`oceano.js`) fica abaixo dos triângulos da traineira: `testes/barcos.js` confere.
 - Postos com campo a mais (`POSTOS[6]`, `bordo.js`): `y` altura, `senta`, `olha`, `porta`, `sai`, `de` (só se sobe dali), `timao`, `vao` e `ate`. Comando e torre são abertos: `CABINE[6]` é `null`, então `BORDO.dentro` não quer dizer atrás de um vidro. Quem precisa do vidro pergunta também por `CABINE[S.boat]` (`noVidro`, em `colosso.js`).
@@ -371,7 +371,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Ação de acontecimento feita a bordo (buzina, rádio, câmera) aparece em `BORDO.ali`, do lado de quem está no posto; nos outros barcos ele é `null` e fica na proa, como sempre. O covo sobe dentro de `BORDO.ate`.
 
 ## Peças novas e canteiros (pesca nova, parte 2)
-- Plano: `docs/pesca-parte-2/plano.md`. Prontos: peixe que trava, focinhada, varas e linhas, seis sonares, canoa, corrico e a lancha oceânica (ainda com `off:1`).
+- Plano: `docs/pesca-parte-2/plano.md`. Prontos: peixe que trava, focinhada, varas e linhas, seis sonares, canoa, corrico, jig, isca viva, a lancha oceânica e o dinheiro. Faltam as varas laterais (`asas`).
 - Peça nova nasce com `off:1`: existe, mas está fora da loja. `VENDE(x)` diz se aparece, e `?tudo` no endereço mostra todas, para testar. `so:1` é o que nunca se compra.
 - Número de vara, linha e líder só se lê por `TRALHA.jeito()`. O objeto é reaproveitado: guarde os números.
 - `S.rod` e `S.line` são a maior peça comprada (a força). O que está na mão é o conjunto (`S.conj`), e só `TRALHA.jeito()` diz os números dele. `TRALHA.cor()` dá a cor da vara e da linha.
@@ -379,7 +379,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - `PESCA.entra({sp,kg,pos})` começa a briga sem isca na água, e recusa com janela aberta, no leme ou na cabine; `TRALHA.suporte()` é a vara do suporte, com a força inteira da pessoa; `PESCA.naAgua()` diz onde a isca está e o que o sonar veria dela; `LEME.larga()` deixa o barco andando sem ninguém no leme, por `LEME.L.auto`, até `LEME.L.deriva` voltar a 0.
 - Peixe que trava (`trava` em `JEITO`, `perfis.js`; conta em `Briga.trava`): peso morto e colado, de 700 g para cima, param e pesam sem ritmo; puxar nessa hora abre o furo. Nas oito primeiras vezes (`S.trv`) o furo abre menos, com os mesmos avisos.
 - Focinhada (`MORDIDA.FOCINHO`): o peixe que veio cheira a isca antes de decidir. Não é mordida, `G.st` continua `sink`, e puxar nessa hora espanta. `sem` lista as iscas que não se cheira.
-- Corrico: reto rende no máximo 70% de quem guia, com onda e tudo, e nenhum lendário vem dali. O botão diz "Recolher linhas" com ou sem peixe. Cena grande, viagem, loja, raso e troca de barco recolhem; a âncora só desce com as linhas dentro. Quanto cada lugar rende está em `ONDE` e o geral em `CORRICO.conta.P0`.
+- Corrico: reto rende no máximo 70% de quem guia, com onda e tudo, e nenhum lendário vem dali. O botão diz "Recolher linhas" com ou sem peixe. Cena grande, viagem, loja, raso e troca de barco recolhem; a âncora só desce com as linhas dentro. Quanto cada lugar rende está em `ONDE` e o geral em `CORRICO.conta.P0`. Com o peixe na água igual, quem vale muito mais que o médio dali ataca menos (`pouco`).
 - Testes: `node testes/corrico.js` (50 s, ou `1/3`, `2/3`, `3/3`; `--tabela` em 1 s) e `node testes/loja.js` (15 s: varas, linhas, suportes de cada barco e peixe arisco). Rode o primeiro sempre que mudar `corrico.js` ou `leme.js` e o segundo sempre que mudar `tralha.js`, `PORTA` ou a ficha.
 - Canteiro é um par de linhas `// >>> nome` e `// <<< nome`: cada pacote do plano só escreve dentro do seu, e a linha comum entre dois deles fica como está. Na junção as marcas saem.
 
