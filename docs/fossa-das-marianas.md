@@ -189,7 +189,7 @@ Uma hora e meia em dois minutos e meio. O vazio ainda precisa parecer vazio: cad
 | 4 s | até 6.420 m | nada | 5 s, direto até 8.173 m |
 | 8 s | **6.420 m** | **polvo-dumbo**, ou o **pepino que nada** aos 5.610 m | sai |
 | 5 s | até 8.173 m | nada | |
-| 15 s | **8.173 m** | os motores seguram o barco sozinhos. Um **peixe-caracol** chega ao vidro, de lado, fica, vira a cara e vai. Os motores desligam, o número passa de 8.178, que é o do **bilhete** no painel, e ele fica para cima. Aos 13 s, um **estalinho fino**: o casco range. É o último peixe. Dali para baixo não há mais nenhum | 14 s |
+| 15 s | **8.173 m** | os motores seguram o barco sozinhos, e a foto do bilhete acende no painel. Um **peixe-caracol** chega ao vidro, de lado, fica, vira a cara e vai. Os motores desligam, o número passa de 8.178, que é o do **bilhete** no painel, e ele fica para cima. Aos 13 s, um **estalinho fino**: o casco range. É o último peixe. Dali para baixo não há mais nenhum | 14 s |
 | 5 s | até 8.932 m | nada | 3 s |
 | 14 s | **8.932 m** | a pergunta. 11,6 s até a resposta 15. No meio da espera, **outro estalinho fino**. Mais nada | 14 s |
 | 3 s | até 9.399 m | nada | 2 s |
@@ -439,7 +439,7 @@ Da segunda em diante entra primeiro quem a pessoa ainda não viu (`s.b`). Com "B
 |---|---|---|---|---|
 | `xixarro`, *Decapterus macarellus* | 0 a 400 m, cardume ligeiro [lido][fb-xixarro]; no Havaí, em volta do que boia [lido][opelu]. Não achei fonte das Marianas | 30 cm; costas azul-esverdeadas, prata embaixo | cruza o vidro duas vezes | quantos são, e o caminho |
 | `machado`, Sternoptychidae | 482 m nas Marianas [lido][moyer-tab] | 5 cm, prateado e chato | vira e some | o susto com o barco |
-| `clarao`, *Taningia danae* | 240 a 940 m, no Japão [lido][taningia] | 1,7 m; vermelha, abas enormes, sem os dois braços compridos | abas perto de 1 por segundo, até 2,5 m/s; clarões de 1,2 a 1,6 s na ponta de dois braços; rondou a lâmpada dos pesquisadores [lido][taningia] | a distância de cada clarão |
+| `clarao`, *Taningia danae* | 240 a 940 m, no Japão [lido][taningia] | 1,7 m; vermelha, abas enormes, sem os dois braços compridos | abas perto de 1 por segundo, até 2,5 m/s; clarões de 1,2 a 1,6 s na ponta de dois braços, azul-esverdeados; rondou a lâmpada dos pesquisadores [lido][taningia] | a distância de cada clarão |
 | `tubarao`, *Somniosus pacificus* | até 2.205 m; visto a 609 m no Japão [lido][dorminhoco] | 4,3 m; pardo, olho pequeno com um copépode pendurado | 0,21 a 0,25 m/s [lido][dorminhoco]; rabo perto de 0,15 vez por segundo, como o do parente da Groenlândia | estar nas Marianas: ninguém o viu ali |
 | `vibora`, *Chauliodus sloani* | 400 a 2.800 m [lido][vibora]; no Havaí a 701 m [lido][vibora-noaa] | 32 cm; metal escuro, dentes que passam dos olhos, raio das costas em arco, luzinhas na barriga | espera parada e dá o bote [lido][vibora] | o bote que se vê é fuga do barco |
 | `fantasma`, *Stygiomedusa gigantea* | da tona a 6.700 m, no mundo todo; menos no Ártico; 9 vistas em milhares de mergulhos de um grupo só [lido][fantasma] | sino de mais de 1 m, quatro braços de mais de 10, cor de vinho; um peixe mora entre eles [lido][fantasma] | pulsa devagar; os braços vão atrás | quanto os braços se abrem |
