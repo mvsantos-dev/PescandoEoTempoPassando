@@ -179,7 +179,7 @@ function desenha(){const V=FOSSA.V,{W,H,r,e:am,fora}=folha(),x=$('#fv').getConte
  // ---------- Tela de entrada ----------
  // Janela comum: Esc, Fechar, tocar fora e o Menu do celular já funcionam nela. Fechou sem descer, a imagem começada é jogada fora; na sessão à parte, a pessoa volta ao jogo dela
  let daqui=0,olho=0,banner=null;
- FOSSA.painel=(o={})=>{if(!FP.ok||FOSSA.on)return;daqui=o.prova||G.prova?1:0;if(G.modal&&G.modal!='mergulho')close_();open_('mergulho');if(G.modal=='mergulho'&&!olho){olho=1;requestAnimationFrame(espera)}};
+ FOSSA.painel=(o={})=>{if(!FP.ok||FOSSA.on||G.st!='idle')return;/* com linha na água o botão não faria nada */daqui=o.prova||G.prova?1:0;if(G.modal&&G.modal!='mergulho')close_();open_('mergulho');if(G.modal=='mergulho'&&!olho){olho=1;requestAnimationFrame(espera)}};
  // o jogo continua desenhando atrás da janela e lembra qual programa deixou ligado na placa: é preciso devolver o mesmo
  function larga(){if(!FOSSA.V||!FP.ok)return;const g=FP.ctx.gl,p=g.getParameter(g.CURRENT_PROGRAM);joga(0);g.useProgram(p)}
  function espera(){if(FOSSA.on){olho=0;return}if(G.modal!='mergulho'){olho=0;larga();if(daSaida()){veu(()=>!!BOLETIM.P);BOLETIM.volta()}return}if(FOSSA.V&&FP.ok&&!FOSSA.quebrou&&FOSSA.V.pronto<1)try{FOSSA.V.fatia(2)}catch(e){quebrou(e);larga();render()}requestAnimationFrame(espera)}

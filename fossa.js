@@ -143,7 +143,7 @@ const FOSSA=(()=>{
    const c=op.fase in VAGA[v]&&op.fase?op.fase:l[r*l.length|0]||'';if(c){E[i].cena=c;E[i].z=E[i-1].z=VAGA[v][c];d.vida.push(c)}else{E[i+1].seg+=3;E.splice(i-1,2)}}
   {const i=E.findIndex(o=>o.cena=='sifonoforo');if(i>0&&d.encontro=='sifonoforo'){E[i+1].seg+=3;E.splice(i-1,2)}
    // a água-viva de coroa só foi vista ali perto de 1.000 m: o encontro desce para lá
-   if(d.encontro=='atolla'){const P=d.L.penumbra,j=P.findIndex(o=>o.cena=='encontro');P.splice(j,1);P[j].seg+=6;if(i>0){E[i]={cena:'encontro',z:990,seg:11};E[i-1].z=990}else E.splice(0,0,{cena:'corre',z:990,seg:5},{cena:'encontro',z:990,seg:11})}}
+   if(d.encontro=='atolla'){const P=d.L.penumbra,j=P.findIndex(o=>o.cena=='encontro');P.splice(j,1);P[j].seg+=6;if(i>0){E[i]={cena:'encontro',z:990,seg:9};E[i-1].z=990}else E.splice(0,0,{cena:'corre',z:990,seg:5},{cena:'encontro',z:990,seg:9})}}
   if(d.falha=='voz'){const o=E.find(o=>o.cena=='pergunta2');o.cena='corre';o.z=9200;o.seg=5}
   d.N=NAVIO[d.segunda?'segunda':modo=='curto'?'curto':'inteiro'];if(d.segunda&&op.salvo)d.N={...d.N,f:d.N.f.map(([k,t])=>[k==34?42:k,t])};
   if(op.z!==undefined&&num(+op.z))naFundura(d,+op.z);else if(op.fase)comeca(d,op.fase);else{ev(d,'fase:navio')}
@@ -166,7 +166,7 @@ const FOSSA=(()=>{
  // ---------- Passagem de fase e de trecho ----------
  function vai(d,f){d.f=f;d.i=onde(f);d.t=0;d.ta=-1e-9;d.k=0;d.j=0;d.tr=0;d.tra=-1e-9;d.cena='';d.sem=0;d.parado=0;d.aux=0;d.alvo=null;d.fm=0;ev(d,'fase:'+f);if(d.L[f])abre(d,d.L[f]);if(F[f].ini)F[f].ini(d)}
  function prox(d){vai(d,FASES.inteiro[d.i+1].id)}
- function abre(d,l){const o=l[d.j];if(!o)return;d.cena=o.cena;d.tr=0;d.tra=-1e-9;d.k=0;d.z1=d.z;if(o.cena=='encontro'){ev(d,'encontro:'+d.encontro);viu(d,d.encontro)}else if(o.cena=='pergunta'&&d.encontro!='atolla')ev(d,'encontro:atolla');else if(o.cena=='sifonoforo'){ev(d,'encontro:sifonoforo');viu(d,'sifonoforo')}else if(o.cena=='camada')viu(d,'camada');else if(o.cena=='peixe'||d.vida.includes(o.cena))ev(d,'encontro:'+(o.cena=='peixe'?'caracol':o.cena))}
+ function abre(d,l){const o=l[d.j];if(!o)return;d.cena=o.cena;d.tr=0;d.tra=-1e-9;d.k=0;d.z1=d.z;if(o.cena=='encontro'){ev(d,'encontro:'+d.encontro);viu(d,d.encontro)}else if(o.cena=='pergunta'&&d.encontro!='atolla'&&!d.segunda)ev(d,'encontro:atolla');else if(o.cena=='sifonoforo'){ev(d,'encontro:sifonoforo');viu(d,'sifonoforo')}else if(o.cena=='camada')viu(d,'camada');else if(o.cena=='peixe'||d.vida.includes(o.cena))ev(d,'encontro:'+(o.cena=='peixe'?'caracol':o.cena))}
  // o relógio corre até z, chegando lá em seg segundos de tela: sai devagar, corre e freia. Com som viajando ele espera. Devolve verdadeiro ao chegar
  function corre(d,dt,z,seg,sente=1){const r=(z-d.z)*sente;if(r<=.4)return true;const s=cl(d.tr/seg,0,.985),w=6*s/(seg*(1-s)*(1+2*s));if(d.tr>seg*.985)d.quer=Math.max(1,r/(.25*Math.max(.3,Math.abs(d.v))));else d.quer=Math.max(1,r*w/Math.max(.3,Math.abs(d.v)));d.quer=Math.min(d.quer,900);return false}
  // anda pelos trechos da fase. Devolve verdadeiro quando acabam
@@ -190,7 +190,7 @@ const FOSSA=(()=>{
   gotas(d,dt,o){for(const t of[1.2,2.9,4.6])if(passaT(d,t)){ev(d,'gota');d.pingo=Math.min(1,d.pingo+.35)}
    if(d.k==0&&d.tr>1.4&&d.tocou){d.k=1;resp(d,14);d.tocou=0}else if(d.k==1&&(d.dito[14]||d.falha=='voz')&&d.tocou){d.k=2;d.limpo=1;ev(d,'limpou');d.tocou=0}},
   // enquanto a Nair espera, uma água-viva de coroa passa no vidro, se ainda não foi ela o encontro
-  pergunta(d,dt,o){if(passaT(d,5)&&d.z<5000)viu(d,'atolla');if(!d.segunda&&d.encontro!='atolla')estica(d,o);return pergunta(d,o,41)},pergunta2(d,dt,o){if(passaT(d,6))ev(d,'casco');return pergunta(d,o,15)},
+  pergunta(d,dt,o){if(!d.segunda&&d.encontro!='atolla'){if(passaT(d,5))viu(d,'atolla');estica(d,o)}return pergunta(d,o,41)},pergunta2(d,dt,o){if(passaT(d,6))ev(d,'casco');return pergunta(d,o,15)},
   // o meio do caminho: chama (ou o barco chama sozinho), os dois respondem juntos, e ele avisa o navio sem apertar nada
   meio(d,dt,o){if(d.k==0){if(d.chamou)d.k=1;else if(d.tr>6&&!d.som.length){chama(d);d.k=1}}
    else if(d.k==1){if(!d.som.some(s=>s.q!='fala')){d.k=2;ev(d,'avisa');resp(d,16)}}
