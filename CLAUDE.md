@@ -477,6 +477,6 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Voltar à primeira versão publicada também não pode quebrar: barco que ela não conhece tem `antes` na ficha (o parecido), e é esse que vai para o disco (`disco` em `jogo.js`), com o verdadeiro em `bn`. `fix()` devolve. Barco novo: preencha `antes`.
 - Duas abas: a última a gravar vale e a outra para, com "Continuar aqui" (`G.outra`). Navegador que não grava: `G.semSave`, e os textos de Ajustes e do fim contam.
 - O que se muda em Ajustes numa sessão à parte fica: a lista é `AJUSTES` (`boletim.js`). Ajuste novo entra nela.
-- Falha de imagem nunca para o jogo: `frame` pede o próximo quadro antes de tudo, e placa que cai ou 40 quadros seguidos com erro levam à vista de lado (`FP.lost`, `G.semPlaca`) sem mudar a escolha guardada.
+- Falha de imagem nunca para o jogo: `frame` pede o próximo quadro antes de tudo, e placa que cai ou 40 quadros seguidos com erro levam à vista de lado (`FP.lost`, `G.semPlaca`) sem mudar a escolha guardada. Sem imagem `FP.passo` não roda mais: o que só ele solta (leme, corrico, cabine) `FP.lost` larga antes, senão a linha não sai na vista de lado.
 - Nome de lugar no meio de frase passa por `noLugar(nome)` ("no Recife", "na Baía"), e força mostrada à pessoa por `puxaT(newtons)`, em quilos.
 - Arte e nomes são originais. Não copiar material de outros jogos.
