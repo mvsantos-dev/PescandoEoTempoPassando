@@ -21,7 +21,7 @@ const CEL=(()=>{
  const VEZ=1500;                                          // ms de prioridade para mouse, teclado ou toque
  const lerp=(dt,v)=>1-Math.exp(-dt*v);
  let lig=null,est={st:'desligado',codigo:''},ax=0,ay=0,aw=0,av=0,veio=0,x=0,y=0,va=0,w=0,fx=1,fy=1,ant=0,zs=0,du=0,dv=0,dy=0,brigou=false,remou=false,mao=false,nx=0,ny=0;
- let ult=-1,novo=true,c0=0,p0=0,r0=0,a0=0,h0=0,o0=0,k0=0,u0=0,v0=0,dn0=0,lento=false,dito='',disse=0,seg=false,local=0,preso=false,mx=-1,my=-1;
+ let ult=-1,novo=true,c0=0,p0=0,r0=0,a0=0,h0=0,o0=0,k0=0,u0=0,v0=0,dn0=0,lento=false,dito='',disse=0,seg=false,fundo=false,local=0,preso=false,mx=-1,my=-1;
 
  // ---------- Quem está no comando ----------
  const usou=()=>{local=performance.now()+VEZ};
@@ -61,10 +61,13 @@ const CEL=(()=>{
  function fisga(j){if(PESCA.on){if(!preso)PESCA.fisga(clamp(+j||1,.3,1.8),.15);return}if(preso||G.modal||G.st!='nibble'&&G.st!='bite')return;down();if(!seg)up()}
  // Olhar à frente: a vista volta para a proa
  function proa(){if(PESCA.ativa){x=ax=0;return}LK.base=Math.round(LK.base/6.28319)*6.28319;LK.ty=0;x=ax=0;dy=0}
- function dados(m){if(!(m.n>ult))return;ult=m.n;if('x'in m){ax=clamp(+m.x||0,-60,60);ay=clamp(+m.y||0,-60,60);aw=clamp(+m.w||0,-60,120);av=clamp(+m.W||0,-900,900);veio=performance.now();G.arma=m.g?1:0;G.forca=clamp((+m.q||0)/100,.12,1);
+ function dados(m){if(!(m.n>ult))return;ult=m.n;
+  // lá embaixo, na fossa, quem lê o celular é fossa-tela.js. Na volta contam só os toques novos, e o dedo que ficou no botão não arremessa
+  if(FOSSA.on){if(seg)solta();novo=fundo=true;FOSSA.cel(m,performance.now()>local);return}
+  if('x'in m){ax=clamp(+m.x||0,-60,60);ay=clamp(+m.y||0,-60,60);aw=clamp(+m.w||0,-60,120);av=clamp(+m.W||0,-900,900);veio=performance.now();G.arma=m.g?1:0;G.forca=clamp((+m.q||0)/100,.12,1);
    // o celular refez o centro: a vista fica onde está e passa a contar dali
    if(!novo&&m.z!=zs){if(G.st!='fight'&&!PESCA.ativa&&!NAMAO.on){if(performance.now()>local&&!NAV.remo)LK.base+=mira(x);LK.ty=0}x=ax}zs=m.z}
-  if(novo){novo=false;c0=m.c;p0=m.p;r0=m.r;a0=m.a;h0=m.h;o0=m.o;k0=m.k;u0=+m.u||0;v0=+m.v||0;dn0=+m.dn||0}
+  if(novo){novo=false;c0=m.c;p0=m.p;r0=m.r;a0=m.a;h0=m.h;o0=m.o;k0=m.k;u0=+m.u||0;v0=+m.v||0;dn0=+m.dn||0;if(fundo){fundo=false;seg=!!m.s}}
   if(PESCA.on){if(m.dn>dn0){dn0=m.dn;PESCA.freio(clamp(+m.d||0,0,100)/100,false)}if(m.h==h0)PESCA.forte(clamp(+m.j||0,0,1.8))}
   if('u'in m){const u=+m.u-u0||0,v=+m.v-v0||0;u0=+m.u||0;v0=+m.v||0;if(u||v){if(G.modal||menu||NAMAO.on)desliza(u,v);else{du+=u*DEDO_X;dv-=v*DEDO_Y}}}
   if(m.o>o0){o0=m.o;proa()}if(m.k>k0){k0=m.k;abreMenu()}
@@ -76,6 +79,7 @@ const CEL=(()=>{
  function quadro(t){requestAnimationFrame(quadro);const dt=clamp((t-ant)/1000,0,.1);ant=t;
   const livre=performance.now()>local,on=est.st=='ligado'&&livre,rema=NAV.remo,nova=PESCA.ativa,naMao=NAMAO.on,covo=COLETA.maos,briga=G.st=='fight'||nova||naMao||covo;// puxando o covo, os olhos seguem a corda e não a mão
   conta(t);G.cel=on;G.folga=on?Math.min(.35,(est.atraso||0)/1000):0;if(!on)G.arma=0;
+  if(FOSSA.on){marca(null);menu=false;G.vx=G.vy=G.giro=G.freia=0;return}
   if(menu&&(!on||G.modal||!['idle','sink','corrico'].includes(G.st)))menu=false;if(on&&(G.modal||menu||naMao))marca(atual());else if(sel)marca(null);
   // rede lenta chega aos trancos: suaviza mais
   const m=lento?11:22;w+=((on?1:0)-w)*lerp(dt,7);x+=(ax-x)*lerp(dt,m);y+=(ay-y)*lerp(dt,m);
@@ -113,6 +117,8 @@ const CEL=(()=>{
 
  // ---------- O que o celular precisa saber ----------
  function conta(t){if(est.st!='ligado')return;const a=est.atraso||0;lento=a>(lento?60:90);
+  // na fossa: e 'fossa', B o nome do botão grande, D 'segure' ou 'toque', A a alavanca armada, U se dá para subir, p o nome do Pegar, i e l como sempre
+  if(FOSSA.on){for(const k of FOSSA.pega()){ev++;letra=k}const o={...FOSSA.diz(),l:lento?1:0};if(ev)o.i=ev+letra;const s=JSON.stringify(o);if(s==dito&&t-disse<600||t-disse<30)return;dito=s;disse=t;lig.envia(o);return}
   const F=G.st=='fight'&&G.F,o={e:G.modal=='card'?'card':G.modal||menu?'tela':G.st=='corrico'?'idle':G.st,r:NAV.guia?NAV.remo?1:0:-1,g:!FB().remo?1:0,l:lento?1:0},p=pegar();sente();if(p)o.p=p;if(ev)o.i=ev+letra;const N=PESCA.on,B=PESCA.B,m=PESCA.r;if(N){o.m=1;o.d=Math.round(PESCA.fr*100);o.dz=PESCA.dz;if(S.nivel==2)o.b=0;if(B)o.z=B.T>B.lim*.86?'r':B.cor}else if(F){o.k=F.cmd||'';o.q=F.mode=='pull'||F.warn||F.jump?1:0}
   const s=JSON.stringify(o),mudou=s!=dito;if(!mudou&&t-disse<(F||N&&m?100:600)||t-disse<30)return;if(N){if(B){o.T=Math.round(clamp(B.T/B.lim,0,1)*100)/100;o.s=Math.round(Math.min(6,B.sai)*10)/10}else if(m&&(G.st=='nibble'||G.st=='bite'))o.w=Math.round(clamp((m.peso||m.puxa/9)*TRALHA.jeito().sente,0,1)*100)/100}else if(F){o.T=Math.round(F.T*100)/100;o.v=Math.round(F.stam*100)/100}
   // >>> iscas: a isca viva nervosa e o peso do jig: o.w de 0 a 1 com G.st em sink. m é PESCA.r, o resultado da mordida; o celular já lê w em sink
@@ -121,7 +127,7 @@ const CEL=(()=>{
 
  // ---------- Conexão ----------
  function mudou(e){const antes=est.st;est=e;document.body.classList.toggle('cel',e.st=='ligado');try{sessionStorage.setItem(GUARDA,e.codigo)}catch(_){}
-  if(e.st=='ligado'&&antes!='ligado'){ult=-1;novo=true;toast('Celular conectado!','hot');if(G.modal=='celular')close_()}
+  if(e.st=='ligado'&&antes!='ligado'){ult=-1;novo=true;FOSSA.cel(null);toast('Celular conectado!','hot');if(G.modal=='celular')close_()}
   if(e.st!='ligado'&&antes=='ligado'){if(seg)solta();toast('O celular perdeu o sinal. Reconectando…')}
   mostra()}
  function liga(cod){if(lig||Remoto.falta())return;lig=Remoto.tv({codigo:cod,estado:mudou,dados});requestAnimationFrame(quadro)}

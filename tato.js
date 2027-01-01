@@ -68,6 +68,18 @@ const TATO=(()=>{
  // >>> corrico: L, a linha de trás armou: a vara verga e a catraca corre
  FAZ.L=()=>{treme([90,30,18,26,18,24,18,22,18,22,18,22,18]);soco(210,70,.16,.95);for(let i=0;i<8;i++)estalo(2500,.55,.1+i*.04)};
  // <<< corrico
+ // >>> fossa: a o navio respondeu, K o Grilo respondeu, w estalo miúdo, C o ímã soltou, D pesinho ou botão, E o estalo, G tocou a lama, R raspando, B balanço, V o vão (cala tudo). Quem manda é FOSSA.pega (fossa-som.js)
+ FAZ.a=()=>{treme([34]);soco(200,120,.09,.7)};
+ FAZ.K=()=>{treme([10,46,10]);estalo(3100,.5);estalo(3400,.5,.06)};
+ FAZ.w=()=>{treme([8]);estalo(2200,.3)};
+ FAZ.C=()=>{treme([60,30,110]);soco(180,70,.1,1);soco(95,48,.2,.8,.05)};
+ FAZ.D=()=>{treme([14]);estalo(1900,.45)};
+ FAZ.E=()=>{treme([240,50,90]);soco(90,36,.8,1);sopro(170,60,.5,.6,.02,.8)};
+ FAZ.G=()=>{treme([50,40,24]);soco(90,52,.25,.6*som);sopro(380,140,.5,.35,.04,.8,.1)};
+ FAZ.R=()=>{treme([6,26,6,30,6]);sopro(420,300,.25,.2)};
+ FAZ.B=()=>{treme([24,90,16]);soco(74,58,.6,.35*som,0,'triangle',.25)};
+ FAZ.V=()=>{if(vibra)try{navigator.vibrate(0)}catch(e){}};
+ // <<< fossa
  const esvazia=ms=>{const t=performance.now();vazio=t+ms;volta=t+600};
  const toca=k=>{if(on&&FAZ[k]&&!(k=='q'&&performance.now()<vazio))FAZ[k]()};
  // o que dura: a catraca do molinete enquanto recolhe e a linha saindo quando o peixe puxa, mais nervosa com a linha tensa
