@@ -48,7 +48,7 @@ function dados(m){if(!m.e)return;const de=tv;tv=m;const i=m.i||'';if(i!==sentiu)
  $('#briga').hidden=!F||nova;if(F&&!nova){$('#tens b').style.left=m.T*100+'%';$('#folego i').style.width=m.v*100+'%'}
  const P=$('#pegar'),R=$('#remar'),N=$('#menu'),aberto=m.e=='tela'||m.e=='card';P.disabled=!m.p;P.textContent=m.p||'Pegar';R.hidden=m.r<0||pesca;R.disabled=m.e!='idle';R.textContent=m.r==1?'Pescar':m.g?'Navegar':'Remar';N.textContent=m.e=='tela'?'Fechar':'Menu';N.disabled=m.e=='card'||!aberto&&m.e!='idle'&&m.e!='sink';
  // >>> fossa: lá embaixo os quatro botões ficam no mesmo lugar e mudam de nome. Nada aqui precisa ser lido: um toque na mão confirma cada um
- const C=$('#centro');C.textContent=mar?'Vigia':'Olhar à frente';N.classList.toggle('go',mar&&!!m.A);if(mar){b.classList.toggle('alivia',!!m.A);P.disabled=R.disabled=R.hidden=false;R.textContent='Farol';N.textContent='Subir';N.disabled=!m.U}
+ const C=$('#centro');C.textContent=mar?'Vigia':'Olhar à frente';C.disabled=mar&&!!(m.h&4);N.classList.toggle('go',mar&&!!m.A);if(mar){b.classList.toggle('alivia',!!m.A);P.disabled=!!(m.h&1);R.hidden=false;R.disabled=!!(m.h&2);R.textContent='Farol';N.textContent='Subir';N.disabled=!m.U}
  // <<< fossa
 }
 const aviso=(t,mal)=>{const a=$('#aviso');a.hidden=!t;a.className='box'+(mal?' mal':'');a.textContent=t||''};
@@ -104,7 +104,7 @@ for(const t of['pointerup','pointercancel','lostpointercapture'])sg.addEventList
 $('#pegar').addEventListener('pointerdown',e=>{e.preventDefault();if(e.currentTarget.disabled)return;p++;envia()});
 $('#remar').addEventListener('pointerdown',e=>{e.preventDefault();if(e.currentTarget.disabled)return;r++;envia()});
 $('#menu').addEventListener('pointerdown',e=>{e.preventDefault();if(e.currentTarget.disabled)return;k++;envia()});
-$('#centro').addEventListener('pointerdown',e=>{e.preventDefault();if(tv.e=='fossa'){o++;envia();return}mao.zera(1);o++;envia(saida())});  // na fossa ele troca de vigia, e não pode entortar o olhar
+$('#centro').addEventListener('pointerdown',e=>{e.preventDefault();if(e.currentTarget.disabled)return;if(tv.e=='fossa'){o++;envia();return}mao.zera(1);o++;envia(saida())});  // na fossa ele troca de vigia, e não pode entortar o olhar
 const rotulo=()=>{const b=$('#tato');b.textContent=(TATO.vibra?'Vibrar: ':'Som: ')+(TATO.on?'sim':'não');b.setAttribute('aria-pressed',TATO.on)};
 $('#tato').addEventListener('click',()=>{TATO.troca();rotulo()});rotulo();
 addEventListener('pointerdown',()=>TATO.abre(),true);addEventListener('touchend',()=>TATO.abre(),true); // o iPhone às vezes suspende o som: qualquer toque acorda
