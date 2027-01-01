@@ -27,12 +27,12 @@ const PERFIL=(()=>{
   pedra:{f:1.05,T:.9,v:3.8,giro:2.4,boca:1.1,furo:.4,cabF:2,cabA:.12,cedo:1.4,gas:1,desc:[1,2.2],casa:.95,toca:6,ini:['toca'],planos:{toca:5,fundo:3,cabeca:1.6,corre:.8}},
   cabecada:{f:1,T:1,v:2.6,giro:2.4,boca:.8,furo:.32,bat:'soco',cabF:3.2,cabA:.3,desc:[1,2.4],casa:.92,ini:['fundo','cabeca'],planos:{cabeca:6,fundo:2.6,corre:1,lado:1}},
   circulo:{f:1.05,T:1.1,v:4.4,giro:2.6,boca:1.2,furo:.5,bat:'cauda',cabF:4.2,cabA:.09,desc:[.8,1.6],casa:.55,raio:4.2,para:.08,ini:['lado','roda'],planos:{roda:8,lado:1.2,fundo:.6}},
-  colado:{f:1.2,T:.85,v:2,giro:1.3,boca:1.15,furo:.42,cabF:1.4,cabA:.07,desc:[1,2],casa:1,cola:9,para:.35,ini:['gruda'],planos:{gruda:7,plana:2}},
+  colado:{trava:{on:[2,4],off:[2,4.5],k:.4},f:1.2,T:.85,v:2,giro:1.3,boca:1.15,furo:.42,cabF:1.4,cabA:.07,desc:[1,2],casa:1,cola:9,para:.35,ini:['gruda'],planos:{gruda:7,plana:2}},
   enrola:{f:1,T:1.1,v:2.4,giro:3.4,boca:1.3,furo:.44,bat:'volta',cabF:2,cabA:.24,gira:.17,desc:[1,2],casa:.9,para:.6,ini:['gira'],planos:{gira:6,vem:1.4,fundo:1.6}},
   serrador:{f:1.15,T:1,v:5,giro:2.4,boca:1.7,furo:.42,bat:'sacode',cabF:4.6,cabA:.24,dente:1,desc:[1,2.2],casa:.4,ini:['corre','cabeca'],planos:{cabeca:4.5,corre:3.5,lado:1.5,fundo:1,vem:.8}},
   cardume:{f:.75,T:.6,v:2.2,giro:5,boca:.55,furo:.45,bat:'treme',cabF:7.5,cabA:.06,desc:[.5,1.2],casa:.2,cardume:3.4,para:.6,ini:['pica'],planos:{pica:3,corre:2,lado:2}},
   beliscador:{f:1.05,T:.8,v:2.4,giro:5,boca:1.2,furo:.34,bat:'arranco',cabF:8,cabA:.09,desc:[.5,1.1],casa:.8,para:.16,ini:['pica','fundo'],planos:{pica:7,fundo:2}},
-  peso_morto:{f:1.4,T:1,v:1,giro:.9,boca:.95,furo:.55,cabF:.9,cabA:.04,afunda:.5,pano:1.8,desc:[1.5,3],casa:.95,para:.5,ini:['pesa'],planos:{pesa:7,fundo:1}},
+  peso_morto:{trava:{on:[2.2,4.5],off:[2.5,6],k:.8},f:1.4,T:1,v:1,giro:.9,boca:.95,furo:.55,cabF:.9,cabA:.04,afunda:.5,pano:1.8,desc:[1.5,3],casa:.95,para:.5,ini:['pesa'],planos:{pesa:7,fundo:1}},
   trem:{f:1.1,T:1.5,v:3.6,giro:1,boca:1.3,furo:.4,bat:'cauda',cabF:1.6,cabA:.13,desc:[.6,1],casa:.75,para:0,ini:['trem'],planos:{trem:8,fundo:.8}},
   jato:{f:.7,T:.9,v:3,giro:3,boca:.42,furo:1,cabF:1,cabA:.01,pulsa:1,solta:1,tinta:1,desc:[.7,1.4],casa:.45,para:.3,ini:['pulsa'],planos:{pulsa:8,vem:.6}}};
  // Como cada estilo morde. cena: em CENA (mordida.js). mov: de que movimento da isca gosta (rapido: não se assusta com isca veloz). forca: fisgada boa [mín, máx, rasga]
