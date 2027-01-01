@@ -141,7 +141,7 @@ const SONDA=(()=>{
   const b=el('button','',aberta?'Fechar a lista de sonares':n<6?'Ver os seis sonares':'Ver os outros sonares'),p=el('p');b.onclick=()=>{SND.click();aberta=aberta?0:1;render()};
   if(aberta)for(let i=1;i<7;i++)if(VENDE(SONARES[i])||i==n)linha(i);p.style.margin='2px 0 16px';p.append(b);$('#body').append(p);return true}
  // a carta por cima de um mapa: pinta cada casa medida com a cor da fundura. po(X,Z) leva do mundo para o canvas; l: lado da casa, em pontos
- const COR6=TERRA_.map(l=>l.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))),tom=(p,M,c)=>{const t=4*(1-Math.sqrt(lim(p/M,0,1))),i=Math.min(3,t|0),f=t-i;return COR6[c][i].map((v,n)=>Math.round(v+(COR6[c][i+1][n]-v)*f))},cor32=(p,M,c)=>{const[a,b,d]=tom(p,M,c);return(255<<24|d<<16|b<<8|a)>>>0};
+ const COR6=TERRA_.map(l=>l.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))),tom=(p,M,c)=>{const t=4*(1-lim(p/M,0,1)),i=Math.min(3,t|0),f=t-i;return COR6[c][i].map((v,n)=>Math.round(v+(COR6[c][i+1][n]-v)*f))},cor32=(p,M,c)=>{const[a,b,d]=tom(p,M,c);return(255<<24|d<<16|b<<8|a)>>>0};
  function casas(e,f){for(const k in S.fnd){const[a,b,z]=k.split('/').map(Number);if(a!==e)continue;const t=S.fnd[k];for(let i=0;i<256;i++)if(parseInt(t[i>>2],16)>>(i&3)&1)f((b*16+(i&15)+.5)*CASA,(z*16+(i>>4)+.5)*CASA)}}
  return{L:SONARES,PEDACOS,LETRAS,W,H,NG,NF,NL,TELAS,ESTREIA,cabe,qual,proxima,PAPEL,AMBAR,DOURO,TERRA:TERRA_,VIVO,giro,lados,LADO,CABO,FIM,lupa,JAN,ACIMA,leque,janela,desce,CABOV,vivo,fileira,relevo,poe,pontos,DOU,anota,ve,CASA,casas,tom,cor32,conserta,preco,sons,loja,falta,DIZ,get aberta(){return aberta}}})();
 if(typeof module!='undefined')module.exports=SONDA;
