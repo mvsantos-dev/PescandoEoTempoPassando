@@ -52,9 +52,9 @@ const COLOSSO=(()=>{
  const pingo=(o,v=.5)=>{const d=BORDO.dentro,t=!d&&ROD.ok&&!NAV.remo?ROD.tip():null,p=t?[t[0]+OFF.x,t[2]+OFF.z]:a_(olhar(),1.6),X=p[0]-OFF.x,Z=p[1]-OFF.z;if(t&&!d)FP.pinga(t.slice(),[0,-.1,0],1);depois(t?.4:.1,()=>{if(!o.vai)return;SIN.anel(p[0],p[1],.3,1.5,.7);no(p[0],p[1],()=>BI.pingo(v))})};
 
  // ---------- A roda: os braços de pé em volta do barco ----------
- // lugares de costume. No casco comprido é meia volta, do lado dele: se a pessoa olha para lá, o primeiro nasce do lado de cá, sozinho (o.n2)
- const nasceR=(o,k,q)=>{const m=M_();o.R[k].f=1;o.tr=o.T;(o.R[k].so?o.n2=COLOSSO3D.nasce({lado:-o.l}):o.n).ponta(o.R[k].so?0:k,{az:o.R[k].az,raio:m.roda.abre,alto:m.roda.alto,dobra:.12,...q});const p=naRoda(o,k);FP.EFE.mexe=[p[0],p[1],1.6,.5];return p};
- const naRoda=(o,k)=>{const a=FP.st.yaw+o.R[k].az,m=M_(),z=lugar(0,m.meio);return[z[0]+Math.sin(a)*m.roda.abre,z[1]+Math.cos(a)*m.roda.abre]};
+ // lugares de costume: oito, a volta toda (VOLTA, colosso3d.js)
+ const nasceR=(o,k,q)=>{const m=M_();o.R[k].f=1;o.tr=o.T;o.n.ponta(k,{raio:m.roda.abre,alto:m.roda.alto,dobra:.12,...q});const p=naRoda(o,k);FP.EFE.mexe=[p[0],p[1],1.6,.5];return p};
+ const naRoda=(o,k)=>{const a=FP.st.yaw+o.R[k].az,m=M_(),z=lugar(0,m.meio),r=m.roda.abre*m.roda.volta[k][1];return[z[0]+Math.sin(a)*r,z[1]+Math.cos(a)*r]};
  const fora=(o,k)=>Math.abs(vira(FP.st.yaw+o.R[k].az-olhar()));
  // onde está a boca, no mundo (a partir do barco)
  const naBoca=o=>{const r=rel(o.bo.x,o.bo.z);return[r.x,FP.agua(r.x,r.z).y+.35,r.z]};
@@ -88,10 +88,10 @@ const COLOSSO=(()=>{
   // a névoa clareia e dá a volta toda, e não há pedra. Daqui em diante há claro atrás do que estiver de pé, em qualquer lado
   [91.4,o=>{if(vivo(o.n))o.n.tira();o.n=null;FP.nevoa({alto:.33,luz:1,larg:3.7,t:12})}],
   // ---- 91 a 112: nada. O pingo dos 105 e o dos 112 não caem, e o próximo é nas costas
-  [112,o=>{if(o.bl)return;doVidro(o);const m=M_();o.n=COLOSSO3D.nasce({lado:o.l});o.R=COLOSSO3D.roda(S.boat,o.l).map(az=>({az}));let k=0;o.R.forEach((r,i)=>{if(fora(o,i)>fora(o,k))k=i});if(fora(o,k)<1.15&&o.R.length<8){k=o.R.length;o.R.push({az:vira(-o.l*PI/2+cl(vira(FP.look.y-o.l*PI/2),-.5,.5)),so:1})}
+  [112,o=>{if(o.bl)return;doVidro(o);const m=M_();o.n=COLOSSO3D.nasce({lado:o.l});o.R=COLOSSO3D.roda(S.boat,o.l).map(az=>({az}));let k=0;o.R.forEach((r,i)=>{if(fora(o,i)>fora(o,k))k=i});
     const p=nasceR(o,k,{ja:1});no(p[0],p[1],()=>BI.pingo(.95));treme('h');o.tr=o.T+1}],
   // ---- a roda fecha
-  [127,o=>{if(o.bl)return;const m=M_();o.R.forEach((r,k)=>{if(!r.f)nasceR(o,k,{t:3});(r.so?o.n2:o.n).ponta(r.so?0:k,{raio:m.roda.fecha,dobra:.42,t:4})});const p=lugar(o.l*(B_().b+1),olhos()[2]);no(p[0],p[1],()=>BI.couro(.6*alto(),3.2));treme('m')}],
+  [127,o=>{if(o.bl)return;const m=M_();o.R.forEach((r,k)=>{if(!r.f)nasceR(o,k,{t:3});o.n.ponta(k,{raio:m.roda.fecha,dobra:.42,t:4})});const p=lugar(o.l*(B_().b+1),olhos()[2]);no(p[0],p[1],()=>BI.couro(.6*alto(),3.2));treme('m')}],
   [131,o=>{COLOSSO3D.quieto(1,1);o.som=0}],
   // ---- a primeira queda. É o barco que sobe; depois a água vai embora
   [133.5,o=>{corta(o);ferro(o);treme('U');o.peso=1;const q=o.bl?null:posto(o,M_().boca,.3);if(vivo(o.n))o.n.lado=o.l;if(q)o.bo=q;if(BORDO.dentro)o.bo={x:o.l*(hbf(B_(),olhos()[2]+.6)+M_().boca),z:olhos()[2]+.6};const f=M_().cava.funda;
@@ -110,9 +110,9 @@ const COLOSSO=(()=>{
   [160.4,o=>COLOSSO3D.quieto(1,.8)],
   [162,o=>{COLOSSO3D.quieto(0,1);SND.dentroDele(.5)}],
   [163.6,o=>{if(vivo(o.n)){o.n.boca(null);o.n.fecha({q:0,t:2});o.n.funil({alto:M_().roda.alto*.8,oposto:M_().roda.alto*.8,teia:-.6,t:5})}}],
-  [165.6,o=>{for(const n of[o.n,o.n2])if(vivo(n))for(let k=0;k<8;k++)n.ponta(k,null)}],
+  [165.6,o=>{if(vivo(o.n))for(let k=0;k<8;k++)o.n.ponta(k,null)}],
   [168,o=>FP.prende(0,{t:3})],
-  [170.8,o=>{for(const n of[o.n,o.n2])if(vivo(n))n.tira();o.n=o.n2=null;o.som=.6;centra(o,3)}],
+  [170.8,o=>{if(vivo(o.n))o.n.tira();o.n=null;o.som=.6;centra(o,3)}],
   [175,o=>centra(o,4)],
   // ---- de pé, contra o relâmpago, com alguns braços soltos em volta. Fica no miolo da névoa, no rumo dela mais perto do olhar
   [180.8,o=>{o.som=0}],
@@ -254,11 +254,11 @@ const COLOSSO=(()=>{
   if(o.dis>-3)o.dis-=dt;const a=o.dis>0?o.dp||t:null;if(a)o.n.olha([a[0]+OFF.x,a[1],a[2]+OFF.z],{atraso:.35});else o.n.olha('voce',{atraso:.5})}
 
  // a pessoa ligou "Bichos grandes: longe" no meio da cena: tudo que estiver perto afunda já, e daqui em diante ela corre de longe
- function longe_(o){o.bl=1;for(const n of[o.n,o.n2,o.r])if(vivo(n)&&n.modo!='pedra'){for(const b of n.maos)b.escorrega({t:1.5});for(let k=0;k<8;k++){if(n.R[k])n.R[k].des=2;n.ponta(k,null)}n.funil({teia:-.6,t:2});n.boca(null);if(!n.some)n.desce({vel:3})}if(vivo(o.d)){o.d.aponta(null);o.d.desce({t:2})}o.tomba=0;o.ol=0;o.cardume=o.pe=null;if(vivo(o.ca)){o.ca.faz('nada',{vel:1.6,fundo:12});o.ro=9}}
+ function longe_(o){o.bl=1;for(const n of[o.n,o.r])if(vivo(n)&&n.modo!='pedra'){for(const b of n.maos)b.escorrega({t:1.5});for(let k=0;k<8;k++){if(n.R[k])n.R[k].des=2;n.ponta(k,null)}n.funil({teia:-.6,t:2});n.boca(null);if(!n.some)n.desce({vel:3})}if(vivo(o.d)){o.d.aponta(null);o.d.desce({t:2})}o.tomba=0;o.ol=0;o.cardume=o.pe=null;if(vivo(o.ca)){o.ca.faz('nada',{vel:1.6,fundo:12});o.ro=9}}
 
  // tudo que foi ligado se desliga aqui: a cena acabou, a pessoa viajou, trocou de barco, voltou ao porto
  function fim(o){o.vai=0;const fica=fpOn()&&S.boat==o.bt&&S===o.s;if(o.T>212&&!o.final)o.final=o.deu?'comeu':o.brigou?'apertou':'olhou';if(o.T>212)conta(o);FLOATS.t=Math.max(FLOATS.t,45);/* nenhum baú boiando logo depois */if(o.qd&&o.qd.vivo)fica?o.qd.corta():o.qd.tira();
-  for(const n of[o.n,o.n2,o.r])if(n)n.tira();if(o.d)o.d.tira();for(const b of o.b||[])b.tira&&b.tira();COLOSSO3D.quieto(0,.01);FP.apaga();document.body.classList.remove('recua');SND.cala=0;FP.EFE.bio=0;K.fora.k=0;K.fora.m=0;
+  for(const n of[o.n,o.r])if(n)n.tira();if(o.d)o.d.tira();for(const b of o.b||[])b.tira&&b.tira();COLOSSO3D.quieto(0,.01);FP.apaga();document.body.classList.remove('recua');SND.cala=0;FP.EFE.bio=0;K.fora.k=0;K.fora.m=0;
   if(CLIMA.forca.V===o.vx){if(o.v0===undefined)delete CLIMA.forca.V;else CLIMA.forca.V=o.v0}if(o.l_&&G.lento===o.l_)G.lento=o.l0;
   if(o.s===S&&o.ferro&&FB().remo&&!NAV.anc)NAV.ancora();o.cardume=o.pe=null;if(cur==o)cur=null;if(beira&&!fica){PESCA.Q.x=PESCA.Q.z=0;beira=0}hist={final:o.final,brigou:o.brigou,deu:o.deu,T:o.T}}
 
