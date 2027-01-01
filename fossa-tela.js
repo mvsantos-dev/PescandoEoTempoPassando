@@ -37,7 +37,7 @@
  const aqui=()=>{mexeu=0;if(ui)ui.classList.remove('quieto','negro')};
  FOSSA.pausa=on=>{if(!FOSSA.on||!ui||d.fim||on==parada)return;parada=on;solta();aqui();ui.q.pa.hidden=!on;const A=SND.ac;if(A)try{on?A.suspend():A.resume()}catch(e){}if(on)ui.q.pa.lastChild.focus()};
  const noMar=()=>d&&d.i>=3&&d.i<17,daSubir=()=>d&&!d.subindo&&d.i<16&&!d.fim,escolhe=q=>{mando.copo=((q%3)+3)%3};
- const tecla=e=>{if(!FOSSA.on)return;const k=e.key.toLowerCase(),b=e.type=='keydown';if(k=='escape'||k=='p'){if(b&&!e.repeat){e.preventDefault();FOSSA.pausa(!parada)}return}if(parada)return;const s={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,1],arrowdown:[0,-1]}[k];
+ const tecla=e=>{if(!FOSSA.on)return;const k=e.key.toLowerCase(),b=e.type=='keydown';if(k=='escape'||k=='p'){if(b&&!e.repeat){e.preventDefault();FOSSA.pausa(!parada)}return}if(parada){if(b&&k.startsWith('arrow')){e.preventDefault();const l=[...ui.q.pa.querySelectorAll('button')];l[(l.indexOf(document.activeElement)+1)%l.length].focus()}return}const s={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,1],arrowdown:[0,-1]}[k];
   if(e.code=='Space'||k==' '){e.preventDefault();if(!e.repeat)liga('esp',b);return}
   if(b)aqui();
   if(s){e.preventDefault();if(s[0])seta.x=b?s[0]:0;if(s[1])seta.y=b?s[1]:0;if(b&&!e.repeat&&s[0]&&ui&&!ui.q.co.hidden)escolhe(d.copo+s[0]);return}
@@ -48,7 +48,9 @@
   q.ag.hidden=true;q.p=el('p');q.p.hidden=true;q.p.setAttribute('role','status');q.m=el('canvas');q.m.hidden=true;q.h=el('h3');q.s=el('p','sem','O celular perdeu o sinal. Reconectando…');q.s.hidden=true;
   // o desenho do copinho: tocar no desenho, seta do teclado ou inclinar o celular
   q.co=el('div','co');q.co.hidden=true;if(FOSSA.B&&FOSSA.B.copo)for(let i=0;i<3;i++){const c=FOSSA.B.copo(i);c.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();comDedo(e);escolhe(i)});q.co.append(c)}
-  q.pa=el('div','pa','<span>Parado aqui.</span>');q.pa.hidden=true;{const b=el('button','','Continuar');b.type='button';b.onclick=()=>{SND.on();FOSSA.pausa(false)};for(const n of['pointerdown','pointermove'])q.pa.addEventListener(n,e=>e.stopPropagation());q.pa.append(b)}
+  q.pa=el('div','pa','<span>Parado aqui.</span>');q.pa.hidden=true;{const b=el('button','','Continuar');b.type='button';b.onclick=()=>{SND.on();FOSSA.pausa(false)};for(const n of['pointerdown','pointermove'])q.pa.addEventListener(n,e=>e.stopPropagation());
+   // o jogo só tem som ligado ou desligado, e é o que se oferece aqui. Continuar fica por último: é nele que o foco começa
+   const m=el('button','som'),diz=()=>{m.textContent='Som: '+(S.mute?'desligado':'ligado')};m.type='button';m.onclick=()=>{S.mute=!S.mute;SND.mute();const P=BOLETIM.P;if(P){const o=JSON.parse(P.s);o.mute=S.mute;P.s=JSON.stringify(o)}else if(!G.prova)save();diz()};diz();q.pa.append(m,b)}
   ui.append(q.m,q.p,q.s,q.co,q.h,q.pa);ui.q=q;ui.classList.toggle('dedo',dedo);
   // mouse: a vista segue o ponteiro, e o botão age. Dedo: arrastar vira a vista
   ui.addEventListener('pointerdown',e=>{e.preventDefault();SND.on();comDedo(e);if(e.pointerType=='mouse'){if(!e.button)liga('m',true)}else if(!arr)arr={id:e.pointerId,x:e.clientX,y:e.clientY,a:olhar.tx,b:olhar.ty}});
@@ -90,7 +92,7 @@
   FOSSA.on=1;G.modal='fossa';document.body.classList.add('fossa');$('#hud').hidden=true;SND.canta(0,true);SND.hidro=1/.68;monta();if(o.limpo)ui.hidden=true;document.activeElement&&document.activeElement.blur();return true};
  FOSSA.sobe=(motivo='sai')=>{if(!FOSSA.on)return;FOSSA.pausa(false);const e=d,lado=!gu.view;if(motivo!='sai'){confere(e);paga(e);horas(1e9)}
   if(FOSSA.A)FOSSA.A.desliga();if(FOSSA.V)joga(motivo=='placa'||!FP.ok);
-  BICHOS.lista.length=0;BICHOS.lista.push(...gu.bi);SND.hidro=gu.hidro;Object.assign(FP.look,{base:gu.base,ty:gu.ty,tp:gu.tp});ui.remove();ui=null;document.body.classList.remove('fossa');$('#hud').hidden=gu.hud;G.held=false;G.modal=null;S.view=gu.view;FOSSA.vista=undefined;FOSSA.on=0;d=gu=null;solta();cl=null;if(lado)resize();hud();dock();acabou(e,motivo)};
+  BICHOS.lista.length=0;BICHOS.lista.push(...gu.bi);SND.hidro=gu.hidro;Object.assign(FP.look,{base:gu.base,ty:gu.ty,tp:gu.tp});ui.remove();ui=null;document.body.classList.remove('fossa');$('#hud').hidden=gu.hud;G.held=false;G.modal=null;S.view=gu.view;FOSSA.vista=undefined;FOSSA.on=0;folha(true);d=gu=null;solta();cl=null;if(lado)resize();hud();dock();acabou(e,motivo)};
  // apaga a imagem da placa. Se ela recusar até isso, só larga: nada aqui pode parar o jogo
  const joga=so=>{try{so?FOSSA.V.esquece():FOSSA.V.solta()}catch(e){try{FOSSA.V.esquece()}catch(f){}}};
  // a placa de vídeo recusou um programa da missão: avisa uma vez, guarda, e a entrada passa a dizer por que não abre
@@ -142,13 +144,20 @@
   textos(dt);
   // no fim a tela escurece, diz como foi, e só volta com tudo solto: quem chega segurando o botão não arremessa. No máximo 4 s
   if(d.fim){if(!pago)paga(d);const foi=d.saiu>=0,ate=foi?LER:1.4,ok=fim<1.3||horas(12);if(ok&&fim>ate&&(!(fontes.size||cl&&cl.s)||fim>ate+4))FOSSA.sobe('fim')}};
- const tinta=a=>{const x=$('#fv').getContext('2d');x.fillStyle='rgba(0,0,0,'+a+')';x.fillRect(0,0,FP.W,FP.H)};
+ const tinta=a=>{const x=$('#fv').getContext('2d');x.fillStyle='rgba(0,0,0,'+a+')';x.fillRect(0,0,x.canvas.width,x.canvas.height)};
  // tranco: a imagem inteira sacode e assenta em menos de um segundo, um pouco maior para não mostrar a beirada. Menos com o tremor reduzido em Ajustes
- function desenha(){const V=FOSSA.V,x=$('#fv').getContext('2d'),W=FP.W,H=FP.H;if(V&&V.desenha(d,olhar,{luz:1})){const k=Math.pow(d.tranco,1.5)*(S.trem===undefined?1:S.trem),c=FP.ctx.gl.canvas;if(k>.01){const m=W*.03*k,a=Math.sin(d.T*47)*m*.55,b=Math.sin(d.T*61+1)*m*.9;x.drawImage(c,a-m,b-m*H/W*1.6,W+2*m,H+2*m*H/W*1.6)}else x.drawImage(c,0,0)}else{const k=Math.round(90*Math.exp(-Math.max(0,d.z)/300)+12);x.fillStyle='rgb('+k+','+k+','+k+')';x.fillRect(0,0,W,H);x.fillStyle='#9cf5d0';x.font='10px monospace';x.fillText(d.f+'  '+d.z.toFixed(0)+' m  '+d.v.toFixed(2)+' m/s  '+(d.chao===null?'---':d.chao.toFixed(0))+(d.farol?'  farol':''),8,H-10)}
+ // Quando o aparelho não acompanha, o jogo baixa a resolução (FP.nivel), e o painel, que tem um ponto por ponto da imagem, crescia até tomar a tela. Então a tela de cima fica do tamanho de sempre: o mar e a cabine entram ampliados, e o painel e o bilhete são postos por cima, um para um
+// devolve: na saída, a tela volta ao tamanho que o jogo usa
+function folha(devolve){const f=$('#fv'),b=Math.min(innerWidth,innerHeight)/300,s0=Math.max(1.4,b),s=Math.max(1.4,b*(1+.3*(FP.nivel||0))),r=devolve?1:s/s0,W=r>1.01?Math.ceil(innerWidth/s0):FP.W,H=r>1.01?Math.ceil(innerHeight/s0):FP.H;
+ if(f.width!=W||f.height!=H){f.width=W;f.height=H;f.style.width=W*(r>1.01?s0:s)+'px';f.style.height=H*(r>1.01?s0:s)+'px';f.getContext('2d').imageSmoothingEnabled=false}return{W,H,r:r>1.01?r:1}}
+function porCima(x,W,H){const V=FOSSA.V,p=V.pin,l=V.lugar(W,H);if(!p)return;const y=q=>H-q-Math.round(p.de*H),po=(c,X,Y,w,h,k)=>{x.fillStyle='#000';x.fillRect(X,Y,w,h);x.globalAlpha=Math.max(0,Math.min(1,k));x.drawImage(c,X,Y,w,h);x.globalAlpha=1},cor=k=>'rgb('+p.bor.map(v=>Math.min(255,v*k*255|0))+')',Y=y(l.py+l.ph);
+ x.fillStyle=cor(1);x.fillRect(l.pxx-l.b,Y-l.b,l.pw+2*l.b,l.ph+2*l.b);x.fillStyle=cor(1.6);x.fillRect(l.pxx-l.b,Y-l.b,l.pw+2*l.b,l.b);x.fillStyle=cor(.5);x.fillRect(l.pxx-l.b,Y+l.ph,l.pw+2*l.b,l.b);
+ po(V.tela(),l.pxx,Y,l.pw,l.ph,p.kx);po(V.bilhete(),l.bx,y(l.by+l.bh),l.bw,l.bh,p.ky);V.ret=[l.pxx,H-l.py-l.ph,l.pw,l.ph,W]}
+function desenha(){const V=FOSSA.V,{W,H,r}=folha(),x=$('#fv').getContext('2d'),fora=r>1;if(V&&V.desenha(d,olhar,{luz:1,fora})){const k=Math.pow(d.tranco,1.5)*(S.trem===undefined?1:S.trem),c=FP.ctx.gl.canvas,w=fora?FP.W*r:W,h=fora?FP.H*r:H;if(k>.01){const m=W*.022*k,a=Math.sin(d.T*47)*m*.55,b=Math.sin(d.T*61+1)*m*.9,e=m*H/W*1.6;x.setTransform((W+2*m)/W,0,0,(H+2*e)/H,a-m,b-e)}x.drawImage(c,0,0,w,h);if(fora&&d.f!='conves')porCima(x,W,H);x.setTransform(1,0,0,1,0,0)}else{const k=Math.round(90*Math.exp(-Math.max(0,d.z)/300)+12);x.fillStyle='rgb('+k+','+k+','+k+')';x.fillRect(0,0,W,H);x.fillStyle='#9cf5d0';x.font='10px monospace';x.fillText(d.f+'  '+d.z.toFixed(0)+' m  '+d.v.toFixed(2)+' m/s  '+(d.chao===null?'---':d.chao.toFixed(0))+(d.farol?'  farol':''),8,H-10)}
   const a=1-(1-esc)*(1-pis)*(1-d.olhos*.985);if(a>.004)tinta(a)}
  // sem janela e sem nome de tecla nas falas: letra por letra, e a tira some no fim
  // os botões nunca tapam o painel nem o bilhete à esquerda dele (bx e BW em fossa3d.js): se não cabem ao lado, sobem
- function ajeita(){const r=FOSSA.V&&FOSSA.V.ret;if(!r)return;const k=innerWidth/FP.W,j=[innerWidth,innerHeight,ui.q.ag.offsetHeight,...r].join();if(j==lugar)return;lugar=j;const e=r[0]*k,di=innerWidth-(r[0]+r[2])*k,ac=innerHeight-r[1]*k+12,cabe=di>=150,b=cabe?16:ac,v=(n,x)=>ui.style.setProperty(n,Math.round(x)+'px');v('--agw',cabe?Math.min(230,di-26):210);v('--agb',b);v('--pb',ac);v('--le',e<124?ac:FP.W>r[2]+136?Math.min(ac+6*k,innerHeight-236):16);v('--cob',Math.max(b+(ui.q.ag.offsetHeight||76)+14,di>=300?0:ac))}
+ function ajeita(){const r=FOSSA.V&&FOSSA.V.ret;if(!r)return;const k=innerWidth/r[4],j=[innerWidth,innerHeight,ui.q.ag.offsetHeight,...r].join();if(j==lugar)return;lugar=j;const e=r[0]*k,di=innerWidth-(r[0]+r[2])*k,ac=innerHeight-r[1]*k+12,cabe=di>=150,b=cabe?16:ac,v=(n,x)=>ui.style.setProperty(n,Math.round(x)+'px');v('--agw',cabe?Math.min(230,di-26):210);v('--agb',b);v('--pb',ac);v('--le',e<124?ac:r[4]>r[2]+136?Math.min(ac+6*k,innerHeight-236):16);v('--cob',Math.max(b+(ui.q.ag.offsetHeight||76)+14,di>=300?0:ac))}
  const mostra=(e,on)=>{if(e.hidden==on)e.hidden=!on};
  // a fala fica na tela mais uns segundos depois da última letra, se não vier outra. Só a leitura: o relógio da missão não espera por isso. No convés, sai junto com a voz, para não tapar a mesa
  const FICA=2.6,PREPARA={2:1,3:1,17:1,18:1,23:1,36:1};

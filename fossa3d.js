@@ -71,7 +71,7 @@ void main(){vec3 d=normalize(C*vec3(a.x*ft*asp,a.y*ft,1.)),s=vec3(0.);float t=.3
  w=vec4(v_pz.xy,p.xz*.11);gl_Position=vec4(a,-.99,1.);}`,PIX+`uniform sampler2D ru;varying vec3 f;varying vec4 g;varying vec4 uv;varying vec4 w;
 void main(){float n=(texture2D(ru,uv.xy).g-.5)*w.x+(texture2D(ru,uv.zw).g-.5)*w.y,m=texture2D(ru,w.zw).g;gl_FragColor=vec4(sai(f*(1.+n)+g.rgb*(1.+.5*n+(m-.5)*g.a)),0.);}`],
   lama:0,
-  // cabine, nos eixos do barco. m: dois números e que peça é. 1 parede pintada, 2 ferro, 3 liso, 4 luzinha, 5 console, 6 beirada do acrílico, 7 a porca (o primeiro número diz quanto ela anda com mv), 8 a alavanca (idem, com alv), 9 o barbante esticado (idem, com bar)
+  // cabine, nos eixos do barco. m: dois números e que peça é. 1 parede pintada, 2 ferro, 3 liso, 4 luzinha, 5 console, 6 beirada do acrílico, 7 a porca e as meias, que balançam (o primeiro número diz quanto cada ponto anda com mv), 8 a alavanca (idem, com alv), 9 o barbante esticado (idem, com bar)
   cabine:[VER+`attribute vec3 p,n,c,m;uniform vec3 fora,pai,cima,mv;uniform float alv,bar;varying vec3 base,L;varying vec3 uv;
 void main(){vec3 w=p;if(m.z>8.5)w.y-=bar*m.x;else if(m.z>7.5)w+=vec3(0.,-.07,-.004)*alv*m.x;else if(m.z>6.5)w+=mv*m.x;vec3 q=w-vec3(0.,-.1,.16);float d=dot(q,q);vec3 l=vec3(0.,.0,.5)-w;
  L=fora*(.2+.8*max(dot(n,normalize(l)),0.))/(1.+dot(l,l)*6.)+pai*(.4+.6*max(dot(n,normalize(-q)),0.))/(1.+d*8.)+cima*(.3+.7*max(n.y*.8-n.z*.35,0.));base=c;uv=m;gl_Position=proj(w);}`,
@@ -227,7 +227,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   const cano=(x,y,z,X,Y,Z,r,cor)=>{const k=d.length/12,dx=X-x,dy=Y-y,l=Math.hypot(dx,dy)||1,ux=-dy/l*r,uy=dx/l*r;for(const[q,s]of[[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]])d.push((q?X:x)+ux*s,(q?Y:y)+uy*s,(q?Z:z)-(s?0:r*1.2),ux/r*s*.8,uy/r*s*.8,s?-.3:-1,...cor,q*2,0,3);ix.push(k,k+1,k+3,k+1,k+4,k+3,k+1,k+2,k+4,k+2,k+5,k+4)},CB=[.66,.4,.17],AZ=[.3,.4,.44];
   cano(-.281,-.3,.262,-.281,.3,.262,.0075,CB);cano(-.264,-.3,.266,-.264,.06,.266,.005,AZ);cano(-.264,.06,.266,-.3,.1,.266,.005,AZ);cano(.281,-.3,.262,.281,.072,.262,.0075,[.72,.62,.2]);cano(.265,-.3,.266,.265,.03,.266,.005,AZ);cano(.265,.03,.266,.32,.07,.266,.005,AZ);for(const[x,y]of[[-.281,.13],[-.281,-.07],[.281,.0]])quad([x-.011,y-.005,.2515],[x+.011,y-.005,.2515],[x+.011,y+.005,.2515],[x-.011,y+.005,.2515],NZ,[.5,.5,.46],2);
   // meias de lã, penduradas no cano da esquerda
-  for(const[x,y]of[[-.262,.034],[-.246,.03]]){const LA=[.6,.58,.52],VM=[.6,.16,.12],e=.0065,z=.253;quad([x-e,y-.006,z],[x+e,y-.006,z],[x+e,y,z],[x-e,y,z],NZ,VM,5);quad([x-e,y-.036,z],[x+e,y-.036,z],[x+e,y-.006,z],[x-e,y-.006,z],NZ,LA,5,[[0,0],[.1,0],[.1,.5],[0,.5]]);quad([x-e,y-.049,z],[x+e+.011,y-.05,z],[x+e+.009,y-.04,z],[x-e,y-.036,z],NZ,LA,5,[[0,0],[.3,0],[.3,.1],[0,.1]]);quad([x-e,y-.049,z-.0003],[x-e+.005,y-.049,z-.0003],[x-e+.003,y-.038,z-.0003],[x-e,y-.038,z-.0003],NZ,VM,5)}
+  for(const[x,y]of[[-.262,.034],[-.246,.03]]){const LA=[.6,.58,.52],VM=[.6,.16,.12],e=.0065,z=.253;quad([x-e,y-.006,z],[x+e,y-.006,z],[x+e,y,z],[x-e,y,z],NZ,VM,5);const B=[[.34,0],[.34,0],[.25,0],[.25,0]];quad([x-e,y-.036,z],[x+e,y-.036,z],[x+e,y-.006,z],[x-e,y-.006,z],NZ,LA,7,[[.25,0],[.25,0],[0,0],[0,0]]);quad([x-e,y-.049,z],[x+e+.011,y-.05,z],[x+e+.009,y-.04,z],[x-e,y-.036,z],NZ,LA,7,B);quad([x-e,y-.049,z-.0003],[x-e+.005,y-.049,z-.0003],[x-e+.003,y-.038,z-.0003],[x-e,y-.038,z-.0003],NZ,VM,7,B)}
   // alavanca vermelha: a haste e a bola descem juntas quando ela é puxada
   {const x=.131,VE=[.95,.13,.08];quad(Q(x-.014,.06,.001),Q(x+.014,.06,.001),Q(x+.014,.84,.001),Q(x-.014,.84,.001),NZ,[.5,.1,.07],3);quad(Q(x-.0045,.12,.002),Q(x+.0045,.12,.002),Q(x+.0045,.78,.002),Q(x-.0045,.78,.002),NZ,[.05,.05,.05],3);
    const k=d.length/12;for(const[q,s]of[[0,-1],[0,0],[0,1],[1,-1],[1,0],[1,1]])d.push(x+s*.0032,q?-.09:-.126,(q?.229:.2475)-(s?0:.003),s*.8,.1,s?-.4:-1,.72,.74,.72,q,0,8);ix.push(k,k+1,k+3,k+1,k+4,k+3,k+1,k+2,k+4,k+2,k+5,k+4);
@@ -242,7 +242,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
 
  // ---------- O que se monta, uma coisa por vez ----------
  function plano(){const l=[],pr=k=>l.push(()=>{P[k]=FP.ctx.prog(...T[k])}),f=k=>l.push(()=>{const g=FORMA[k]();M[k]=malha(g.d,g.ix)});
-  l.push(()=>{tR=textura(NT,NT,ruido(),gl.LINEAR,1);tP=textura(PW,PH+BH,null,gl.NEAREST);gl.texSubImage2D(gl.TEXTURE_2D,0,0,PH,gl.RGBA,gl.UNSIGNED_BYTE,bilhete())});l.push(()=>{tM=textura(NT,NT,terra(),gl.LINEAR,1)});
+  l.push(()=>{tR=textura(NT,NT,ruido(),gl.LINEAR,1);tP=textura(PW,PH+BH,null,gl.NEAREST);gl.texSubImage2D(gl.TEXTURE_2D,0,0,PH,gl.RGBA,gl.UNSIGNED_BYTE,pb=bilhete())});l.push(()=>{tM=textura(NT,NT,terra(),gl.LINEAR,1)});
   pr('cabine');l.push(()=>{M.cabine=malha(...cabine(),CAB,'cabine')});pr('painel');l.push(()=>{M.quadro=malha([-1,-1,1,-1,-1,1,1,1],[0,1,2,1,3,2],A2,'painel');M.dois=malha([-1,-1,1,-1,-1,1,1,1,9,-1,11,-1,9,1,11,1],[0,1,2,1,3,2,4,5,6,5,7,6],A2,'painel')});
   pr('agua');l.push(()=>{const a=[],ix=[],X=FP.leve?18:24,Y=FP.leve?14:18;for(let j=0;j<=Y;j++)for(let i=0;i<=X;i++)a.push(i/X*2-1,j/Y*2-1);for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const k=j*(X+1)+i;ix.push(k,k+1,k+X+1,k+1,k+X+2,k+X+1)}M.agua=malha(a,ix,A2,'agua');V.gr=[a,ix]});
   pr('solido');f('conves');f('mesa');pr('vidro');l.push(()=>{const a=[];for(let i=0;i<28;i++){const g=i/28*T2,h=(i+1)/28*T2;a.push(0,0,Math.sin(g),Math.cos(g),Math.sin(h),Math.cos(h))}M.vidro=malha(a,null,A2,'vidro')});
@@ -259,7 +259,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  // ---------- Painel: 192 x 32 pontos, num canvas comum. Só vai para a placa quando muda ----------
  const PW=192,PH=32,BW=56,BH=40,F3={'0':'111101101101111','1':'010110010010111','2':'110001010100111','3':'110001010001110','4':'101101111001001','5':'111100110001110','6':'011100111101111','7':'111001010010010','8':'111101111101111','9':'111101111001110','.':'000000000000010',A:'111101111101101',B:'110101110101110',C:'111100100100111',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'111100101101111',H:'101101111101101',I:'111010010010111',L:'100100100100111',M:'101111111101101',N:'111101101101101',O:'111101101101111',P:'111101111100100',R:'110101110101101',S:'111100111001111',T:'111010010010010',U:'101101101101111',V:'101101101101010',X:'101101010101101',' ':'000000000000000'},
   F5=['01110100011001110101110011000101110','00100011000010000100001000010001110','01110100010000100110010001000011111','01110100010000100110000011000101110','00010001100101010010111110001000010','11111100001111000001000011000101110','01110100001111010001100011000101110','11111000010001000100010000100001000','01110100011000101110100011000101110','01110100011000101111000010000101110'];
- let pc=null,px=null,pt=-9;
+ let pc=null,pb=null,px=null,pt=-9;
  const le3=(s,x,y,c)=>{px.fillStyle=c;for(const k of s){const f=F3[k]||F3[' '];for(let i=0;i<15;i++)if(f[i]=='1')px.fillRect(x+i%3,y+(i/3|0),1,1);x+=4}};
  const le5=(s,x,y,c)=>{px.fillStyle=c;for(const k of s){if(k==','){px.fillRect(x,y+6,1,2);x+=3;continue}if(k=='-'){px.fillRect(x+1,y+3,3,1);x+=6;continue}const f=F5[+k];if(f)for(let i=0;i<35;i++)if(f[i]=='1')px.fillRect(x+i%5,y+(i/5|0),1,1);x+=6}return x};
  // o bilhete do último peixe: uma foto pequena, de um peixe pálido na lama, e a letra de alguém. Ninguém fala dele
@@ -286,7 +286,9 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
    px.fillStyle='#e6dfc8';for(let y=-14;y<=14;y++){const m=Math.floor(Math.sqrt(14.5*14.5-y*y));px.fillRect(cx-m,cy+y,m*2+1,1)}px.fillStyle='#55503f';for(let i=0;i<12;i++){const a=i*PI/6;px.fillRect(Math.round(cx+Math.sin(a)*12),Math.round(cy-Math.cos(a)*12),1,1)}
    po(H[0],7,'#1c1a14');po(H[1],11,'#1c1a14');po(H[2],11,'#b02a18')}
   gl.activeTexture(gl.TEXTURE7);usaT(tP);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,pc)}
- V.tela=()=>pc;
+ V.tela=()=>pc;V.bilhete=()=>pb;
+ // onde ficam o painel e o bilhete numa imagem de W por H pontos: um ponto da textura por ponto da imagem, ou dois, ou três. De baixo para cima, como a placa conta
+ V.lugar=(W,H)=>{const asp=W/H,ft=Math.max(.6,.66/asp),k=Math.max(1,Math.floor(Math.min(W*.96/PW,H*.84/PW))),pw=PW*k,ph=PH*k,py=Math.max(1,Math.round(H*.5*(1-.522/ft)-ph/2)),pxx=Math.round((W-pw)/2),lado=W>pw+2*(BW+12);return{k,pw,ph,py,pxx,b:3*k,bx:lado?pxx-BW-9:Math.round((W-BW)/2),by:Math.max(lado?2:-99,lado?py-5:py-BH-9),bw:BW,bh:BH}};
 
  // ---------- Luz e cor ----------
  // a luz do dia que sobra em cada cor, e o olho que se acostuma: brilho na tela = luz elevada a 0,165 (ajuste do jogo). Piso de vermelho e de verde, senão vira néon
@@ -330,12 +332,14 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   gl.activeTexture(gl.TEXTURE7);painel(d);gl.viewport(0,0,W,H);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 
   // 1. cabine: fica parada, e tapa a água. Só o buraco do vidro paga o resto. Ela tem uma faixa de profundidade só dela: nada lá de fora entra, nem a linha d'água
-  gl.depthRange(0,.05);Object.assign(cab,{C:CINZA,cp:OL,ft,asp});
-  if(!fora_){const k=Math.max(1,Math.floor(Math.min(W*.96/PW,H*.84/PW))),pw=PW*k,ph=PH*k,py=Math.max(1,Math.round(H*.5*(1-.522/ft)-ph/2)),pxx=Math.round((W-pw)/2),b=3*k,esc=d.escuta>.72?1:pn,cz=pn*.9+.03,br=.3*cz+.32*cima+.05*(ar?1:ca[2]);
+  // O corpo balança dentro dela: num tranco é a cabine que anda na frente dos olhos, e o mar lá fora quase não
+  const so=(d.so||0)*.0125*cf('trem',1)*(cf('susto',1)?1:.6);gl.depthRange(0,.05);Object.assign(cab,{C:CINZA,cp:[0,so,0],ft,asp});
+  if(!fora_){const{pw,ph,pxx,bx,b,...l}=V.lugar(W,H),de=Math.round(-so/.25/ft*H/2),py=l.py+de,by=l.by+de,esc=d.escuta>.72?1:pn,cz=pn*.9+.03,br=.3*cz+.32*cima+.05*(ar?1:ca[2]);
    // o bilhete fica à esquerda do painel, ou embaixo dele no telefone em pé. Aos 8.178 m ele clareia um pouco: quem está dentro olha para ele (ajuste do jogo)
-   const lado=W>PW*k+2*(BW+12),bx=lado?pxx-BW-9:Math.round((W-BW)/2),by=Math.max(lado?2:-99,lado?py-5:py-BH-9);
-   usaT(tP);set(P.painel,{ret:[(pxx+pw/2)/W*2-1,(py+ph/2)/H*2-1,(pw+2*b)/W,(ph+2*b)/H],re2:[(bx+BW/2)/W*2-1,(by+BH/2)/H*2-1,BW/W,BH/H],vir:[1+2*b/pw,1+2*b/ph],kp:[d.apagado>.5||d.escuta>.72?.8:.02+1.03*esc,.03+.5*pn+.3*cima+.42*li*sm(8166,8175,z)*(1-sm(8181,8215,z)),0],bor:[br*.5,br*.58,br*.54],tl:7});traca(M.dois);V.ret=[pxx,H-py-ph,pw,ph];
-   usaT(tR);const fo=ar?fora:fora.map(v=>v*1.15);set(P.cabine,{...cab,fora:fo,fo2:fo,pai:[.3*cz,.42*cz,.35*cz],cima:[.95*cima,.98*cima,.92*cima],pn,ru:7,alv:sobe?1:Math.min(1,olhar.ve||0),bar:barriga(z),mv:[Math.sin(t*1.9)*.0016*(.3+Math.abs(bal))+Math.sin(t*5.3)*.014*(d.osc||0),.05*d.porca,Math.cos(t*4.1)*.01*(d.osc||0)]});traca(M.cabine)}
+   const kx=d.apagado>.5||d.escuta>.72?.8:.02+1.03*esc,ky=.03+.5*pn+.3*cima+.42*li*sm(8166,8175,z)*(1-sm(8181,8215,z)),bor=[br*.5,br*.58,br*.54];
+   // com a resolução baixa (FP.nivel), quem põe os dois na tela é fossa-tela.js, no tamanho de sempre: V.pin diz a força de cada um
+   V.pin={kx,ky,bor,de:de/H};if(!pnl.fora){usaT(tP);set(P.painel,{ret:[(pxx+pw/2)/W*2-1,(py+ph/2)/H*2-1,(pw+2*b)/W,(ph+2*b)/H],re2:[(bx+BW/2)/W*2-1,(by+BH/2)/H*2-1,BW/W,BH/H],vir:[1+2*b/pw,1+2*b/ph],kp:[kx,ky,0],bor,tl:7});traca(M.dois);V.ret=[pxx,H-l.py-ph,pw,ph,W]}
+   usaT(tR);const fo=ar?fora:fora.map(v=>v*1.15);set(P.cabine,{...cab,fora:fo,fo2:fo,pai:[.3*cz,.42*cz,.35*cz],cima:[.95*cima,.98*cima,.92*cima],pn,ru:7,alv:sobe?1:Math.min(1,olhar.ve||0),bar:barriga(z)+.004*(d.osc||0)*Math.sin(t*7.3),mv:[Math.sin(t*1.9)*.0016*(.3+Math.abs(bal))+Math.sin(t*5.3)*.014*(d.osc||0),.05*d.porca,Math.cos(t*4.1)*.01*(d.osc||0)]});traca(M.cabine)}
 
   // 2. sólidos lá fora, do mais perto para o mais longe
   usaT(tR);gl.depthRange(.05,1);solido=ar?[1,1,1]:ca.map(v=>v*.6);if(li&&alt<3||d.i==11)solido=solido.map((v,i)=>v+li*[.02,.024,.021][i]);set(P.solido,U);const B=FOSSA.B;
@@ -399,7 +403,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   // na tona, a água que desce do casco passa uma vez na frente do vidro, como um lençol branco, e sobram gotas
   // o bafo aparece quando a água esfria a cabine, e cada sopro abre um círculo embaixo, na frente da boca (ajuste do jogo)
   if(!fora_){const so=(t*.19%1)*5.26,frio=ar?0:(1-sm(3,6.5,FOSSA.temp(zz)))*(1-.5*d.limpo),en=gan&&d.k?ny<-.3?0:Math.exp(-zz*.9):ton?Math.exp(-Math.max(0,d.aux-.25)*.9):0;set(P.vidro,{...cab,vz:[...VZ,0],fora2:fora,pin:[Math.max(d.pingo,ton&&ar?.85*Math.exp(-d.aux*.16):0),d.limpo*(ar?.3:1),so<1.7?sm(0,1.7,so):Math.exp(1.7-so)],baf:[.13*pn,.19*pn,.165*pn,frio],gt:ton?d.aux*.35:d.pingo>.01&&!d.limpo?(t*.05)%40:0,tur:[.56,.64,.57].map(v=>v*(.03+.3*li*pn)).concat(ar?0:d.turvo||0),esp:[en,Math.max(-2,Math.min(2,(ny-VZ[2])/VZ[0])),ton?-.001-(d.aux*.3)%1:(t*.11)%1],ru:7});gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);traca(M.vidro);
-   const rf=.03*pn*(1-sm(.08,.4,Math.max(...ca)))*(1-.55*li)*(ar||alt<9?0:1);if(rf>.002){gl.blendFunc(gl.ONE,gl.ONE);usaT(tP);const f=1/(.3*ft);set(P.painel,{ret:[0,(.04-.615*.215)*f,.4545*.215*f/asp,.1925*.215*f],vir:[-1,-1],kp:[rf,0,1]});traca(M.quadro)}}
+   const rf=.03*pn*(1-sm(.08,.4,Math.max(...ca)))*(1-.55*li)*(ar||alt<9?0:1);if(rf>.002){gl.blendFunc(gl.ONE,gl.ONE);usaT(tP);const f=1/(.3*ft);set(P.painel,{ret:[0,(.04-.615*.215-cab.cp[1])*f,.4545*.215*f/asp,.1925*.215*f],vir:[-1,-1],kp:[rf,0,1]});traca(M.quadro)}}
   gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.depthRange(0,1);gl.bindVertexArray(null);usaT(null);return true};
  // quanto andou uma caixa de pontos posta na frente de quem olha (o: o meio dela). Descontar o meio deixa cada ponto parado na água quando a vista vira
  const an2=(d,a,b,c,o)=>{const f=v=>mo(v,1);return[f((-(d.px||0)-o[0])/a),f((d.neve-o[1])/b),f((-(d.pz||0)-o[2])/c)]};
