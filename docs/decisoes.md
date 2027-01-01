@@ -30,7 +30,11 @@ Escolhas feitas durante a vida marinha e as etapas seguintes, quando o pedido de
 - Mergulho sob o casco: um em cada cinco peixes grandes, com mais de 2,6 m de fundo.
 - O nome do peixe só aparece se ele foi visto. No diário, peixe que ninguém viu fica como vulto, com o peso que a mão sentiu, e a causa pode ficar incerta.
 - Nada de mordida falsa para quebrar o silêncio. Se há peixe em outra altura, ele se mostra na água.
-- Balançar a vara às cegas ganha no máximo 14% dos peixes fortes. Bombear num ritmo fixo ainda pega cerca de 90% dos que só pesam (peso morto e colado): é a técnica certa para eles, e mexer nisso pioraria para quem está aprendendo.
+- Balançar a vara às cegas ganha no máximo 14% dos peixes fortes.
+- Bombear continua sendo a técnica certa para o peixe que só pesa (peso morto e colado), mas não mais de olhos fechados. De tempos em tempos, sem ritmo, ele trava: a ponta da vara desce devagar, a batida some, a vara geme e o celular aperta a mão. Mão firme nessa hora cansa mais; puxar ou recolher abre o furo do anzol. Quando ele larga, é hora de trazer.
+- Um descuido na trava quase não custa: o furo só abre depressa em quem erra uma vez atrás da outra, e acertar uma perdoa quase tudo. Há 0,6 s de folga, o tempo de a mão perceber. Antes, o melhor ritmo fixo pegava 9 em 10 desses peixes; agora pega 2 em 10, e quem olha a vara pega 9 em 10.
+- Ritmo muito lento (8 s por bombeada, freio na medida certa) ainda pega perto da metade deles sem olhar nada. Apertar mais pioraria para quem está aprendendo, e a pessoa ali já puxa quase com a mão firme.
+- Peixe de menos de 700 g nunca trava, e os outros onze estilos ficaram iguais, número por número.
 - Manivela forçada torce a linha antes de gastá-la, e dá para destorcer soltando. Antes ela se gastava calada, e o peixe do estilo trem tomava um terço das brigas assim.
 - Luvas, café, linha reserva e lanterna passam a valer na pesca nova. O sonar da loja não promete mais o nome do peixe, que a pesca nova nunca diz.
 
