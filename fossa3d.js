@@ -253,7 +253,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  V.fatia=(ms=2)=>{if(!FP.ok)return 0;const x=FP.ctx;if(gl!=x.gl){V.esquece();gl=x.gl}if(!fila){fila=plano();total=fila.length}const t=performance.now();gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE7);while(fila.length){fila[0]();fila.shift();if(performance.now()-t>=ms)break}
   const B=FOSSA.B;let b=1;if(!fila.length&&B&&B.fatia){const r=B.fatia(Math.max(0,ms-(performance.now()-t)));b=r===undefined?1:+r}return V.pronto=(total-fila.length)/total*(fila.length?.9:.9+.1*b)};
  V.esquece=()=>{P=V.prog={};M={};tR=tP=tM=gl=fila=ult=null;V.pronto=0;if(FOSSA.B&&FOSSA.B.esquece)FOSSA.B.esquece()};
- V.solta=()=>{if(!gl)return;gl.bindVertexArray(null);if(FOSSA.B&&FOSSA.B.solta)FOSSA.B.solta();for(const k in M)apaga(M[k]);for(const k in P){for(const s of gl.getAttachedShaders(P[k].p)||[])gl.deleteShader(s);gl.deleteProgram(P[k].p)}gl.activeTexture(gl.TEXTURE7);usaT(null);for(const t of[tR,tP,tM])if(t)gl.deleteTexture(t);gl.useProgram(null);V.esquece()};
+ V.solta=()=>{if(!gl)return;gl.bindVertexArray(null);if(FOSSA.B&&FOSSA.B.solta)FOSSA.B.solta();for(const m of new Set(Object.values(M)))apaga(m);for(const k in P){for(const s of gl.getAttachedShaders(P[k].p)||[])gl.deleteShader(s);gl.deleteProgram(P[k].p)}gl.activeTexture(gl.TEXTURE7);usaT(null);for(const t of[tR,tP,tM])if(t)gl.deleteTexture(t);gl.useProgram(null);V.esquece()};
  V.malha=(F,I,en,pr,solto)=>malha(F,I,en,pr,solto);V.apaga=apaga;V.bytes=()=>[...new Set(Object.values(M))].reduce((a,m)=>a+m.by,0);
 
  // ---------- Painel: 192 x 32 pontos, num canvas comum. Só vai para a placa quando muda ----------
@@ -303,7 +303,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  // quanta neve há: o que cai de cima vai sendo comido no caminho, e perto do chão a lama que anda sobe de novo (ajuste do jogo). A luz do farol aparece menos onde há menos neve
  const ralo=z=>1-.55*sm(900,6500,z)+.4*sm(9300,10600,z),fr=v=>((v%1)+1)%1,volta15=v=>mo(v+7.5,15)-7.5;
  // a poeira fina que faz o farol virar nuvem. Lido (Oguri e outros, 2013, fossa do Japão): a água clareia diante da câmera dos 6.400 m para baixo, e de uma vez nos últimos 30 m, onde a poeira fica em camadas de 30 a 50 m. Quanto em cada fundura é ajuste do jogo
- const turva=z=>.5+.5*sm(440,500,z)*(1-sm(520,640,z))-.12*sm(900,2000,z)+.5*sm(6400,10300,z);
+ const turva=z=>.5+.5*sm(440,500,z)*(1-sm(520,640,z))+.08*sm(900,2000,z)+.3*sm(6400,10300,z);
  // camadas mais leitosas, finas como a da água que esfria: fundura, grossura e força. Vê-se a de baixo chegando como um chão, e ela não é chão. A dos 10.898 m fica 30 m acima do fundo de verdade. O lugar das outras é ajuste do jogo
  const CAM_=[[133,3,.55],[3454,2.6,.8],[5393,3.2,1.1],[8942,2.6,.8],[9447,3,.9],[10898.6,2,1.9]];
  const leite=z=>{let m=null,b=45;for(const c of CAM_){const q=Math.abs(c[0]-z);if(q<b){b=q;m=c}}return m};
@@ -321,14 +321,16 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   const N=vezes(giro(g,0,0),giro(Math.sin(t*.11)*.02*(.15+Math.abs(bal)),-.06+nariz+bal*.05+Math.sin(t*.37)*.006+(ton?Math.sin(t*1.1)*.05*sw:0),bal*.06+Math.sin(t*.29+1)*.006+(ton?Math.sin(t*.83+1)*.06*sw:0)+d.tranco*.02*Math.sin(t*41)*cf('trem',1))),C=vezes(N,giro(olhar.y||0,(olhar.p||0)-1.134*ps+1.05*(d.i==5||d.i==6?sm(198,208.5,zz)*(1-sm(215,231,zz)):0)*(d.modo=='calmo'?.45:1),0));
   // a cor da água. O alto do quadro cai mais devagar que o resto: é de lá que vem a última luz. Sempre caindo. Embaixo, nos primeiros 200 m, ainda é azul: um azul que não acaba em nada. Perto do chão, o que ele devolve do farol clareia o lado de baixo, e é assim que se sabe dele antes de vê-lo
   const li=d.farol*apa*(navio?0:1)*pk,pn=(pnl.luz===undefined?1:pnl.luz)*apa*(1-.85*d.escuta)*(pk<1?.55:1),ca=corAgua(zz),q6=sm(20,600,zz),cla=li*(1-sm(2,19,alt))*(d.i==10?sm(5,16,d.borda):1);
-  let wt=ca.map(v=>v*1.7*Math.pow(2.75,q6)+.003),wh=ca.map((v,i)=>v*.5*Math.pow(2.7,q6)+[.003,.011,.021][i]+cla*[.008,.017,.018][i]),fb_=.13+.24*Math.exp(-zz/110),wb=ca.map((v,i)=>v*fb_*[.5,.8,1][i]+[.002,.006,.012][i]+cla*[.1,.19,.19][i]);
+  // da tona até o escuro o azul fica um pouco mais aceso do que a conta manda: é ele que fica atrás de tudo que passa, e com a sala clara o que é preto some se o fundo também for. O preto continua onde estava, e o azul continua só caindo (ajuste do jogo, medido com 2% de claridade da sala por cima da tela)
+  const az=1+(.27*sm(0,240,zz)+.14*sm(400,600,zz))*(1-sm(560,800,zz));
+  let wt=ca.map(v=>v*1.7*az*Math.pow(2.75,q6)+.003),wh=ca.map((v,i)=>v*.5*az*Math.pow(2.7,q6)+[.003,.011,.021][i]+cla*[.008,.017,.018][i]),fb_=.13+.24*Math.exp(-zz/110),wb=ca.map((v,i)=>v*fb_*[.5,.8,1][i]+[.002,.006,.012][i]+cla*[.1,.19,.19][i]);
   if(ar){wt=[.2,.47,.78];wh=[.74,.87,.93];wb=[.5,.66,.74]}
   if(!ar)wb=wb.map(v=>v*(1+ps*(1-cla)));
   if(d.apagado){const k=.04+.96*apa;for(const w of[wt,wh,wb])for(let i=0;i<3;i++)w[i]*=k}
   // quem olha para os pés leva as lâmpadas junto: são outras duas, embaixo do barco. Entre a parede e o chão elas balançam devagar, e a luz varre o vazio sem achar nada
   const bf=d.i==12?sm(0,5,d.t)*(1-sm(3,9,alt))*Math.min(1,sw):0,NL=vezes(N,giro(.1*bf*Math.sin(t*.83),-1.134*ps+.07*bf*Math.sin(t*.61+1),0)),LA=[-1,1].map(s=>roda(NL,[s*mix(1.35,.7,ps),mix(1,.35,ps),mix(1.1,.1,ps)])),LD=[1,-1].map(s=>[s*mix(.2,.07,ps),mix(-.24,-.06,ps),1]).map(v=>{const l=Math.hypot(...v);return roda(NL,v.map(q=>q/l))}),OL=[0,0,0];
   U={C,cp:OL,ft,asp,wt,wh,wb,nad:mix(.16,1.1,cla),fa:[...LA[0],...LA[1]],fd:[...LD[0],...LD[1]],fk:li*FK*mix(1,mix(.34,.62,sm(.3,3.5,alt)),ps),fz:[mix(.72,.8,ps),mix(.97,.995,ps)],ras:0,ru:7,tl:7,z,N,ca,ar,ps};
-  const fora=ar?[.86,.94,1]:ca.map((v,i)=>v*mix(1.3,.9,sm(120,260,zz))*apa+li*[.04,.07,.08][i]+cla*.06),cima=(1-d.tampa)*(d.i<2&&!sobe?1:0);
+  const fora=ar?[.86,.94,1]:ca.map((v,i)=>v*mix(1.3,.9,sm(120,260,zz))*apa+li*[.08,.13,.14][i]+cla*.06),cima=(1-d.tampa)*(d.i<2&&!sobe?1:0);
   gl.activeTexture(gl.TEXTURE7);painel(d);gl.viewport(0,0,W,H);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 
   // 1. cabine: fica parada, e tapa a água. Só o buraco do vidro paga o resto. Ela tem uma faixa de profundidade só dela: nada lá de fora entra, nem a linha d'água
@@ -339,7 +341,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
    const kx=d.apagado>.5||d.escuta>.72?.8:.02+1.03*esc,ky=.03+.5*pn+.3*cima+.42*li*sm(8166,8175,z)*(1-sm(8181,8215,z)),bor=[br*.5,br*.58,br*.54];
    // com a resolução baixa (FP.nivel), quem põe os dois na tela é fossa-tela.js, no tamanho de sempre: V.pin diz a força de cada um
    V.pin={kx,ky,bor,de:de/H};if(!pnl.fora){usaT(tP);set(P.painel,{ret:[(pxx+pw/2)/W*2-1,(py+ph/2)/H*2-1,(pw+2*b)/W,(ph+2*b)/H],re2:[(bx+BW/2)/W*2-1,(by+BH/2)/H*2-1,BW/W,BH/H],vir:[1+2*b/pw,1+2*b/ph],kp:[kx,ky,0],bor,tl:7});traca(M.dois);V.ret=[pxx,H-l.py-ph,pw,ph,W]}
-   usaT(tR);const fo=ar?fora:fora.map(v=>v*1.15);set(P.cabine,{...cab,fora:fo,fo2:fo,pai:[.3*cz,.42*cz,.35*cz],cima:[.95*cima,.98*cima,.92*cima],pn,ru:7,alv:sobe?1:Math.min(1,olhar.ve||0),bar:barriga(z)+.004*(d.osc||0)*Math.sin(t*7.3),mv:[Math.sin(t*1.9)*.0016*(.3+Math.abs(bal))+Math.sin(t*5.3)*.014*(d.osc||0),.05*d.porca,Math.cos(t*4.1)*.01*(d.osc||0)]});traca(M.cabine)}
+   usaT(tR);const fo=ar?fora:fora.map(v=>v*1.15);set(P.cabine,{...cab,fora:fo,fo2:fo,pai:[.5*cz,.67*cz,.54*cz],cima:[.95*cima,.98*cima,.92*cima],pn,ru:7,alv:sobe?1:Math.min(1,olhar.ve||0),bar:barriga(z)+.004*(d.osc||0)*Math.sin(t*7.3),mv:[Math.sin(t*1.9)*.0016*(.3+Math.abs(bal))+Math.sin(t*5.3)*.014*(d.osc||0),.05*d.porca,Math.cos(t*4.1)*.01*(d.osc||0)]});traca(M.cabine)}
 
   // 2. sólidos lá fora, do mais perto para o mais longe
   usaT(tR);gl.depthRange(.05,1);solido=ar?[1,1,1]:ca.map(v=>v*.6);if(li&&alt<3||d.i==11)solido=solido.map((v,i)=>v+li*[.02,.024,.021][i]);set(P.solido,U);const B=FOSSA.B;
