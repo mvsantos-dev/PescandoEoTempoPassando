@@ -267,9 +267,9 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
  const VEU=[['p',3],['c',4],['u',2]],LUZES=8;let fila=null,total=1;
  const faz=(n,g)=>{if(M[n])FOSSA.V.apaga(M[n]);M[n]=FOSSA.V.malha(g.d,g.ix)},some=n=>{if(M[n]){FOSSA.V.apaga(M[n]);delete M[n]}};
  // as malhas de quem passa na coluna d'água: PECAS diz quais são de cada cena. Montam uma por quadro na cena de antes, e saem da placa quando ela acaba: a memória da TV não dá para todos juntos
- const PECAS={queda1:['cardume'],camada:['machado'],clarao:['taningia','asa'],tubarao:['dorminhoco'],vibora:['vibora'],fantasma:['sino','bracos'],magna:['magna','aba'],dumbo:['dumbo','saia','orelha'],galinha:['galinha','veu'],peixe:['caracol','peito']},SOB=Object.values(PECAS).flat();
+ const PECAS={queda1:['cardume'],queda2:['dorminhoco'],camada:['machado'],clarao:['taningia','asa'],tubarao:['dorminhoco'],vibora:['vibora'],fantasma:['sino','bracos'],magna:['magna','aba'],dumbo:['dumbo','saia','orelha'],galinha:['galinha','veu'],peixe:['caracol','peito']},SOB=Object.values(PECAS).flat();
  const pega=n=>{if(!M[n])faz(n,FORMA[n]());return M[n]};
- function apronta(d){const l=d.L&&d.L[d.f],c=l&&l[d.j]?[l[d.j].cena,l[d.j+1]&&l[d.j+1].cena,l[d.j+2]&&l[d.j+2].cena]:[d.f=='boia'||d.f=='queda1'?'queda1':''];if(d.f=='penumbra'&&l&&d.j>=l.length-1)c.push(d.L.escuro[0].cena,d.L.escuro[1].cena);const q=c.flatMap(x=>PECAS[x]||[]);for(const n of SOB)if(M[n]&&!q.includes(n)){some(n);return}for(const n of q)if(!M[n]){faz(n,FORMA[n]());return}}
+ function apronta(d){const l=d.L&&d.L[d.f],c=l&&l[d.j]?[l[d.j].cena,l[d.j+1]&&l[d.j+1].cena,l[d.j+2]&&l[d.j+2].cena]:[d.f=='boia'||d.f=='queda1'?'queda1':d.f=='agua'||d.f=='queda2'&&d.z<172?'queda2':''];if(d.f=='penumbra'&&l&&d.j>=l.length-1)c.push(d.L.escuro[0].cena,d.L.escuro[1].cena);const q=c.flatMap(x=>PECAS[x]||[]);for(const n of SOB)if(M[n]&&!q.includes(n)){some(n);return}for(const n of q)if(!M[n]){faz(n,FORMA[n]());return}}
  const NAFILA=Object.keys(FORMA).filter(n=>n!='tatui'&&!SOB.includes(n));
  B.fatia=(ms=2)=>{const V=FOSSA.V;if(!V||!V.prog.solido)return 0;
   if(!fila){fila=[...NAFILA.map(n=>()=>faz(n,FORMA[n]())),()=>{M.luz=V.malha(new Float32Array(LUZES*24*9),null,VEU,'feixe',1)},()=>guarda('beira'),()=>guarda('chao')];total=fila.length}
@@ -306,6 +306,10 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
   mem.arr=d.arr;mem.ps=d.ps;mem.sub=d.subindo;
   if(mem.q.length){mem.q=mem.q.filter(q=>t-q.T<16);for(const q of mem.q){const s=t-q.T,cai=q.z+q.v*s+(q.vt-q.v)*(s-.4*(1-Math.exp(-s/.4))),y0=q.n=='pesinho'?-1.15:-1.05;let y=y0-(cai-ne),pou=0;if(y<chao+.02){y=chao+.01;pou=1}if(y<-34||y>1)continue;const g=pou?q.g*2:s*q.g;
     pinta(M[q.n],{R:pou?giro(q.x*3+.3,0,0):giro(g*.7,g*.9,g*.3),P:[q.x-(q.px===undefined?0:(d.px||0)-q.px),y,q.Z-(q.pz===undefined?0:(d.pz||0)-q.pz)],gr:[2,6,.6,0],con:.4,...(z<200?{amb:U.ca.map(v=>v*2.2),nev:.03}:{})})}}
+
+  // ---- entre o meio do cabo e a ponta dele, um tubarão que só se vê contra o azul: entra por trás do cabo, a uns 14 m, desce junto por dez segundos e vira para longe. Só a forma. Não faz som, não conta no álbum e nada o aponta (ajuste do jogo)
+  if(!bl&&d.f=='queda2'&&z>136&&z<171){const u=(z-136)/35,l=i&&d.semente%2?1:-1,f=nor([-l*(1-.9*u*u),-.5-.15*u,.12+1.15*u*u]),x=l*(7.5-19*u+7*u*u),y=-3.4+8.6*u,Z=12.5+13*u*u*u;
+   pinta(pega('dorminhoco'),{R:eixo(f,[0,1,.05*Math.sin(t*.4)]),P:[x,y,Z],nado:[.09,t*2.3,1.1,1.2],amb:U.ca.map(v=>v*1.6+.0005),nev:.021+.05*sm(.72,1,u)+.06*(1-sm(0,.14,u)),con:0})}
 
   // ---- cachalote. Ele mergulha de cabeça para baixo a 1,45 m/s e o barco cai a 2,17: a cauda chega primeiro, e os 12 m passam em 17 s
   if(!bl&&d.encontro=='cachalote'&&!d.subindo&&(d.f=='queda2'||d.f=='penumbra')){const perto=d.f=='penumbra'&&z>503&&z<600;if(!perto||!mem.baleia)mem.baleia=chama(perto)||perto?1:0;
