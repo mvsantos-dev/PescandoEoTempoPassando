@@ -27,3 +27,32 @@ A imagem `docs/baia-inteira.png` mostra o mapa do jogo ao lado do contorno do Op
 - Estimado: o desenho da corrente. Ele sai da conta do volume de água que entra e sai em cada trecho, ajustada às velocidades publicadas para o porto, a Galheta e a Ilha do Mel. O valor do Superagui não tem fonte.
 - Ajuste do jogo: distância e corrente em 1/5, altura dos morros em 60% (com a distância encolhida, a altura inteira viraria agulha), cor da água, pontos de pesca, posição dos navios, guindastes e casas.
 - Ajuste do jogo nas construções: a forma de cada igreja, casa, armazém e trapiche é desenho nosso, não retrato. A muralha da Fortaleza tem o contorno do OpenStreetMap com menos da metade do tamanho, para caber na ilha encolhida. A altura e o ritmo da luz do Farol das Conchas também são ajuste.
+
+# Créditos da missão da Fossa das Marianas
+
+O desenho, o som e o texto da missão são nossos, feitos por código: nenhuma imagem, gravação ou modelo de fora foi copiado. Das fontes vieram números e fatos. O Tatuí e o Grilo são inventados, e o jogo não usa nome de empresa, de pessoa nem de submersível de verdade. A lista inteira, com o que foi lido por completo e o que só se leu no resumo, está na seção 13 de `docs/fossa-das-marianas.md`.
+
+| O quê | Fonte |
+|---|---|
+| Fundura do poço do leste, 10.927 m. Há outras medidas: 10.925 ± 4 m (2019) e 10.935 ± 6 m (2021) | [Fundura nova, 2026](https://www.eurekalert.org/news-releases/1144369), [diário da expedição de 2019](https://fivedeeps.com/home/expedition/pacific/live/), [Greenaway e outros, 2021](https://repository.library.noaa.gov/view/noaa/33477/noaa_33477_DS1.pdf) |
+| Inclinação da encosta | GEBCO Compilation Group, malha GEBCO 2020, pela [consulta pública](https://api.opentopodata.org/v1/gebco2020); [encostas das fossas, 2018](https://storre.stir.ac.uk/bitstream/1893/27792/1/1-s2.0-S0079661117302768-main.pdf) |
+| Velocidade da descida, peso de lastro, tanque, ímã e motores | [Sistemas do submersível de 2012](https://deepseachallenge.com/the-sub/systems-and-technology/), [diário de 2012](https://deepseachallenge.com/expedition-journal/we-just-did-the-impossible/), [reportagem de 2013](https://www.nationalgeographic.com/magazine/article/125-deepsea-challenge-part-two), [folha técnica de um submersível de dois lugares](https://tritonsubs.com/wp-content/uploads/2019/10/ST_HadalManned.pdf) |
+| O estalo perto do fundo, a fumaça de lama no pouso e a sonda que não achava o chão | [Mergulho de 1960](https://deepseachallenge.com/the-expedition/1960-dive/), [relato de quem desceu](https://www.scientificamerican.com/article/diving-deeper-than-any-human-ever-dove/) |
+| O aparelho que ficou preso em 2019 e subiu | [Diário da expedição de 2019](https://fivedeeps.com/home/expedition/pacific/live/), [reportagem de 2020](https://www.newyorker.com/magazine/2020/05/18/thirty-six-thousand-feet-under-the-sea) |
+| Demora da voz, cerca de 7 s para cada lado | [Roberts e outros, 2012](https://www.acoustics.asn.au/conference_proceedings/AAS2012/papers/p107.pdf) |
+| Sons do fundo e temperatura | [Dziak e outros, 2017](https://tos.org/oceanography/assets/docs/30-2_dziak.pdf), [temperatura a 1.785 m, 2015](https://www.pmel.noaa.gov/pubs/PDF/dzia4367/dzia4367.pdf), [temperatura da água do fundo, 2018](https://www.nature.com/articles/s41598-018-30176-4) |
+| Bichos do meio da água: camada de pontinhos, sifonóforo e Atolla | [Moyer e outros, 2025](https://www.frontiersin.org/articles/10.3389/fmars.2025.1556454/full), e a [tabela por fundura](https://frontiersin.figshare.com/articles/dataset/Data_Sheet_1_Investigating_faunal_diversity_and_abundance_in_the_Marianas_midwater_xlsx/30881681) |
+| Faíscas vivas | [Priede e outros, 2006](https://nora.nerc.ac.uk/id/eprint/141468/) |
+| Cachalote e canto da baleia-de-bryde | [Watwood e outros, 2006](https://doi.org/10.1111/j.1365-2656.2006.01101.x) (resumo), [Miller e outros, 2004](https://doi.org/10.1242/jeb.00993) (resumo), [baleias nas Marianas](https://www.fisheries.noaa.gov/science-blog/surveying-whales-and-dolphins-during-pandemic), [Allen e outros, 2024](https://www.frontiersin.org/articles/10.3389/fmars.2024.1394695/full) |
+| Peixe-caracol a 8.178 m, e o recorde de 8.336 m no Japão | [JAMSTEC, 2017](https://www.jamstec.go.jp/e/about/press_release/archive/2017/20170824.pdf), [Museu de História Natural de Londres, 2023](https://www.nhm.ac.uk/discover/news/2023/april/deepest-ever-fish-filmed-depth-8336-metres.html) |
+| Penas de pedra, xenofióforo, pepino-do-mar e camarãozinho | [Academia Chinesa de Ciências, 2026](https://english.cas.cn/newsroom/research-news/202605/t20260521_1159697.shtml), [Scripps, 2011](https://scripps.ucsd.edu/news/scientists-id-giant-amoebas-extreme-deep), [fundo filmado em 2012](https://doi.org/10.1016/j.dsr.2014.12.012) (resumo), [Kobayashi e outros, 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3419748/) |
+| Cor da água e alcance da lâmpada | [Smith e Baker, 1981](https://frouingroup.ucsd.edu/Aw_Chl/REFRENCES/Smith-Baker-1981.pdf), [Jaffe, 1988](https://tos.org/oceanography/assets/docs/1-2_jaffe.pdf) |
+| Limite de luz piscando | [Regra 118 de acessibilidade do Xbox](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118) |
+
+## O que é medido e o que é estimado na missão
+
+- Medido: a fundura do poço, a faixa de fundura em que cada bicho foi visto, a demora do som, a pressão e a temperatura no fundo.
+- Estimado: o tamanho do cachalote, do sifonóforo e do pepino-do-mar na tela, a temperatura entre 100 e 1.000 m, e o quanto cada cena assusta.
+- Ajuste do jogo: o patamar a 10.610 m e o degrau de 155 m. Degraus assim existem naquela encosta, mas ninguém viu este. O álbum diz isso.
+- Ajuste do jogo: o relógio do painel anda mais depressa que o de quem joga (mais de três horas cabem em 16 minutos). A demora da voz, as quedas, a parede e a busca do fundo correm em tempo de verdade.
+- Ajuste do jogo: o peso do Tatuí, a distância em que o Grilo é ouvido, os horários e o mar em que se pode descer, o prêmio e as 5 horas que passam.
