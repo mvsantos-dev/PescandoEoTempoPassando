@@ -47,6 +47,8 @@ O desenho, o som e o texto da missão são nossos, feitos por código: nenhuma i
 | Peixe-caracol a 8.178 m, e o recorde de 8.336 m no Japão | [JAMSTEC, 2017](https://www.jamstec.go.jp/e/about/press_release/archive/2017/20170824.pdf), [Museu de História Natural de Londres, 2023](https://www.nhm.ac.uk/discover/news/2023/april/deepest-ever-fish-filmed-depth-8336-metres.html) |
 | Penas de pedra, xenofióforo, pepino-do-mar e camarãozinho | [Academia Chinesa de Ciências, 2026](https://english.cas.cn/newsroom/research-news/202605/t20260521_1159697.shtml), [Scripps, 2011](https://scripps.ucsd.edu/news/scientists-id-giant-amoebas-extreme-deep), [fundo filmado em 2012](https://doi.org/10.1016/j.dsr.2014.12.012) (resumo), [Kobayashi e outros, 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3419748/) |
 | Cor da água e alcance da lâmpada | [Smith e Baker, 1981](https://frouingroup.ucsd.edu/Aw_Chl/REFRENCES/Smith-Baker-1981.pdf), [Jaffe, 1988](https://tos.org/oceanography/assets/docs/1-2_jaffe.pdf) |
+| Água que clareia perto do fundo, e camadas de poeira de 30 a 50 m | [Oguri e outros, 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3665956/), na fossa do Japão |
+| Como é a superfície vista de baixo | [Janela de Snell](https://en.wikipedia.org/wiki/Snell%27s_window); uma foto em domínio público da Marinha dos EUA, 110607-N-XD935-191, só para comparar |
 | Limite de luz piscando | [Regra 118 de acessibilidade do Xbox](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118) |
 
 ## O que é medido e o que é estimado na missão

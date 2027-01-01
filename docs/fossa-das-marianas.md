@@ -1422,4 +1422,46 @@ Um crítico olhou a missão inteira e um testador tentou quebrá-la. Ganhou o qu
 - Ninguém ouviu os sons: volume e ordem foram medidos, e não escutados.
 - Ninguém jogou com medo. O roteiro da 11.3 continua por fazer.
 
+## O que a rodada das quedas e do mar mudou
+Um crítico jogou sem conhecer o roteiro e deu 6: o estômago só caía quando ele olhava para baixo, e o meio parecia vazio. Aqui está o que mudou na água e nas quedas. Os bichos ficaram com outra frente. Voz da Nair, silêncio depois do estalo, fio sem dono, número que passa de 10.910 e mesa do convés não foram tocados.
+
+**As quedas**
+1. **O cabo acaba** virou a segunda queda. O tanque solta o ar em 3,4 s, com bolhas subindo em volta, e o nariz mergulha. A vista dos pés saiu da soltura e foi para os 181 m: sobre o preto, a ponta do cabo vem de baixo, passa rente ao vidro aos 198 m e vai embora para cima, contra o azul, com a vista atrás dela. Embaixo não há mais nada.
+2. **"Cadê o fundo"** tinha 20 s de fotos iguais. Agora: aos 10.898 m uma faixa leitosa parece o chão, e não é; a parede volta e some; torrões caem mais depressa que o barco e não batem em nada; lama escorre por fora do casco (`escorre`); as lâmpadas balançam e não acham nada; aos 10.910 é o preto limpo. O chão nasce debaixo dos pés, primeiro como claridade.
+3. **Pancadas.** O corpo de quem está dentro é uma mola (2,4 vezes por segundo, `d.so`): no pouso ele afunda no banco, na largada fica para cima, no peso afunda mais. É a cabine que anda na frente dos olhos, e o mar quase não. A 1,5 m do chão os motores param (`quase`), e o pouso vem depois do silêncio, seguido de um rangido.
+
+**A água**
+4. **O farol acende a água** (`bruma`). Antes eram dois fachos lisos num preto que parecia espaço. A conta soma a luz que volta ao longo do olhar, em 7 passos, no vértice. Lido em [Oguri e outros, 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3665956/), na fossa do Japão: a imagem clareia dos 6.400 m para baixo e de uma vez nos últimos 30 m, com camadas de poeira de 30 a 50 m. Quanto em cada fundura é ajuste do jogo.
+5. **Abaixo dos 8.178 m,** onde se viu o último peixe, ela fica limpa e preta por uns 60 m. É ajuste do jogo.
+6. **A neve** tem flocos com contorno, tamanho e foco diferentes.
+7. **De 0 a 200 m:** desenho da superfície por baixo, com a beirada da janela de Snell recortada, comparado com uma foto da Marinha dos EUA em domínio público; bolhas redondas com brilho; e três faixas no cabo, vermelha, amarela e branca, que morrem uma por vez.
+
+**Com a sala clara**
+Medido nas fotos, com 2% de claridade da sala somada à tela (estimativa). "Visível" é a parte do vidro 25% mais clara que o ponto mais escuro.
+
+| Cena | Meio do vidro, antes e depois | Visível, antes e depois |
+|---|---|---|
+| penumbra, 352 m | 1,22% e 1,88% | 61% e 75% |
+| cachalote, 541 m | 0,97% e 1,51% | 67% e 75% |
+| escuro, 2.986 m | 0,33% e 0,73% | 31% e 40% |
+| meio, 5.389 m | 0,26% e 0,93% | 18% e 56% |
+| estalo, 9.402 m | 0,35% e 1,16% | 21% e 73% |
+| beirada, 10.608 m | 1,10% e 2,70% | 70% e 89% |
+| "cadê o fundo", 16 s | 0,34% e 1,49% | 29% e 67% |
+
+A cabine em volta foi de 0,97% para 1,98%. Três momentos continuam pretos de propósito: o começo do escuro, o vazio antes da ponta do cabo e as luzes apagadas.
+
+**A tela**
+8. O painel crescia quando a resolução caía sozinha: numa tela de 1.280, 460 pontos de largura viravam uns 1.010. Agora tem uma medida só em todos os níveis.
+9. A pausa tem "Som: ligado" e "Som: desligado". O jogo só tem isso, e não um volume.
+
+**Custo na imagem leve:** até 7.330 triângulos, 16 chamadas e 763 KB. De 28% a 65% do quadro do jogo; antes, de 26% a 56%. Com contas de 16 bits, 15 cenas ficam a 0,06 a 0,20 em 255 da imagem certa. Duração igual: 13:19 e 10:44.
+
+**Para quem junta:** `fossa-bichos.js` tem uma cópia de `agua()` no programa da pele. A daqui ganhou `nad`, que só muda o que se vê olhando quase reto para baixo (`d.y` menor que -0,5). O cachalote não chega lá, e por isso a cópia ficou como estava.
+
+**O que continua fraco**
+- Ninguém ouviu os sons novos nem jogou com medo: tudo foi visto em foto e medido.
+- O meio tem água agora, mas quem dá novidade ali são os bichos.
+- No emulador de TV o painel, se a resolução subir para o nível 0, fica um pouco borrado: ele é ampliado 1,3 vez para não encolher.
+
 O texto para quem programa está no `CLAUDE.md`, na parte "Fossa das Marianas".
