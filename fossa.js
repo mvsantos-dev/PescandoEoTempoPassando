@@ -54,12 +54,12 @@ const FOSSA=(()=>{
  const tre=s=>s.split(' ').map(x=>{const[cena,z,seg]=x.split(':');return{z:+z,seg:+seg,cena}});
  const PENUMBRA={inteiro:tre('azul:480:20 camada:520:10 encontro:520:20 azul:600:6'),curto:tre('azul:480:11 camada:520:7 encontro:520:20 azul:600:5')};
  // de 600 a 1.200 m ninguém acendeu o farol ainda: só as faíscas, e quem faz luz ali. 'peixe' é onde o número do painel passa pelo do bilhete: dali para baixo não há mais peixe nenhum
- const ESCURO={inteiro:tre('corre:806:4 clarao:806:8 corre:1172:4 sifonoforo:1172:10 corre:1301:3 tubarao:1301:8 gotas:3445:9 pergunta:3445:9 corre:4790:4 magna:4790:10 corre:5372:3 meio:5372:22 corre:6420:4 dumbo:6420:8 corre:8173:5 peixe:8173:15 corre:8932:5 pergunta2:8932:14 corre:9399:3'),
-  curto:tre('corre:1301:6 tubarao:1301:8 gotas:3445:7 pergunta:3445:9 corre:4790:3 magna:4790:9 corre:5372:3 meio:5372:22 corre:8173:5 peixe:8173:14 corre:8932:3 pergunta2:8932:14 corre:9399:2')};
+ const ESCURO={inteiro:tre('corre:806:4 clarao:806:8 corre:1172:4 sifonoforo:1172:10 corre:1301:3 tubarao:1301:8 gotas:3445:9 pergunta:3445:9 corre:4790:4 magna:4790:10 corre:5372:3 meio:5372:22 corre:6420:4 dumbo:6420:8 corre:8170:5 peixe:8170:15 corre:8932:5 pergunta2:8932:14 corre:9399:3'),
+  curto:tre('corre:1301:6 tubarao:1301:8 gotas:3445:7 pergunta:3445:9 corre:4790:3 magna:4790:9 corre:5372:3 meio:5372:22 corre:8170:5 peixe:8170:14 corre:8932:3 pergunta2:8932:14 corre:9399:2')};
  const SUBIDA={inteiro:tre('corre:0:5 grilo:0:11 vazio:3300:7 luzes:600:18 azul:16:10 tona:0:15'),curto:tre('corre:0:3 grilo:0:11 vazio:3300:4 luzes:600:10 azul:16:6 tona:0:11')};
  for(const o of[PENUMBRA,ESCURO,SUBIDA])o.calmo=o.inteiro;
  // medidas que mudam do inteiro para o curto: tempo até parar na água fria, metros até a beirada, metros de parede, onde o "cadê" começa, metros até o Grilo, metros de passeio, onde está o xenofióforo (e onde, para quem perdeu um motor e não anda), e a folga do último trecho do patamar
- const MED={inteiro:{agua:16.5,borda:30,parede:28,cade:10890,grilo:26,passeio:11,xeno:14.6,perto:5.4,freia:[10410,5,10598,5]},curto:{agua:10.5,borda:20,parede:20,cade:10894,grilo:17,passeio:7,xeno:10.6,perto:5.4,freia:[10410,4,10601,4]}};MED.calmo=MED.inteiro;
+ const MED={inteiro:{agua:14,borda:30,parede:28,cade:10890,grilo:26,passeio:11,xeno:14.6,perto:5.4,freia:[10410,5,10598,5]},curto:{agua:10.5,borda:20,parede:20,cade:10894,grilo:17,passeio:7,xeno:10.6,perto:5.4,freia:[10410,4,10601,4]}};MED.calmo=MED.inteiro;
 
  // ---------- Falas ----------
  // O número é o da tabela 2.5 do plano. 39 a 42 são as que lá não têm número. 42 fica no lugar da 34 para quem já trouxe o Grilo uma vez
@@ -170,7 +170,10 @@ const FOSSA=(()=>{
  // o relógio corre até z, chegando lá em seg segundos de tela: sai devagar, corre e freia. Com som viajando ele espera. Devolve verdadeiro ao chegar
  function corre(d,dt,z,seg,sente=1){const r=(z-d.z)*sente;if(r<=.4)return true;const s=cl(d.tr/seg,0,.985),w=6*s/(seg*(1-s)*(1+2*s));if(d.tr>seg*.985)d.quer=Math.max(1,r/(.25*Math.max(.3,Math.abs(d.v))));else d.quer=Math.max(1,r*w/Math.max(.3,Math.abs(d.v)));d.quer=Math.min(d.quer,900);return false}
  // anda pelos trechos da fase. Devolve verdadeiro quando acabam
- function trechos(d,dt,l){const o=l[d.j];if(!o)return true;d.tra=d.tr;
+ function trechos(d,dt,l){const o=l[d.j];if(!o)return true;
+  // o relógio leva meio segundo para frear. Até lá a cena não começa, senão o barco anda 2 ou 3 m na frente do bicho e ele já entra indo embora
+  if(PARA[o.cena]&&d.tr<=0&&d.ritmo>1.05){d.z1=d.z;return false}
+  d.tra=d.tr;
   // o tempo do trecho para enquanto há som viajando, menos onde a espera já está na conta
   if(!viaja(d)||PARA[o.cena]||o.cena=='gotas')d.tr+=dt*(1+2*d.olhos);
   const C=CENA[o.cena];let fim;if(PARA[o.cena])fim=C?C(d,dt,o):d.tr>=o.seg;else{if(C)C(d,dt,o);fim=corre(d,dt,o.z,o.seg)}
@@ -249,7 +252,8 @@ const FOSSA=(()=>{
     else if(d.k==1){d.v=0;if(d.t>d.aux+.6){d.k=2;d.aux=0;d.livre=1;d.arr=1;d.v=.55;d.saiu=d.rel;tranco(d,.55,7);ev(d,'solta')}}
     else{d.aux+=dt;d.tr=d.aux;if(d.arr&&d.z>=92){d.arr=0;ev(d,'arranque')}
      if(calmo(d)&&d.aux>10){freiaCalmo(d);d.tr=d.aux-10;if(corre(d,dt,95,42))return prox(d)}
-     else if(curto(d)&&d.aux>40){d.tr=d.aux-40;if(corre(d,dt,95,4.5))return prox(d)}
+     // o resto é azul sem nada: o relógio passa por ele
+     else if(d.aux>(curto(d)?40:44)){d.tr=d.aux-(curto(d)?40:44);if(corre(d,dt,95,curto(d)?4.5:6))return prox(d)}
      if(d.z>=95)prox(d)}}},
   // a água fria é mais pesada: ele para sozinho. Aí os motores seguram até o tanque encher
   agua:{passo(d,dt){const q=MED[d.modo];

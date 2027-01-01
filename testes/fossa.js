@@ -66,9 +66,10 @@ const GIGA=['cachalote','sifonoforo','clarao','tubarao','fantasma','magna'],PEIX
 // quem pergunta e quanto a resposta leva. A 19 chega com o barco já descendo: a ida do som é de onde se falou, a volta até onde se ouve. A fala que responde a cada aperto, e as que o barco ou o navio dizem por conta deles
 const RESP={11:'parou',14:'Está pingando',15:'Tudo bem',16:'avisa',17:'fase:estalo',18:'Não sei',19:'Continuar',20:'clac',21:'Cheguei',22:'fase:parede',23:'Fundo',24:'Tem um fio aqui',25:'roca',26:'grilo-solto',27:'motor-para',29:'clac',41:'Tudo bem'};
 const olha=S=>(d,n)=>{const q=S.q;
- if(n=='chama')q.push(['toc',d.T,FOSSA.toc(d.z)],['cri',d.T,FOSSA.cri(d)]);
- if(n=='grilo-passa')q.push(['cri',d.T,0]);
- if(n=='toc'||n=='cri'){const i=q.findIndex(x=>x[0]==n);respostas++;if(i<0)cedo++,S.mal.push(n+' sem chamado em '+d.f+' '+mm(d.T));else{if(d.T-q[i][1]<q[i][2]-.05)cedo++,S.mal.push(n+' '+(d.T-q[i][1]).toFixed(2)+' e a conta dá '+q[i][2].toFixed(2));q.splice(i,1)}}
+ // a conta é feita no fim do passo, e com o relógio correndo o barco anda uns 20 m nele: q[3] desconta
+ if(n=='chama'){const u=2*Math.abs(d.v)*d.ritmo*DG/1500+DG;q.push(['toc',d.T,FOSSA.toc(d.z),u],['cri',d.T,FOSSA.cri(d),u])}
+ if(n=='grilo-passa')q.push(['cri',d.T,0,0]);
+ if(n=='toc'||n=='cri'){const i=q.findIndex(x=>x[0]==n);respostas++;if(i<0)cedo++,S.mal.push(n+' sem chamado em '+d.f+' '+mm(d.T));else{if(d.T-q[i][1]<q[i][2]-.05-q[i][3])cedo++,S.mal.push(n+' '+(d.T-q[i][1]).toFixed(2)+' e a conta dá '+q[i][2].toFixed(2));q.splice(i,1)}}
  if(n.startsWith('fala:')){const k=+n.slice(5);if(RESP[k]&&!(k==19&&d.f=='cade')){respostas++;const a=S.a[RESP[k]],falta=(k==29||k==20?FOSSA.toc(S.z0):k==19?(FOSSA.toc(S.zs)+FOSSA.toc(d.z))/2:FOSSA.toc(d.z))*.97-.1;if(a===undefined||d.T-a<falta){cedo++;S.mal.push('fala '+k+' em '+d.f+' depois de '+(d.T-a).toFixed(1)+' s')}}}
  S.a[n]=d.T;if(n=='clac')S.z0=d.z};
 for(const modo of['inteiro','curto','calmo'])for(const jog of['segura','larga','boia']){const n=Math.ceil(N/3),L=[];let fins={};
