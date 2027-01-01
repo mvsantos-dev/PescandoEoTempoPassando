@@ -17,7 +17,7 @@
 // Cores, tempos e distâncias: ajuste do jogo, escolhidos pelo contraste contra uma silhueta preta (#0b090c): névoa 2,6, miolo 3,9, relâmpago 7,7.
 const NOITE=(()=>{
  const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),mi=(a,b,t)=>a+(b-a)*t,m3=(a,b,t)=>[mi(a[0],b[0],t),mi(a[1],b[1],t),mi(a[2],b[2],t)],cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,PI=Math.PI,co=q=>q<=0?0:q>=1?1:.5-.5*Math.cos(PI*q);
- const COR={alto:hx('#0a0d13'),baixo:hx('#1a2029'),nevoa:hx('#46546a'),miolo:hx('#5f6f86'),raio:hx('#93a3b4'),bio:hx('#3f5a54'),lit:[.2,.215,.25],w0:[.1,.12,.155],w1:[.05,.06,.08]};
+ const COR={alto:hx('#0a0d13'),baixo:hx('#1a2029'),nevoa:hx('#46546a'),miolo:hx('#5f6f86'),raio:hx('#c3d0dc'),bio:hx('#3f5a54'),lit:[.2,.215,.25],w0:[.1,.12,.155],w1:[.05,.06,.08]};
  const LAMP=[1,1,1.25,2,3];                                        // lampião de barco maior fica mais longe do convés: aqui ele rende mais, senão a borda some no escuro
  const PO=()=>typeof S=='undefined'||typeof porte=='undefined'?0:porte(S.boat|0);  // as listas daqui são por porte do casco (oceano.js)
  const ALC=8;                                                      // alcance do lampião (m): a luz cai com o quadrado da distância e acaba aqui
@@ -30,7 +30,7 @@ const NOITE=(()=>{
 uniform vec4 nvo,nel;uniform vec3 nec,nem,nre,nra;uniform vec2 neb;
 vec3 nevoa_(vec3 c,vec3 d,bool liso){if(nvo.w<=.004||d.y>nvo.z*1.5)return c;vec2 h=normalize(d.xz+1e-3);float a=smoothstep(nel.y,nel.x,dot(h,nvo.xy))*nvo.w;if(a<=0.)return c;
  float n=.5;if(!liso)n=${N};float y=max(d.y,0.)/(nvo.z*(.65+.7*n));a*=smoothstep(1.05,.35,y);float e=1.-.088*nvo.z*nvo.z;vec3 q=d-vec3(nvo.x*e,nvo.z*.42,nvo.y*e);float r=dot(q,q);
- vec3 k=mix(nec,nem,nel.z*exp(-r*5.))*(.88+.24*n);k+=nem*nel.z*.5*smoothstep(.0068,.0003,r);return mix(c,mix(k,nre*(.86+.28*n),nel.w*(.6+.4*smoothstep(-.3,.9,dot(h,nra.xy)))),a);}
+ vec3 k=mix(nec,nem,nel.z*exp(-r*5.))*(.88+.24*n);k+=nem*clamp(nel.z*1.9-.9,0.,1.)*.5*smoothstep(.0068,.0003,r);return mix(c,mix(k,nre*(.86+.28*n),nel.w*(.6+.4*smoothstep(-.3,.9,dot(h,nra.xy)))),a);}
 // no reflexo a água já embaralha tudo: a névoa vai lisa, sem a leitura do ruído
 #define nevoa(c,d) nevoa_(c,d,false)
 #define nevoaL(c,d) nevoa_(c,d,true)
@@ -66,7 +66,7 @@ float lampada(float d){float w=clamp(1.-d*d*d*d*${(1/ALC**4).toFixed(7)},0.,1.);
  // quem se incomoda com clarão (S.clarao) ou com susto (S.susto) vê a névoa clarear devagar, uma vez por luz
  const manso=()=>typeof S!='undefined'&&(S.clarao<.5||S.susto===0);
  function clarao({az,n=2,d=1.2,vao=2}={}){ra.az=az===undefined?V.az.v:az;ra.L=[];for(let i=0;i<n;i++)ra.L.push({t:-i*(d+vao),d});chama();return ra}
- const curva=(t,d,m)=>t<=0?0:m?t<1.5?co(t/1.5)*.8:co(1-(t-1.5)/d)*.8:t<.08?t/.08:t<d?Math.pow(1-(t-.08)/(d-.08),1.35):0;
+ const curva=(t,d,m)=>t<=0?0:m?t<1.5?co(t/1.5)*.8:co(1-(t-1.5)/d)*.8:t<.05?t/.05:t<.17?1-.6*(t-.05)/.12:t<.23?.4+.55*(t-.17)/.06:t<d?.95*Math.pow(1-(t-.23)/(d-.23),1.5):0;// dois golpes de luz, como o de verdade, e depois morre
  function lampiao({k=1,dx=0,dy=0,dz=0}={}){Object.assign(lam,{ak:k,ax:dx,ay:dy,az:dz,q:2});chama()}
  // liga: há o que mostrar? Sem nada disso a imagem é a de sempre, com os programas de sempre
  const liga=()=>!!E&&(E.breu>.002||V.k.v>.002||Math.abs(lam.k-1)+Math.abs(lam.x)+Math.abs(lam.y)+Math.abs(lam.z)>.002||ra.k>.002&&V.k.v>.002);
@@ -99,12 +99,16 @@ float lampada(float d){float w=clamp(1.-d*d*d*d*${(1/ALC**4).toFixed(7)},0.,1.);
  // ---------- O que vai para a placa ----------
  // Muda U no lugar. Devolve os programas da noite, ou null para usar os de sempre
  const nev4=[0,1,.3,0],nel4=[1,0,0,0],nra3=[0,1,60],neb2=[0,1],mex4=[0,0,1,0];
- function pinta(U,sky){if(!estado()||!liga())return null;const b=E.breu,k=V.k.v,az=V.az.v,s=Math.sin(az),c=Math.cos(az),luz=V.luz.v*k;
+ // quanto de Lua há atrás da névoa: na nova o disco não aparece, e o miolo fica fraco. Ela só acende depois que a Lua de sempre já apagou, senão haveria duas no céu
+ const lua=()=>typeof S=='undefined'||!(S.moon>=0)?1:.47+.53*(1-Math.cos(S.moon/29.53*2*PI))/2,sobe=b=>cl((b-.45)*2);
+ function pinta(U,sky){if(!estado()||!liga())return null;const b=E.breu,k=V.k.v,az=V.az.v,s=Math.sin(az),c=Math.cos(az),lu=V.luz.v*lua()*sobe(b),luz=lu*k;
   if(b>0){U.top=m3(U.top,COR.alto,b);U.bot=m3(U.bot,COR.baixo,b);U.lit=m3(U.lit,COR.lit,b);U.w0=m3(U.w0,COR.w0,b);U.w1=m3(U.w1,COR.w1,b);U.wind=U.wind*(1-.7*b);U.turb=U.turb*(1-b);
    // a Lua de sempre apaga na primeira metade; na segunda, a luz já vem de trás da névoa
    if(b<.5)U.moonI*=1-2*b;else{const e=V.alto.v*.42,q=Math.cos(e);U.md=[s*q,Math.sin(e),c*q];U.moonI=luz*(2*b-1)*.34;U.lua=1}}
   if(U.lampP[1]>-500){U.lampP=[U.lampP[0]+lam.x,U.lampP[1]+lam.y,U.lampP[2]+lam.z]}
-  nev4[0]=s;nev4[1]=c;nev4[2]=V.alto.v;nev4[3]=k;const l=V.larg.v;{const u=cl((l-PI)*2);nel4[0]=mi(Math.cos(Math.min(PI,l)*.6),-1.2,u);nel4[1]=mi(Math.cos(Math.min(PI,l*1.2)),-1.4,u)}nel4[2]=V.luz.v;nel4[3]=ra.k*.96;nra3[0]=Math.sin(ra.az);nra3[1]=Math.cos(ra.az);nra3[2]=V.pe.v;neb2[0]=b;neb2[1]=lam.k*mi(1,LAMP[PO()],b);
+  // o relâmpago acende o céu todo, e não só a névoa: ele continua preto
+  if(ra.k>0){const f=ra.k*ra.k*(manso()?.35:.72)*k;U.top=m3(U.top,COR.raio,f*.62);U.bot=m3(U.bot,COR.raio,f*.8);U.lit=m3(U.lit,[.5,.55,.62],f*.8)}
+  nev4[0]=s;nev4[1]=c;nev4[2]=V.alto.v;nev4[3]=k;const l=V.larg.v;{const u=cl((l-PI)*2);nel4[0]=mi(Math.cos(Math.min(PI,l)*.6),-1.2,u);nel4[1]=mi(Math.cos(Math.min(PI,l*1.2)),-1.4,u)}nel4[2]=lu;nel4[3]=ra.k*.96;nra3[0]=Math.sin(ra.az);nra3[1]=Math.cos(ra.az);nra3[2]=V.pe.v;neb2[0]=b;neb2[1]=lam.k*mi(1,LAMP[PO()],b);
   const M=E.mexe||MEX;mex4[0]=M[0]-OFF.x;mex4[1]=M[1]-OFF.z;mex4[2]=Math.max(M[2],.2);mex4[3]=M[3];
   Object.assign(U,{nvo:nev4,nel:nel4,nec:COR.nevoa,nem:COR.miolo,nre:COR.raio,nra:nra3,neb:neb2,mex:mex4,lamK:lam.k,breu:b});return pronto?P:null}
  // quanto a névoa cobre num rumo do mundo (0 a 1): serve para o que está longe sumir na cor certa
