@@ -419,7 +419,7 @@ const PESCA=(()=>{
   if(aba=='tralha'){
    row(show(icon('boia'),4),'<b>Pesca nova</b><p>'+(S.pesca?(on()?'Ligada, em todos os lugares e com todos os peixes.':'Ligada, mas só vale em primeira pessoa.'):'Desligada: vale a pesca de antes.')+'</p>',S.pesca?'Desligar':'Ligar',()=>{SND.click();S.pesca=S.pesca?0:1;S.pn=1;reset();save();render();dock()},false,!!S.pesca,!S.pesca);
    row(show(icon('mapa'),4),'<b>Nível: '+NIVEIS[S.nivel].n+'</b><p>'+NIVEIS[S.nivel].txt+'</p>','Mudar',()=>{SND.click();S.nivel=(S.nivel+1)%3;save();render()});
-   const L=(ti,arr,i,ic)=>{const o=arr[S.eq[i]];row(ic,'<b>'+ti+': '+o.n.toLowerCase()+'</b><p>'+o.txt+'</p>','Trocar',()=>{SND.click();S.eq[i]=(S.eq[i]+1)%arr.length;save();render()})};
+   const L=(ti,arr,i,ic)=>{const o=arr[S.eq[i]];row(ic,'<b>'+ti+': '+o.n.toLowerCase()+'</b><p>'+o.txt+'</p>','Trocar',()=>{SND.click();do S.eq[i]=(S.eq[i]+1)%arr.length;while(arr[S.eq[i]].off);save();render()})};
    const mc=Math.max(S.line,S.rod);
    if(mc){const u=Math.min(teto(),mc);row(show(lineIcon(usa(S.line)),3),'<b>Conjunto: '+LINES[usa(S.line)].n.toLowerCase()+' e '+RODS[usa(S.rod)].n.toLowerCase()+'</b><p>'+(u<mc?'Mais leve que o melhor que você tem.':'O melhor que você tem.')+' Pesado aguenta peixe grande e rasga a boca de peixe miúdo.</p>','Trocar',()=>{SND.click();S.cl=u>0?u-1:mc;if(S.cl==mc)delete S.cl;save();render()})}
    L('Linha',BITOLAS,0,show(lineIcon(usa(S.line)),3));

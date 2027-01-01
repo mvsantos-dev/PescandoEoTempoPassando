@@ -42,7 +42,10 @@ const BAITS={
  colher:{n:'Colher brilhante',pack:0,cost:900,perm:1,txt:'Isca artificial. Compra uma vez e não gasta.'},
  lula:{n:'Lula fresca',pack:10,cost:380,txt:'Chama os grandes do alto-mar.'},
  lume:{n:'Isca luminosa',pack:10,cost:900,txt:'Brilha no escuro. Feita para o abismo.'},
- ouro:{n:'Isca dourada',pack:3,cost:1500,txt:'Toda espécie morde, até as lendárias.'}
+ ouro:{n:'Isca dourada',pack:3,cost:1500,txt:'Toda espécie morde, até as lendárias.'},
+ // off: ainda não está à venda (VENDE). so: não se compra, sai da mão ou do viveiro. ic: desenho emprestado até ela ter o próprio em arte.js
+ jig:{n:'Jig de metal',pack:0,cost:600,perm:1,off:1,ic:'colher',txt:'Desce depressa até o cardume. Trabalha em pé, subindo e descendo a vara. Dura sempre.'},
+ viva:{n:'Isca viva',pack:0,cost:0,so:1,off:1,ic:'sardinha',txt:'Um peixe pequeno, ainda vivo, no anzol.'}
 };
 const RODS=[
  {n:'Vara de bambu',cost:0,pw:1,reel:32,c:'#c99a4e'},
@@ -79,37 +82,45 @@ const LINES=[
 //  es, zx  até onde a caixa corre para o lado e onde ela fica   sup  suporte da vara   zb, zd  peixe no chão e peixe batendo no convés (m à frente do olho)
 //  guina   quanto um bicho vira o barco   tona  folga do bicho à tona do lado do casco (m)   onO  onda da orca (m)   abafa  quanto a cabine abafa o som
 //  tapaB, molhaB, passaB  a baleia que bate perto, a água que entra e a baleia que passa embaixo   mf, espia, bate  a força do bicho grande no casco, a altura de quem espia e a pancada (N)
+//  linhas  quantas linhas de corrico cabem atrás do barco   sonda  até que nível de sonar o casco leva (SONARES)   prontos  conjuntos de vara a um botão de distância   viveiro  quantas iscas vivas cabem
 //  vira    para onde se olha em descanso (rad)   cego  meia largura que a cabine tapa na proa (rad)   ruido  quanto a chegada do barco espanta o peixe
 const BOATS=[
  {n:'Barco a remo',cost:0,b:0,cast:0,calma:0,txt:'De madeira, 4 metros. Leva à baía, ao manguezal e ao lago.',
   f:{porte:0,remo:1,vai:0,guarda:2,pe:.46,reb:120,ica:150,cabe:.25,cala:0,raio:70,beira:0,bola:1.3,ent:[-1,.2,1.4],pes:[[0,-1.35],[-.4,-.3],[.4,-.3],[0,.7],[0,1.7]],cir:[[1.9,.62],[.6,.62],[-1.2,.62]],cirp:[[1.8,.6],[.6,.6],[-1.1,.6]],
    vel:4.5,lkm:0,reg:'leve',teto:0,prev:0,baro:0,rotas:0,radio:'O rádio do barco só conta o tempo de agora.',
    corda:45,longe:0,passo:.42,gancho:0,covo:.95,trilho:0,gui:0,bomba:0,mad:1,es:1,zx:1.75,sup:[.07,.03],zb:1.35,zd:.95,
-   guina:0,tona:.2,onO:.6,abafa:0,tapaB:1,molhaB:.15,passaB:1.6,mf:1,espia:1,bate:2100,vira:0,cego:0,ruido:1}},
+   guina:0,tona:.2,onO:.6,abafa:0,tapaB:1,molhaB:.15,passaB:1.6,mf:1,espia:1,bate:2100,vira:0,cego:0,ruido:1,
+   linhas:0,sonda:3,prontos:2,viveiro:0}},
  {n:'Voadeira',cost:900,b:.05,cast:.08,calma:.1,txt:'Casco de alumínio e motor de popa. Encara o rio.',
   f:{porte:1,remo:0,vai:1,guarda:2,pe:0,reb:400,ica:150,cabe:.9,cala:.5,raio:70,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
    vel:29.6,lkm:.205,reg:'leve',teto:80,prev:0,baro:0,rotas:0,radio:'O rádio do barco só conta o tempo de agora.',
    corda:45,longe:60,passo:.44,gancho:0,covo:1.15,trilho:0,gui:0,bomba:0,mad:0,es:1.15,zx:2.2,sup:[.06,.03],zb:1.5,zd:.95,
-   guina:.26,tona:.2,onO:.7,abafa:0,tapaB:1,molhaB:.12,passaB:1.5,mf:1.6,espia:1.2,bate:5000,vira:0,cego:0,ruido:1}},
+   guina:.26,tona:.2,onO:.7,abafa:0,tapaB:1,molhaB:.12,passaB:1.5,mf:1.6,espia:1.2,bate:5000,vira:0,cego:0,ruido:1,
+   linhas:2,sonda:5,prontos:3,viveiro:6}},
  {n:'Lancha',cost:2600,b:.1,cast:.16,calma:.2,txt:'Fibra de vidro e motor potente. Chega ao recife.',
   f:{porte:2,remo:0,vai:2,guarda:3,pe:0,reb:400,ica:150,cabe:1.3,cala:.7,raio:70,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
    vel:38,lkm:.37,reg:'leve',teto:250,prev:1,baro:0,rotas:0,radio:'A lancha recebe a previsão de um dia.',
    corda:130,longe:240,passo:.46,gancho:.6,covo:1.35,trilho:0,gui:0,bomba:1,mad:0,es:1.5,zx:2.6,sup:[.12,.05],zb:1.7,zd:.95,
-   guina:.21,tona:.8,onO:.8,abafa:0,tapaB:.85,molhaB:.05,passaB:1.2,mf:4,espia:1.35,bate:0,vira:0,cego:0,ruido:1}},
+   guina:.21,tona:.8,onO:.8,abafa:0,tapaB:.85,molhaB:.05,passaB:1.2,mf:4,espia:1.35,bate:0,vira:0,cego:0,ruido:1,
+   linhas:3,sonda:5,prontos:3,viveiro:6}},
  {n:'Traineira',cost:7500,b:.18,cast:.22,calma:.4,txt:'Barco de pesca de madeira, com porão de gelo. Vai ao alto-mar.',
   f:{porte:3,remo:0,vai:3,guarda:4,pe:0,reb:400,ica:1e9,cabe:2,cala:1.2,raio:140,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
    vel:15,lkm:.7,reg:'pesado',teto:900,prev:3,baro:1,rotas:0,radio:'A traineira recebe três dias e a pressão do ar.',
    corda:520,longe:900,passo:.5,gancho:3.4,covo:1.8,trilho:0,gui:1,bomba:0,mad:1,es:1.9,zx:3.2,sup:[.17,.08],zb:1.75,zd:.95,
-   guina:.15,tona:1.5,onO:1.05,abafa:.85,tapaB:.55,molhaB:0,passaB:.9,mf:14,espia:1.5,bate:0,vira:0,cego:.4,ruido:1}},
+   guina:.15,tona:1.5,onO:1.05,abafa:.85,tapaB:.55,molhaB:0,passaB:.9,mf:14,espia:1.5,bate:0,vira:0,cego:.4,ruido:1,
+   linhas:4,sonda:6,prontos:4,viveiro:12}},
  {n:'Navio de pesquisa',cost:16000,b:.3,cast:.28,calma:.6,txt:'Casco de aço, radar e guindaste. O único que chega à fossa.',
   f:{porte:4,remo:0,vai:4,guarda:4,pe:0,reb:400,ica:1e9,cabe:3.6,cala:2.8,raio:280,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
    vel:22,lkm:1.23,reg:'pesado',teto:1700,prev:3,baro:1,rotas:1,radio:'O navio recebe três dias, as rotas e a ondulação.',
    corda:2600,longe:3000,passo:.42,gancho:5.5,covo:3,trilho:1,gui:1,bomba:0,mad:0,es:2,zx:3.4,sup:[.24,.1],zb:2.1,zd:.95,
-   guina:.022,tona:.8,onO:1.05,abafa:.75,tapaB:.3,molhaB:0,passaB:.5,mf:60,espia:1.7,bate:0,vira:0,cego:.4,ruido:1}}
+   guina:.022,tona:.8,onO:1.05,abafa:.75,tapaB:.3,molhaB:0,passaB:.5,mf:60,espia:1.7,bate:0,vira:0,cego:.4,ruido:1,
+   linhas:2,sonda:6,prontos:5,viveiro:12}}
 ];
 const FB=b=>BOATS[b===undefined?S.boat:b].f;
 // Ordem na loja, e o caminho principal: os barcos que abrem lugar novo
 const ORDEM_B=[0,1,2,3,4],TRONCO=[0,1,2,3,4];
+// Peça nova nasce com off:1 e não aparece na loja. Com ?tudo no endereço aparece, para testar. Quem tem so:1 nunca se compra
+const TUDO=typeof location=='object'&&!!location&&/[?&]tudo\b/.test(location.search||''),VENDE=x=>!!x&&!x.so&&(!x.off||TUDO);
 const GEAR={
  boia:{n:'Boia sensível',cost:220,txt:'Mais tempo para fisgar quando o peixe morde.'},
  ima:{n:'Ímã de tesouro',cost:600,txt:'Baús aparecem com o dobro da frequência.'},
@@ -122,7 +133,10 @@ const GEAR={
  aco:{n:'Líder de aço',cost:420,txt:'Ponta de linha que dente não corta. Para tubarão, barracuda e peixe-serra.'},
  visor:{n:'Visor de fundo',cost:700,txt:'Balde com fundo de vidro. Mostra o que nada embaixo do barco, para olhar e fotografar.'},
  hidrofone:{n:'Hidrofone',cost:1400,txt:'Um fone para pôr na água. Fica no barco: olhe para ele e aperte E. Sons muito agudos foram baixados para o que a gente consegue ouvir.'},
- fundo:{n:'Equipamento de mar profundo',cost:9000,txt:'Carretilha elétrica e cabo comprido. Sem ele, os peixes do fundo não chegam ao anzol.'}
+ fundo:{n:'Equipamento de mar profundo',cost:9000,txt:'Carretilha elétrica e cabo comprido. Sem ele, os peixes do fundo não chegam ao anzol.'},
+ lider:{n:'Líder de fluorcarbono',cost:120,off:1,ic:'aco',txt:'Ponta de linha que quase não aparece na água. É um nó a mais: a linha aguenta um pouco menos.'},
+ viveiro:{n:'Viveiro de isca viva',cost:380,off:1,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
+ corrico:{n:'Iscas de corrico',cost:900,off:1,ic:'lula',txt:'Para pescar com o barco andando e as linhas atrás. Precisa de barco a motor.'}
 };
 const CONS={
  chamariz:{n:'Chamariz',cost:50,txt:'Por 90 segundos: mais peixes e mais fome.'},
@@ -221,8 +235,26 @@ const ACOES=[
 const CHUMBOS=[
  {n:'Leve',g:8,txt:'Cai devagar e sem barulho. Vai mais perto e o vento leva.'},
  {n:'Médio',g:18,txt:'Bom alcance e chega bem ao fundo.'},
- {n:'Pesado',g:34,txt:'Voa longe e gruda no fundo na correnteza. O baque espanta.'}
+ {n:'Pesado',g:34,txt:'Voa longe e gruda no fundo na correnteza. O baque espanta.'},
+ {n:'Extra pesado',g:80,off:1,txt:'Chega ao fundo em metade do tempo. Só a vara de fundo joga, e perto.'}
 ];
+// As varas que não entram na força (S.vg): cada uma serve até a força f e faz uma coisa melhor e outra pior. Quem lê é tralha.js, e só por TRALHA.jeito() e TRALHA.vara(k).
+// j: os números da vara, com os nomes de TRALHA.jeito(); o que falta vale 1 (quieta vale 0). lance em lista: um por chumbo. Ajuste do jogo (docs/pesca-parte-2/loja.md, 2.3)
+const VARAS={
+ leve:{n:'Vara leve de ponta fina',cost:180,f:2,off:1,c:'#8fbf5a',j:{lance:[1.15,1,.8,.8],crava:.9,rasga:.85,puxa:.9,sente:1.4,cai:.5,quieta:.5,viva:.95}},
+ praia:{n:'Vara de praia comprida',cost:420,f:4,off:1,c:'#e0a84a',j:{lance:1.25,arr:.85,crava:.85,rasga:.95,puxa:.95,cai:1.3,viva:.85}},
+ jig:{n:'Vara de jig',cost:950,f:4,off:1,c:'#3f9fc0',j:{lance:.85,rasga:.9,puxa:1.1,sente:1.25,mexe:1.35,viva:.85}},
+ fundo:{n:'Vara de fundo',cost:1500,f:5,off:1,c:'#7a5a9c',j:{lance:.8,crava:1.2,rasga:1.1,puxa:1.15,sente:.85,cai:1.2,viva:.85}},
+ corrico:{n:'Vara de corrico curta',cost:3200,f:5,off:1,c:'#d86a3c',j:{lance:.65,rasga:.75,puxa:1.1,gasta:.8,sente:.6,cai:1.2,viva:.85}}
+};
+// Os seis aparelhos de sonar; a posição na lista é o nível (S.sn). Na troca, o velho vale metade. Quem lê é sonda.js. Ajuste do jogo (docs/pesca-parte-2/sonar.md)
+const SONARES=[null,
+ {n:'Luz giratória',cost:280,off:1},
+ {n:'Sonda de papel',cost:750,off:1},
+ {n:'Sonda colorida',cost:1200,off:1},
+ {n:'Sonda de imagem',cost:4200,off:1},
+ {n:'Sonda ao vivo',cost:12000,off:1},
+ {n:'Sonda de fundo em 3D',cost:38000,off:1}];
 // material de cada linha da loja (mesma ordem de LINES). el: quanto estica até arrebentar, vis: quanto aparece, abr: resistência a raspar
 const MATERIA=[{el:.1,vis:1,abr:.85},{el:.22,vis:.8,abr:1},{el:.035,vis:1.25,abr:.7},{el:.15,vis:.45,abr:1.35},{el:.012,vis:1.5,abr:2.4},{el:.05,vis:.6,abr:1.6}];
 // portes: kg em que começa [o menor, o médio, o troféu] e o maior. f: força, v: arrancada em m/s, giro: rad/s para virar,

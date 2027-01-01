@@ -3,8 +3,8 @@
 // testes/barcos-ouro.json foi lido do código de antes da ficha existir e não se grava de novo: mudou de propósito um número de um dos cinco barcos, troque-o lá também.
 // O ouro vazio (null) é número que o jogo nunca lia naquele barco: ali vale qualquer um.
 const fs=require('fs'),D=__dirname+'/../',OURO=__dirname+'/barcos-ouro.json',le=f=>fs.readFileSync(D+f,'utf8').replace(/^if\(typeof module.*$/m,'');
-const J=new Function('clamp',`let S={boat:0};${le('arte.js').split('\n').slice(1,5).join('\n')}\n`+['dados.js','especies-arte.js','especies.js','perfis.js','balde.js','coleta.js','economia.js','oceano.js','casco.js'].map(le).join('\n')+'\nreturn{ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB,ORDEM_B,TRONCO}')((v,a,b)=>Math.min(b,Math.max(a,v)));
-const{ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB,ORDEM_B,TRONCO}=J,CINCO=[0,1,2,3,4];
+const J=new Function('clamp',`let S={boat:0};${le('arte.js').split('\n').slice(1,5).join('\n')}\n`+['dados.js','especies-arte.js','especies.js','perfis.js','balde.js','coleta.js','economia.js','oceano.js','casco.js'].map(le).join('\n')+'\nreturn{ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB,ORDEM_B,TRONCO,VENDE,BAITS,GEAR,VARAS,SONARES,CHUMBOS}')((v,a,b)=>Math.min(b,Math.max(a,v)));
+const{ENVS,BOATS,BALDE,ECON,B3,hbf,shf,boatMesh,CASCO,FB,ORDEM_B,TRONCO,VENDE,BAITS,GEAR,VARAS,SONARES,CHUMBOS}=J,CINCO=[0,1,2,3,4];
 let ruim=0;const ok=(n,v,x='')=>{console.log((v?'ok    ':'ERRO  ')+n+(x?'  '+x:''));if(!v)ruim++};
 
 // ---------- As contas que saem dos números: viagem, balde e casco ----------
@@ -28,6 +28,12 @@ const TODOS=BOATS.map((_,i)=>i),ATE=Math.max(...ENVS.map(e=>e.boat)),K=Object.ke
 ok('a loja mostra cada barco uma vez',igual([...ORDEM_B].sort((a,b)=>a-b),TODOS));
 ok('o caminho principal abre um lugar novo por vez, até o último',TRONCO.every((b,i)=>FB(b).vai==i)&&TRONCO.length==ATE+1,TRONCO.join(' '));
 ok('quem anda a remo não tem litro nem fiado, e tem por onde a água entra',TODOS.every(b=>FB(b).remo?!FB(b).lkm&&!FB(b).teto&&FB(b).ent&&FB(b).pes&&FB(b).cir&&FB(b).cirp:FB(b).lkm>0&&FB(b).teto>0));
+// corrico, sonar, conjuntos prontos e viveiro: vieram depois do ouro (docs/pesca-parte-2/plano.md)
+{const N={linhas:[0,2,3,4,2],sonda:[3,5,5,6,6],prontos:[2,3,3,4,5],viveiro:[0,6,6,12,12]},e=[];for(const k in N)CINCO.forEach(b=>{if(FB(b)[k]!==N[k][b])e.push(k+' do barco '+b)});
+ for(const b of TODOS){const f=FB(b);if(![f.linhas,f.sonda,f.prontos,f.viveiro].every(v=>Number.isInteger(v)&&v>=0)||f.linhas>7||f.sonda<1||f.sonda>=SONARES.length||f.prontos<1||f.prontos>5||f.linhas&&f.remo)e.push('limite do barco '+b)}
+ ok('linhas de corrico, nível de sonar, conjuntos e viveiro de cada barco',!e.length,e.join(', '))}
+ok('tudo o que já se vendia continua à venda',['massa','camarao','sardinha','colher','lula','lume','ouro'].every(k=>VENDE(BAITS[k]))&&['boia','ima','sonar','camera','luvas','lanterna','amuleto','covo','aco','visor','hidrofone','fundo'].every(k=>VENDE(GEAR[k]))&&CHUMBOS.slice(0,3).every(VENDE));
+{const n=[BAITS.jig,GEAR.lider,GEAR.viveiro,GEAR.corrico,...Object.values(VARAS),...SONARES.slice(1)];ok('peça nova tem nome e preço, e a isca viva não se compra',n.every(x=>x&&x.n&&x.cost>0)&&!VENDE(BAITS.viva),n.filter(x=>!VENDE(x)).length+' de '+n.length+' ainda fora da loja')}
 // tabelas com nome, uma posição por barco. Conta as posições no texto, sem rodar o arquivo
 const posicoes=(f,n)=>{const t=le(f),m=t.match(new RegExp('\\b'+n+'=\\['));if(!m)return-1;let i=m.index+m[0].length,p=0,v=0,q='',cheio=false;for(;;i++){const c=t[i];if(q){if(c==q)q='';continue}if(c=='/'&&t[i+1]=='/'){i=t.indexOf('\n',i);continue}if("'`\"".includes(c)){q=c;cheio=true}else if('[({'.includes(c)){p++;cheio=true}else if('])}'.includes(c)){if(!p)return v+(cheio?1:0);p--}else if(c==','&&!p){v++;cheio=false}else if(c.trim())cheio=true}};
 {const T=[['oceano.js','B3'],['oceano.js','CABINE'],['casco.js','FIS'],['casco.js','ZETA'],['leme.js','B4'],['ambiente.js','MOTOR'],['som.js','CASCO'],['bordo.js','LUG'],['bordo.js','POSTOS'],['bordo.js','PAREDE'],['bordo.js','NOS'],['bordo.js','SUP'],['bordo.js','LONGE_'],['bordo.js','AJ'],['bordo.js','RADIO'],['bordo.js','MOVEL'],['hidrofone.js','ONDE']].map(([f,n])=>[n,posicoes(f,n)]);ok('uma posição por barco em cada tabela com nome ('+T.length+')',T.every(t=>t[1]==BOATS.length),T.filter(t=>t[1]!=BOATS.length).map(t=>t.join(' ')).join(', '))}
