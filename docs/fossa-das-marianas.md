@@ -793,7 +793,7 @@ Está como o código do alicerce, commit "Fossa: a descida de pé". O cabeçalho
 ```js
 // ---------- fossa.js (pacote 1). Roda no node
 FOSSA.on                         // 0 fora, 1 do navio até a volta com tudo solto. Na tela de entrada ainda é 0
-FOSSA.NOVO()                     // {fossa:{e:0,q:0,m:0,b:{},f:[],a:0,t:0,u:''}}, para o fim de NEW()
+FOSSA.NOVO()                     // {fossa:{e:0,q:0,m:0,b:{},f:[],a:0,t:0,u:'',c:0}}, para o fim de NEW()
 FOSSA.conserta(x)                // devolve uma ficha boa de qualquer lixo
 FOSSA.FASES                      // {inteiro:[{id,seg}],curto:[...],calmo:[...]}: as 18 fases e a duração de quem não espera
 FOSSA.PENUMBRA ESCURO SUBIDA     // {inteiro:[{z,seg,cena}],...}: os trechos dentro de uma fase. d.cena diz em qual está
@@ -836,7 +836,7 @@ d.ev                             // fila de acontecimentos do passo; a tela esva
 FOSSA.V={pronto /*0 a 1*/, prog:{agua,tona,solido,pontos,feixe,lama,cabine,painel,vidro} /*para FP.ctx.set*/, tri, chamadas /*do último quadro*/,
  fatia(ms) /*monta o que falta, uma peça por vez, e devolve pronto. Depois do lugar chama B.fatia*/,
  desenha(d,{y,p,pes},{luz}) /*y e p em radianos a partir da frente do barco; pes 0|1; luz do painel 0 a 1. Desenha em FP.ctx; quem copia para a tela é fossa-tela.js*/,
- tela() /*{W,H,ft,asp}*/, ret() /*onde o painel cai, em pontos*/, faisca(t) /*uma luz viva agora*/,
+ tela() /*{W,H,ft,asp}*/, ret /*onde o painel cai: [x,y,largura,altura] em pontos da imagem, do canto de cima*/, faisca(t) /*uma luz viva agora*/,
  malha(F,I,entradas,prog,solto) /*{v,vb,ib,n}: números de 32 bits, índice de 16. Sem entradas: p 3, n 3, c 4, e o quarto da cor é brilho próprio*/, apaga(malha), bytes(),
  solta() /*apaga tudo da placa*/, esquece() /*só larga: a placa se perdeu*/,
  kit:{sm,mix,giro,vezes,roda,vn,fb,grade,caixa,junta,tubo,ovo,corAgua,traca,OLHO,FORMA,GL:{sai,agua} /*os dois pedaços de shader: quem tem programa próprio usa estes, e não uma cópia*/} /*contas e formas, também para os bichos*/}
@@ -860,11 +860,15 @@ FOSSA.pega()                     // no máximo uma letra a cada 90 ms; [] no res
 
 // ---------- fossa-tela.js (pacote 5)
 FOSSA.painel({prova})            // a tela de entrada: open_('mergulho'), uma janela comum do jogo. Ela já vai montando a imagem
-FOSSA.tela(B,ti)                 // o que vai dentro dela; quem chama é render()
+FOSSA.tela(B,ti)                 // o que vai dentro das duas janelas da missão, a entrada ('mergulho') e o Fundo do mar do álbum ('fundo'); quem chama é render()
 FOSSA.desce({modo,prova,z,fase,semente,segunda,farol,parado,limpo})   // falso se não dá
-FOSSA.sobe(motivo)               // volta ao jogo como ele estava: 'fim', 'sai' ou 'placa'
+FOSSA.sobe(motivo)               // volta ao jogo como ele estava: 'fim', 'placa' (a placa se perdeu: conta como voltou) ou 'sai' (só teste: não conta nem passam as horas)
+FOSSA.vista                      // a vista de antes (0 de lado, 1 primeira pessoa) enquanto se está lá embaixo, e undefined fora. save() grava esta
 FOSSA.quadro(dt,real)            // no lugar de update e draw, uma vez por quadro
-FOSSA.cel(m) pode() aBordo() linha(B) album(B)   // ainda vazios, em fossa.js. pode(): '' se dá, ou o motivo
+FOSSA.cel(m,manda)               // mensagem do celular. manda falso: outro controle acabou de ser usado, e a inclinação não conta. cel(null): o aparelho ligou agora
+FOSSA.diz()                      // o que a TV manda ao celular: {e:'fossa',r:0,p:'Chamar',B,D,A,U}
+FOSSA.pode()                     // '' se dá para entrar, o motivo, ou null se há outra coisa acontecendo: aí o gancho nem acende
+FOSSA.aBordo() linha(B) album(B) // no navio, no lugar 6; a linha da aba Missões; a linha do álbum
 FOSSA.Q={d,mando,olhar,anda(s,mao),olha(y,p,pes) /*graus*/,ve(),troca({fase,...})}   // só para testar e fotografar, com ?fossa=fase&parado
 ```
 
@@ -884,13 +888,15 @@ FOSSA.Q={d,mando,olhar,anda(s,mao),olha(y,p,pes) /*graus*/,ve(),troca({fase,...}
 | `jogo.js` L19 | fim de `NEW()` | `...FOSSA.NOVO()` |
 | `jogo.js` L51 | junto de `s.pin=` | `s.fossa=FOSSA.conserta(s.fossa);` |
 | `jogo.js` L351 | `close_()` | `\|\|G.modal=='fossa'` na primeira condição |
-| `jogo.js`, `render()` | junto de `else if(id=='celular')` | `else if(id=='mergulho')FOSSA.tela(B,ti);` |
+| `jogo.js`, `render()` | junto de `else if(id=='celular')` | `else if(id=='mergulho'\|\|id=='fundo')FOSSA.tela(B,ti);` |
+| `jogo.js`, `save()` | o que vai para o `localStorage` | `FOSSA.vista===undefined?S:{...S,view:FOSSA.vista}` |
 | `jogo.js` L523 | `frame`, depois de `last=n;` | a linha abaixo |
 | `testes/saves.js` | lista `F` | `'fossa.js'`, senão `NEW` não roda lá |
-| `tv.js` L61 | `dados`, depois de `ult=m.n;` | `if(FOSSA.on){novo=true;FOSSA.cel(m);return}` |
-| `tv.js` L75 | `quadro`, depois de `G.cel=on;` | `if(FOSSA.on)return;` |
-| `tv.js` L109 | `comum()` | `for(const k of FOSSA.pega())d(k);` |
-| `tv.js` L113 | `conta` | `e` e `r` da fossa, e os textos (9.4) |
+| `tv.js` | `dados`, depois de `ult=m.n;` | `if(FOSSA.on){if(seg)solta();novo=fundo=true;FOSSA.cel(m,performance.now()>local);return}` |
+| `tv.js` | `dados`, em `if(novo)` | `if(fundo){fundo=false;seg=!!m.s}`: o dedo que voltou no botão não é aperto novo |
+| `tv.js` | `quadro`, depois de `G.cel=on;` | `if(FOSSA.on){marca(null);menu=false;G.vx=G.vy=G.giro=G.freia=0;return}` |
+| `tv.js` | `conta`, no começo | com `FOSSA.on`, um ramo próprio: as letras de `FOSSA.pega()` e `{...FOSSA.diz(),l,i}`. `comum()` não muda |
+| `tv.js` | `mudou`, ao ligar | `FOSSA.cel(null)` |
 | `controle.js` | `dados(m)` | os nomes e o **liga e desliga** dos botões (9.4) |
 | `tato.js` | canteiro | o bloco da seção 7 |
 | `bichos.js` L707 | `_:{` | `_:{COR_V,placa:()=>P0,` |
@@ -905,8 +911,9 @@ if(typeof FOSSA!='undefined'&&FOSSA.on){FOSSA.quadro(dt,(n-lastR)/1000);lastR=n;
 
 ```js
 // fossa-tela.js: embrulhos. Cada um devolve o que o original devolve
-const al=BORDO.alvos;BORDO.alvos=()=>{const l=al();if(FOSSA.aBordo())l.push(['fossa',FP.casco([1.45,5.75,10.3]),0,70]);return l};
-const us=BORDO.usa;BORDO.usa=f=>f.k=='fossa'?(FOSSA.painel(),true):us(f);
+// cinco pontos no corpo do Tatuí, e não um: ele fica a 4 m dos olhos e ocupa meia tela
+const al=BORDO.alvos;BORDO.alvos=()=>{const l=al();if(FOSSA.aBordo()&&FOSSA.pode()!==null)for(const p of GANCHO)l.push(['fossa',FP.casco(p),0,ALVO]);return l};
+const us=BORDO.usa;BORDO.usa=f=>{if(!f||f.k!='fossa')return us(f);if(FOSSA.pode()==='')FOSSA.painel();return true};
 const de=BORDO.desenha;BORDO.desenha=(fer,U)=>{const r=de(fer,U);if(FOSSA.aBordo())FOSSA.B.gancho(fer);return r};
 ACT.fossa=()=>FOSSA.pode()||'Entrar no Tatuí';                 // pode(): '' se dá, ou o texto do porquê
 const mi=ECON.missoes;ECON.missoes=B=>{const r=mi(B);if(!r)FOSSA.linha(B);return r};
@@ -915,12 +922,14 @@ SAIDAS.junta({id:'fossa',n:'A Fossa das Marianas',min:'16',x:'Descer até o luga
  c:{env:6,boat:4,hora:9,semente:5,mudo:1,teto:'p',forca:{V:3,N:.2,R:0,F:0,T:0}},pronta(){FOSSA.painel({prova:1})},nota:()=>''});   // no fim do mergulho, e em Hoje não: BOLETIM.volta()
 ```
 
-O raio 70 e o ponto do gancho foram medidos pela pesquisa, na cópia dela **[pesquisa]**. Os cinco nomes embrulhados são chamados de fora pelo objeto (`BORDO.alvos` em `primeira.js` L493, `BORDO.desenha` em L400, `BORDO.usa` em `jogo.js` L501, `VIDA.album` e `ECON.missoes` em `render`): conferido no código, o embrulho pega. Mas **nunca foram rodados**: se não servirem, são duas linhas em `vida.js` e uma em `economia.js`, e quem faz é o pacote 5.
+Rodados no navegador, nas duas imagens: os cinco embrulhos pegam. O ponto do gancho da pesquisa, [1,45; 5,75; 10,3], era o pé dos esquis, e não o casco: quem mirava no Tatuí não acendia nada.
 
 ## 9.4 O celular
-A TV manda, com `FOSSA.on`, um objeto próprio e sem o `m` da pesca nova: `e:'fossa'`, `r:0`, `p:'Chamar'`, `B` (o nome do botão grande), `D` (`'segure'` ou `'toque'`), `A` (1 com a alavanca armada) e `i` (a letra do tato, como hoje). Na tela de entrada nada muda: é janela comum, `conta` já manda `e:'tela'`, e os menus que já existem funcionam.
+A TV manda, com `FOSSA.on`, um objeto próprio e sem o `m` da pesca nova: `e:'fossa'`, `r:0`, `p:'Chamar'`, `B` (o nome do botão grande), `D` (`'segure'` ou `'toque'`), `A` (1 com a alavanca armada), `U` (1 quando há para onde subir) e `i` (a letra do tato, como hoje). Na tela de entrada nada muda: é janela comum, `conta` já manda `e:'tela'`, e os menus que já existem funcionam.
 
-Em `controle.js`, um canteiro `// >>> fossa` com cinco coisas. (1) O botão grande mostra `m.B` e `m.D`; sem isso ele cai no texto de `idle`, "Arremessar". (2) `#remar` diz **Farol**, com `disabled=false`: hoje ele só liga em `idle`. (3) `#menu` diz **Subir**, também com `disabled=false`: hoje só liga em `idle`, `sink` e janela aberta, e a saída ficaria morta. Diz **Segure o botão grande** quando `m.A`. (4) `#centro` diz **Vigia**, e na fossa **não** chama `mao.zera(1)`, senão trocar de vigia entorta o olhar. (5) Os quatro ficam no mesmo canto de sempre, dois em cima e dois embaixo, debaixo do botão grande: dá para achar com o polegar, sem olhar. Fora da fossa os nomes voltam. `mao.estado` recebe `r=-1` quando `m.e=='fossa'`: `gesto.js` já trata estado desconhecido como mira livre, e não precisa mudar.
+Em `controle.js`, um canteiro `// >>> fossa` com cinco coisas. (1) O botão grande mostra `m.B` e `m.D`; sem isso ele cai no texto de `idle`, "Arremessar". (2) `#remar` diz **Farol**, com `disabled=false`: hoje ele só liga em `idle`. (3) `#menu` diz **Subir**, também com `disabled=false`: hoje só liga em `idle`, `sink` e janela aberta, e a saída ficaria morta. Com `m.A` ele fica vermelho, e quem muda é o botão grande: amarelo, **Segure**, "um segundo, para subir". A ordem fica no botão em que o dedo vai. (4) `#centro` diz **Vigia**, e na fossa **não** chama `mao.zera(1)`, senão trocar de vigia entorta o olhar. (5) Os quatro ficam no mesmo canto de sempre, dois em cima e dois embaixo, debaixo do botão grande: dá para achar com o polegar, sem olhar. Fora da fossa os nomes voltam. `mao.estado` recebe `r=-1` quando `m.e=='fossa'`: `gesto.js` já trata estado desconhecido como mira livre, e não precisa mudar.
+
+Sem ação à vista o botão grande diz **Olhar**, "incline". Mais de 1,5 s sem mensagem: o que estava apertado solta, a TV avisa, e o dedo que continuou no botão só volta a valer depois de soltar.
 
 `FOSSA.cel(m)` lê: `x` e `y` graus do olhar (`x` ÷ 30 × 22 graus), `s` e `c` o botão grande (segurado e contagem), `p` chamar, `r` farol, `o` vigia, `k` alavanca. `y` com a velocidade `W` faz o gesto da vigia.
 
@@ -933,7 +942,8 @@ S.fossa={e:0,  // 0 não ouviu falar, 1 convidado, 2 já desceu, 3 o Grilo volto
  f:[],         // fotos em números, até 12: {m,a,d,s,h}
  a:0,          // potes de lama entregues
  t:0,          // hora do mundo da última descida
- u:''}         // último encontro dos 520 m, para não repetir
+ u:'',         // último encontro dos 520 m, para não repetir
+ c:0}          // o desenho do último copinho, de 1 a 3, ou 0
 ```
 - Chave do save continua `mare-funda-2`. Sem o campo, `conserta(undefined)` devolve a ficha nova. Estragado: número fora da faixa volta a 0, lista vira lista, bicho desconhecido sai.
 - Lá embaixo nada de posição é gravado. Bicho visto entra em `S.fossa.b` na hora, menos na sessão à parte. O pagamento entra de uma vez, no convés.
@@ -952,8 +962,8 @@ Com a linha em `frame`, `update` e `passo` não rodam: mar, vento, barco, direto
 ```css
 body.fossa #dock,body.fossa #hud,body.fossa #side,body.fossa #hint,body.fossa #act,body.fossa #depth{display:none!important}
 ```
-- **Quando se pode embarcar** (`pode`): `G.st=='idle' && !G.modal && !CENAS.visita && !CENAS.ativas.some(o=>o.e.d.tam!='p') && !(ENCONTROS.A.f>0) && !(TEMPORAL.agora.k>.35) && RITMO.livre('g')`, fora da cabine, no lugar 6, com barco de porte de navio, onda até 1,5 m e hora entre 6 e 14 [jogo]. `ENCONTROS.A.f` é a folga depois de uma emergência, em segundos. Teste o barco pela ficha (`FB()`), nunca por "último barco": há barcos novos chegando. Se `pode()` devolve um motivo, E não abre nada: o motivo já está escrito no gancho.
-- **Horas.** No fim da missão de carreira passam **5 horas** no mundo, com a tela escura entre o convés da fossa e o convés do jogo, pelos mesmos passos de `dorme` (`bordo.js` L416): `S.hour`, `S.moon`, `CLIMA.sinc`, `CLIMA.step`, `updSky(0)`, `FP.env()`. **O peixe do balde não perde frescor nessas horas** (ponha `f.u=CLIMA.agora` em cada um, e `S.gelo.u` também, se houver gelo): descer não pode custar a pescaria.
+- **Quando se pode embarcar** (`pode`): `G.st=='idle' && !G.modal && !CENAS.visita && !CENAS.ativas.some(o=>o.e.d.tam!='p') && !(ENCONTROS.A.f>0) && !(TEMPORAL.agora.k>.35) && RITMO.folga`, fora da cabine, no lugar 6, com barco de porte de navio, onda até 1,5 m e hora entre 6 e 14 [jogo]. `ENCONTROS.A.f` é a folga depois de uma emergência, em segundos. Teste o barco pela ficha (`FB()`), nunca por "último barco": há barcos novos chegando. Se `pode()` devolve um motivo, E não abre nada: o motivo já está escrito no gancho. Era `RITMO.livre('g')`, que é falso para quem está parado há 100 s olhando o mar, justo quem vai entrar; no convite, que interrompe, ele continua. Com outra coisa acontecendo `pode()` devolve `null`, e o gancho não acende: dizer o porquê seria avisar o que vem.
+- **Horas.** No fim da missão de carreira passam **5 horas** no mundo, com a tela escura entre o convés da fossa e o convés do jogo, pelos mesmos passos de `dorme` (`bordo.js` L416): `S.hour`, `S.moon`, `CLIMA.sinc`, `CLIMA.step`, `updSky(0)`, `FP.env()`. **O peixe do balde não perde frescor nessas horas** (ponha `f.u=CLIMA.agora` em cada um, e `S.gelo.u` também, se houver gelo): descer não pode custar a pescaria. Pelo mesmo motivo, o prazo do contrato de tempestade (`S.contr.ate`) anda junto com as 5 horas.
 - Na volta, `RITMO.passo(0,{emerg:1})`: o respiro que o jogo já dá depois de uma emergência, 25 s e a pessoa mexer em alguma coisa [rodado no node]. Não precisa de `RITMO.agiu()`: a primeira coisa que a pessoa fizer já o chama. Os 10 minutos sem acontecimento grande saíram do plano: não há porta para isso fora do diretor.
 - **Girar o aparelho** lá embaixo refaz o mar (`resize`, L519) nesta base. A frente da lula já consertou (ramo `trab-lula-evento-n`, `resize(1)` e `buildEnv(1)`): o pacote 5 parte de uma base que já tenha isso, ou confere ao juntar.
 
@@ -1211,7 +1221,6 @@ O resto do estudo está em `pesquisa/` e `conceito/`, na pasta da frente, fora d
 - **Nada disto foi visto, ouvido nem jogado.** Tempos, medo de 0 a 10 e volumes são [estimado].
 - Que o navio ouça o estalo a 9 km, que o aparelho seja visto na subida e que o amarelo esteja esticado: plausível, sem caso que eu tenha achado.
 - O desempenho em TV de verdade (Mali 470, 1 GB). Só há medida lado a lado no processador, e a conta de 16 bits imitada.
-- Os cinco embrulhos da 9.3, rodando. No código eles pegam; no navegador ninguém viu.
 - O custo do fundo com o Grilo, o fio e a lama juntos. A prova sem eles já chegou a 76%, e a 91% numa rodada.
 - O aviso de medo, com alguém da área de saúde.
 
@@ -1284,3 +1293,39 @@ Pacote 1 inteiro e a primeira parte do 5, mais uma base crua da imagem, dos bich
 **Conferido na placa simulada deste computador, e não na TV:** emulador de 16 bits em 12 cenas, diferença média de 0,00 a 0,28 em 255; o custo de cada cena na imagem leve foi de 25% a 53% do quadro do jogo (`cade` antes do chão 33%, chão com lama 45%); na placa não sobra nada depois de cinco descidas. A memória do navegador subiu 0,4 MB nas cinco primeiras, 0,1 MB nas cinco seguintes e parou na décima quinta: a meta de 50 KB (11.2) não vale para as primeiras, só depois que assenta.
 
 **Continua em aberto na imagem:** a TV de verdade, e as chamadas acima de 12 em três cenas.
+
+## O que o pacote 5 mudou
+1. **O pagamento entra quando a pessoa pisa no convés**, e não no fim da mesa: quem fecha a página olhando os objetos não perde nada. Uma vez só. O som de nível espera a volta.
+2. **As 5 horas passam no escuro em fatias de 12 ms**, com uma frase na tela: "O Grilo voltou." ou "Você voltou. O Grilo ainda está lá.". De uma vez, travaria a TV por segundos.
+3. **Desembarcar antes de soltar** não conta: nem descida, nem dinheiro, nem horas.
+4. **Os botões nunca tapam o painel.** Em tela larga ficam dos lados dele; se não cabem, sobem. Em pé, os quatro viram uma fileira em cima do botão grande.
+5. **A janela de entrada usa a placa do jogo enquanto ele desenha atrás.** O jogo lembra qual programa deixou ligado, e apagar os da missão soltava o dele: dava erro em todo desenho até o próximo programa. Agora o que estava ligado volta.
+6. **A sessão à parte mostra sempre a primeira descida**, com o estalo, mesmo para quem já desceu na carreira.
+7. **O álbum** ganhou janela própria (`G.modal='fundo'`): régua da fundura de cada bicho, fotos, fita, copinho e as duas notas.
+
+**Conferido no navegador, nas duas imagens:** do convite ao álbum; sessão à parte com o save igual letra por letra; vista de lado; placa perdida; janela que muda de tamanho; mouse, teclado, dois dedos e celular de mentira com a rede caindo no meio. **Falta gente:** o gesto da vigia e a inclinação com a mão de verdade.
+
+## Texto para o `CLAUDE.md`
+O pacote 5 não escreveu lá: aquele arquivo é do dono do jogo. Fica aqui, pronto para quem puder colar.
+
+Na lista de arquivos, depois de `misterio.js`:
+
+- `fossa.js`: as contas, o roteiro e o save da missão da Fossa das Marianas (`FOSSA`): 18 fases, água, som, lastro, falas e prêmio. Não usa tela; roda no node. Plano: `docs/fossa-das-marianas.md`.
+- `fossa3d.js`, `fossa-bichos.js`, `fossa-som.js`: a imagem do lugar e da cabine (`FOSSA.V`), os bichos e as coisas (`FOSSA.B`) e o som com a mão no celular (`FOSSA.A`).
+- `fossa-tela.js`: convite, gancho do navio, tela de entrada, controles, volta, pagamento e o Fundo do mar do álbum. Carrega depois de `provas.js`.
+
+Na lista de testes:
+
+- `node testes/fossa.js`: as contas, os tempos dos três jeitos, as falas e o prêmio da missão (20 s). Rode sempre que mudar `fossa.js`. `node testes/fossa-som.js` confere o som.
+
+Como seção, depois de "Sonar, naufrágios e mistério":
+
+### Fossa das Marianas
+- Lá embaixo (`FOSSA.on`) `update` e `passo` do jogo não rodam: `frame` chama `FOSSA.quadro`. Só `FOSSA.passo(d,dt,mando)` muda `d`, e a mesma semente com os mesmos comandos dá a mesma descida.
+- `G.modal` é `mergulho` na tela de entrada, `fundo` no álbum e `fossa` no mergulho. Só o último não fecha com Esc.
+- A volta deixa o jogo como estava, sem `reset()`, `buildEnv()` nem mar novo. Pegou alguma coisa emprestada do jogo? Guarde em `gu` e devolva em `sobe`.
+- O medo é do mar fundo: nada de monstro, sangue, grito, morte nem acidente com vítima. Dá para subir a qualquer hora e recebe-se pelo que desceu.
+- Número com fonte tem a fonte no plano; o resto é "ajuste do jogo" ou "estimado". Nada de nome de empresa, de pessoa ou de submersível de verdade na tela.
+- O pagamento é um só, no convés, por `ECON.recebe(...,'x')`, e cai com a repetição. Na sessão à parte (`d.prova`) nada é gravado.
+- Celular: a TV manda `FOSSA.diz()` e recebe em `FOSSA.cel(m)`. Botão que já estava apertado ao chegar, ao armar a alavanca ou ao voltar o sinal não conta até soltar.
+- Ver uma: `?fossa=cade` (qualquer fase), com `&z= &modo=curto &semente=5 &farol=0 &parado &limpo`. Sessão à parte: `?saida=fossa`.
