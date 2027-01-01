@@ -86,8 +86,8 @@ const CORRICO=(()=>{
  function folga(m){const b=B3[S.boat],h=FP.st.yaw,r=m+b.b,Z=[-4,2+Math.min(4,vb||0)*1.5];if(LEME.bate(OFF.x,OFF.z,h,Z.map(z=>[z,r])))return false;if(typeof COISAS=='undefined')return true;const s=Math.sin(h),c=Math.cos(h);
   return!COISAS.lista.some(o=>{if(!(o.raio>=1))return false;const q=o.raio*(/^(g|placa)/.test(o.k)?o.e:1)+r+Math.hypot(o.vx||0,o.vz||0)*ABRE,x=o.x-OFF.x,z=o.z-OFF.z,t=lim(x*s+z*c,Z[0],Z[1]);return Math.hypot(x-s*t,z-c*t)<q})}
  const fechaAsas=()=>{asa.k=asa.q=0;asa.mao=asa.era=false;asa.bom=0;for(const i in saidas)delete saidas[i]};
- // a pessoa abre ou fecha. Sem espaço, não abre
- function abre(x){if(!temAsas()||x&&!folga(LARGA))return false;asa.q=x?1:0;asa.mao=!x||!ativo;asa.livre=true;return true}
+ // a pessoa abre ou fecha. Sem espaço, ou com bicho grande por perto, não abre
+ function abre(x){if(!temAsas()||x&&(cena||!folga(LARGA)))return false;asa.q=x?1:0;asa.mao=!x||!ativo;asa.livre=true;return true}
  function asas(dt){if(asa.b!=S.boat){fechaAsas();asa.b=S.boat}if(!temAsas())return;if(!fpOn()||G.st=='menu'||G.st=='trip'){if(asa.k||asa.q)fechaAsas();return}
   // abrem com as linhas e fecham com elas; o que a pessoa fez à mão vale até a próxima vez
   if(ativo!=asa.era){asa.era=ativo;asa.mao=false;asa.q=ativo?1:0;asa.t=0}
