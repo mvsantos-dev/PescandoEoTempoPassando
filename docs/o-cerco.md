@@ -29,7 +29,7 @@ Metros. Moram em `MED`, no `colosso3d.js`, e só se leem por `COLOSSO3D.med(barc
 |---|---|---|---|---|---|
 | comprimento dele | 18 | 18 | 22 | 26 | 30 |
 | pedra: distância / altura | 46 / 4,5 | 46 / 4,5 | 54 / 5,5 | 64 / 6,5 | 78 / 7,5 |
-| segundo reflexo: distância da borda | 5 | 5 | 6 | 8 | 12 |
+| segundo reflexo: distância da borda | 5 | 5 | 6 | 8 | 8,5 |
 | roda: braços | 8, volta toda | 8 | 8 | 5, meia volta | 5, meia volta |
 | roda: raio aberta / fechada | 7 / 4,3 | 7,5 / 4,8 | 9 / 5,8 | 12 / 9,5 | 20 / 17 |
 | cava: fundura / raio | 2,4 / 7 | 2,6 / 8 | 3 / 10 | 3,8 / 16 | 4,6 / 36 |
@@ -40,7 +40,7 @@ Metros. Moram em `MED`, no `colosso3d.js`, e só se leem por `COLOSSO3D.med(barc
 | olho ao lado: distância da borda / altura | 1,7 / 1 | 1,7 / 1,5 | 2 / 2,2 | 2,3 / 3 | 3,6 / 6 |
 | maior onda com que a cena corre | 0,2 | 0,5 | 0,7 | 1,1 | 1,6 |
 
-Nos barcos de borda alta a pessoa é levada devagar até a borda para ver a boca, e volta sozinha. É a mesma caminhada que a pesca já faz quando o peixe está embaixo do casco.
+Nos barcos de borda alta a pessoa é levada devagar até a borda aos 86 s, fica lá para ver o reflexo e a boca, e volta sozinha aos 276 s. No leme ou com peixe na linha, só vai quando a água some. No navio ela para entre dois paus da grade. É a mesma caminhada que a pesca já faz quando o peixe está embaixo do casco.
 
 ## Segundo a segundo
 

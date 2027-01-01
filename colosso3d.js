@@ -35,7 +35,7 @@ const COLOSSO3D=(()=>{
  const casc=i=>typeof porte=='function'?porte(i):i,med=i=>MED[casc(i===undefined?typeof S=='object'?S.boat:0:i)];
  const ESC=[1,1,22/18,26/18,30/18],T_=(...l)=>l;
  const MED=ESC.map((esc,i)=>{const p=l=>l[i];return{esc,total:p([18,18,22,26,30]),manto:p([[4.8,2.2],[4.8,2.2],[5.9,2.7],[6.9,3.2],[8,3.7]]),cabeca:p([[1.5,2],[1.5,2],[1.8,2.4],[2.2,2.9],[2.5,3.3]]),braco:p([11,11,13.4,16,18.3]),olho:p([.85,.85,.95,1.1,1.25]),ventosa:p([.14,.14,.17,.2,.23]),labio:p([.9,.9,1.1,1.3,1.5]),
-  pedra:{dist:p([46,46,54,64,78]),alto:p([4.5,4.5,5.5,6.5,7.5])},reflexo:p([5,5,6,8,12]),roda:{n:p([8,8,8,5,5]),abre:p([7,7.5,9,12,20]),fecha:p([4.3,4.8,5.8,9.5,17]),alto:p([3.1,3.3,4,6,10])},cava:{funda:p([2.4,2.6,3,3.8,4.6]),raio:p([7,8,10,16,36])},
+  pedra:{dist:p([46,46,54,64,78]),alto:p([4.5,4.5,5.5,6.5,7.5])},reflexo:p([5,5,6,8,8.5]),roda:{n:p([8,8,8,5,5]),abre:p([7,7.5,9,12,20]),fecha:p([4.3,4.8,5.8,9.5,17]),alto:p([3.1,3.3,4,6,10])},cava:{funda:p([2.4,2.6,3,3.8,4.6]),raio:p([7,8,10,16,36])},
   parede:{alto:p([5,5,5.5,5,6]),oposto:p([1.9,1,1.2,0,0]),teia:p([2.7,2.7,3.1,3.2,4])},boca:p([1.7,1.8,2.2,4,8]),vulto:{dist:p([20,20,23,29,36]),alto:p([9,9,11,13,15])},encosta:{dist:p([1.7,1.7,2,2.3,3.6]),olho:p([1,1.5,2.2,3,6])},
   mar:p([.2,.5,.7,1.1,1.6]),alcance:p([1,1,.82,.6,.42]),meio:p([.4,.6,.4,1.2,6.4]),
   // braço que entra no barco: altura fora da água, a que distância da borda ele sobe, quanto entra, quanto corre pela borda e quanto demora a descer. mao: os dois que seguram a borda quando ele encosta
@@ -141,7 +141,7 @@ const COLOSSO3D=(()=>{
   const ap=V[APE],am=V[AMP];for(let i=0;i<NV;i++){const o=i*4,u=i/(NV-1);for(let c=0;c<4;c++)N[o+c]=pe>=1?NB[o+c]:pe<=0?NA[o+c]:mi(NA[o+c],NB[o+c],pe);
    // ao deitar, a ponta passa por cima antes de encostar
    if(pe>0&&pe<1)N[o+1]+=Math.sin(PI*pe)*.16*V[AL]*u*u;
-   const s=N[o+3];let r=raio(b,s);
+   const s=N[o+3];let r=raio(b,s)*(.2+.8*sv(0,.6*b.esc,s));// a ponta acaba fina: de perto, cortada reta ela parecia mangueira
    // aperto: o músculo incha em ondas que descem até a ponta
    r*=1+ap*.09*Math.sin(t*2.2+u*11)+.02*am*Math.sin(t*1.3+u*17);N[o+3]=Math.max(r,.007);}
   // atraso: cada nó corre atrás do lugar dele, e a ponta demora mais. Preso na borda, quase nada
@@ -458,7 +458,7 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  function parede_(x,U,pr,qual){const leve=FP.leve,cad=()=>{if(!k++)base(x,U,pr);ND[2]=NDZ[0]};let k=0;for(const n of NT){if(!n.R.length&&!n.BO)continue;AN[1]=n.num*7.3%19;AN[0]=n.t*.25%64;VL[0]=0;VL[3]=n.k_;
    for(const r of n.R){if(!r||qual!=1&&!r.fora||qual==1&&bai(r.P)>r.agy)continue;const d=naTela(U,r.P,GH);if(d<0)continue;cad();X_.q=1;X_.p=r.P;X_.b=r.B;X_.cx=r.cx;AO[0]=.35;AO[1]=.65;CF[0]=.02+r.agr*.12;CF[1]=.25+.75*r.um;CF[2]=r.k*3.7;poeA(r.agy,r.aix,r.aiz,r.X,r.Z);espelhado(U,qual,r.agy);manda(x,pr,qual==2||d>26*n.esc?MM.rodaL:!leve&&!qual&&d<16*n.esc?MM.rodaP:MM.roda,TEX.braco,qual)}
    const yaw=rumoB(),cz=n.med.meio;if(n.teia&&qual!=2){cad();X_.q=2;X_.p=n.WR;X_.cx=9;PO[0]=cz*Math.sin(yaw);PO[1]=0;PO[2]=cz*Math.cos(yaw);X_.bp=PO;SG[0]=.12;SG[1]=-.3;X_.sg=SG;X_.nvd=ND;AO[0]=0;AO[1]=1;CF[0]=.012;CF[1]=.55;const r=n.R[0];poeA(r?r.agy:0,0,0,0,0);const m=!leve&&!qual?MM.teiaP:MM.teia;manda(x,pr,m,TEX.teia,qual,m.n/8*n.vaos)}
-   if(n.BO&&qual!=2&&n.BO.ab!==undefined){const b=n.BO;PO[0]=b.P[0];PO[1]=b.P[1];PO[2]=b.P[2];cad();X_.q=0;X_.bp=PO;X_.Rb=b.M;X_.esc=n.med.labio/2;X_.mo=[b.ab,0,0,0];X_.co=NADA;X_.cx=9;CF[0]=.03;CF[1]=1;CF[2]=2.2;poeA(b.w,b.ix,b.iz,b.P[0],b.P[2]);manda(x,pr,!leve&&!qual?MM.bocaP:MM.boca,TEX.braco,qual)}}
+   if(n.BO&&qual!=2&&n.BO.ab!==undefined){const b=n.BO;PO[0]=b.P[0];PO[1]=b.P[1];PO[2]=b.P[2];cad();X_.q=0;X_.bp=PO;X_.Rb=b.M;X_.esc=n.med.labio/2;X_.mo=[b.ab,0,0,0];X_.co=NADA;X_.cx=9;CF[0]=.03;CF[1]=1;CF[2]=2.2;const al=CF[3];CF[3]=al*(al<1?.66:1);/* do barco alto a boca fica longe da lâmpada, e sumia */poeA(b.w,b.ix,b.iz,b.P[0],b.P[2]);manda(x,pr,!leve&&!qual?MM.bocaP:MM.boca,TEX.braco,qual);CF[3]=al}}
   if(k)x.gl.bindVertexArray(null);x.gl.activeTexture(x.gl.TEXTURE0);return k}
  // ---- o corpo e os braços que entram no barco
  function corpo_(x,U,pr,qual){const{gl}=x,leve=FP.leve,cad=()=>{if(!k++)base(x,U,pr)};let k=0,mp=null,md=13;if(!leve&&!qual)for(const b of BR){const d=naTela(U,b.P,GH);if(d>=0&&d<md){md=d;mp=b}}
