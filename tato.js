@@ -63,6 +63,8 @@ const TATO=(()=>{
  // <<< espera
  // som: quanto o grave cresce em aparelho que não vibra
  // >>> iscas: h, a batida com a isca caindo
+ // (a letra h já é do pingo do cerco: a do jig é J.) O metal para de cair: um tique curto e seco, bem mais miúdo que a pancada, e nada depois. Quem sente, levanta
+ FAZ.J=()=>{treme([24]);estalo(2100,.85);soco(260,120,.045,.75)};
  // <<< iscas
  // varia(q): um pouco diferente a cada vez
  // >>> corrico: L, a linha de trás armou: a vara verga e a catraca corre

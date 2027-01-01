@@ -146,11 +146,13 @@ const TRALHA=(()=>{
   li(show(lineIcon(c.l),3),(tem?'Grossura da linha: ':'Linha: ')+G_.n.toLowerCase(),G_.txt,()=>eq(0,BITOLAS));
   li(show(rodIcon(c.v),3),(tem?'Ação da vara: ':'Vara: ')+A.n.toLowerCase(),A.txt,()=>eq(1,ACOES));
   li(bo(),'Chumbo: '+Z.n.toLowerCase(),Z.txt+' Arremesso de '+Math.round(alcance(j,Z.g))+' m.',()=>eq(2,CHUMBOS));
-  li(show(icon('aco'),4),'Anzol: '+(S.anz?'circular':'comum'),S.anz?'Quando ele levar, recolha devagar e sem parar: o anzol vira e prende sozinho. Puxão tira da boca. Solta menos na briga. Com colher não vale.':'Prende no puxão da vara.',()=>poe('z',S.anz?0:1));
+  li(show(icon('aco'),4),'Anzol: '+(S.anz?'circular':'comum'),S.anz?'Quando ele levar, recolha devagar e sem parar: o anzol vira e prende sozinho. Puxão tira da boca. Solta menos na briga. Com isca de metal não vale.':'Prende no puxão da vara.',()=>poe('z',S.anz?0:1));
   const m=Math.max(Math.min(S.line,LINES[c.l].f),Math.min(S.rod,r.f));if(m){const u=Math.min(teto(),m);li(show(icon('luvas'),4),'Força: '+u+' de 5',(u<m?'Mais leve que o melhor que você tem.':'O melhor que este conjunto dá.')+' Pesado aguenta peixe grande e rasga a boca de peixe miúdo.',()=>{const q=u>0?u-1:m;if(q==m)delete c.t;else c.t=q;copia()})}
   if(tem){const k=TIPOS[(ja+1)%3],Q={discreto:'Discreto',longe:'Longe',fundo:'Fundo'};li(show(icon('ajuste'),4),'Arrumar sozinho','Monta este conjunto com o que você tem. Aperte de novo para o próximo jeito: discreto, longe ou fundo.'+(ja<0?'':' Agora: '+TIPOS[ja]+'.'),()=>{arruma(k);ja=TIPOS.indexOf(k)},Q[k],agua);
    if(S.conj.length>1)li(ico(c),'Desmontar este conjunto','As peças continuam suas. Fica na mão o conjunto '+(S.cj?'de cima':'de baixo')+'.',()=>{if(trava()){toast(trava());return}S.conj.splice(S.cj,1);S.cj=Math.max(0,S.cj-1);copia()},'Desmontar');
    titulo('Vale para todos')}
+  // quem já tem isca viva ou viveiro escolhe por onde vai o anzol (pesca.js)
+  if(S.viva||S.gear.viveiro){const[l,x]=PESCA.viva.lado();li(show(icon('sardinha'),4),'Anzol na isca viva: '+l,x,()=>PESCA.viva.troca(),'Trocar',agua)}
   li(bo(),'Fisgada: '+(S.fs?'segurando':'no puxão'),S.fs?'Segure o botão enquanto ele leva a isca. O tempo para fisgar é maior.':'Um movimento rápido para cima. Dá para trocar por segurar o botão.',()=>S.fs=S.fs?0:1);
   if(tem){nivel();nova()}
   B.append(el('p','','Nada aqui é melhor que o resto. Cada escolha ganha de um lado e perde do outro. O que aguenta mais é a força da linha e da vara, na loja: com as suas, a linha vai até '+Math.round(G_.N*PERFIL.CLASSE[j.cL]*j.no)+' N. Peixe de alto-mar pede as melhores.'));

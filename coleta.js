@@ -2,7 +2,7 @@
 // A parte de cima são contas e roda no node; a de baixo é tela. Números sem fonte: ajuste do jogo.
 // Covo em S.covo: {e, x, z (mundo), h (hora em que caiu), s (semente), i (isca), f (metros de fundo), l (qualidade do lugar), p (vara do anzol profundo), g (0 a 1: quanto bicho sobra ali depois do que já se tirou), o (horas entre o relógio do sol e o do mundo quando ele caiu: é o do sol que diz se é noite)}. Só um por vez.
 const COLETA=(()=>{
- const ISCA={sardinha:1.35,lula:1.2,camarao:1.1,massa:.75,minhoca:.7,colher:.3,lume:.55},MAX=5,DIA=30;
+ const ISCA={sardinha:1.35,viva:1.35,lula:1.2,camarao:1.1,massa:.75,minhoca:.7,colher:.3,jig:.3,lume:.55},MAX=5,DIA=30;
  // número de 0 a 1 que só depende da semente e da conta: abrir o covo duas vezes dá o mesmo bicho
  const sor=(s,n)=>{let t=Math.imul(s^n*374761393,668265263)|0;t=Math.imul(t^t>>>13,1274126177);return((t^t>>>16)>>>0)/4294967296};
  const noite=h=>{h=((h%24)+24)%24;return h>18.5||h<5.5};

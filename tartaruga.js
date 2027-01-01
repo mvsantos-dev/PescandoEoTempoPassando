@@ -50,7 +50,7 @@ if(typeof CENAS!='undefined'){const{chama,bicho,frente,coisa,ouve,vol,gotas,dist
  const CAB='caretta-caretta',VER='chelonia-mydas',ID='tartaruga-no-anzol';
  // No espinhel do Brasil: 0,8 cabeçuda por mil anzóis circulares contra 1,9 no anzol J, e 6% contra 25% engoliram o anzol (conservationevidence.com, estudo 10471).
  // São números de espinhel comercial; aqui só a proporção entre os dois anzóis vale. A chance de base é ajuste do jogo
- const CHANCE=.75,CIRC=.8/1.9,ENGOLE=[.25,.06],circ=()=>S.anz===1&&S.bait!='colher'?1:0;
+ const CHANCE=.75,CIRC=.8/1.9,ENGOLE=[.25,.06],circ=()=>S.anz===1&&!MORDIDA.METAL[S.bait]?1:0;
  // 95,5% das cabeçudas do espinhel tinham menos de 70 cm de casco (ICMBio, Sales e outros, 2008). O casco é perto de 0,78 do bicho em 3D: 0,92 dá 68 cm e 76 kg. A verde sai menor (ajuste do jogo)
  const TAMANHO={[CAB]:.92,[VER]:.84},qual=()=>S.env==0||S.env==4?VER:CAB;
  const isca=()=>PESCA.on&&['sink','nibble','bite'].includes(G.st)&&PESCA.I&&!PESCA.I.seco?PESCA.I:null;

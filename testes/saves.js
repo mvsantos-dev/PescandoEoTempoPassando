@@ -10,7 +10,7 @@ function monta(R){const le=f=>fs.readFileSync(R+f,'utf8').replace(/^if\(typeof m
   (M,(v,a,b)=>Math.min(b,Math.max(a,v)),undefined,()=>{},{t:0},{limpa:l=>Array.isArray(l)?l:[]},{conserta:p=>p||null});return M.exports}
 const A=monta(D),{NEW,fix,BOATS,FB,TRALHA,SONDA,VARAS,BALDE,ESPECIES}=A,novo=o=>({...cp(NEW()),pn:1,pesca:1,...o});
 // como era um save de antes desta versão: sem os campos novos
-const velho=o=>{const s=novo({});for(const k of['vg','conj','cj','sn','fnd','viva','viv'])delete s[k];s.son={a:0,c:0};return{...s,...o}};
+const velho=o=>{const s=novo({});for(const k of['vg','conj','cj','sn','fnd','viva','viv','cos'])delete s[k];s.son={a:0,c:0};return{...s,...o}};
 const TUDO={rods:[0,1,2,3,4,5],lines:[0,1,2,3,4,5],boats:BOATS.map((_,i)=>i),rod:5,line:5,boat:4,coins:98765,gear:{sonar:1,aco:1,camera:1,fundo:1,visor:1,covo:1},baits:{massa:5,colher:1,ouro:3},bcap:4};
 const peixe=ESPECIES.base.find(s=>s.modo=='pesca'&&s.kgs[0]<.2&&s.kgs[0]>.02),grande=ESPECIES.base.find(s=>s.modo=='pesca'&&s.kgs[0]>5),visto=ESPECIES.base.find(s=>s.modo=='observar');
 
@@ -39,7 +39,7 @@ const teto=s=>Number.isInteger(s.cl)?s.cl:5,eraV=s=>Math.min(s.rod,teto(s)),eraL
 
 // ---------- Save estragado ----------
 const LIXO=[undefined,null,0,-1,99,1.5,'x','2','',[],{},[3,3,3],['2','2',1],[99,-1,4],true,NaN,{a:1},'[object Object]'];
-{const e=[],semFama=velho({...TUDO,fama:undefined});let n=0;const C=['boats','boat','rods','lines','rod','line','vg','conj','cj','sn','son','fnd','viva','viv','gear','baits','eq','cl','anz','bait','balde','sinais','miss','tank','cota','fama','visto','album','fossa'];
+{const e=[],semFama=velho({...TUDO,fama:undefined});let n=0;const C=['boats','boat','rods','lines','rod','line','vg','conj','cj','sn','son','fnd','viva','viv','cos','gear','baits','eq','cl','anz','bait','balde','sinais','miss','tank','cota','fama','visto','album','fossa'];
  for(const k of C)for(const v of LIXO)for(const base of[velho({}),velho(TUDO),novo({}),fix(novo(TUDO)),semFama]){n++;let s;try{s=fix(cp({...base,[k]:v===undefined?null:v}))}catch(x){e.push([k,v,x.message]);continue}
   const int=(l,n)=>Array.isArray(l)&&l.includes(0)&&new Set(l).size==l.length&&l.every(i=>Number.isInteger(i)&&i>=0&&i<n);
   if(!s||!int(s.boats,BOATS.length)||!s.boats.includes(s.boat)||!int(s.rods,6)||!s.rods.includes(s.rod)||!int(s.lines,6)||!s.lines.includes(s.line)||s.coins!=base.coins||!(s.sn>=0&&s.sn<=6&&s.sn%1==0)||!!s.sn!=!!s.gear.sonar||s.eq.some(i=>!(i>=0&&i<3))||!s.conj.length||s.conj.length>5||!s.conj[s.cj]||!Array.isArray(s.viv)||!Number.isInteger(s.son.p))e.push([k,v===undefined?'undefined':v]);
@@ -63,9 +63,15 @@ const LIXO=[undefined,null,0,-1,99,1.5,'x','2','',[],{},[3,3,3],['2','2',1],[99,
  ok('sem isca viva no anzol, a isca volta a ser a minhoca',fix(novo({bait:'viva'})).bait=='minhoca'&&fix(novo({bait:'viva',viva:v(grande.id,9)})).bait=='minhoca');
  const t=fix(novo({...TUDO,boat:1,gear:{viveiro:1},viv:Array(9).fill(p)})),u=fix(novo({...TUDO,boat:1,gear:{},viv:[p,p]}));ok('o que não cabe no viveiro vai para o balde, e nenhum se perde',t.viv.length==FB(1).viveiro&&t.balde.length==9-FB(1).viveiro&&u.viv.length==0&&u.balde.length==2&&t.balde.every(f=>f.kg==.1&&f.p==12&&f.g===0&&f.h===0));
  const w=fix(novo({...TUDO,boat:1,gear:{viveiro:1}}));A.POE(w);let n=0;while(BALDE.poeVivo(w,p))n++;ok('viveiro: enche até o limite do barco e devolve',n==FB(1).viveiro&&BALDE.viveiro(w)==n&&BALDE.tiraVivo(w,0).id==peixe.id&&w.viv.length==n-1&&!BALDE.poeVivo(w,v(grande.id,9))&&BALDE.viveiro({boat:0,gear:{viveiro:1}})==0&&BALDE.viveiro({boat:3,gear:{}})==0)}
+{const v=(kg,x)=>({id:peixe.id,q:.3,kg,p:12,...x}),t=o=>{const s=fix(novo({...TUDO,boat:1,bcap:0,gear:{viveiro:1},...o}));A.POE(s);return s},cota=ESPECIES.base.find(s=>s.modo=='pesca'&&s.cota);
+ ok('isca viva: até 350 g e 28 cm, sem cota e nunca o dourado',BALDE.iscavel(v(.1))&&!BALDE.iscavel(v(.36))&&!BALDE.iscavel(v(.1,{c:29}))&&!BALDE.iscavel(v(.1,{sh:true}))&&(!cota||!BALDE.iscavel({...v(.1),id:cota.id})));
+ let s=t();const a=BALDE.iscar(s,v(.1)),b=BALDE.iscar(s,v(.2)),c=s.viv.length==1&&s.viv[0].kg==.1&&s.viva.kg==.2&&s.bait=='viva';BALDE.outra(s);const d=s.viva.kg==.1&&!s.viv.length;BALDE.outra(s);ok('pôr outra no anzol devolve a primeira ao viveiro; gastou, vem a próxima; sem nenhuma, minhoca',a===null&&b===null&&c&&d&&s.viva===null&&s.bait=='minhoca');
+ s=t({gear:{}});BALDE.iscar(s,v(.1));const e=BALDE.iscar(s,v(.2));ok('sem viveiro, a que estava no anzol volta para quem chamou soltar',e&&e.kg==.1&&s.viva.kg==.2);
+ s=t({viv:[v(.1),v(.1),v(.1),v(.1),v(.1),v(.1)],viva:v(.2),bait:'viva'});const o=BALDE.esvazia(s,50),n=BALDE.TIPOS[0].un;ok('viagem: o que cabe vai para o balde, já sem vida, e o resto é solto',!s.viva&&!s.viv.length&&s.bait=='minhoca'&&o.balde.length==n&&o.solto.length==7-n&&s.balde.length==n&&!s.balde.some(f=>BALDE.vivo(s,f,50)),o.balde.length+' e '+o.solto.length);
+ s=t({viv:[v(.1,{v:.2})]});for(let i=0;i<500;i++)BALDE.descansa(s,1);ok('no viveiro ela descansa',s.viv[0].v==1);ok('onde vai o anzol: nariz ou costas',fix(novo({cos:1})).cos==1&&fix(novo({cos:'x'})).cos==0&&fix(velho({})).cos==0)}
 
 // ---------- A versão de antes ----------
-if(ANTES){const B=monta(ANTES),e=new Set,NOVOS=new Set(['vg','conj','cj','sn','fnd','viva','viv']);let n=0;
+if(ANTES){const B=monta(ANTES),e=new Set,NOVOS=new Set(['vg','conj','cj','sn','fnd','viva','viv','cos']);let n=0;
  const casos=[velho({}),velho(TUDO)];for(let r=0;r<6;r++)for(let l=0;l<6;l++)for(const cl of[undefined,0,3])for(let b=0;b<5;b++)casos.push(velho({...TUDO,rod:r,line:l,cl,boat:b,eq:[r%3,l%3,b%3],anz:r%2,son:{a:b%2,c:1},coins:r*1000+l,balde:[{id:peixe.id,q:.4,kg:.1,p:9,h:3,g:.2,u:5}],bait:l%2?'colher':'minhoca',sinais:{cheio:4}}));
  for(const c of casos){const a=fix(cp(c)),b=B.fix(cp(c));n++;for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(NOVOS.has(k))continue;let x=cp(a[k]===undefined?null:a[k]);let y=cp(b[k]===undefined?null:b[k]);if(k=='son'&&y.p===undefined)delete x.p;if(k=='boats')[x,y]=[x,y].map(l=>l.filter(b=>b<B.BOATS.length));   // barco que a versão de antes não tinha
  if(k=='tt'||k=='saida')continue;
