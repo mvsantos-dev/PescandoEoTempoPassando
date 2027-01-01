@@ -142,7 +142,7 @@
    // na borda do lado do canal o peixe de boca que veio atrás pega; no meio do rebuliço a isca só leva pancada
    if((i==1||i==2||i==3)&&PESCA.I&&!PESCA.B){const I=PESCA.I,x=I.x+OFF.x-o.P[0],z=I.z+OFF.z-o.P[1],t=x*o.n[0]+z*o.n[1],l=Math.abs(x*o.n[1]-z*o.n[0]);if(t>3.6&&t<13&&l<9){o.pe=(o.pe||0)+dt;if(o.pe>3.5){o.pe=-7;if(rd()<.7)morde(daBeira)}}}},
   enrosca:(o,x,z)=>o.i==2&&!o.foi&&Math.hypot(x-o.x,z-o.z)<2.4?.4:0}); // põe um peixe da casa, já com vontade, na isca que está na água
- function morde(so,k=1){const l=ESPECIES.naAgua({env:S.env}).filter(q=>so(q[0]));if(!l.length)return 0;const sp=ESPECIES.escolhe(l);PESCA.oferece([{sp,kg:ESPECIES.peso(sp,ESPECIES.sorteia())*k,env:S.env,fuga:null}]);return 1}
+ function morde(so,k=1){const l=ESPECIES.naAgua({env:S.env}).filter(q=>so(q[0]));if(!l.length)return 0;const sp=ESPECIES.escolhe(l);PESCA.oferece([{sp:sp.id,kg:ESPECIES.peso(sp,ESPECIES.sorteia())*k,env:S.env,fuga:null}]);return 1}
  // o aviso do boto: ergue a cabeça e bate na água, arqueia o lombo e some fundo (Laguna: lombo em arco e mergulho; Tramandaí: batida de cabeça)
  CENA.aviso=function*(b,o){const{E,c,L,e}=b;F.solta(b);F.naPose(b,3);b.preso=1;c.h=o.rumo===undefined?E[H]:o.rumo;c.k=3;c.kv=3;c.onda=.6;c.incl=0;c.r=0;c.p=.98;c.dy=-L*.02;b.forca=.25;b.frq=1;yield*F.esp(.95);
   c.p=-.1;c.k=6;c.dy=L*.05;yield*F.esp(.3);F.pancada(b.nx[0],b.nx[2],E[H],L*.32,b.wn[2]*1.7,3.6,.34);o.bateu&&o.bateu(b.nx[0],b.nx[2]);yield*F.esp(.35);
