@@ -132,11 +132,11 @@ const BOATS=[
  // <<< canoa
  // um par de marcas por barco
  // >>> oceanica: barco 6, a lancha oceânica
- // comprimento, boca, calado e cruzeiro seguem barcos de verdade desse porte (docs/pesca-parte-2/barcos.md, 4.1); preço, consumo e o resto são ajuste do jogo. Fica com off:1 até o dinheiro ser acertado
+ // comprimento, boca, calado e cruzeiro seguem barcos de verdade desse porte (docs/pesca-parte-2/barcos.md, 4.1); preço, consumo e o resto são ajuste do jogo. Ela não tem porão: vende um pouco menos caro que a traineira, e no corrico as duas rendem parecido (node testes/economia.js --jeitos)
  // pesca-se virado para a popa (vira): o que os outros contam em metros para a frente do olho aqui é para trás (zb, zd), e a cabine tapa a proa (cego)
- {n:'Lancha oceânica',cost:11000,b:.24,cast:.22,calma:.45,off:1,txt:'Fibra, dois motores, torre e varas abertas para o corrico. Chega ao alto-mar em uma hora e meia. Bebe muito.',
+ {n:'Lancha oceânica',cost:11000,b:.14,cast:.22,calma:.45,txt:'Fibra, dois motores, torre e varas abertas para o corrico. Chega ao alto-mar em uma hora e meia. Bebe muito.',
   f:{porte:3,remo:0,vai:3,guarda:3,pe:0,senta:0,reb:400,ica:400,cabe:1.3,cala:1.1,raio:140,beira:1,bola:0,ent:null,pes:null,cir:null,cirp:null,
-   vel:68,lkm:1.9,reg:'oce',teto:1700,prev:3,baro:1,rotas:0,radio:'A lancha oceânica recebe três dias e a pressão do ar.',
+   vel:68,lkm:1.5,reg:'oce',teto:1700,prev:3,baro:1,rotas:0,radio:'A lancha oceânica recebe três dias e a pressão do ar.',
    corda:520,longe:900,passo:.5,gancho:.8,covo:[-1.45,-4],trilho:0,gui:0,bomba:0,mad:0,es:2,zx:3.2,solto:{caixa:[-1.6,-6.08],balde:[1.4,-5.2],z:[-6.14,-3.75],x:1.8,parado:[1.25,-3.93]},sup:[.12,.06],zb:-.35,zd:-.4,
    guina:.15,tona:.9,onO:.95,abafa:.5,tapaB:.55,molhaB:0,passaB:.95,mf:14,espia:1.5,bate:0,vira:3.1416,cego:.65,ruido:1,
    linhas:7,sonda:6,prontos:5,viveiro:12}},
@@ -169,7 +169,7 @@ const GEAR={
  viveiro:{n:'Viveiro de isca viva',cost:380,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
  // <<< iscas
  // >>> corrico
- corrico:{n:'Iscas de corrico',cost:900,ic:'lula',txt:'Para pescar com o barco andando e as linhas atrás. Precisa de barco a motor e só vale na primeira pessoa, com a pesca nova.'}
+ corrico:{n:'Iscas de corrico',cost:900,ic:'lula',txt:'Para pescar com o barco andando e as linhas atrás. Só vale na primeira pessoa, com a pesca nova.'}
  // <<< corrico
 };
 const CONS={

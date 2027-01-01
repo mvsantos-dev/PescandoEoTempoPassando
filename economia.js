@@ -1,6 +1,6 @@
 // Economia (ECON): motivo antes da loja, meus pontos, custo da viagem, mercado e encomendas, os quatro caminhos que rendem e o balcão.
 // A parte de cima são contas e roda no node; a de baixo é tela. Preços, tempos e multiplicadores: ajuste do jogo, conferidos em testes/economia.js.
-// No save: pontos [{e,s,x,z,f,n,h,m,u}], merc {chave:{u,t}}, enco {l,p}, fiado, troco, pulo (horas gastas em viagem), rend {v,e,o,x}, torn {n,p,r}, sinais {cheio}
+// No save: pontos [{e,s,x,z,f,n,h,m,u}], merc {chave:{u,t}}, enco {l,p}, fiado, troco, pulo (horas gastas em viagem), rend {v,e,o,x}, torn {n,p,r}, sinais {cheio, susto, lento, bulha, mar, iscou}
 const ECON=(()=>{
  const cl=(v,a,b)=>v<a?a:v>b?b:v,num=Number.isFinite,LIM=40;
  const agora=()=>typeof CLIMA!='undefined'&&CLIMA.e?CLIMA.agora:0,
@@ -64,7 +64,7 @@ const ECON=(()=>{
  // terra: o Lago da Serra não tem caminho por água, o bote vai na carreta. Trocar de barco lá fora não faz ninguém voltar remando do alto-mar: volta o barco comprado que chega lá e gasta menos
  function rotas(s,de,pa){const d=km(de,pa),ao=Math.max(ENVS[de.e].boat,ENVS[pa.e].boat),a=s.boat|0,b=FB(a).vai>=ao?a:meus(s).filter(b=>FB(b).vai>=ao).sort((a,b)=>FB(a).vai-FB(b).vai||FB(a).lkm-FB(b).lkm)[0]||0,casa=!pa.e,terra=de.e!=pa.e&&(de.e==2||pa.e==2),rema=(b=0)=>({...passos(d,b)[0],b,ok:true,fiado:0,...(terra?{terra,h:d/35}:{})}),o=!FB(b).remo?passos(d,b).map(p=>({...p,b,ok:s.coins>=p.c,fiado:0})):[rema(b)];
   if(o[1]&&casa&&!o[1].ok){o[1].ok=true;o[1].fiado=o[1].c-Math.max(0,s.coins)}if(o[1]&&deBote(de,pa))o.push(rema());return{km:d,l:o}}
- function cobra(s,p){if(p.fiado){deve(s,p.b,p.fiado);s.coins=0}else s.coins-=p.c;return s.coins}
+ function cobra(s,p){if(FB(p.b).reg=='pesado')s.sinais.mar=+((s.sinais.mar||0)+p.h).toFixed(1);if(p.fiado){deve(s,p.b,p.fiado);s.coins=0}else s.coins-=p.c;return s.coins}
  // o teto é do barco que está gastando: ele para de somar, mas nunca apaga o que já se devia com um barco maior
  function deve(s,b,c){const f=s.fiado||0;s.fiado=Math.max(f,Math.min(FB(b).teto,f+c))}
 
@@ -116,7 +116,17 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
    // quem escolheu um conjunto mais leve já tem o que precisa: não é caso de loja
    const lin=L<=V,j=(lin?s.line:s.rod)+1;if(q<=(lin?s.line:s.rod)||j>5)continue;const A=lin?LINES:RODS;
    return{aba:lin?'linha':'vara',i:j,n:A[j].n,c:A[j].cost,t:n+(f.m=='acabou'?' levou o carretel inteiro. ':' foi mais forte que a '+(lin?'linha':'vara')+'. ')+(f.m=='acabou'&&lin?A[j].n+' traz '+PERFIL.CARRETEL[j]+' m, contra '+PERFIL.CARRETEL[s.line]+' m da sua.':'Com '+A[j].n.toLowerCase()+', ela '+ate(j)+((lin?V:L)<j?'; '+(lin?'a vara':'a linha')+' ainda fica em '+peixeDa(lin?V:L):'')+'.')}}
-  // >>> dinheiro: motivos novos, pelos sinais susto, lento, bulha, mar e iscou (s.sinais, a hora jogada em que aconteceu): return{aba,i,n,c,t}. O primeiro que voltar é o que aparece
+  // >>> dinheiro: motivos novos, pelos sinais susto, lento, bulha, mar e iscou (s.sinais, quantas vezes aconteceu; mar são horas): return{aba,i,n,c,t}. O primeiro que voltar é o que aparece. O da canoa (bulha) fica por último, lá embaixo
+  const Z=s.sinais,falta=k=>!(s.vg&&s.vg[k])&&VENDE(VARAS[k]),oce=BOATS.findIndex(b=>b.f.reg=='oce');
+  // quem já usa linha de fluorcarbono não ganha nada com a ponta: para ele vem logo a vara
+  const flu=s.conj&&s.conj[s.cj]&&s.conj[s.cj].l==3;
+  if(Z.susto>=3&&!s.gear.lider&&!flu)return{aba:'item',i:'lider',n:GEAR.lider.n,c:GEAR.lider.cost,t:'Três peixes vieram olhar e foram embora. Uma linha que aparece menos ajuda com os desconfiados.'};
+  if(Z.susto>=(s.gear.lider?6:3)&&(s.gear.lider||flu)&&falta('leve'))return{aba:'vara',i:'leve',n:VARAS.leve.n,c:VARAS.leve.cost,t:(s.gear.lider?'Mais três':'Três')+' peixes vieram olhar e foram embora. Com a vara leve, a isca cai macia e fica mais quieta na água.'};
+  if(Z.iscou>=3&&!s.gear.viveiro&&FB(s.boat).viveiro)return{aba:'item',i:'viveiro',n:GEAR.viveiro.n,c:GEAR.viveiro.cost,t:'Você já pôs três peixes vivos no anzol. No viveiro cabem '+FB(s.boat).viveiro+', vivos até a hora de usar.'};
+  if(Z.lento>=4&&falta('fundo'))return{aba:'vara',i:'fundo',n:VARAS.fundo.n,c:VARAS.fundo.cost,t:'Quatro vezes a isca levou mais de 14 segundos até o fundo. A vara de fundo joga um chumbo que desce em metade do tempo.'};
+  // quanto ela anda e bebe contra a traineira: testes/economia.js confere com a ficha
+  const pes=[s.boat|0,...meus(s).sort((a,b)=>b-a)].find(b=>FB(b).reg=='pesado');
+  if(Z.mar>=40&&!meus(s).includes(oce)&&VENDE(BOATS[oce])&&pes)return{aba:'barco',i:oce,n:BOATS[oce].n,c:BOATS[oce].cost,t:'Você já passou '+Math.floor(Z.mar/10)*10+' horas só viajando. A lancha oceânica faz o mesmo caminho em um '+(FB(oce).vel>3.5*FB(pes).vel?'quarto':'terço')+' do tempo e gasta '+(FB(oce).lkm>2*FB(pes).lkm?'mais que o dobro':'um pouco mais')+'.'};
   // <<< dinheiro
   const T=BALDE.tipo(s),k=(s.bcap|0)+1,N=BALDE.TIPOS[k];
   if(N&&FB(s.boat).guarda>=k&&(s.sinais.cheio!=null&&Math.abs(jogadas(s,h)-s.sinais.cheio)<72||s.balde.length>=T.un||BALDE.peso(s)>T.kg*.9))return{aba:'guardar',i:k,n:N.n,c:N.cost,t:'Não coube mais peixe '+T.de+'. '+N.n+' leva '+N.un+' peixes e '+N.kg+' kg, e o frescor dura '+(N.dura/T.dura>=1.8?Math.round(N.dura/T.dura)+' vezes mais':'mais')+'.'};
@@ -125,6 +135,7 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
    if(p.modo=='armadilha'&&!s.gear.covo)return{aba:'item',i:'covo',n:GEAR.covo.n,c:GEAR.covo.cost,t:p.n+' passou no visor, mas não morde anzol. O covo pega.'};
    if(p.modo!='pesca'&&p.modo!='solta')continue;if(p.fundo&&!s.gear.fundo)return{aba:'item',i:'fundo',n:GEAR.fundo.n,c:GEAR.fundo.cost,t:p.n+' passou na câmera, no fundo. Só este equipamento desce o anzol até lá.'};
    if(!p.b.some(b=>b=='minhoca'||s.baits[b]>0)){const b=p.b.find(b=>BAITS[b].cost);if(b)return{aba:'isca',i:b,n:BAITS[b].n,c:BAITS[b].cost,t:p.n+' passou no visor e ainda não veio na linha. '+BAITS[b].n+' é do gosto dele.'}}}
+  const ca=BOATS.findIndex(b=>b.f.ruido<1);if(s.sinais.bulha>=3&&!meus(s).includes(ca)&&VENDE(BOATS[ca]))return{aba:'barco',i:ca,n:BOATS[ca].n,c:BOATS[ca].cost,t:'Três vezes o peixe foi embora logo que você chegou. A canoa não faz esse barulho.'};
   return null}
  const CASA={x:0,z:0};
  // o maior peixe que costuma passar num lugar: só um em cada dez é maior
@@ -162,6 +173,8 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
  const nomeDe=p=>p.e?ENVS[p.e].n:SPOTS[p.s].n.split(',')[0],kgp=p=>SP[p.u.id].n+' de '+kgT(p.u.kg),falaPonto=p=>nomeDe(p)+(p.f<400?', '+(p.f<10?p.f.toFixed(1).replace('.',','):Math.round(p.f))+' m de fundo':'')+'. '+(p.u?'Último peixe: '+kgp(p)+', às '+relogio(p.u.h)+(mar(p.e)?', '+MARE[p.u.m]:'')+'.':(p.novo?'Agora são ':'Marcado às ')+relogio(p.h)+(mar(p.e)?', '+MARE[p.m]:'')+', sem peixe daqui ainda.');
 
  // peixe que acabou de subir
+ // uma coisa que a pessoa viveu e que pode virar motivo na loja (motivo). Sem o líder, susto para no 3: a vara leve só vem depois de mais três
+ function sinal(k){if(G.prova)return;const Z=S.sinais;Z[k]=Math.min((Z[k]||0)+1,k=='susto'&&!S.gear.lider?3:99)}
  function fisgou(o){if(o.item||o.treino)return;pescou(S,{...aqui(),id:o.sp.id,kg:+(+o.kg).toPrecision(3)});if(!VIDA.destino(o.sp).solta&&!BALDE.cabe(S,o.kg))S.sinais.cheio=+jogadas(S).toFixed(1);const c=recaptura(S,o.fuga,S.env);if(c){o.reg=c;ultima=o.sp.n+' que voltou depois de escapar: '+fmt(c)+' moedas.'}}
  const valeSolto=o=>o.ft&&!o.item&&!o.treino&&!o.dado&&(o.sp.modo=='pesca'||o.sp.modo=='solta')?esporte(S,o.sp,o.q,S.env,agora(),o.cb||1):0;
  function solto(o){if(!valeSolto(o))return;const r=devolve(S,o.sp,o.q,S.env,agora(),o.cb||1);SND.coin();toast('Fotografado e devolvido: '+fmt(r.c)+' moedas. '+(r.fim?'Rodada de cinco: '+r.p+' pontos'+(r.rec?r.antes?', seu novo recorde. Mais ':'. Mais ':', seu recorde é '+S.torn.r+'. Mais ')+fmt(r.b)+' moedas.':'Rodada: '+r.n+' de '+NR+'.'),r.fim?'hot':'')}
@@ -216,7 +229,8 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
  const recado=()=>(S.enco.l.some(o=>serve(S,o).length)?' Há peixe aqui que serve para uma encomenda, que paga mais: veja em Mercado.':'')+(S.fiado?' Saem '+fmt(S.fiado)+' moedas do combustível fiado.':'');
 
  // ---------- Loja: motivo e balcão ----------
- function topo(B){motor();const m=motivo(S);if(m){const r=row(show(m.aba=='vara'?rodIcon(m.i):m.aba=='linha'?lineIcon(m.i):icon(m.aba=='barco'?'boia':m.aba=='guardar'?'balde':m.i),m.aba=='vara'||m.aba=='linha'?3:4),'<b>Ideia para a próxima saída: '+m.n+'</b><p>'+m.t+'</p>',tab.loja==m.aba?'':'Ver, '+fmt(m.c),()=>{SND.click();tab.loja=m.aba;$('#body').scrollTop=0;render()},false,true,true);r.classList.add('motivo')}
+ const casco=i=>{const b=boatSprite(i,'#2f7f9a'),c=mk(b.w,b.h),x=c.getContext('2d');x.drawImage(b.back,0,0);x.drawImage(b.front,0,0);const s=show(c,1),l=innerWidth<560?72:110;s.style.width=l+'px';s.style.height=b.h*l/b.w+'px';return s};
+ function topo(B){motor();const m=motivo(S);if(m){const r=row(m.aba=='barco'?casco(m.i):show(m.aba=='vara'?rodIcon(m.i):m.aba=='linha'?lineIcon(m.i):icon(m.aba=='guardar'?'balde':GEAR[m.i]?.ic||m.i),m.aba=='vara'||m.aba=='linha'?3:4),'<b>Ideia para a próxima saída: '+m.n+'</b><p>'+m.t+'</p>',tab.loja==m.aba?'':'Ver, '+fmt(m.c),()=>{SND.click();tab.loja=m.aba;$('#body').scrollTop=0;render()},false,true,true);r.classList.add('motivo')}
   if(tab.loja!='mercado')B.append(el('p','balcao',limita(S).t))}
 
  // ---------- Missões: encomendas e caminhos ----------
@@ -243,6 +257,6 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
 @media(min-width:1600px) and (min-height:850px){#sheet{zoom:1.45}#visor{max-width:57vh!important}}`;document.head.append(s);
   addEventListener('keydown',e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!k||!G.modal||G.modal=='card'||e.target.matches&&e.target.matches('textarea,input,select')||$('#sheet').hidden)return;e.preventDefault();seta(...k)})}
 
- const T=typeof document=='undefined'?{}:{aqui,fisgou,valeSolto,solto,fotografou,viu,cena,presenca,ha,ajuda,motor,segura,navega,poe,chegou,painel,escolheNota,linhaMarcar,pinos,lista,mercado,encs,fala,recado,topo,missoes,seta,get vez(){return vez},get ultima(){return ultima},set aba(v){abaM=v}};
+ const T=typeof document=='undefined'?{}:{aqui,sinal,fisgou,valeSolto,solto,fotografou,viu,cena,presenca,ha,ajuda,motor,segura,navega,poe,chegou,painel,escolheNota,linhaMarcar,pinos,lista,mercado,encs,fala,recado,topo,missoes,seta,get vez(){return vez},get ultima(){return ultima},set aba(v){abaM=v}};
  return Object.assign(T,{M,ME,MO,MG,MR,P,KM,REG,PASSO,LIM,NOTAS,NR,ref,agora,jogadas,barcoMax,pode,area,cheio,cotacao,quanto,recebe,vende,encomendas,novaEncomenda,serve,entrega,aviso,km,passos,rotas,cobra,valeEsporte,esporte,devolve,pesquisa,recaptura,respeito,avista,doBando,presencia,apoio,marca,pescou,usa,peixeDa,motivo,grande,limita,pratica,horas,conserta,NOVO})})();
 if(typeof module!='undefined')module.exports=ECON;

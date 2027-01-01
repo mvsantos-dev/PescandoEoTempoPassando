@@ -362,7 +362,9 @@ $('#shut').onclick=()=>{SND.click();close_()};$('#veil').addEventListener('point
 const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 function row(ic,h,btn,fn,dis,on,go){const r=el('div','row'+(on?' on':''));r.append(ic,el('div','',h));if(btn){const b=el('button',go?'go':'',btn);b.disabled=!!dis;b.onclick=fn;r.append(b)}$('#body').append(r);return r}
 const meter=(l,v)=>'<p>'+l+'</p><div class="meter"><i style="width:'+Math.round(clamp(v,.03,1)*100)+'%"></i></div>';
-function pay(c){if(S.coins<c)return false;S.coins-=c;SND.coin();return true}
+// dois cliques seguidos compram uma coisa só: depois da compra a lista anda, e o segundo cairia no botão de outra peça. Repetir a mesma isca vale. Devolve se é esse segundo clique
+let pagou=[-1e9,0];const duplo=c=>{const t=performance.now();if(t-pagou[0]<400&&c!=pagou[1])return true;pagou=[t,c];return false};
+function pay(c){if(S.coins<c||duplo(c))return false;S.coins-=c;SND.coin();return true}
 function tabs(list,cur,fn){const t=$('#tabs');t.textContent='';for(const[id,n]of list){const b=el('button','',n);b.setAttribute('aria-pressed',id===cur);b.onclick=()=>{SND.click();fn(id);render();$('#body').scrollTop=0};t.append(b)}
  // no celular em pé as abas não cabem: a escolhida fica à vista
  const a=t.querySelector('[aria-pressed=true]');if(a&&t.scrollWidth>t.clientWidth)t.scrollLeft=a.offsetLeft-t.offsetLeft-(t.clientWidth-a.offsetWidth)/2}
@@ -399,7 +401,9 @@ function render(){const B=$('#body'),id=G.modal,ti=$('#stt');const sc=B.scrollTo
     // >>> sonar: os aparelhos no lugar da linha antiga. Enquanto SONDA.loja() devolve falso, vale a de sempre
     if(k=='sonar'&&SONDA.loja())continue;
     // <<< sonar
-    row(show(icon(b.ic||k),4),'<b>'+b.n+'</b><p>'+b.txt+'</p>'+diz('item',k),own?'Comprado':fmt(b.cost),()=>{if(!pay(b.cost))return;S.gear[k]=1;save();render()},own||S.coins<b.cost,own,!own)}
+    // o viveiro e o corrico pedem um casco que os leve: sem nenhum, não se vende. Com outro barco na mão, a linha diz
+    const q={viveiro:'viveiro',corrico:'linhas'}[k],leva=i=>!q||FB(i)[q]>0,nunca=!own&&!S.boats.some(leva);
+    row(show(icon(b.ic||k),4),'<b>'+b.n+'</b><p>'+b.txt+(nunca?' Precisa de barco a motor.':leva()?'':' Não serve no barco de agora.')+'</p>'+diz('item',k),nunca?'':own?'Comprado':fmt(b.cost),()=>{if(!pay(b.cost))return;S.gear[k]=1;save();render()},own||S.coins<b.cost,own,!own)}
    for(const k in CONS){const b=CONS[k],n=S.cons[k]||0;
     const r=row(show(icon(k),4),'<b>'+b.n+'</b><p>'+b.txt+' Você tem '+n+'.</p>'+diz('item',k),fmt(b.cost),()=>{if(!pay(b.cost))return;S.cons[k]=n+1;save();render()},S.coins<b.cost,false,true)}}}
  else if(id=='isca'){ti.textContent='Escolher isca';

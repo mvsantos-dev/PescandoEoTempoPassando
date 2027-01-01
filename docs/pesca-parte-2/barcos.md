@@ -97,7 +97,7 @@ As cinco primeiras colunas são **os números de hoje**; é isto que o teste de 
 | `cala` | água mínima embaixo do casco (m) | 0 | .5 | .7 | 1.2 | 2.8 | 0 | 1.1 |
 | `raio` | busca de lugar para fundear (m) | 70 | 70 | 70 | 140 | 280 | 70 | 140 |
 | `vel` | viagem no cruzeiro (km/h) | 4.5 | 29.6 | 38 | 15 | 22 | 5.5 | 68 |
-| `lkm` | litros por km no cruzeiro | 0 | .205 | .37 | .7 | 1.23 | 0 | 1.9 |
+| `lkm` | litros por km no cruzeiro | 0 | .205 | .37 | .7 | 1.23 | 0 | 1.5 |
 | `reg` | os três passos | LEVE | LEVE | LEVE | PESADO | PESADO | LEVE | OCE |
 | `teto` | limite do fiado | 0 | 80 | 250 | 900 | 1700 | 0 | 1700 |
 | `corda` | cabo do covo (m) | 45 | 45 | 130 | 520 | 2600 | 30 | 520 |
@@ -291,7 +291,7 @@ Motivo na loja (`ECON.motivo`): só depois de **3 peixes desistirem por causa do
 
 ### 4.2 Para digitar
 
-**`BOATS[6]`**: nome `Lancha oceânica`, preço **11.000**, `b:.24`, `cast:.22`, `calma:.45` [ajuste]. Texto: *"Fibra, dois motores, torre e varas abertas para o corrico. Chega ao alto-mar em uma hora e meia. Bebe muito."*
+**`BOATS[6]`**: nome `Lancha oceânica`, preço **11.000**, `b:.14` (era .24; baixou no pacote `dinheiro`, para render perto da traineira no corrico), `cast:.22`, `calma:.45` [ajuste]. Texto: *"Fibra, dois motores, torre e varas abertas para o corrico. Chega ao alto-mar em uma hora e meia. Bebe muito."*
 
 **`B3[6]`**: `{za:-6.6, zf:7.9, b:2.5, zm:1, fy:.75, s0:1.35, s1:2.4, eye:[0,2.35,-5.4], per:[3.6,2.7,2.4], lamp:[-1.5,5.05,-2.7]}`
 
@@ -321,23 +321,23 @@ A marcha é a do corrico de propósito: 5 a 9 nós é a faixa real [resumo]. Fai
 
 ### 4.4 Viagem
 
-`vel` 68 km/h são os 37 nós. `lkm` 1.9 é [ajuste]: o real fica perto de 2,9 L/km a 32 nós e de 2,3 a 9 nós [resumo].
+`vel` 68 km/h são os 37 nós. `lkm` 1.5 é [ajuste] (era 1.9; baixou na revisão do pacote `dinheiro`, porque no Japão e na Austrália ela ficava em 70% da traineira no corrico): o real fica perto de 2,9 L/km a 32 nós e de 2,3 a 9 nós [resumo].
 
 Só ida, no cruzeiro, em moedas e horas do mundo [conta]. A última coluna é `ECON.ref`, o preço médio de um peixe de lá.
 
 | Lugar | km | lancha oceânica | traineira | um peixe vale |
 |---|---|---|---|---|
-| Recife de Coral | 160 | 608, 2,4 h | 224, 10,7 h | 388 |
-| Alto-mar | 100 | 380, 1,5 h | 140, 6,7 h | 1.219 |
-| Costa do Brasil | 50 | 190, 0,7 h | 70, 3,3 h | 190 |
-| Caribe | 320 | 1.216, 4,7 h | 448, 21,3 h | 1.151 |
-| Costa da África | 340 | 1.292, 5,0 h | 476, 22,7 h | 1.269 |
-| Mediterrâneo | 420 | 1.596, 6,2 h | 588, 28,0 h | 1.023 |
-| Atlântico Norte | 460 | 1.748, 6,8 h | 644, 30,7 h | 2.848 |
-| Oceano Índico | 460 | 1.748, 6,8 h | 644, 30,7 h | 1.914 |
-| Pacífico tropical | 520 | 1.976, 7,6 h | 728, 34,7 h | 1.419 |
-| Mar do Japão | 560 | 2.128, 8,2 h | 784, 37,3 h | 1.270 |
-| Costa da Austrália | 600 | 2.280, 8,8 h | 840, 40,0 h | 2.024 |
+| Recife de Coral | 160 | 480, 2,4 h | 224, 10,7 h | 388 |
+| Alto-mar | 100 | 300, 1,5 h | 140, 6,7 h | 1.219 |
+| Costa do Brasil | 50 | 150, 0,7 h | 70, 3,3 h | 190 |
+| Caribe | 320 | 960, 4,7 h | 448, 21,3 h | 1.151 |
+| Costa da África | 340 | 1.020, 5,0 h | 476, 22,7 h | 1.269 |
+| Mediterrâneo | 420 | 1.260, 6,2 h | 588, 28,0 h | 1.023 |
+| Atlântico Norte | 460 | 1.380, 6,8 h | 644, 30,7 h | 2.848 |
+| Oceano Índico | 460 | 1.380, 6,8 h | 644, 30,7 h | 1.914 |
+| Pacífico tropical | 520 | 1.560, 7,6 h | 728, 34,7 h | 1.419 |
+| Mar do Japão | 560 | 1.680, 8,2 h | 784, 37,3 h | 1.270 |
+| Costa da Austrália | 600 | 1.800, 8,8 h | 840, 40,0 h | 2.024 |
 
 Troca clara: a traineira é barata e lenta, a oceânica é cara e rápida. Nos lugares longe, um peixe médio não paga a ida: quem vai de oceânica precisa pescar bem. `teto` do fiado 1.700, igual ao do navio; a volta para casa nunca é negada, como hoje.
 
@@ -485,7 +485,7 @@ Janelas acesas de noite (jogo 238): 82, 92, 102 e 112, na altura 86, só com `S.
 
 Na loja entre a traineira e o navio. Vai aos mesmos lugares da traineira (`vai` 3); abismo e gelo continuam só do navio.
 
-Motivo na loja: com a traineira, depois de **40 horas do mundo dentro de viagem** (conta nova `s.sinais.mar`, somada em `navega`) e sem a oceânica: *"Você já passou 40 horas só viajando. A lancha oceânica faz o mesmo caminho em um quarto do tempo e gasta quase três vezes mais."* As duas contas saem de `vel` e `lkm`.
+Motivo na loja: com a traineira, depois de **40 horas do mundo dentro de viagem** (conta nova `s.sinais.mar`, somada em `navega`) e sem a oceânica: *"Você já passou 40 horas só viajando. A lancha oceânica faz o mesmo caminho em um quarto do tempo e gasta mais que o dobro."* As duas contas saem de `vel` e `lkm`.
 
 ### 4.10 O que só ela faz
 

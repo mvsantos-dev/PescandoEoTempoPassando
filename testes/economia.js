@@ -1,9 +1,10 @@
-// Economia (economia.js) sem navegador. Uso: node testes/economia.js [partidas por caso, 200]
+// Economia (economia.js) sem navegador. Uso: node testes/economia.js [partidas por caso, 200]. --regras: só as regras. --jeitos [lances, 2500] [parte/partes]: quanto rendem o jig, a isca viva e o corrico contra o arremesso de cada lugar (testes/jeitos.js)
 // Confere as regras (mercado, encomenda, viagem, pontos, motivo, save), mede moedas por minuto em cada caminho e simula partidas inteiras de 12 horas:
-// quatro caminhos (venda, esporte, observação, exploração e apoio) com três habilidades. Quem mexer em economia.js, preços ou espécies roda de novo.
+// quatro caminhos (venda, esporte, observação, exploração e apoio) com três habilidades, e quatro compradores. Quem mexer em economia.js, preços ou espécies roda de novo.
 const fs=require('fs'),R0=__dirname+'/../',le=f=>fs.readFileSync(R0+f,'utf8').replace(/^if\(typeof module.*$/m,''),M0={exports:{}};
-new Function('module','clamp',['dados.js','especies-arte.js','especies.js','perfis.js','balde.js','coleta.js','economia.js'].map(le).join('\n')+'\nmodule.exports={SP,FISH,ENVS,SPOTS,ESPECIES,PERFIL,BALDE,COLETA,ECON,BAITS,RMUL,RODS,LINES,BOATS,TRONCO,GEAR}')(M0,(v,a,b)=>Math.min(b,Math.max(a,v)));
-const{SP,ENVS,ESPECIES,PERFIL,BALDE,COLETA,ECON,BAITS,RMUL,RODS,LINES,BOATS,TRONCO,GEAR}=M0.exports,N=+process.argv[2]||200;
+new Function('module','clamp',['dados.js','especies-arte.js','especies.js','perfis.js','balde.js','coleta.js','economia.js','mordida.js','corrico.js'].map(le).join('\n')+'\nmodule.exports={SP,FISH,ENVS,SPOTS,ESPECIES,PERFIL,BALDE,COLETA,ECON,BAITS,RMUL,RODS,LINES,BOATS,TRONCO,GEAR,VARAS,SONARES,VENDE,MORDIDA,CORRICO}')(M0,(v,a,b)=>Math.min(b,Math.max(a,v)));
+const{SP,ENVS,ESPECIES,PERFIL,BALDE,COLETA,ECON,BAITS,RMUL,RODS,LINES,BOATS,TRONCO,GEAR,VARAS,SONARES,VENDE,MORDIDA,CORRICO}=M0.exports,N=+process.argv[2]||200;
+const fala=console.log;if(process.argv[2]=='--jeitos')console.log=()=>{};                                                 // nesse modo só a tabela dos jeitos aparece
 let mal=0;const ok=(n,v,x='')=>{console.log((v?'ok    ':'ERRO  ')+n+(x?'  '+x:''));if(!v)mal++};
 const sorte=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const Q=(a,p)=>a.length?[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]:NaN,med=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,HS=24/330;
@@ -86,7 +87,7 @@ const FOTO={iniciante:{v:.75,e:.6,r:[.58,.2]},mediano:{v:.9,e:.85,r:[.46,.13]},b
 const aponta=j=>{const{R}=j,p=j.J.foto,M=COLETA.MOM;if(j.cego)return COLETA.momento(R()*12-4);if(R()>p.v)return 0;return COLETA.momento(R()>p.e?M.sobe+Math.max(.1,p.r[0]+p.r[1]*sino(R))*.5:M.brilha[0]+Math.max(.15,p.r[0]+p.r[1]*sino(R)))};for(const k in JOG)JOG[k].foto=FOTO[k];
 const FD=e=>[5,3][e]||ENVS[e].m;
 const ORDEM=[0,1,2,3,7,4,5,8,9,10,11,12,13,17,14,6,15,16],J1=j=>.6+.4*j.J.fis;
-function anda(j,cam,ate){let u=j.t;while(j.t<ate){const p0=j.para;CAM[cam](j);const dt=j.t-u-(j.para-p0);passou(j,Math.max(0,dt),cam=='observa'&&j.s.gear.visor?.9:.35);u=j.t}}
+function anda(j,cam,ate){let u=j.t;while(j.t<ate){const p0=j.para;CAM[cam](j);if(j.rende)j.t=u+(j.para-p0)+(j.t-u-(j.para-p0))/j.rende;const dt=j.t-u-(j.para-p0);passou(j,Math.max(0,dt),cam=='observa'&&j.s.gear.visor?.9:.35);u=j.t}}
 const monta=(o,hab,sem)=>({t:0,comb:0,fuga:0,enc:0,para:0,comb$:0,preso:0,ofe:[],s:novo(o),R:sorte(sem),J:JOG[hab],B:BRIGA[hab]});
 
 // ---------- 0. As regras ----------
@@ -120,6 +121,10 @@ function KQ(){return 1.14}
 {const s=novo();let q;for(let i=0;i<50;i++)q=ECON.marca(s,{e:0,s:0,x:i*30,z:0,f:4,h:7,m:1},i%10);ok('no máximo '+ECON.LIM+' pontos',s.pontos.length==ECON.LIM&&q===null);ECON.marca(s,{e:0,s:0,x:3,z:2,f:4,h:7,m:1},5);ok('marcar no mesmo lugar só troca a nota',s.pontos.length==ECON.LIM&&s.pontos.find(p=>p.x==0).n==5);ECON.pescou(s,{e:0,s:0,x:10,z:4,id:'bagre',kg:.4,h:8,m:-1});ok('o ponto guarda o último peixe, a maré e a hora',s.pontos.find(p=>p.x==0).u?.id=='bagre'&&!s.pontos.find(p=>p.x==90).u)}
 {const f=(sp,kg,m)=>({sp,kg,m,n:1}),de=o=>{const m=ECON.motivo(novo(o),10);return m&&m.aba+' '+m.i};ok('motivo: só do que a pessoa viveu',de({})===null&&de({fuga:[f('bagre',.4,'estourou')]})===null);
  const c=[[{fuga:[f('caranx-hippos',14,'cortou')]},'item aco'],[{fuga:[f('caranx-hippos',14,'estourou')]},'linha 1'],[{line:1,fuga:[f('caranx-hippos',14,'raiz')]},'vara 1'],[{cl:0,line:3,rod:3,fuga:[f('caranx-hippos',14,'estourou')]},null],[{sinais:{cheio:4}},'guardar 1'],[{pontos:[{e:0,s:0,x:2400,z:900,n:0}]},'barco 1']];
+ // os cinco sinais: conta certa, nada antes da hora, nada que a pessoa já tem, nada que não está à venda, e o da canoa depois de todos
+ const OC=VENDE(BOATS[6])?'barco 6':null;c.push([{sinais:{susto:2,lento:3,bulha:2,mar:39,iscou:2},boat:3,boats:[0,1,3]},null],[{sinais:{susto:3}},'item lider'],[{sinais:{susto:3},conj:[{v:0,l:3,d:0,e:[1,1,1],z:0}],cj:0},'vara leve'],[{sinais:{susto:3},gear:{lider:1}},null],[{sinais:{susto:6},gear:{lider:1}},'vara leve'],[{sinais:{susto:6},gear:{lider:1},vg:{leve:1}},null],[{sinais:{iscou:3},boat:1,boats:[0,1]},'item viveiro'],[{sinais:{iscou:3}},null],[{sinais:{iscou:3},boat:1,boats:[0,1],gear:{viveiro:1}},null],[{sinais:{lento:4}},'vara fundo'],[{sinais:{lento:4},vg:{fundo:1}},null],[{sinais:{mar:83.5},boat:3,boats:[0,3]},OC],[{sinais:{mar:83.5},boat:3,boats:[0,3,6]},null],[{sinais:{bulha:3}},'barco 5'],[{sinais:{bulha:3},boats:[0,5]},null],[{sinais:{bulha:3,susto:3}},'item lider'],[{sinais:{bulha:3,cheio:4}},'guardar 1']);
+ {const a=BOATS[3].f,b=BOATS[6].f,v=b.vel/a.vel,g=b.lkm/a.lkm,s=novo({boat:3,boats:[0,3],coins:900}),o=ECON.rotas(s,{e:0,x:0,z:0},{e:5,x:0,z:0}).l[1];ECON.cobra(s,o);ok('a lancha oceânica faz o caminho em um quarto do tempo e gasta mais que o dobro, como o motivo diz; as horas da traineira em viagem são somadas',v>3.5&&v<4.7&&g>2&&g<2.5&&Math.abs(s.sinais.mar-o.h)<.1,'anda '+v.toFixed(1)+' vezes mais e gasta '+g.toFixed(1)+' vezes; '+s.sinais.mar+' h')}
+ {const a=BOATS[4].f,b=BOATS[6].f,m=ECON.motivo(novo({sinais:{mar:50},boat:4,boats:[0,3,4]}),10),v=b.vel/a.vel,g=b.lkm/a.lkm;ok('para quem viaja de navio o motivo compara com o navio',/um terço do tempo e gasta um pouco mais/.test(m.t)&&v>2.7&&v<3.4&&g>1.1&&g<1.5,m.t)}
  for(const[o,q]of c){const v=de(o);if(v!=q)ok('motivo '+JSON.stringify(o).slice(0,70),false,'deu '+v+', esperado '+q)}for(const[o]of c){const m=ECON.motivo(novo(o),10);if(m)console.log('      '+m.n+': '+m.t)}
  for(const o of[{},{line:3},{line:1,rod:1},{line:2,rod:2,bcap:2,boat:1,boats:[0,1],env:3},{line:5,rod:5,bcap:4,boat:4,boats:[0,4],env:5}])console.log('      balcão: '+ECON.limita(novo(o)).t);
  for(const[q,i]of[['vara',2],['linha',3],['barco',0],['barco',1],['barco',4],['item','luvas']])console.log('      '+q+' '+i+': '+ECON.pratica(q,i))}
@@ -133,6 +138,10 @@ function KQ(){return 1.14}
  ok('tartaruga de 1 m rende perto da metade de um bicho de 8 m, e de 3 m para cima não muda',(()=>{const v=L=>ECON.avista(novo(),'a',L,30,1,false,5,5);return v(1)<v(8)*.5&&v(1)>v(8)*.2&&v(3)>v(8)*.8})());
  ok('quem persegue o bicho não recebe; quem fica longe e quieto recebe mais',ECON.avista(novo(),'a',12,30,1,true,5,5)==0&&ECON.avista(novo(),'a',12,30,.2,false,5,5)==0&&ECON.avista(novo(),'a',12,30,1,false,5,5)>ECON.avista(novo(),'a',12,5,1,false,5,5));
  ok('contrato e resgate nunca pagam menos que antes',ENVS.every((e,i)=>ECON.apoio(120,i)>=120),'120 viram '+[0,4,5,6].map(i=>ECON.apoio(120,i)+' em '+ENVS[i].n).join(', '))}
+
+// ---------- Os jeitos novos contra o arremesso (testes/jeitos.js) ----------
+const JEITOS=require('./jeitos.js')({...M0.exports,BRIGA,JOG,entre,sorte,preco,novo,ok,HS});
+if(process.argv[2]=='--jeitos'){console.log=fala;const[a,b]=(process.argv[4]||'1/1').split('/').map(Number);JEITOS.roda(+process.argv[3]||2500,a,b);console.log(mal?mal+' ERROS':'Tudo certo');process.exit(mal?1:0)}
 
 // ---------- 1. Moedas por minuto em cada caminho ----------
 const NIVEL=[[0,0,0,2],[1,0,1,3],[3,1,1,5],[7,1,2,6],[4,2,2,8],[8,3,3,10],[5,3,3,11],[13,3,4,13],[6,4,4,15]],CAMS=['venda','esporte','observa','apoio'],NOME={venda:'venda',esporte:'esporte',observa:'observação',apoio:'exploração'};
@@ -159,11 +168,16 @@ for(const hab in TX){const m=med(TX[hab]),l=TX[hab].map(v=>v/m),d=Math.max(...l.
 // ---------- 2. Partidas inteiras ----------
 // a lista de compras de quem joga: o que abre lugar ou segura peixe, na ordem de preço. Quem observa começa pelo visor
 const LISTA=[['line',1],['rod',1],['bcap',1],['boat',1],['gear','aco'],['line',2],['rod',2],['gear','visor'],['boat',2],['bcap',2],['line',3],['rod',3],['boat',3],['bcap',3],['line',4],['rod',4],['boat',4],['bcap',4],['line',5],['rod',5]];
-const custo=([k,i])=>k=='line'?LINES[i].cost:k=='rod'?RODS[i].cost:k=='boat'?BOATS[i].cost:k=='gear'?GEAR[i].cost:BALDE.TIPOS[i].cost,PEDE=[0,0,0,1,1,2,3,1,2,3,3,3,3,3,3,4,4,3],DEMORA=[0,8,14,20];
-function compra(j){const{s}=j;let mx=0;for(;;){const it=j.lista[0];if(!it||s.coins<custo(it)+(s.boat?BOATS[s.boat].f.teto*.3:0)){if(mx){j.compras.push([(j.t-j.uc)/60,mx]);j.uc=j.t}return}mx=Math.max(mx,custo(it));j.lista.shift();s.coins-=custo(it);const[k,i]=it;if(k=='gear')s.gear[i]=1;else{s[k]=i;if(k=='boat'){s.boats.push(i);j.quando[i]=j.t/3600}}if(!j.lista.length)j.quando[5]=j.t/3600}}
-function partida(cam,hab,sem,horas=12){const j=monta({},hab,sem);j.compras=[];j.quando=[];j.saidas=0;j.uc=0;j.seco=0;j.gasto=0;j.lista=LISTA.map(x=>[...x]);if(cam=='observa'){j.lista.sort((a,b)=>(b[1]=='visor')-(a[1]=='visor'));j.lista.splice(j.lista.findIndex(x=>x[0]=='boat'&&x[1]==3)+1,0,['gear','fundo'])}let g0=0,m=0;
+const custo=([k,i,c])=>c??(k=='line'?LINES[i].cost:k=='rod'?RODS[i].cost:k=='boat'?BOATS[i].cost:k=='gear'?GEAR[i].cost:k=='isca'?BAITS[i].cost:k=='vara'?VARAS[i].cost:k=='sonar'?SONARES[i].cost-(i>1?SONARES[i-1].cost/2:0):BALDE.TIPOS[i].cost),PEDE=[0,0,0,1,1,2,3,1,2,3,3,3,3,3,3,4,4,3],DEMORA=[0,8,14,20];
+function compra(j){const{s}=j;let mx=0;for(;;){const it=j.lista[0];if(!it||s.coins<custo(it)+(s.boat?BOATS[s.boat].f.teto*.3:0)){if(mx){j.compras.push([(j.t-j.uc)/60,mx]);j.uc=j.t}return}mx=Math.max(mx,custo(it));j.lista.shift();s.coins-=custo(it);const[k,i]=it;if(k=='gear')s.gear[i]=1;else if(k=='isca')s.baits[i]=1;else if(k=='vara'||k=='sonar')s[k+i]=1;else if(k=='boat'&&i>4){s.boats.push(i);j.quando['b'+i]=j.t/3600}else{s[k]=i;if(k=='boat'){s.boats.push(i);j.quando[i]=j.t/3600}}if(!j.lista.length)j.quando[5]=j.t/3600}}
+// O jeito da próxima saída. tudo: um dos que a pessoa já pode, na sorte. cor: o corrico sempre que houver. O barco vai junto: no corrico, a oceânica ou o que leva mais linhas; no resto, o maior
+const escolhe=(j,q)=>{const{s}=j,M=Math.max(...s.boats.filter(b=>b<5)),cb=s.gear.corrico?[6,3,2,1].find(b=>s.boats.includes(b)):0,L=['arr'];if(cb)L.push('cor');if(s.baits.jig)L.push('jig');if(s.gear.viveiro&&BOATS[M].f.viveiro)L.push('viva');const k=q=='cor'?cb?'cor':'arr':q=='tudo'?L[Math.floor(j.R()*L.length)]:'arr';s.boat=k=='cor'?cb:M;return k};
+// quanto ele rende ali em relação ao arremesso (testes/jeitos.js); 0 é não mexer na conta. Sem corrico naquela água, a pessoa arremessa
+const rende=(s,k,e)=>{const r=JEITOS.RENDE[ENVS[e].id];if(!r||k=='arr')return 0;if(k!='cor')return r[k];const b=Object.keys(r.cor).map(Number);return r.cor[b.includes(s.boat)?s.boat:b[b.length-1]]};
+function partida(cam,hab,sem,horas=12,quer=null){const j=monta({},hab,sem);j.compras=[];j.quando=[];j.saidas=0;j.uc=0;j.seco=0;j.gasto=0;j.lista=(quer?quer.lista:LISTA).map(x=>[...x]);if(cam=='observa'){j.lista.sort((a,b)=>(b[1]=='visor')-(a[1]=='visor'));j.lista.splice(j.lista.findIndex(x=>x[0]=='boat'&&x[1]==3)+1,0,['gear','fundo'])}let g0=0,m=0;
  while(j.t<horas*3600){const{s}=j;// uma saída de uns 25 minutos: escolhe o lugar que paga melhor entre os que o barco, a fama e a linha alcançam; volta, vende, compra
-  const c=ENVS.map((e,i)=>i).filter(i=>ECON.pode(s,i,s.boat)&&Math.min(s.line,s.rod)>=PEDE[i]&&(cam!='observa'||i!=3)).sort((a,b)=>ECON.ref(b)-ECON.ref(a)).slice(0,3),al=c[Math.floor(j.R()*c.length)];if(al!=s.env)viaja(j,al);
+  const jt=quer&&escolhe(j,quer.jeito);
+  const c=ENVS.map((e,i)=>i).filter(i=>ECON.pode(s,i,s.boat)&&Math.min(s.line,s.rod)>=PEDE[i]&&(cam!='observa'||i!=3)).sort((a,b)=>ECON.ref(b)*(jt=='cor'?rende(s,'cor',b)||.01:1)-ECON.ref(a)*(jt=='cor'?rende(s,'cor',a)||.01:1)).slice(0,3),al=c[Math.floor(j.R()*c.length)];if(al!=s.env)viaja(j,al);if(quer){j.rende=rende(s,jt,s.env);if(jt=='cor'&&j.rende)j.andou=(j.andou||0)+1;if(!(j.rende>.3)&&quer.jeito!='tudo')j.rende=0}
   anda(j,cam,j.t+1500);if(s.env)viaja(j,0);vende(j);compra(j);const g=ganho(j);j.saidas++;j.fila=g>g0?0:(j.fila||0)+1;j.seco+=g>g0?0:1;j.pior=Math.max(j.pior||0,j.fila);g0=g}
  // a espera que ainda corria no fim também conta: sem ela, quem demora demais sumiria da medida
  if(j.lista.length)j.compras.push([(j.t-j.uc)/60,custo(j.lista[0])]);return j}
@@ -171,5 +185,19 @@ console.log('\npartidas de 12 horas: '+N+' por caso. Minutos entre uma compra e 
 let presos=0,secos=0,saidas=0,pior=0,cm=0,gt=0;const FX=[[0,500],[500,1500],[1500,5000],[5000,30000]];
 for(const cam of CAMS)for(const hab in JOG){const C=FX.map(()=>[]),H=[];for(let i=0;i<N;i++){const j=partida(cam,hab,i*104729+cam.length*31+hab.length);presos+=j.preso;secos+=j.seco;saidas+=j.saidas;pior=Math.max(pior,j.pior);H.push(j.quando);cm+=j.comb$;gt+=ganho(j);for(const[t,c]of j.compras)C[FX.findIndex(f=>c>=f[0]&&c<f[1])].push(t);}
  console.log('  '+NOME[cam].padEnd(12)+hab.padEnd(11)+C.map((l,i)=>('até '+FX[i][1]+': '+(l.length?Math.round(Q(l,.5))+'/'+Math.round(Q(l,.9)):'-')).padEnd(18)).join('')+' voadeira, lancha, traineira, navio e tudo, em horas: '+[1,2,3,4,5].map(b=>{const l=H.map(q=>q[b]??99),v=Q(l,.5);return v>12?'-':v.toFixed(1)}).join(' '))}
+
+// ---------- 3. Quatro compradores ----------
+// só o tronco é a lista de cima, a de sempre. tudo: a ordem de docs/pesca-parte-2/loja.md, 9.4, e a pessoa usa o que comprou. andando: o que serve ao corrico, e a oceânica antes do navio. nada novo: a loja inteira de antes, e nenhum jeito novo
+// Sonar, vara e líder só custam aqui: quem os usa bem ganha um pouco mais do que isto mostra
+const COMPRA={
+ tudo:{jeito:'tudo',lista:[['line',1],['rod',1],['gear','lider'],['vara','leve'],['bcap',1],['boat',5],['sonar',1],['boat',1],['vara','praia'],['gear','aco'],['gear','viveiro'],['line',2],['rod',2],['gear','visor'],['isca','jig'],['vara','jig'],['boat',2],['sonar',2],['sonar',3],['bcap',2],['vara','fundo'],['line',3],['rod',3],['boat',3],['gear','corrico'],['vara','corrico'],['sonar',4],['bcap',3],['line',4],['rod',4],['sonar',5],['boat',6],['boat',4],['bcap',4],['line',5],['rod',5],['sonar',6]]},
+ andando:{jeito:'cor',lista:[['line',1],['rod',1],['bcap',1],['boat',1],['gear','corrico'],['gear','aco'],['line',2],['rod',2],['boat',2],['bcap',2],['line',3],['rod',3],['boat',3],['vara','corrico'],['bcap',3],['line',4],['rod',4],['boat',6],['boat',4],['bcap',4],['line',5],['rod',5]]},
+ 'nada novo':{jeito:'arr',lista:[...LISTA,['gear','covo'],['gear','boia'],['gear','ima'],['isca','colher'],['sonar',3,SONARES[3].cost],['gear','hidrofone'],['gear','luvas'],['gear','camera'],['gear','lanterna'],['gear','amuleto'],['gear','fundo']].sort((a,b)=>custo(a)-custo(b))}};
+console.log('\nquatro compradores, pescando e vendendo: '+N+' partidas de 14 horas por caso. Horas até cada barco (metade das partidas) e minutos entre compras');
+{const P={};for(const q of[null,...Object.keys(COMPRA)])for(const hab in JOG){const H=[],E=[];let n=0,an=0,sa=0;for(let i=0;i<N;i++){const j=partida('venda',hab,i*104729+155+hab.length,14,q&&COMPRA[q]);H.push(j.quando);n+=j.preso;an+=j.andou||0;sa+=j.saidas;for(const[t]of j.compras)E.push(t)}presos+=n;const h=b=>{const v=Q(H.map(x=>x[b]??99),.5);return v>14?99:v},nm=q||'só o tronco';P[nm+' '+hab]={navio:h(4),fim:h(5),oce:h('b6'),e:Q(E,.9)};
+  console.log('  '+nm.padEnd(12)+hab.padEnd(11)+[['voadeira',1],['lancha',2],['traineira',3],['oceânica','b6'],['navio',4],['última compra',5]].map(([t,b])=>t+' '+(h(b)>14?'-':h(b).toFixed(1))).join('   ')+'   espera '+Math.round(Q(E,.5))+'/'+Math.round(Q(E,.9))+(an?'   saídas no corrico '+Math.round(an/sa*100)+'%':''))}
+ const m=k=>P[k+' mediano'];ok('só o tronco: o navio chega em até 4,9 horas (mediano)',m('só o tronco').navio<=4.9,m('só o tronco').navio.toFixed(1)+' h');
+ ok('quem compra tudo ainda tem o que querer depois de 6 horas e acaba em até 10 (mediano)',m('tudo').fim>=6&&m('tudo').fim<=10,m('tudo').fim.toFixed(1)+' h');
+ const e=['só o tronco',...Object.keys(COMPRA)].map(k=>[k,m(k).e]);ok('9 em cada 10 esperas entre compras do mediano são de até 60 minutos, nos quatro',e.every(x=>x[1]<=60),e.map(x=>x[0]+' '+Math.round(x[1])).join(', '))}
 ok('ninguém fica preso sem poder ir ou voltar',!presos,presos+' vezes');ok('saída de 25 minutos sem ganhar nada é rara, e nunca três seguidas',secos/saidas<.005&&pior<3,(secos/saidas*100).toFixed(2)+'% das saídas, no máximo '+pior+' em seguida');console.log('      combustível: '+(cm/gt*100).toFixed(1)+'% do que se ganhou');
 console.log(mal?mal+' ERROS':'Tudo certo');process.exitCode=mal?1:0;

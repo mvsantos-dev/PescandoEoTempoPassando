@@ -118,30 +118,30 @@ O corrico **não** usa `MORDIDA` para a chegada. Lá o peixe nada até a isca a 
 | robalo, peva | 0,5 / 0,9 / 1,8 / 2,7 | 1,8 a 3,5 | baía e mangue, na beira do canal |
 
    A velocidade é a **da isca**, não a do barco: `v ± giro × distância`. Numa curva a linha de dentro vai devagar e afunda, a de fora corre.
-4. Chance no quadrado = `P0 × raiz(parte de quem persegue) × (quanto a velocidade agrada) × peso da linha × lugar`. `P0 = 0,045` [ajuste]. `lugar` = 2,2 na baía, 1,5 no rio, 1,6 no Mediterrâneo, 1 no resto [ajuste]. A raiz existe para um lugar com pouca espécie veloz não ficar mudo.
+4. Chance no quadrado = `P0 × raiz(parte de quem persegue) × (quanto a velocidade agrada) × peso da linha × lugar`. `P0 = 0,045` [ajuste]. `lugar` é a tabela `ONDE` de `corrico.js`, de 0,36 no recife a 3,5 no Mediterrâneo [ajuste, medido em `testes/jeitos.js`]. A raiz existe para um lugar com pouca espécie veloz não ficar mudo.
 5. Perto de um cardume de `RELEVO.cardumes`, até 40 m: vezes 2,2 [ajuste]. É por isso que gaivota, estrutura e sonar valem a pena. O jogo não diz nada.
 6. O barco passando assusta quem mora no raso (`M.susto` no arremesso seguinte, em até 25 m, por 90 s) [ajuste]. Quem acaba de passar de corrico pega menos lançando no mesmo lugar.
 
-**Segundos entre ataques, em marcha cheia e sem cardume** [medido, conta de papel com `ESPECIES.naAgua` de verdade; já com `lugar`]:
+**Segundos entre ataques, em marcha cheia e sem cardume** [medido, conta de papel com `ESPECIES.naAgua` de verdade; já com `lugar`, e com os números de cada lugar (`ONDE`) acertados no pacote `dinheiro`]:
 
 | Lugar | Voadeira 2 | Lancha 3 | Traineira 4 | Navio 2 | Oceânica 7 | Quem mais ataca |
 |---|---|---|---|---|---|---|
-| Baía | 295 | 227 | 161 | 330 | 176 | anchova, xaréu, robalo |
-| Rio | 216 | 165 | - | - | - | dourado |
-| Costa do Brasil | 189 | 161 | 146 | 278 | 93 | bonito, anchova, dourado-do-mar |
-| Recife | - | 279 | 211 | 355 | 225 | dourado-do-mar, xaréu, tarpão |
-| Alto-mar | - | - | 66 | 186 | 36 | serra, dourado-do-mar, bonito, atuns |
-| Caribe | - | - | 141 | 253 | 94 | anchova, dourado-do-mar, barracuda |
+| Baía | 811 | 624 | 443 | 908 | 484 | anchova, xaréu, robalo |
+| Rio | 648 | 495 | - | - | - | dourado |
+| Costa do Brasil | 151 | 129 | 117 | 222 | 74 | bonito, anchova, dourado-do-mar |
+| Recife | - | 775 | 586 | 986 | 625 | dourado-do-mar, xaréu, tarpão |
+| Alto-mar | - | - | 140 | 396 | 77 | serra, dourado-do-mar, bonito, atuns |
+| Caribe | - | - | 70 | 126 | 47 | anchova, dourado-do-mar, barracuda |
 | África | - | - | 161 | 287 | 88 | anchova, xaréu, dourado-do-mar |
-| Índico | - | - | 127 | 271 | 64 | anchova, dourado-do-mar, atuns |
-| Pacífico | - | - | 174 | 463 | 96 | bonito, dourado-do-mar, atum, marlim |
+| Índico | - | - | 73 | 155 | 37 | anchova, dourado-do-mar, atuns |
+| Pacífico | - | - | 193 | 514 | 107 | bonito, dourado-do-mar, atum, marlim |
 | Austrália | - | - | 89 | 278 | 57 | anchova, dourado-do-mar, atum |
-| Japão | - | - | 166 | 344 | 93 | anchova, cavala, olho-de-boi |
-| Atlântico Norte | - | - | 88 | 192 | 43 | cavala, salmão, truta-marinha |
-| Mediterrâneo | - | - | 143 | 372 | 80 | anchova, dourado-do-mar, espadarte |
+| Japão | - | - | 133 | 275 | 74 | anchova, cavala, olho-de-boi |
+| Atlântico Norte | - | - | 59 | 128 | 29 | cavala, salmão, truta-marinha |
+| Mediterrâneo | - | - | 65 | 170 | 37 | anchova, dourado-do-mar, espadarte |
 | Mangue, lago, Ártico, Antártida, Fossa | - | - | - | - | - | ninguém persegue: o botão existe, nada vem |
 
-Peso do meio do que ataca: 2 a 5 kg na maioria, perto de 9 kg no Rio, até 11 no Pacífico e só 0,7 no Atlântico Norte (cavala). No arremesso, 0,1 a 1,7 kg. Se a economia passar do ponto, mexe-se só em `P0`.
+Peso do meio do que ataca: 2 a 5 kg na maioria, perto de 9 kg no Rio, até 11 no Pacífico e só 0,7 no Atlântico Norte (cavala). No arremesso, 0,1 a 1,7 kg. Se a economia passar do ponto, mexe-se só em `P0`. Foi o que aconteceu: o número que mudou foi o de cada lugar (`ONDE`), e o peixe que vale muito mais que o médio dali ficou mais raro, pela mesma conta da isca viva.
 
 ### 2.5 O que se vê e se sente andando
 - Cada isca risca a água: rastro de bolhas (`SIN.espuma`, uma marca a cada 0,5 s por linha, no máximo 4 linhas marcando). A linha é uma curva de 10 pontos feita na hora, não uma `Rope`. Desenho igual em `primeira.js` e `leve.js`.

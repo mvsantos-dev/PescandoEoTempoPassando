@@ -49,7 +49,9 @@ const CEL=(()=>{
  // Deslizar o dedo anda pelos botões da tela e tocar escolhe. O botão Menu abre a barra de baixo ou fecha a janela.
  let menu=false,sel=null;
  const botoes=()=>[...document.querySelectorAll(NAMAO.on?'#mao button':G.modal=='card'?'#card button':G.modal?'#sheet button':'#dock button,#gear'+(SONAR.aberto?',#sonar .b button,#so-fecha':''))].filter(b=>!b.disabled&&b.offsetWidth);
- function atual(){const L=botoes();if(sel&&L.includes(sel))return sel;return(G.modal=='card'||NAMAO.on)&&L.includes($('#sell'))?$('#sell'):G.modal?L.find(b=>b.closest('#body')&&b.className=='go')||L.find(b=>b.closest('#body'))||L[0]:L.find(b=>b.closest('#dock'))||L[0]}
+ // comprar redesenha a lista e apaga o botão escolhido: na mesma aba da loja a marca fica no lugar, senão o toque seguinte compraria a primeira peça da lista
+ let la=null;const meio=b=>{const r=b.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]},perto=L=>{let q=null,d=1e9;for(const b of L)if(b.closest('#body')){const[x,y]=meio(b),k=Math.abs(x-la.p[0])+Math.abs(y-la.p[1]);if(k<d){d=k;q=b}}return q};
+ function atual(){const L=botoes(),o=G.modal=='loja'?tab.loja:'';if(sel&&L.includes(sel)){la=o&&sel.closest('#body')?{p:meio(sel),o}:null;return sel}if(la&&la.o==o){const q=perto(L);if(q)return q}la=null;return(G.modal=='card'||NAMAO.on)&&L.includes($('#sell'))?$('#sell'):G.modal?L.find(b=>b.closest('#body')&&b.className=='go')||L.find(b=>b.closest('#body'))||L[0]:L.find(b=>b.closest('#dock'))||L[0]}
  function marca(b){if(sel==b&&(!b||b.classList.contains('cf')))return;for(const q of document.querySelectorAll('.cf'))q.classList.remove('cf');sel=b;if(b){b.classList.add('cf');b.scrollIntoView({block:'nearest'})}}
  function fecha(){menu=false;marca(null)}
  function abreMenu(){if(G.modal){if(G.modal!='card')close_();fecha();return}if(menu){fecha();return}if(!['idle','sink','corrico'].includes(G.st))return;menu=true;SND.click();marca(atual())}

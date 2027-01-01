@@ -21,8 +21,8 @@ const CORRICO=(()=>{
  const LADO=[[],[0],[-1,1],[-1,1,0],[-.6,.6,-1,1],[-.6,.6,-1,1,0],[-.5,.5,-.8,.8,-1.1,1.1],[-.5,.5,-.8,.8,-1.1,1.1,0]];
  // velocidade da isca em que cada estilo de peixe corre atrás, em m/s: começa, cheio, cheio, acaba. Ajuste do jogo a partir das fontes 2, 4, 8 e 9 de pesca.md
  const FAIXA={serrador:[1.6,2.8,4.6,6],acrobata:[1.3,2.2,4.2,5.4],foguete:[1.2,2.1,3.6,5],circulo:[.7,1.1,2.5,3.5],trem:[.7,1.1,2.5,3.5]},ROBALO=[.5,.9,1.8,2.7];
- // quanto cada lugar rende. Onde está 0, ninguém persegue isca que corre
- const ONDE={baia:2.2,rio:1.5,medit:1.6,mangue:0,lago:0,abismo:0,artico:0,antartida:0};
+ // quanto cada lugar rende. Onde está 0, ninguém persegue isca que corre. Ajuste do jogo, pela conta de "node testes/economia.js --jeitos": no mar aberto e no canal da baía, de 75% a 125% do arremesso dali; no rio, na pedra e no coral, de 30% a 70%
+ const ONDE={baia:.8,rio:.5,costa:1.25,recife:.36,mar:.47,caribe:2,indico:1.75,pacifico:.9,japao:1.25,norte:1.5,medit:3.5,mangue:0,lago:0,abismo:0,artico:0,antartida:0};
  const P0=.045,QUAD=12,KG=.4,CARDUME=2.2,MAR2=.75;                     // chance por quadrado de 12 m; menor peixe que ataca (kg); perto de cardume; com 2 m de mar
  const SEG=.45,RETO=.05,MUDA=.35,VIU=[3,8],DV=.3;                     // parte dos ataques em que o peixe aparece antes; decide por segundo, reto e mudando a velocidade; quanto tempo ele segue; quanto é mudar (m/s)
  // MUDA era .16 no plano: com o tempo que uma pessoa leva para ver a sombra e virar, a curva quase não rendia (testes/corrico.js, reto contra quem vira)
@@ -34,8 +34,10 @@ const CORRICO=(()=>{
  function ficha(sp,env){const k=env+'/'+sp.id;let f=guarda.get(k);if(!f){const m=PERFIL.morde(sp.id,env),i=m&&m.isca,e=PERFIL.estilo(sp.id),rb=robalo(sp.id),B=rb?ROBALO:FAIXA[e],r=rb?.6:i&&(i.colher||0)>=.45&&(i.sardinha||0)>=.45?m.mov.rapido||0:0;
   guarda.set(k,f={r:ESPECIES.peso(sp,.8)>=KG?r:0,B})}return f}
  const corre=(sp,env,v)=>{const f=ficha(sp,env);return f.r&&f.B?f.r*faixa(...f.B,v):0};
+ // peixe que vale muito mais que o peixe médio dali é mais raro também aqui, pela mesma conta da isca viva. Muda quem ataca, nunca de quanto em quanto tempo: sem isto, na baía, um xaréu pagava por muitos peixes, e o corrico só não rendia demais com um ataque a cada meia hora
+ const pouco=(s,env)=>typeof MORDIDA=='undefined'||typeof ECON=='undefined'?1:MORDIDA.raro(s.v*RMUL[s.r]*1.14,ECON.ref(env));
  // lista: [[espécie, peso], ...] de quem está na fundura da isca. p: chance de um ataque neste quadrado
- function chance(lista,env,v,i,onde=ONDE[ENVS[env].id]??1){let T=0,C=0,V=0;const w=[];for(const[s,q]of lista){const c=q*corre(s,env,v);T+=q;C+=q*ficha(s,env).r;V+=c;w.push(c)}return{p:V&&onde?conta.P0*Math.sqrt(C/T)*V/C*PESO[i]*onde:0,w,V}}
+ function chance(lista,env,v,i,onde=ONDE[ENVS[env].id]??1){let T=0,C=0,V=0,W=0;const w=[];for(const[s,q]of lista){const c=q*corre(s,env,v);T+=q;C+=q*ficha(s,env).r;V+=c;w.push(c&&c*pouco(s,env));W+=w[w.length-1]}return{p:V&&onde?conta.P0*Math.sqrt(C/T)*V/C*PESO[i]*onde:0,w,V:W}}
  const quem=(lista,c,R=Math.random)=>{let u=R()*c.V,h=0;while(h<c.w.length-1&&(u-=c.w[h])>0)h++;return lista[h][0]};
  // as três primeiras espécies têm portes próprios (dados.js), iguais aos de pesca.js
  function peso(sp,R=Math.random){const P=typeof PEIXE!='undefined'&&PEIXE[sp.id]&&PEIXE[sp.id].portes,en=(a,b)=>a+(b-a)*R(),f=()=>{if(!P)return+ESPECIES.peso(sp,ESPECIES.sorteia(R)).toPrecision(4);const u=R();return+(u<.42?en(P[0]*1.2,P[1]):u<.88?en(P[1],P[2]):P[2]+(P[3]-P[2])*Math.pow(R(),1.8)).toFixed(2)};let k=f();for(let z=0;z<6&&k<KG;z++)k=f();return Math.max(KG,k)}
