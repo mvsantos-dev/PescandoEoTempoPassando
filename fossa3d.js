@@ -321,9 +321,9 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   const N=vezes(giro(g,0,0),giro(Math.sin(t*.11)*.02*(.15+Math.abs(bal)),-.06+nariz+bal*.05+Math.sin(t*.37)*.006+(ton?Math.sin(t*1.1)*.05*sw:0),bal*.06+Math.sin(t*.29+1)*.006+(ton?Math.sin(t*.83+1)*.06*sw:0)+d.tranco*.02*Math.sin(t*41)*cf('trem',1))),C=vezes(N,giro(olhar.y||0,(olhar.p||0)-1.134*ps+1.05*(d.i==5||d.i==6?sm(198,208.5,zz)*(1-sm(215,231,zz)):0)*(d.modo=='calmo'?.45:1),0));
   // a cor da água. O alto do quadro cai mais devagar que o resto: é de lá que vem a última luz. Sempre caindo. Embaixo, nos primeiros 200 m, ainda é azul: um azul que não acaba em nada. Perto do chão, o que ele devolve do farol clareia o lado de baixo, e é assim que se sabe dele antes de vê-lo
   const li=d.farol*apa*(navio?0:1)*pk,pn=(pnl.luz===undefined?1:pnl.luz)*apa*(1-.85*d.escuta)*(pk<1?.55:1),ca=corAgua(zz),q6=sm(20,600,zz),cla=li*(1-sm(2,19,alt))*(d.i==10?sm(5,16,d.borda):1);
-  // da tona até o escuro o azul fica um pouco mais aceso do que a conta manda: é ele que fica atrás de tudo que passa, e com a sala clara o que é preto some se o fundo também for. O preto continua onde estava, e o azul continua só caindo (ajuste do jogo, medido com 2% de claridade da sala por cima da tela)
+  // da tona até o escuro o azul da altura dos olhos fica um pouco mais aceso do que a conta manda: é ele que fica atrás de tudo que passa, e com a sala clara o que é preto some se o fundo também for. O preto continua onde estava, e o azul continua só caindo (ajuste do jogo, medido com 2% de claridade da sala por cima da tela)
   const az=1+(.27*sm(0,240,zz)+.14*sm(400,600,zz))*(1-sm(560,800,zz));
-  let wt=ca.map(v=>v*1.7*az*Math.pow(2.75,q6)+.003),wh=ca.map((v,i)=>v*.5*az*Math.pow(2.7,q6)+[.003,.011,.021][i]+cla*[.008,.017,.018][i]),fb_=.13+.24*Math.exp(-zz/110),wb=ca.map((v,i)=>v*fb_*[.5,.8,1][i]+[.002,.006,.012][i]+cla*[.1,.19,.19][i]);
+  let wt=ca.map(v=>v*1.7*Math.pow(2.75,q6)+.003),wh=ca.map((v,i)=>v*.5*az*Math.pow(2.7,q6)+[.003,.011,.021][i]+cla*[.008,.017,.018][i]),fb_=.13+.24*Math.exp(-zz/110),wb=ca.map((v,i)=>v*fb_*[.5,.8,1][i]+[.002,.006,.012][i]+cla*[.1,.19,.19][i]);
   if(ar){wt=[.2,.47,.78];wh=[.74,.87,.93];wb=[.5,.66,.74]}
   if(!ar)wb=wb.map(v=>v*(1+ps*(1-cla)));
   if(d.apagado){const k=.04+.96*apa;for(const w of[wt,wh,wb])for(let i=0;i<3;i++)w[i]*=k}
@@ -335,7 +335,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
 
   // 1. cabine: fica parada, e tapa a água. Só o buraco do vidro paga o resto. Ela tem uma faixa de profundidade só dela: nada lá de fora entra, nem a linha d'água
   // O corpo balança dentro dela: num tranco é a cabine que anda na frente dos olhos, e o mar lá fora quase não
-  const so=(d.so||0)*.0125*cf('trem',1)*(cf('susto',1)?1:.6);gl.depthRange(0,.05);Object.assign(cab,{C:CINZA,cp:[0,so,0],ft,asp});
+  const so=(d.so||0)*.0125*cf('trem',1)*Math.min(1,sw)*(cf('susto',1)?1:.6);gl.depthRange(0,.05);Object.assign(cab,{C:CINZA,cp:[0,so,0],ft,asp});
   if(!fora_){const{pw,ph,pxx,bx,b,...l}=V.lugar(W,H),de=Math.round(-so/.25/ft*H/2),py=l.py+de,by=l.by+de,esc=d.escuta>.72?1:pn,cz=pn*.9+.03,br=.3*cz+.32*cima+.05*(ar?1:ca[2]);
    // o bilhete fica à esquerda do painel, ou embaixo dele no telefone em pé. Aos 8.178 m ele clareia um pouco: quem está dentro olha para ele (ajuste do jogo)
    const kx=d.apagado>.5||d.escuta>.72?.8:.02+1.03*esc,ky=.03+.5*pn+.3*cima+.42*li*sm(8166,8175,z)*(1-sm(8181,8215,z)),bor=[br*.5,br*.58,br*.54];
