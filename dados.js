@@ -156,7 +156,7 @@ const GEAR={
  covo:{n:'Covo',cost:180,txt:'Armadilha para siri, caranguejo, lagosta e polvo. Largue pela caixa de iscas, espere e puxe.'},
  aco:{n:'Líder de aço',cost:420,txt:'Ponta de linha que dente não corta. Para tubarão, barracuda e peixe-serra. Vai sozinho no conjunto que está sem líder.'},
  visor:{n:'Visor de fundo',cost:700,txt:'Balde com fundo de vidro. Mostra o que nada embaixo do barco, para olhar e fotografar.'},
- hidrofone:{n:'Hidrofone',cost:1400,txt:'Um fone para pôr na água. Fica no barco: olhe para ele e aperte E. Sons muito agudos foram baixados para o que a gente consegue ouvir.'},
+ hidrofone:{n:'Hidrofone',cost:1400,txt:'Um fone para pôr na água. Fica no barco: é só olhar para ele e usar. Sons muito agudos foram baixados para o que a gente consegue ouvir.'},
  fundo:{n:'Equipamento de mar profundo',cost:9000,txt:'Carretilha elétrica e cabo comprido. Sem ele, os peixes do fundo não chegam ao anzol.'},
  lider:{n:'Líder de fluorcarbono',cost:120,txt:'Ponta de linha que quase não aparece na água. É um nó a mais: a linha aguenta um pouco menos. Vai sozinho no conjunto que está sem líder; com o de aço, escolha em Tralha.'},
  viveiro:{n:'Viveiro de isca viva',cost:380,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
