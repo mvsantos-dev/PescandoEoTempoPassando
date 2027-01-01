@@ -284,7 +284,7 @@ const CENAS=(()=>{
 
  // ---------- Quem viu, viu ----------
  // bicho perto e dentro da vista por um segundo e meio entra no álbum
- function repara(dt){for(const b of BICHOS.lista||[]){if(b.so||b.fim)continue;const d=dist(b.E[0],b.E[2]),a=Math.abs(Math.atan2(Math.sin(rumo(b.E[0],b.E[2])-olhar()),Math.cos(rumo(b.E[0],b.E[2])-olhar())));if(d<26+b.L*7&&a<.75&&(b.ar||b.E[1]>-b.L*.16-.5)){const t=(visto.get(b)||0)+dt;visto.set(b,t);if(t>1.5&&t<99){visto.set(b,999);VIDA.avistou(b.id);if(b.id=='rhincodon-typus')LENDAS.fotografa(b);ECON.viu(b,d)}}}
+ function repara(dt){for(const b of BICHOS.lista||[]){if(b.so||b.fim||COLOSSO.o)continue;/* no cerco nada paga nem toca moeda: ele acerta a conta no fim */const d=dist(b.E[0],b.E[2]),a=Math.abs(Math.atan2(Math.sin(rumo(b.E[0],b.E[2])-olhar()),Math.cos(rumo(b.E[0],b.E[2])-olhar())));if(d<26+b.L*7&&a<.75&&(b.ar||b.E[1]>-b.L*.16-.5)){const t=(visto.get(b)||0)+dt;visto.set(b,t);if(t>1.5&&t<99){visto.set(b,999);VIDA.avistou(b.id);if(b.id=='rhincodon-typus')LENDAS.fotografa(b);ECON.viu(b,d)}}}
   for(const b of visto.keys())if(b.fim)visto.delete(b)}
 
  // ---------- O passo ----------
