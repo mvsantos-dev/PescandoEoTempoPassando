@@ -53,6 +53,18 @@ const posicoes=(f,n)=>{const t=le(f).replace(/^\s*\/\/.*$/gm,'');let v=daTabela(
  const s={boat:5,boats:[0,5],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}};let q=ECON.limita(s);const d=BALDE.nivel(s);ok('canoa: leva só até o cooler, mesmo de quem comprou o porão',d==1&&c.guarda==1&&b.guarda>=1,'recipiente '+d+'; no bote, '+b.guarda);
  const g=c.guarda;c.guarda=4;q=ECON.limita(s);c.guarda=g;ok('canoa: quando o barco limita, a loja manda para a voadeira, e não para ela',q.q=='barco'&&q.t.includes(BOATS[1].n),q.t)}
 
+// ---------- Lancha oceânica: barco 6 (docs/pesca-parte-2/plano.md, 4.D3 e 7) ----------
+{const o=FB(6),abre=L=>ENVS.map((e,i)=>e.boat<=ECON.barcoMax({boat:L[L.length-1],boats:L})?i:-1).filter(i=>i>=0),tri=b=>boatMesh(b).length/36;
+ ok('oceânica: abre os mesmos lugares da traineira',igual(abre([0,6]),abre([0,3]))&&igual(ENVS.map((_,i)=>!!ECON.pode({boat:6,boats:[0,6],lv:99,fama:1e9},i)),ENVS.map((_,i)=>!!ECON.pode({boat:3,boats:[0,3],lv:99,fama:1e9},i))),abre([0,6]).length+' de '+ENVS.length+' lugares');
+ ok('oceânica: fora do caminho principal, na loja entre a traineira e o navio, no preço também',!TRONCO.includes(6)&&ORDEM_B.indexOf(6)==ORDEM_B.indexOf(3)+1&&ORDEM_B.indexOf(4)==ORDEM_B.indexOf(6)+1&&BOATS[6].cost>BOATS[3].cost&&BOATS[6].cost<BOATS[4].cost,BOATS[3].cost+', '+BOATS[6].cost+' e '+BOATS[4].cost+' moedas');
+ ok('oceânica: ainda fora da loja, até o dinheiro ser acertado',BOATS[6].off===1);
+ ok('oceânica: sete linhas de corrico, viveiro de 12, sonar até o nível 6 e cinco conjuntos',o.linhas==7&&o.viveiro==12&&o.sonda==6&&o.prontos==5);
+ ok('oceânica: pesca-se olhando para a popa, com pouco barco entre a pessoa e a água',Math.abs(o.vira-Math.PI)<1e-3&&B3[6].eye[2]-B3[6].za<1.3&&B3[6].eye[0]==0,(B3[6].eye[2]-B3[6].za).toFixed(2)+' m até o espelho da popa');
+ ok('oceânica: menos triângulos que a traineira',tri(6)<tri(3),tri(6)+' contra '+tri(3));
+ {const s={boat:6,boats:[0,1,2,3,6],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}},g=o.guarda;o.guarda=4;const q=ECON.limita(s);o.guarda=g;const r=ECON.rotas({coins:0,boat:0,boats:[0,3,6],fiado:0},{e:5,x:0,z:0},{e:0,x:0,z:0}).l;
+  ok('oceânica: depois dela vem o navio, e quem está longe sem barco volta no mais barato',q.q=='barco'&&q.t.includes(BOATS[4].n)&&r.every(p=>p.b==3)&&r.some(p=>p.ok),q.t+' Volta: '+BOATS[r[0].b].n)}
+ ok('oceânica: a loja não a indica a ninguém enquanto não está à venda',!JSON.stringify([0,1,2,3].map(b=>ECON.limita({boat:b,boats:[b],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}}))).includes(BOATS[6].n))}
+
 // ---------- Ninguém compara o número do barco ----------
 // Fica por número o que é um objeto de um barco só: [arquivo, trecho, quantas vezes]
 const FICA=[['baleias.js','S.boat==3',1,'o mastro da traineira tapa a vista'],['jogo.js','S.boat==3',2,'cozinha e janelas da vista de lado'],['jogo.js','S.boat==4',1,'janelas do navio'],['bordo.js','S.boat==4',4,'ponte do navio e cabos do guincho'],['namao.js','S.boat==2',1,'console da lancha, onde o peixe grande apoia']];

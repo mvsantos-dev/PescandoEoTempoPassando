@@ -49,15 +49,15 @@ const COLETA=(()=>{
  const ocupa=()=>!!ob;
  // ponto no costado, virado para (x,z), nos eixos do barco: ali a corda sobe
  function borda(x,z){const b=B3[S.boat],h=FP.st.yaw,c=Math.cos(h),s=Math.sin(h),lx=x*c-z*s,lz=x*s+z*c,e=b.eye[2];let k=.2;for(;k<30;k+=.08){const X=lx-0,n=Math.hypot(X,lz-e)||1,px=X/n*k,pz=e+(lz-e)/n*k;if(pz>b.zf-.05||pz<b.za+.05||Math.abs(px)>hbf(b,clamp(pz,b.za,b.zf)))return[px+X/n*.22,shf(b,clamp(pz,b.za,b.zf)),pz+(lz-e)/n*.22]}return[b.b+.2,b.s0,e]}
- // por onde a corda sobe. Da canoa ninguém sai do banco de ré: é por cima da borda do lado, ao alcance do braço, e não lá da proa
- const sobe=(x,z)=>{const p=borda(x,z),b=B3[S.boat],e=b.eye[2],q=e+clamp(p[2]-e,-.8,.8);return!FB().senta||Math.abs(p[2]-e)<=.8?p:[(p[0]<0?-1:1)*(hbf(b,q)+.22),shf(b,q),q]};
+ // por onde a corda sobe. Da canoa ninguém sai do banco de ré: é por cima da borda do lado, ao alcance do braço, e não lá da proa. Com uma casa no meio do barco, é na parte do convés em que a pessoa está (ate, em bordo.js)
+ const sobe=(x,z)=>{const p=borda(x,z),b=B3[S.boat],e=b.eye[2],A=FB().senta?[e-.8,e+.8]:BORDO.ate,q=A?clamp(p[2],A[0],A[1]):0;return!A||p[2]==q?p:[(p[0]<0?-1:1)*(hbf(b,q)+.22),shf(b,q),q]};
  const doCasco=(x,z)=>{const p=borda(x,z),w=FP.casco([p[0],0,p[2]]);return Math.max(0,Math.hypot(x,z)-Math.hypot(w[0],w[2]))};
  // ---------- Covo ----------
  // da cabine ou da ponte de comando não se alcança a borda: sem isto a pessoa atravessava a parede
  const preso=()=>fpOn()&&BORDO.dentro?'Saia para o convés antes.':'';
  const temIsca=()=>S.bait=='minhoca'||S.baits[S.bait]>0;
  function porque(){if(!has('covo'))return'Compre um covo na loja, em Itens.';if(S.covo)return'O covo já está na água.';if(G.st!='idle')return'Recolha a linha antes.';if(preso())return preso();const f=fundo();if(f<.7)return'Raso demais: o covo ficaria no seco.';if(f>FB().corda)return'A corda deste barco não chega neste fundo'+(cena()==null?'.':': perto da pedra é mais raso.');return''}
- function larga(){const w=porque();if(w){toast(w);return}let a=FP.ok?Math.atan2(Math.sin(FP.look.y),Math.cos(FP.look.y)):0;if(Math.abs(a)<1)a=a>.05?1.1:-1.1;a+=FP.ok?FP.st.yaw:0;const p=FP.ok?FP.casco(borda(Math.sin(a)*9,Math.cos(a)*9)):[2,0,2],l=MARGEM.on?MARGEM.lugar(0,0):{mangue:0,pedra:0},q=MARGEM.on?0:LUGAR.coisas.reduce((m,c)=>Math.max(m,1-clamp((Math.hypot(c.x-OFF.x,c.z-OFF.z)-4)/16,0,1)),0);
+ function larga(){const w=porque();if(w){toast(w);return}let a=FP.ok?Math.atan2(Math.sin(FP.look.y),Math.cos(FP.look.y)):0;{const m=FB().vira?1.75:1;if(Math.abs(a)<m)a=a>.05?m+.1:-m-.1}/* nunca para dentro do próprio barco: pela proa nos outros, pela casa em quem pesca na popa */a+=FP.ok?FP.st.yaw:0;const p=FP.ok?FP.casco(borda(Math.sin(a)*9,Math.cos(a)*9)):[2,0,2],l=MARGEM.on?MARGEM.lugar(0,0):{mangue:0,pedra:0},q=MARGEM.on?0:LUGAR.coisas.reduce((m,c)=>Math.max(m,1-clamp((Math.hypot(c.x-OFF.x,c.z-OFF.z)-4)/16,0,1)),0);
   let x=p[0],z=p[2];{const n=Math.hypot(x,z)||1;x+=x/n*.7;z+=z/n*.7}S.covo={e:S.env,x:OFF.x+x,z:OFF.z+z,h:agora(),s:Math.random()*2147483647|0,o:+(S.hour-agora()%24).toFixed(2),i:S.bait,f:+Math.min(fundo(),9999).toFixed(1),l:+(.4+.6*Math.max(l.mangue,l.pedra,q)).toFixed(2),p:prof()?1:0,g:sobra(S,S.env,agora())};
   useBait();if(FP.ok){SIN.anel(S.covo.x,S.covo.z,1.5,1.7,.9);for(let i=0;i<16;i++)FP.pinga([x+rnd(-.3,.3),.1,z+rnd(-.3,.3)],[rnd(-1,1),rnd(1.4,3),rnd(-1,1)],rnd(.5,.9))}SND.agua(.9);SND.plop();tiraDoConves();
   if(!S.covoN){S.covoN=1;toast('Covo na água. A boia laranja marca o lugar: volte daqui a algumas horas.','hot')}save();dock()}

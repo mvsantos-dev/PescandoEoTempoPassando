@@ -312,6 +312,7 @@ function draw(){
  // luzes que brilham
  g.globalCompositeOperation='lighter';if(nt>.15){const lx=bx+BT.lamp[0]+1,ly=yb+BT.lamp[1]+1+Math.round((BT.lamp[0]-BT.ax)*slope);for(const[r,a]of[[17,.07],[10,.12],[4,.4]]){g.fillStyle='rgba(255,200,110,'+a*nt+')';g.beginPath();g.arc(lx,ly,r,0,7);g.fill()}
   if(S.boat==3||S.boat==4){g.fillStyle='rgba(255,214,130,'+.36*nt+')';if(S.boat==3)for(const x of[43,52,61,34,47])g.fillRect(bx+x+1,yb+(x==34||x==47?41:18),6,5);else{for(let q=0;q<7;q++)g.fillRect(bx+55+q*10,yb+38,5,5);for(let q=0;q<6;q++)g.fillRect(bx+66+q*8,yb+19,6,5)}}
+  if(BT.jan){g.fillStyle='rgba(255,214,130,'+.36*nt+')';for(const[x,y,w,h]of BT.jan)g.fillRect(bx+x,yb+y,w,h)}
   if(E.id=='abismo'){const a=(Math.sin(G.t*1.1)+1)/2;g.fillStyle='rgba(255,240,170,'+(.12+.3*a*a)*nt+')';g.beginPath();g.arc(W*.6+4,-HZ-55-c,5+a*9,0,7);g.fill()}
   for(let i=0;i<shoal.length*4;i++){const x=(i*61+G.t*6)%W,y=14+(i*37)%70;if(Math.sin(G.t*2+i*1.7)>.5&&y>c)px(x,y-c,'rgba(90,220,220,'+.5*nt+')')}}
  for(const f of fish){const s=sprite(f.sp,f.L,f.sh)[Math.floor(f.ph)%4];if(s.gl){const a=hex(s.glow),x=f.dir>0?f.x-s.cv.width/2+s.gl[0]:f.x+s.cv.width/2-s.gl[0],y=f.y-s.cv.height/2+s.gl[1]-c;for(const[r,k]of[[7,.1],[3.5,.2],[1.5,.5]]){g.fillStyle='rgba('+a+','+k*(.7+.3*Math.sin(G.t*4+f.x))+')';g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
@@ -380,7 +381,7 @@ function render(){const B=$('#body'),id=G.modal,ti=$('#stt');const sc=B.scrollTo
   const feita=(tab.loja=='vara'||tab.loja=='linha')&&TRALHA.loja(tab.loja);   // a tela nova das varas e linhas (tralha.js). Falso: vale a de sempre
   if(tab.loja=='vara'&&!feita)RODS.forEach((r,i)=>buy(i,RODS,'rod','rods',show(rodIcon(i),3),'<b>'+r.n+'</b>'+meter('Força',Math.log(r.pw*1.35)/2.7)+meter('Recolhimento',r.reel/84)+diz('vara',i)));
   if(tab.loja=='linha'&&!feita)LINES.forEach((r,i)=>buy(i,LINES,'line','lines',show(lineIcon(i),3),'<b>'+r.n+'</b><p>'+r.txt+'</p>'+diz('linha',i)));
-  if(tab.loja=='barco')ORDEM_B.forEach(i=>{const r=BOATS[i],b=boatSprite(i,'#2f7f9a'),c=mk(b.w,b.h),x=c.getContext('2d');x.drawImage(b.back,0,0);x.drawImage(man(),b.ax-8,b.wl+b.deck-21);x.drawImage(b.front,0,0);
+  if(tab.loja=='barco')ORDEM_B.filter(i=>VENDE(BOATS[i])||S.boats.includes(i)).forEach(i=>{const r=BOATS[i],b=boatSprite(i,'#2f7f9a'),c=mk(b.w,b.h),x=c.getContext('2d');x.drawImage(b.back,0,0);x.drawImage(man(),b.ax-8,b.wl+b.deck-21);x.drawImage(b.front,0,0);
    const cc=show(c,1);const z=Math.min(2,(innerWidth<560?120:250)/b.w);cc.style.width=b.w*z+'px';cc.style.height=b.h*z+'px';
    buy(i,BOATS,'boat','boats',cc,'<b>'+r.n+'</b><p>'+r.txt+'</p>'+(r.b?'<p>Vende '+Math.round(r.b*100)+'% mais caro.</p>':'')+diz('barco',i))});
   if(tab.loja=='isca')for(const k in BAITS){const b=BAITS[k],own=b.perm?S.baits[k]:0;

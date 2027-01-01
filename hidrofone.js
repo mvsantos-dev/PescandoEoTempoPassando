@@ -10,6 +10,7 @@ const HIDRO=(()=>{
  // onde ele fica em cada barco, em metros do barco: perto da pessoa e fora do caminho da caixa e do balde
  const ONDE=[[-.36,.31,.48],[.42,.44,1.46],[-.78,1.06,1.6],[-1,1.51,3],[-.9,4.73,8.4]];
  ONDE[5]=[-.34,.29,0];
+ ONDE[6]=[-1.88,.76,-3.38];
  let on=false,k=0,fila=[],B='',G0=null,ouviu=false;
  const ouve=(x,z,f)=>{const d=dist(x,z);fila.push({t:d/AGUA,f:()=>SND.dentro(x,z,()=>f(d))})},conta=(t,raro)=>LEGENDA.diz(t,undefined,undefined,raro);
  const pode=()=>has('hidrofone')&&fpOn();

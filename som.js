@@ -62,6 +62,8 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
  // <<< canoa
  // antes de sq, que mede todos
  // >>> oceanica: CASCO[6]
+ // fibra grossa e oca: mais surda que a da lancha. Ajuste do jogo
+ CASCO[6]=[[86,1,.2],[168,.42,.13],[290,.15,.08]];
  // <<< oceanica
  // mais forte perto da pessoa. Sem z, foi ali por perto
  const perto=z=>{const p=typeof B3=='undefined'?0:B3[S.boat].eye[2]+(typeof NAV=='undefined'?0:NAV.corpo||0);return 1/(1+(z===undefined?1:Math.abs(z-p))/2.6)};

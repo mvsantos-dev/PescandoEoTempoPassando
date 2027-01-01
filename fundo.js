@@ -187,7 +187,7 @@
  const fundo=(o,y)=>{const B=PESCA.B;return B&&!B.fim&&B.p[1]<-y?B:null};
  // peixe fundo emprestado para quem abre a cena pelo atalho
  const FUNDOS=['dissostichus-mawsoni','dissostichus-eleginoides','gadus-morhua','seriola-dumerili','seriola-quinqueradiata'];
- const empresta=(o,kg,y)=>{if(PESCA.B||!G.prova||G.st!='idle')return;const l=ESPECIES.naAgua({env:S.env,fundo:true,modos:['pesca']}).map(q=>q[0]).filter(f=>f.kg&&f.kg[1]>kg),f=FUNDOS.map(i=>l.find(f=>f.id==i)).find(f=>f)||l[0];if(f&&PESCA.prende(f.id,kg,FP.st.yaw+.35,11))o.emp=y};
+ const empresta=(o,kg,y)=>{if(PESCA.B||!G.prova||G.st!='idle')return;const l=ESPECIES.naAgua({env:S.env,fundo:true,modos:['pesca']}).map(q=>q[0]).filter(f=>f.kg&&f.kg[1]>kg),f=FUNDOS.map(i=>l.find(f=>f.id==i)).find(f=>f)||l[0];if(f&&PESCA.prende(f.id,kg,FP.st.yaw+FB().vira+.35,11))o.emp=y};
  const desce=o=>{const B=PESCA.B;if(o.emp&&B){B.p[1]=-Math.min(o.emp,B.fundo-1);B.L=Math.hypot(B.p[0],B.p[1]-2,B.p[2])+.4;o.emp=0}};
  // rangido de porta velha: os estalos se juntam até virar um som só. k de 0 a 1
  function range(o,dt,k,v=1){if((o.ra=(o.ra||0)-dt)<0){o.ra=.62*Math.pow(.05,k)*rd(.85,1.15);if(!HIDRO.on)HIDRO._.clique(.12*v);SND.oco((.06+.05*(1-k))*v,rd(-1,1));if(k>.8&&(o.rc=(o.rc||0)-.03)<0){o.rc=.5;SND.creak()}LEGENDA.diz(k>.6?'rangido de porta velha':'estalos no casco',undefined,undefined,9)}}
