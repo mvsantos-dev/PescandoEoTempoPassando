@@ -89,10 +89,10 @@ const BORDO=(()=>{
  // coisa miúda no banco, na bancada das iscas e na borda; a vara nova ao longo dos bordos; a caixa nos cantos do espelho ou ao lado da porta
  LUG[6]={p:[[-1.42,1.205,-3.34,.4],[-1.05,1.205,-3.3,-.3],[-.72,1.205,-3.36,.2],[1.05,1.655,-3.34,.2],[1.38,1.655,-3.3,-.3],[.76,1.655,-3.4,.1],[-2.35,1.39,-3.55,.4],[2.35,1.39,-3.55,-.4]],v:[[-2.03,.77,-4.7,0],[2.03,.77,-4.7,0],[-1.1,1.21,-3.5,1.57]],c:[[-1.6,-6.08,.05],[1.6,-6.08,-.05],[.35,-3.88,.1]]};
  // campos a mais, que os outros barcos não têm. senta: quanto o olho desce. olha: para onde se vira ao chegar (sem ele, a popa). porta: para onde se olha para ir; sai: para onde se olha para sair;
- // de: só se vai a partir daquele posto; timao: a roda do leme dali; vao: a beira do teto e a do resguardo, um bordo só, da popa para a proa. O comando e a torre são abertos: não há vidro nem cabine (CABINE[6] é null)
- POSTOS[6]=[{id:'popa',n:'a popa',p:[0,-5.4]},{id:'bombordo',n:'bombordo',p:[-1.7,-5.3]},{id:'boreste',n:'boreste',p:[1.7,-5.3]},{id:'cadeira',n:'a cadeira',p:[0,-4.35],senta:.18,porta:[0,1.45,-4.35],sai:[.5,.8,-5.35]},
+ // ate: de onde até onde se anda no meio da briga (z), porque a casa fecha o resto; de: só se vai a partir daquele posto; timao: a roda do leme dali; vao: a beira do teto e a do resguardo, um bordo só, da popa para a proa. O comando e a torre são abertos: não há vidro nem cabine (CABINE[6] é null)
+ POSTOS[6]=[{id:'popa',n:'a popa',p:[0,-5.4],ate:[-9,-4.3]},{id:'bombordo',n:'bombordo',p:[-1.7,-5.3],ate:[-9,-4.3]},{id:'boreste',n:'boreste',p:[1.7,-5.3],ate:[-9,-4.3]},{id:'cadeira',n:'a cadeira',p:[0,-4.35],senta:.18,ate:[-9,-4.3],porta:[0,1.45,-4.35],sai:[.5,.8,-5.35]},
   {id:'comando',n:'o comando',p:[0,-2.65],dentro:1,y:3.1,olha:0,timao:[0,4,-2],vao:[[[1.72,5.2,-2.95],[1.72,5.2,.1],[1.15,5.2,.95]],[[1.84,3.1,-3.35],[1.84,3.1,-2.35],[1.8,3.42,-2.2],[1.76,3.74,.3],[1.12,3.78,1.6]]],porta:[1.93,2.1,-3.68],sai:[1.93,3.35,-3.42]},{id:'torre',n:'a torre',p:[0,-1.15],dentro:1,y:7.3,olha:0,de:'comando',timao:[0,8.2,-.68],vao:[[[.78,9.35,-1.88],[.78,9.35,-.42]],[[.84,7.3,-1.98],[.84,7.3,-.38]]],porta:[-1.3,5,-2.45],sai:[-.6,7.34,-1.8]},
-  {id:'proa',n:'a proa',p:[0,5.5],y:2.13,olha:0,porta:[-2.12,1.75,-2.7],sai:[-1.9,1.85,3]}];
+  {id:'proa',n:'a proa',p:[0,5.5],y:2.13,olha:0,ate:[4,9],porta:[-2.12,1.75,-2.7],sai:[-1.9,1.85,3]}];
  PAREDE[6]=[[-2.5,-3.62,2.5,8],[-.3,-5.03,.3,-4.7]];NOS[6]=[[.55,-5.4],[.55,-4.4],[-.55,-5.4],[-.55,-4.4]];
  // <<< oceanica
  const RAIO=.12,naParede=(b,x,z,r=RAIO,mais)=>(mais&&mais.length?PAREDE[b].concat(mais):PAREDE[b]).some(w=>x>w[0]-r&&x<w[2]+r&&z>w[1]-r&&z<w[3]+r);
@@ -133,7 +133,10 @@ const BORDO=(()=>{
  // a roda do leme da cabine e da ponte. Quem está lá dentro pilota por ela; no convés, vale o leme portátil (leme.js)
  const timao=()=>{const w=postoDe(posto)?.timao||POSTOS[S.boat].find(p=>p.timao)?.timao;if(w)return w;const q=CABINE[S.boat];return[S.boat==4?.45:0,q.v[0][1]-.15,q.z-.55]};
  // onde a pessoa está, somando o passo que ela dá durante a briga (Q, de pesca.js), sem sair do casco
- function soma(Q){soma_[1]=D[1];if(!D[0]&&!D[2]){soma_[0]=Q.x;soma_[2]=Q.z;return soma_}const b=B_(),e=b.eye,z=cl(e[2]+D[2]+Q.z,b.za+.5,b.zf-.6),L=Math.max(.05,hbf(b,z)*.86-.12);soma_[0]=cl(e[0]+D[0]+Q.x,-L,L)-e[0];soma_[2]=z-e[2];return soma_}
+ // com uma casa no meio do barco (ate), quem briga não passa por dentro dela: vai para o canto do lado do peixe, e a linha corre por fora do costado. canto: o lado, de -1 a 1, andando (quadro)
+ let canto=0,cantoA=0;
+ function soma(Q){soma_[1]=D[1];const ate=postoDe(posto)?.ate;if(ate){const b=B_(),e=b.eye,x=e[0]+D[0]+Q.x,z=e[2]+D[2]+Q.z,Z=cl(z,Math.max(ate[0],b.za+.1),Math.min(ate[1],b.zf-.6)),L=hbf(b,Z)*.86-.12,u=cl(Math.max(z-ate[1],ate[0]-z)/1.6,0,1);soma_[0]=mi(cl(x,-L-.2,L+.2),canto*L,u*u*(3-2*u))-e[0];soma_[2]=Z-e[2];return soma_}
+  if(!D[0]&&!D[2]){soma_[0]=Q.x;soma_[2]=Q.z;return soma_}const b=B_(),e=b.eye,z=cl(e[2]+D[2]+Q.z,b.za+.5,b.zf-.6),L=Math.max(.05,hbf(b,z)*.86-.12);soma_[0]=cl(e[0]+D[0]+Q.x,-L,L)-e[0];soma_[2]=z-e[2];return soma_}
  const olho=b=>[b.eye[0]+D[0],b.eye[1]+D[1],b.eye[2]+D[2]];
  // a caixa de iscas e o recipiente, que são o que se prende. O covo fica no convés, mas não entra: ele tem o lugar dele (coleta.js)
  const caixas=()=>LOOSE.list.filter(o=>o.x0!==undefined),covoDe=()=>LOOSE.list.find(o=>o.k=='covo');
@@ -145,7 +148,7 @@ const BORDO=(()=>{
   if(!l){mov={t:0,T:1.1,escada:i};fade(()=>{posto=i;olhos(P.p[0],altura(P),P.p[1]);mov=null;fim()});SND.oco(.3);return true}
   mov={l,t:0,T:dura(l)*(rapido?.7:1),y0:D[1]+piso(B_(),B_().eye[2]),y1:altura(P),i,passo:0,porta:!!(P.dentro||postoDe(posto).dentro),fim};if(mov.porta)SND.creak();return true}
  // com o peixe na linha: anda para o posto livre mais perto do lado em que ele está. A linha não muda, porque sai sempre da ponta da vara
- function troca(){const f=PESCA.B&&PESCA.B.p;if(!f||mov||R||G.st!='fight')return false;const s=Math.sin(FP.st.yaw),c=Math.cos(FP.st.yaw),b=B_(),x=f[0]*c-f[2]*s,z=f[0]*s+f[2]*c;let k=posto,m=1e9;POSTOS[S.boat].forEach((p,i)=>{if(p.dentro||p.y!==undefined)return;const d=Math.hypot(p.p[0]-x,p.p[1]-z)-(i==posto?.4:0);if(d<m){m=d;k=i}});return k!=posto&&vai(k,1)}
+ function troca(){const f=PESCA.B&&PESCA.B.p;if(!f||mov||R||G.st!='fight')return false;const s=Math.sin(FP.st.yaw),c=Math.cos(FP.st.yaw),b=B_(),x=f[0]*c-f[2]*s,z=f[0]*s+f[2]*c;let k=posto,m=1e9;POSTOS[S.boat].forEach((p,i)=>{if(p.dentro)return;const d=Math.hypot(p.p[0]-x,p.p[1]-z)-(i==posto?.4:0);if(d<m){m=d;k=i}});return k!=posto&&vai(k,1)}
  // no passo da física: o peso do que escorregou e a caminhada
  function confereBarco(){if(barco==S.boat&&dono==S)return;barco=S.boat;dono=S;posto=0;mov=R=null;D[0]=D[1]=D[2]=0;vap=null;aj=null;quer=sup=baixa=0}
  function passo(dt){confereBarco();
@@ -202,7 +205,9 @@ const BORDO=(()=>{
  const acelera=()=>{if(!R)return false;R.v=Math.max(R.v,R.novo?2.2:4);return true};
  // o botão de arremessar ou recolher: larga o ritual, tira a vara do suporte e sai da cabine. true: o aperto parou aqui. Com peixe na isca ele nunca para, senão a fisgada se perde
  function aperta(){const p=['nibble','bite','fight'].includes(G.st);if(R)para();if(NAV.remo)return false;if(mov)return!p;if(postoDe(posto).dentro){vai(0,1);quer=0;return!p}if(quer){quer=0;SND.dente(.6)}return false}
- function quadro(dt){confereBarco();const s=G.st,b=B_();vista(dt);for(const o of LOOSE.list)peso[o.k]=massa(S,o.k);
+ function quadro(dt){confereBarco();const s=G.st,b=B_();
+  if(PESCA.B&&postoDe(posto).ate){const p=PESCA.B.p,h=FP.st.yaw,x=p[0]*Math.cos(h)-p[2]*Math.sin(h);if(Math.abs(x)>.6||!cantoA)cantoA=x<0?-1:1;canto=cl(cantoA,canto-dt*1.1,canto+dt*1.1)}
+  vista(dt);for(const o of LOOSE.list)peso[o.k]=massa(S,o.k);
   if(sup!=quer)sup=quer>sup?Math.min(1,sup+dt/.5):Math.max(0,sup-dt/.32);const bx=R&&CENA[R.k]&&CENA[R.k].duas&&!(sup>.5)?1:0;baixa=bx>baixa?Math.min(1,baixa+dt*4):Math.max(0,baixa-dt*4);
   // qualquer mordida solta as mãos: a pessoa sai da cabine e pega a vara
   if(['nibble','bite','fight','charge','fly','mao','trip'].includes(s)){if(R)para();if(s!='trip'){quer=0;if(postoDe(posto).dentro&&!mov)vai(0,1)}}
@@ -412,7 +417,9 @@ const BORDO=(()=>{
  // e o que ele faz entra em usa(f), no canteiro de mesmo nome
  // >>> corrico: nomes do E
  // <<< corrico
- const calmo=()=>MAR.total()<.5&&NAV.vel<.6,AG=/^b(cafe|radio|sup|posto|vidro|ajuda|prende)$/,marca=k=>G.st=='sink'&&AG.test(k)&&!(PESCA.podeSoltar&&PESCA.podeSoltar()),foco=()=>R&&!R.novo&&!G.modal&&(G.touch||G.cel)?{k:'badianta',x:FP.W/2,y:FP.H*.66}:null,tapado=k=>!!R||!!mov||dentro()&&!ACT[k]&&k!='leme'&&k!='vara';
+ // a proa da lancha oceânica fica do outro lado da casa: dali não se alcança nada do que está na popa
+ const naProa=()=>{const p=postoDe(posto);return !!p&&p.y!==undefined&&!p.dentro};
+ const calmo=()=>MAR.total()<.5&&NAV.vel<.6,AG=/^b(cafe|radio|sup|posto|vidro|ajuda|prende)$/,marca=k=>G.st=='sink'&&AG.test(k)&&!(PESCA.podeSoltar&&PESCA.podeSoltar()),foco=()=>R&&!R.novo&&!G.modal&&(G.touch||G.cel)?{k:'badianta',x:FP.W/2,y:FP.H*.66}:null,tapado=k=>!!R||!!mov||dentro()&&!ACT[k]&&k!='leme'&&k!='vara'||naProa()&&/^(caixa|balde|covo|hidrofone|sonar|leme|lampiao|b(?!posto).*)$/.test(k);
  // de dentro, o que voa, a linha e a chuva só aparecem pelo vidro
  // no comando aberto, entre a beira do teto e a do resguardo: cada uma dá a volta na pessoa, e o que fica do lado de cá dela tapa. O trecho atrás dos olhos segue reto para fora da tela
  function vao(g,proj,V){g.save();V.forEach((L,lado)=>{const A=[...L,...[...L].reverse().map(p=>[-p[0],p[1],p[2]])],q=[];A.forEach((p,i)=>{const r=A[(i+1)%A.length],n=Math.ceil(Math.hypot(r[0]-p[0],r[2]-p[2])/.25)||1;for(let k=0;k<n;k++)q.push(proj(FP.casco(p.map((v,j)=>v+(r[j]-v)*k/n))))});const n=q.length,a=q.findIndex((p,i)=>p&&!q[(i+n-1)%n]);let P=q;if(!q.some(p=>p))return;if(a>=0){P=[];for(let i=a;q[i%n]&&i<a+n;i++)P.push(q[i%n]);if(P.length<2)return;const fim=(p,r)=>{const k=2e4/(Math.hypot(p[0]-r[0],p[1]-r[1])||1);return[p[0]+(p[0]-r[0])*k,p[1]+(p[1]-r[1])*k]},i=fim(P[0],P[1]),f=fim(P[P.length-1],P[P.length-2]),y=lado?6e4:-6e4;P=[[i[0],y],i,...P,f,[f[0],y]]}g.beginPath();g.rect(-99,-99,4e3,4e3);P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip('evenodd')});return true}
@@ -503,6 +510,8 @@ const BORDO=(()=>{
  return{maos:cena_,FAO,pede,CABE,PRECO,doAr,doMar,esfria,gelo,caixa,custo,poeGelo,desvio,empurra,massa,TODAS,PEQ,NOMES,LUG,casa,lugar,poe,prende,tem,fotoP,conserta,nova,POSTOS,PAREDE,PORTA,naParede,livre,caminho,rota,dura,compr,noCaminho,NIVEL,nivel,confere,RIT,TAREFAS,FALAS,fala,ateHora,
   // tela
   passo,quadro,soma,olho,vidro,assusta,troca,mao,capa,aperta,acelera,alvos,marca,foco,tapado,janela,usa,desenha,painel,mapa,telaGelo,conforto,ACT,comeca,
+  // o peixe se guarda e se solta no lugar de costume, e o grande se deita ali: quem está longe volta para lá (namao.js)
+  aoPeixe(grande){if(naProa()||grande&&posto)vai(0,1)},
   // quem pega o leme (LEME.modo) pede o posto 0. Onde o leme só existe no comando, é para lá que se sobe
   vai(i,r){const k=!i&&r&&NAV.remo?POSTOS[S.boat].findIndex(p=>p.timao):-1,f=vai(k<0?i:k,r);if(f&&k>0&&mov)mov.leme=1;return f},para,dorme,abre,desenhaFoto,comecaTela,
   postos:b=>POSTOS[b].map((p,i)=>({...p,i,olho:[p.p[0],B3[b].eye[1]-piso(B3[b],B3[b].eye[2])+(p.y===undefined?piso(B3[b],p.p[1]):p.y)-(p.senta||0),p.p[1]]})),

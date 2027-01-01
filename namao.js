@@ -27,7 +27,7 @@ const NAMAO=(()=>{
  function completa(o){const sp=o.sp;o.c=o.c||Math.round(sp.cm?ESPECIES.cm(sp,o.q):0)||Math.round(Math.cbrt(o.kg/.012)*4.4)*2.2|0;o.comp=o.comp||o.c/100;o.st=o.st||stars(o.q);return o}
  // de fora: um peixe acabou de subir ao barco
  function pega(o){completa(o);ECON.fisgou(o);if(!fpOn()){ficha(o);return}if(on())larga();d=o;modo=jeito(o.kg);fr=o.item?BALDE.fresco(o.item):1;mol=o.item?.35:1;m=PEIXE3D.de(o.sp,o.sh);fase='sobe';t=0;g=0;p=0;vg=vp=0;zo=tz=1;mexeu=0;des2=false;cansa=0;agita=o.item?0:1;tremeu=0;aco=null;hy=0;lado=1;gt=pt=0;celx=0;cbase=0;velo=1;pronto=0;ang=0;
-  G.st='mao';G.held=false;G.rema=false;G.lean=0;if(NAV.remo)NAV.modo(false);const L=FP.look;base0=L.base+=L.ty;L.ty=0;arr=[corpo(m,.2),corpo(m,-.24)];if(o.de){P0=o.de.p;R0=o.de.R}else P0=R0=null;
+  G.st='mao';G.held=false;G.rema=false;G.lean=0;if(NAV.remo)NAV.modo(false);const L=FP.look;base0=L.base+=L.ty;L.ty=0;if(FB().vira&&BORDO.posto)base0=FB().vira;BORDO.aoPeixe(modo=='c'||modo=='a');arr=[corpo(m,.2),corpo(m,-.24)];if(o.de){P0=o.de.p;R0=o.de.R}else P0=R0=null;
   // guarda no save já na mão: se a TV desligar agora, o peixe vai para o balde (balde.js, conserta)
   if(!o.item&&!o.treino&&!VIDA.destino(o.sp).solta){S.mao=item(o);save()}monta();SND.agua(.25);if(modo=='a')SND.queda&&SND.queda(.12,.35)}
  const item=o=>({id:o.sp.id,q:+o.q.toFixed(4),sh:!!o.sh,kg:+(+o.kg).toPrecision(4),c:Math.round(o.c),p:o.p,cb:o.cb||1,h:+(CLIMA.agora||0).toFixed(3),g:0});
@@ -80,7 +80,7 @@ const NAMAO=(()=>{
    p=cl(p,-1.25,1.25);zo+=(tz-zo)*lerp(dt,9);cansa=Math.min(1,cansa+dt*d.kg/420)}
   if(fase=='vai')anda(dt);
   // para onde olhar
-  let a=fase=='sobe'&&P0?-.62*(1-sv(.38,1,t/dura())):-.02,y=null;if(fase=='vai'&&aco.olha){[y,a]=aco.olha}else if(modo=='c'||modo=='a'){const q=V.sub(lugarGrande(),olhoB());y=Math.atan2(q[0],q[2]);a=Math.atan2(q[1],Math.hypot(q[0],q[2]))+.1}
+  let a=fase=='sobe'&&P0?-.62*(1-sv(.38,1,t/dura())):-.02,y=null;if(fase=='vai'&&aco.olha){[y,a]=aco.olha}else if(modo=='c'||modo=='a'){const q=V.sub(lugarGrande(),olhoB());if(FB().vira){q[0]-=Q.x;q[2]-=Q.z}y=Math.atan2(q[0],q[2]);a=Math.atan2(q[1],Math.hypot(q[0],q[2]))+.1}
   if(fase=='fim'&&volta!=null)y=volta;L.tp+=(a-L.tp)*k;if(y!=null)L.base+=gira(y-L.base)*k;L.ty*=1-k;
   if(fase=='fim'&&t>.45){acaba();return}}
  const uyT=()=>fase=='sobe'?t:t+1;
