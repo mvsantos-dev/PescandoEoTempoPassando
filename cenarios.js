@@ -310,7 +310,7 @@ void main(){float m=c.a*255.;vec3 s=p*v_gi.zwz,q=vira(s)+o,l=normalize(n.xyz*2.-
  // chegou a outro lugar: joga fora as malhas do anterior e põe as novas na fila
  // joga fora as malhas do lugar de onde se saiu
  function solta(gl){if(ctx0==gl)for(const g of[...g3.map(q=>q.g),...Object.values(mm)]){gl.deleteBuffer(g.b);gl.deleteBuffer(g.i);gl.deleteVertexArray(g.v)}g3=[];mm={};fila=[];faz=null;L=cur=null;Object.assign(info,{id:null,n:0,tri:0,fila:0,total:0})}
- function troca(x,id){solta(x.gl);cur=id;L=lugar(id);if(!L)return;if(ctx0!=x.gl){ctx0=x.gl;pr=x.prog(VS(x.PROJ,puxa(x.gl)),FS(x.comum))}fila=[...L.partes,...new Set(L.moveis.map(m=>m.malha))];info.total=fila.length;pressa=120}
+ function troca(x,id){solta(x.gl);cur=id;L=lugar(id);if(!L)return;if(ctx0!=x.gl){ctx0=x.gl;pr=null;try{pr=x.prog(VS(x.PROJ,puxa(x.gl)),FS(x.comum))}catch(e){console.warn('CENARIO sem imagem:',e&&e.message)}}fila=[...L.partes,...new Set(L.moveis.map(m=>m.malha))];info.total=fila.length;pressa=120}
  function trabalha(gl,ms,q){const t0=performance.now();do{if(!faz){if(!fila.length)return;const p=fila.shift(),s=typeof p=='string'?saco():saco(p.x,p.z);faz={p,s,g:typeof p=='string'?(MALHA[p](s),null):p.f(s,q)}}
    if(!faz.g||faz.g.next().done){const m=faz.s.fim();if(m.I.length){const g=sobe(gl,m);if(typeof faz.p=='string')mm[faz.p]=g;else g3.push({p:faz.p,g})}faz=null}}while(performance.now()-t0<ms)}
  const vista=(U,eye)=>{const C=U.C,fx=C[6],fz=C[8],fl=Math.hypot(fx,fz)||1,ab=Math.atan(U.ft*U.asp)*1.12+Math.abs(C[7])*.7;return(cx,cz,r)=>{const dx=cx-eye[0],dz=cz-eye[2],D=Math.hypot(dx,dz);return D<r*1.3||Math.acos(lim((dx*fx+dz*fz)/D/fl,-1,1))<ab+Math.asin(Math.min(1,r/D))}},mare=()=>typeof tide=='object'?tide.h||0:0;
@@ -318,7 +318,7 @@ void main(){float m=c.a*255.;vec3 s=p*v_gi.zwz,q=vira(s)+o,l=normalize(n.xyz*2.-
   for(const{p,g}of g3)if(!(p.fino&&U.esp[0]>0&&FP.leve)&&ve(p.x-OFF.x,p.z-OFF.z,g.R))um(g,[p.x-OFF.x,p.boia?0:-h,p.z-OFF.z],[0,1,1,1]);
   for(const m of L.moveis){const g=mm[m.malha];if(!g)continue;const X=m.x-OFF.x,Z=m.z-OFF.z,e=m.e||1;if(m.perto&&Math.hypot(X,Z)>m.perto||!ve(X,Z,g.R*e))continue;um(g,[X,m.y,Z],[Math.sin(m.g),Math.cos(m.g),e,m.ey||(e>1?1+(e-1)*.06:1)],m.y)}
   gl.bindVertexArray(null);info.n=n;info.tri=Math.round(tri);return n}
- function desenha(x,U,eye,teto=9){const id=daqui();if(id!=cur||L&&ctx0!=x.gl)troca(x,id);if(!L)return;const leve=typeof FP=='object'&&FP.leve;if(fila.length||faz){trabalha(x.gl,G.st=='menu'?10:Math.max(1.5,Math.min(teto,pressa>0?leve?6:9:leve?1.5:3)),leve?.6:1);if(pressa>0)pressa--}info.id=id;info.fila=fila.length+(faz?1:0);x.gl.enable(x.gl.DEPTH_TEST);pinta(x,U,eye)}
+ function desenha(x,U,eye,teto=9){const id=daqui();if(id!=cur||L&&ctx0!=x.gl)troca(x,id);if(!L||!pr)return;const leve=typeof FP=='object'&&FP.leve;if(fila.length||faz){trabalha(x.gl,G.st=='menu'?10:Math.max(1.5,Math.min(teto,pressa>0?leve?6:9:leve?1.5:3)),leve?.6:1);if(pressa>0)pressa--}info.id=id;info.fila=fila.length+(faz?1:0);x.gl.enable(x.gl.DEPTH_TEST);pinta(x,U,eye)}
  // o mesmo lugar de cabeça para baixo, para o espelho da água. Não monta nada. Na TV, o mato miúdo (fino) fica de fora
  const espelho=(x,U,eye)=>daqui()==cur?pinta(x,U,eye):0;
 

@@ -11,7 +11,8 @@ const NEVOA=(()=>{
 precision highp float;in vec3 p;in vec2 q;in vec3 c;in vec3 i;${P}out vec2 uv;out vec3 cc,f;void main(){uv=q;cc=c;f=i;gl_Position=proj(p);}`;
  const FS=C=>C+`in vec2 uv;in vec3 cc,f;out vec4 o;void main(){float r=length(uv);if(r>1.)discard;float m=f.x*smoothstep(1.,.15,r+(ns(uv*2.6+f.z)-.5)*.7);if(m<by(gl_FragCoord.xy)*.92+.04)discard;vec3 k=mix(cc*(lit*.86+sunC*sunI*(.12+.1*uv.y)),cc,clamp(f.y,0.,1.));if(esl>.5){o=outc(k);return;}o=vec4(outc(k+flash*.2).rgb,1.);}`;
  const FF=C=>C+`in vec2 uv;in vec3 cc,f;out vec4 o;void main(){float x=abs(uv.x),n=ns(vec2(uv.x*1.7+f.z,uv.y*.9)),w=ns(vec2(uv.x*2.6+uv.y*.8+f.z*3.,uv.y*.4-t*1.5)),a=f.x*(f.y>.5?smoothstep(1.,.7,x+(w-.5)*.3)*(.72+.28*x*x)*(.84+.32*w):smoothstep(1.,.1,x+(n-.5)*.9)*(.7+.5*n));a=clamp(a,0.,1.);vec3 k=cc*(lit*.86+sunC*sunI*.1)*(.86+.28*w);if(esl>.5){if(a<.4)discard;o=outc(k);return;}o=vec4(outc(k+flash*.25).rgb*a,a);}`;
- function prepara(x){ctx0=x;const{gl,prog,PROJ}=x;pr=prog(VS(PROJ),FS(x.comum));pf=prog(VS(PROJ),FF(x.comum));vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);const liga=q=>{const v=gl.createVertexArray();gl.bindVertexArray(v);let o=0;for(const[n,s]of[['p',3],['q',2],['c',3],['i',3]]){const l=gl.getAttribLocation(q.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,44,o)}o+=s*4}return v};va=liga(pr);vf=liga(pf);gl.bindVertexArray(null)}
+ // a placa recusou o programa: o jogo segue sem a névoa
+ function prepara(x){ctx0=x;pr=pf=null;const{gl,prog,PROJ}=x;try{const a=prog(VS(PROJ),FS(x.comum));pf=prog(VS(PROJ),FF(x.comum));pr=a}catch(e){console.warn('NEVOA sem imagem:',e&&e.message);return}vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);const liga=q=>{const v=gl.createVertexArray();gl.bindVertexArray(v);let o=0;for(const[n,s]of[['p',3],['q',2],['c',3],['i',3]]){const l=gl.getAttribLocation(q.p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,44,o)}o+=s*4}return v};va=liga(pr);vf=liga(pf);gl.bindVertexArray(null)}
  const Q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
  // alguma coisa que valha a pena ver no espelho: fita, fumaça, sopro, coluna. O respingo rente à água fica de fora
  const alta=()=>F.some(f=>f.esp)||L.some(n=>n.y>1.1&&n.r>.45&&n.a>.25);
@@ -27,7 +28,7 @@ precision highp float;in vec3 p;in vec2 q;in vec3 c;in vec3 i;${P}out vec2 uv;ou
    for(const[u,v]of Q){const e=u*m.r,f=v*m.r*(m.ach||1);buf[k++]=X+C[0]*e+C[3]*f;buf[k++]=Y+C[1]*e+C[4]*f;buf[k++]=Z+C[2]*e+C[5]*f;buf[k++]=u;buf[k++]=v;for(let j=0;j<3;j++)buf[k++]=m.c[j]+(b[j]-m.c[j])*v0*(1-m.em);buf[k++]=a;buf[k++]=m.em;buf[k++]=m.s}}
   nb=k/11}
  // esp: a chamada do espelho, que vem antes. Devolve quantas vezes desenhou
- function desenha(x,U,esp){if(ctx0!=x)prepara(x);if(!L.length&&!F.length||esp&&!alta())return 0;const{gl,set}=x;gl.bindBuffer(gl.ARRAY_BUFFER,vb);if(!feito){monta(U);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,nb*11),gl.DYNAMIC_DRAW)}feito=esp?1:0;
+ function desenha(x,U,esp){if(ctx0!=x)prepara(x);if(!pr||!L.length&&!F.length||esp&&!alta())return 0;const{gl,set}=x;gl.bindBuffer(gl.ARRAY_BUFFER,vb);if(!feito){monta(U);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,nb*11),gl.DYNAMIC_DRAW)}feito=esp?1:0;
   if(nt){set(pf,U);gl.bindVertexArray(vf);if(!esp){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false)}gl.drawArrays(gl.TRIANGLES,0,esp?ne:nt);if(!esp){gl.disable(gl.BLEND);gl.depthMask(true)}}
   if(nb>nt){set(pr,U);gl.bindVertexArray(va);gl.drawArrays(gl.TRIANGLES,nt,nb-nt)}gl.bindVertexArray(null);return 1}
  return{sopra,fita,tira,quadro,desenha,alta,limpa(){L=[];F=[]},get lista(){return L},get fitas(){return F}}})();
