@@ -6,7 +6,7 @@
 //   B.solta()            apaga da placa. B.esquece() só larga, para quando a placa se perdeu
 //   B.foto(ficha)        canvas de 160 x 100 com a última foto do Grilo. ficha {m fundura, a ângulo, d distância, s semente, h hora}
 //   B.objeto(id,q)       canvas com o que está na mesa: 'tampa','lama','copinho','fio','fita','nada' em 96 x 72, e 'foto' em 160 x 100. q: o desenho do copinho, ou quanto os carretéis da fita já rodaram, em radianos. B.copo(i): o copinho com o desenho i, de 0 a 2
-//   B.retrato(id)        canvas de 64 x 48, fundo vazio, com cada um de FOSSA.BICHOS, mais 'grilo' e 'tatui', para o álbum. Não usa placa
+//   B.retrato(id,w,h)    canvas de 64 x 48 ou do tamanho pedido, fundo vazio, com cada um de FOSSA.BICHOS, mais 'grilo' e 'tatui', para o álbum. Não usa placa
 //   B.gancho(fer)        o Tatuí pendurado no navio, no convés do jogo, com o pinta de primeira.js
 //   B.forma              as malhas, sem placa: {d: 10 números por ponto (lugar, normal, cor, brilho próprio), ix}
 // Tamanhos: tabela da seção 3 do plano. Jeito de mexer sem fonte é ajuste do jogo, e está dito em cada um.

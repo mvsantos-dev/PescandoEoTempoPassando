@@ -62,7 +62,7 @@ const perto=(a,b,e)=>Math.abs(a-b)<=e;
 // 7, 9, 10, 11, 14, 19 saem das mesmas descidas
 const tudo=[],ruim=[],secos=[];const cedos=[];let respostas=0,cedo=0,invs=0,nBicho=0,foraB=[];
 // peixe de verdade, para saber qual foi o último
-const GIGA=['cachalote','sifonoforo','clarao','tubarao','fantasma','magna'],PEIXE=['xixarro','machado','tubarao','caracol'],vidaMa=[];let maisFundo=0,menosG=9;
+const GIGA=['cachalote','sifonoforo','clarao','tubarao','fantasma','magna'],PEIXE=['xixarro','machado','tubarao','vibora','caracol'],vidaMa=[];let maisFundo=0,menosG=9;
 // quem pergunta e quanto a resposta leva. A 19 chega com o barco já descendo: a ida do som é de onde se falou, a volta até onde se ouve. A fala que responde a cada aperto, e as que o barco ou o navio dizem por conta deles
 const RESP={11:'parou',14:'Está pingando',15:'Tudo bem',16:'avisa',17:'fase:estalo',18:'Não sei',19:'Continuar',20:'clac',21:'Cheguei',22:'fase:parede',23:'Fundo',24:'Tem um fio aqui',25:'roca',26:'grilo-solto',27:'motor-para',29:'clac',41:'Tudo bem'};
 const olha=S=>(d,n)=>{const q=S.q;

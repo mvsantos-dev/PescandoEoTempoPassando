@@ -48,7 +48,7 @@ const FOSSA=(()=>{
  // Nas cenas de PARA o relógio anda no passo normal, e o z ali é só onde ela começa; nas outras o relógio corre até chegar a z no tempo certo
  const PARA={encontro:1,sifonoforo:1,pergunta:1,pergunta2:1,meio:1,clarao:1,tubarao:1,fantasma:1,vibora:1,magna:1,dumbo:1,galinha:1,peixe:1};
  // Quem mora no escuro (plano, 3.3). Cada vaga é um trecho de ESCURO, e estes são os bichos que podem estar nela, cada um na sua fundura. '' é a vaga vazia, que só a segunda descida pode ter
- const VAGA={clarao:{clarao:806,'':0},tubarao:{tubarao:1301,fantasma:1640,vibora:1420},magna:{magna:4790},dumbo:{dumbo:6420,galinha:5610}},GRANDE={clarao:1,tubarao:1},VOLTA={vibora:1};// VOLTA: só para quem já desceu uma vez, e na descida inteira: a curta tem poucas vagas, e elas são dos grandes
+ const VAGA={clarao:{clarao:806,'':0},tubarao:{tubarao:1301,fantasma:1640,vibora:1420},magna:{magna:4790},dumbo:{dumbo:6420,galinha:5610}},GRANDE={clarao:1,tubarao:1},VOLTA={vibora:1};// VOLTA: só para quem já desceu uma vez, na descida inteira e sem a água-viva de coroa no encontro. Nos outros casos sobram poucas vagas, e elas são dos grandes
  // Enquanto o bicho está no vidro o relógio anda mais devagar que a tela, e a água, a neve e o barco vão junto: é o segundo que estica quando alguma coisa aparece. Sem isso, a 2 m/s, um bicho de um palmo dura um segundo. Ajuste do jogo
  const LENTO={tubarao:.5,fantasma:.8,vibora:.4,magna:.7,dumbo:.36,galinha:.36,pergunta:.5,encontro:.5},estica=(d,o,a=.4)=>{const k=LENTO[o.cena];d.quer=1-(1-k)*sua(cl((d.tr-a)/1.2,0,1))*sua(cl((o.seg-d.tr)/1.2,0,1))};
  const tre=s=>s.split(' ').map(x=>{const[cena,z,seg]=x.split(':');return{z:+z,seg:+seg,cena}});
@@ -85,7 +85,7 @@ const FOSSA=(()=>{
   fantasma:{n:'Água-viva fantasma',c:'Stygiomedusa gigantea',min:0,max:6700,cm:1000,link:'https://www.mbari.org/?p=83344',conta:'Um metro de sino e quatro braços de dez metros, como panos. Às vezes um peixe mora entre eles.'},
   atolla:{n:'Água-viva de coroa',c:'Atolla',min:500,max:5000,cm:15,link:'https://www.mbari.org/?p=83348',conta:'Quando alguém a toca, acende uma roda azul. É um pedido de socorro.'},
   faisca:{n:'Faíscas vivas',c:'Muitos bichos pequenos',min:600,max:6100,cm:.5,link:'https://nora.nerc.ac.uk/id/eprint/141468/',conta:'Cada ponto é um bicho que se assustou com você.'},
-  magna:{n:'Lula-de-cotovelo',c:'Magnapinna',min:946,max:6212,cm:600,link:'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0241066',conta:'O corpo cabe no colo. Os braços dobram e descem seis metros. Quase ninguém a viu.'},
+  magna:{n:'Lula-de-cotovelo',c:'Magnapinna',min:2110,max:6212,cm:600,link:'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0241066',conta:'O corpo cabe no colo. Os braços dobram e descem seis metros. Quase ninguém a viu.'},
   galinha:{n:'Pepino que nada',c:'Enypniastes eximia',min:1225,max:6900,cm:22,link:'https://link.springer.com/article/10.1007/s12526-022-01314-z',conta:'Come lama no chão e depois vai embora nadando. Dá para ver a tripa.'},
   dumbo:{n:'Polvo-dumbo',c:'Grimpoteuthis',min:5760,max:6957,cm:50,link:'https://doi.org/10.1007/s00227-020-03701-1',conta:'O polvo que vive mais fundo. Nada batendo as abas da cabeça.'},
   // filmado sempre junto do chão. Aqui ele está na água aberta, dois quilômetros acima: ajuste do jogo (plano, 3.3)
@@ -139,7 +139,7 @@ const FOSSA=(()=>{
   {const[a,b,c,e]=MED[modo].freia;d.L.freia=[{cena:'corre',z:a,seg:b},{cena:'chega',z:c,seg:e}]}
   const E=d.L.escuro;
   // quem está em cada vaga. Na primeira descida nenhuma fica vazia; nas outras, primeiro os que a pessoa ainda não viu
-  for(const v in VAGA){const i=E.findIndex(o=>o.cena==v),r=sorte(d);if(i<0)continue;let l=Object.keys(VAGA[v]).filter(x=>!op.bl||!GRANDE[x]);if(!d.segunda||modo=='curto')l=l.filter(x=>!VOLTA[x]);if(!d.segunda)l=l.filter((x,_,a)=>x||a.length<2);else{const n=l.filter(x=>x&&!(op.b&&op.b[x]));if(op.b&&n.length)l=n}
+  for(const v in VAGA){const i=E.findIndex(o=>o.cena==v),r=sorte(d);if(i<0)continue;let l=Object.keys(VAGA[v]).filter(x=>!op.bl||!GRANDE[x]);if(!d.segunda||modo=='curto'||d.encontro=='atolla')l=l.filter(x=>!VOLTA[x]);if(!d.segunda)l=l.filter((x,_,a)=>x||a.length<2);else{const n=l.filter(x=>x&&!(op.b&&op.b[x]));if(op.b&&n.length)l=n}
    const c=op.fase in VAGA[v]&&op.fase?op.fase:l[r*l.length|0]||'';if(c){E[i].cena=c;E[i].z=E[i-1].z=VAGA[v][c];d.vida.push(c)}else{E[i+1].seg+=3;E.splice(i-1,2)}}
   {const i=E.findIndex(o=>o.cena=='sifonoforo');if(i>0&&d.encontro=='sifonoforo'){E[i+1].seg+=3;E.splice(i-1,2)}
    // a água-viva de coroa só foi vista ali perto de 1.000 m: o encontro desce para lá
@@ -181,7 +181,7 @@ const FOSSA=(()=>{
   // dois clarões ao longe, um mais perto que o outro, e no terceiro ela passa. Só vale como vista aí
   clarao(d,dt,o){if(passaT(d,5.6))viu(d,'clarao');return d.tr>=o.seg},
   tubarao:passante(2.6),fantasma:passante(2.4),magna:passante(3),dumbo:passante(2.4),galinha:passante(2.4),vibora:passante(2.6),
-  // Aos 8.172 m os motores ligam sozinhos e quase param o barco: é a fundura escrita no bilhete. O peixe chega devagar ao vidro, e então os motores desligam. Ele fica, e o barco não. A força é ajuste do jogo; o peixe nunca passa dos 17 cm/s que mediram num parente dele
+  // Aos 8.173 m os motores ligam sozinhos e quase param o barco: é a fundura escrita no bilhete. O peixe chega devagar ao vidro, e então os motores desligam. Ele fica, e o barco não. A força é ajuste do jogo; o peixe nunca passa dos 17 cm/s que mediram num parente dele
   peixe(d,dt,o){const s=o.seg-15;if(d.tr<11+s){d.alvo=.15;d.fm=4700}else if(d.tra<11+s){d.alvo=null;d.fm=0}if(passaT(d,6))viu(d,'caracol');if(passaT(d,13+s))ev(d,'casco');return d.tr>=o.seg},
   camada(d,dt){if(passaT(d,3))viu(d,'machado');if(d.encontro=='cachalote')clique(d,dt)},
   gotas(d,dt,o){for(const t of[1.2,2.9,4.6])if(passaT(d,t)){ev(d,'gota');d.pingo=Math.min(1,d.pingo+.35)}

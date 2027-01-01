@@ -29,8 +29,8 @@ Havia dois: "O Grilo não subiu" (um aparelho, uma voz, a distância que se ouve
 | Por que a sonda cala na beirada | Lama nela | Causa simples, separada do estalo. Uma causa por susto |
 | Rampa no lugar da beirada | Saiu | Era 1 km de chão novo na TV fraca. Largar o botão já segura o barco: dá para descer aos poucos |
 | Patamar | **10.610 m**, e não 10.390 | O mapa público dá 10.615 m a 1,5 km ao sul do ponto mais fundo. A 10.390 o barranco ficaria longe demais [conta, seção 4.7] |
-| Peixe-caracol | Foto colada no painel | É bicho de chão, até 8.178 m [lido][jamstec]. Nossa descida passa ali com 2,4 km de água embaixo. Ao vivo seria mentira |
-| Lula de cotovelo | Fica para a segunda missão | Vista perto do chão da planície [lido][magna] |
+| Peixe-caracol | Foto no painel e, desde a rodada da vida, ao vivo por uns 8 s | Vai até 8.178 m [lido][jamstec], e a foto sozinha não fazia ninguém sentir que ali acaba o peixe. Ele só foi filmado junto do chão; na nossa passagem há 2 km de água embaixo. É ajuste do jogo, dito em 3.3 |
+| Lula de cotovelo | Entrou na rodada da vida, aos 4.790 m | Vista a uns 5.400 m nas Marianas [lido][magna], perto do chão. Na água aberta é ajuste do jogo, dito em 3.3 |
 
 ---
 
@@ -63,7 +63,7 @@ Havia dois: "O Grilo não subiu" (um aparelho, uma voz, a distância que se ouve
 
 ## 2.1 A tabela dos tempos
 
-Duas listas. O modo calmo usa a lista inteira com menos peso (seção 8). Os tempos são de quem não espera, medidos com a descida rodando no node [conta]. A calma dá 13:19, igual à inteira. Eram 16:02 e 11:26 antes da rodada de conserto: o que saiu foi espera sem nada na janela.
+Duas listas. O modo calmo usa a lista inteira com menos peso (seção 8). Os tempos são de quem não espera, medidos com a descida rodando no node [conta]. A calma dá 13:52, igual à inteira. Com qualquer encontro, a inteira não passa de 13:55 e a curta de 11:07; o teto é 14:20 e 11:30, e quem confere é o teste. Eram 13:19 e 10:43 antes da rodada da vida: o que entrou foi bicho no `escuro`.
 
 | # | Fase (`id`) | Inteira: começa, dura | Curta: começa, dura | Fundura | Medo de 0 a 10 [estimado] |
 |---|---|---|---|---|---|
@@ -74,21 +74,21 @@ Duas listas. O modo calmo usa a lista inteira com menos peso (seção 8). Os tem
 | 5 | A água segura (`agua`) | 2:33, 23 s | 1:57, 16 s | até 123 m | 2 |
 | 6 | **O cabo acaba** (`queda2`) | 2:56, 47 s | 2:13, 45 s | até 215 m | 6 |
 | 7 | Penumbra (`penumbra`) | 3:43, 54 s | 2:58, 42 s | até 600 m | 6 |
-| 8 | O escuro (`escuro`) | 4:38, 117 s | 3:40, 89 s | até 9.399 m | 2 a 6 |
-| 9 | **O estalo** (`estalo`) | 6:34, 37 s | 5:09, 36 s | 9.400 m | 9 |
-| 10 | Freia. Chão cedo demais (`freia`) | 7:11, 25 s | 5:45, 19 s | até 10.610 m | 6 |
-| 11 | O patamar e a beirada (`beirada`) | 7:36, 46 s | 6:04, 35 s | 10.610 m | 2, depois 8 |
-| 12 | **A parede** (`parede`) | 8:22, 32 s | 6:39, 26 s | até 10.640 m e além | 9 |
-| 13 | **Cadê o fundo** (`cade`) | 8:54, 41 s | 7:05, 36 s | 10.890 a 10.927 m | 10 |
-| 14 | O Grilo (`grilo`) | 9:35, 58 s | 7:41, 48 s | 10.927 m | 5 a 7 |
-| 15 | Sem pressa (`fica`) | 10:33, 45 s ou quanto quiser | 8:29, 41 s | 10.927 m | a pessoa escolhe |
-| 16 | **O chão cai** (`peso`) | 11:18, 12 s | 9:10, 12 s | sai do fundo | 6 |
-| 17 | A subida (`subida`) | 11:30, 68 s | 9:22, 51 s | até a tona | 3, depois 0 |
-| 18 | O que foi cada coisa (`conves`) | 12:39, 41 s | 10:13, 30 s | navio | 0 |
-| | **Total** | **13:19** | **10:43** | | |
+| 8 | O escuro (`escuro`) | 4:38, 149 s | 3:41, 107 s | até 9.399 m | 2 a 6 |
+| 9 | **O estalo** (`estalo`) | 7:07, 37 s | 5:27, 36 s | 9.400 m | 9 |
+| 10 | Freia. Chão cedo demais (`freia`) | 7:44, 25 s | 6:03, 19 s | até 10.610 m | 6 |
+| 11 | O patamar e a beirada (`beirada`) | 8:09, 46 s | 6:22, 35 s | 10.610 m | 2, depois 8 |
+| 12 | **A parede** (`parede`) | 8:55, 32 s | 6:57, 26 s | até 10.640 m e além | 9 |
+| 13 | **Cadê o fundo** (`cade`) | 9:27, 41 s | 7:24, 36 s | 10.890 a 10.927 m | 10 |
+| 14 | O Grilo (`grilo`) | 10:08, 58 s | 8:00, 48 s | 10.927 m | 5 a 7 |
+| 15 | Sem pressa (`fica`) | 11:06, 45 s ou quanto quiser | 8:47, 41 s | 10.927 m | a pessoa escolhe |
+| 16 | **O chão cai** (`peso`) | 11:51, 12 s | 9:28, 12 s | sai do fundo | 6 |
+| 17 | A subida (`subida`) | 12:03, 68 s | 9:40, 51 s | até a tona | 3, depois 0 |
+| 18 | O que foi cada coisa (`conves`) | 13:12, 41 s | 10:32, 30 s | navio | 0 |
+| | **Total** | **13:52** | **11:02** | | |
 
 - Estes tempos são os de quem não espera. Parado na boia, na beirada ou no fundo, o tempo é da pessoa.
-- **Da curta nunca saem:** a queda ao lado do cabo, o meio do caminho, o estalo inteiro, a beirada e o "cadê o fundo". Saem: o sifonóforo e parte do passeio.
+- **Da curta nunca saem:** a queda ao lado do cabo, o meio do caminho, o estalo inteiro, a beirada e o "cadê o fundo". Saem: o sifonóforo, a lula de clarões, a vaga dos 6.420 m e parte do passeio. O último peixe nunca sai.
 - O maior trecho sem novidade tem 43 s (`queda1`), e o maior vazio do "cadê o fundo", 28 s [conta; testar com gente].
 
 ## 2.2 A regra do relógio
@@ -143,6 +143,7 @@ Em cada uma: **Vê**, **Ouve**, **Mão** (só no celular), **Faz**, **Muda**. As
 - A mergulhadora ainda leva de 1 a 4 s para achar a trava (sorteio pela semente). Acena. Puxa. **O vão**, 1 s.
 - **A vista vai para os pés sozinha** no instante em que solta, e volta aos 4 s (seção 8). É aí que se vê que não há nada embaixo.
 - **Vê.** O casco dispara para cima. Dez segundos depois de soltar: 15 m de fundura. Vinte: 32 m. Trinta: 49 m [conta]. A mergulhadora vira boneco, vira cisco. As faixas do cabo sobem, uma a cada 3 s [conta: 5 ÷ 1,7]. Pela vigia dos pés: azul, mais azul, nenhum fim. "Cai como pedra", e os mergulhadores viram bonecos [lido][natgeo].
+- **Xixarros.** Dos 15 aos 66 m um cardume cruza o vidro duas vezes, prateado na virada: vivia em volta do navio [lido, tese do Havaí][opelu]. É a última companhia, e some com a luz.
 - **Ouve.** Água passando, que desliza para o grave. As ondas ficam lá em cima.
 - **Mão.** O balanço, que estava ali desde o começo, **morre**: metade a 11 m, 4% a 50 m [conta: onda de 8 s tem 100 m de comprimento; sobra e^(−2π × metros ÷ 100)]. Ninguém avisa. Depois, nada.
 - **Faz.** Olha para cima ou para os pés (VIGIA). CHAMAR já funciona: toc, na hora.
@@ -161,29 +162,37 @@ Em cada uma: **Vê**, **Ouve**, **Mão** (só no celular), **Faz**, **Muda**. As
 - **Fonte.** O navio pendura a escuta a 200 ou 300 m, longe do próprio barulho [lido][sensors]; em 2012, a uns 100 m [lido][sistemas].
 
 ### 7. Penumbra · `penumbra` · decisão 1: farol ou escuro
-- **Vê.** Sem cabo e sem navio, só os pontinhos dizem que se cai. Azul, azul-escuro, cinza. De **480 a 520 m**, por 11 s (7 na curta), a água se enche de pontinhos que fogem do vidro: nas Marianas contaram 14,7 bichos por minuto a 500 m, contra 1 a 4 nas faixas vizinhas [lido][moyer-tab].
-- **520 m, um por um, cerca de 20 s: o cachalote.** Primeiro o som: estalos secos, compassados, que o casco repete. Depois, embaixo, uma coisa larga que sobe e desce devagar: é a **cauda**. Ele mergulha de cabeça para baixo, na mesma direção que você, e você vem de cima, mais depressa. Por isso o bicho passa ao contrário: cauda, corpo, corpo, corpo, e a **cabeça por último**, quando já parecia ter acabado. Ele não olha. 12 m de corpo levam 17 s [conta: 12 ÷ (2,17 − 1,45)]. Cachalote desce a 1,45 m/s em média [lido, resumo][miller]. Tudo continua subindo no vidro: nenhum sentido se inverte.
+- **Vê.** Sem cabo e sem navio, só os pontinhos dizem que se cai. Azul, azul-escuro, cinza. De **480 a 520 m**, por 11 s (7 na curta), a água se enche de pontinhos que fogem do vidro: nas Marianas contaram 14,7 bichos por minuto a 500 m, contra 1 a 4 nas faixas vizinhas [lido][moyer-tab]. No meio deles, uns poucos **peixes-machado** de 5 cm, que só se veem quando viram de lado.
+- **520 m, um por um, cerca de 20 s: o cachalote.** Primeiro o som: estalos secos, compassados, que o casco repete. Depois, embaixo, uma coisa larga que sobe e desce devagar: é a **cauda**. Ele mergulha de cabeça para baixo, na mesma direção que você, e você vem de cima, mais depressa. Por isso o bicho passa ao contrário: cauda, corpo, corpo, corpo, e a **cabeça por último**, quando já parecia ter acabado. Ele não olha. 12 m de corpo levam 17 s [conta: 12 ÷ (2,17 − 1,45)]. Cachalote desce a 1,45 m/s em média [lido, resumo][miller]. A luz que resta vem de cima: as costas ficam claras, a barriga some, e dá para ler a pele enrugada, a cauda e a linha da boca. Tudo continua subindo no vidro: nenhum sentido se inverte.
 - **Até 600 m:** um resto de cinza. Em 1934 quem olhava viu a última luz a 579 m [lido][beebe]. Em 1960, escuro total a 457 m [lido][piccard].
 - **Faz.** FAROL, à vontade. **Ninguém diz o que custa.**
 - **Muda.** Farol apagado (é como começa, e assim fica até o sifonóforo): o cachalote passa a 15 m, e há cinza até o fim. Aceso: o farol abre dois riscos cheios de neve, o cinza some na hora, e ele é um vulto a 40 m. Bicho do meio da água foge de lâmpada a dezenas de metros (de 23 a 94 m nos que foram medidos) [lido][geoffroy]. Com `S.bl`, ele só se ouve.
 - **Mão.** `w` a cada estalo, no compasso.
 
 ### 8. O escuro · `escuro`
-Uma hora e meia em menos de dois minutos. O vazio precisa parecer vazio: cada trecho traz **uma** coisa. Abaixo dos 3.445 m, fora as faíscas, nenhum bicho até o chão. Aos 1.172 m o farol acende sozinho, se a pessoa não o acendeu, e o que ele acha é o sifonóforo.
+Uma hora e meia em dois minutos e meio. O vazio ainda precisa parecer vazio: cada trecho traz **uma** coisa, e entre uma e outra o relógio corre sem nada. Quem está em cada vaga sai da semente (3.3). Aos 1.172 m o farol acende sozinho, se a pessoa não o acendeu, e o que ele acha é o sifonóforo.
 
 | Dura | Fundura | O que há | Na curta |
 |---|---|---|---|
-| 10 s | 600 a 1.172 m | o ponteiro corre e a neve vira risco | 8 s, até 1.190 m |
-| 12 s | **1.172 m** | **sifonóforo**: um fio de contas em pé na água. Não acaba. Acaba | sai |
-| 11 s | até 3.445 m | gotas descem **por dentro** do vidro. Botão: `Está pingando`, resposta 14, depois `Limpar o vidro`. O risco da mão fica | 9 s |
-| 9 s | **3.445 m** | fala 13. Você: `Tudo bem`. 4,6 s. "Recebido." Enquanto se espera, uma **água-viva de coroa** sobe rente ao vidro, com a luz dela, por menos de 2 s. Só na primeira descida, e só se ela não foi o encontro da vez | 9 s |
-| 8 s | até 5.372 m | nada. A água bate no mais frio de todo o caminho, perto de 1,5 °C, e dali em diante **esquenta** [lido][temp] | 6 s |
+| 4 s | 600 a 806 m | o ponteiro corre e a neve vira risco | 6 s, direto até 1.301 m |
+| 8 s | **806 m** | sem farol. Um **clarão** azul longe. Outro, mais perto. No terceiro, uma **lula** do tamanho de uma pessoa passa por cima do próprio clarão | sai |
+| 4 s | até 1.172 m | nada | |
+| 10 s | **1.172 m** | **sifonóforo**: um fio de contas em pé na água. Não acaba. Acaba | sai |
+| 3 s | até 1.301 m | nada | |
+| 8 s | **1.301 m** | **tubarão-dorminhoco**, ou **água-viva fantasma** aos 1.640 m, ou, só da segunda vez em diante, **peixe-víbora** aos 1.420 m | 8 s, sem a víbora |
+| 9 s | até 3.445 m | gotas descem **por dentro** do vidro. Botão: `Está pingando`, resposta 14, depois `Limpar o vidro`. O risco da mão fica | 7 s |
+| 9 s | **3.445 m** | fala 13. Você: `Tudo bem`. 4,6 s. "Recebido." Enquanto se espera, três **águas-vivas de coroa** sobem, a de perto por uns 8 s, e cada uma acende a sua roda uma vez. Só se ela não foi o encontro da vez | 9 s |
+| 4 s | até 4.790 m | nada | 3 s |
+| 10 s | **4.790 m** | **lula-de-cotovelo**, parada na borda da luz. O corpo passa; os fios continuam passando | 9 s |
+| 3 s | até 5.372 m | nada. A água bate no mais frio de todo o caminho, perto de 1,5 °C, e dali em diante **esquenta** [lido][temp] | 3 s |
 | 22 s | **5.372 m** | **o meio do caminho** (abaixo) | 22 s |
-| 11 s | até 8.174 m | nada | 7 s |
-| 8 s | **8.178 m** | o ponteiro volta ao passo normal. **Nada vem.** A única coisa que muda é o **bilhete**: a foto do último peixe acende sozinha no painel, por uns segundos, e apaga. Aos 5 s, um **estalinho fino**, de cima: o casco range. Serve para a pessoa nunca mais confiar no ponteiro como aviso, e para saber que dali para baixo não há nem peixe | 6 s |
-| 6 s | até 8.932 m | nada | 4 s |
+| 4 s | até 6.420 m | nada | 5 s, direto até 8.173 m |
+| 8 s | **6.420 m** | **polvo-dumbo**, ou o **pepino que nada** aos 5.610 m | sai |
+| 5 s | até 8.173 m | nada | |
+| 15 s | **8.173 m** | os motores seguram o barco sozinhos. Um **peixe-caracol** chega ao vidro, de lado, fica, vira a cara e vai. Os motores desligam, o número passa de 8.178, que é o do **bilhete** no painel, e ele fica para cima. Aos 13 s, um **estalinho fino**: o casco range. É o último peixe. Dali para baixo não há mais nenhum | 14 s |
+| 5 s | até 8.932 m | nada | 3 s |
 | 14 s | **8.932 m** | a pergunta. 11,6 s até a resposta 15. No meio da espera, **outro estalinho fino**. Mais nada | 14 s |
-| 4 s | até 9.399 m | nada | 2 s |
+| 3 s | até 9.399 m | nada | 2 s |
 
 São três esperas pela voz até ali, cada uma maior: 4,6 s, 7,1 s no meio do caminho, e 11,6 s.
 
@@ -387,7 +396,9 @@ Sem resposta: "Tatuí, responde." · "Tatuí, responde." · "Vou soltar o seu pe
 
 # 3. Os bichos
 
-Poucos, pequenos e no lugar certo. Nenhum ataca. O nome só aparece no álbum, depois. Lista própria (`FOSSA.BICHOS`), **fora** dos 300, dos 42 e dos 48: os testes travam esses três números.
+## 3.1 A lista
+
+Poucos, no lugar certo, e diferentes de faixa em faixa. Os da coluna d'água estão em 3.3. Nenhum ataca. O nome só aparece no álbum, depois. Lista própria (`FOSSA.BICHOS`), **fora** dos 300, dos 42 e dos 48: os testes travam esses três números.
 
 | `id` | Bicho | Onde na missão | O que a fonte diz | Tamanho na tela | Jeito de aparecer | Já existe no jogo? |
 |---|---|---|---|---|---|---|
@@ -395,18 +406,57 @@ Poucos, pequenos e no lugar certo. Nenhum ataca. O nome só aparece no álbum, d
 | `cachalote` | Cachalote | 520 a 560 m | fundura média dos mergulhos 644, 827 e 985 m, conforme o mar [lido, resumo][watwood]; visto na região das Marianas [lido][noaa-baleia], sem fundura medida ali | 12 m [estimado] | som, depois vulto de cabeça para baixo, a cauda primeiro | **sim**, `physeter-macrocephalus` em `BICHOS` |
 | `sifonoforo` | Sifonóforo comprido | 1.200 m | família vista a 350 e 1.200 m nas Marianas [lido][moyer-tab] | 18 m de fio, de 2 cm. Comprimento não medido ali [estimado] | fio em pé que não acaba | não |
 | `faisca` | Faíscas vivas | farol apagado, de 600 a 6.100 m; céu cheio de 3.300 a 600 m na volta | 26,7 por m³ entre 500 e 999 m, 1,6 de 2.000 a 2.499 e 0,5 de 2.500 a 4.046 m, no Atlântico [lido][priede]; na fossa, um brilho a uns 20.000 pés, 6.100 m, e nenhum abaixo [lido][piccard] | pontos | batem no vidro; menos de 0,5 s | não |
-| `caracol` | Peixe-caracol | **só na foto colada** | até 8.178 m nas Marianas; 6.198 a 8.076 m a espécie com nome [lido][jamstec]. Recorde do mundo 8.336 m, no Japão [lido][nhm] | foto de 4 × 3 cm | não se mexe | não |
+| `caracol` | Peixe-caracol | 8.173 a 8.178 m, e na foto colada | até 8.178 m nas Marianas; 6.198 a 8.076 m a espécie com nome [lido][jamstec]. Recorde do mundo 8.336 m, no Japão [lido][nhm] | 24 cm, a meio metro do vidro | chega, olha, vai (3.3) | não |
 | `pepino` | Pepino-do-mar translúcido | 10.610 e 10.927 m | muitos a 10.908 m, sem nenhum peixe [lido, resumo][gallo] | 12 cm [estimado] | parado na lama, tripa escura | não |
 | `penas` | Penas de pedra | parede, 10.612 a 10.640 m | 9.000 a 10.898 m, milímetros, até 4.300 por 10 × 10 cm, faces em pé, penduradas [lido][cas] | penugem clara | só existem na parede | não |
 | `xeno` | Xenofióforo | 10.927 m | 10.641 m na fossa, mais de 10 cm [lido][scripps]; 10.908 m [lido, resumo][gallo] | 11 cm | parece uma bola de lama | não |
-| `hirondellea` | Camarãozinho, *Hirondellea gigas* | 10.927 m, no vidro | 185 numa armadilha a 10.897 m, única espécie [lido][kobayashi] | 3 cm; 2 a 5 **[pesquisa]** | já está lá quando a luz volta | não |
+| `hirondellea` | Camarãozinho, *Hirondellea gigas* | 10.927 m, no vidro | 185 numa armadilha a 10.897 m, única espécie [lido][kobayashi] | 3 cm; 2 a 5 **[pesquisa]** | já está lá quando a luz volta: anda, para, procura, dobra o rabo e pula. Outro passa nadando por trás | não |
 | `bryde` | Baleia-de-bryde | só som, na fita | baleias gravadas no fundo da fossa [lido][dziak]; o canto gravado nas Marianas é dela [lido][allen] | | som | não |
 
-**Vazio é verdade.** De 2.000 a 4.000 m contaram de 0,1 a 0,5 bicho por minuto [lido][moyer-tab]; abaixo disso ninguém contou. Por isso, do sifonóforo dos 1.200 m até o chão do patamar, só há faíscas, e a partir dos 6.100 m nem elas.
+**Vazio é verdade.** De 2.000 a 4.000 m contaram de 0,1 a 0,5 bicho por minuto [lido][moyer-tab]; abaixo disso ninguém contou. A descida mostra um a cada meio minuto, mais ou menos, o que na hora do painel é um a cada dez minutos ou mais: o relógio corre entre eles. Depois do último peixe, nada vivo no vidro até o patamar.
 
-**Não entram:** a água-viva *Pectis* no meio do caminho. Ela vive encostada no chão e sobe até algumas centenas de metros [lido][pectis-modo]; na nossa passagem por 8.932 m o chão está 2 km abaixo. É o mesmo motivo do peixe-caracol. E no fundo também não: nas Marianas só foi vista até 9.066 m [lido][pectis]. Não entram também: peixe no fundo (nenhum filmado abaixo de 8.336 m [lido][nhm]); o "linguado" de 1960, que ninguém confirmou **[pesquisa]**; lula de cotovelo na coluna; enxame no fundo (só vem com isca); tapete de bactéria; lixo com marca.
+## 3.2 Quem não entra
 
-**Nas descidas seguintes** o encontro de 520 m é sorteado entre três, nunca o mesmo duas vezes seguidas: cachalote, sifonóforo (350 a 1.200 m) e uma **Atolla**, a água-viva que acende uma roda azul uma vez só, perto de 1.000 m [lido][moyer-tab]. Com 15 cm e o barco a 2,1 m/s ela cruzaria o vidro em 1 s. Na tela passa a 42% disso, para dar tempo de ver (ajuste do jogo). Com `S.bl` o cachalote só se ouve.
+**Não entram:** a água-viva *Pectis* no meio do caminho. Ela vive encostada no chão e sobe até algumas centenas de metros [lido][pectis-modo]; na nossa passagem por 8.932 m o chão está 2 km abaixo. E no fundo também não: nas Marianas só foi vista até 9.066 m [lido][pectis]. Não entram também: peixe no fundo (nenhum filmado abaixo de 8.336 m [lido][nhm]); o "linguado" de 1960, que ninguém confirmou **[pesquisa]**; enxame no fundo (só vem com isca); tapete de bactéria; lixo com marca.
+
+**Nas descidas seguintes** o encontro de 520 m é sorteado entre três, nunca o mesmo duas vezes seguidas: cachalote, sifonóforo (350 a 1.200 m) e uma **Atolla**, a água-viva que acende uma roda azul uma vez só, perto de 1.000 m [lido][moyer-tab]. Com 15 cm e o barco a 2,1 m/s ela cruzaria o vidro em 1 s: aqui o segundo estica (3.3). Com `S.bl` o cachalote só se ouve.
+
+## 3.3 Quem mora no escuro
+
+A vida muda de faixa em faixa, e a segunda descida não repete a primeira. Cada **vaga** é um trecho do `escuro` (`VAGA`, `fossa.js`), e a semente diz quem está nela.
+
+| Vaga | Quem pode estar | Na primeira descida |
+|---|---|---|
+| 806 m | lula de clarões, ou ninguém | sempre ela |
+| 1.301 m | tubarão-dorminhoco; água-viva fantasma, 1.640 m; peixe-víbora, 1.420 m | um dos dois primeiros |
+| 4.790 m | lula-de-cotovelo | sempre |
+| 6.420 m | polvo-dumbo; pepino que nada, 5.610 m | um dos dois |
+| 8.173 m | peixe-caracol | sempre, em toda descida |
+
+Da segunda em diante entra primeiro quem a pessoa ainda não viu (`s.b`). Com "Bichos grandes" afastados (`S.bl`) saem a lula de clarões e o tubarão. A víbora não entra na curta nem quando o encontro é a água-viva de coroa, para nunca faltar passagem grande.
+
+| `id` | Onde vive, e de onde vem a fundura | Tamanho e cor | Como se mexe | O que é ajuste do jogo |
+|---|---|---|---|---|
+| `xixarro`, *Decapterus macarellus* | 0 a 400 m, cardume ligeiro [lido][fb-xixarro]; no Havaí, em volta do que boia [lido][opelu]. Não achei fonte das Marianas | 30 cm; costas azul-esverdeadas, prata embaixo | cruza o vidro duas vezes | quantos são, e o caminho |
+| `machado`, Sternoptychidae | 482 m nas Marianas [lido][moyer-tab] | 5 cm, prateado e chato | vira e some | o susto com o barco |
+| `clarao`, *Taningia danae* | 240 a 940 m, no Japão [lido][taningia] | 1,7 m; vermelha, abas enormes, sem os dois braços compridos | abas perto de 1 por segundo, até 2,5 m/s; clarões de 1,2 a 1,6 s na ponta de dois braços; rondou a lâmpada dos pesquisadores [lido][taningia] | a distância de cada clarão |
+| `tubarao`, *Somniosus pacificus* | até 2.205 m; visto a 609 m no Japão [lido][dorminhoco] | 4,3 m; pardo, olho pequeno com um copépode pendurado | 0,21 a 0,25 m/s [lido][dorminhoco]; rabo perto de 0,15 vez por segundo, como o do parente da Groenlândia | estar nas Marianas: ninguém o viu ali |
+| `vibora`, *Chauliodus sloani* | 400 a 2.800 m [lido][vibora]; no Havaí a 701 m [lido][vibora-noaa] | 32 cm; metal escuro, dentes que passam dos olhos, raio das costas em arco, luzinhas na barriga | espera parada e dá o bote [lido][vibora] | o bote que se vê é fuga do barco |
+| `fantasma`, *Stygiomedusa gigantea* | da tona a 6.700 m, no mundo todo; menos no Ártico; 9 vistas em milhares de mergulhos de um grupo só [lido][fantasma] | sino de mais de 1 m, quatro braços de mais de 10, cor de vinho; um peixe mora entre eles [lido][fantasma] | pulsa devagar; os braços vão atrás | quanto os braços se abrem |
+| `atolla` | 500 a 5.000 m [lido][atolla]; a 1.000 m nas Marianas [lido][moyer-tab]; em Monterey, 300 a 3.000 [lido][walker] | 15 cm, vermelho-escura, um tentáculo mais comprido | pulsa depressa e foge [lido][walker]; acende uma roda | acender só pela passagem do barco |
+| `magna`, *Magnapinna* | 2.110 a 3.060 m na Austrália [lido][magna-plos]; 6.212 m nas Filipinas [lido, resumo][magna-filip]; uns 5.400 m nas Marianas, em 2026 [lido][magna] | corpo de 30 cm, fios brancos de até 6 m em cotovelo [lido][magna-noaa]; pardo, laranja e rosado [lido][magna-plos] | parada, as abas devagar; não reagiu à câmera [lido][magna-plos] | estar 5 km acima do chão: todas foram vistas perto dele |
+| `dumbo`, *Grimpoteuthis* | 5.760 e 6.957 m, em Java [lido, resumo][dumbo]; outro a mais de 5.800 m nas Marianas, que nadou até o robô [lido][dumbo-mar] | 50 cm, pálido | só as abas batem [lido, resumo][dumbo-nado] | estar longe do chão |
+| `galinha`, *Enypniastes eximia* | do chão a 1.000 m acima dele [lido][galinha-w]; o mais fundo, 6.900 m, em Java [lido, resumo][galinha]; mais de 5.000 m nas Marianas em 2026 | 22 cm; marrom-avermelhado, com a tripa à vista | rema com o véu da frente, devagar [lido][galinha-w] | estar mais de 1.000 m acima do chão |
+| `caracol`, *Pseudoliparis swirei* | 6.198 a 8.178 m [lido][jamstec] | 24 cm; pálido, mole, meio transparente [lido][gerringer] | rabo de 0,5 a 1 vez por segundo, até 17 cm/s [lido][jamieson] | estar 2 km acima do chão, e vir olhar o vidro |
+
+**Coisas maiores do que a luz alcança.** Duas ou mais por descida, e o teste confere: cachalote, sifonóforo, lula de clarões, tubarão, água-viva fantasma e os fios da lula-de-cotovelo. Nunca se vê nenhum inteiro, e todos têm nome no álbum.
+
+**Como mostrar**
+- No limite da luz e quase nunca de frente. Um por vez, cada um com a sua entrada e a sua saída.
+- **O segundo estica** (`LENTO`): com bicho no vidro, o barco, a neve e o relógio andam juntos a 36% a 80% da velocidade, e voltam aos poucos. A 2 m/s, um bicho de um palmo cruzaria a janela em 1 s. Ajuste do jogo.
+- **O último peixe não estica o tempo.** Ali os motores seguram o barco de verdade (`d.alvo`, `d.fm`), de 2 para 0,15 m/s, e por isso se ouve e se sente a parada.
+- Luz viva só azul, curta, e de quem de fato a tem: lula de clarões, água-viva de coroa, faíscas e os pontinhos da víbora.
+- Nada vivo nos 15 s depois do estalo nem no "cadê o fundo". O teste confere.
 
 ---
 
@@ -622,10 +672,10 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 
 | Pior caso, com foto a cada 4 s | Triângulos | Chamadas | Memória de malha |
 |---|---|---|---|
-| Leve (411 × 231) | 6.728 (convés) | 17 (`fica`) | 751 KB |
-| Completa (534 × 300) | 8.796 (beirada) | 17 (`fica`) | 979 KB |
+| Leve (411 × 231) | 7.008 (`fica`) | 19 (`fica`, por uns 2,6 s; no resto, 18) | 751 KB do lugar e até 330 KB de bichos e coisas |
+| Completa (534 × 300) | 10.290 (parede) | 19 (`fica`, por uns 2,6 s; no resto, 18) | 979 KB do lugar e até 430 KB de bichos e coisas |
 
-**Teto:** 7.500 triângulos e 12 chamadas na TV; 10.500 no PC. Tudo com índice de 16 bits. Os triângulos e a memória cabem. **As chamadas passam de 12** na parede, no Grilo e no fundo, e chegam a 20 nos 3 s em que o camarãozinho, o fio, o rolo e a lama estão juntos na tela. O custo medido, mesmo assim, ficou longe do limite (seção 11.2).
+**Teto:** 7.500 triângulos e 12 chamadas na TV; 10.500 no PC. Tudo com índice de 16 bits. Os triângulos e a memória cabem. **As chamadas passam de 12** na parede, no Grilo e no fundo, e chegam a 19 por 2,6 s, quando o segundo camarãozinho passa. Eram 20 nas piscadas da lâmpada: o Grilo já longe não se desenha, e os buracos da lama viraram uma malha só. O custo medido, mesmo assim, ficou longe do limite (seção 11.2).
 
 **Como parecer fundo**
 - **Nunca preto chapado.** O mínimo da água é (0,004 · 0,016 · 0,030). Ficam sempre o aro, os ponteiros do relógio e a neve mais perto. Preto inteiro só em `Apagar tudo`, porque a pessoa pediu, e por 20 s.
@@ -653,6 +703,7 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 | **Teto** | **1,2 MB** na placa, e 3 MB de JavaScript |
 
 - **Texturas só na unidade 7.** As outras são do mar, e trocar o que está preso nelas estraga a volta.
+- **Bicho do escuro monta quando chega a vez dele** (`PECAS`, `apronta` em `fossa-bichos.js`), uma malha por quadro, de 1 a 3 ms cada neste computador, e sai da placa depois. São de 27 a 50 KB por vez na TV. `FOSSA.B.bytes()` soma os de `fossa-bichos.js`; `V.bytes()`, só os do lugar.
 - **Uma coisa por quadro.** `FOSSA.V.fatia(ms)` monta um programa ou uma malha por vez. O que é do fundo monta durante o `escuro`; o que é da tona é apagado a 300 m e montado de novo na subida.
 - **Cortes quando falta placa**, por `FP.nivel`: a poeira de longe no nível 3 e a lama no 4. Nunca a neve perto do vidro nem o cabo: são eles que fazem cair. O corte de penas e da grade do chão não foi feito: a cena mais cara ficou perto de metade do quadro do jogo.
 
@@ -1041,19 +1092,19 @@ premio(S,d){const R=ECON.ref(6),h=ECON.agora(),u=ECON.cheio(S,'c:fossa',h,ECON.M
 - **Maior fundura**, em metros.
 
 ## 10.4 O álbum
-Uma linha **Fundo do mar** no fim do álbum abre uma lista própria: os bichos vistos, com nome, faixa de fundura e uma frase; a foto; a fita; e duas notas:
+Uma linha **Fundo do mar** no fim do álbum abre uma lista própria: os bichos vistos (são 20), com retrato, régua da tona ao fundo, nome, faixa de fundura e uma frase; a foto; a fita; e duas notas:
 - *"Um aparelho ficou mesmo preso aqui, em 2019. Ele também subiu."*
 - *"O degrau é nosso. Degraus assim existem ali."*
 
-Bicho não visto aparece como "?" e a fundura. Nada disso entra na conta dos 300, 42 e 48.
+O retrato é a mesma malha da descida, desenhada à parte (`B.retrato`), uma por vez, para não travar. Bicho não visto aparece como "?" e a fundura. Nada disso entra na conta dos 300, 42 e 48.
 
 ## 10.5 A segunda vez
 **Conta como segunda** a descida de quem já passou dos 9.399 m. Antes disso tudo é a primeira, quantas vezes for.
-**Nunca volta:** o estalo (fala 34, ou 42 para quem já trouxe o Grilo), a pausa dos 8.178 m, a promessa errada do fundo.
+**Nunca volta:** o estalo (fala 34, ou 42 para quem já trouxe o Grilo), a promessa errada do fundo. O último peixe volta sempre.
 **Mais curto:** da segunda descida em diante o `navio` usa o tempo da lista curta, nos três jeitos. Ninguém ouve a mesma explicação duas vezes.
-**Sempre muda, pela semente:** demora da trava (1 a 4 s), encontro dos 520 m, lado do fio, direção do primeiro cri no fundo, altura do degrau (120 a 190 m), hora do dia.
+**Sempre muda, pela semente:** demora da trava (1 a 4 s), encontro dos 520 m, quem está em cada vaga do escuro (3.3), lado do fio, direção do primeiro cri no fundo, altura do degrau (120 a 190 m), hora do dia.
 **Uma falha nova por descida,** no lugar do estalo, uma de cada vez: a voz some de vez aos 8.000 m e a Nair vira um bipe por minuto (a voz perdida é de 2012 [lido][c8000]; o bipe é [jogo]); ou a terra treme, com o som `terra` e a poeira do teto (terremotos foram gravados no fundo da fossa [lido][dziak]; senti-los lá dentro é [jogo]). As luzes que piscam e a troca de bateria ficaram para depois: pediam controle e imagem só delas.
-**Fica para depois,** com o mesmo motor de fases: **"A isca do Grilo"**, a 7.000 m, de noite, esperando. Ali cabem ao vivo o peixe-caracol (chegou 3 h 37 depois do pouso a 7.498 m [lido][jamstec]) e, no chão mais raso da planície, a lula de cotovelo, filmada a uns 5.400 m nas Marianas em 2026 [lido][magna]. **Não faz parte destes cinco pacotes.**
+**Fica para depois,** com o mesmo motor de fases: **"A isca do Grilo"**, a 7.000 m, de noite, esperando. Ali cabe o peixe-caracol no lugar dele, junto do chão e em bando (chegou 3 h 37 depois do pouso a 7.498 m [lido][jamstec]). **Não faz parte destes cinco pacotes.**
 
 ---
 
@@ -1070,18 +1121,21 @@ Bicho não visto aparece como "?" e a fundura. Nada disso entra na conta dos 300
 | 5 | o primeiro cri empata com o toc | diferença até 0,1 s |
 | 6 | pressão e temperatura nos pontos da fonte | 2% e 0,15 °C |
 | 7 | 200 descidas por modo, com três jogadores de mentira (segura sempre; larga a toda hora; manda soltar da boia e não toca em mais nada) | todas acabam, a terceira com o navio soltando o peso depois do estalo; quem não toca em nada desde a boia é içado de volta; nenhuma dá `NaN`; nenhuma trava |
-| 8 | duração de quem não espera | inteira 13:20 ± 25 s; curta 10:44 ± 20 s |
+| 8 | duração de quem não espera | inteira 13:52 ± 28 s; curta 11:01 ± 29 s |
 | 9 | trecho sem novidade (evento, fala, fase ou número do painel que acende) | até 60 s; no `cade`, até 45 |
 | 10 | relógio do painel no fundo e na tona | 2 h 15 a 2 h 35; volta de 65 a 75 min |
 | 11 | nenhuma resposta chega antes da conta do som | zero casos |
 | 12 | SUBIR em cada fase, a cada 5 s da missão | sempre sobe e sempre acaba; paga sempre que já soltou da boia |
 | 13 | fio: empurrões de até 3 s; segurar 5 s e largar; segurar 10 s | solta sem roçar; escorrega em 4 s; motor para, e o Grilo ainda sai |
-| 14 | bicho fora da faixa da fonte; bicho de chão a mais de 100 m do chão | nenhum. No fundo do poço vale 30 m de folga: as fontes dão 10.897 e 10.908 m, e o nosso chão está em 10.927 |
+| 14 | bicho fora da faixa da fonte; bicho de chão a mais de 100 m do chão | nenhum. No fundo do poço vale 30 m de folga: as fontes dão 10.897 e 10.908 m, e o nosso chão está em 10.927. Os que aqui estão longe do chão sem prova são os de 3.3 |
 | 15 | prêmio contra `ECON.ref(6)`, e a curva | 13 × ref; 1,00 · 0,85 · 0,63 · 0,49 · 0,40 com 5 horas entre uma e outra, até 0,02 |
 | 16 | `conserta` com 300 saves estragados | sempre ficha boa, e duas vezes dá o mesmo |
 | 17 | a mesma semente e os mesmos comandos | descida idêntica, número por número |
 | 18 | textos: emoji, "cuidado", "calma" como ordem, nome de empresa ou de submersível | nenhum |
 | 19 | o sentido de `v` inverte duas vezes em menos de 20 s, fora da tona | nunca |
+| 20 | o último peixe em toda descida, nenhum peixe abaixo dele, nada vivo no `estalo` nem no `cade`, e passagens maiores que a luz | sempre; nenhum; nada; 2 ou mais por descida |
+| 21 | quem aparece na segunda descida; vaga vazia na primeira; `S.bl` | pelo menos um bicho novo; nenhuma; sem lula de clarões nem tubarão |
+| 22 | duração com qualquer encontro, primeira e segunda vez | inteira até 14:20, curta até 11:30 |
 
 Rode também `testes/saves.js`, `economia.js`, `progresso.js` (300, 42 e 48), `especies.js`, `grandes.js` e `som.js`. Nenhum número antigo pode mudar.
 
@@ -1227,11 +1281,31 @@ Cinco, cada arquivo com um dono só (conferido: nenhum aparece em dois pacotes).
 [luz]: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118
 [gallo]: https://doi.org/10.1016/j.dsr.2014.12.012
 [dziak15]: https://www.pmel.noaa.gov/pubs/PDF/dzia4367/dzia4367.pdf
+[fb-xixarro]: https://fishbase.se/summary/993
+[opelu]: https://www.soest.hawaii.edu/pfrp/pdf/mcnaughton_opelu_thesis_master.pdf
+[taningia]: https://pmc.ncbi.nlm.nih.gov/articles/PMC2124471/
+[dorminhoco]: https://www.cambridge.org/core/product/3B566B7ACB955C057C60BBA53C257F9C/core-reader
+[vibora]: https://animaldiversity.org/accounts/Chauliodus_sloani/
+[vibora-noaa]: https://oceanexplorer.noaa.gov/?p=19443
+[fantasma]: https://www.mbari.org/?p=83344
+[atolla]: https://www.mbari.org/?p=83348
+[walker]: https://www.mbari.org/wp-content/uploads/2015/10/Walker.pdf
+[magna-plos]: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0241066
+[magna-noaa]: https://oceanexplorer.noaa.gov/?p=5468
+[magna-filip]: https://link.springer.com/article/10.1007/s00227-021-03993-x
+[dumbo]: https://doi.org/10.1007/s00227-020-03701-1
+[dumbo-nado]: https://doi.org/10.1007/s002270050152
+[dumbo-mar]: https://nautiluslive.org/video/2026/07/17/abyssal-plain-animals-meet-rov-little-hercules
+[galinha]: https://link.springer.com/article/10.1007/s12526-022-01314-z
+[galinha-w]: https://en.wikipedia.org/wiki/Enypniastes
+[jamieson]: https://pmc.ncbi.nlm.nih.gov/articles/PMC2679086/
+[gerringer]: https://pmc.ncbi.nlm.nih.gov/articles/PMC7671157/
 
 **O mergulho.** [Piccard, 1960][piccard] · [Walsh, 1960][walsh] · [Cameron, 2012, na revista][natgeo] · [Diário de 2012][impossivel] · [CSMonitor, 2012][csm] · [Carta sobre o mergulho de 8.000 m][c8000] · [Sistemas do submersível de 2012][sistemas] · [Segurança dele][seguranca] · [Folha técnica de um submersível de dois lugares][triton] · [Diário da expedição de 2019][diario] · [Nota da expedição de 2019][five-pdf] · [New Yorker, 2020][ny] · [Entrevista de quem desceu em 2020][obrien]
 **O som.** [Telefone de água em 2012][roberts] · [Som do submersível chinês][sensors] · [Som no fundo da fossa, 2017][dziak]
 **O lugar.** [Fundura nova, 2026][fujii] · [Malha GEBCO 2020, por esta consulta][gebco] · [Encostas das fossas, 2018][stewart] · [Temperatura, 2018][temp] · [Cabos no fundo, 2021][cabos]
 **Os bichos.** [Penas de pedra, 2026][cas] · [Peixe-caracol a 8.178 m, 2017][jamstec] · [Recorde do peixe mais fundo, 2023][nhm] · [*Pectis*, onde foi vista, 2023][pectis] · [*Pectis*, como vive, 2020][pectis-modo] · [*Hirondellea*, 2012][kobayashi] · [Xenofióforo, 2011][scripps] · [Bichos do meio da água nas Marianas, 2025][moyer] · [Lula de cotovelo, 2026][magna] · [Baleias nas Marianas][noaa-baleia] · [Mergulho do cachalote, 2006, só resumo][watwood] · [Velocidade do cachalote, 2004, só resumo][miller]
+**Quem mora no escuro** (rodada da vida, 1/1/2027). Lidas por completo ou na parte que interessa: [lula de clarões, 2007][taningia] · [tubarão-dorminhoco em Suruga, 2021][dorminhoco] · [lula-de-cotovelo, 2020][magna-plos] e [na NOAA][magna-noaa] · [água-viva fantasma][fantasma] · [água-viva de coroa][atolla] e [o tentáculo comprido dela, 2011][walker] · [peixe-víbora][vibora] e [na NOAA][vibora-noaa] · [polvo-dumbo nas Marianas, 2026][dumbo-mar] · [nado do peixe-caracol, 2009][jamieson] e [corpo dele, 2019][gerringer] · [xixarro no Havaí][opelu] e [no FishBase][fb-xixarro] · [pepino que nada][galinha-w]. Só o resumo: [lula-de-cotovelo nas Filipinas, 2021][magna-filip] · [polvos mais fundos, 2020][dumbo] · [nado dos polvos de aba, 1997][dumbo-nado] · [pepino que nada mais fundo, 2022][galinha]. Nenhum corpo foi copiado de foto: são malhas feitas por conta, com o que as fontes dizem de tamanho, forma e cor.
 **O olho e a luz.** [Ilusão de descer, 2019][york] · [Lâmpada e câmera, 1988][jaffe] · [Água mais clara, 1981][smith]
 
 ## Reabertas na segunda leitura, em 1/1/2027
@@ -1417,9 +1491,26 @@ Um crítico olhou a missão inteira e um testador tentou quebrá-la. Ganhou o qu
 
 **O que continua fraco**
 - As chamadas passam de 12 em várias cenas: 17 no fundo, e até 20 por 3 s. O custo medido cabe; a TV de verdade é que dirá.
-- O cachalote é um vulto escuro em água escura. Lê-se a forma, não o bicho.
-- A água-viva dos 3.445 m passa em menos de 2 s, e quem pisca não a vê.
+- O cachalote era um vulto escuro em água escura, e a água-viva dos 3.445 m passava em menos de 2 s. Consertados na rodada da vida, logo abaixo.
 - Ninguém ouviu os sons: volume e ordem foram medidos, e não escutados.
 - Ninguém jogou com medo. O roteiro da 11.3 continua por fazer.
 
 O texto para quem programa está no `CLAUDE.md`, na parte "Fossa das Marianas".
+
+## O que a rodada da vida mudou
+Um crítico achou o meio da descida vazio. O dono pediu bicho de verdade, e medo que venha do mar.
+
+1. **Nove bichos novos** e um que saiu da foto (3.3). Poucos por vez: seis ou sete paradas numa descida inteira, com trecho vazio entre elas.
+2. **O último peixe.** Aos 8.173 m o barco quase para, e ele vem ao vidro. Depois dele, o número do bilhete passa, e não há mais peixe.
+3. **A segunda descida traz outros.** Primeiro quem falta no álbum. A víbora só aparece para quem já desceu uma vez.
+4. **O cachalote** ganhou a luz que vem de cima: costas claras, barriga no escuro.
+5. **A água-viva dos 3.445 m** são três, e a de perto fica uns 8 s.
+6. **O camarãozinho** anda em pedaços, procura, dobra o rabo e pula. Não achei fonte de como ele anda: o jeito é de outro anfípode do fundo, mais lento, e é ajuste do jogo.
+7. **O álbum** tem o retrato de cada um.
+8. **Trinta e três segundos a mais** na inteira e dezenove na curta. Sobram 25 e 23 s até o teto.
+
+**O que continua fraco**
+- No tubarão, quando ele passa diante do facho, a borda da luz corta o corpo por menos de 1 s.
+- São 19 chamadas por 2,6 s no fundo, na leve e na completa. Antes eram 20 no pior momento, mas a meta do plano é 12.
+- Lula-de-cotovelo, polvo-dumbo, pepino que nada e peixe-caracol foram vistos perto do chão. Aqui passam na água aberta.
+- Nada disto foi visto numa TV de verdade.
