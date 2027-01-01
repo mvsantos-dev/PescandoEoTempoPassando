@@ -35,7 +35,7 @@ canvas{image-rendering:pixelated;display:block}
 #place{font-weight:400;font-size:23px}#clock{font-size:18px;color:var(--mute)}
 #coins{font-weight:400;font-size:25px}
 /* na noite do cerco os botões e o placar recuam; voltam ao passar por cima, e continuam funcionando */
-#hud,#side,#dock,#sonar{transition:opacity 1.2s}.recua :is(#hud,#side,#dock){opacity:.03;transition:opacity 6s}.recua #sonar{opacity:.25;transition:opacity 6s}.recua :is(#side,#dock,#sonar):is(:hover,:focus-within){opacity:1;transition:opacity .2s}.recua #act{opacity:.8;font-size:15px;background:#0c0b0e;color:#a89f8c;border-color:#2b272d;box-shadow:none}.recua #act b{background:#2b272d;color:#a89f8c}
+#hud,#side,#dock,#sonar{transition:opacity 1.2s}.recua :is(#hud,#side,#dock){opacity:0;transition:opacity 6s}.recua #sonar{opacity:.25;transition:opacity 6s}.recua :is(#side,#dock,#sonar):is(:hover,:focus-within){opacity:1;transition:opacity .2s}.recua #act{opacity:.8;font-size:15px;background:#0c0b0e;color:#a89f8c;border-color:#2b272d;box-shadow:none}.recua #act b{background:#2b272d;color:#a89f8c}
 #xpb{width:104px;height:10px;background:#bcd8ca;margin-top:5px;box-shadow:0 0 0 2px var(--k)}#xpb i{display:block;height:100%;background:var(--sea);width:0}
 #lvl{font-size:18px;white-space:nowrap}
 #depth{position:fixed;right:14px;top:96px;color:#fff;font-size:26px;font-weight:400;text-shadow:2px 2px 0 var(--k);pointer-events:none;text-align:right;line-height:1.1}

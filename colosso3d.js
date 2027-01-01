@@ -290,10 +290,11 @@ const COLOSSO3D=(()=>{
  // olho: dobras de pele em volta e o globo no meio. Centro em 0, +x para fora, raio do olho 1. q: lugar no disco, 1 é a beira do que se vê
  function malhaOlho(ne){const o=saco(),R=sorteio(5),n=ruido(1,1,7,3,R),A=[[1.92,-.75,2.1],[1.6,-.06,1.7],[1.36,.24,1.42],[1.18,.16,1.2],[1,.24,1],[.6,.46,.6],[0,.55,0]];A.forEach(([r,h,u],j)=>{const B=A[Math.max(0,j-1)],C=A[Math.min(A.length-1,j+1)],dr=B[0]-C[0]||1,dh=C[1]-B[1];for(let i=0;i<=ne;i++){const a=i/ne*2*PI,b=(i%ne)/ne,s=Math.sin(a),c=Math.cos(a),k=j<4?1+.2*(n(b,j*.27)-.5):1,g=j&&j<4?.26*(n(b,.5+j*.2)-.4)+Math.max(0,s)*[0,.1,.36,.1][j]:0;pt(o,[h+g,c*r*k,s*r*k],[1,c*dh/dr*1.2,s*dh/dr*1.2],[.4,4,j<4?0:1,0],[s*u,c*u])}});rede(o,0,A.length-1,ne);return o}
  // uma volta da pele do braço são 8 fileiras de ventosas. DV: de uma fileira à outra
- const FIL=56,DV=1/FIL,uvB=(v,a)=>[.5+a/(2*PI),v*FIL/8];
+ const FIL=56,DV=1/FIL,uvB=(v,a,k=1)=>[.5+a/(2*PI),v*FIL/8*k];
  // braço reto: x e y na seção (em raios; +y é o lado das ventosas), z ao longo (em raios). A curva vem no vértice.
+ // pe: quantas vezes a pele se repete ao longo; a barba é curta e grossa, e com 1 a pele saía espremida em tijolinhos
  // an, la: anéis e lados. ve: [de, até, lados] ventosas em relevo; di: [de, até, de quantas em quantas] ventosas em disco; ga: [de, até, quantos] ganchos. Os anéis se juntam para o lado da ponta, onde o braço dobra
- function malhaBraco({an=16,la=6,ve,di,ga}){const o=saco(),R=sorteio(19),nr=ruido(1,1,5,an,R);for(let j=0;j<=an;j++){const x=j/an,v=x+.1*Math.sin(PI*x);for(let i=0;i<=la;i++){const a=(i/la-.5)*2*PI,s=Math.sin(a),c=Math.cos(a),k=1+.2*(nr((i%la)/la,x)-.5)*(c>.3?.3:1);pt(o,[s*k,(c>0?c*.82:c*1.04)*k,0],[s,c>0?c*1.2:c,0],[v,1,0,0],uvB(v,a))}}rede(o,0,an,la);
+ function malhaBraco({an=16,la=6,ve,di,ga,pe=1}){const o=saco(),R=sorteio(19),nr=ruido(1,1,5,an,R);for(let j=0;j<=an;j++){const x=j/an,v=x+.1*Math.sin(PI*x);for(let i=0;i<=la;i++){const a=(i/la-.5)*2*PI,s=Math.sin(a),c=Math.cos(a),k=1+.2*(nr((i%la)/la,x)-.5)*(c>.3?.3:1);pt(o,[s*k,(c>0?c*.82:c*1.04)*k,0],[s,c>0?c*1.2:c,0],[v,1,0,0],uvB(v,a,pe))}}rede(o,0,an,la);
   // ventosas de bicho velho: tamanhos diferentes, um pouco fora da linha, e algumas que se perderam
   const RV=sorteio(8),cada=(de,ate,p,f)=>{for(let k=Math.ceil(de*FIL);k<ate*FIL;k+=p)for(const l of[-1,1]){const g=RV(),h=RV(),e=RV();if(g>.15)f((k+(l>0?.75:.25)*p+(h-.5)*.36)*DV,l,.56+.5*e+(h>.86?.14:0),(g-.5)*.2)}};
   if(ve)cada(ve[0],ve[1],1,(v,l,K,J)=>{const n=ve[2],cx=l*.46+J,cy=.63,ox=l*.32,oy=.947,ex=oy,ey=-ox,y0=o.n;for(const[r,h,g,k]of[[.42*K,-.12,.9,1],[.36*K,.2,.5,.84]])for(let i=0;i<n;i++){const a=i/n*2*PI,c=Math.cos(a)*r,s=Math.sin(a)*r;pt(o,[cx+ex*c+ox*h,cy+ey*c+oy*h,s],[ex*c*g/r+ox*(1-g),ey*c*g/r+oy*(1-g),s*g/r],[v,2,k,v],[Math.cos(a)*k,Math.sin(a)*k])}const m=pt(o,[cx-ox*.06,cy-oy*.06,0],[ox,oy,0],[v,2,0,v],[0,0]);for(let i=0;i<n;i++){const a=y0+i,b=y0+(i+1)%n;o.I.push(a,b,a+n,b,b+n,a+n,a+n,b+n,m)}});
@@ -311,7 +312,7 @@ const COLOSSO3D=(()=>{
   return o}
  // níveis. P: perto, só na imagem completa. L: longe e espelho
  const FORMA={corpoP:()=>malhaCorpo(0),corpo:()=>malhaCorpo(1),corpoL:()=>malhaCorpo(2),olhoP:()=>malhaOlho(18),olho:()=>malhaOlho(12),
-  barbaP:()=>malhaBraco({an:13,la:7}),barba:()=>malhaBraco({an:9,la:5}),barbaL:()=>malhaBraco({an:6,la:4}),teiaP:()=>malhaTeia(4,5),teia:()=>malhaTeia(2,3),
+  barbaP:()=>malhaBraco({an:13,la:7,pe:.22}),barba:()=>malhaBraco({an:9,la:5,pe:.22}),barbaL:()=>malhaBraco({an:6,la:4,pe:.22}),teiaP:()=>malhaTeia(4,5),teia:()=>malhaTeia(2,3),
   rodaP:()=>malhaBraco({an:18,la:6,di:[.14,.97,1]}),roda:()=>malhaBraco({an:13,la:5,di:[.2,.9,2]}),rodaL:()=>malhaBraco({an:9,la:4}),
   bracoP:()=>malhaBraco({an:26,la:8,ve:[.42,.97,5],ga:[.45,.85,10]}),braco:()=>malhaBraco({an:15,la:5,di:[.42,.97,2],ga:[.46,.8,5]}),bocaP:()=>malhaBoca(26),boca:()=>malhaBoca(14)};
  // quantos triângulos por peça e nos piores instantes. No funil cabem cinco dos oito braços na tela; dos que estão a bordo, só o mais perto tem ventosa em relevo
@@ -408,7 +409,7 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  // sombra que corre da cabeça para as pontas, como em sépia e polvo vivos
  {float s=fract(ex.y*1.3-ani.x),f=smoothstep(0.,.14,s)*(1.-smoothstep(.3,.52,s));c*=1.-.6*vul.w*step(.34+.5*q.g,f)*(ol?.0:1.);}
  ${fundo?`// debaixo d'água: perto da luz ainda é pele; mais fundo, só um escuro mais escuro que a água
- float dp=max(-ex.w,0.),x=exp(-dp*1.5/vis);vec3 a=c*exp(-dp*.45)*mix(vec3(1.),w0*1.5+.2,clamp(dp*.3,0.,.8));a=mix(a,w1*.05,clamp(dp*.12,0.,.6));o=vec4(a*x,x*.97);}`:`// pele molhada: só pontos, onde a dobra vira para a luz
+ float dp=max(-ex.w,0.),x=exp(-dp*1.5/vis);if(k>4.5&&k<5.5)x*=exp(-dp*2.2)*smoothstep(0.,.1,ex.z);/* a teia some aos poucos para baixo: com a beira inteira parecia recortada */vec3 a=c*exp(-dp*.45)*mix(vec3(1.),w0*1.5+.2,clamp(dp*.3,0.,.8));a=mix(a,w1*.05,clamp(dp*.12,0.,.6));o=vec4(a*x,x*.97);}`:`// pele molhada: só pontos, onde a dobra vira para a luz
  vec3 es=vec3(.79,.66,.494);float nv=max(dot(n,v),0.),ri=1.-nv,co=0.;
  if(cfg.y>.01&&!ol){co=smoothstep(.84-.1*cfg.y,.97,ns(vec2((k<.5?uv.y*330.:k>5.5?uv.y*9.:uv.x*44.)+cfg.z,k>5.5?uv.x*30.+t:wp.y*1.7+t*2.1)));q.b+=co*.5;if(k<5.5)c+=(es*lu*.1+nvc*.02*(1.-vul.x)*(.3+moonI))*co*mol;}
  float mo=clamp(q.b*1.5-.55+(ns(uv*vec2(310.,390.))-.5)*1.9,0.,1.)*mol,sp=pow(max(dot(nn,normalize(v+ld)),0.),26.)*sqrt(lu);c+=es*.62*smoothstep(.14,.7,sp*mo+b*.1);
@@ -422,7 +423,7 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  float a=ex.w,cz=cfg.x*sqrt(max(1.-n.y*n.y,0.))+.003;if(a<cz*12.&&vul.x<.5){float g=ns(vec2((wp.x+wp.z*.6)*23.+cfg.z,a*26.-t*.9)),g2=ns(vec2((wp.x-wp.z)*2.3-t*.3,cfg.z+t*.2)),h=cz*(.4+9.*g2*g2);c=mix(c*mix(.3,1.,smoothstep(0.,h*1.6,a)),vec3(.3,.29,.3)*(lu*.6+.03)+nvc*.05,smoothstep(.15,.6,g*2.-.9-max(a,0.)/h+b*.3)*.4);}
  if(vul.x>.01){a=max(wp.y,0.);/* a mesma altura para braço, pele e cabeça: senão o pé ficava em retalhos */float f=smoothstep(vul.y,vul.y*.12,a+(ns(vec2(wp.x-wp.z,a*1.6)*.9+ani.y+t*.05)-.5)*1.3);c=mix(c,min(nvc,vec3(.275,.33,.416))*.5,f*.45*vul.x*smoothstep(0.,.9,a));}
  if(gl>.003)c+=mix(vec3(.4,.16,.07),vec3(.9,.6,.3),clamp(gl*gl,0.,1.))*gl;
- if(ol&&length(uv)<1.){vec2 d=abs(floor(uv*24.+.5)/24.-gli.xy);if(max(d.x,d.y)<gli.w&&olh.z>.35)c=mix(c,gli.z>0.?vec3(1.,.85,.54):vec3(.725,.776,.839),min(abs(gli.z),1.));}
+ if(ol&&length(uv)<1.){vec2 d=floor(uv*24.+.5)/24.-gli.xy;if(vul.x>.5)d=vec2(d.y*lev.x-d.x*lev.y,dot(d,lev))*vec2(.45,1.5);d=abs(d);/* no vulto, um risco deitado e fosco: quadrado e branco parecia um furo */if(max(d.x,d.y)<gli.w&&olh.z>.35)c=mix(c,vul.x>.5?vec3(.55,.33,.15):gli.z>0.?vec3(1.,.85,.54):vec3(.725,.776,.839),min(abs(gli.z),1.));}
  c=mix(c,bot*mix(vec3(1.),lit,.35),(1.-exp(-D/(1500./(1.+fog*42.+rain*7.))))*(1.-vul.x));o=outc(c);}`}`;
 
  // ---------- Placa ----------
@@ -464,7 +465,7 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  // ---- a parede: braços de pé, teia e boca
  function parede_(x,U,pr,qual){const leve=FP.leve,cad=()=>{if(!k++)base(x,U,pr);ND[2]=NDZ[0]};let k=0;for(const n of NT){if(!n.R.length&&!n.BO)continue;AN[1]=n.num*7.3%19;AN[0]=n.t*.25%64;VL[0]=n.v_;VL[1]=1.1*n.esc;VL[3]=n.k_;
    for(const r of n.R){if(!r||qual!=1&&!r.fora||qual==1&&bai(r.P)>r.agy)continue;const d=naTela(U,r.P,GH);if(d<0)continue;cad();X_.q=1;X_.p=r.P;X_.b=r.B;X_.cx=r.cx;AO[0]=.35;AO[1]=.65;CF[0]=.02+r.agr*.12;CF[1]=.25+.75*r.um;CF[2]=r.k*3.7;poeA(r.agy,r.aix,r.aiz,r.X,r.Z);espelhado(U,qual,r.agy);manda(x,pr,qual==2||d>26*n.esc?MM.rodaL:!leve&&!qual&&d<16*n.esc?MM.rodaP:MM.roda,TEX.braco,qual)}
-   const yaw=rumoB(),cz=n.med.meio;if(n.teia&&qual!=2){cad();X_.q=2;X_.p=n.WR;X_.cx=9;PO[0]=cz*Math.sin(yaw);PO[1]=0;PO[2]=cz*Math.cos(yaw);X_.bp=PO;{const f=Math.sin(n.t*1.3);SG[0]=.13+.085*f;SG[1]=-.27-.05*f}X_.sg=SG;X_.nvd=ND;AO[0]=0;AO[1]=1;CF[0]=.012;CF[1]=.55;const r=n.R[0];poeA(r?r.agy:0,0,0,0,0);const m=!leve&&!qual?MM.teiaP:MM.teia;manda(x,pr,m,TEX.teia,qual,m.n/8*n.vaos)}
+   const yaw=rumoB(),cz=n.med.meio;if(n.teia){cad();X_.q=2;X_.p=n.WR;X_.cx=9;PO[0]=cz*Math.sin(yaw);PO[1]=0;PO[2]=cz*Math.cos(yaw);X_.bp=PO;{const f=Math.sin(n.t*1.3);SG[0]=.13+.085*f;SG[1]=-.27-.05*f}X_.sg=SG;X_.nvd=ND;AO[0]=0;AO[1]=1;CF[0]=.012;CF[1]=.55;const r=n.R[0];poeA(r?r.agy:0,0,0,0,0);espelhado(U,qual,r?r.agy:0);/* sem ela no espelho, a água lá dentro refletia retalhos da névoa de fora */const m=!leve&&!qual?MM.teiaP:MM.teia;manda(x,pr,m,TEX.teia,qual,m.n/8*n.vaos)}
    if(n.BO&&qual!=2&&n.BO.ab!==undefined){const b=n.BO;PO[0]=b.P[0];PO[1]=b.P[1];PO[2]=b.P[2];cad();X_.q=0;X_.bp=PO;X_.Rb=b.M;X_.esc=n.med.labio/2;X_.mo=[b.ab,0,0,0];X_.co=NADA;X_.cx=9;CF[0]=.03;CF[1]=1;CF[2]=2.2;const al=CF[3];CF[3]=al*(al<1?.66:1);/* do barco alto a boca fica longe da lâmpada, e sumia */poeA(b.w,b.ix,b.iz,b.P[0],b.P[2]);manda(x,pr,!leve&&!qual?MM.bocaP:MM.boca,TEX.braco,qual);CF[3]=al}}
   if(k)x.gl.bindVertexArray(null);x.gl.activeTexture(x.gl.TEXTURE0);return k}
  // ---- o corpo e os braços que entram no barco
