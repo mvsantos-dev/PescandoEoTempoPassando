@@ -61,6 +61,8 @@ const posicoes=(f,n)=>{const t=le(f).replace(/^\s*\/\/.*$/gm,'');let v=daTabela(
  ok('oceânica: sete linhas de corrico, viveiro de 12, sonar até o nível 6 e cinco conjuntos',o.linhas==7&&o.viveiro==12&&o.sonda==6&&o.prontos==5);
  ok('oceânica: pesca-se olhando para a popa, com pouco barco entre a pessoa e a água',Math.abs(o.vira-Math.PI)<1e-3&&B3[6].eye[2]-B3[6].za<1.3&&B3[6].eye[0]==0,(B3[6].eye[2]-B3[6].za).toFixed(2)+' m até o espelho da popa');
  ok('oceânica: menos triângulos que a traineira',tri(6)<tri(3),tri(6)+' contra '+tri(3));
+ {const s={boat:6,boats:[0,1,2,3,6],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}},g=o.guarda;o.guarda=4;const q=ECON.limita(s);o.guarda=g;const r=ECON.rotas({coins:0,boat:0,boats:[0,3,6],fiado:0},{e:5,x:0,z:0},{e:0,x:0,z:0}).l;
+  ok('oceânica: depois dela vem o navio, e quem está longe sem barco volta no mais barato',q.q=='barco'&&q.t.includes(BOATS[4].n)&&r.every(p=>p.b==3)&&r.some(p=>p.ok),q.t+' Volta: '+BOATS[r[0].b].n)}
  ok('oceânica: a loja não a indica a ninguém enquanto não está à venda',!JSON.stringify([0,1,2,3].map(b=>ECON.limita({boat:b,boats:[b],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}}))).includes(BOATS[6].n))}
 
 // ---------- Ninguém compara o número do barco ----------
