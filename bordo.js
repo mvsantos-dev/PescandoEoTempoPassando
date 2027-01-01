@@ -79,13 +79,10 @@ const BORDO=(()=>{
   [[-3.7,-14,3.7,-2.6],[-3.4,1.2,-2.2,5],[2.86,3.16,3.34,3.64],[-1.4,9.2,1.4,10],[-2.73,7.77,-2.47,8.53],[2.47,7.77,2.73,8.53],[-2.12,6.85,-1.28,7.5],[-1.71,9.89,-1.49,10.11]]],
   NOS=[[],[],[[.8,-.6],[.8,-1.95],[-.8,-.6],[-.8,-1.95],[0,.5],[-.3,1.5],[-.3,2.3]],[[.93,-1.9],[.93,-3.05],[1.15,3.1],[1.06,4.5],[-1.42,3.4],[-1.05,4.5],[0,-.4]],[[1.95,8.8],[1.95,10.45],[-1,6.3],[-2.05,8.8],[-2.05,10.45],[.9,6.2]]];
  // barco novo: uma linha por tabela, com o número dele: LUG[5]={p:[...],v:[...],c:[...]}; e assim POSTOS, PAREDE e NOS
- // >>> canoa: barco 5 em LUG, POSTOS, PAREDE e NOS
  // não se anda na canoa: tudo se alcança do banco de ré. Coisa miúda nos dois bancos fixos e no fundo; a caixa entre os bancos, na proa ou atrás
  LUG[5]={p:[[-.08,.29,0,.2],[.18,.29,0,-.3],[.43,.29,0,-.5],[-.31,.29,2.3,.4],[-.05,.29,2.3,-.2],[-.3,0,-1.32,.7],[.32,0,-1.55,-.6],[-.16,0,-2.4,1.1]],v:[[-.38,.03,.78,.02],[.38,.03,.78,-.02],[0,.035,1.7,0]],c:[[-.12,-.85,.3],[0,.6,1.5],[.08,-2.88,0]]};
  POSTOS[5]=[{id:'banco',n:'o banco de ré',p:[0,-1.9]}];PAREDE[5]=[];NOS[5]=[];
- // <<< canoa
  // testes/barcos.js conta estas linhas junto com as da tabela
- // >>> oceanica: barco 6 em LUG, POSTOS, PAREDE e NOS
  // coisa miúda no banco, na bancada das iscas e na borda; a vara nova ao longo dos bordos; a caixa nos cantos do espelho ou ao lado da porta
  LUG[6]={p:[[-1.42,1.205,-3.34,.4],[-1.05,1.205,-3.3,-.3],[-.72,1.205,-3.36,.2],[1.05,1.655,-3.34,.2],[1.38,1.655,-3.3,-.3],[.76,1.655,-3.4,.1],[-2.35,1.39,-3.55,.4],[2.35,1.39,-3.55,-.4]],v:[[-2.03,.77,-4.7,0],[2.03,.77,-4.7,0],[-1.1,1.21,-3.5,1.57]],c:[[-1.6,-6.08,.05],[1.6,-6.08,-.05],[.35,-3.88,.1]]};
  // campos a mais, que os outros barcos não têm. senta: quanto o olho desce. apoia: quanto a pessoa segura a mais ali, na briga (i.apoia, em briga.js; ajuste do jogo). olha: para onde se vira ao chegar (sem ele, a popa). porta: para onde se olha para ir; sai: para onde se olha para sair;
@@ -94,7 +91,6 @@ const BORDO=(()=>{
   {id:'comando',n:'o comando',p:[0,-2.65],dentro:1,y:3.1,olha:0,timao:[0,4,-2],vao:[[[1.72,5.2,-2.95],[1.72,5.2,.1],[1.15,5.2,.95]],[[1.84,3.1,-3.35],[1.84,3.1,-2.35],[1.8,3.42,-2.2],[1.76,3.74,.3],[1.12,3.78,1.6]]],porta:[1.93,2.1,-3.68],sai:[1.93,3.35,-3.42]},{id:'torre',n:'a torre',p:[0,-1.15],dentro:1,y:7.3,olha:0,de:'comando',timao:[0,8.2,-.68],vao:[[[.78,9.35,-1.88],[.78,9.35,-.42]],[[.84,7.3,-1.98],[.84,7.3,-.38]]],porta:[-1.3,5,-2.45],sai:[-.6,7.34,-1.8]},
   {id:'proa',n:'a proa',p:[0,5.5],y:2.13,olha:0,ate:[4,9],porta:[-2.12,1.75,-2.7],sai:[-1.9,1.85,3]}];
  PAREDE[6]=[[-2.5,-3.62,2.5,8],[-.3,-5.03,.3,-4.7]];NOS[6]=[[.55,-5.4],[.55,-4.4],[-.55,-5.4],[-.55,-4.4]];
- // <<< oceanica
  const RAIO=.12,naParede=(b,x,z,r=RAIO,mais)=>(mais&&mais.length?PAREDE[b].concat(mais):PAREDE[b]).some(w=>x>w[0]-r&&x<w[2]+r&&z>w[1]-r&&z<w[3]+r);
  const livre=(b,p,q,mais)=>{const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.04)+1;for(let i=0;i<=n;i++)if(naParede(b,mi(p[0],q[0],i/n),mi(p[1],q[1],i/n),RAIO,mais))return false;return true};
  // caminho mais curto de um ponto a outro sem passar por parede; mais: o que está no convés agora e também tapa
@@ -164,7 +160,7 @@ const BORDO=(()=>{
 
  // ---------- Vara no suporte e vara fora da vista ----------
  const SUP=[{z:.3,d:[.22,.62,.6]},{z:.75,d:[.22,.66,.6]},{z:1.35,d:[.2,.66,.6]},{z:2.75,d:[.22,.7,.6]},{z:7.9,d:[.22,.7,.6]}],pSup=()=>{const b=B_(),o=SUP[S.boat];return[o.x===undefined?hbf(b,o.z)-FB().sup[0]:o.x,shf(b,o.z)+FB().sup[1],o.z]};
- // >>> tralha: os suportes onde descansam as varas prontas, por barco: [{p:[x,y,z] do cabo, d:[x,y,z] para onde a ponta aponta}], nos eixos do barco
+ // Os suportes onde descansam as varas prontas, por barco: [{p:[x,y,z] do cabo, d:[x,y,z] para onde a ponta aponta}], nos eixos do barco
  // um a menos que FB().prontos: a outra vara está na mão. De longe a vara engrossa um pouco (g), senão vira pontinhos. Barco novo: PORTA[5]=[...]. testes/loja.js confere que a vara não atravessa nada do barco e que nem mastro nem ajudante a tapam. Ajuste do jogo
  const PORTA=[
   [{p:[-.6,.47,.78],d:[-.36,.9,.24]}],
@@ -175,7 +171,6 @@ const BORDO=(()=>{
  // a vara de pé no suporte: seis pedaços de quatro lados, na cor da peça. u: metros a partir do cabo
  const COMP={praia:2.05,fundo:1.6,corrico:1.45},noSup=(o,u)=>{const l=Math.hypot(...o.d);return o.p.map((v,i)=>v+o.d[i]/l*u)};
  function varasDe(l,b){const K=meshKit();l.forEach((c,k)=>{const o=PORTA[b][k];if(!c||!o)return;const C=(typeof c.v=='string'?VARAS:RODS)[c.v].c,L=COMP[c.v]||1.75,g=Math.min(2,Math.max(1,Math.hypot(...o.p.map((v,i)=>v-B3[b].eye[i]))/2)),t=(a,e,r,h,m)=>K.tube(noSup(o,a),noSup(o,e),r*g,h,m,4);t(-.2,-.04,.03,'#4c565c',2);t(-.14,.24,.0165,'#c9a070',1);t(.1,.16,.04,LINES[c.l].c,0);t(.24,L*.55,.0115,C,0);t(L*.55,L,.0065,mix(C,'#ffffff',.25),0);t(L*.54,L*.57,.016,'#e8eef0',2)});return new Float32Array(K.V)}
- // <<< tralha
  const suave=u=>u*u*(3-2*u),mixP=(h,P,Q,u)=>{const v=h.D.map((a,i)=>a*(1-u)+Q[i]*u),l=Math.hypot(...v)||1;return{P:h.P.map((a,i)=>a*(1-u)+P[i]*u),D:v.map(a=>a/l)}};
  function mao(h,casco,Rb,C){if(sup>0){const p=pSup(),d=SUP[S.boat].d,l=Math.hypot(...d);h=mixP(h,casco(p),mv(Rb,d.map(a=>a/l)),suave(sup))}if(baixa>0){const u=baixa,c=mv(C,[.25*u,-.6*u,0]);h=mixP(h,h.P,mv(C,[.86,-.45,.25]),u);h.P=h.P.map((a,i)=>a+c[i])}return h}
 
@@ -316,15 +311,11 @@ const BORDO=(()=>{
    K=>{K.box(-2.12,5.3,6.85,-1.28,5.36,7.5,'#a5683c',1);for(const x of[-2.06,-1.38])for(const z of[6.91,7.4])K.box(x,4.6,z,x+.05,5.3,z+.05,'#7a4628',1);K.box(-2.12,4.8,6.9,-1.28,4.84,7.45,'#8a5230',1)}];
  // cores de cada barco na planta e na foto do lugar: [borda, chão da planta, chão da foto]
  const CORES=[['#dca566','#b98050','#8a5430'],['#dfe8ea','#93a2a9','#93a2a9'],['#ffffff','#dfe6e4','#dfe6e4'],['#f4ead0','#8f623c','#8f623c'],['#eef1ee','#51705f','#51705f']];
- // >>> canoa: barco 5 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA
  SUP[5]={z:-1,d:[.2,.55,.65]};LONGE_[5]=[7.6,2.4];AJ[5]=null;RADIO[5]=[.34,.29,2.3,-.5];MOVEL[5]=()=>{};CORES[5]=['#c2402f','#7f9c84','#7f9c84'];PORTA[5]=[{p:[-.47,.41,.3],d:[-.36,.9,.24]}]/* fora do alcance da pá */;
- // <<< canoa
  // MOVEL[b] é função mesmo quando o barco não tem móvel: K=>{}
- // >>> oceanica: barco 6 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA
  // o suporte fica no espelho, à direita de quem olha para a popa. O mestre vive na ponte aberta (ALTO), atrás de quem pilota e olhando as linhas, e não desce: na briga vai para a roda, de costas para ela, olhando o peixe (leme, na tabela). Fala nenhuma
  SUP[6]={x:-1.3,z:-6.47,d:[-.08,.8,-.5]};LONGE_[6]=[15,6.5];AJ[6]={'':[-1.3,-3.08,3.3,-.45,-2.95],vigia:[.8,.5,0,.7,.1],leme:[0,-2.12,3.1416,0,-2.25]};RADIO[6]=[.5,1.655,-3.3,0];MOVEL[6]=()=>{};CORES[6]=['#f4f6f3','#bd8d5c','#e7ecea'];
  PORTA[6]=[{p:[-2.19,1.44,-6],d:[-.3,.9,-.22]},{p:[-2.28,1.44,-5],d:[-.3,.9,-.12]},{p:[2.19,1.44,-6],d:[.3,.9,-.22]},{p:[2.28,1.44,-5],d:[.3,.9,-.12]}];
- // <<< oceanica
  function monta(fora){const b=S.boat,K=meshKit(),m=casa(S).m[b];for(const k of PEQ){if(k==fora||!tem(S,k,SP))continue;const q=ponto(m[k]);com(K,q[0],q[1],q[2],q[3],()=>FORMA[k](K,0),1.12)}
   if(fora!='vara1'){const q=LUG[b].v[m.vara1];com(K,q[0],q[1],q[2],q[3],()=>FORMA.vara1(K),FB(b).porte>2?1.25:1)}if(fora!='radio'){const q=RADIO[b];com(K,q[0],q[1],q[2],q[3],()=>FORMA.radio(K))}
   MOVEL[b](K);const p=pSup(),d=SUP[b].d,l=Math.hypot(...d),P=t=>p.map((v,i)=>v+d[i]/l*t);K.tube(P(-.2),P(.02),.03,FB(b).remo?'#4c565c':'#c3ced2',2,9);K.tube(P(.0),P(.03),.036,'#26323c',0,9);K.box(p[0]-.02,p[1]-.16,p[2]-.12,p[0]+.05,p[1]-.02,p[2]-.03,FB(b).remo?'#7f4e2c':'#8fa0a8',FB(b).remo?1:2);
@@ -409,12 +400,9 @@ const BORDO=(()=>{
   for(const p of POSTOS[b])if(p.timao)fer.pinta(forma(fer,'volante'),fer.mul(Rb,fer.mul(fer.rx(.75),fer.rz(-LEME.L.roda))),FP.casco(p.timao));
   if(aj&&AJ[b]){const an=!!aj.l,ab=!an&&c.tr=='rede'&&!ALTO[b],oi=aj.oi>.3&&!an,ro=!an&&naRoda>0&&aj.vai=='leme',k=ro?'roda':oi?'oi':ab?'curvo':'pe',y=solo(aj.z)+.01+(an?Math.abs(Math.sin(aj.t*4.2))*.03:Math.sin(aj.b*1.7)*.004);if(aj.mk>0||aj.ol>.02){const u=Math.round(suave(aj.mk)*10)/10,n=PESC(u),s=Math.sin(aj.a),c=Math.cos(aj.a),t=aj.mk*Math.sin(aj.b*19)*.004/* treme */,A=fer.mul(Rb,fer.ry(aj.a));fer.pinta(malha(fer,'medo'+u,'',()=>pessoa(0,0,u)),A,FP.casco([aj.x+t,y,aj.z]));fer.pinta(malha(fer,'rosto','',cabeca),fer.mul(A,fer.rx(-aj.ol)),FP.casco([aj.x+t+s*n[1],y+n[0],aj.z+c*n[1]]))}
    else fer.pinta(malha(fer,'gente'+k,'',()=>pessoa(ab,ro?2:oi)),fer.mul(Rb,fer.mul(fer.ry(aj.a),fer.rx(ab?Math.sin(aj.b*2.6)*.05:0))),FP.casco([aj.x,y,aj.z]))}
-  // >>> tralha: as varas prontas nos suportes (PORTA)
+  // as varas prontas nos suportes (PORTA)
   {const u=TRALHA.desce(),l=PESCA.on?TRALHA.portas().map(i=>S.conj[i]):[];if(u>baixa)baixa=u;if(l.some(c=>c))fer.pinta(malha(fer,'portas',b+l.map(c=>c?c.v+'/'+c.l:'-').join(),()=>varasDe(l,b)),Rb,o)}   // no meio da troca a vara da mão desce e some da vista
-  // <<< tralha
   // malha(fer,nome,chave,faz) guarda a malha e refaz quando a chave muda
-  // >>> corrico: a vara de corrico no suporte. A linha e a isca são de CORRICO.desenha
-  // <<< corrico
   if(r&&r.d)r.d(cena_(en?{...fer,pinta:(a,m,p,x)=>fer.pinta(a,m,p,{...luz,...x})}:fer,U),R.u,R);
   if(en&&vap)vidros(fer,U,Rb,o)}
  // o embaçado: três forças, cada uma com a sua transparência
@@ -425,14 +413,10 @@ const BORDO=(()=>{
  // ---------- Alvos do E ----------
  const ACT={badianta:()=>'Adiantar',bcafe:()=>'Tomar um café',blem:()=>'Suas lembranças',bradio:()=>'Ligar o rádio',bsup:()=>quer?'Pegar a vara':'Pôr a vara no suporte',bposto:f=>postoDe(f.o.i).porta||postoDe(posto).sai?((h,n)=>(h>.9?'Subir para ':h<-.9?'Descer para ':'Ir para ')+n)(altura(postoDe(f.o.i))-altura(postoDe(posto)),postoDe(f.o.i).n):f.o.i?postoDe(f.o.i).dentro?'Entrar n'+postoDe(f.o.i).n:'Ir para '+postoDe(f.o.i).n:postoDe(posto).dentro?'Sair para '+postoDe(0).n:'Voltar para '+postoDe(0).n,bvidro:()=>'Limpar o vidro',bajuda:()=>'Pedir ajuda',bcama:()=>'Deitar',bfogo:()=>'Cozinhar',bprende:()=>casa(S).p?'Soltar as caixas':'Prender as caixas'};
  // tipo novo: ACT.bvara=f=>'Pegar a vara'. Com nome aqui quem responde é usa(f), logo abaixo
- // >>> tralha: nomes do E
  ACT.bvara=f=>'Trocar para '+(S.conj[f.o.i]?TRALHA.curto(S.conj[f.o.i]):'outra vara');
- // <<< tralha
  // e o que ele faz entra em usa(f), no canteiro de mesmo nome
- // >>> corrico: nomes do E
  ACT.bcorrico=()=>CORRICO.texto()||'Recolher linhas';   // a mesma palavra com ou sem peixe: quem diz é a vara
  ACT.basas=()=>CORRICO.asas&&CORRICO.asas.q?'Fechar as varas laterais':'Abrir as varas laterais';   // da ponte, olhando o pé de uma delas
- // <<< corrico
  // a proa da lancha oceânica fica do outro lado da casa: dali não se alcança nada do que está na popa
  const naProa=()=>{const p=postoDe(posto);return !!p&&p.y!==undefined&&!p.dentro};
  const calmo=()=>MAR.total()<.5&&NAV.vel<.6,AG=/^b(cafe|radio|sup|posto|vidro|ajuda|prende)$/,marca=k=>G.st=='sink'&&AG.test(k)&&!(PESCA.podeSoltar&&PESCA.podeSoltar()),foco=()=>R&&!R.novo&&!G.modal&&(G.touch||G.cel)?{k:'badianta',x:FP.W/2,y:FP.H*.66}:null,tapado=k=>!!R||!!mov||dentro()&&!ACT[k]&&k!='leme'&&k!='vara'||naProa()&&/^(caixa|balde|covo|hidrofone|sonar|leme|lampiao|b(?!posto).*)$/.test(k);
@@ -447,23 +431,18 @@ const BORDO=(()=>{
   if(en){const w=CABINE[b],g4=b==4,F=w.z,y=g4?6.2:1.5,sx=w.d[3],nv=()=>{if(vap){const v=vap[vidroDe()];if(fosco(v)>.14)q('bvidro',[v.a+v.w*v.cw/2,v.b+v.h*v.ch/2,F],v,40)}};if(NAV.remo){L.length=0;nv();return L}q('bposto',w.porta?[(w.porta[0]+w.porta[2])/2,2.55,F]:[3.2,7.3,F-1.6],{i:0},24);nv();q('bcama',[w.d[0]+.8,y+.5,(g4?-7.4:-6.6)+.5],0,30);q('bfogo',[sx-.28,y+.95,F-1.45],0,26);q('bradio',[(g4?-1.7:w.d[0])+.35,w.v[0][1]-.04,F-.2],0,16);return L}
   const r=RADIO[b];q('bradio',[r[0],r[1]+.07,r[2]],0);q('bsup',pSup(),0,12);if(calmo()&&G.st=='idle'){const i=LUG[b].c[c.m[b].caixa];q('bprende',[i[0],piso(B_(),i[1]-.26*paraCa())+.02,i[1]-.3*paraCa()],0,18)}
   if(AJ[b]&&aj&&!aj.l)q('bajuda',[aj.x,solo(aj.z)+1.15,aj.z],0,22);
-  // >>> tralha: a vara pronta no suporte
+  // a vara pronta no suporte
   if(G.st=='idle'&&PESCA.on)TRALHA.portas().forEach((i,k)=>{if(i>=0&&PORTA[b][k])for(let u=0;u<1;u+=.15)q('bvara',noSup(PORTA[b][k],u),{i},16)});   // comprida: vale olhar para qualquer ponto do primeiro metro
-  // <<< tralha
   // q(tipo,[x,y,z] no barco,o,raio). O tipo precisa de um nome em ACT, aqui ou em jogo.js
-  // >>> corrico: a vara com a linha atrás do barco. alvos() só trabalha em idle e sink: abra para corrico na primeira linha
+  // a vara com a linha atrás do barco
   if(G.st=='corrico')for(const l of CORRICO.linhas)if(l.f3)for(const p of l.f3.slice(0,4))q('bcorrico',p,{},18);
-  // <<< corrico
   POSTOS[b].forEach((p,i)=>{if(i==posto||p.de)return;if(!i&&P.sai){q('bposto',P.sai,{i},22);return}if(!i&&FB(b).vira){q('bposto',[P.p[0]*.55,altura(P)+.05,P.p[1]-.5],{i},16);return}if(i&&P.y!==undefined)return;if(p.porta){if(!posto||p.p[1]<0)q('bposto',p.porta,{i},22);return}if(!i){const f=FB(b).porte>2?.75:.6,s=P.id=='popa'?-1:1;q('bposto',[P.p[0]*.9,altura(P)+.05,P.p[1]+(s>0?-.05:0)+f*(s>0?1:1)],{i:0},16);return}if(posto&&!p.dentro&&p.p[1]*P.p[1]<0)return;const po=CABINE[b]?.porta;q('bposto',p.dentro?po?[(po[0]+po[2])/2,2.55,z0]:[2.1,6.2,z0]:[p.p[0],altura(p)+.03,p.p[1]],{i},p.dentro?26:15)});return L}
  function usa(f){const k=f&&f.k;if(!k||!ACT[k])return false;
-  // >>> tralha: troca pela que está no suporte
+  // troca pela que está no suporte
   if(k=='bvara'){TRALHA.veste(f.o.i);return true}
-  // <<< tralha
   // f.o: o que alvos() deu
-  // >>> corrico: if(k=='bcorrico'){...;return true}
   if(k=='bcorrico'){CORRICO.usa();return true}
   if(k=='basas'){asas();return true}
-  // <<< corrico
   if(k=='bcafe')comeca('cafe');else if(k=='blem')abre('coisas',f.o);else if(k=='bradio')comeca('radio');else if(k=='bsup')comeca('suporte');else if(k=='bposto')vai(f.o.i);else if(k=='bvidro')comeca('vidro',{v:f.o});else if(k=='bajuda')abre('ajuda');else if(k=='bcama')abre('sono');else if(k=='bfogo')abre('cozinha');else if(k=='bprende')conves();return true}
  const asas=()=>{const a=CORRICO.asas;if(!a)return false;const x=!a.q;if(CORRICO.abre(x)){SND.dente(.4);return true}SND.toc(.2);return false};
  function conves(){const v=casa(S).p?0:1;return comeca('prende',{v,antes(){const c=LUG[S.boat].c[casa(S).m[S.boat].caixa];R.o.de=caixas().map(o=>[o,o.x,o.z,o.a]);if(v)for(const o of caixas()){o.fixo=o.fixo||2;o.vx=o.vz=0;if(o.k=='caixa')o.a0=c[2]}},para(){if(v)solto()}})}

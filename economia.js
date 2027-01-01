@@ -116,7 +116,7 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
    // quem escolheu um conjunto mais leve já tem o que precisa: não é caso de loja
    const lin=L<=V,j=(lin?s.line:s.rod)+1;if(q<=(lin?s.line:s.rod)||j>5)continue;const A=lin?LINES:RODS;
    return{aba:lin?'linha':'vara',i:j,n:A[j].n,c:A[j].cost,t:n+(f.m=='acabou'?' levou o carretel inteiro. ':' foi mais forte que a '+(lin?'linha':'vara')+'. ')+(f.m=='acabou'&&lin?A[j].n+' traz '+PERFIL.CARRETEL[j]+' m, contra '+PERFIL.CARRETEL[s.line]+' m da sua.':'Com '+A[j].n.toLowerCase()+', ela '+ate(j)+((lin?V:L)<j?'; '+(lin?'a vara':'a linha')+' ainda fica em '+peixeDa(lin?V:L):'')+'.')}}
-  // >>> dinheiro: motivos novos, pelos sinais susto, lento, bulha, mar e iscou (s.sinais, quantas vezes aconteceu; mar são horas): return{aba,i,n,c,t}. O primeiro que voltar é o que aparece. O da canoa (bulha) fica por último, lá embaixo
+  // Motivos da pesca nova, pelos sinais susto, lento, bulha, mar e iscou (s.sinais, quantas vezes aconteceu; mar são horas). O primeiro que voltar é o que aparece. O da canoa (bulha) fica por último, lá embaixo
   const Z=s.sinais,falta=k=>!(s.vg&&s.vg[k])&&VENDE(VARAS[k]),oce=BOATS.findIndex(b=>b.f.reg=='oce');
   // quem já usa linha de fluorcarbono não ganha nada com a ponta: para ele vem logo a vara
   const flu=s.conj&&s.conj[s.cj]&&s.conj[s.cj].l==3;
@@ -127,7 +127,6 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
   // quanto ela anda e bebe contra a traineira: testes/economia.js confere com a ficha
   const pes=[s.boat|0,...meus(s).sort((a,b)=>b-a)].find(b=>FB(b).reg=='pesado');
   if(Z.mar>=40&&!meus(s).includes(oce)&&VENDE(BOATS[oce])&&pes)return{aba:'barco',i:oce,n:BOATS[oce].n,c:BOATS[oce].cost,t:'Você já passou '+Math.floor(Z.mar/10)*10+' horas só viajando. A lancha oceânica faz o mesmo caminho em um '+(FB(oce).vel>3.5*FB(pes).vel?'quarto':'terço')+' do tempo e gasta '+(FB(oce).lkm>2*FB(pes).lkm?'mais que o dobro':'um pouco mais')+'.'};
-  // <<< dinheiro
   const T=BALDE.tipo(s),k=(s.bcap|0)+1,N=BALDE.TIPOS[k];
   if(N&&FB(s.boat).guarda>=k&&(s.sinais.cheio!=null&&Math.abs(jogadas(s,h)-s.sinais.cheio)<72||s.balde.length>=T.un||BALDE.peso(s)>T.kg*.9))return{aba:'guardar',i:k,n:N.n,c:N.cost,t:'Não coube mais peixe '+T.de+'. '+N.n+' leva '+N.un+' peixes e '+N.kg+' kg, e o frescor dura '+(N.dura/T.dura>=1.8?Math.round(N.dura/T.dura)+' vezes mais':'mais')+'.'};
   if(!barcoMax(s)){const o={e:0,...CASA},p=s.pontos.filter(p=>!p.e).map(p=>[km(o,{e:0,x:p.x*5,z:p.z*5}),p]).sort((a,b)=>b[0]-a[0])[0];if(p&&p[0]>7)return{aba:'barco',i:1,n:BOATS[1].n,c:BOATS[1].cost,t:'O ponto “'+NOTAS[p[1].n]+'” fica a '+Math.round(p[0])+' km do Rocio. Remando são '+horas(passos(p[0],s.boat|0)[0].h)+'; com a voadeira, '+horas(passos(p[0],1)[1].h)+'.'}}

@@ -52,25 +52,21 @@ const TATO=(()=>{
   k(){treme([22]);sopro(1500,520,.22,.4)},                                                            // passaguá errou: só água
   d(){treme([26,30+Math.random()*30,16]);const v=varia(.3);soco(125*v,62*v,.08,.8);soco(150*v,70*v,.06,.5,.06+Math.random()*.05)}}; // batendo no casco
  // letra nova: FAZ.T=()=>{treme([...]);soco(...)}. A TV manda com sente(letra), em pesca.js. Livres: T, F, h e u
- // >>> trava: T, o peixe parou e pesa
+ // T, o peixe parou e pesa
  // toques que crescem e se juntam, como alguém se apoiando na linha, e ficam: nada de pancada. O som desce devagar
  FAZ.T=()=>{treme([10,60,16,46,26,34,42,24,70,16,130]);soco(150,74,.9,.6*som,0,'triangle',.3);soco(75,52,1,.5*som,.1,'triangle',.35)};
- // <<< trava
  // esvazia(ms), logo abaixo, cala o som da perda que vem em seguida
- // >>> espera: F, a focinhada
+ // F, a focinhada
  // um encostão macio, sem estalo e bem abaixo da batidinha da corvina (t) e do siri (i): quem sente isto espera
  FAZ.F=()=>{treme([9]);const v=varia(.1);soco(156*v,108*v,.08,.12,0,'sine',.014)};
- // <<< espera
  // som: quanto o grave cresce em aparelho que não vibra
- // >>> iscas: h, a batida com a isca caindo
+ // J, a batida com a isca caindo
  // (a letra h já é do pingo do cerco: a do jig é J.) O metal para de cair: um tique curto e seco, bem mais miúdo que a pancada, e nada depois. Quem sente, levanta
  FAZ.J=()=>{treme([24]);estalo(2100,.85);soco(260,120,.045,.75)};
- // <<< iscas
  // varia(q): um pouco diferente a cada vez
- // >>> corrico: L, a linha de trás armou: a vara verga e a catraca corre
+ // L, a linha de trás armou: a vara verga e a catraca corre
  FAZ.L=()=>{treme([90,30,18,26,18,24,18,22,18,22,18,22,18]);soco(210,70,.16,.95);for(let i=0;i<8;i++)estalo(2500,.55,.1+i*.04)};
- // <<< corrico
- // >>> fossa: a o navio respondeu, K o Grilo respondeu, w estalo miúdo, C o ímã soltou, D pesinho ou botão, E o estalo, G tocou a lama, R raspando, B balanço, V o vão (cala tudo). Quem manda é FOSSA.pega (fossa-som.js)
+ // Fossa: a o navio respondeu, K o Grilo respondeu, w estalo miúdo, C o ímã soltou, D pesinho ou botão, E o estalo, G tocou a lama, R raspando, B balanço, V o vão (cala tudo). Quem manda é FOSSA.pega (fossa-som.js)
  FAZ.a=()=>{treme([34]);soco(200,120,.09,.7)};
  FAZ.K=()=>{treme([10,46,10]);estalo(3100,.5);estalo(3400,.5,.06)};
  FAZ.w=()=>{treme([8]);estalo(2200,.3)};
@@ -81,7 +77,6 @@ const TATO=(()=>{
  FAZ.R=()=>{treme([6,26,6,30,6]);sopro(420,300,.25,.2)};
  FAZ.B=()=>{treme([24,90,16]);soco(74,58,.6,.35*som,0,'triangle',.25)};
  FAZ.V=()=>{if(vibra)try{navigator.vibrate(0)}catch(e){}};
- // <<< fossa
  const esvazia=ms=>{const t=performance.now();vazio=t+ms;volta=t+600};
  const toca=k=>{if(on&&FAZ[k]&&!(k=='q'&&performance.now()<vazio))FAZ[k]()};
  // o que dura: a catraca do molinete enquanto recolhe e a linha saindo quando o peixe puxa, mais nervosa com a linha tensa

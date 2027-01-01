@@ -47,9 +47,8 @@ function dados(m){if(!m.e)return;const de=tv;tv=m;const i=m.i||'';if(i!==sentiu)
  if(pesca){const L=$('#linha');L.classList.toggle('fora',!F||m.b===0);if(F){L.dataset.z=m.z||'';L.firstChild.style.left=lim(m.T||0,0,1)*100+'%'}}
  $('#briga').hidden=!F||nova;if(F&&!nova){$('#tens b').style.left=m.T*100+'%';$('#folego i').style.width=m.v*100+'%'}
  const P=$('#pegar'),R=$('#remar'),N=$('#menu'),aberto=m.e=='tela'||m.e=='card';P.disabled=!m.p;P.textContent=m.p||'Pegar';R.hidden=m.r<0||pesca;R.disabled=m.e!='idle';R.textContent=m.r==1?'Pescar':m.g?'Navegar':'Remar';N.textContent=m.e=='tela'?'Fechar':'Menu';N.disabled=m.e=='card'||!aberto&&m.e!='idle'&&m.e!='sink';
- // >>> fossa: lá embaixo os quatro botões ficam no mesmo lugar e mudam de nome. Nada aqui precisa ser lido: um toque na mão confirma cada um
+ // Na Fossa os quatro botões ficam no mesmo lugar e mudam de nome. Nada aqui precisa ser lido: um toque na mão confirma cada um
  const C=$('#centro');C.textContent=mar?'Vigia':'Olhar à frente';C.disabled=mar&&!!(m.h&4);N.classList.toggle('go',mar&&!!m.A);if(mar){b.classList.toggle('alivia',!!m.A);P.disabled=!!(m.h&1);R.hidden=false;R.disabled=!!(m.h&2);R.textContent='Farol';N.textContent='Subir';N.disabled=!m.U}
- // <<< fossa
 }
 const aviso=(t,mal)=>{const a=$('#aviso');a.hidden=!t;a.className='box'+(mal?' mal':'');a.textContent=t||''};
 function mudou(e){const antes=st;st=e.st;const porque=(e.motivo?e.motivo+' '+e.dica:'');

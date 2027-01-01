@@ -377,8 +377,8 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Da proa não se alcança nada da popa (`naProa`, em `tapado`). O peixe grande, e qualquer peixe pego na proa, se guarda na popa: `BORDO.aoPeixe`, chamado em `NAMAO.pega`. Vale para todos os barcos.
 - Ação de acontecimento feita a bordo (buzina, rádio, câmera) aparece em `BORDO.ali`, do lado de quem está no posto; nos outros barcos ele é `null` e fica na proa, como sempre. O covo sobe dentro de `BORDO.ate`.
 
-## Peças novas e canteiros (pesca nova, parte 2)
-- Plano: `docs/pesca-parte-2/plano.md`. Prontos: peixe que trava, focinhada, varas e linhas, seis sonares, canoa, corrico, isca viva, jig, jig, isca viva, a lancha oceânica e o dinheiro. Faltam as varas laterais (`asas`).
+## Peças novas (pesca nova, parte 2)
+- Plano: `docs/pesca-parte-2/plano.md`. Prontos: peixe que trava, focinhada, varas e linhas, seis sonares, canoa, corrico, isca viva, jig, a lancha oceânica com as varas laterais e o dinheiro.
 - Peça nova nasce com `off:1`: existe, mas está fora da loja. `VENDE(x)` diz se aparece, e `?tudo` no endereço mostra todas, para testar. `so:1` é o que nunca se compra.
 - Número de vara, linha e líder só se lê por `TRALHA.jeito()`. O objeto é reaproveitado: guarde os números.
 - `S.rod` e `S.line` são a maior peça comprada (a força). O que está na mão é o conjunto (`S.conj`), e só `TRALHA.jeito()` diz os números dele. `TRALHA.cor()` dá a cor da vara e da linha.
@@ -390,7 +390,6 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Isca viva (`S.viva` no anzol, `S.viv` no viveiro, `S.cos` no nariz ou nas costas; `balde.js` guarda, `MORDIDA.VIVA` tem os números): peixe de até 350 g que a própria pessoa pegou. Não entra em `S.baits`. Caçador a menos de 4 m a deixa nervosa (`r.nervo`), e isso nunca vem sem caçador. Peixe que vale mais de 3 vezes o médio do lugar continua raro para ela (`caro`), senão vira dinheiro fácil.
 - Jig (`S.bait=='jig'`, `MORDIDA.JIG` e `JIG` em `pesca.js`): o metal desce em pé, e cada aperto curto é um toque (`PESCA.toca`). Tem conta própria (`menteJ`) e não muda o sorteio das outras iscas. 7 em 10 batidas vêm na queda: a linha para antes da hora e fica bamba. Nos barcos com `beira:1` a pessoa vai à borda (`naBorda`). Isca de metal se pergunta a `MORDIDA.METAL`, nunca por nome.
 - Testes: `node testes/corrico.js` (1 minuto e meio, ou `1/3`, `2/3`, `3/3`; `--tabela` em 1 s) e `node testes/loja.js` (15 s: varas, linhas, suportes de cada barco e peixe arisco). Rode o primeiro sempre que mudar `corrico.js` ou `leme.js` e o segundo sempre que mudar `tralha.js`, `PORTA` ou a ficha.
-- Canteiro é um par de linhas `// >>> nome` e `// <<< nome`: cada pacote do plano só escreve dentro do seu, e a linha comum entre dois deles fica como está. Na junção as marcas saem.
 
 ## Mundo e clima
 - O barco fica sempre na origem. Andar muda `OFF` (`oceano.js`); o que está no mundo é desenhado menos `OFF`. `oc.agua(x,z)` recebe posição a partir do barco.

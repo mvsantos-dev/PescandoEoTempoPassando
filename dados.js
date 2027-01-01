@@ -43,11 +43,9 @@ const BAITS={
  lula:{n:'Lula fresca',pack:10,cost:380,txt:'Chama os grandes do alto-mar.'},
  lume:{n:'Isca luminosa',pack:10,cost:900,txt:'Brilha no escuro. Feita para o abismo.'},
  ouro:{n:'Siri mole',pack:3,cost:1500,txt:'A isca mais cara da banca. Quase todo peixe aceita.'},
- // >>> iscas
  // off: ainda não está à venda (VENDE). so: não se compra, sai da mão ou do viveiro. ic: desenho emprestado até ela ter o próprio em arte.js
  jig:{n:'Jig de metal',pack:0,cost:600,perm:1,ic:'colher',txt:'Desce depressa até o cardume. Trabalha em pé, subindo e descendo a vara. Dura sempre.'},
  viva:{n:'Isca viva',pack:0,cost:0,so:1,ic:'sardinha',txt:'Um peixe pequeno, ainda vivo, no anzol.'}
- // <<< iscas
 };
 // Varas e linhas do caminho da força: quem compra a próxima sobe a força de todas as que tem (S.rod e S.line guardam a maior). Qual está na mão fica no conjunto (tralha.js).
 // pw, reel e d são da pesca antiga. f: até que força (0 a 5) a peça serve. j: o jeito dela, com os nomes de TRALHA.jeito(); o que falta vale 1, e lance em lista é um por chumbo.
@@ -121,7 +119,7 @@ const BOATS=[
    corda:2600,longe:3000,passo:.42,gancho:5.5,covo:3,trilho:1,gui:1,bomba:0,mad:0,es:2,zx:3.4,solto:null,sup:[.24,.1],zb:2.1,zd:.95,
    guina:.022,tona:.8,onO:1.05,abafa:.75,tapaB:.3,molhaB:0,passaB:.5,mf:60,espia:1.7,bate:0,vira:0,cego:.4,ruido:1,
    linhas:2,sonda:6,prontos:5,viveiro:12}},
- // >>> canoa: barco 5, a canoa caiçara. Ponha a 5 também em ORDEM_B, logo abaixo; TRONCO não muda
+ // Barco 5, a canoa caiçara
  // as medidas da canoa (comprimento de 7,5 bocas, tábua de 3 a 5 cm) são do dossiê do Iphan e do Nupaub sobre a canoa caiçara; o resto é ajuste do jogo
  {n:'Canoa caiçara',cost:350,b:0,cast:0,calma:0,txt:'De um tronco só, 8 metros. Vai no remo, em silêncio, e chega sem assustar o peixe. Não gosta de vento.',
   f:{porte:0,remo:1,vai:0,guarda:1,pe:.6,senta:45,reb:90,ica:60,cabe:.15,cala:0,raio:70,beira:0,bola:1.3,ent:[-2.6,-.5,1.6],pes:[[0,-3.2],[-.35,-1.6],[.35,-1.6],[0,0],[-.35,1.6],[.35,1.6],[0,3.2]],cir:[[3.7,.25],[3.2,.3],[1.6,.5],[0,.55],[-1.6,.5],[-3.2,.3],[-3.7,.25]],cirp:[[3.7,.25],[3.2,.3],[1.6,.5],[0,.55],[-1.6,.5],[-3.2,.3],[-3.7,.25]],
@@ -129,9 +127,8 @@ const BOATS=[
    corda:30,longe:0,passo:.42,gancho:0,covo:[0,1.25],trilho:0,gui:0,bomba:0,mad:1,es:1,zx:1.75,solto:{caixa:[-.12,-.85],balde:[.16,-1.15],z:[-1.3,-.3]},sup:[.05,.03],zb:1.2,zd:.95,
    guina:.3,tona:.2,onO:.5,abafa:0,tapaB:1,molhaB:.18,passaB:1.7,mf:1.5,espia:1,bate:1500,vira:0,cego:0,ruido:.35,
    linhas:0,sonda:3,prontos:2,viveiro:0}},
- // <<< canoa
  // um par de marcas por barco
- // >>> oceanica: barco 6, a lancha oceânica
+ // Barco 6, a lancha oceânica
  // comprimento, boca, calado e cruzeiro seguem barcos de verdade desse porte (docs/pesca-parte-2/barcos.md, 4.1); preço, consumo e o resto são ajuste do jogo. Ela não tem porão: vende um pouco menos caro que a traineira, e no corrico as duas rendem parecido (node testes/economia.js --jeitos)
  // pesca-se virado para a popa (vira): o que os outros contam em metros para a frente do olho aqui é para trás (zb, zd), e a cabine tapa a proa (cego)
  {n:'Lancha oceânica',cost:11000,b:.14,cast:.22,calma:.45,txt:'Fibra, dois motores, torre e varas abertas para o corrico. Chega ao alto-mar em uma hora e meia. Bebe muito.',
@@ -140,7 +137,6 @@ const BOATS=[
    corda:520,longe:900,passo:.5,gancho:.8,covo:[-1.45,-4],trilho:0,gui:0,bomba:0,mad:0,es:2,zx:3.2,solto:{caixa:[-1.6,-6.08],balde:[1.4,-5.2],z:[-6.14,-3.75],x:1.8,parado:[1.25,-3.93]},sup:[.12,.06],zb:-.35,zd:-.4,
    guina:.15,tona:.9,onO:.95,abafa:.5,tapaB:.55,molhaB:0,passaB:.95,mf:14,espia:1.5,bate:0,vira:3.1416,cego:.65,ruido:1,
    linhas:7,sonda:6,prontos:5,viveiro:12}},
- // <<< oceanica
 ];
 const FB=b=>BOATS[b===undefined?S.boat:b].f;
 // Ordem na loja, e o caminho principal: os barcos que abrem lugar novo
@@ -162,15 +158,9 @@ const GEAR={
  visor:{n:'Visor de fundo',cost:700,txt:'Balde com fundo de vidro. Mostra o que nada embaixo do barco, para olhar e fotografar.'},
  hidrofone:{n:'Hidrofone',cost:1400,txt:'Um fone para pôr na água. Fica no barco: olhe para ele e aperte E. Sons muito agudos foram baixados para o que a gente consegue ouvir.'},
  fundo:{n:'Equipamento de mar profundo',cost:9000,txt:'Carretilha elétrica e cabo comprido. Sem ele, os peixes do fundo não chegam ao anzol.'},
- // >>> tralha
  lider:{n:'Líder de fluorcarbono',cost:120,txt:'Ponta de linha que quase não aparece na água. É um nó a mais: a linha aguenta um pouco menos. Vai sozinho no conjunto que está sem líder; com o de aço, escolha em Tralha.'},
- // <<< tralha
- // >>> iscas
  viveiro:{n:'Viveiro de isca viva',cost:380,ic:'balde',txt:'Tanque com água corrente, da voadeira para cima. Guarda peixe pequeno vivo para usar de isca.'},
- // <<< iscas
- // >>> corrico
  corrico:{n:'Iscas de corrico',cost:900,ic:'lula',txt:'Para pescar com o barco andando e as linhas atrás. Só vale na primeira pessoa, com a pesca nova.'}
- // <<< corrico
 };
 const CONS={
  chamariz:{n:'Chamariz',cost:50,txt:'Por 90 segundos: mais peixes e mais fome.'},
@@ -270,11 +260,8 @@ const CHUMBOS=[
  {n:'Leve',g:8,txt:'Cai devagar e sem barulho. Vai mais perto e o vento leva.'},
  {n:'Médio',g:18,txt:'Bom alcance e chega bem ao fundo.'},
  {n:'Pesado',g:34,txt:'Voa longe e gruda no fundo na correnteza. O baque espanta.'},
- // >>> tralha
  {n:'Extra pesado',g:80,txt:'Chega ao fundo em metade do tempo. Só a vara de fundo joga, e perto.'}
- // <<< tralha
 ];
-// >>> tralha
 // As varas que não entram na força (S.vg): cada uma serve até a força f e faz uma coisa melhor e outra pior. Quem lê é tralha.js, e só por TRALHA.jeito() e TRALHA.vara(k).
 // j, ga e pe são como em RODS. quieta vale 0 quando falta, e viva .85. Ajuste do jogo (docs/pesca-parte-2/loja.md, 2.3).
 const VARAS={
@@ -284,8 +271,6 @@ const VARAS={
  fundo:{n:'Vara de fundo',cost:1500,f:5,c:'#7a5a9c',j:{lance:.8,crava:1.2,rasga:1.1,puxa:1.15,sente:.85,cai:1.2,est:.5},ga:'joga o chumbo extra pesado e fisga bem de longe.',pe:'vai perto e assusta no raso.'},
  corrico:{n:'Vara de corrico curta',cost:3200,f:5,c:'#d86a3c',j:{lance:.65,rasga:.75,puxa:1.1,gasta:.8,sente:.6,cai:1.2},ga:'a boca quase não rasga, e a linha gasta menos.',pe:'quase não arremessa nem sente o toque.'}
 };
-// <<< tralha
-// >>> sonar
 // Os seis aparelhos de sonar; a posição na lista é o nível (S.sn). Na troca, o velho vale metade. Quem lê é sonda.js. Ajuste do jogo (docs/pesca-parte-2/sonar.md)
 const SONARES=[null,
  {n:'Luz giratória',cost:280},
@@ -294,7 +279,6 @@ const SONARES=[null,
  {n:'Sonda de imagem',cost:4200},
  {n:'Sonda ao vivo',cost:12000},
  {n:'Sonda de fundo em 3D',cost:38000}];
-// <<< sonar
 // material de cada linha da loja (mesma ordem de LINES). el: quanto estica até arrebentar, vis: quanto aparece, abr: resistência a raspar
 const MATERIA=[{el:.1,vis:1,abr:.85},{el:.22,vis:.8,abr:1},{el:.035,vis:1.25,abr:.7},{el:.15,vis:.45,abr:1.35},{el:.012,vis:1.5,abr:2.4},{el:.05,vis:.6,abr:1.6}];
 // portes: kg em que começa [o menor, o médio, o troféu] e o maior. f: força, v: arrancada em m/s, giro: rad/s para virar,

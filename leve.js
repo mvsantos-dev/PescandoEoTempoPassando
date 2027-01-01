@@ -263,9 +263,5 @@ varying vec3 cc,uv,L;varying vec4 X;void main(){vec3 c=cc,lz=L;float m=uv.z,sp=.
  // cilindro da costa
  function costa(vao,prog){const n=64,d=[];for(let i=0;i<n;i++)for(let j=0;j<4;j++){const a=i/n,b=(i+1)/n,c=j/4,e=(j+1)/4;d.push(a,c,b,c,a,e,a,e,b,c,b,e)}return{v:vao(prog,new Float32Array(d),[['a',2]],2),n:d.length/2}}
  // o que entra por fer e o que é pintado por cima já sai igual nas duas imagens. Só o que tem shader próprio precisa de linha aqui
- // >>> iscas
- // <<< iscas
  // programa novo: junte no objeto devolvido abaixo
- // >>> corrico
- // <<< corrico
  return{COMUM,ESC,PROJ,CEU_V,CEU_F,COSTA_V,COSTA_F,MAR_V,MAR_F,BARCO_V,BARCO_F,traduz,prepara,ruido,renda,malha,mar,costa,get es(){return es}}})();
