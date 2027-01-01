@@ -510,6 +510,8 @@ const BORDO=(()=>{
  return{maos:cena_,FAO,pede,CABE,PRECO,doAr,doMar,esfria,gelo,caixa,custo,poeGelo,desvio,empurra,massa,TODAS,PEQ,NOMES,LUG,casa,lugar,poe,prende,tem,fotoP,conserta,nova,POSTOS,PAREDE,PORTA,naParede,livre,caminho,rota,dura,compr,noCaminho,NIVEL,nivel,confere,RIT,TAREFAS,FALAS,fala,ateHora,
   // tela
   passo,quadro,soma,olho,vidro,assusta,troca,mao,capa,aperta,acelera,alvos,marca,foco,tapado,janela,usa,desenha,painel,mapa,telaGelo,conforto,ACT,comeca,
+  // onde aparece o que se faz por um acontecimento (buzina, rádio, câmera) em barco que pesca virado para a popa: [z, altura], na frente de quem está no posto. Nos outros barcos, nada
+  get ali(){const b=B_(),p=postoDe(posto);return FB().vira?p.ate&&p.ate[1]<0?[b.eye[2]-1.25,b.s0]:[b.zf-.9,b.s1]:null},
   // o peixe se guarda e se solta no lugar de costume, e o grande se deita ali: quem está longe volta para lá (namao.js)
   aoPeixe(grande){if(naProa()||grande&&posto)vai(0,1)},
   // quem pega o leme (LEME.modo) pede o posto 0. Onde o leme só existe no comando, é para lá que se sobe

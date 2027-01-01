@@ -30,7 +30,7 @@ const MISTERIO=(()=>{
  const POR={};for(const e of LISTA)POR[e.id]=e;
  let montou=false,acc=0,rodou=0,calou=0,apaga=0;
  // a mesma porta que os encontros usam para a pessoa agir na proa
- const proa=(t,d=1.6)=>{const y=FP.st.yaw,b=B3[S.boat],v=FB().vira,z=v?b.eye[2]-1.25:Math.min(b.zf*.62,b.eye[2]+d);return{x:OFF.x+Math.sin(y)*z,z:OFF.z+Math.cos(y)*z,y:(v?b.s0:b.s1)+FP.st.y+.1,t}};
+ const proa=(t,d=1.6)=>{const y=FP.st.yaw,b=B3[S.boat],v=BORDO.ali,z=v?v[0]:Math.min(b.zf*.62,b.eye[2]+d);return{x:OFF.x+Math.sin(y)*z,z:OFF.z+Math.cos(y)*z,y:(v?v[1]:b.s1)+FP.st.y+.1,t}};
 
  function monta(){const{cena,frente,coisa,ouve,depois,treme,rampa,vol,gotas,dist,rumo,olhar,agua,pelo,chama,bicho,ferve}=K();
   // boia de rede com uma luz baixa, que pisca sempre igual. A linha dos olhos até ela é que as cristas cortam, e a ondulação não tem o ritmo da lâmpada

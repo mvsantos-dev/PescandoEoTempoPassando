@@ -129,7 +129,7 @@ const ENCONTROS=(()=>{
  // a expedição inteira: boletim, primeira faixa, parede, olho e a volta do vento. Quem decide o que se vê é a missão (boletim.js), por o.miss
  cena('cena-furacao',{p(o,dt,i,u){const M=MISSAO;if(M)M.passo(o,dt,i,u);const v=WIND.sp;if(v>15)borrifo(dt,clamp((v-14)/16,0,1)*(G.remoto?1:.8));if(G.remoto)lente(dt,i==2?1:i==3?(TEMPORAL.agora.fase=='olho'?.1:.7):.5)},alvo:o=>MISSAO&&MISSAO.alvo?MISSAO.alvo(o):null,usa(o){MISSAO&&MISSAO.usa(o)},fim(o){MISSAO&&MISSAO.fim(o)}});
  // a caixa fica na proa: um lugar fácil de olhar para o que se faz no próprio barco
- function naProa(t='Tocar a buzina'){const y=FP.st.yaw,z=B3[S.boat].zf*.62;return{x:OFF.x+Math.sin(y)*z,z:OFF.z+Math.cos(y)*z,y:B3[S.boat].s1+FP.st.y+.1,t}}
+ function naProa(t='Tocar a buzina'){const y=FP.st.yaw,v=BORDO.ali,z=v?v[0]:B3[S.boat].zf*.62;return{x:OFF.x+Math.sin(y)*z,z:OFF.z+Math.cos(y)*z,y:(v?v[1]:B3[S.boat].s1)+FP.st.y+.1,t}}
  // vento forte arranca a crista e leva rente à água
  function borrifo(dt,k){if(NEVOA.lista.length>380)return;for(let q=dt*60*k;q>0;q--)if(Math.random()<q){const a=rnd(6.283),r=rnd(6,58),x=OFF.x+Math.sin(a)*r-WIND.x*.5,z=OFF.z+Math.cos(a)*r-WIND.z*.5,w=FP.agua(x-OFF.x,z-OFF.z);if(w.y<MAR.total()*.12&&Math.random()<.7)continue;NEVOA.sopra(x,w.y+.25,z,{vx:WIND.x*.75,vz:WIND.z*.75,vy:rnd(.1,.9),r:rnd(.5,1.3),dr:1.5,d:rnd(.7,1.6),a:.5*k+.1,ar:.7});if(Math.random()<.35)SIN.espuma(x,z,rnd(.6,2),rnd(3,6),.7*k,{along:.12,giro:PI/2-Math.atan2(WIND.x,WIND.z),vx:WIND.x*.1,vz:WIND.z*.1,c:.05})}SND.laco('fole',k*.8)}
  // água na lente da câmera do veículo

@@ -266,7 +266,7 @@ const ORCAS=(()=>{
    o=>{const b=o.b[0];if(!vivo(b))return;if(o.assusta){larga(b,K().rumo(b.E[X],b.E[Z]),3.2,3);return}b.respira({rumo:K().rumo(b.E[X],b.E[Z])+o.lado*.8,vel:1.9,depois:0})},
    o=>{const h=saida(K().olhar()+rd(.35,.6)*(o.lado||1));o.h=h;for(const b of o.b)if(vivo(b)&&b.modo!='pose')b.respira({rumo:porFora(b,h),vel:2.2})}],
   // ao lado do barco, para onde a pessoa olha, mas não atrás da proa nem da popa
-  traz(o,b){const l=K().olhar()-FP.st.yaw,B=B3[S.boat],v=gira(l),s=Math.abs(v)<.3?o.lado:Math.sign(v),a=s*cl(Math.abs(v),1,2),r=1/Math.hypot(Math.sin(a)/B.b,Math.cos(a)/B.zf),d=Math.max(r+1.7,tona()+.7)-(o.n?.4:0);o.lado=s;o.n++;o.gf=0;o.quer='espera';o.na=b;o.pt=[Math.sin(a)*d,Math.cos(a)*d];
+  traz(o,b){const l=K().olhar()-FP.st.yaw,B=B3[S.boat],v=gira(l),s=Math.abs(v)<.3?o.lado:Math.sign(v),a=s*cl(Math.abs(v),1,2),r=1/Math.hypot(Math.sin(a)/B.b,Math.cos(a)/B.zf),d=Math.max(r+1.7,tona()+.7)-(o.n?.4:0);o.lado=s;o.n++;o.gf=0;o.quer='espera';o.na=b;o.pt=[Math.sin(a)*d,Math.cos(a)*d+(FB().vira?BORDO.olho(B)[2]*.8:0)]/* quem pesca na popa está longe do meio do barco */;
    b.faz('oferece',{longe:4.2,lado:o.lado,em:()=>{if(o.gf)return[o.k.x,o.k.z,K().rumo(o.k.x,o.k.z)+PI];const p=doBarco(o.pt[0],o.pt[1]);return[p[0],p[1],K().rumo(p[0],p[1])+PI]},quer:()=>o.quer,
     solta:b=>{const{gotas,ouve,vol}=K();o.na=null;o.gf=1;o.tg=0;const c=o.k,h=b.E[H];c.x=b.nx[0]+Math.sin(h)*.25;c.z=b.nx[2]+Math.cos(h)*.25;o.vy=0;o.y0=b.nx[1];SIN.anel(c.x,c.z,1.6,2.2,.8);gotas(c.x,c.z,6,1.3,.2);ouve(c.x,c.z,d=>SND.agua(vol(d,14)*.5))},
     pega:b=>{o.na=b;o.gf=0;o.foi=1;SIN.anel(o.k.x,o.k.z,1.4,2,.7)}})},

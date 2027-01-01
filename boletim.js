@@ -109,7 +109,7 @@ const BOLETIM=(()=>{
    passo(o,dt,i,u){t0+=dt;const q=c.apoio?TEMPORAL.olha(P.tc+hora()):TEMPORAL.agora;M.v=q;if(i>=2&&!c.apoio&&!caiu)olha(true);if(i<1&&!M.solto&&u>.5)M.solto=1;
     if(!caiu&&i>=1){const g=dt*valor(q)*(manda?.4:1);gr+=g;if(manda){const e=Math.min(gr,dt*2.6*clamp(1-.72*q.R-.1,.15,1));gr-=e;en+=e;if(gr<.01)gr=0}if(q.fase=='parede'&&!visto.includes('parede-do-olho'))visto.push('parede-do-olho');if(q.fase=='olho'&&!visto.includes('olho-e-segunda-parede'))visto.push('olho-e-segunda-parede')}
     if(!caiu&&t0>quando){caiu=true;manda=false;gr=0;SND.lose();if(!c.apoio)olha(false)}if(i==4&&G.remoto&&!caiu&&u>.75){caiu=true;gr=0;olha(false)}},
-   alvo:o=>{if(caiu||o.e.i<1)return null;const y=FP.st.yaw,z=B3[S.boat].zf*.62;return{x:OFF.x+Math.sin(y)*z,z:OFF.z+Math.cos(y)*z,y:B3[S.boat].s1+FP.st.y+.15,t:manda?'Voltar a gravar':'Enviar os dados'}},usa(){manda=!manda;SND.ping()},
+   alvo:o=>{if(caiu||o.e.i<1)return null;const y=FP.st.yaw,v=BORDO.ali,z=v?v[0]:B3[S.boat].zf*.62;return{x:OFF.x+Math.sin(y)*z,z:OFF.z+Math.cos(y)*z,y:(v?v[1]:B3[S.boat].s1)+FP.st.y+.15,t:manda?'Voltar a gravar':'Enviar os dados'}},usa(){manda=!manda;SND.ping()},
    fim(){const k=Math.min(1,en/META),pagou=JSON.parse(P.s).exp,ja=pagou&&JSON.parse(P.s).clima&&JSON.parse(P.s).clima.t<pagou.h+72;P.pr={c:ja?0:Math.round(900*k/10)*10,f:ja?0:Math.round(25*k),viu:visto,l:ENVS[c.env].n,res:{e:c.env,a:(JSON.parse(P.s).clima||{t:0}).t+26,h:2.6,d:.6}}},
    resumo:()=>'Dados enviados: '+Math.round(Math.min(1,en/META)*100)+'% do que os cientistas pediram.'+(en<META*.98?' O que não foi enviado se perdeu com o sinal.':' Registro completo.')};ENCONTROS.missao(M)}
 
