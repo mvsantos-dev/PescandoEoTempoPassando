@@ -22,7 +22,7 @@ vec3 sai(vec3 c){c=floor(sqrt(clamp(c,0.,1.))*40.+by(gl_FragCoord.xy)*.94)*.025;
  const VER=`precision highp float;uniform mat3 C;uniform vec3 cp;uniform float ft,asp;
 vec4 proj(vec3 w){vec3 v=(w-cp)*C;const float n=.05,f=160.;return vec4(v.x/(ft*asp),v.y/ft,(v.z*(f+n)-2.*f*n)/(f-n),v.z);}`;
  // agua: a cor da água em cada direção (wt em cima, wh no horizonte, wb embaixo). luz: o farol num ponto, com o que sobra depois do caminho todo. K: perda por metro, ajuste do jogo (a de verdade dá lama ciano)
- const AGUA=`uniform vec3 wt,wh,wb;vec3 agua(vec3 d){float u=max(d.y,0.);return mix(wb,wh,smoothstep(-.6,.14,d.y))+(wt-wh)*(u*u*.7+u*.3);}`;
+ const AGUA=`uniform vec3 wt,wh,wb;vec3 agua(vec3 d){float u=max(d.y,0.);return mix(wb*(.22+1.9*smoothstep(-1.,-.5,d.y)),wh,smoothstep(-.6,.14,d.y))+(wt-wh)*(u*u*.7+u*.3);}`;
  const LUZ=`uniform vec3 fa[2],fd[2];uniform float fk;uniform vec2 fz;const vec3 K=vec3(.13,.05,.03);
 float facho(vec3 p,int i,out float d){vec3 q=p-(i==0?fa[0]:fa[1]);d=length(q);return smoothstep(fz.x,fz.y,dot(q,i==0?fd[0]:fd[1])/max(d,.01))/(1.+d*d*.05);}
 vec3 luz(vec3 p,vec3 n,float de){vec3 s=vec3(0.);for(int i=0;i<2;i++){float d,e=facho(p,i,d);vec3 l=normalize((i==0?fa[0]:fa[1])-p);s+=e*max(dot(n,l)*.8+.2,0.)*exp(-K*(d+de)-.035*(d+de));}s*=fk;return s/(1.+s*.55);}`;
@@ -60,16 +60,16 @@ void main(){vec3 w=(fract(s.xyz+an)-.5)*cx+ct.xyz;float sw=abs(s.w);w.xz+=.006*c
   // o que é só luz: os raios de sol
   feixe:[VER+`attribute vec3 p;attribute vec4 c;attribute vec2 u;uniform vec4 des;varying vec4 k;varying vec4 uv;void main(){k=c;uv=vec4(u*des.xy+des.zw,u.yx*des.yx*.43-des.zw*1.7);gl_Position=proj(p);}`,PIX+`uniform sampler2D ru;varying vec4 k;varying vec4 uv;void main(){gl_FragColor=vec4(sai(k.rgb*k.a*(.55+.9*texture2D(ru,uv.xy).r)),0.);}`],
   // a água que o farol acende: o que volta para o olho de cada pedaço do feixe, somado ao longo do olhar, vértice por vértice. Perto das lâmpadas ela brilha, e no meio sobra um buraco escuro. v_tu: quanta poeira há na água, e uma camada mais leitosa: quanto, a altura dela em relação aos olhos e a grossura. v_ca: a luz de fora que a camada devolve. A poeira anda com a queda: de frente passa subindo (v_an.xy); pelos pés vem de baixo em duas folhas que crescem e se revezam (v_an.zw: a que distância está cada uma). v_ps: 0 de frente, 1 pelos pés. v_pz: quanto de cada desenho
-  bruma:[VER+LUZ+`attribute vec2 a;uniform vec4 v_tu,v_an,v_pz;uniform vec3 v_ca,v_dx,v_fr;uniform float v_ps;varying vec3 f,g;varying vec4 uv;varying vec4 w;
+  bruma:[VER+LUZ+`attribute vec2 a;uniform vec4 v_tu,v_an,v_pz;uniform vec3 v_ca,v_dx,v_fr;uniform float v_ps;varying vec3 f;varying vec4 g;varying vec4 uv;varying vec4 w;
 vec3 volta(vec3 p,float t){vec3 s=vec3(0.);for(int i=0;i<2;i++){float d,e=facho(p,i,d);s+=e*(1.+d*d*.05)/(.35+d*d*.5)*exp(-K*(t+d)*1.5-.07*(t+d));}return s;}
 void main(){vec3 d=normalize(C*vec3(a.x*ft*asp,a.y*ft,1.)),s=vec3(0.);float t=.3,y=v_tu.z/v_tu.w,de=exp(-y*y);for(int j=0;j<7;j++){s+=volta(d*t,t)*t*.47;t*=1.6;}
  s*=(v_tu.x+v_tu.y*de*.5)*fk*.045;f=s/(1.+s*2.2);
  float c=abs(d.y)<.06?.06:d.y;if(d.y<0.&&c>0.)c=-.06;float q=clamp(v_tu.z/c,.4,40.),la=v_tu.y*min(v_tu.w*1.77/abs(c),5.)*smoothstep(-.7,.7,v_tu.z*sign(c)/v_tu.w)*(1.-.6*de);
- g=(volta(d*q,q)*fk*.05+v_ca*exp(-q*.05))*la;g=g/(1.+g*2.6);
+ vec3 o=(volta(d*q,q)*fk*.05+v_ca*exp(-q*.05))*la;g=vec4(o/(1.+o*2.6),1.-smoothstep(6.,22.,q));
  vec3 p=d*q;float e=dot(d,v_fr);vec2 h=vec2(dot(d,v_dx),d.y)/max(e,.25),b=d.xz/max(-d.y,.2);
  if(v_ps<.5)uv=vec4(h*.3+v_an.xy,h*.71+v_an.xy+.4);else uv=vec4(b*v_an.z*.17+v_pz.zw,b*v_an.w*.17-v_pz.zw);
- w=vec4(v_pz.xy,p.xz*.11);gl_Position=vec4(a,-.99,1.);}`,PIX+`uniform sampler2D ru;varying vec3 f,g;varying vec4 uv;varying vec4 w;
-void main(){float n=(texture2D(ru,uv.xy).g-.5)*w.x+(texture2D(ru,uv.zw).g-.5)*w.y,m=texture2D(ru,w.zw).g;gl_FragColor=vec4(sai(f*(1.+n)+g*(.55+.5*n+.9*m)),0.);}`],
+ w=vec4(v_pz.xy,p.xz*.11);gl_Position=vec4(a,-.99,1.);}`,PIX+`uniform sampler2D ru;varying vec3 f;varying vec4 g;varying vec4 uv;varying vec4 w;
+void main(){float n=(texture2D(ru,uv.xy).g-.5)*w.x+(texture2D(ru,uv.zw).g-.5)*w.y,m=texture2D(ru,w.zw).g;gl_FragColor=vec4(sai(f*(1.+n)+g.rgb*(1.+.5*n+(m-.5)*g.a)),0.);}`],
   lama:0,
   // cabine, nos eixos do barco. m: dois números e que peça é. 1 parede pintada, 2 ferro, 3 liso, 4 luzinha, 5 console, 6 beirada do acrílico, 7 a porca (o primeiro número diz quanto ela anda com mv), 8 a alavanca (idem, com alv), 9 o barbante esticado (idem, com bar)
   cabine:[VER+`attribute vec3 p,n,c,m;uniform vec3 fora,pai,cima,mv;uniform float alv,bar;varying vec3 base,L;varying vec3 uv;
@@ -303,7 +303,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  // a poeira fina que faz o farol virar nuvem. Lido (Oguri e outros, 2013, fossa do Japão): a água clareia diante da câmera dos 6.400 m para baixo, e de uma vez nos últimos 30 m, onde a poeira fica em camadas de 30 a 50 m. Quanto em cada fundura é ajuste do jogo
  const turva=z=>.5+.5*sm(440,500,z)*(1-sm(520,640,z))-.12*sm(900,2000,z)+.5*sm(6400,10300,z);
  // camadas mais leitosas, finas como a da água que esfria: fundura, grossura e força. Vê-se a de baixo chegando como um chão, e ela não é chão. A dos 10.898 m fica 30 m acima do fundo de verdade. O lugar das outras é ajuste do jogo
- const CAM_=[[131,1.8,.9],[3454,2.6,.8],[5393,3.2,1.1],[8942,2.6,.8],[9447,3,.9],[10898.6,2,1.9]];
+ const CAM_=[[133,3,.55],[3454,2.6,.8],[5393,3.2,1.1],[8942,2.6,.8],[9447,3,.9],[10898.6,2,1.9]];
  const leite=z=>{let m=null,b=45;for(const c of CAM_){const q=Math.abs(c[0]-z);if(q<b){b=q;m=c}}return m};
  // o cabo anda com a neve. A cor das faixas precisa casar com a ponta, aos 200 m: a diferença é desfeita aos poucos, sem ninguém notar
  function cabo(d){const dn=d.neve-fN,dt=d.T-fT;fN=d.neve;fT=d.T;if(dt<0||dt>.5||Math.abs(dn)>3)fC=d.z;else{fC+=dn;const e=volta15(d.z-fC),k=Math.abs(dn)*(d.z>175?.6:.15);fC+=Math.max(-k,Math.min(k,e))}return volta15(fC)}
@@ -314,9 +314,9 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   // onde está a linha d'água, em metros acima dos olhos. No convés ela fica 4,2 m abaixo; no gancho, à distância que d.z diz; na volta o barco salta para fora, afunda de novo e boia com o vidro meio fora (ajuste do jogo)
   const ny=navio||fora_?-4.2:gan&&!d.k?-4.2+z*.3:ton?z-1.3*sm(0,.8,d.aux)-.9*Math.min(1,sw)*Math.sin(Math.min(1,d.aux/1.1)*PI)-d.onda*.35:z+(d.i<4?d.onda*.25:0),ar=ny<0,zz=Math.max(0,ny);
   const bal=d.bal*sw,g=d.gira*PI/180,apa=1-d.apagado,c0=FOSSA.chaoEm(d),alt=c0===null||d.i==11&&d.k>1?99:Math.max(0,c0);
-  // atitude do barco: balanço da onda, e quase nada no fundo. Perto da tona ele pende de nariz para cima, até o peso de arranque cair: é o que deixa ver o navio indo embora e, na volta, a luz chegando (ajuste do jogo). Perto do chão, um pouco para baixo: senão o painel tapa o que está a 3 m. Na beirada ele baixa mais, e a pessoa vê a quina passar por baixo e não vê nada depois dela
-  const perto=d.i==10?1:d.i==11?1-sm(0,8,d.parede):d.i==9||d.i>11&&d.i<17?1-sm(2,9,alt):0,beiral=d.i==10?(1-sm(3.5,11,d.borda))*sm(-3.2,-.8,d.borda):0,nariz=ar&&!ton?gan?-.05:0:ton?.1:(.26+.15*sm(5,19,zz))*(1-sm(60,118,zz))-.1*perto-.4*beiral;
-  const N=vezes(giro(g,0,0),giro(Math.sin(t*.11)*.02*(.15+Math.abs(bal)),-.06+nariz+bal*.05+Math.sin(t*.37)*.006+(ton?Math.sin(t*1.1)*.05*sw:0),bal*.06+Math.sin(t*.29+1)*.006+(ton?Math.sin(t*.83+1)*.06*sw:0)+d.tranco*.02*Math.sin(t*41)*cf('trem',1))),C=vezes(N,giro(olhar.y||0,(olhar.p||0)-1.134*ps,0));
+  // atitude do barco: balanço da onda, e quase nada no fundo. Solto do cabo aos 123 m, ele mergulha de nariz. Perto da tona ele pende de nariz para cima, até o peso de arranque cair: é o que deixa ver o navio indo embora e, na volta, a luz chegando (ajuste do jogo). Perto do chão, um pouco para baixo: senão o painel tapa o que está a 3 m. Na beirada ele baixa mais, e a pessoa vê a quina passar por baixo e não vê nada depois dela
+  const perto=d.i==10?1:d.i==11?1-sm(0,8,d.parede):d.i==9||d.i>11&&d.i<17?1-sm(2,9,alt):0,beiral=d.i==10?(1-sm(3.5,11,d.borda))*sm(-3.2,-.8,d.borda):0,nariz=ar&&!ton?gan?-.05:0:ton?.1:(.26+.15*sm(5,19,zz))*(1-sm(60,118,zz))-.1*perto-.4*beiral+(d.i==5?-.2*sm(.8,1.7,d.t)*(1-sm(3.5,9,d.t))*Math.min(1,sw):0);
+  const N=vezes(giro(g,0,0),giro(Math.sin(t*.11)*.02*(.15+Math.abs(bal)),-.06+nariz+bal*.05+Math.sin(t*.37)*.006+(ton?Math.sin(t*1.1)*.05*sw:0),bal*.06+Math.sin(t*.29+1)*.006+(ton?Math.sin(t*.83+1)*.06*sw:0)+d.tranco*.02*Math.sin(t*41)*cf('trem',1))),C=vezes(N,giro(olhar.y||0,(olhar.p||0)-1.134*ps+1.05*(d.i==5||d.i==6?sm(198,208.5,zz)*(1-sm(215,231,zz)):0)*(d.modo=='calmo'?.45:1),0));
   // a cor da água. O alto do quadro cai mais devagar que o resto: é de lá que vem a última luz. Sempre caindo. Embaixo, nos primeiros 200 m, ainda é azul: um azul que não acaba em nada. Perto do chão, o que ele devolve do farol clareia o lado de baixo, e é assim que se sabe dele antes de vê-lo
   const li=d.farol*apa*(navio?0:1)*pk,pn=(pnl.luz===undefined?1:pnl.luz)*apa*(1-.85*d.escuta)*(pk<1?.55:1),ca=corAgua(zz),q6=sm(20,600,zz),cla=li*(1-sm(2,19,alt))*(d.i==10?sm(5,16,d.borda):1);
   let wt=ca.map(v=>v*1.7*Math.pow(2.75,q6)+.003),wh=ca.map((v,i)=>v*.5*Math.pow(2.7,q6)+[.003,.011,.021][i]+cla*[.008,.017,.018][i]),fb_=.13+.24*Math.exp(-zz/110),wb=ca.map((v,i)=>v*fb_*[.5,.8,1][i]+[.002,.006,.012][i]+cla*[.1,.19,.19][i]);
@@ -345,7 +345,9 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
    const pertinho=[.85*Math.exp(-.07*zz),1.0*Math.exp(-.03*zz),1.1].map((v,i)=>Math.max(ca[i]*1.7,v*ca[2]*1.35)+.006),ag=d.f=='queda1'?1:gan?0:sm(0,1,d.t/4),ir=d.f=='queda1'&&d.k>1?d.aux:0,ac_=d.f=='queda1'&&!d.k?1:0,solta=ir?0:1;
    // a mergulhadora: espera perto da boia, vem até o vidro, e nada embora para o lado do navio quando larga
    if(d.i<4&&z<26){const s=sm(0,2.2,ir),a=mix(PI+.22,.9+T2*0,s);pinta(M.gente,{R:giro(a,mix(.02+(1-ag)*.1,.28,s),mix(.1+ac_*Math.sin(t*5)*.14,0,s)),P:[mix(2.3,.52,ag)+ir*.5*s,(ir?ny-4.2:0)+mix(.9,.06,ag)+Math.sin(t*.9)*.05+ir*.1,mix(6.5,1.95,ag)+ir*.42*s],nado:[.16,-t*4.4,2.1,-.3],nev:.035,amb:pertinho,gr:[1.2,3,.1,0]})}
-   if(d.i<7&&z<214){const y=cabo(d),e=z-200,am=pertinho;pinta(M.cabo,{P:[gan?mix(-1.5,-.62,sm(0,3.4,z)):-.62,z>186?e+20:y,1.35],nev:.05,amb:am,gr:[2,6,.15,0]});if(z>175)pinta(M.ponta,{R:giro(t*.05,0,0),P:[-.62,e,1.35],nev:.05,amb:am})}
+   if(d.i<7&&z<246){
+    // a deriva afasta o barco do cabo antes do fim: colada no vidro a ponta passaria num susto. A três metros e meio, quem olha para os pés a vê vir de longe, pendurada no vazio
+    const y=cabo(d),e=z-200,am=pertinho.map(v=>v*mix(1,1.5,sm(150,190,z))*(1+1.3*ps)),af=sm(140,178,z),X=gan?mix(-1.5,-.62,sm(0,3.4,z)):mix(-.62,-.95,af),Z=mix(1.35,3.5,af)+.1*Math.sin(t*.5)*af,nv=mix(.05,.035,af);pinta(M.cabo,{P:[X,z>186?e+20:y,Z],nev:nv,amb:am,gr:[2,6,.15,0]});if(z>170)pinta(M.ponta,{R:giro(t*.05,0,0),P:[X,e,Z],nev:nv,amb:am})}
    if(d.i<4&&z<40){const p=ir?Math.exp(-ir*.5)*Math.cos(ir*1.6):sm(1.5,3.6,z);pinta(M.boia,{R:giro(.3,-.4*p,.1*p),P:[.72,ny-.05,2.7],nev:.03,amb:pertinho,gr:[.6,2,.15,0]})};
    // o navio começa colado à esquerda e vai ficando para trás
    if(z<190){const q=sm(0,1,gan?z/4*.12:d.i==2?.12+Math.min(20,d.t)/20*.6:.72+Math.min(8,ir)/8*.28);pinta(M.casco,{R:giro(q*1.15,0,0),P:[mix(-12.4,-9,q),ny,mix(-7,26,q)],nev:.013,smb:.55+Math.min(.45,zz*.0035),amb:ca.map(v=>v*.9),gr:[.06,.21,.4,0]})}}
@@ -374,15 +376,17 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
    if(vq){gl.bindBuffer(gl.ARRAY_BUFFER,M.veu.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb.subarray(0,vq));M.veu.usa=vq/9;vq=0;gl.blendFunc(gl.ONE,gl.ONE);set(P.feixe,{...U,des:[1,1,0,0]});traca(M.veu)}}
   const lam=d.lama*(d.i==10?sm(1,5,d.borda):1);if(lam>.02&&alt<8&&FP.nivel<4){if(Math.abs(t-nuv.t)>.1||li!=nuv.l){nuv.t=t;nuv.l=li;nuvem(C,d,lam,li,t,-alt-OLHO);gl.bindBuffer(gl.ARRAY_BUFFER,M.nuvem.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,vb.subarray(0,vq));M.nuvem.usa=vq/9;vq=0}if(M.nuvem.usa){gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);set(P.lama,{...U,des:[1,1,(t*.004)%1,-(t*.006)%1]});traca(M.nuvem)}}
   // 5. neve: anda com d.neve, na velocidade de verdade, e mais depressa quando o relógio corre. Parada, são flocos; passando, riscos que apontam para onde se cai. Duas camadas: a que passa perto do vidro e uma poeira longe, que dá o tamanho do vazio
-  gl.blendFunc(gl.ONE,gl.ONE);const tam=H/ft/2,pa=(m,n,o)=>{m.usa=Math.min(m.n,Math.round(n));set(P.pontos,{...U,viv:[0,1],...o});traca(m,o.ras?gl.LINES:gl.POINTS)},va=Math.abs(d.vv||0),cor_=sm(.9,2.2,va)*(d.i>5||sobe?1:0);
+  gl.blendFunc(gl.ONE,gl.ONE);const tam=H/ft/2,pa=(m,n,o)=>{m.usa=Math.min(m.n,Math.round(n));set(P.pontos,{...U,viv:[0,1],...o});traca(m,o.ras?gl.LINES:gl.POINTS)},va=Math.abs(d.vv||0),cor_=sm(.9,2.2,va)*(d.i>4||sobe?1:0);
   const ban_=d.i==6?Math.exp(-Math.pow((z-502)/17,2)):0;if(!ar){const cego=zz>700&&li<.01,cx=zz<60?12:cego?3:7,ban=ban_,am=zz<750?ca.map((v,i)=>v*[2.4,2.7,2.3][i]*mix(1,2.6,q6)+[.004,.008,.011][i]*(1-sm(500,750,zz))):cego?[.03*pn,.045*pn,.04*pn]:OL,an=c=>[fr(t*.0004-(d.px||0)/c),fr(d.neve/c),fr(-t*.0006-(d.pz||0)/c)];
-   if(cor_>.02)pa(M.ri,2*Math.round((cego?90:leve?700:1500)*Math.max(.9,ralo(z))*cor_),{cx:[7,7,7],ct:[0,0,0,3.5],an:an(7).map((v,i)=>fr(v+i*.17+.4)),tp:[t%80,tam*1.7,zz>700?1.7:1.5,0],ras:Math.max(.03,Math.min(.55,va/26))*(d.v<0?-1:1)*(cego?.5:1),per:[.3,.9],amb:am});
+   if(cor_>.02)pa(M.ri,2*Math.round((cego?90:leve?700:1500)*Math.max(.9,ralo(z))*cor_),{cx:[7,7,7],ct:[0,0,0,3.5],an:an(7).map((v,i)=>fr(v+i*.17+.4)),tp:[t%80,tam*1.7,zz>700?1.7:1.5,0],ras:Math.max(.03,Math.min(.55,va/(d.i==5?13:26)))*(d.v<0?-1:1)*(cego?.5:1),per:[.3,.9],amb:am});
    if(d.i>3||sobe||z>5.5)pa(M.po,(cego?260:leve?1150:2600)*(1-.72*cor_)*(1+.45*ban)*ralo(z)*(z<30?.7:1)*(d.i<4&&!sobe?sm(5.5,8,z):1),{cx:[cx,cx,cx],ct:[0,0,0,cx/2],an:an(cx),tp:[t%80,tam*(zz>700?2.1:1.55),zz>700?.6:1,ban*.9*Math.max(.3,li)],per:[.14,.42],amb:am});
    if(zz>60&&alt>20&&!cego&&FP.nivel<3&&cor_<.6)pa(M.po,(leve?420:1300)*ralo(z),{cx:[20,20,20],ct:[0,0,0,10],an:an(20).map((v,i)=>fr(v+i*.31+.2)),tp:[t%80,tam*1.9,zz>700?.8:1.5,0],per:[2.6,4],amb:am.map(v=>v*1.3)})}
   // a camada de bichinhos dos 500 m: pontos maiores, perto do vidro, que se abrem para os lados quando o barco chega
   if(ban_>.03){const o=roda(C,[0,0,1.75]);pa(M.po,leve?520:800,{cx:[3.4,2.6,2.8],ct:[...o,3],an:an2(d,3.4,2.6,2.8,o),tp:[t%80,tam*2.9,.8,1.1],per:[.35,.8],amb:ca.map((v,i)=>v*[8,8.5,6.5][i]*ban_)})}
   // bolhas: a coluna do cilindro da mergulhadora e a nuvem de quem acabou de entrar na água
   if(!ar&&!sobe&&d.i<4&&z<5.5){const ent=gan?1-sm(1,4,z):0,ir=d.f=='queda1'&&d.k>1?d.aux:0;if(ent>.01)pa(M.fa,180*ent,{cx:[3.4,3.4,3.4],ct:[0,.5,1.4,9],an:[0,fr(t*.22),0],tp:[t%80,tam*3.4,0,0],per:[.3,.6],amb:[.5,.75,.8]});else pa(M.fa,46,{cx:[.45,5.5,.45],ct:[.62+ir*.5,(ir?ny-4.2:0)+2.6,2.1+ir*.42,9],an:[0,fr(t*.14),0],tp:[t%80,tam*3,0,0],per:[.3,.6],amb:ca.map(v=>(v*1.7+.1)*(1-sm(4.9,5.5,z)))})}
+  // o ar que sai do tanque quando ele enche: sobe rente ao vidro, e mais depressa quando o barco cai
+  if((d.f=='agua'||d.f=='queda2')&&d.tq>0&&d.tq<1){const k=sm(0,.06,d.tq)*(1-sm(.6,1,d.tq)),o=roda(C,[0,0,1.5]);pa(M.fa,300*k,{cx:[2.6,3.4,2],ct:[...o,9],an:[fr(Math.sin(t*.9)*.01),fr((d.neve+t*.42)/3.4),0],tp:[t%80,tam*5.5,0,0],per:[.35,.7],amb:ca.map(v=>v*3+.13)})}
   // o pó que o tranco solta do teto da cabine: cai devagar, na frente do vidro
   const te=d.t-FOSSA.VEM;if(d.f=='estalo'&&te>0&&te<11&&d.falha!='voz'){const k=Math.min(1,te*6)*(1-sm(5,11,te));gl.depthRange(0,.05);pa(M.fa,150,{C:CINZA,cx:[.46,.42,.12],ct:[0,.05,.2,3],an:[fr(Math.sin(t*.5)*.02),fr(-te*.11),0],tp:[t%80,tam*.3,0,0],per:[.01,.03],amb:[.95*k*pn,.88*k*pn,.66*k*pn],fk:0});gl.depthRange(.05,1)}
   // luz de bicho: uma de vez em quando com o farol apagado (V.faisca), e muitas na volta, cada uma na hora dela, mais um colar comprido. Nenhuma dura meio segundo, e o quadro nunca pisca inteiro

@@ -233,9 +233,9 @@ const FOSSA=(()=>{
   agua:{passo(d,dt){const q=MED[d.modo];
     if(d.k==0){d.alvo=null;d.quer=1+(81/q.agua-1)*1.22*sua(cl(d.t/3,0,1));if(d.v<.05&&d.t>2){d.k=1;d.aux=0;d.v=0;ev(d,'parou');resp(d,11,.3)}}
     else if(d.k==1){d.alvo=0;d.aux+=dt;if(d.seguro>=2||d.aux>15){d.k=2;d.aux=0;ev(d,'bomba')}}
-    else{d.alvo=0;d.aux+=dt;d.tq=Math.min(1,d.aux/6);if(d.aux>2.6)prox(d)}},
+    else{d.alvo=0;d.aux+=dt;d.tq=Math.min(1,d.aux/3.4);if(d.aux>2.6)prox(d)}},
    bot:d=>d.k==1&&d.aux>(curto(d)?1:2.4)?B.tanque:NADA},
-  queda2:{ini(d){ev(d,'vao')},passo(d,dt){d.tq=Math.min(1,d.tq+dt/6);if(d.t<.8){d.v=0;d.alvo=0;d.fm=9000;return}if(passa(d,.8))ev(d,'solta');d.fm=0;d.alvo=null;
+  queda2:{ini(d){ev(d,'vao')},passo(d,dt){d.tq=Math.min(1,d.tq+dt/3.4);if(d.t<.8){d.v=0;d.alvo=0;d.fm=9000;return}if(passa(d,.8)){tranco(d,.4,6);ev(d,'solta')}d.fm=0;d.alvo=null;
     if(!d.cabo&&d.z>=200){d.cabo=1;ev(d,'cabo-acaba')}if(!d.aux&&d.z>=206){d.aux=1;diz(d,12)}
     if(calmo(d)&&d.t>10.8){freiaCalmo(d);d.tr=d.t-10.8;if(d.z<206)corre(d,dt,207,33);else d.alvo=null}
     if(d.z>=205&&d.t>=dur(d))prox(d)}},
@@ -339,7 +339,7 @@ const FOSSA=(()=>{
  let dt0=1/120;
  const VEM=1.7;
  // para onde a vista se inclina sozinha: 1 é a janela dos pés. Curto, e só onde o que importa está embaixo
- const olhaPes=d=>d.f=='queda1'?d.k==2&&d.aux<4.2:d.f=='queda2'?d.t>.6&&d.t<4.4:d.f=='beirada'?d.k==2&&d.borda<2.2||d.k==3&&d.aux<1.4:d.f=='cade'?d.t>4&&d.z<L.fundo-11:d.f=='peso'?d.t>.9&&d.t<(d.seco?2.6:8.4):false;
+ const olhaPes=d=>d.f=='queda1'?d.k==2&&d.aux<4.2:d.f=='queda2'?d.z>181&&d.z<197.5:d.f=='beirada'?d.k==2&&d.borda<2.2||d.k==3&&d.aux<1.4:d.f=='cade'?d.t>4&&d.z<L.fundo-11:d.f=='peso'?d.t>.9&&d.t<(d.seco?2.6:8.4):false;
  // mando: agir 0 ou 1 (segurando). a, chama, farol, vigia: contas que só sobem, um aperto cada. sobe: 1 quando a alavanca foi confirmada. mexe: conta que sobe quando a pessoa vira a vista. copo: 0 a 2, o desenho do copinho
  function passo(d,dt,m){if(d.fim)return d;dt0=dt;const o=d.m0||(d.m0={a:m.a|0,chama:m.chama|0,farol:m.farol|0,vigia:m.vigia|0,mexe:m.mexe|0});
   d.T+=dt;d.ta=d.t;d.t+=dt;d.quer=1;d.motor*=1-Math.min(1,dt*3);d.chamou=0;
