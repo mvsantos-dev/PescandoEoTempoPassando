@@ -212,10 +212,12 @@
   peito(){const d=[],ix=[],n=10;for(let i=0;i<=n;i++){const t=i/n,a=mix(.55,-1.5,t),r=.052*(1-.35*Math.sin(t*3.1))+(t>.72?.014:0);for(const q of[.12,.6,1])d.push(Math.sin(a)*r*q,Math.cos(a)*r*q*.95,-.016*q-.01*q*q,.1,.5,.85,.94-.14*q,.77-.12*q,.76-.08*q,.03);if(i){const b=i*3;ix.push(b-3,b-2,b,b-2,b+1,b,b-2,b-1,b+1,b-1,b+2,b+1)}}return{d,ix}},
   tatui(){return junta(...tatui(0).map(p=>p[0]))}};
  // o copinho, com o risco da caneta por fora
- const copo3d=i=>{const{r0,r1,h}=COPO,g=[casca(12,4,(u,v)=>{const a=u*PI2,[r,y]=[[0,0],[r0,0],[r1,h],[r1*.88,h],[r0*.86,.006]][Math.round(v*4)],e=.93-(v>.9?.25:0);return[Math.sin(a)*r,y,Math.cos(a)*r,e,e,e*.95,0]})],R=RISCO[i];
+ const copo3d=i=>{const{r0,r1,h}=COPO,g=[casca(12,4,(u,v)=>{const a=u*PI2,[r,y]=[[0,0],[r0,0],[r1,h],[r1*.88,h],[r0*.86,.006]][Math.round(v*4)],e=.93-(v>.9?.25:0);const q=e*(.74+.26*Math.cos(a+2.5));return[Math.sin(a)*r,y,Math.cos(a)*r,q,q,q*.95,0]})],R=RISCO[i];
   g.push(cano([[0,h*.97,0],[0,h*1.0,0]].map((p,j)=>[p[0],h-.004+j*.008,0]),r1*1.06,[.96,.96,.92,0],10));
   for(const l of R.l){const pt=l.map(([x,y])=>{const a=x*.95,r=mix(r0,r1,y)*1.05;return[Math.sin(a)*r,y*h,-Math.cos(a)*r]});g.push(fita(pt,.0013,j=>{const a=pt[Math.max(0,j-1)],b=pt[Math.min(pt.length-1,j+1)],p=pt[j];return nor(vez([p[0],0,p[2]],[b[0]-a[0],b[1]-a[1],b[2]-a[2]]))},[0,0,-1],[...R.c,0]))}return junta(...g)};
  for(let i=0;i<3;i++)FORMA['copo'+i]=()=>copo3d(i);
+ // a gaiolinha: três aros e quatro arames, e a haste que a prende no casco. Ajuste do jogo
+ FORMA.gaiola=()=>{const c=[.5,.5,.47,0],ar_=(y,r)=>cano(Array.from({length:PX(9,13)},(_,i)=>{const a=i/PX(8,12)*PI2;return[Math.sin(a)*r,y,Math.cos(a)*r]}),()=>.0014,()=>c,3);return junta(ar_(0,.03),ar_(.09,.042),ar_(.045,.0375),...[.4,1.97,3.54,5.11].map(a=>cano([[Math.sin(a)*.03,0,Math.cos(a)*.03],[Math.sin(a)*.042,.09,Math.cos(a)*.042]],()=>.0013,()=>c,3)),cano([[0,0,0],[.02,-.03,0],[.14,-.06,-.02]],()=>.0028,()=>c,4))};
  // se bichos.js não estiver, ou a placa recusar o programa: a silhueta de 12 m daqui mesmo. Só se monta se precisar
  const vulto=()=>{const{grade,fb}=k(),T=[[0,.05,.05,0],[.02,.9,.62,.1],[.1,1.12,.86,.05],[.25,1.2,1,0],[.36,1.16,1.06,-.02],[.5,1.05,1,0],[.64,.78,.7,.04],[.78,.46,.36,.08],[.9,.24,.15,.06],[1,.1,.08,.04]],E=.8,c=grade(18,10,(u,v)=>{const a=v*PI2,q=.11+.05*fb(u*9,v*6);return[Math.sin(a)*tab(T,u,2)*E,(Math.cos(a)*tab(T,u,1)+tab(T,u,3)*4)*E,(.5-u)*12,q,q*1.05,q*1.12,0]},-1),
   asa=(p,ix)=>({d:p.flatMap(q=>[...q,0,1,0,.1,.1,.11,0]),ix});return junta(c,...[-1,1].map(s=>asa([[0,.16,-5.5],[0,.16,-6.1],[s*1.9,.2,-6.7],[s*1.1,.2,-5.7]],[0,1,2,0,2,3])),...[-1,1].map(s=>asa([[s*.64,-.5,2.5],[s*.64,-.5,1.7],[s*1.36,-1,1.4]],[0,1,2])))};
@@ -288,8 +290,10 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
 
   // ---- o copinho amarrado do lado de fora, no canto de baixo. Isopor boia: na descida ele puxa para cima, na subida a água o empurra para baixo, e no ar ele pende
   // encolhe com a pressão até a metade. A conta é estimada: as bolhas do isopor fecham quase todas no primeiro quilômetro
-  if(d.f=='navio'?d.k>1:i>0&&i<17){mem.puxa=chega(mem.puxa,ar||d.v<-1.1?-1:1,pq(1.6));const e=.5+.5*Math.exp(-Math.max(d.mz||0,z,0)/520),a=mem.puxa*1.25+Math.sin(t*2.3)*.05*(.3+Math.min(1,Math.abs(d.v)))+Math.sin(t*.9)*.05*Math.abs(d.bal||0),N=U.N,no=[.238,-.1,.5],q=[-Math.cos(a)*.034,Math.sin(a)*.034,0];
-   pinta(M['copo'+(d.copo||0)],{R:vezes(N,poeEscala(giro(.45,0,-Math.cos(a)*.5+(mem.puxa<0?0:Math.PI)),e)),P:roda(N,[no[0]+q[0],no[1]+q[1]+(mem.puxa<0?-.08*e:.08*e),no[2]]),amb:ar?[.9,.9,.88]:luzFora,nev:0,gr:[8,20,.2,0],con:.1})}
+  // ele vai solto dentro de uma gaiolinha de arame, feita na medida dele: o arame não encolhe, e é por ele que se vê quanto o copo encolheu
+  if(d.f=='navio'?d.k>1:i>0&&i<17){mem.puxa=chega(mem.puxa,ar||d.v<-1.1?-1:1,pq(1.6));const e=.5+.5*Math.exp(-Math.max(d.mz||0,z,0)/520),N=U.N,no=[.222,-.158,.5],fo=1-e,am=ar?[.9,.9,.88]:luzFora.map(v=>v*1.25),y=mix(.002,.088-.08*e,sm(-1,1,mem.puxa))+Math.sin(t*3.1)*.0012*Math.abs(d.v),b=fo*(.5+.35*Math.sin(t*.7))*(mem.puxa<0?-.6:1);
+   pinta(M['copo'+(d.copo||0)],{R:vezes(N,poeEscala(giro(.45,b*.3,b),e)),P:roda(N,[no[0]+Math.sin(t*.5)*.02*fo,no[1]+y,no[2]-.01*fo]),amb:am,nev:0,gr:[8,20,.2,0],con:.1});
+   pinta(M.gaiola,{R:N,P:roda(N,no),amb:am.map(v=>v*.8),nev:0,con:.1})}
   mem.copo=d.copo;
 
   // a altura delas se conta em d.neve, o quanto o barco andou de verdade: a fundura do mostrador às vezes corre
