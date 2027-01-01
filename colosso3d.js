@@ -349,36 +349,37 @@ const COLOSSO3D=(()=>{
   soma(x,y,r,g){x=((x|0)%w+w)%w;y=((y|0)%h+h)%h;const i=(y*w+x)*4;D[i]=cl(D[i]/255+r,.03,.8)*255;D[i+1]=cl(D[i+1]/255+g,0,1)*255},
   craca(x,y,r){for(let j=-r-1;j<=r+1;j++)for(let i=-r-1;i<=r+1;i++){const d=Math.hypot(i,j)/r;if(d<=1)o.bota(x+i,y+j,d<.4?0:.4+.55*(1-d)+(i<0?.12:-.1),d<.4?0:1-d*.4,0,d<.4?0:85);else if(d<1.4)o.bota(x+i,y+j,.08,.2)}}};return o};
  const ondula=(a)=>1-Math.abs(2*a-1);// crista fina: dobra de couro
- function peleCorpo(){const R=sorteio(417),w=PW(),h=w,k_=w/256,CP=Math.round(h*VCP),T=tela(w,h),n1=ruido(w,h,6,9,R),n2=ruido(w,h,30,34,R),n3=ruido(w,h,88,96,R),d1=ruido(w,h,5,24,R),d2=ruido(w,h,13,54,R),d3=ruido(w,h,46,18,R),fr=ruido(w,h,64,7,R),br=ruido(w,h,120,120,R),nu=ruido(w,h,17,26,R),
+ // cada pele se pinta em pedaços de umas dezenas de linhas: inteira, ela segurava o quadro por quase 0,1 s na TV
+ function*peleCorpo(){const R=sorteio(417),w=PW(),h=w,k_=w/256,CP=Math.round(h*VCP),T=tela(w,h),n1=ruido(w,h,6,9,R),n2=ruido(w,h,30,34,R),n3=ruido(w,h,88,96,R),d1=ruido(w,h,5,24,R),d2=ruido(w,h,13,54,R),d3=ruido(w,h,46,18,R),fr=ruido(w,h,64,7,R),br=ruido(w,h,120,120,R),nu=ruido(w,h,17,26,R),PE=256*16/w,
    ox=(TOPO-OLHO[2])/(TOPO-FUN)*254+1,oy=(Math.atan2(1,OLHO[1]/1.5)/(2*PI))*(VCP*256-2)+1;// onde está o olho na pele
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let H,r;const m=n1(x,y),X=x/k_,Y=y/k_,mi_=n2(x,y),fi=n3(x,y);if(y<CP){const c=Math.cos(y/(CP-2)*2*PI),dx=(X-ox)/36,dy=(Y-oy)/26,D=Math.sqrt(dx*dx+dy*dy);
+  for(let y=0;y<h;y++){if(y%PE==0)yield 1;for(let x=0;x<w;x++){let H,r;const m=n1(x,y),X=x/k_,Y=y/k_,mi_=n2(x,y),fi=n3(x,y);if(y<CP){const c=Math.cos(y/(CP-2)*2*PI),dx=(X-ox)/36,dy=(Y-oy)/26,D=Math.sqrt(dx*dx+dy*dy);
     // couro: dobras compridas da ponta à cabeça, cortadas por rugas miúdas. Em volta do olho as rugas dão a volta nele, como bolsa de pele velha
     const A=ondula(d1(x+m*14*k_,y+m*9*k_)),B=ondula(d2(x,y+m*6*k_)),C=ondula(d3(x+m*8*k_,y)),V=ondula((D*2.6+m*3.2+mi_*.9+8)%1),ro=sv(1.9,.75,D),g=.7-.35*sv(8,70,X)*(1-sv(150,205,X));H=mi(g*(.4*A*A+.2*B*B)+.3*C*C*sv(60,190,X),.4*V*V*(.4+.6*mi_)+.12,ro*.8)+.22*(mi_-.35)+.14*(fi-.5);
     // pele viva: nuvens escuras de beira macia, umas dentro das outras, e a barriga mais clara
     const nv=sv(.5,.74,nu(x+m*20*k_,y)*.62+mi_*.3+(fi-.5)*.24+.06);r=(.3+.34*H+(m-.5)*.5-.05*c+(fi-.5)*.16)*(1-.62*nv)}
    else{const u=(y-CP)/(h-CP),f=ondula(fr(x+u*9*k_,y));H=.55*f*f+.3*mi_;r=(.24+.4*H+(m-.5)*.3)*(1-.35*u*fi)}
-   T.bota(x,y,r,H,br(x,y)*.6+H*.5,255)}
+   T.bota(x,y,r,H,br(x,y)*.6+H*.5,255)}}yield 1;
   // pintas miúdas, mais onde a pele já é escura: de um ponto só
   for(let i=0;i<5200*k_;i++){const x=R()*w,y=R()*h,q=nu(x,y);if(R()>q*q*1.7)continue;T.bota(x,y,.08+.1*R(),.3);if(R()<.3)T.bota(x+1,y,.1,.3)}
   // verrugas poucas, longe do olho: ponta clara, sombra embaixo
-  for(let i=0;i<300*k_;i++){const x=R()*w,y=R()*CP;if(Math.hypot((x/k_-ox)/44,(y/k_-oy)/34)<1)continue;T.caroco(x,y,R,k_<1?.5:.8)}
+  for(let i=0;i<300*k_;i++){const x=R()*w,y=R()*CP;if(Math.hypot((x/k_-ox)/44,(y/k_-oy)/34)<1)continue;T.caroco(x,y,R,k_<1?.5:.8)}yield 1;
   // riscos paralelos de dente de cachalote, finos e apagados. Na pele da imagem leve cada ponto é o dobro, e claros eles pareciam um zíper: ali são só um vinco
   for(let k=0;k<7;k++){const x0=(10+R()*110)*k_,y0=R()*CP,L=(20+R()*40)*k_,d=(R()-.5)*.8,n=2+(R()*3|0),e=(4+R()*3)*k_;for(let j=0;j<n;j++)T.risco(x0+j*4*k_,y0+j*e,1,d,L-j*5,R,w<512)}
   // marcas redondas de outros braços: poucas, pequenas, em fila e quase sempre só um pedaço do anel. Nenhuma na testa, onde pareceriam pintadas
   for(let k=0;k<7;k++){let x=(16+R()*120)*k_,y=R()*CP,a=R()*6.28,r=(1.9+R()*1.9)*k_;for(let i=0;i<3+R()*4;i++){if(y>6*k_&&y<CP-8*k_&&x<w*.6)T.anel(x,y,r|0,r*.9|0,R,.42);x+=Math.cos(a)*r*2.7;y+=Math.sin(a)*r*2.7;r*=.92;a+=(R()-.5)*.5}}
   return T.D}
  const BW=128;
- function peleBraco(){const R=sorteio(93),w=BW,h=BW,T=tela(w,h),n1=ruido(w,h,6,7,R),n2=ruido(w,h,26,28,R),ru=ruido(w,h,7,34,R),r2=ruido(w,h,20,14,R),br=ruido(w,h,40,40,R);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=Math.abs(x+.5-64)/64,m=n1(x,y);// o: 0 no meio das ventosas, 1 nas costas. Por fora, anéis de couro atravessados
-   const A=ondula(ru(x+m*8,y+m*7)),B=ondula(r2(x,y));let H=(.62*A*A+.25*B*B)*sv(.22,.5,o)+.2*n2(x,y),r=.2+.6*H+(m-.5)*.34+(n2(x,y)-.5)*.16;if(o<.3)r=.34+(n2(x,y)-.5)*.3+(m-.5)*.25;if(o>.27&&o<.31)r=.62;if(o>.31&&o<.35)r=.06;T.bota(x,y,r,H,br(x,y)*.6+H*.5,255)}
+ function*peleBraco(){const R=sorteio(93),w=BW,h=BW,T=tela(w,h),n1=ruido(w,h,6,7,R),n2=ruido(w,h,26,28,R),ru=ruido(w,h,7,34,R),r2=ruido(w,h,20,14,R),br=ruido(w,h,40,40,R);
+  for(let y=0;y<h;y++){if(y%32==0)yield 1;for(let x=0;x<w;x++){const o=Math.abs(x+.5-64)/64,m=n1(x,y);// o: 0 no meio das ventosas, 1 nas costas. Por fora, anéis de couro atravessados
+   const A=ondula(ru(x+m*8,y+m*7)),B=ondula(r2(x,y));let H=(.62*A*A+.25*B*B)*sv(.22,.5,o)+.2*n2(x,y),r=.2+.6*H+(m-.5)*.34+(n2(x,y)-.5)*.16;if(o<.3)r=.34+(n2(x,y)-.5)*.3+(m-.5)*.25;if(o>.27&&o<.31)r=.62;if(o>.31&&o<.35)r=.06;T.bota(x,y,r,H,br(x,y)*.6+H*.5,255)}}yield 1;
   for(let i=0;i<110;i++)T.caroco(R()<.5?R()*38:128-R()*38,R()*h,R);
   for(let i=0;i<4;i++)T.anel((R()*40+108)%128,R()*h,4.6,4,R,.7);for(let k=0;k<3;k++){const x0=98+R()*50,y0=R()*h;for(let j=0;j<2;j++)T.risco(x0+j*5,y0,.5,1,16+R()*10,R)}
   // ventosas: copo de osso velho, aro com dente, fundo preto
   for(let r=0;r<8;r++)for(const l of[-1,1]){const p=R(),g=.72+.36*R(),cx=64+l*(9.7+(R()-.5)*2.4),cy=(r+(l>0?.75:.25)+(R()-.5)*.3)*16;if(p<.14)continue;/* esta se perdeu */for(let j=-8;j<=8;j++)for(let i=-9;i<=9;i++){const d=Math.hypot(i/8,j/6.8)/g;if(d>1.14)continue;const a=Math.atan2(j,i);if(d>1)T.bota(cx+i,cy+j,.12,.1,0,255);else if(d>.8)T.bota(cx+i,cy+j,((a*5+20|0)%2)?.16:.27,.7,.15,255);else if(d>.5)T.bota(cx+i,cy+j,.36+.12*p+(j<0?-.14:.14)+(R()-.5)*.12,.6,.25,215);else T.bota(cx+i,cy+j,.1,.1,0,255)}}
   return T.D}
  // teia: pele fina, com veias que sobem e se abrem. b: veia
- const TW_=256;function peleTeia(){const R=sorteio(58),w=TW_,h=TW_,T=tela(w,h),n1=ruido(w,h,6,5,R),n2=ruido(w,h,60,46,R),n3=ruido(w,h,13,9,R),d1=ruido(w,h,18,3,R),d2=ruido(w,h,44,7,R),br=ruido(w,h,90,80,R);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const m=n1(x,y),A=ondula(d1(x+m*16,y)),B=ondula(d2(x,y+m*18)),H=.5*A*A+.26*B*B+.2*n2(x,y);T.bota(x,y,(.24+.42*H+(m-.5)*.4)*(1-.45*sv(.5,.78,n3(x+m*14,y))),H,br(x,y)*.3,255)}
+ const TW_=256;function*peleTeia(){const R=sorteio(58),w=TW_,h=TW_,T=tela(w,h),n1=ruido(w,h,6,5,R),n2=ruido(w,h,60,46,R),n3=ruido(w,h,13,9,R),d1=ruido(w,h,18,3,R),d2=ruido(w,h,44,7,R),br=ruido(w,h,90,80,R);
+  for(let y=0;y<h;y++){if(y%16==0)yield 1;for(let x=0;x<w;x++){const m=n1(x,y),A=ondula(d1(x+m*16,y)),B=ondula(d2(x,y+m*18)),H=.5*A*A+.26*B*B+.2*n2(x,y);T.bota(x,y,(.24+.42*H+(m-.5)*.4)*(1-.45*sv(.5,.78,n3(x+m*14,y))),H,br(x,y)*.3,255)}}yield 1;
   // galhos de um ponto só, que nascem grossos embaixo, serpenteiam e somem. b: quanto é veia
   const veia=(x,y,a,f,n,g)=>{for(let i=0;i<n;i++){const k=f*(1-i/n*.75);T.bota(x,y,.2,.6,.45+.5*k,255);if(g>1&&i<n*.4)T.bota(x+1,y,.2,.6,.45+.4*k,255);x+=Math.sin(a);y+=Math.cos(a);a+=(R()-.5)*.34;a*=.965;if(R()<.045&&g>0)veia(x,y,a+(R()<.5?-.7:.7),k*.75,(n-i)*.6|0,g-1)}};
   for(let i=0;i<11;i++)veia(i*w/11+R()*14,R()*h*.25,(R()-.5)*.5,1,h*(.55+R()*.4)|0,2);
@@ -457,11 +458,11 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  // um pedaço por quadro: shaders, peles e malhas. Na imagem leve, também o mar que sabe mostrar o que há embaixo dele
  function*prepara(x){const{gl,prog,PROJ,comum}=x;PR={};MM={};TEX={};varia={};fbo=null;PR.ar=prog(VS(PROJ,0),FS(comum,0));yield;try{PR.fu=prog(VS(PROJ,1),FS(comum,1),PR.ar)}catch(e){PR.fu=null;console.warn('COLOSSO3D sem o fundo:',e&&e.message)}yield;
   if(FP.leve&&PR.fu){const P=FP._dbg().P;for(const[k,d]of[['sea',''],['seaJ','#define JEITO\n']])if(P[k])try{varia[k]=prog(LEVE.MAR_V,d+'#define COLOSSO\n'+LEVE.MAR_F,P.sea);yield}catch(e){varia[k]=null;console.warn('COLOSSO3D sem o mar:',e&&e.message)}}
-  for(const[k,f,n]of[['corpo',peleCorpo,PW()],['braco',peleBraco,BW],['teia',peleTeia,TW_]]){const D=f();yield;const t=TEX[k]=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,D);gl.generateMipmap(gl.TEXTURE_2D);const e=k!='corpo'?gl.REPEAT:gl.CLAMP_TO_EDGE;for(const[a,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST_MIPMAP_NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,e],[gl.TEXTURE_WRAP_T,e]])gl.texParameteri(gl.TEXTURE_2D,a,v);gl.activeTexture(gl.TEXTURE0);yield}
+  for(const[k,f,n]of[['corpo',peleCorpo,PW()],['braco',peleBraco,BW],['teia',peleTeia,TW_]]){const D=yield*f();yield;const t=TEX[k]=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,D);gl.generateMipmap(gl.TEXTURE_2D);const e=k!='corpo'?gl.REPEAT:gl.CLAMP_TO_EDGE;for(const[a,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST_MIPMAP_NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,e],[gl.TEXTURE_WRAP_T,e]])gl.texParameteri(gl.TEXTURE_2D,a,v);gl.activeTexture(gl.TEXTURE0);yield}
   for(const k in FORMA){if(FP.leve&&/P$/.test(k))continue;MM[k]=enche(gl,FORMA[k]());yield}}
  const viva=()=>NT.length||BR.length,pronto=()=>!!(fp()&&ctx0==FP.ctx.gl);
  const chama=()=>{pediu=true;return pronto()};
- function quadro(dt){for(const b of BR)b.dq+=dt;if(!fp())return;if(!pediu&&!viva())return;const x=FP.ctx;if(ctx0!=x.gl&&falhou!=x.gl){if(!obra||obra.gl!=x.gl)obra={gl:x.gl,g:prepara(x)};try{if(obra.g.next().done){ctx0=x.gl;obra=null}}catch(e){falhou=x.gl;obra=null;console.warn('COLOSSO3D sem imagem:',e&&e.message)}x.gl.bindVertexArray(null)}if(viva())efeitos(dt)}
+ function quadro(dt){for(const b of BR)b.dq+=dt;if(!fp())return;if(!pediu&&!viva())return;const x=FP.ctx;if(ctx0!=x.gl&&falhou!=x.gl){if(!obra||obra.gl!=x.gl)obra={gl:x.gl,g:prepara(x)};try{/* yield 1: pedaço pequeno, cabe outro no mesmo quadro se ainda há tempo */const t=performance.now();let r;do r=obra.g.next();while(!r.done&&r.value&&performance.now()-t<4);if(r.done){ctx0=x.gl;obra=null}}catch(e){falhou=x.gl;obra=null;console.warn('COLOSSO3D sem imagem:',e&&e.message)}x.gl.bindVertexArray(null)}if(viva())efeitos(dt)}
 
  function passo(dt){if(typeof G=='object')tp=G.t;if(!viva()){qt=qA=0;return}qt+=(qA-qt)*Math.min(1,dt*4/qT);for(const b of BR)bracoPassa(b,dt);for(const n of NT)corpoPassa(n,dt);if(BR.some(b=>b.fim))BR=BR.filter(b=>!b.fim);if(NT.some(n=>n.fim))NT=NT.filter(n=>!n.fim)}
  // tudo no lugar deste quadro, com o barco como ele vai aparecer
