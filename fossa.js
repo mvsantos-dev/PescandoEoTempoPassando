@@ -50,7 +50,7 @@ const FOSSA=(()=>{
  // Quem mora no escuro (plano, 3.3). Cada vaga é um trecho de ESCURO, e estes são os bichos que podem estar nela, cada um na sua fundura. '' é a vaga vazia, que só a segunda descida pode ter
  const VAGA={clarao:{clarao:806,'':0},tubarao:{tubarao:1301,fantasma:1640,vibora:1420},magna:{magna:4790},dumbo:{dumbo:6420,galinha:5610}},GRANDE={clarao:1,tubarao:1},VOLTA={vibora:1};// VOLTA: só para quem já desceu uma vez, na descida inteira e sem a água-viva de coroa no encontro. Nos outros casos sobram poucas vagas, e elas são dos grandes
  // Enquanto o bicho pequeno está no vidro o relógio anda mais devagar que a tela, e a água, a neve e o barco vão junto: é o segundo que estica quando alguma coisa aparece. Sem isso, a 2 m/s, um bicho de um palmo dura um segundo. Ajuste do jogo. Para os grandes quem segura são os motores (ronda)
- const LENTO={vibora:.4,dumbo:.36,galinha:.36,encontro:.5},estica=(d,o,a=.4)=>{const k=LENTO[o.cena];d.quer=1-(1-k)*sua(cl((d.tr-a)/1.2,0,1))*sua(cl((o.seg-d.tr)/1.2,0,1))};
+ const LENTO={vibora:.4,dumbo:.2,galinha:.17,encontro:.5},estica=(d,o,a=.4)=>{const k=LENTO[o.cena];d.quer=1-(1-k)*sua(cl((d.tr-a)/1.2,0,1))*sua(cl((o.seg-d.tr)/1.2,0,1))};
  const tre=s=>s.split(' ').map(x=>{const[cena,z,seg]=x.split(':');return{z:+z,seg:+seg,cena}});
  const PENUMBRA={inteiro:tre('azul:480:13 camada:520:10 encontro:520:20 azul:600:6'),curto:tre('azul:480:11 camada:520:7 encontro:520:20 azul:600:5')};
  // de 600 a 1.200 m ninguém acendeu o farol ainda: só as faíscas, e quem faz luz ali. 'peixe' é onde o número do painel passa pelo do bilhete: dali para baixo não há mais peixe nenhum.

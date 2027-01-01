@@ -459,7 +459,7 @@ Da segunda em diante entra primeiro quem a pessoa ainda não viu (`s.b`). Com "B
 **Como mostrar**
 - No limite da luz e quase nunca de frente. Um por vez, cada um com a sua entrada e a sua saída.
 - **Bicho grande não passa: fica** (`ronda`, `fossa.js`). O barco quase para, com os motores ligados, e ele mostra um pedaço, some, volta mais perto e encosta: o tubarão no casco (`encosta`), a água-viva fantasma na água que empurra (`vulto`), os fios da lula-de-cotovelo no vidro (`fio-vidro`). Cada um tem um som só, e nenhum é de bicho. Uma Magnapinna já bateu num submersível e ficou enroscada [lido][magna-bateu], e os braços dela grudam [lido][magna-gruda]; o tubarão e a água-viva tocarem o barco é [jogo].
-- **O segundo estica** (`LENTO`): com bicho pequeno no vidro, o barco, a neve e o relógio andam juntos a 36% a 80% da velocidade, e voltam aos poucos. A 2 m/s, um bicho de um palmo cruzaria a janela em 1 s. Ajuste do jogo.
+- **O segundo estica** (`LENTO`): com bicho pequeno no vidro, o barco, a neve e o relógio andam juntos a 17% a 50% da velocidade, e voltam aos poucos. A 2 m/s, um bicho de um palmo cruzaria a janela em 1 s. Ajuste do jogo.
 - **O último peixe não estica o tempo.** Ali os motores seguram o barco de verdade (`d.alvo`, `d.fm`), de 2 para 0,15 m/s, e por isso se ouve e se sente a parada.
 - Luz viva só azul, curta, e de quem de fato a tem: lula de clarões, água-viva de coroa, faíscas e os pontinhos da víbora.
 - Nada vivo nos 15 s depois do estalo nem no "cadê o fundo". O teste confere.
