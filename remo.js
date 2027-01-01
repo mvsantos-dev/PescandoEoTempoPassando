@@ -36,7 +36,7 @@ const NAV=(()=>{
  // Na canoa quem pesca em pé se senta quando o peixe puxa (f.senta, em newtons) ou quando o mar deita demais o casco: em pé o mesmo puxão inclina quase o dobro. Aliviou, e pouco depois levanta.
  // Nenhum texto: vê-se o mundo baixar. v: 0 em pé, 1 sentado; s: o mesmo, com começo e fim macios. Ajuste do jogo
  const SENTA={v:0,q:0,t:0,get s(){const v=this.v;return v*v*(3-2*v)},passo(dt){const L=FB().senta;if(!L){this.v=this.q=0;return}const f=G.st!='fight'?0:PESCA.B?PESCA.B.T:G.F?G.F.T*45:0,r=Math.abs(FP.st.r);
-  if(f>L||r>.17){if(!this.q)this.e=f>L?2:5;this.q=1;this.t=0}else if(f<35&&r<.09){if((this.t+=dt)>(this.e||2))this.q=0}else this.t=0;this.v=clamp(this.v+(this.q?dt/.6:-dt/1.1),0,1)}};
+  if(f>L||r>.17){if(!this.q)this.e=f>L?3:5;this.q=1;this.t=0}else if(f<25&&r<.09){if((this.t+=dt)>(this.e||2))this.q=0}else this.t=0;this.v=clamp(this.v+(this.q?dt/.6:-dt/1.1),0,1)}};
 
  // ---------- Remar ou pescar ----------
  function modo(x){if(x&&!guia()||x==remo||G.modal||G.st!='idle')return;remo=G.remo=x;G.rema=false;dedos.clear();SND.toc(1.2);if(!FB().remo){LEME.modo(x);return}if(x){R=so()?[novoC()]:[novo(-1),novo(1)];if(anc&&!avisou){avisou=true;toast('A âncora está na água. Olhe para ela na proa e aperte E para puxar.')}}}
