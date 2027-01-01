@@ -49,8 +49,8 @@ const COLETA=(()=>{
  const ocupa=()=>!!ob;
  // ponto no costado, virado para (x,z), nos eixos do barco: ali a corda sobe
  function borda(x,z){const b=B3[S.boat],h=FP.st.yaw,c=Math.cos(h),s=Math.sin(h),lx=x*c-z*s,lz=x*s+z*c,e=b.eye[2];let k=.2;for(;k<30;k+=.08){const X=lx-0,n=Math.hypot(X,lz-e)||1,px=X/n*k,pz=e+(lz-e)/n*k;if(pz>b.zf-.05||pz<b.za+.05||Math.abs(px)>hbf(b,clamp(pz,b.za,b.zf)))return[px+X/n*.22,shf(b,clamp(pz,b.za,b.zf)),pz+(lz-e)/n*.22]}return[b.b+.2,b.s0,e]}
- // por onde a corda sobe. Da canoa ninguém sai do banco de ré: é por cima da borda do lado, ao alcance do braço, e não lá da proa
- const sobe=(x,z)=>{const p=borda(x,z),b=B3[S.boat],e=b.eye[2],q=e+clamp(p[2]-e,-.8,.8);return!FB().senta||Math.abs(p[2]-e)<=.8?p:[(p[0]<0?-1:1)*(hbf(b,q)+.22),shf(b,q),q]};
+ // por onde a corda sobe. Da canoa ninguém sai do banco de ré: é por cima da borda do lado, ao alcance do braço, e não lá da proa. Com uma casa no meio do barco, é na parte do convés em que a pessoa está (ate, em bordo.js)
+ const sobe=(x,z)=>{const p=borda(x,z),b=B3[S.boat],e=b.eye[2],A=FB().senta?[e-.8,e+.8]:BORDO.ate,q=A?clamp(p[2],A[0],A[1]):0;return!A||p[2]==q?p:[(p[0]<0?-1:1)*(hbf(b,q)+.22),shf(b,q),q]};
  const doCasco=(x,z)=>{const p=borda(x,z),w=FP.casco([p[0],0,p[2]]);return Math.max(0,Math.hypot(x,z)-Math.hypot(w[0],w[2]))};
  // ---------- Covo ----------
  // da cabine ou da ponte de comando não se alcança a borda: sem isto a pessoa atravessava a parede
