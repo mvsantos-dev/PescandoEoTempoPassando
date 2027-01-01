@@ -287,7 +287,7 @@ const BORDO=(()=>{
  // cores de cada barco na planta e na foto do lugar: [borda, chão da planta, chão da foto]
  const CORES=[['#dca566','#b98050','#8a5430'],['#dfe8ea','#93a2a9','#93a2a9'],['#ffffff','#dfe6e4','#dfe6e4'],['#f4ead0','#8f623c','#8f623c'],['#eef1ee','#51705f','#51705f']];
  // >>> canoa: barco 5 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA
- SUP[5]={z:-1,d:[.2,.55,.65]};LONGE_[5]=[7.6,2.4];AJ[5]=null;RADIO[5]=[.34,.29,2.3,-.5];MOVEL[5]=()=>{};CORES[5]=['#c2402f','#7f9c84','#7f9c84'];PORTA[5]=[];
+ SUP[5]={z:-1,d:[.2,.55,.65]};LONGE_[5]=[7.6,2.4];AJ[5]=null;RADIO[5]=[.34,.29,2.3,-.5];MOVEL[5]=()=>{};CORES[5]=['#c2402f','#7f9c84','#7f9c84'];PORTA[5]=[{p:[-.47,.41,.3],d:[-.36,.9,.24]}]/* fora do alcance da pá */;
  // <<< canoa
  // MOVEL[b] é função mesmo quando o barco não tem móvel: K=>{}
  // >>> oceanica: barco 6 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA
