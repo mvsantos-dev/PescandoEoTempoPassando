@@ -116,8 +116,8 @@ const COLOSSO=(()=>{
   [175,o=>centra(o,4)],
   // ---- de pé, contra o relâmpago, com alguns braços soltos em volta. Fica no miolo da névoa, no rumo dela mais perto do olhar
   [180.8,o=>{o.som=0}],
-  [181,o=>{const m=M_(),w=BORDO.dentro&&CABINE[S.boat],e=w&&olhos(),d=o.bl?110:w?cl((m.vulto.alto+.6-e[1])*(w.z-e[2])/Math.max(.05,w.v[0][3]-e[1]),m.vulto.dist,62)/* inteiro na altura do vidro */:m.vulto.dist,az=o.va=o.az+cl(vira(visto()-.1-o.az),-.45,.45),p=a_(az,d),q={x:p[0]-OFF.x,z:p[1]-OFF.z,alto:o.bl?11:m.vulto.alto,h:.75,ja:1};o.n=COLOSSO3D.nasce({lado:o.l,...(o.bl?{barco:0}:0)});o.n.vulto(1).depe(q);if(!o.bl)o.n.cerca({az:vira(az-FP.st.yaw),d,alto:m.vulto.alto,t:5});o.vq=q;FP.nevoa({az,alto:.44,luz:1,t:.01});FP.clarao({az,n:2,d:1.3,vao:2})}],
-  [184.3,o=>vivo(o.n)&&o.n.depe({...o.vq,tomba:-.18,ja:0,t:3.4})],
+  [181,o=>{const m=M_(),w=BORDO.dentro&&CABINE[S.boat],e=w&&olhos(),d=o.bl?110:w?cl((m.vulto.alto+.6-e[1])*(w.z-e[2])/Math.max(.05,w.v[0][3]-e[1]),m.vulto.dist,62)/* inteiro na altura do vidro */:m.vulto.dist,az=o.va=o.az+cl(vira(visto()-.1-o.az),-.45,.45),p=a_(az,d),q={x:p[0]-OFF.x,z:p[1]-OFF.z,alto:o.bl?11:m.vulto.alto,h:.75,ja:1};o.n=COLOSSO3D.nasce({lado:o.l,...(o.bl?{barco:0}:0)});o.n.vulto(1).depe(q);if(!o.bl)o.n.cerca({az:vira(az-FP.st.yaw),d,alto:m.vulto.alto,t:5});o.vq=q;FP.nevoa({az,alto:.44,luz:1,t:.01});FP.clarao({az,n:3,d:1.3,vao:2.1})}],[183.6,o=>COLOSSO3D.quieto(1,1)],
+  [184.3,o=>{COLOSSO3D.quieto(0,1.5);if(vivo(o.n))o.n.depe({...o.vq,tomba:-.18,ja:0,t:3.4})}],
   [187.4,o=>{if(!vivo(o.n))return;o.n.desce({vel:o.vq.alto/2.7});for(let k=0;k<6;k++)if(o.n.R[k]){o.n.R[k].des=2.4;o.n.ponta(k,null)}}],
   // ---- o olho, na borda, em cima de quem está a bordo. De dentro da cabine ele fica mais à frente, na altura de quem olha pelo vidro
   [190.6,o=>{if(vivo(o.n))o.n.tira();o.n=null;if(o.bl)return;if(/^(fight|haul)$/.test(G.st))corta(o);/* o peixe não fica com ele ao lado */doVidro(o);const m=M_(),b=B_(),e=olhos(),q={t:4.6};let x,z;if(BORDO.dentro){const w=janelaDe(o);o.jx=w.x;q.z=z=e[2]+(b.b+m.encosta.dist+1.1*m.esc+m.olho*.5-e[0]*o.l)/Math.tan(w.a);q.olho=e[1]+.1;x=o.l*(b.b+2)}else{const p=posto(o,m.encosta.dist+1.05*m.esc+(FB().porte==3?.42:.2),.34);x=q.x=p.x;z=q.z=p.z;q.h=.34}q.lado=o.l;
@@ -133,7 +133,7 @@ const COLOSSO=(()=>{
   // ---- o lugar onde ele estava
   [205,o=>{o.peso=1;corta(o);treme('U');ferro(o);o.qd=FP.queda({n:2,lado:o.l,cor:'#07090d',avisa:x=>{if(!o.vai)return;if(x=='cai')some_(o);else if(x=='bate')treme('Q');else if(x=='enche')treme('O')}})}],
   [210.8,o=>COLOSSO3D.quieto(1,.5)],
-  [212,o=>{o.ol=2;if(vivo(o.n))o.n.pose({palpebra:0})}],
+  [211.7,o=>{o.ol=2;if(vivo(o.n))o.n.pisca({fecha:.6,fica:9})}],
   [219,o=>{COLOSSO3D.quieto(0,1);o.final=o.pede2 in FINAIS?o.pede2:o.deu?'comeu':o.brigou?'apertou':'olhou';if(o.final=='apertou')for(const m of marcas)if(m.o===o)m.e=1}],
   // ---- o mundo volta na ordem contrária
   [220,o=>{const f=o.final=='olhou'&&!o.bl;FP.noite(f?.72:0,{t:f?7:11});/* ainda há escuro bastante para o olho acender mais uma vez */SND.some({madeira:0});if(o.ferro){o.ferro=0;if(!NAV.anc&&FB().remo)NAV.ancora()}}],[223,o=>SND.some({casco:0})],
@@ -154,7 +154,9 @@ const COLOSSO=(()=>{
  const daPele=o=>{if(o.bl)return;const p=rel(o.ex*.8,o.ez+.4);p[0]=p.x+OFF.x;p[1]=p.z+OFF.z;SIN.anel(p[0],p[1],.3,1.5,.7);no(p[0],p[1],()=>BI.pingo(.6))};
  // a saída. O que ele segurava fica marcado na madeira até o fim da pescaria
  function some_(o){o.peso=0;treme('z');o.tomba=0;const n=o.n;o.ol=0;if(!vivo(n)||o.bl)return;for(const b of n.maos)if(b.pega_>.4)for(let i=0;i<4;i++)marcas.push({x:b.lado,z:cl(b.toque[2]+(i-1.5)*.25*n.esc+rd(-.03,.03),B_().za+.4,B_().zf*.8),y:i%2?0:.6+rd(.06),r:[.1,.085,.07,.052][i]*Math.min(1.5,n.esc),b:S.boat,s:S.saida,o,e:0});
-  const p=dele(o);n.vaza({t:.35});no(p[0],p[1],()=>BI.puxao(1));o.n=n}
+  const p=dele(o),e=n.esc;n.vaza({t:.27});no(p[0],p[1],()=>BI.puxao(1));o.n=n;
+  // a água se fecha em cima dele: corre de volta para o meio, bate e respinga para cima
+  depois(.1,()=>{if(!o.vai)return;const gota=(r,v,q)=>{const a=rd(PI);NEVOA.sopra(p[0]+Math.sin(a)*r,FP.agua(p[0]-OFF.x,p[1]-OFF.z).y+.05,p[1]+Math.cos(a)*r,{vx:-Math.sin(a)*v,vz:-Math.cos(a)*v,g:9.8,ar:0,c:[.85,.92,1],...q})};for(let i=0;i<20;i++)gota(rd(.5,1.3)*e,rd(1.6,3),{vy:rd(.8,2.2),r:rd(.05,.13)*e,dr:.1,d:rd(.4,.7),a:.5});SIN.espuma(p[0],p[1],1.1*e,3,.55);SIN.anel(p[0],p[1],2.4*e,1.6,.7);depois(.22,()=>{for(let i=0;i<26;i++)gota(rd(.6)*e,-rd(.4,1.8),{vy:rd(1.2,3.6),r:rd(.025,.06)*e,dr:.05,d:rd(.6,1),a:.5});SIN.espuma(p[0],p[1],.7*e,4,.7);SIN.anel(p[0],p[1],3.4*e,2.6,.8)})})}
  // a linha na água se solta e a isca volta. Peixe na linha escapa vivo, para o diário
  const corta=o=>{if(PESCA.I&&G.st=='sink'||/^(fight|haul)$/.test(G.st)){PESCA.limpa();if(G.st!='idle')G.st='idle';SND.solta();treme('e')}};
  // o que a cena vale: igual nos três finais, e só no fim, para nenhuma moeda tocar no meio
@@ -199,7 +201,8 @@ const COLOSSO=(()=>{
 
  // ---------- Cada passo ----------
  // onde o relógio pode esperar, no máximo cinco segundos: até ela olhar
- const ESPERA=[[76.2,.2,o=>!o.bl,o=>naVista(o.rz)],[180.85,.1,()=>1,o=>naVista(o.az,.75)],[195.3,.15,o=>!o.bl,o=>{const p=dele(o);return naVista(rumo(p[0],p[1]),.7)}]],OCUPA=/^(bite|fight|haul|deck|mao)$/;
+ // onde o relógio para de propósito: de quando, e por quantos segundos. Ele de pé contra a névoa, sem se mexer; a terceira luz o apanha começando a tombar
+ const PARA=[[184.1,3.7]],ESPERA=[[76.2,.2,o=>!o.bl,o=>naVista(o.rz)],[180.85,.1,()=>1,o=>naVista(o.az,.75)],[195.3,.15,o=>!o.bl,o=>{const p=dele(o);return naVista(rumo(p[0],p[1]),.7)}]],OCUPA=/^(bite|fight|haul|deck|mao)$/;
  function passo(o,dt){const T=o.T=Math.max(o.T,o.i>4?237:FASE[o.i]+Math.min(o.e.tf,o.e.s[o.i]))/* no último passo o diretor zera o relógio da fase: o daqui não volta */,b=S.boat;
   // trocou de barco, foi rebocado, saiu da primeira pessoa: acaba ali mesmo
   if(b!=o.bt||o.ox!==undefined&&Math.hypot(OFF.x-o.ox,OFF.z-o.oz)>5||!fpOn()||!PESCA.on||S!==o.s){o.nao=1;return}o.ox=OFF.x;o.oz=OFF.z;RITMO.A.fase='emerg';RITMO.A.dura=90;// nada mais começa agora, nem nos 90 s depois
@@ -208,6 +211,7 @@ const COLOSSO=(()=>{
   // peixe na linha ou na mão: a noite espera por ela antes de parar o barco
   if(T>49.3&&T<49.8&&OCUPA.test(G.st)&&(o.esP+=dt)<75)o.segura=1;
   ESPERA.forEach((q,i)=>{if(T>=q[0]&&T<q[0]+q[1]&&q[2](o)&&(o.esp[i]=(o.esp[i]||0)+dt)<5&&!q[3](o))o.segura=1});
+  for(const q of PARA)if(T>=q[0]&&T<q[0]+.15&&(o.par=(o.par||0)+dt)<q[1])o.segura=1;
   while(o.k<BAT.length&&BAT[o.k][0]<=T)BAT[o.k++][1](o);if(FLOATS.t<4)FLOATS.t=4;
   // o vento cai e o mar baixa até o que o barco aguenta. No fim volta, por último
   const vd=T>223?mi(2.5,o.v1,sv(225,237,T)):mi(o.v1,2.5,sv(0,14,T));CLIMA.forca.V=o.vx=vd;{const q=M_().mar;K.fora.h=q*.8;K.fora.m=q;if(T<223){const m=MAR.m,M=MAR.total();if(M>q){const k=1-dt*Math.min(.2,.08*M/q);m.H0*=k;m.h*=k;m.h2*=k}K.fora.k=sv(0,8,T)}else K.fora.k=1-sv(223,236.5,T)}

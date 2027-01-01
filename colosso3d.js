@@ -277,12 +277,14 @@ const COLOSSO3D=(()=>{
   // do lado de lá do olho e nas costas ele é mais cheio. A dobra de cima do olho atravessa a cabeça em diagonal e passa por cima dele; em volta do olho a cabeça afunda
   const dobra=(c,z)=>Math.exp(-(((z-(.66-.34*c))/.17)**2)),cova=(y,z)=>Math.exp(-((z-OLHO[2]+.08)**2+(y-OLHO[1])**2*.7)/.3);
   const pele=(a,z)=>{const[x,y]=medio(z>.44?PERF:CAB,z),s=Math.sin(a),c=Math.cos(a),ponta=z>TOPO-.3,k=ponta?1:caro(a,z),d=ponta?.9:pedra(a,z),Y_=c*y*k*(c>0?1+.12*Math.exp(-(((z-.3)/1.3)**2)):1),f=sv(.1,.6,s)*(ponta?0:1),X_=s*x*k*(s<0?1+.26*sv(4.8,2.2,z):1)+f*(.2*dobra(c,z)-.16*cova(Y_,z)-.1*Math.exp(-(((z-(.34-.34*c))/.12)**2)));
-   return[[X_,Y_,z+.09*(n2(a/2/PI+.3,z+1.6)-.5)],[s*x*d,c*y*.82*d,z+.5*(n1(a/2/PI+.5,z+1.6)-.5)*sv(TOPO,TOPO-1,z)],[s*y,c*x,0]]};
+   // a ponta: pele velha em pregas fundas, cada uma até onde quer, e caída para um lado. Lisa e reta ela parecia um cone
+   const po=sv(2.9,4.7,z),pr=ponta?1:1-po*(.34*Math.pow(.5+.5*Math.sin(a*5+1.9*Math.sin(a*2+z*.8)),2)-.1),cai=.3*Math.pow(sv(3.6,TOPO+.5,z),1.5);
+   return[[X_*pr-cai*.55,Y_*pr+cai,z+.09*(n2(a/2/PI+.3,z+1.6)-.5)+(ponta?0:po*.16*Math.sin(a*3+z*2))],[s*x*d,c*y*.82*d,z+.5*(n1(a/2/PI+.5,z+1.6)-.5)*sv(TOPO,TOPO-1,z)],[s*y,c*x,0]]};
   const loft=(Q,pa)=>{const y0=o.n,m=Q.length;for(let j=0;j<m;j++)for(let i=0;i<=la;i++){const a=i/la*2*PI,z=Q[j],e=.06,g=i==la?0:a,[p,q]=pele(g,z),A=pele(g,Math.min(TOPO,z+e))[0],B=pele(g,Math.max(FUN,z-e))[0],C=pele(g-.12,z)[0],D=pele(g+.12,z)[0],u=[D[0]-C[0],D[1]-C[1],D[2]-C[2]],v=[A[0]-B[0],A[1]-B[1],A[2]-B[2]];// a normal sai da própria forma: é ela que mostra a dobra
     let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(n[0]*Math.sin(a)+n[1]*Math.cos(a)<0)n=n.map(w=>-w);if(j==0&&!pa)n=[0,0,1];pt(o,p,n,[lZ(z),0,pa,0],uvC(z,a),q)}rede(o,y0,m-1,la)};
   const AN=ANEL[nv];loft(AN.filter(z=>z>=.44),0);loft(AN.filter(z=>z<=.44),2);
   // nadadeiras: moles, caem como as abas de uma capa velha (p); coladas ao manto na pedra (m). A de cá é larga e tem um rasgo fundo; a outra é curta e dobrada
-  {const nz=[14,9,5][nv],nx=[4,3,2][nv];for(const l of[-1,1]){const y0=o.n;for(let j=0;j<=nz;j++){const v=j/nz,z0=l<0?mi(3.9,.95,v):mi(3.3,1.2,v),X0=medio(PERF,z0),c=(.04+(l<0?3.3:2.5)*Math.pow(Math.sin(PI*Math.pow(mi(0,.985,v),l<0?.8:1.1)),.7))*(l>0?1-.28*Math.exp(-(((v-.7)/.06)**2)):1-.55*Math.exp(-(((v-.52)/.05)**2)))*(1+.07*Math.sin(v*17+l));
+  {const nz=[14,9,5][nv],nx=[4,3,2][nv];for(const l of[-1,1]){const y0=o.n;for(let j=0;j<=nz;j++){const v=j/nz,z0=l<0?mi(4.75,.95,v):mi(4.2,1.2,v),X0=medio(PERF,z0),c=(.04+(l<0?3.3:2.5)*Math.pow(Math.sin(PI*Math.pow(mi(0,.985,v),l<0?.8:1.1)),.7))*(l>0?(1-.28*Math.exp(-(((v-.7)/.06)**2)))*(1-.5*Math.exp(-(((v-.2)/.045)**2))):(1-.55*Math.exp(-(((v-.56)/.05)**2)))*(1-.6*Math.exp(-(((v-.19)/.05)**2))))*(1+.07*Math.sin(v*17+l));
     for(let i=0;i<=nx;i++){const u=i/nx,f0=l>0?.35:.12,f1=l>0?1.3:1.45,g=t=>f0+f1*t;// ângulo de queda ao longo da pele: sai quase na horizontal e acaba caindo reto
       const sx=(Math.sin(g(u))-Math.sin(g(0)))/f1,sz=-(Math.cos(g(u))-Math.cos(g(0)))/f1,x=X0[0]*(l<0?1.1:.94)+c*Math.max(sx,0),dz=c*sz,do_=.1+u*(.2+.2*Math.sin(v*11+l*2))+.07*u*Math.sin(v*23),q=.35+c*u*.8/Math.max(X0[0],.3);
       const a=l*(PI/2-Math.min(q,1.45));pt(o,[l*x,do_*(1-.35*v),z0-dz],[l*Math.sin(g(u))*.9,.45,Math.cos(g(u))],[lZ(z0),0,1,u],[(1.5+v*150)/256,VCP+(2+u*(256-VCP*256-4))/256],[Math.sin(a)*X0[0]*1.05,Math.cos(a)*X0[1]*.9,z0-.12*u])}}rede(o,y0,nz,nx)}}
@@ -423,7 +425,7 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  vec3 es=vec3(.79,.66,.494);float nv=max(dot(n,v),0.),ri=1.-nv,co=0.;
  if(cfg.y>.01&&!ol){co=smoothstep(.84-.1*cfg.y,.97,ns(vec2((k<.5?uv.y*330.:k>5.5?uv.y*9.:uv.x*44.)+cfg.z,k>5.5?uv.x*30.+t:wp.y*1.7+t*2.1)));q.b+=co*.5;if(k<5.5)c+=(es*lu*.1+nvc*.02*(1.-vul.x)*(.3+moonI))*co*mol;}
  // a água se junta em poucas manchas compridas, que escorrem devagar: em pontos soltos parecia purpurina
- float mo=smoothstep(.47,.66,ns(k<.5?vec2(uv.y*64.+cfg.z,wp.y*.9+t*.4):k>5.5?vec2(uv.y*4.+cfg.z,uv.x*5.+t*.3):vec2(uv.x*17.+cfg.z,wp.y*.95+t*.42))*.72+q.b*.34)*mol*(ol?.6:k>5.5?.45:1.);vec3 n2=normalize(n*1.7+nn);float sp=pow(max(dot(n2,normalize(v+ld)),0.),22.)*sqrt(lu);c+=es*.36*smoothstep(.12,.8,sp*mo+b*.06);
+ float mo=smoothstep(.47,.66,ns(k<.5?vec2(uv.y*64.+cfg.z,wp.y*.9+t*.4):k>5.5?vec2(uv.y*4.+cfg.z,uv.x*5.+t*.3):vec2(uv.x*17.+cfg.z,wp.y*.95+t*.42))*.72+q.b*.34)*mol*(ol?.6:k>5.5?.45:1.);vec3 n2=normalize(n*1.7+nn);float sp=pow(max(dot(n2,normalize(v+ld)),0.),22.)*sqrt(lu);c+=es*.27*smoothstep(.12,.8,sp*mo+b*.06);
  float sm=pow(max(dot(n2,normalize(v+md)),0.),16.)*moonI;c+=vec3(.37,.435,.525)*step(.4,sm*mo+b*.08)*.45*(1.-vul.x);
  // a névoa acesa passa pela teia fina e mostra a veia
  if(k>4.5&&k<5.5){c*=1.-vei*.62;c.r+=vei*.018*(.4+lu);float T=nvd.z*(.11*smoothstep(-2.,1.5,wp.y)+.93*smoothstep(.52,1.02,ex.z+.16*(q.r-.4)))*(.3+.7*smoothstep(-.4,.7,dot(normalize(wp.xz-olho.xz+.001),nvd.xy)));c+=vec3(.245,.115,.11)*T*(1.-.85*vei)*(.25+1.1*q.r);}
