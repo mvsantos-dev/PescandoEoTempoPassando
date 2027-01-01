@@ -10,7 +10,7 @@
 //  5 jardim de metal           relevo.js e sonar.js: o fundo sobe e cai; na outra passada a forma está igual e o cardume não
 //  6 mar que acende            cenas.js plancton-bioluminescente, mais segunda-esteira (aqui): outra luz cruza a do barco
 //  7 silêncio da máquina       silencio-da-maquina (aqui): depois de desligar, há outro motor, com outro ritmo
-//  8 água sem referência       neblina e o botão Rastro do sonar, que guarda por onde o barco andou
+//  8 água sem referência       neblina e a tela Rastro do sonar, que guarda por onde o barco andou
 //  9 mergulho do instrumento   as três faixas do sonar e os bancos de relevo.js: o fundo some da faixa, e a pessoa abre ou segue sem ele
 // 10 luzes na penumbra         câmera de fundo (achados.js): apagada, pontos que se mexem; acesa, de quem eles são
 // 11 visitante da madrugada    visitante-da-madrugada (aqui): o peixe miúdo muda de lado antes do ataque
@@ -19,12 +19,14 @@
 const MISTERIO=(()=>{
  const PI=Math.PI,sv=CLIMA.sv,mi=(a,b,t)=>a+(b-a)*t,K=()=>CENAS.kit,ABERTO=[4,5,6,7,8,9,10,11,12,13,14,15,16,17],noite=c=>c.hora>19.3||c.hora<5,calmo=c=>c.vento<9&&c.chuva<.3;
  const GOLFO=['sotalia-guianensis','tursiops-truncatus','stenella-frontalis','stenella-longirostris','delphinus-delphis'],BALEIA=['megaptera-novaeangliae','balaenoptera-edeni','balaenoptera-acutorostrata','balaenoptera-bonaerensis','eubalaena-australis','balaenoptera-borealis','physeter-macrocephalus','balaena-mysticetus','eubalaena-glacialis','globicephala-melas'];
+ // cena que se lê no eco só se oferece a quem tem como ver: olha(n) pede o nível do sonar
+ const olha=n=>typeof SONAR=='undefined'||SONAR.nivel>=n;
  const LISTA=[
   {id:'luz-entre-ondas',n:'Luz entre as ondas',tam:'m',s:[20,40,60,40,20],onde:ABERTO,quando:c=>noite(c)&&c.mar>.8&&c.mar<3.4&&c.neblina<.4,pesca:{k:1}},
-  {id:'sombra-sob-a-popa',n:'Sombra sob a popa',tam:'m',s:[10,22,16,38,14],onde:ABERTO,quando:c=>calmo(c)&&c.mar<2.2&&c.prof>18&&BALEIA.some(id=>CENAS.vive(id,c)),pesca:{k:[1,.8,.5,.8,1]}},
+  {id:'sombra-sob-a-popa',n:'Sombra sob a popa',tam:'m',s:[10,22,16,38,14],onde:ABERTO,quando:c=>olha(1)&&calmo(c)&&c.mar<2.2&&c.prof>18&&BALEIA.some(id=>CENAS.vive(id,c)),pesca:{k:[1,.8,.5,.8,1]}},
   {id:'segunda-esteira',n:'Segunda esteira',tam:'m',s:[24,9,9,24,20],onde:[0,...ABERTO],quando:c=>noite(c)&&calmo(c)&&c.mar<1.5&&c.neblina<.4&&c.lua<.7,pesca:{k:1}},
   {id:'silencio-da-maquina',n:'Silêncio da máquina',tam:'m',s:[6,30,44,34,20],onde:[0,...ABERTO],quando:c=>c.vento<10&&c.chuva<.4&&calou>2.5&&rodou>45,pesca:{k:1}},
-  {id:'visitante-da-madrugada',n:'Visitante da madrugada',tam:'m',s:[26,24,9,14,16],onde:[0,...ABERTO],quando:c=>(c.hora<5.2||c.hora>22.5)&&calmo(c)&&c.mar<1.8&&c.neblina<.5,pesca:{k:[1.2,1.3,.4,.5,1]}}];
+  {id:'visitante-da-madrugada',n:'Visitante da madrugada',tam:'m',s:[26,24,9,14,16],onde:[0,...ABERTO],quando:c=>olha(1)&&(c.hora<5.2||c.hora>22.5)&&calmo(c)&&c.mar<1.8&&c.neblina<.5,pesca:{k:[1.2,1.3,.4,.5,1]}}];
  const POR={};for(const e of LISTA)POR[e.id]=e;
  let montou=false,acc=0,rodou=0,calou=0,apaga=0;
  // a mesma porta que os encontros usam para a pessoa agir na proa
@@ -66,7 +68,7 @@ const MISTERIO=(()=>{
 
   // ---------- A cena de 3 minutos ----------
   // o barco anda sozinho até alguém pegar o leme; a cabeça da pessoa fica livre o tempo todo. O casco é inventado e só existe aqui
-  cena('cena-eco',{ini(o){o.resumo=()=>resumo(o);o.imagens=B=>imagens(o,B)},f:[o=>{const h=NAV.h,s=Math.sin(h),c=Math.cos(h);o.h=h;o.w=RELEVO.poe({id:'cena-eco',k:'casco',L:32,b:7.6,alt:7,h:h+.35,x:OFF.x+s*44,z:OFF.z+c*44,s:77});S.son.a=1;S.lampOff=0;NAV.modo(true);const p=(u,v)=>[o.w.x+Math.sin(o.w.h)*u+Math.cos(o.w.h)*v,o.w.z+Math.cos(o.w.h)*u-Math.sin(o.w.h)*v];
+  cena('cena-eco',{ini(o){o.resumo=()=>resumo(o);o.imagens=B=>imagens(o,B)},f:[o=>{const h=NAV.h,s=Math.sin(h),c=Math.cos(h);o.h=h;o.w=RELEVO.poe({id:'cena-eco',k:'casco',L:32,b:7.6,alt:7,h:h+.35,x:OFF.x+s*44,z:OFF.z+c*44,s:77});S.son.a=1;S.son.p=0;S.lampOff=0;NAV.modo(true);const p=(u,v)=>[o.w.x+Math.sin(o.w.h)*u+Math.cos(o.w.h)*v,o.w.z+Math.cos(o.w.h)*u-Math.sin(o.w.h)*v];
      // primeira passada ao comprido, volta larga e a segunda atravessada; depois o meio, onde ele para
      o.r=[p(-13,0),p(14,1),p(27,10),p(17,23),p(2,14),p(0,-13),p(-10,-19),p(-17,-8),p(-7,-1)];LEME.L.auto=()=>{if(o.para)return{g:0,l:0,s:NAV.vel>.35?1:0};const q=o.r[0];if(!q)return{g:0,l:0,s:NAV.vel>.35?1:0};const dx=q[0]-OFF.x,dz=q[1]-OFF.z,d=Math.hypot(dx,dz),e=K().dist?Math.atan2(dx,dz)-NAV.h:0,a=Math.atan2(Math.sin(e),Math.cos(e));if(d<(o.r.length>1?6:3))o.r.shift();return{g:Math.abs(a)>1.1?.7:1,l:clamp(a*1.5,-1,1),s:0}};o.c0=null},
     o=>{o.v1=[...SONAR.visto.keys()].length},
