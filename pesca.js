@@ -191,7 +191,7 @@ const PESCA=(()=>{
   B=new BRIGA.Briga({...o,rasgo:(o.rasgo||0)*j.rasga,
    linha:{...L,N:L.N*j.no,abr:L.abr/j.gasta,mm:L.mm*j.fina,aco:j.aco||!!o.treino},
    vara:{...A,cl:(A.cl||1)*j.puxa,rec:(A.rec||1)*j.puxa,luva:has('luvas')},
-   cafe:!o.treino&&!o.bicho&&S.cafe>0,nivel:S.nivel,real:(f=>E.pf?ESPECIES.real(E,f):f)(fundo(o.pos[0],o.pos[2])),R:[0,1,2].map(i=>h.P[i]+h.D[i]*ROD.L),fundo:fundo(o.pos[0],o.pos[2])});
+   cafe:!o.treino&&!o.bicho&&S.cafe>0,nivel:S.nivel,sabe:S.trv/8,real:(f=>E.pf?ESPECIES.real(E,f):f)(fundo(o.pos[0],o.pos[2])),R:[0,1,2].map(i=>h.P[i]+h.D[i]*ROD.L),fundo:fundo(o.pos[0],o.pos[2])});
   B.visto=B.vt=0;B.cl=-1;B.fl=1;B.nome=o.sp;B.va=PERFIL.CLASSE[iV];freio(fr,false);B.mx=0;pedras();G.F={T:0,mode:'rest',jump:0,side:1,stam:1,novo:1};P.y=P.v=0;noVerde=0;I=null;r=null;rede=null;S.brigas=(S.brigas||0)+1;if(B.cafe>1)S.cafe--;SND.bite();
   const p=o.pos;SIN.redemoinho(p[0]+OFF.x,p[2]+OFF.z,.6,1);SIN.anel(p[0]+OFF.x,p[2]+OFF.z,1.6,1.7,1)}
  // veio na isca um bicho que não é peixe (tartaruga.js): a mesma vara, a mesma linha e o mesmo freio, com o passo e o desfecho de quem chamou.
@@ -281,7 +281,7 @@ const PESCA=(()=>{
   else if(k=='viu'){SIN.redemoinho(X,Z,.8,1);SND.agua(.9)}
   // >>> trava: acontecimento novo da briga: else if(k=='travou'){...}. p: o peixe a partir do barco; X, Z: no mundo
   // parou e pesa: a vara desce devagar e geme, o anel na água é largo e calmo; no fundo, sobe areia. Puxou nessa hora: a vara range a cada pedaço que o furo cede. Largou: a vara endireita
-  else if(k=='travou'){SND.travou(Math.min(1,.55+B.kg*.03));sente('T');if(p[1]>-2.5)SIN.anel(X,Z,1.2+B.comp*.7,2.6,.45);else if(p[1]<-B.fundo+.9)SIN.bolhas(X,Z,.35,.8)}
+  else if(k=='travou'){if(!B.jaT){B.jaT=1;if(S.trv<8)S.trv++}SND.travou(Math.min(1,.55+B.kg*.03));sente('T');if(p[1]>-2.5)SIN.anel(X,Z,1.2+B.comp*.7,2.6,.45);else if(p[1]<-B.fundo+.9)SIN.bolhas(X,Z,.35,.8)}
   else if(k=='abre'){SND.creak();sente('i')}
   else if(k=='largou'){SND.batida(.3);sente('t');if(p[1]>-2.5)SIN.anel(X,Z,.4+B.comp*.4,1.2,.6)}
   // <<< trava

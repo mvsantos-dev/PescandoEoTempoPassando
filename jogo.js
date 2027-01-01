@@ -8,7 +8,7 @@ const KEY='mare-funda-2',NEW=()=>({v:1,coins:0,xp:0,lv:1,env:0,
  bait:'minhoca',baits:{massa:5},gear:{},cons:{},
  album:{},tank:[],cap:6,tt:Date.now(),miss:[],combo:0,best:0,catches:0,clean:{},
  hour:7.5,mute:false,fov:1,cafe:0,view:1,sway:1,moon:12.6,spot:0,clima:null,clarao:1,
- pesca:0,pn:0,eq:[1,1,1],nivel:1,fuga:[],diario:[],pos:null,fama:0,cota:null,
+ pesca:0,pn:0,eq:[1,1,1],nivel:1,trv:0,fuga:[],diario:[],pos:null,fama:0,cota:null,
  balde:[],bcap:0,mao:null,foto:{},covo:null,covoN:0,cata:{},pote:null,
  visto:{},viu:{},dir:null,
  temp:null,modo:1,enc:null,contr:null,ofe:null,res:null,marca:null,exp:null,
@@ -32,7 +32,7 @@ function fix(o){if(!o||typeof o!='object'||typeof o.coins!='number')return null;
  if(!Array.isArray(s.tank))s.tank=[];s.tank=s.tank.filter(f=>f&&SP[f.id]);
  if(!BAITS[s.bait]||s.bait=='viva'&&!s.viva)s.bait='minhoca';
  if(!Array.isArray(s.eq)||s.eq.length!=3)s.eq=[1,1,1];s.eq=s.eq.map(i=>clamp(i|0,0,2));
- s.nivel=clamp(s.nivel|0,0,2);s.modo=s.modo===0?0:1;
+ s.nivel=clamp(s.nivel|0,0,2);s.trv=clamp(s.trv|0,0,8);s.modo=s.modo===0?0:1;
  for(const k of['enc','contr','ofe','res','marca','exp'])if(!s[k]||typeof s[k]!='object'||Array.isArray(s[k]))s[k]=null;
  if(s.contr&&(!ENCONTROS.NOME[s.contr.t]||!ENVS[s.contr.e]||!isFinite(s.contr.ate+s.contr.paga)))s.contr=null;
  if(s.ofe&&(!Array.isArray(s.ofe.l)||!s.ofe.l.every(c=>c&&ENCONTROS.NOME[c.t]&&ENVS[c.e]&&isFinite(c.ate+c.paga))))s.ofe=null;
