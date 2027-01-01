@@ -309,7 +309,7 @@ const PESCA=(()=>{
  function ponta(){if(!I)return 0;const{olho:e,ft}=FP.campo,T=ROD.tip(),L=FP.look,h=Math.atan(ft),a=Math.atan2(T[1]-e[1],Math.hypot(T[0]-e[0],T[2]-e[2])),b=Math.atan2(-e[1],Math.hypot(I.x-e[0],I.z-e[2])),n=G.D||10,base=-.42*(1-sv(2.5,10,n))+.36*sv(.45,1.2,V.el)*sv(2.5,7,n);return clamp(Math.min(a-h*.86,b+h*.74)+.11-base,-.3,.45)}
  // a vista vai atrás da boia ou do peixe, a não ser que a pessoa esteja olhando em volta
  function quadro(dt){if(perda&&(perda.t+=dt)>perda.d)perda=null;if(!B&&fila.length){for(const a of fila)toast(...a);fila=[]}document.body.classList.toggle('briga',on()&&(G.st=='fight'||G.st=='deck'));puxao(performance.now());if(!ativa()){if(B||I||conves)limpa();return}olha=Math.max(0,olha-dt);const L=FP.look,k=Math.min(1,dt*(G.st=='fight'?1.7:1.1));
-  if(G.st=='deck'){L.tp+=(-.62-L.tp)*Math.min(1,dt*3);L.base+=gira(-L.base-L.ty)*Math.min(1,dt*4);L.ty*=1-Math.min(1,dt*4);return}if(olha)return;
+  if(G.st=='deck'){L.tp+=(-.62-L.tp)*Math.min(1,dt*3);L.base+=gira(FB().vira-L.base-L.ty)*Math.min(1,dt*4);L.ty*=1-Math.min(1,dt*4);return}if(olha)return;
   // peixe entre a pessoa e a ponta da vara: visto da ponta, o rumo aponta para dentro do barco. De perto vale o rumo a partir dos olhos
   let a=B?B.b:G.az;if(B&&B.dh<6){const e=FP.campo.olho;a+=gira(Math.atan2(B.p[0]-e[0],B.p[2]-e[2])-a)*(1-sv(4,6,B.dh))}L.base+=gira(a-FP.st.yaw-L.base-L.ty)*k;L.ty*=1-k;
   // de barco alto se olha mais para baixo

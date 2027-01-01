@@ -104,7 +104,7 @@ const BOLETIM=(()=>{
  function missao(c){let gr=0,en=0,manda=false,caiu=false,ondeV=c.apoio?0:null,troca=0,visto=[],t0=0;const quando=ENCONTROS.rd(405,452);
   const sinal=()=>clamp(1-.72*(TEMPORAL.agora.R||0)*(c.apoio?1:1)-.15,.12,1),valor=q=>q.fase=='parede'?1.7:q.fase=='olho'?1.05:q.fase=='faixa'?.7:.25;
   // troca de câmera: a tempestade e o relógio não param; só muda de onde se olha
-  const olha=r=>{if(troca||!!G.remoto==r)return;troca=1;G.st='trip';fade(()=>{if(!P){troca=0;return}G.remoto=r?1:0;S.boat=r?1:c.boat;TEMPORAL.poe({km:r?null:lado(190)});for(let i=0;i<140;i++)CLIMA.step(.25);S.hour=CLIMA.e.h=clamp(c.hora+P.t/120,0,18);const v=CENAS.ativas.slice();NAV.esquece();reset();resize();troca=0;FP.look.base=0;FP.look.ty=0})};
+  const olha=r=>{if(troca||!!G.remoto==r)return;troca=1;G.st='trip';fade(()=>{if(!P){troca=0;return}G.remoto=r?1:0;S.boat=r?1:c.boat;TEMPORAL.poe({km:r?null:lado(190)});for(let i=0;i<140;i++)CLIMA.step(.25);S.hour=CLIMA.e.h=clamp(c.hora+P.t/120,0,18);const v=CENAS.ativas.slice();NAV.esquece();reset();resize();troca=0;FP.look.base=FB().vira;FP.look.ty=0})};
   M={get q(){return{gr,en,manda,caiu,sinal:sinal(),apoio:c.apoio}},
    passo(o,dt,i,u){t0+=dt;const q=c.apoio?TEMPORAL.olha(P.tc+hora()):TEMPORAL.agora;M.v=q;if(i>=2&&!c.apoio&&!caiu)olha(true);if(i<1&&!M.solto&&u>.5)M.solto=1;
     if(!caiu&&i>=1){const g=dt*valor(q)*(manda?.4:1);gr+=g;if(manda){const e=Math.min(gr,dt*2.6*clamp(1-.72*q.R-.1,.15,1));gr-=e;en+=e;if(gr<.01)gr=0}if(q.fase=='parede'&&!visto.includes('parede-do-olho'))visto.push('parede-do-olho');if(q.fase=='olho'&&!visto.includes('olho-e-segunda-parede'))visto.push('olho-e-segunda-parede')}

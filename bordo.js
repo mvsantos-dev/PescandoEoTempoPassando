@@ -144,7 +144,7 @@ const BORDO=(()=>{
  function paraTerra(){if(!TERRA.on)return null;let m=-1,az=0;for(let i=0;i<48;i++){const a=i/48*2*PI;let v=0;for(const da of[-.35,-.18,0,.18,.35])for(let r=30;r<1600;r*=1.25){const x=OFF.x+Math.sin(a+da)*r,z=OFF.z+Math.cos(a+da)*r;if(BAIA.dist(x,z)>0)continue;const t=BAIA.tipo(x,z);v+=(t==BAIA.PORTO?3:t==BAIA.CIDADE?2.4:1)*(r<90?.3:r<700?1:.5);break}if(v>m){m=v;az=a}}return az}
  // lugar da câmera no mundo, a partir do barco; null quando a vista é a da pessoa
  function capa(){return capa_&&capa_.p}
- function vista(dt){const on=G.st=='menu'&&fpOn();if(!on){if(capa_){const L=FP.look;capa_=null;L.base=0;L.ty=0;L.tp=k0;L.y=L.p=0;escuro(.55)}return}
+ function vista(dt){const on=G.st=='menu'&&fpOn();if(!on){if(capa_){const L=FP.look;capa_=null;L.y=L.base=FB().vira;L.ty=0;L.tp=k0;L.p=0;escuro(.55)}return}
   const L=FP.look,t=TERRA.on;if(!capa_){k0=L.tp;capa_={p:[0,2,0],a:null,t:-1}}if(capa_.t!=t||capa_.b!=S.boat||Math.hypot(OFF.x-capa_.x,OFF.z-capa_.z)>4){capa_.t=t;capa_.b=S.boat;capa_.x=OFF.x;capa_.z=OFF.z;capa_.a=paraTerra()??FP.st.yaw+.5;capa_.s=1}
   // sempre um pouco de lado, para o barco aparecer inteiro, e balançando bem devagar
   const[d,h]=LONGE_[S.boat],em=innerHeight>innerWidth,q=em?2:1,a=capa_.a+Math.sin(G.t*.05)*.03,la=a+.34;let k=q;for(let i=0;i<5&&MARGEM.on&&!MARGEM.livre(-Math.sin(la)*d*k,-Math.cos(la)*d*k,.3);i++)k*=.75;
