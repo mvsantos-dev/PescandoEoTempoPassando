@@ -48,7 +48,7 @@ vec4 outc(vec3 c){if(esl>.5)return vec4(c,1./(1.+.03/gl_FragCoord.w));float N=34
  const COSTA_F=COMUM+`uniform sampler2D pano;varying vec2 u;varying vec3 d;void main(){vec4 s=texture2D(pano,u);if(s.a<=.5)discard;vec3 D=normalize(d);float em=step(s.a,.9)*nightK;vec3 c=mix(s.rgb*mix(lit,vec3(1.25),em)*(1.+flash),bot*mix(vec3(1.),lit,.5),clamp((.1+.87*(1.-exp(-fog*4.5))+rain*.3)*(1.-em*.6),0.,.97));gl_FragColor=outc(nevoa(iris(cortina(c,D),D),D));}`;
  const MAR_V=`precision highp float;attribute vec3 a,d;attribute vec4 e;${PROJ}uniform vec2 v_off,v_wo,v_LL,v_vn,v_ed;uniform vec4 v_eo;uniform float v_mt;uniform vec3 v_swk,v_swq;uniform float v_tv,v_fog,v_rain,v_som[16];uniform vec4 v_sw0,v_sw1,v_sw2,v_sw3,v_sw4,v_sw5,v_cort,v_nod;uniform float v_pix,v_wind,v_hs;uniform mat3 v_Rb;uniform vec3 v_bp,v_ring,v_lampP;
 #ifdef NOITE
-uniform vec2 v_neb;uniform vec4 v_mex,v_nvo;uniform vec3 v_nra;
+uniform vec4 v_mex,v_nvo;uniform vec3 v_nra,v_neb;
 #endif
 varying vec2 uv0,uv1,nA,nB,nC,nD,eu,rg,lo,W;varying vec4 V,K,Q,M,E;
 ${ONDA.glsl('v_')}float sombra(vec2 p){float x=clamp(-dot(p,v_vn)/41.6+7.5,0.,14.99);int i=int(x);return mix(v_som[i],v_som[i+1],fract(x));}
@@ -161,7 +161,7 @@ void main(){float hb=0.;if(abs(Q.x)<hull.z+.5&&Q.y>hull.x-.6&&Q.y<hull.y+.6){hb=
  c=mix(c,hc,K.w);if(fur>.01)c=mix(c,mix(bot,vec3(.72,.76,.79),.55)*mix(vec3(1.),lit,.6),fur*(1.-K.x)*.6);gl_FragColor=outc(c+flash*.22);}`;
  const BARCO_V=`precision highp float;attribute vec3 p,n,c,m;${PROJ}uniform mat3 Rb;uniform vec3 bp,v_lit,v_sunC,v_sd,v_md,v_lampP;uniform float v_bail,v_sunI,v_moonI,v_nightK,v_rain,v_fog,v_mol;
 #ifdef NOITE
-uniform vec4 v_nvo,v_nel;uniform vec3 v_nra,v_nre;uniform vec2 v_neb;varying vec3 bei;
+uniform vec4 v_nvo,v_nel;uniform vec3 v_nra,v_nre,v_neb;varying vec3 bei;
 #endif
 varying vec3 cc,uv,L;varying vec4 X;
 void main(){vec3 q=p;if(m.z>4.5&&m.z<5.5)q.y+=v_bail*.24-.03;vec3 wp=Rb*q+bp,N=normalize(Rb*n+1e-5),e=cp-wp;float dz=length(e);vec3 v=e/max(dz,.01);if(dot(N,v)<0.)N=-N;float wet=clamp(max(v_rain*1.2,v_mol*.75),0.,1.),on=step(-500.,v_lampP.y);
@@ -183,7 +183,7 @@ varying vec3 cc,uv,L;varying vec4 X;void main(){vec3 c=cc,lz=L;float m=uv.z,sp=.
  else if(m<2.5&&m>1.5){c*=.93+.12*ns(vec2(uv.x*60.,uv.y*3.));sp=.5;}else if(m<3.5&&m>2.5){c*=.97+.05*step(.5,fract(uv.x*11.))*step(.5,fract(uv.y*11.));sp=.35;}
  else if(m<4.5&&m>3.5){c*=.93+.1*fb(uv.xy*2.);c=mix(c,vec3(.48,.28,.18),smoothstep(.6,.72,fb(uv.xy*1.3+5.))*.4);c*=mix(1.,.8,step(fract(uv.x*.62),.012)+step(fract(uv.y*.62),.014));sp=.2;}
  else if(m<5.5&&m>4.5){if(bail<.03)discard;c=mix(c,mix(bot,top,X.z),.35);sp=.8;}
- else if(m<6.5&&m>5.5){c=mix(c*.5,mix(bot,top,X.z),.6)+vec3(1.,.75,.35)*nightK*.75;gl_FragColor=outc(mix(c*mix(vec3(1.),lit,.5),bot*mix(vec3(1.),lit,.35),X.y*(1.-nightK*.5)));return;}
+ else if(m<6.5&&m>5.5){c=mix(c*.5,mix(bot,top,X.z),.6)*mix(.3,1.,JANELA)+VIDRO*nightK*.75;gl_FragColor=outc(mix(c*mix(vec3(1.),lit,.5),bot*mix(vec3(1.),lit,.35),X.y*(1.-nightK*.5*JANELA)));return;}
  else if(m<7.5&&m>6.5){gl_FragColor=outc(mix(mix(c*lit,vec3(1.,.93,.68),X.w),bot*mix(vec3(1.),lit,.35),X.y*(1.-X.w*.65)));return;}
  else if(m>7.5){c*=.55+.6*step(.45,fract(uv.x*9.))*step(.4,fract(uv.y*9.));}
  sp+=clamp(max(rain*1.2,mol*.75),0.,1.)*.35;c=c*lz+sunC*X.x*sp+flash*.3*cc;

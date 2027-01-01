@@ -97,6 +97,8 @@ const COLOSSO=(()=>{
   // ---- a primeira queda. É o barco que sobe; depois a água vai embora
   [133.5,o=>{corta(o);ferro(o);treme('U');o.peso=1;const q=o.bl?null:posto(o,M_().boca,.3);if(vivo(o.n))o.n.lado=o.l;if(q)o.bo=q;if(BORDO.dentro)o.bo={x:o.l*(hbf(B_(),olhos()[2]+.6)+M_().boca),z:olhos()[2]+.6};const f=M_().cava.funda;
     o.qd=FP.queda({n:1,lado:o.l,cava:f,fundo:22,enche:8,cor:'#07090d',avisa:x=>{if(!o.vai)return;if(x=='cai'){o.peso=0;treme('z');COLOSSO3D.quieto(0,.6)}else if(x=='bate'){treme('Q');SND.dentroDele(1);o.gira=1}else if(x=='enche'){treme('O')}else if(x=='fim'){o.gira=0;SND.dentroDele(0)}}})}],
+  // ---- a luz de dentro do barco engasga e morre enquanto a parede sobe. Só volta no fim
+  [137,o=>FP.cabine(0,{t:3.4,falha:1})],
   [137.6,o=>{if(!vivo(o.n))return;const f=(1-(o.qd?o.qd.f:1))*M_().cava.funda;o.n.funil({t:2.8,dobra:.3});if(f>.2)depois(2.8,()=>o.vai&&vivo(o.n)&&o.n.funil({ergue:f,t:6}))}],
   // ---- a boca, ao lado do casco, onde a pessoa já olhava
   [141,o=>{if(!vivo(o.n)||o.bl)return;o.n.boca({x:o.bo.x,z:o.bo.z});const p=naBoca(o);no(p[0]+OFF.x,p[2]+OFF.z,()=>{SOM.escorre(.8*alto());LEGENDA.diz('água escorrendo para dentro',p[0],p[2],8)});FP.EFE.mexe=[p[0]+OFF.x,p[2]+OFF.z,2.4,.8]}],
@@ -144,7 +146,7 @@ const COLOSSO=(()=>{
   // a cor volta devagar, com um resto de névoa no horizonte, que é o último a sair
   [230.6,o=>{FP.noite(0,{t:15});FP.nevoa({k:.62,alto:.27,luz:.45,t:7})}],[231.6,o=>vivo(o.r)&&o.r.desce({vel:.5})],
   [233,o=>{if(o.final=='apertou')FP.prende(0,{t:3})}],
-  [234,o=>SND.some({ar:0})],[234.4,o=>{if(vivo(o.r))o.r.tira();o.r=null}],[238,o=>{FP.nevoa(null,{t:10})}]];
+  [233.8,o=>FP.cabine(1,{t:2.4,falha:1})],[234,o=>SND.some({ar:0})],[234.4,o=>{if(vivo(o.r))o.r.tira();o.r=null}],[238,o=>{FP.nevoa(null,{t:10})}]];
  // onde ele está agora, encostado no barco (mundo)
  const dele=o=>{const p=rel(o.ex,o.ez);return[p.x+OFF.x,p.z+OFF.z]};
  // a âncora do bote sobe antes da queda
@@ -265,7 +267,7 @@ const COLOSSO=(()=>{
 
  // tudo que foi ligado se desliga aqui: a cena acabou, a pessoa viajou, trocou de barco, voltou ao porto
  function fim(o){o.vai=0;const fica=fpOn()&&S.boat==o.bt&&S===o.s;if(o.T>212&&!o.final)o.final=o.deu?'comeu':o.brigou?'apertou':'olhou';if(o.T>212)conta(o);FLOATS.t=Math.max(FLOATS.t,45);/* nenhum baú boiando logo depois */if(o.qd&&o.qd.vivo)fica?o.qd.corta():o.qd.tira();
-  for(const n of[o.n,o.r])if(n)n.tira();if(o.d)o.d.tira();for(const b of o.b||[])b.tira&&b.tira();COLOSSO3D.quieto(0,.01);FP.apaga();BORDO.assusta(0);document.body.classList.remove('recua');SND.cala=0;FP.EFE.bio=0;K.fora.k=0;K.fora.m=0;
+  for(const n of[o.n,o.r])if(n)n.tira();if(o.d)o.d.tira();for(const b of o.b||[])b.tira&&b.tira();COLOSSO3D.quieto(0,.01);FP.apaga();FP.cabine(1);BORDO.assusta(0);document.body.classList.remove('recua');SND.cala=0;FP.EFE.bio=0;K.fora.k=0;K.fora.m=0;
   if(CLIMA.forca.V===o.vx){if(o.v0===undefined)delete CLIMA.forca.V;else CLIMA.forca.V=o.v0}if(o.l_&&G.lento===o.l_)G.lento=o.l0;
   if(o.s===S&&o.ferro&&FB().remo&&!NAV.anc)NAV.ancora();o.cardume=o.pe=null;if(cur==o)cur=null;if(beira&&!fica){PESCA.Q.x=PESCA.Q.z=0;beira=0}hist={final:o.final,brigou:o.brigou,deu:o.deu,T:o.T}}
 
