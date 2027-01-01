@@ -162,6 +162,8 @@ function desenha(){const V=FOSSA.V,{W,H,r,e:am,fora}=folha(),x=$('#fv').getConte
  // sem janela e sem nome de tecla nas falas: letra por letra, e a tira some no fim
  // os botões nunca tapam o painel nem o bilhete à esquerda dele (bx e BW em fossa3d.js): se não cabem ao lado, sobem
  function ajeita(){const r=FOSSA.V&&FOSSA.V.ret;if(!r)return;const k=innerWidth/r[4],j=[innerWidth,innerHeight,ui.q.ag.offsetHeight,...r].join();if(j==lugar)return;lugar=j;const e=r[0]*k,di=innerWidth-(r[0]+r[2])*k,ac=innerHeight-r[1]*k+12,cabe=di>=150,b=cabe?16:ac,v=(n,x)=>ui.style.setProperty(n,Math.round(x)+'px');v('--agw',cabe?Math.min(230,di-26):210);v('--agb',b);v('--pb',ac);v('--le',e<124?ac:r[4]>r[2]+136?Math.min(ac+6*k,innerHeight-236):16);v('--cob',Math.max(b+(ui.q.ag.offsetHeight||76)+14,di>=300?0:ac))}
+ // quão alto a fita toca no segundo s: gemido, hélice, ronco, estalo e motorzinho, nas horas que fossa-som.js dá
+ const daFita=(s,x)=>{const q=FOSSA.A&&FOSSA.A.FITA?FOSSA.A.FITA(x):null;let v=.1;if(q)for(const[k,n,f]of[['baleia',2.6,.62],['helice',1.5,.5],['terra',1.9,.72],['estalo',.9,1],['motor',q.fim-q.motor,.58]]){const a=(s-q[k])/n;if(a>0&&a<1)v=Math.max(v,k=='estalo'?1-a*.8:f*(k=='motor'?.3+.7*a:Math.sin(Math.PI*a)))}return s>(q?q.fim:0)?0:v};
  const mostra=(e,on)=>{if(e.hidden==on)e.hidden=!on};
  // a fala fica na tela mais uns segundos depois da última letra, se não vier outra. Só a leitura: o relógio da missão não espera por isso. No convés, sai junto com a voz, para não tapar a mesa
  const FICA=2.6,PREPARA={2:1,3:1,17:1,18:1,23:1,36:1};
@@ -171,8 +173,8 @@ function desenha(){const V=FOSSA.V,{W,H,r,e:am,fora}=folha(),x=$('#fv').getConte
   mostra(q.s,typeof CEL!='undefined'&&CEL.estado.st=='caiu'&&!d.fim);
   mostra(q.co,a.t==COPO&&q.co.childElementCount>0);if(!q.co.hidden&&copo!=d.copo){copo=d.copo;[...q.co.children].forEach((c,i)=>c.classList.toggle('on',i==copo))}
   const id=d.mesa&&!d.fim?d.mesa.id:'';if(id!=mesa){mesa=id;q.m.hidden=!id||id=='nada'||!FOSSA.B;if(!q.m.hidden){const c=id=='foto'&&foto?FOSSA.B.foto(foto):FOSSA.B.objeto(id,d.copo);q.m.width=c.width;q.m.height=c.height;q.m.getContext('2d').drawImage(c,0,0)}rolo=-1}
-  // enquanto a fita toca, os carretéis rodam, aos pulinhos
-  if(id=='fita'&&d.tocaFita&&FOSSA.B){const n=Math.floor((d.mesa.t-4)*6);if(n!=rolo){rolo=n;q.m.getContext('2d').drawImage(FOSSA.B.objeto('fita',n*.13),0,0)}}
+  // enquanto a fita toca, os carretéis rodam, aos pulinhos, e as luzinhas do nível sobem com o que o Grilo ouviu
+  if(id=='fita'&&d.tocaFita&&FOSSA.B){const s=d.mesa.t-4,n=Math.floor(s*10);if(n!=rolo){rolo=n;q.m.getContext('2d').drawImage(FOSSA.B.objeto('fita',n*.21,daFita(s,d.modo=='curto'?.62:1)+.05*(n*7%3)),0,0)}}
   if(d.fim&&d.saiu>=0&&fim>1.1&&!q.h.textContent){q.h.textContent=d.grilo.solto?'O Grilo voltou.':'Você voltou. O Grilo ainda está lá.';q.h.offsetWidth;q.h.classList.add('on')}}
  // para testar: anda sem som nem tela, e devolve d. mao(d,mando) decide os botões a cada passo
  FOSSA.Q={get d(){return d},get cl(){return cl},mando,olhar,anda(s,mao){for(let i=Math.round(s/PASSO);i-->0&&!d.fim;){if(mao)mao(d,mando);FOSSA.passo(d,PASSO,mando);reparte(1)}mando.agir=0;mi=d.mira;pis=d.vigia=='pes'?1:0;olhar.pes=pis||mi;esc=0;lg=null;return d},olha(y=0,p=0,pes){olhar.y=olhar.tx=y*GR;olhar.p=olhar.ty=p*GR;if(pes!==undefined)olhar.pes=pes?1:0},ve(){desenha();textos()},

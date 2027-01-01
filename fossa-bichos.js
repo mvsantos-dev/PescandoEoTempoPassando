@@ -5,7 +5,7 @@
 //   B.bytes()            memória das malhas daqui, na placa. V.bytes conta só as de fossa3d.js
 //   B.solta()            apaga da placa. B.esquece() só larga, para quando a placa se perdeu
 //   B.foto(ficha)        canvas de 160 x 100 com a última foto do Grilo. ficha {m fundura, a ângulo, d distância, s semente, h hora}
-//   B.objeto(id,q)       canvas com o que está na mesa: 'tampa','lama','copinho','fio','fita','nada' em 96 x 72, e 'foto' em 160 x 100. q: o desenho do copinho, ou quanto os carretéis da fita já rodaram, em radianos. B.copo(i): o copinho com o desenho i, de 0 a 2
+//   B.objeto(id,q)       canvas com o que está na mesa: 'tampa','lama','copinho','fio','fita','nada' em 96 x 72, e 'foto' em 160 x 100. q: o desenho do copinho, ou quanto os carretéis da fita já rodaram, em radianos (e v, de 0 a 1, o nível do que ela toca). B.copo(i): o copinho com o desenho i, de 0 a 2
 //   B.retrato(id,w,h)    canvas de 64 x 48 ou do tamanho pedido, fundo vazio, com cada um de FOSSA.BICHOS, mais 'grilo' e 'tatui', para o álbum. Não usa placa
 //   B.gancho(fer)        o Tatuí pendurado no navio, no convés do jogo, com o pinta de primeira.js
 //   B.forma              as malhas, sem placa: {d: 10 números por ponto (lugar, normal, cor, brilho próprio), ix}
@@ -432,7 +432,7 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
   // um pedaço de fio amarelo: corda torcida, com as duas pontas desfiadas
   fio:(x,r,o,l)=>{const p=[];for(let i=0;i<=150;i++){const t=i/150,a=t*PI2*1.35+2.5;p.push([48+Math.cos(a)*(33-t*9),37+Math.sin(a)*(20-t*6)+t*2])}for(const[X,Y]of p)o(X+1,Y+4,3,'rgba(0,0,0,.2)');p.forEach(([X,Y],i)=>o(X,Y,3,'#8f6606'));p.forEach(([X,Y],i)=>{const b=p[Math.min(150,i+1)],a=p[Math.max(0,i-1)],n=nor([b[1]-a[1],a[0]-b[0]]),f=(i%8)/8*2-1;o(X+n[0]*f*1.4,Y+n[1]*f*1.4,1,f>-.1?'#f6c628':'#cf9a12');if(i%8>4)r(X+n[0]*f*2.2,Y+n[1]*f*2.2,1,1,'#ffe88a')});for(const[i,d]of[[0,-1],[150,1]]){const a=p[i],b=p[i-d*4],n=nor([a[0]-b[0],a[1]-b[1]]);for(let j=-3;j<=3;j++)l(a[0],a[1],a[0]+n[0]*(6+som(j+i)*5)-n[1]*j*1.3,a[1]+n[1]*(6+som(j+i)*5)+n[0]*j*1.3,j%2?'#f6c628':'#c8b98a')}},
   // a fita do Grilo: um cassete, com um grilo riscado na etiqueta
-  fita:(x,r,o,l,q)=>{r(16,17,66,44,'rgba(0,0,0,.25)');r(14,13,66,44,'#1f2a2f');r(15,13,64,1,'#4b5b62');r(16,15,62,40,'#2c3a40');r(20,18,54,19,'#e9e2cb');r(20,18,54,3,'#c65a2c');for(const[X,Y]of[[16,15],[76,15],[16,53],[76,53]])r(X,Y,2,2,'#7c8b90');r(28,37,38,12,'#141c20');for(const X of[36,58]){o(X,43,5,'#d9d4c2');o(X,43,3,'#2c3a40');for(let i=0;i<6;i++)r(X+Math.cos(i*1.047+q)*3,43+Math.sin(i*1.047+q)*3,1,1,'#d9d4c2')}r(43,40,8,6,'#5a4030');r(30,50,34,5,'#1a2327');for(const X of[35,46,57])r(X,52,2,2,'#0c1113');
+  fita:(x,r,o,l,q,v=0)=>{r(16,17,66,44,'rgba(0,0,0,.25)');r(14,13,66,44,'#1f2a2f');r(15,13,64,1,'#4b5b62');r(16,15,62,40,'#2c3a40');r(20,18,54,19,'#e9e2cb');r(20,18,54,3,'#c65a2c');for(const[X,Y]of[[16,15],[76,15],[16,53],[76,53]])r(X,Y,2,2,'#7c8b90');r(28,37,38,12,'#141c20');for(const X of[36,58]){o(X,43,5,'#d9d4c2');o(X,43,3,'#2c3a40');for(let i=0;i<6;i++)r(X+Math.cos(i*1.047+q)*3,43+Math.sin(i*1.047+q)*3,1,1,'#d9d4c2')}r(43,40,8,6,'#5a4030');r(30,50,34,5,'#1a2327');for(let i=0;i<8;i++)r(32+i*4,51,3,3,i<v*8?i>6?'#e2532c':i>4?'#e6a53c':'#9fc27a':'#0c1113');
    for(const q of RISCO[2].l)for(let j=1;j<q.length;j++){const p=([a,b])=>[35+a*10,35-b*15];l(...p(q[j-1]),...p(q[j]),'#2c5a38')}for(let i=0;i<20;i++)r(49+i,27+Math.round(Math.sin(i*1.9)*(i%7)/3),1,1,'#4a5a8a');for(let i=0;i<14;i++)r(50+i,32+Math.round(Math.sin(i*2.3)*1.2),1,1,'#4a5a8a')},
   nada:()=>{}};
  // A última foto do Grilo, tirada lá de baixo: lama, três buracos, preto, e no alto uma luzinha. É a pessoa. f.a: para que lado; f.d: a que distância; f.s: o grão
@@ -443,7 +443,7 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
    // um risco fino, na beirada. A tela também não explica
    if(X==fx&&Y<hz+6)c=c.map((v,i)=>v+[46,34,2][i]*(.35+.65*Y/hz));const k=(Y*160+X)*4,d=((X+Y*2)%4)*2.2-3.3;for(let i=0;i<3;i++)o[k+i]=Math.round((c[i]+gr+d)/9)*9;o[k+3]=255}
   x.putImageData(I,0,0);const w=Math.max(1,Math.round(26/D));x.fillStyle='#f2fffb';for(const s of[-1,1])x.fillRect(Math.round(LX+s*(w+.5)),Math.round(LY),w>2?2:1,w>2?2:1)});
- B.objeto=(id,q=0)=>id=='foto'?B.foto():tela(96,72,(x,r,o,l)=>(OBJ[id]||OBJ.nada)(x,r,o,l,q));
+ B.objeto=(id,q=0,v=0)=>id=='foto'?B.foto():tela(96,72,(x,r,o,l)=>(OBJ[id]||OBJ.nada)(x,r,o,l,q,v));
 
  // ---------- Retrato para o álbum: as mesmas malhas, pintadas ponto por ponto, sem placa ----------
  const prata=(T,L,ol,ca,cr=[.52,.56,.3,0])=>{const Z=u=>(.5-u)*L,g=[corpo(T,L,16,24,(u,a)=>{const c=Math.cos(a),e=.9+.1*som(Math.round(u*40)*3+Math.round(a*5));return c>.45?[.1*e,.26*e,.34*e]:c>-.3?[.56*e,.68*e,.74*e]:[.8*e,.86*e,.88*e]})];for(const d of[-1,1])g.push(bola(ol[1],d*tab(T,ol[0],3)*.82,Z(ol[0]),ol[2],[.9,.9,.8,0],8,5),bola(ol[1],d*(tab(T,ol[0],3)*.82+ol[2]*.5),Z(ol[0]),ol[2]*.62,[.02,.03,.04,0],7,4),leque([[0,d*.0005,Z(.94)],[d*ca*L,0,Z(1.13)],[d*ca*L*.7,0,Z(1.12)],[0,0,Z(1.02)]],[0,1,0],cr));return junta(...g)},

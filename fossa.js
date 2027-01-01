@@ -349,8 +349,8 @@ const FOSSA=(()=>{
   conves:{ini(d){const c=curto(d),l=[];d.livre=0;d.z=0;d.v=0;d.farol=0;d.vigia='frente';if(d.estalou&&!d.segunda)l.push(['tampa',32,c?6.3:8]);if(d.suja)l.push(['lama',33,c?4:5.2]);if(d.mz>300)l.push(['copinho',35,c?3:3.8]);if(d.fio.preso)l.push(['fio',36,4]);
     if(d.grilo.solto)l.push(['fita',37,c?12.3:16.8],['foto',0,c?4.6:6.8]);else l.push(['nada',38,4.5]);d.fl=l;d.k=-1;objeto(d)},
    passo(d,dt){const o=d.fl[d.k];d.mesa.t+=dt;if(d.mesa.id=='fita'&&d.mesa.t>4&&!d.tocaFita){d.tocaFita=1;ev(d,'fita');viu(d,'bryde')}if(d.mesa.t>o[2]&&!d.fala||d.tocou&&d.mesa.t>.5){if(d.fala)d.fala=null;d.fila.length=0;objeto(d)}},
-   // quem ouve a fita pela primeira vez a ouve inteira
-   bot:d=>d.mesa&&d.mesa.t>(d.mesa.id=='fita'&&!d.segunda?d.fl[d.k][2]-.4:.5)?B.segue:NADA}};
+   // a mesa anda sozinha, e na primeira vez o botão demora a vir: ninguém precisa apertar nada aqui. Quem ouve a fita pela primeira vez a ouve inteira
+   bot:d=>d.mesa&&d.mesa.t>(d.mesa.id=='fita'&&!d.segunda?d.fl[d.k][2]-.4:d.segunda?.5:2.4)?B.segue:NADA}};
  function objeto(d){const o=d.fl[++d.k];if(!o){acaba(d);return}d.mesa={id:o[0],t:0};ev(d,'mesa:'+o[0]);if(o[1])d.som.push({q:'fala',k:o[1],falta:0})}
  // preso na boia, o barco sobe e desce com a onda. q: quanto ela já o pegou. A onda segue d.T, e não a hora da fase: senão ele pularia a cada fase nova
  const naBoia=(d,q=1)=>{d.onda=altura(d,d.T);d.z+=(4-d.onda*.78-d.z)*.05*q};
