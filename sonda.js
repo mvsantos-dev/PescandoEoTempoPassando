@@ -92,11 +92,12 @@ const SONDA=(()=>{
  // de que canto se olha: 0 da direita do barco, 1 de trás, 2 da esquerda, 3 da frente. [passo para o lado, passo para o fundo da figura, começo, quantos de lado, quantos para o fundo]
  const VISTA=[[NF,-1,NF-1,NL,NF],[1,2*NF,0,NF,NF],[-NF,1,(NL-1)*NF,NL,NF],[-1,-2*NF,NL*NF-1,NF,NF]],LARGO=128;
  const pers=z=>1/(1+z*.55),chaoY=z=>75-z*43;
+ // su: quanto o ponto sobe do que há a 4 feixes de cada lado. O que sai do chão fica claro com a beirada escura, também numa encosta, onde a cor sozinha o esconderia
  // q: {Z, p0 o mais raso, p1 o mais fundo, lado, pontos:[[fileira, feixe, fundura]]}. x0 e x1: a fatia
  function relevo(q,out,x0=0,x1=W,c=0){const[sa,sb,o,NA,NB]=VISTA[q.lado||0],K=LUT[c],Z=q.Z,fx=q.p1-q.p0,esc=Math.min(3,26/fx),ceu=CEU_[c];
   for(let x=x0;x<x1;x++){for(let y=0,i=x;y<H;y++,i+=W)out[i]=ceu;let topo=H;for(let b=0;b<NB-1;b++){const z=b/(NB-1),e=pers(z),l=NA*.5+(x+.5-W/2)/LARGO*NA/e;if(l<0||l>=NA-1)continue;const i=l|0,f=l-i,k=o+i*sa+b*sb,a=Z[k],a2=Z[k+sa],d=Z[k+sb],d2=Z[k+sa+sb];if(!(a+a2+d+d2>0)){continue}
     const h=q.p1-(a*(1-f)+a2*f),h2=q.p1-(d*(1-f)+d2*f),y=Math.max(0,chaoY(z)-h*esc*e|0);if(y>=topo)continue;
-    const luz=lim(8+(h2-h)*esc*-.55+(a-a2)*esc*-.6-z*3-(i%8==0&&f<.3||b%8==0?2:0),0,15)|0,t=lim(h/fx*63,0,63)|0,fim=topo==H?Math.min(H,y+Math.max(6,chaoY(z)+5-y)|0):topo;let j=y*W+x;
+    const fb=k%NF,su=fb>3&&fb<NF-4?(Z[k-4]+Z[k+4])/2-a:0,luz=lim(8+(h2-h)*esc*-.55+(a-a2)*esc*-.6+(su>.5||su<-.5?lim(su*1.6,-4,7):0)-z*3-(i%8==0&&f<.3||b%8==0?2:0),0,15)|0,t=lim(h/fx*63,0,63)|0,fim=topo==H?Math.min(H,y+Math.max(6,chaoY(z)+5-y)|0):topo;let j=y*W+x;
     for(let n=y;n<fim;n++,j+=W)out[j]=topo==H&&n>y+2?K[(t>>1)*16+2]:K[t*16+luz];topo=y}}
   return out}
  // onde um ponto da malha cai na figura
