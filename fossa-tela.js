@@ -83,7 +83,7 @@
  // ---------- Entrar e sair ----------
  FOSSA.desce=(o={})=>{if(FOSSA.on||!FP.ok||G.st!='idle')return false;if(G.modal)close_();if(G.modal)return false;op=o={...o,prova:o.prova||G.prova?1:0};
   // segunda vez é de quem já ouviu o estalo. Quem subiu antes dele faz a primeira descida inteira, com tudo que ela tem
-  const s=S.fossa;if(o.hora===undefined)o.hora=S.hour;if(!o.prova){if(o.segunda===undefined)o.segunda=s.m>=FOSSA.LUGAR.estalo?1:0;if(o.ultimo===undefined)o.ultimo=s.u;o.salvo=s.g>0?1:0}
+  const s=S.fossa;if(o.hora===undefined)o.hora=S.hour;if(!o.prova){if(o.segunda===undefined)o.segunda=s.m>=FOSSA.LUGAR.estalo?1:0;if(o.ultimo===undefined)o.ultimo=s.u;o.salvo=s.g>0?1:0;o.b={...s.b}}if(o.bl===undefined)o.bl=S.bl?1:0;// b: os já vistos, para a próxima descida trazer outros. bl: bicho grande fica longe
   gu={hidro:SND.hidro,bi:BICHOS.lista.splice(0),base:FP.look.base,ty:FP.look.ty,tp:FP.look.tp,hud:$('#hud').hidden,view:S.view};
   // a missão é só em primeira pessoa: da vista de lado, a câmera troca e volta no fim
   FOSSA.vista=S.view;if(!S.view){S.view=1;resize()}
@@ -226,11 +226,15 @@ function desenha(){const V=FOSSA.V,{W,H,r,e:am,fora}=folha(),x=$('#fv').getConte
  FOSSA.album=B=>{const s=S.fossa;row(s.c&&FOSSA.B?desenho(FOSSA.B.copo(s.c-1)):show(icon('onda'),4),'<b>Fundo do mar</b><p>'+visto()+' de '+total()+' bichos. Maior fundura: '+metros(s.m)+'.</p>','Abrir',()=>abre('fundo'))};
  // régua: da tona ao fundo da fossa, e onde o bicho vive
  const regua=b=>{const c=mk(14,46),x=c.getContext('2d'),F=FOSSA.LUGAR.fundo;for(let y=0;y<46;y++){const k=Math.pow(1-y/46,3);x.fillStyle='rgb('+[10+60*k,26+150*k,42+160*k].map(Math.round)+')';x.fillRect(3,y,8,1)}const a=Math.round(Math.min(b.min,F)/F*43),e=Math.max(a+2,Math.round(Math.min(b.max,F)/F*46));x.fillStyle='#ffd23f';x.fillRect(0,a,2,e-a);x.fillRect(12,a,2,e-a);x.fillRect(0,a,14,1);x.fillRect(0,e-1,14,1);return c};
+ const RETRATO={};
  function fundo(B,ti){const s=S.fossa;ti.textContent='Fundo do mar: '+visto()+' de '+total();const v=el('button','','Voltar ao álbum');v.onclick=()=>abre('album');B.append(v);
   B.append(el('p','','<b>Maior fundura: '+metros(s.m)+'.</b> Descidas: '+s.q+'.'+(s.a?' Potes de lama: '+s.a+'.':'')));
   if(s.f.length&&FOSSA.B){const g=el('div','ffotos');for(const f of s.f.slice().reverse()){const c=FOSSA.B.foto(f);c.setAttribute('role','img');c.setAttribute('aria-label','A última foto do Grilo, a '+metros(f.m));g.append(c)}B.append(g)}
   if(s.g)row(FOSSA.B?desenho(FOSSA.B.objeto('fita')):show(icon('som'),4),'<b>A fita do Grilo</b>',FOSSA.A&&FOSSA.A.fita?'Ouvir':'',()=>{SND.on();FOSSA.A.fita()});
-  for(const k in FOSSA.BICHOS){const b=FOSSA.BICHOS[k],ja=s.b[k];row(show(regua(b),1.2),ja?'<b>'+b.n+'</b><p>'+(/^[A-Z][a-z]+( [a-z]+)?$/.test(b.c)&&!/idae$/.test(b.c)?'<i>'+b.c+'</i>':b.c)+', '+faixaDe(b)+'</p><p>'+b.conta+'</p>':'<b>?</b><p>'+faixaDe(b)+'</p>')}
+  // o retrato de quem já foi visto entra depois, um por vez: montar todos de uma vez travaria a tela da TV. O lugar dele já fica guardado, para o texto não pular
+  const falta=[];
+  for(const k in FOSSA.BICHOS){const b=FOSSA.BICHOS[k],ja=s.b[k],ic=el('div');ic.style.cssText='display:flex;gap:8px;align-items:center';ic.append(show(regua(b),1.2));if(ja&&FOSSA.B){const q=el('div');q.style.cssText='width:72px;height:54px;flex:none';ic.append(q);if(RETRATO[k])q.append(RETRATO[k]);else falta.push([q,k])}row(ic,ja?'<b>'+b.n+'</b><p>'+(/^[A-Z][a-z]+( [a-z]+)?$/.test(b.c)&&!/idae$/.test(b.c)?'<i>'+b.c+'</i>':b.c)+', '+faixaDe(b)+'</p><p>'+b.conta+'</p>':'<b>?</b><p>'+faixaDe(b)+'</p>')}
+  (function um(){const f=falta.shift();if(!f||G.modal!='fundo'||!f[0].isConnected)return;try{const c=RETRATO[f[1]]=FOSSA.B.retrato(f[1],96,72);if(c){c.style.width='72px';c.style.imageRendering='pixelated';f[0].append(c)}}catch(e){}setTimeout(um,30)})();
   B.append(el('p','','Um aparelho ficou mesmo preso aqui, em 2019. Ele também subiu.'),el('p','','O degrau é nosso. Degraus assim existem ali.'))}
  // a fita para de tocar quando a janela fecha
  new MutationObserver(()=>{if($('#veil').hidden&&FOSSA.A&&FOSSA.A.calaFita)FOSSA.A.calaFita()}).observe($('#veil'),{attributes:true,attributeFilter:['hidden']});
