@@ -121,7 +121,7 @@ const BOATS=[
  // >>> canoa: barco 5, a canoa caiçara. Ponha a 5 também em ORDEM_B, logo abaixo; TRONCO não muda
  // as medidas da canoa (comprimento de 7,5 bocas, tábua de 3 a 5 cm) são do dossiê do Iphan e do Nupaub sobre a canoa caiçara; o resto é ajuste do jogo
  {n:'Canoa caiçara',cost:350,b:0,cast:0,calma:0,txt:'De um tronco só, 8 metros. Vai no remo, em silêncio, e chega sem assustar o peixe. Não gosta de vento.',
-  f:{porte:0,remo:1,vai:0,guarda:1,pe:.6,senta:45,reb:90,ica:60,cabe:.15,cala:0,raio:70,beira:0,bola:1.3,ent:[-2.6,-.5,1.6],pes:[[0,-3.2],[-.35,-1.6],[.35,-1.6],[0,0],[-.35,1.6],[.35,1.6],[0,3.2]],cir:[[3.2,.3],[1.6,.5],[0,.55],[-1.6,.5],[-3.2,.3]],cirp:[[3.2,.3],[1.6,.5],[0,.55],[-1.6,.5],[-3.2,.3]],
+  f:{porte:0,remo:1,vai:0,guarda:1,pe:.6,senta:45,reb:90,ica:60,cabe:.15,cala:0,raio:70,beira:0,bola:1.3,ent:[-2.6,-.5,1.6],pes:[[0,-3.2],[-.35,-1.6],[.35,-1.6],[0,0],[-.35,1.6],[.35,1.6],[0,3.2]],cir:[[3.7,.25],[3.2,.3],[1.6,.5],[0,.55],[-1.6,.5],[-3.2,.3],[-3.7,.25]],cirp:[[3.7,.25],[3.2,.3],[1.6,.5],[0,.55],[-1.6,.5],[-3.2,.3],[-3.7,.25]],
    vel:5.5,lkm:0,reg:'leve',teto:0,prev:0,baro:0,rotas:0,radio:'O rádio de pilha só conta o tempo de agora.',
    corda:30,longe:0,passo:.42,gancho:0,covo:[0,1.25],trilho:0,gui:0,bomba:0,mad:1,es:1,zx:1.75,solto:{caixa:[-.12,-.85],balde:[.16,-1.15],z:[-1.3,-.3]},sup:[.05,.03],zb:1.2,zd:.95,
    guina:.3,tona:.2,onO:.5,abafa:0,tapaB:1,molhaB:.18,passaB:1.7,mf:1.5,espia:1,bate:1500,vira:0,cego:0,ruido:.35,

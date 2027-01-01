@@ -27,6 +27,8 @@ const TODOS=BOATS.map((_,i)=>i),ATE=Math.max(...ENVS.map(e=>e.boat)),K=Object.ke
 {const e=[];for(const b of TODOS)for(const k of K){const v=FB(b)[k];if(k=='reg'?!ECON.REG[v]:k=='radio'?!v:!['ent','pes','cir','cirp','sup','covo','solto'].includes(k)&&!(isFinite(v)&&v!==null))e.push(k+' do barco '+b)}ok('nenhum número quebrado',!e.length,e.join(', '))}
 ok('a loja mostra cada barco uma vez',igual([...ORDEM_B].sort((a,b)=>a-b),TODOS));
 ok('o caminho principal abre um lugar novo por vez, até o último',TRONCO.every((b,i)=>FB(b).vai==i)&&TRONCO.length==ATE+1,TRONCO.join(' '));
+{const R=TODOS.filter(b=>FB(b).remo).map(b=>{const q=B3[b],m=['cir','cirp'].map(k=>Math.max(q.zf-Math.max(...FB(b)[k].map(c=>c[0]+c[1])),Math.min(...FB(b)[k].map(c=>c[0]-c[1]))-q.za));return BOATS[b].n+' '+Math.max(...m).toFixed(2)+' m'});
+ ok('os círculos do casco vão até as pontas do barco a remo: o bico não entra na pedra',R.every(r=>+r.match(/-?[\d.]+ m$/)[0].slice(0,-2)<.15),R.join(', '))}
 ok('quem anda a remo não tem litro nem fiado, e tem por onde a água entra',TODOS.every(b=>FB(b).remo?!FB(b).lkm&&!FB(b).teto&&FB(b).ent&&FB(b).pes&&FB(b).cir&&FB(b).cirp:FB(b).lkm>0&&FB(b).teto>0));
 // corrico, sonar, conjuntos prontos e viveiro: vieram depois do ouro (docs/pesca-parte-2/plano.md)
 {const N={linhas:[0,2,3,4,2],sonda:[3,5,5,6,6],prontos:[2,3,3,4,5],viveiro:[0,6,6,12,12]},e=[];for(const k in N)CINCO.forEach(b=>{if(FB(b)[k]!==N[k][b])e.push(k+' do barco '+b)});

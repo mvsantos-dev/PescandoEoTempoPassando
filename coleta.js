@@ -49,6 +49,8 @@ const COLETA=(()=>{
  const ocupa=()=>!!ob;
  // ponto no costado, virado para (x,z), nos eixos do barco: ali a corda sobe
  function borda(x,z){const b=B3[S.boat],h=FP.st.yaw,c=Math.cos(h),s=Math.sin(h),lx=x*c-z*s,lz=x*s+z*c,e=b.eye[2];let k=.2;for(;k<30;k+=.08){const X=lx-0,n=Math.hypot(X,lz-e)||1,px=X/n*k,pz=e+(lz-e)/n*k;if(pz>b.zf-.05||pz<b.za+.05||Math.abs(px)>hbf(b,clamp(pz,b.za,b.zf)))return[px+X/n*.22,shf(b,clamp(pz,b.za,b.zf)),pz+(lz-e)/n*.22]}return[b.b+.2,b.s0,e]}
+ // por onde a corda sobe. Da canoa ninguém sai do banco de ré: é por cima da borda do lado, ao alcance do braço, e não lá da proa
+ const sobe=(x,z)=>{const p=borda(x,z),b=B3[S.boat],e=b.eye[2],q=e+clamp(p[2]-e,-.8,.8);return!FB().senta||Math.abs(p[2]-e)<=.8?p:[(p[0]<0?-1:1)*(hbf(b,q)+.22),shf(b,q),q]};
  const doCasco=(x,z)=>{const p=borda(x,z),w=FP.casco([p[0],0,p[2]]);return Math.max(0,Math.hypot(x,z)-Math.hypot(w[0],w[2]))};
  // ---------- Covo ----------
  // da cabine ou da ponte de comando não se alcança a borda: sem isto a pessoa atravessava a parede
@@ -64,10 +66,10 @@ const COLETA=(()=>{
  // Mão sobre mão: a cada PUXO segundos uma mão traz alguns palmos de corda (f.passo, de cada barco) e a outra volta para pegar mais embaixo. A corda anda o que a mão andou e o covo vem na ponta dela. Primeiro a pessoa vai até a borda (w s); no fim as duas mãos passam o covo para dentro (BOR s).
  // Costado alto pede mais puxões, senão o covo já nasceria fora da água. Tempos e medidas: ajuste do jogo
  const PUXO=.5,BOR=.55,suave=u=>u*u*(3-2*u),traz=u=>suave(Math.min(1,u/.84)),lon=.6;
- function ritmo(d,x,z){const p=FB().passo;if(!FP.ok)return{t:0,d,w:0,n:Math.ceil(d/PUXO),p,q:0};const o=borda(x,z),e=BORDO.olho(B3[S.boat]),a=Math.max(0,Math.hypot(o[0]-e[0],o[2]-e[2])-lon),w=Math.max(.3,a/3),h=FP.casco(o)[1]-FP.agua(x,z).y,n=Math.min(17,Math.max(Math.ceil((d-BOR)/PUXO),Math.ceil((h+.6)/.65/p)));return{t:0,w,n,p,q:-1,d:w+n*PUXO+BOR,v:{b:FP.look.base,y:FP.look.ty,p:FP.look.tp,t:0}}}
+ function ritmo(d,x,z){const p=FB().passo;if(!FP.ok)return{t:0,d,w:0,n:Math.ceil(d/PUXO),p,q:0};const o=sobe(x,z),e=BORDO.olho(B3[S.boat]),a=Math.max(0,Math.hypot(o[0]-e[0],o[2]-e[2])-lon),w=Math.max(.3,a/3),h=FP.casco(o)[1]-FP.agua(x,z).y,n=Math.min(17,Math.max(Math.ceil((d-BOR)/PUXO),Math.ceil((h+.6)/.65/p)));return{t:0,w,n,p,q:-1,d:w+n*PUXO+BOR,v:{b:FP.look.base,y:FP.look.ty,p:FP.look.tp,t:0}}}
  // metros de corda que já entraram, e qual puxão é este
  const veio=o=>{const k=clamp((o.t-o.w)/PUXO,0,o.n),n=Math.min(o.n-1,Math.floor(k));return[(n+traz(k-n))*o.p,n,k-n]};
- function puxaCovo(){const c=S.covo;if(!c||G.st!='idle'||G.modal)return;if(preso()){toast(preso());return}const l=conteudo(c,agora()).map(o=>bicho(o.id,o.q)),x=c.x-OFF.x,z=c.z-OFF.z,k=l.reduce((a,o)=>a+o.kg,0);G.st='covo';G.held=false;if(NAV.remo)NAV.modo(false);ob={k:'covo',l,b:FP.ok?borda(x,z):[1,.5,0],c,...ritmo(puxa(c.f,k),x,z)};SND.grab();SND.agua(.4)}
+ function puxaCovo(){const c=S.covo;if(!c||G.st!='idle'||G.modal)return;if(preso()){toast(preso());return}const l=conteudo(c,agora()).map(o=>bicho(o.id,o.q)),x=c.x-OFF.x,z=c.z-OFF.z,k=l.reduce((a,o)=>a+o.kg,0);G.st='covo';G.held=false;if(NAV.remo)NAV.modo(false);ob={k:'covo',l,b:FP.ok?sobe(x,z):[1,.5,0],c,...ritmo(puxa(c.f,k),x,z)};SND.grab();SND.agua(.4)}
  function chegaCovo(){const o=ob,l=o.l;ob=null;S.covo=null;G.st='idle';vis=o.v;tirou(S,o.c.e,l.length,agora());for(const b of l){const r=VIDA.registra(b.sp,b.kg,b.q,false);b.neu=r.neu;b.rec=r.rec;b.st=r.st;addXP(Math.round(E.xp*[1,1.7,3,6,12][b.sp.r]*(r.neu?2:1)))}
   if(!l.length){SND.lose();toast(agora()-o.c.h<3?'O covo veio vazio. Deixe mais tempo na água.':o.c.g<.5?'O covo veio vazio. Você já tirou muito bicho daqui: dê um dia ao lugar.':'O covo veio vazio. Tente perto de mangue ou pedra, ou à noite.');save();return}
   SND.win(Math.max(...l.map(b=>b.sp.r)));S.pote=l.map(b=>({id:b.sp.id,q:b.q,kg:b.kg,p:b.p}));save();

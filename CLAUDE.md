@@ -321,7 +321,8 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Remo de um lado só (`remoC` em `remo.js`): a pá nunca passa de `LONGE` da mão, e as duas mãos ficam à distância fixa `HC`. O cabo passa sempre por cima da borda: com a pá baixa, a mão vai para fora o quanto for preciso (`FOLGA`). Guardado, ele fica em `GUARDA`. São três remadas de cada lado, e o rumo se acerta no fim da puxada.
 - `senta` na ficha é o puxão da linha, em newtons, que faz a pessoa sentar (`SENTA`); balanço acima de 10 graus também. Ela levanta quando a linha afrouxa. `NAV.senta` vai de 0 a 1 e já entra na física: quem soma a altura da pessoa usa `FB().pe*(1-NAV.senta)`.
 - `solto` na ficha é o lugar certo da caixa e do recipiente, e até onde eles correm, para convés comprido e estreito (`null` nos outros barcos). Peixe comprido deita ao longo da canoa (`aoLongo`, `namao.js`).
-- Ela não gosta de vento: seca até 5 m/s, cheia em cerca de 1 minuto à deriva com 8 m/s, e em 2 minutos com a âncora na água. É de propósito. Quem confere é `testes/barco.js`, e `testes/baia.js` confere que ela nasce na água em todo lugar do bote.
+- Ninguém sai do banco de ré: atrás do peixe a pessoa só se inclina 0,35 m (`luta`, `pesca.js`), e a corda do covo sobe pelo lado dela (`sobe`, `coleta.js`). `cir` e `cirp` vão até as duas pontas do casco, senão o bico entra na pedra.
+- Ela não gosta de vento: seca até 5 m/s; com 8 m/s enche em cerca de 1 minuto e meio à deriva e, com a âncora na água, fica com mais de metade da água em 3 minutos. É de propósito. Quem confere é `testes/barco.js`, e `testes/baia.js` confere que ela nasce na água em todo lugar do bote.
 
 ## Peças novas e canteiros (pesca nova, parte 2)
 - Plano: `docs/pesca-parte-2/plano.md`. Por enquanto só existe a base, e quem joga não vê diferença.

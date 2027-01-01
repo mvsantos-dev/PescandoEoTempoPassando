@@ -201,9 +201,9 @@ const PESCA=(()=>{
  function luta(dt){const h=FP.mao,R=[h.P[0]+h.D[0]*ROD.L,h.P[1]+h.D[1]*ROD.L,h.P[2]+h.D[2]*ROD.L],b=B3[S.boat],c=NAV.corrente(),p=B.p,pb=noBarco(p);pedras();
   // barco maior: conta a distância a partir de quem segura a vara
   const e0=FB().beira?BORDO.olho(b):[0,0,0],q0=borda(b,e0,pb),s=Math.sin(NAV.h),k=Math.cos(NAV.h);B.C=[e0[0]*k+e0[2]*s,e0[2]*k-e0[0]*s,Math.max(0,q0-.7)];
-  // com o peixe perto, a pessoa anda até a beirada para enxergar a água. No bote, só se inclina para a frente
+  // com o peixe perto, a pessoa anda até a beirada para enxergar a água. No bote, só se inclina para a frente. Na canoa também, e pouco: ninguém sai do banco de ré (ajuste do jogo)
   // peixe fundo quase embaixo do casco: a linha entraria pelo convés. Vai para a beirada também, conforme onde ela entraria com a pessoa no lugar de costume
-  {let w=sv(9,4.5,B.dh);if(FB().beira){const T=noBarco(R),x=T[0]-Q.x,z=T[2]-Q.z,t=pb[1]>-.08?1:clamp(T[1]/(T[1]-pb[1]),.02,1);w=Math.max(w,sv(2,.4,Math.hypot(x+(pb[0]-x)*t-e0[0],z+(pb[2]-z)*t-e0[2])-q0))}const n=Math.hypot(pb[0]-e0[0],pb[2]-e0[2])||1,a=(q0-.1)*(FB().beira?1:.65)*w/n,k=Math.min(1,dt*1.6);Q.x+=((pb[0]-e0[0])*a-Q.x)*k;Q.z+=((pb[2]-e0[2])*a-Q.z)*k}
+  {let w=sv(9,4.5,B.dh);if(FB().beira){const T=noBarco(R),x=T[0]-Q.x,z=T[2]-Q.z,t=pb[1]>-.08?1:clamp(T[1]/(T[1]-pb[1]),.02,1);w=Math.max(w,sv(2,.4,Math.hypot(x+(pb[0]-x)*t-e0[0],z+(pb[2]-z)*t-e0[2])-q0))}const n=Math.hypot(pb[0]-e0[0],pb[2]-e0[2])||1,a=Math.min((q0-.1)*(FB().beira?1:.65)*w,FB().senta?.35:99)/n,k=Math.min(1,dt*1.6);Q.x+=((pb[0]-e0[0])*a-Q.x)*k;Q.z+=((pb[2]-e0[2])*a-Q.z)*k}
   if((B.tf=(B.tf||0)-dt)<0){B.tf=.2;B.fundo+=(fundo(p[0],p[2])-B.fundo)*.5;ve(.2)}
   if(MARGEM.on)MARGEM.barra(B,dt);
   // >>> asas: quanto a pessoa tem onde se apoiar: 1 em pé, mais na cadeira. briga.js lê em i.apoia
