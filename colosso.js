@@ -132,7 +132,7 @@ const COLOSSO=(()=>{
   [202.4,o=>{if(vivo(o.n)&&!(o.fe>0))o.n.pisca({fecha:.5,fica:.25,abre:.7})}],
   [203.6,o=>{daPele(o);FP.prende(0,{t:1.4})}],
   // ---- o lugar onde ele estava
-  [205,o=>{o.peso=1;corta(o);treme('U');ferro(o);o.qd=FP.queda({n:2,lado:o.l,cor:'#07090d',avisa:x=>{if(!o.vai)return;if(x=='cai')some_(o);else if(x=='bate')treme('Q');else if(x=='enche')treme('O')}})}],
+  [205,o=>{o.peso=1;corta(o);treme('U');ferro(o);o.qd=FP.queda({n:2,lado:o.l,cor:'#07090d',luar:1,avisa:x=>{if(!o.vai)return;if(x=='cai')some_(o);else if(x=='bate')treme('Q');else if(x=='enche')treme('O')}})}],
   [210.8,o=>COLOSSO3D.quieto(1,.5)],
   [211.7,o=>{o.ol=2;if(vivo(o.n))o.n.pisca({fecha:.6,fica:9})}],
   [219,o=>{COLOSSO3D.quieto(0,1);o.final=o.pede2 in FINAIS?o.pede2:o.deu?'comeu':o.brigou?'apertou':'olhou';if(o.final=='apertou')for(const m of marcas)if(m.o===o)m.e=1}],
