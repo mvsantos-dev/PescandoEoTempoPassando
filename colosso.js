@@ -104,7 +104,7 @@ const COLOSSO=(()=>{
   [223.15,o=>vivo(o.n)&&o.n.depe({...o.vq,tomba:-.16})],
   [226,o=>vivo(o.n)&&o.n.desce({vel:o.vq.alto/3.1})],
   // ---- o olho, na borda. De dentro da cabine ele fica mais à frente, na altura de quem olha pelo vidro
-  [229.6,o=>{if(vivo(o.n))o.n.tira();o.n=null;if(o.bl)return;doVidro(o);const m=M_(),b=B_(),e=olhos(),q={lado:o.l,t:5.2};if(BORDO.dentro){const w=janelaDe(o);o.jx=w.x;q.z=e[2]+(b.b+m.encosta.dist+m.olho*.5-e[0]*o.l)/Math.tan(w.a);q.olho=e[1]+.1}else q.z=cl(e[2]+.35,b.za+.6,b.zf*.6);o.n=COLOSSO3D.nasce({lado:o.l}).pose({palpebra:0,pupila:1,vulto:0}).encosta(q);o.ez=q.z;o.tomba=1;FP.prende(.3,{t:2});FP.nevoa({alto:.36,luz:.8,t:5});const p=lugar(o.l*(b.b+2),q.z);FP.EFE.mexe=[p[0],p[1],2,.6]}],
+  [229.6,o=>{if(vivo(o.n))o.n.tira();o.n=null;if(o.bl)return;if(/^(fight|haul)$/.test(G.st))corta(o);/* o peixe não fica com ele ao lado */doVidro(o);const m=M_(),b=B_(),e=olhos(),q={lado:o.l,t:5.2};if(BORDO.dentro){const w=janelaDe(o);o.jx=w.x;q.z=e[2]+(b.b+m.encosta.dist+m.olho*.5-e[0]*o.l)/Math.tan(w.a);q.olho=e[1]+.1}else q.z=cl(e[2]+.35,b.za+.6,b.zf*.6);o.n=COLOSSO3D.nasce({lado:o.l}).pose({palpebra:0,pupila:1,vulto:0}).encosta(q);o.ez=q.z;o.tomba=1;FP.prende(.3,{t:2});FP.nevoa({alto:.36,luz:.8,t:5});const p=lugar(o.l*(b.b+2),q.z);FP.EFE.mexe=[p[0],p[1],2,.6]}],
   [232,o=>{if(o.bl)return;BI.geme(.8,o.ez,2.8);treme('m')}],
   [233.4,o=>{if(!vivo(o.n))return;for(let i=0;i<5;i++)depois(i*.24,()=>{const h=o.vai&&vivo(o.n)&&o.n.maos[i%2];if(h){const q=FP.casco(h.toque);no(q[0]+OFF.x,q[2]+OFF.z,()=>BI.ventosa(.5*alto(),i))}})}],
   [235,o=>{if(!vivo(o.n))return;o.ol=1;o.n.pose({palpebra:1,pupila:1}).olha('voce',{atraso:.5});depois(.7,()=>o.vai&&vivo(o.n)&&o.n.pose({pupila:0}))}],
@@ -131,7 +131,7 @@ const COLOSSO=(()=>{
  // o pingo da pele dele
  const daPele=o=>{if(o.bl)return;const p=lugar(o.l*(B_().b+1.4),o.ez+.5);SIN.anel(p[0],p[1],.3,1.5,.7);no(p[0],p[1],()=>BI.pingo(.6))};
  // a saída. O que ele segurava fica marcado na madeira até o fim da pescaria
- function some_(o){o.peso=0;treme('z');o.tomba=0;const n=o.n;o.ol=0;if(!vivo(n)||o.bl)return;for(const b of n.maos)if(b.pega_>.4)for(let i=0;i<4;i++)marcas.push({x:b.lado,z:cl(b.toque[2]+(i-1.5)*.25*n.esc+rd(-.03,.03),B_().za+.4,B_().zf*.8),y:.42+.3*(i%2)+rd(.08),r:[.1,.085,.07,.052][i]*Math.min(1.5,n.esc),b:S.boat,s:S.saida,o,e:0});
+ function some_(o){o.peso=0;treme('z');o.tomba=0;const n=o.n;o.ol=0;if(!vivo(n)||o.bl)return;for(const b of n.maos)if(b.pega_>.4)for(let i=0;i<4;i++)marcas.push({x:b.lado,z:cl(b.toque[2]+(i-1.5)*.25*n.esc+rd(-.03,.03),B_().za+.4,B_().zf*.8),y:i%2?0:.6+rd(.06),r:[.1,.085,.07,.052][i]*Math.min(1.5,n.esc),b:S.boat,s:S.saida,o,e:0});
   const p=lugar(o.l*(B_().b+3),o.ez);n.vaza({t:.35});no(p[0],p[1],()=>BI.puxao(1));o.n=n}
  // a linha na água se solta e a isca volta. Peixe na linha escapa vivo, para o diário
  const corta=o=>{if(PESCA.I&&G.st=='sink'||/^(fight|haul)$/.test(G.st)){PESCA.limpa();if(G.st!='idle')G.st='idle';SND.solta();treme('e')}};
@@ -246,7 +246,8 @@ const COLOSSO=(()=>{
  // ---------- Dentro do barco ----------
  // a marca da ventosa na madeira, por dentro da borda: aro seco e dentinhos em volta. Arrastada (e), ela risca um palmo
  let mv_=null;function malha(fer){const g=FP.ctx.gl;if(mv_&&mv_.gl==g)return mv_;const k=meshKit();for(const[r,w,c]of[[1,.085,'#a89e8a'],[.62,.03,'#8b7f6c']]){const n=20;for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,P=(q,t)=>[0,Math.cos(t)*q,Math.sin(t)*q];k.quad(P(r-w,a),P(r+w,a),P(r+w,b),P(r-w,b),c);k.quad(P(r-w,b),P(r+w,b),P(r+w,a),P(r-w,a),c)}}for(let i=0;i<14;i++){const a=i/14*2*PI,y=Math.cos(a)*1.17,z=Math.sin(a)*1.17;k.box(-.012,y-.035,z-.035,.012,y+.035,z+.035,'#b8ad96')}const d=new Float32Array(k.V);return mv_={v:fer.vao(d),n:d.length/12,gl:g}}
- function desenha(fer,U){for(const m of marcas){if(m.b!=S.boat)continue;const b=B_(),s=m.r,ar=m.e?2.6:1;fer.pinta(malha(fer),fer.Rb.map((v,i)=>v*s*(i>5?ar:1)),FP.casco([m.x*(hbf(b,m.z)-.075),mi(b.fy,shf(b,m.z),m.y),m.z]))}
+ function desenha(fer,U){for(const m of marcas){if(m.b!=S.boat)continue;const b=B_(),s=m.r,ar=m.e?2.6:1,h=hbf(b,m.z),y=shf(b,m.z),x0=h*.86,x1=h-[.05,.04,.09,.13,.2][porte(m.b)];// a tábua de dentro é inclinada (boatMesh, oceano.js). Duas na tábua e duas no piso, ao pé dela
+   fer.pinta(malha(fer),fer.mul(fer.Rb,fer.rz(m.y?Math.atan2(-m.x*(x1-x0),y-b.fy):PI/2)).map((v,i)=>v*s*(i>5?ar:1)),FP.casco(m.y?[m.x*(mi(x0,x1,m.y)-.02),mi(b.fy,y,m.y),m.z]:[m.x*(x0-s*1.5),b.fy+.03,m.z]))}
   const o=cur,q=o&&o.pe;if(q&&q.sp&&PEIXE3D.apronta(q.sp,!!q.f.sh)){const m=PEIXE3D.de(q.sp,!!q.f.sh),e=U.cp,C=U.C,F=[0,1,2].map(i=>e[i]+C[i]*.12-C[3+i]*.24-C[6+i]*.6),Bo=naBoca(o);let P;if(q.b){const k=q.tem?1:sv(.9,1.7,q.t);P=F.map((v,i)=>mi(v,q.b.ponta[i],k));const w=sv(3.5,q.T,q.t);P=P.map((v,i)=>mi(v,Bo[i],w))}else{const w=cl(q.t/q.T,0,1);P=F.map((v,i)=>mi(v,Bo[i],w)+(i==1?1.1*w*(1-w)*2:0))}
    const c=cl(ESPECIES.cm?ESPECIES.cm(q.sp,q.f.q||.3)/100:.3,.16,.7),R=fer.mul(fer.ry(FP.st.yaw+1.2),fer.rz(q.tem?1.1:.15));PEIXE3D.desenha(FP.ctx,U,m,R,P,c,undefined,{mol:1,fr:1})}}
  // fora da cena: as marcas valem até o fim da pescaria, e quem deu peixe ouve dois toques, uma vez, minutos depois
