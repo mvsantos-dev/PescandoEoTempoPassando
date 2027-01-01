@@ -404,10 +404,10 @@ const FOSSA=(()=>{
   // com o relógio correndo os faróis se apagam sozinhos, para poupar bateria, e só voltam quando ele freia: a queda é no escuro, e o que há lá embaixo aparece de uma vez. Depois do estalo também, até alguém responder. Quem aperta o botão nessa hora os acende (teima)
   {const cai=d.i>6&&d.i<12&&d.f!='beirada'&&(d.ritmo>(d.lus>.5?5:1.6)||d.lus<.5&&(d.cena=='corre'||d.cena=='gotas')||d.cena=='meio'&&d.k<2&&d.z>600)||d.f=='estalo'&&d.estalou&&!calmo(d)&&d.k<3,q=cai&&!d.teima?0:1;if(!cai)d.teima=0;if(q!=d.rele){d.rele=q;if(d.farol)ev(d,'rele')}d.lus+=(q-d.lus)*Math.min(1,dt*(q?3.2:9));if(Math.abs(q-d.lus)<.004)d.lus=q}
   const v0=d.v,w0=d.vv;if(d.livre&&!d.preso)fisica(d,dt);if(d.z<0&&d.i>=3&&d.livre){d.z=0}d.rel+=dt*d.ritmo;if(d.i<17&&d.z>d.mz&&d.i>=3)d.mz=d.z;
-  // o Grilo solto sobe com o relógio
-  const g=d.grilo;if(g.solto&&d.i<17){d.gt=Math.min(1,d.gt+dt*.4);
+  // o Grilo solto sobe com o relógio. Devagar no começo: dá tempo de vê-lo ir
+  const g=d.grilo;if(g.solto&&d.i<17){d.gt=Math.min(1,d.gt+dt*.115);
    // quando o barco o alcança, os dois sobem quase juntos: ele leva uns 5 s para atravessar o vidro
-   g.alto=Math.min(L.fundo,g.alto+(d.cena=='grilo'?Math.max(.5,-d.v-.33-.3*Math.abs(d.z-fundoGrilo(d))):2.1*d.gt)*dt*d.ritmo)}g.y=d.z-fundoGrilo(d);
+   g.alto=Math.min(L.fundo,g.alto+(d.cena=='grilo'?Math.max(.5,-d.v-.33-.3*Math.abs(d.z-fundoGrilo(d))):2.1*d.gt*d.gt)*dt*d.ritmo)}g.y=d.z-fundoGrilo(d);
   // o balanço da onda morre com a fundura: onda de 8 s tem 100 m de comprimento
   if(d.i>0&&d.i<4)d.onda=altura(d,d.T);d.bal=d.i<1||d.i>16?0:d.onda*(d.i==1?.3*cl(d.t/2,0,1)+.7*sua(cl(d.z/2,0,1)):1)*Math.exp(-.0628*Math.max(0,d.z));if(d.i>3&&d.f!='subida')d.bal=0;
   {const c=d.bal>.12?1:0;if(c&&!d.crista)ev(d,'onda');d.crista=c}

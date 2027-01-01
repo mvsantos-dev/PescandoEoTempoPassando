@@ -144,7 +144,10 @@
   // pesinho de 5 kg, peso de arranque e o peso do fundo: ferro com ferrugem
   pesinho(){return junta(caixa(-.05,.05,-.025,.025,-.1,.1,[.34,.17,.1]),caixa(-.012,.012,.02,.05,-.012,.012,[.5,.5,.46]))},
   arranque(){const g=[];for(let i=0;i<5;i++)g.push(caixa(-.3+.01*(i%2),.3,i*.09,i*.09+.075,-.2,.2-.012*(i%2),i%2?[.42,.2,.11]:[.33,.17,.11]));return junta(...g,caixa(-.03,.03,.44,.56,-.03,.03,[.5,.5,.48]))},
-  peso(){return junta(...[-1,1].map(s=>caixa(s*.19-.16,s*.19+.16,0,.2,-.62,.62,[.4,.19,.11])),caixa(-.4,.4,.06,.12,-.3,-.22,[.46,.46,.44]),caixa(-.4,.4,.06,.12,.22,.3,[.46,.46,.44]))},
+  // dois maços de lingotes, cada lingote com o canto quebrado e a sua ferrugem, presos por cintas, com um olhal em cima
+  peso(){const g=[],T=[[.2,.155,.135],[.155,.14,.135],[.27,.18,.135],[.18,.16,.15]];
+   for(const s of[-1,1]){for(let i=0;i<3;i++)for(const q of[-1,1]){const c=T[(i*2+(q+1)/2+(s+1))%4],e=.006*((i*7+q*3+s)%3);g.push(caixa(s*.2+q*.075-.07+e,s*.2+q*.075+.07+e,i*.125,i*.125+.112,-.44+e*3,.44-e*2,c),caixa(s*.2+q*.075-.055+e,s*.2+q*.075+.055+e,i*.125+.108,i*.125+.12,-.42,.42,c.map(v=>v*1.25)))}for(const z of[-.26,.26])g.push(caixa(s*.2-.158,s*.2+.158,-.006,.386,z-.025,z+.025,[.12,.12,.12]))}
+   return junta(...g,caixa(-.36,.36,.386,.42,-.05,.05,[.44,.44,.42]),cano([[-.05,.41,0],[-.045,.5,0],[0,.53,0],[.045,.5,0],[.05,.41,0]],()=>.014,()=>[.5,.5,.47,0],4))},
   // as marcas que o barco e o Grilo deixam
   marcas(){const C=[.5,.46,.38],g=[];for(const s of[-1,1])g.push(fita([[s*.62,.006,-1.2],[s*.62,.006,1.3]],.055,[1,0,0],[0,1,0],C));return junta(...g)},
   buracos(){const g=[];for(const[a,r]of[[1.57,.6],[3.67,.62],[5.76,.58]])for(const[q,c,y]of[[.13,[.68,.63,.53],.004],[.085,[.34,.31,.26],.008]])g.push(leque(Array.from({length:8},(_,i)=>{const e=-i/8*PI2;return[Math.cos(a)*r+Math.cos(e)*q*(1+.2*Math.sin(e*2+a)),y,-Math.sin(a)*r+Math.sin(e)*q]}),[0,1,0],c));return junta(...g)},
@@ -379,13 +382,15 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
 
   // ---- o fio amarelo: sai da lama atrás do Grilo e sobe esticado para dentro do preto. Reto demais para estar parado: de vez em quando alguma coisa lá em cima o puxa, de leve, e ele treme. O jogo nunca diz o quê
   // quando o jato o puxa, ele vem até o vidro e corre para cima enquanto raspa. Quando se larga, ele escorrega. Com o motor preso, fica encostado no canto da vigia
-  const noFio=d.f=='grilo'&&(c0!==null||i>13)||d.f=='fica'||d.f=='peso'&&!d.seco&&d.pz-mem.pzF<9;
-  if(noFio&&g.z!==undefined){const w=d.fio,pr=!d.motorE&&d.f!='peso',al=w.roca?1:pr?.97:0;mem.fio=chega(mem.fio,al,pq(al>mem.fio?.75:d.f=='peso'?.5:.8));const f=mem.fio,an=d.f=='grilo'?0:d.motorE?d.andou||0:0,bx=d.f=='grilo'?g.x+lado*.75:lado*.25,bz=d.f=='grilo'?g.z+1.15:4.24-an,s=f*f*(3-2*f);
+  // e na subida ele continua ali, cem metros, duzentos, até o barco se afastar dele
+  const noAlto=d.f=='subida'&&d.grilo.solto&&d.cena=='corre'&&d.z>9000&&!d.seco&&d.tr<7;
+  const noFio=d.f=='grilo'&&(c0!==null||i>13)||d.f=='fica'||d.f=='peso'&&!d.seco&&d.pz-mem.pzF<9||noAlto,nA=noAlto?1:0,lg=nA?cl((d.tr-1)/5,0,1):0;
+  if(noFio&&g.z!==undefined){const w=d.fio,pr=!d.motorE&&d.f!='peso'&&!nA,al=w.roca?1:pr?.97:0;mem.fio=chega(mem.fio,al,pq(al>mem.fio?.75:d.f=='peso'?.5:.8));const f=mem.fio,an=d.f=='grilo'?0:d.motorE?d.andou||0:0,bx=d.f=='grilo'?g.x+lado*.75:lado*(.25+2.4*lg*lg),bz=d.f=='grilo'?g.z+1.15:4.24-an+4*lg,s=f*f*(3-2*f);
    const c=Math.floor(t/12.7),h=t%12.7-1.5-6*som(c),pux=h>0&&h<2.4?Math.exp(-h*2)*Math.sin(h*21)*.02:0,raspa=s>.9?1:0;if(w.roca)mem.corre+=dt*.23;
    const V=pr&&!w.roca?roda(U.N,[lado*.262,0,.44]):roda(s>.5?U.N:RI,[lado*.1+(raspa?Math.sin(t*31)*.0012+Math.sin(t*2.1)*.012:0),0,.372]),X=mix(bx,V[0],s),Z=mix(bz,V[2],s);if(Z>.2){const gor=cl(Z/2.4,1,1.8),R=vezes(giro(0,-.012*(1-s)+pux*.4,-lado*.028*(1-s)+pux),[gor,0,0,0,1,0,0,0,gor]),alt=-chao,y=alt>9?-9-(alt%2):chao;
     // de perto ele passa pelo ponto do vidro, e não pelo pé
     pinta(M.fio,{R,P:[X+s*y*R[3],y+s*y*(R[4]-1),Z+s*y*R[5]],gr:[1.3,5,.3,0],con:.1,amb:luzFora.map(v=>v*(.3+.6*s))});if(Z<1.1)pinta(M.trama,{R,P:[X,(mem.corre*1)%.06,Z],gr:[6,19,.3,0],con:.35,nev:0,amb:luzFora.map(v=>v*1.25)});
-    if(s<.05&&alt<6&&d.f!='peso'||d.f=='fica'&&an<6&&!pr)pinta(M.rolo,{R:giro(lado>0?0:Math.PI,0,0),P:[bx,chao+noChao([[bx+(d.px||0),bz+(d.pz||0)]])[0],bz],gr:[1,3,.5,0],con:.3})}}else mem.fio=0;
+    if(s<.05&&alt<6&&d.f!='peso'&&!nA||d.f=='fica'&&an<6&&!pr)pinta(M.rolo,{R:giro(lado>0?0:Math.PI,0,0),P:[bx,chao+noChao([[bx+(d.px||0),bz+(d.pz||0)]])[0],bz],gr:[1,3,.5,0],con:.3})}}else mem.fio=0;
 
   // ---- o camarãozinho, do lado de fora do vidro, quando a luz volta. Anda aos pedaços, para, procura com as antenas, anda de novo; o rabo abana água o tempo todo. Um outro passa nadando por trás, de lado. No fim ele dobra o rabo e some de uma vez para trás, como eles fazem
   // Está a um palmo do olho: por isso enche um pedaço da janela. O pulo é lido (bicho desse grupo foge com o rabo); o andar, os tempos e o tamanho na tela são ajuste do jogo

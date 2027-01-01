@@ -329,13 +329,17 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  const CAM_=[[133,3,.55],[3454,2.6,.8],[5393,3.2,1.1],[8942,2.6,.8],[9447,3,.9],[10898.6,2,.7]];
  const leite=z=>{let m=null,b=45;for(const c of CAM_){const q=Math.abs(c[0]-z);if(q<b){b=q;m=c}}return m};
  // o cabo anda com a neve. A cor das faixas precisa casar com a ponta, aos 200 m: a diferença é desfeita aos poucos, sem ninguém notar
+ let lad_=1,golpe=-9;
  function cabo(d){const dn=d.neve-fN,dt=d.T-fT;fN=d.neve;fT=d.T;if(dt<0||dt>.5||Math.abs(dn)>3)fC=d.z;else{fC+=dn;const e=volta15(d.z-fC),k=Math.abs(dn)*(d.z>175?.6:.15);fC+=Math.max(-k,Math.min(k,e))}return volta15(fC)}
 
  // ---------- Um quadro ----------
  V.desenha=(d,olhar={},pnl={})=>{if(!FP.ok||!gl||!P.vidro)return false;const{set}=FP.ctx,W=FP.W,H=FP.H,asp=W/H,ft=Math.max(.6,.66/asp),t=d.T,cf=(k,p)=>typeof S!='undefined'&&S[k]!==undefined?S[k]:p,sw=cf('sway',1),leve=FP.leve;V.tri=V.chamadas=0;vq=0;
   const z=d.z,navio=d.f=='navio',fora_=d.f=='conves',gan=d.f=='gancho',sobe=d.subindo,ton=d.cena=='tona'&&d.k==1,ps=Math.min(1,Math.max(0,+olhar.pes||0)),pk=d.pisca>.45?.05:1;
   // onde está a linha d'água, em metros acima dos olhos. No convés ela fica 4,2 m abaixo; no gancho, à distância que d.z diz; na volta o barco salta para fora, afunda de novo e boia com o vidro meio fora (ajuste do jogo)
-  const ny=navio||fora_?-4.2:gan&&!d.k?-4.2+z*.3:ton?z-1.3*sm(0,.8,d.aux)-.9*Math.min(1,sw)*Math.sin(Math.min(1,d.aux/1.1)*PI)-d.onda*.35:z+(d.i<4?d.onda*.25:0),ar=ny<0,zz=Math.max(0,ny);
+  const n0=navio||fora_?-4.2:gan&&!d.k?-4.2+z*.3:ton?z-1.3*sm(0,.8,d.aux)-.9*Math.min(1,sw)*Math.sin(Math.min(1,d.aux/1.1)*PI)-d.onda*.35:z+(d.i<4?d.onda*.25:0);
+  // com os olhos bem na linha d'água a malha da superfície cortaria a vista ao meio, e sobraria uma faixa chapada. Boiando, ou se está dentro ou se está fora: a passagem é num golpe, atrás da água que escorre
+  if(ton){const q=n0<0?-1:1;if(q!=lad_){lad_=q;golpe=d.aux}}else{lad_=1;golpe=-9}
+  const ny=ton?lad_*Math.max(.62,Math.abs(n0)):n0,ar=ny<0,zz=Math.max(0,ny);
   const bal=d.bal*sw,g=d.gira*PI/180,apa=1-d.apagado,c0=FOSSA.chaoEm(d),alt=c0===null||d.i==11&&d.k>1?99:Math.max(0,c0);
   // atitude do barco: balanço da onda, e quase nada no fundo. Solto do cabo aos 123 m, ele mergulha de nariz. Perto da tona ele pende de nariz para cima, até o peso de arranque cair: é o que deixa ver o navio indo embora e, na volta, a luz chegando (ajuste do jogo). Perto do chão, um pouco para baixo: senão o painel tapa o que está a 3 m. Na beirada ele baixa mais, e a pessoa vê a quina passar por baixo e não vê nada depois dela
   const perto=d.i==10?1:d.i==11?1-sm(0,8,d.parede):d.i==9||d.i>11&&d.i<17?1-sm(2,9,alt):0,beiral=d.i==10?(1-sm(3.5,11,d.borda))*sm(-3.2,-.8,d.borda):0,nariz=ar&&!ton?gan?-.05:0:ton?.1:(.26+.15*sm(5,19,zz))*(1-sm(60,118,zz))-.1*perto-.4*beiral+(d.i==5?-.2*sm(.8,1.7,d.t)*(1-sm(3.5,9,d.t))*Math.min(1,sw):0);
@@ -436,7 +440,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
   // 6. o acrílico e o reflexo do painel nele, quando fora está escuro. Logo depois de entrar na água, a linha d'água passa pelo vidro e a espuma custa a descolar
   // na tona, a água que desce do casco passa uma vez na frente do vidro, como um lençol branco, e sobram gotas
   // o bafo aparece quando a água esfria a cabine, e cada sopro abre um círculo embaixo, na frente da boca (ajuste do jogo)
-  if(!fora_){const so=(t*.19%1)*5.26,frio=ar?0:(1-sm(3,6.5,FOSSA.temp(zz)))*(1-.5*d.limpo),en=gan&&d.k?ny<-.3?0:Math.exp(-zz*.9):ton?Math.exp(-Math.max(0,d.aux-.25)*.9):0;const pv=ps>.5;set(P.vidro,{...cab,vm:pv?PV.m:[0,VZ[2],VZ[1]],vu:pv?PV.u.map(v=>v*PV.r):[0,VZ[0],0],fora2:fora,pin:[Math.max(d.pingo,ton&&ar?.85*Math.exp(-d.aux*.16):0),d.limpo*(ar?.3:1),so<1.7?sm(0,1.7,so):Math.exp(1.7-so)],baf:[.13*pn,.19*pn,.165*pn,frio],gt:ton?d.aux*.35:d.pingo>.01&&!d.limpo?(t*.05)%40:0,tur:[.56,.64,.57].map(v=>v*(.03+.3*li*pn)).concat(ar?0:d.turvo||0),esp:[en,Math.max(-2,Math.min(2,(ny-VZ[2])/VZ[0])),ton?-.001-(d.aux*.3)%1:(t*.5)%1],ru:7});gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);traca(M.vidro);
+  if(!fora_){const so=(t*.19%1)*5.26,frio=ar?0:(1-sm(3,6.5,FOSSA.temp(zz)))*(1-.5*d.limpo),en=gan&&d.k?ny<-.3?0:Math.exp(-zz*.9):ton?Math.max(Math.exp(-Math.max(0,d.aux-.25)*.9),Math.exp(-Math.max(0,d.aux-golpe-.12)*1.7)):0;const pv=ps>.5;set(P.vidro,{...cab,vm:pv?PV.m:[0,VZ[2],VZ[1]],vu:pv?PV.u.map(v=>v*PV.r):[0,VZ[0],0],fora2:fora,pin:[Math.max(d.pingo,ton&&ar?.85*Math.exp(-d.aux*.16):0),d.limpo*(ar?.3:1),so<1.7?sm(0,1.7,so):Math.exp(1.7-so)],baf:[.13*pn,.19*pn,.165*pn,frio],gt:ton?d.aux*.35:d.pingo>.01&&!d.limpo?(t*.05)%40:0,tur:[.56,.64,.57].map(v=>v*(.03+.3*li*pn)).concat(ar?0:d.turvo||0),esp:[en,Math.max(-2,Math.min(2,(ny-VZ[2])/VZ[0])),ton?-.001-(d.aux*.3)%1:(t*.5)%1],ru:7});gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);traca(M.vidro);
    const rf=.03*pn*(1-sm(.08,.4,Math.max(...ca)))*(1-.55*li)*(ar||alt<9?0:1);if(rf>.002){gl.blendFunc(gl.ONE,gl.ONE);usaT(tP);const f=1/(.3*ft);set(P.painel,{C:HC,ft,asp,pl:[...olho,.3],ret:[0,(.04-.615*.215-so)*f,.4545*.215*f/asp,.1925*.215*f],vir:[-1,-1],kp:[rf,0,1]});traca(M.quadro)}}
   gl.disable(gl.BLEND);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.depthRange(0,1);gl.bindVertexArray(null);usaT(null);return true};
  // os três do convés: um faz sinal para o guindaste, o do rádio fala com a mão livre quando a Nair fala, e o do fundo puxa cabo, mão depois de mão
