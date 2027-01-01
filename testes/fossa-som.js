@@ -62,7 +62,7 @@ function desce({seg,modo='inteiro',mao=jogador(),mudo=false,sr=SR,mais,quando,aq
  const s=c.roda(seg,t=>{while(T<=t&&!d.fim){for(let i=0;i<2;i++){mao(d,m,T);FOSSA.passo(d,1/120,m)}for(const n of d.ev){ev.push({t:T,n,z:d.z,f:d.f});J.A.ev(n,d)}d.ev.length=0;J.A.quadro(d,1/60);T+=1/60;relogio=r0+T;for(const k of J.FOSSA.pega())lt.push({t:T,k});if(quando)quando(T,d,J,m)}},mudo);return{s,ev,lt,d,J,c,T}}
 // volume a cada décimo de segundo, com o peso do ouvido, em decibéis acima ou abaixo do ventilador
 const AR=.26*rms(pesa(longo('ar',6).slice(SR),SR)),linha=(x,w=.1)=>{const y=pesa(x,SR),n=w*SR|0,o=[];for(let i=0;i+n<=y.length;i+=n)o.push(db(rms(y,i,i+n)/AR));return o};
-module.exports={desce,jogador,linha,AR,SR,Ctx,faz,pesa,alta,baixa,forca,rms,CAIXA,FOSSA,A0,solto,longo};
+module.exports={ouve:(...a)=>ouve(...a),longe:(a,b)=>longe(a,b),desce,jogador,linha,AR,SR,Ctx,faz,pesa,alta,baixa,forca,rms,CAIXA,FOSSA,A0,solto,longo};
 function mede(){const ar=longo('ar',6).slice(SR),k0=.16*rms(pesa(ar,SR));const L=[];console.log('ventilador a .16: '+k0.toFixed(4)+' com o peso do ouvido');for(const n in A0.RE){const{o}=solto(n),q=forca(pesa(o,SR),SR)/k0,t=forca(pesa(CAIXA.tv(o,SR),SR),SR)/k0;L.push([n,q]);console.log(n.padEnd(10),q.toFixed(2).padStart(7),' na TV',(t/q).toFixed(2),' volume',A0.VOL[n],' meio',Math.round(meio(o,SR))+' Hz')}
  for(const n in A0.CAM){const o=longo(n,8).slice(SR*2),q=rms(pesa(o,SR))/k0,t=rms(pesa(CAIXA.tv(o,SR),SR))/k0;L.push([n=='raspa'?'esqui':n,q]);console.log(n.padEnd(10),q.toFixed(2).padStart(7),' na TV',(t/q).toFixed(2),' dura, volume',A0.VOL[n=='raspa'?'esqui':n])}
  console.log('FORCA={'+L.map(([n,q])=>n+':'+(q<1?+q.toFixed(3):+q.toFixed(2))).join(',')+'}')}

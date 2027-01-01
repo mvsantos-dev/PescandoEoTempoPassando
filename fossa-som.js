@@ -254,7 +254,7 @@
  const A={RE,CAM,VOL,FORCA,FITA,tempoVoz,
   liga(){if(no||!SND.ac||!SND.saida)return;c=SND.ac;no=G(c,SND.saida,0);poe(no.gain,1,.4);fixo=G(c,no,1);L={};soltos=[];fila=[];const e=novoE();if(E)e.T=E.T,e.f=E.f;E=e},
   quadro(d,dt){if(!E)E=novoE();E.T+=dt;if(!no)A.liga();
-   if(E.f!=d.f){E.f=d.f;if(d.f!='queda1'&&d.f!='queda2'&&d.f!='parede')E.tq=0;E.nc=0}
+   if(E.f!=d.f){if(d.f=='boia')leg('ronco do navio',[0,1,0],60);E.f=d.f;if(d.f!='queda1'&&d.f!='queda2'&&d.f!='parede')E.tq=0;E.nc=0}
    // raspar na mão: seguido no começo, depois só lembra. Zumbido sem fim adormece a mão
    if(d.fio.roca||E.raspando){E.tp=0;if((E.tr+=dt)>Math.min(2.6,.45+.3*E.rn)){E.tr=0;E.rn++;mao('R',1)}}else if((E.tp+=dt)>1.5)E.rn=0;
    if(!no)return;
@@ -267,7 +267,7 @@
    let vem=9;for(const s of d.som)if(s.q!='fala'&&s.falta<vem)vem=s.falta;const pe=Math.min(vem<.5?.35:vem<9?.66:1,E.T<E.cl-1.1?.45:1,E.vz?.55:1,E.ft?.2:1,E.T<E.cabo?.5:1,E.T<E.mus?.5:1,E.T<E.bic?.55:1);E.esp+=(pe-E.esp)*Math.min(1,dt*(pe<E.esp?vem<.5||E.ft?7:E.vz?4:1:.9));
    E.surdo=Math.max(0,E.surdo-dt/7);
    // a hélice só aparece para quem fica escutando: uns 6 s até chegar inteira
-   E.he=d.f=='estalo'&&d.escuta>.6?Math.min(1,E.he+dt/6):Math.max(0,E.he-dt/1.5);
+   E.he=d.f=='estalo'&&d.escuta>.6?Math.min(1,E.he+dt/6):Math.max(0,E.he-dt/1.5);if(E.he>.35)leg('hélice, longe, em cima',0,20);
    // raspar prende e solta
    if((E.rr-=dt)<0){E.rr=.03+Math.random()*.08;E.ra=.35+.65*Math.random()}
    // os sons que duram se acertam 20 vezes por segundo: quem alisa é o próprio áudio, e a TV não junta lixo a cada quadro

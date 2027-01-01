@@ -639,9 +639,9 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 
 # 7. Som e vibração
 
-Sem arquivo de som. **Base: `gra/fossa/prova/sons.js`**, com onze receitas prontas. Ninguém as ouviu ainda: ouvir é parte do pacote 4.
+Sem arquivo de som. Tudo nasce em `fossa-som.js`; `A.RE` são os sons soltos, `A.CAM` os que duram. **Ninguém com ouvido os ouviu ainda:** foram gravados no navegador e medidos (`node testes/fossa-som.js`), e medir não é ouvir.
 
-**Regra geral.** O silêncio é o melhor som. O ventilador fica por minutos, e então para. Caixa de TV quase não toca abaixo de 100 Hz [estimado]: todo grave leva junto alguma coisa da cabine tremendo entre 340 e 410 Hz.
+**Regra geral.** O silêncio é o melhor som. O ventilador fica por minutos, e então para. Caixa de TV quase não toca abaixo de 100 Hz [estimado]: todo grave leva junto alguma coisa da cabine tremendo entre 130 e 410 Hz. Com corte de 120 Hz, nenhum som perde mais de 40% do lugar que tem contra o ventilador, e o estalo ainda vale 2,2.
 
 **Calar o mundo de cima:** `SND.hidro=1/.68` zera o caminho do ar. Devolva o valor antigo na volta. Os sons da fossa saem por um nó próprio ligado em `SND.saida`.
 
@@ -675,6 +675,27 @@ Sem arquivo de som. **Base: `gra/fossa/prova/sons.js`**, com onze receitas pront
 | `musica` | três notas longas | só na subida, de 3.300 a 60 m | seno macio, 196, 247 e 294 Hz, 6 s cada | 0,5 | | música |
 | `onda` | balanço | `gancho`, `boia`, tona | água no costado | 0,8 | **B** | |
 | `fita` | o que o Grilo gravou | `conves` e álbum | colagem de 12 s de `bryde`, `helice`, `terra`, `estalo` e `motor`, com silêncio entre elas | 0,7 | | o que a fita toca |
+
+**O que ficou diferente da tabela, e por quê.** A força é o décimo de segundo mais forte, com o peso do ouvido (BS.1770), e não o volume cru: contado assim, o grave precisa de mais para parecer igual. Tudo ajuste do jogo.
+
+| `id` | Como ficou |
+|---|---|
+| `toc` | 1,6; 236 Hz caindo para 196, com um pouco de 415 e 612 Hz, senão a caixa do celular não toca. Longe, abafa e deixa resto na água |
+| `cri` | de 1,15 longe a 1,75 ao lado; cada nota treme três vezes, como grilo |
+| `ventilador` | some no vão e só volta depois de 5 a 7 s de queda, pela metade. Inteiro, só com o barco parado. Baixa enquanto se espera uma resposta, na fala, na música e nos estalos de cachalote |
+| `gerador` | na primeira queda fica com um terço: quem chega é a água |
+| `agua` | nas quedas começa alta, desliza e vira costume; quanto mais fundo, mais quieta |
+| `cabo` | novo: cada faixa do cabo passa pelo vidro, a cada 5 m. Quando ele acaba, a cabine baixa por 4 s |
+| `motor` | calado nos primeiros 5 s da parede, mesmo com a pessoa segurando `Descer` |
+| `helice` | 0,26, e leva 6 s para chegar: só ouve quem insiste em `Escutar` |
+| `voz` 1,6 · `bota` 1,4 · `musica` 0,9 · `clac` 1,7 · `casco` 0,45 · `chama` 0,85 · `terra` 0,8 · `fita` 1,1 | subiram porque sumiam debaixo da cabine |
+| `casco` | dois estalinhos colados, de 1.250 a 1.700 Hz: com um só, a 2.200, parecia o tique da sonda |
+| fio no vidro | 1.750 Hz. Em 400 o ventilador o cobria |
+| com tudo apagado | um tique de relógio por segundo, e mais nada até a terra roncar |
+| novos | tampa, aço do guindaste, guincho, dois toques no vidro, chave do painel, mergulho, pano no vidro, pote, punhado de lama, motor parando, objeto na mesa, bipe da falha de voz |
+| torrão | nenhum som, de propósito: ninguém ouve bater |
+| `R` na mão | seguido no começo, depois a cada 2,6 s: zumbido sem fim adormece a mão |
+| legendas | sobem para o alto da tela e ficam escuras; em baixo cobriam os botões |
 
 **Letras do tato.** Dez novas: **a K w B C D E G R V**. Livres hoje, conferido em `tato.js` e nos ramos das outras frentes: a w A B C D E G H I K M N R V W X Y Z. Em uso no arquivo: n b f l s p x r S Q O q v t P g c i o e j k d. De outras frentes, não usar: **h u y m z U** (lula gigante) e **T F J L** (pesca parte 2). O `z` era o do Grilo neste plano, e a lula já o ocupou: as duas coisas no mesmo jogo trocariam o sinal mais importante da missão por uma pancada.
 
@@ -816,8 +837,8 @@ FOSSA.V={pronto /*0 a 1*/, prog:{agua,tona,solido,pontos,feixe,lama,cabine,paine
 FOSSA.B={fatia(ms) /*0 a 1*/, desenha(d,U,pinta), solta(), esquece(), foto({m,a,d,s,h}) /*canvas 160x100*/, objeto(id) /*canvas 96x72, os sete de d.mesa.id*/, copo(0|1|2) /*o copinho com o desenho*/, gancho(fer) /*o Tatuí no navio, no convés do jogo, com o pinta de primeira.js. Hoje vazio*/}
 
 // ---------- fossa-som.js (pacote 4)
-FOSSA.A={liga(), quadro(d,dt), ev(nome,d), desliga() /*cala em meio segundo e joga tudo fora*/, RE:{toc(c,saida,t,sorteio,x)=>segundos,...} /*as receitas*/, VOL /*o volume de cada uma, em ventiladores*/, FORCA /*o que a receita pura mede*/}
-FOSSA.pega()                     // letras para o tato, como CENAS.pega(). Hoje devolve []
+FOSSA.A={liga(), quadro(d,dt), ev(nome,d), desliga() /*cala em meio segundo e joga tudo fora*/, fita(curta) /*a fita do Grilo, no álbum. Devolve os segundos, ou 0 sem som*/, calaFita(), RE:{toc(c,saida,t,sorteio,x)=>segundos,...} /*as receitas*/, CAM /*os sons que duram*/, VOL /*o volume de cada uma, em ventiladores*/, FORCA /*o que a receita pura mede*/}
+FOSSA.pega()                     // no máximo uma letra a cada 90 ms; [] no resto do tempo. Letra com mais de 0,7 s é jogada fora
 
 // ---------- fossa-tela.js (pacote 5)
 FOSSA.painel({prova})            // a tela de entrada: open_('mergulho'), uma janela comum do jogo. Ela já vai montando a imagem
@@ -1226,7 +1247,7 @@ Pacote 1 inteiro e a primeira parte do 5, mais uma base crua da imagem, dos bich
 8. Luz viva é um punhado de pontos que nascem perto do vidro e somem em 0,45 s. Na subida são três levas que não batem juntas.
 
 **Som**
-9. Cada receita foi medida fora do tempo, contra o ventilador, e a tabela `VOL` é que manda. Como vieram da prova, o toc dava 5 ventiladores e o estalo, 14. **Ninguém ouviu ainda:** medir não é ouvir.
+9. Cada receita foi medida fora do tempo, contra o ventilador, e a tabela `VOL` é que manda. Como vieram da prova, o toc dava 5 ventiladores e o estalo, 14. **Ninguém ouviu ainda:** medir não é ouvir. Isso valia para a base crua; o pacote 4 refez tudo, e o que ficou está na seção 7.
 
 **Máquina**
 10. Apagar um programa não apaga os dois pedaços dele. Cada descida deixava 18 na placa; agora zero.
