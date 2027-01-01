@@ -56,16 +56,15 @@ const SONAR=(()=>{
  const nivel=()=>tem()?Math.min(S.sn||3,FB().sonda):0;
  // a tela aberta (SONDA.TELAS): 1 mostrador, 2 papel, 3 cores, 4 rastro, 5 lados, 6 lupa, 7 ao vivo, 8 relevo. As 2, 3 e 4 saem das mesmas colunas, guardadas em H_; as outras têm batida própria
  const qual=()=>SONDA.qual(S.son.p,nivel(),!S.view),GIRO=[20,40,60],PAPEL=[30,60,120],VIVO=[10,20,30],DC=[0,1/8,0,0,0,1/3,0,1/8,1/2];
- let c=null,x=null,alem=0,fx=[1,1,1],quem='',ult=0,cols=0,rastro=[],visto=new Map(),mao=[0,0,0],larga=0,cx=null,cv=null,cg=null,atual=new Uint8Array(N),H_=[],ligado=0,tr=0,sig=0,rolo=0,largo=0,tt=-1,ut=0,tp=0,longe=0;
- const fi=t=>t==1?1:t==7?2:0,faixas=t=>t==1?GIRO:t==7?VIVO:nivel()==1?GIRO:nivel()==2&&E.m>=100?PAPEL:alem&&nivel()>2?[...FX(E).slice(1),alem]:FX(E),f_=(t=3)=>lim(fx[fi(t)],0,2),F=(t=3)=>faixas(t)[f_(t)];
+ let c=null,x=null,fx=[1,1,1],quem='',ult=0,cols=0,rastro=[],visto=new Map(),mao=[0,0,0],larga=0,cx=null,cv=null,cg=null,atual=new Uint8Array(N),H_=[],ligado=0,tr=0,sig=0,rolo=0,largo=0,tt=-1,ut=0,tp=0,longe=0;
+ const fi=t=>t==1?1:t==7?2:0,faixas=t=>t==1?GIRO:t==7?VIVO:nivel()==1?GIRO:nivel()==2&&E.m>=100?PAPEL:FX(E),f_=(t=3)=>lim(fx[fi(t)],0,2),F=(t=3)=>faixas(t)[f_(t)];
  const novoC=(w,h)=>{const q=document.createElement('canvas');q.width=w;q.height=h;return q},pal=()=>tt==2?SONDA.PAPEL[S.son.c]:COR[S.son.c];
  // as telas que não são coluna moram numa lista de pontos só, colada de uma vez (mostra). Nada é criado por batida
  let im=null,px=null,ci=null,xi=null,vg=null,bg=null,vl=null,ln=null,Z_=null,COR32=null;
  function apronta(){SONDA.sons();c=novoC(W,N);x=c.getContext('2d');x.fillStyle=COR[0][0];x.fillRect(0,0,W,N);ci=novoC(PW,N);xi=ci.getContext('2d');im=xi.createImageData(PW,N);px=new Uint32Array(im.data.buffer);vg=new Uint8Array(SONDA.NG);bg=new Float32Array(SONDA.NG);vl=new Uint8Array(PW*N);ln=new Uint8Array(PW);Z_=new Float32Array(SONDA.NF*SONDA.NL).fill(NaN);COR32=COR.map(l=>Uint32Array.from(l.map(u32)))}
  const u32=h=>{const n=parseInt(h.slice(1),16);return(255<<24|(n&255)<<16|(n>>8&255)<<8|n>>16)>>>0},mostra=()=>xi.putImageData(im,0,0);
  // no lugar novo a tela começa vazia, na menor faixa que mostra o fundo dali. Em mar fundo começa na do meio, sem fundo: é onde estão os peixes, e um banco que sobe aparece sozinho
- // a costa, o Caribe e o Índico ficaram mais fundos que as três faixas deles (100 m) quando ganharam relevo: ali a menor sai e entra uma de 300 m, senão o fundo nunca aparece
- function zera(){const D=RELEVO.real(OFF.x,OFF.z);alem=S.view&&D*1.12>FX(E)[2]&&D*1.12<300?300:0;const l=faixas(3),i=l.findIndex(v=>v>D*1.12),g=GIRO.findIndex(v=>v>D*1.12);fx=[i<0?nivel()<3?2:1:l[i]>300?1:i,g<0?2:g,1];mao=[0,0,0];larga=longe=0;H_=[];rastro=[];visto.clear();cols=0;limpa();limpa8();if(x)repinta()}
+ function zera(){const D=RELEVO.real(OFF.x,OFF.z);const l=faixas(3),i=l.findIndex(v=>v>D*1.12),g=GIRO.findIndex(v=>v>D*1.12);fx=[i<0?nivel()<3?2:1:l[i]>300?1:i,g<0?2:g,1];mao=[0,0,0];larga=longe=0;H_=[];rastro=[];visto.clear();cols=0;limpa();limpa8();if(x)repinta()}
  function limpa(){rolo=dl=0;trilha=[];delado.clear();if(!px)return;const c=S.son.c;vl.fill(0);bg.fill(0);px.fill(tt==5?SONDA.DOU[c][0]:COR32[c][0]);mostra()}
  function limpa8(){if(Z_)Z_.fill(NaN);fila=[];nl=0;rz=null;fat=0}
  // trocou de tela, de aparelho ou de barco
@@ -101,7 +100,7 @@ const SONAR=(()=>{
  // o que acabou de passar na tela Lados: {s estrutura, p a passada, se foi boa}
  const aoLado=()=>{if(qual()!=5)return null;let m=null;for(const p of delado.values())if(p.u&&G.t-p.u<25&&(!m||p.u>m.u))m=p;return m&&{s:m.s,p:m.bom}};
  // 6. lupa: a janela prende no fundo sem a estrutura
- let dl=0,n6=0;function b6(){const X=OFF.x,Z=OFF.z,D=RELEVO.real(X,Z)+RELEVO.alto(X,Z),f=alem||FX(E)[2],v=vl;if(!dl||Math.abs(D-dl)>8)dl=D;dl+=(D-dl)*.25;v.copyWithin(0,1);px.copyWithin(0,1);if(D<f)SONDA.lupa({D:dl,fundo:chaoDe(X,Z),alvos:alvos(X,Z,f).a},atual6);else atual6.fill(0);const K=COR32[S.son.c];for(let j=0;j<N;j++){v[j*PW+PW-1]=atual6[j];px[j*PW+PW-1]=K[atual6[j]]}mostra();if(aberto_()&&n6++%2)SND.varre(0)}
+ let dl=0,n6=0;function b6(){const X=OFF.x,Z=OFF.z,D=RELEVO.real(X,Z)+RELEVO.alto(X,Z),f=FX(E)[2],v=vl;if(!dl||Math.abs(D-dl)>8)dl=D;dl+=(D-dl)*.25;v.copyWithin(0,1);px.copyWithin(0,1);if(D<f)SONDA.lupa({D:dl,fundo:chaoDe(X,Z),alvos:alvos(X,Z,f).a},atual6);else atual6.fill(0);const K=COR32[S.son.c];for(let j=0;j<N;j++){v[j*PW+PW-1]=atual6[j];px[j*PW+PW-1]=K[atual6[j]]}mostra();if(aberto_()&&n6++%2)SND.varre(0)}
  const atual6=new Uint8Array(N);
  // 7. ao vivo: o leque vai atrás da isca e, sem ela, de para onde se olha, a 40 graus por segundo
  let az7=null,y7=0,J7=12,trilha=[],lembra7=new Map();const ch7=new Float32Array(98),O7=[0,0];
