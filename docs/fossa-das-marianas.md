@@ -1,6 +1,6 @@
 # A Fossa das Marianas: plano da missão
 
-**Nome:** O Grilo não subiu. **Situação, 1/1/2027:** pronta no branch `trab-fossa2-n`, do navio ao convés, nos três modos e nas duas imagens, com convite, pagamento, álbum e celular. Um crítico e um testador passaram por ela, e a rodada de conserto acertou o que eles acharam (fim da seção 15). A segunda rodada refez as quedas, a água e os bichos, e a junção das duas acertou o ritmo: três seções no fim da 15. Depois veio um crítico novo, que não conhecia nada, e deu 6,3: o que ele achou e o que mudou é a última seção da 15, e vale sobre o texto antigo. Jogada inteira de novo nas duas imagens, com foto a cada 4 segundos. Os testes da 11.1 passam, e os da 11.2 também, com duas ressalvas: aqui não há placa de vídeo de verdade, então os 60 quadros do PC e os 50 ms de entrada e saída não foram medidos; e a memória do navegador só assenta depois de umas 15 descidas. **Falta o que só gente faz:** a TV de verdade, ouvir com ouvido, as cinco pessoas da 11.3 e alguém da saúde lendo o aviso da entrada. Onde o texto do plano e o código discordam, vale o código; a seção 15 diz o que mudou em cada pacote e na junção.
+**Nome:** O Grilo não subiu. **Situação, 1/1/2027:** pronta no branch `trab-fossa2-n`, do navio ao convés, nos três modos e nas duas imagens, com convite, pagamento, álbum e celular. Um crítico e um testador passaram por ela, e a rodada de conserto acertou o que eles acharam (fim da seção 15). A segunda rodada refez as quedas, a água e os bichos, e a junção das duas acertou o ritmo: três seções no fim da 15. Depois veio um crítico novo, que não conhecia nada, e deu 6,3: o que ele achou e o que mudou é a penúltima seção da 15. A última rodada antes de publicar é a última seção, e vale sobre o texto antigo. Jogada inteira de novo nas duas imagens, com foto a cada 4 segundos. Os testes da 11.1 passam, e os da 11.2 também, com duas ressalvas: aqui não há placa de vídeo de verdade, então os 60 quadros do PC e os 50 ms de entrada e saída não foram medidos; e a memória do navegador só assenta depois de umas 15 descidas. **Falta o que só gente faz:** a TV de verdade, ouvir com ouvido, as cinco pessoas da 11.3 e alguém da saúde lendo o aviso da entrada. Onde o texto do plano e o código discordam, vale o código; a seção 15 diz o que mudou em cada pacote e na junção.
 Quem constrói lê este arquivo inteiro uma vez e depois só o seu pacote (seção 12).
 `gra/fossa/` quer dizer `/tmp/claude-0/s/361543620893/scratchpad/gra/fossa/`: a prova da imagem, os sons e a pesquisa, fora do repositório. Copie o que for usar antes que a pasta temporária suma.
 
@@ -30,7 +30,7 @@ Havia dois: "O Grilo não subiu" (um aparelho, uma voz, a distância que se ouve
 | Rampa no lugar da beirada | Saiu | Era 1 km de chão novo na TV fraca. Largar o botão já segura o barco: dá para descer aos poucos |
 | Patamar | **10.610 m**, e não 10.390 | O mapa público dá 10.615 m a 1,5 km ao sul do ponto mais fundo. A 10.390 o barranco ficaria longe demais [conta, seção 4.7] |
 | Peixe-caracol | Foto no painel e, desde a rodada da vida, ao vivo por uns 8 s | Vai até 8.178 m [lido][jamstec], e a foto sozinha não fazia ninguém sentir que ali acaba o peixe. Ele só foi filmado junto do chão; na nossa passagem há 2 km de água embaixo. É ajuste do jogo, dito em 3.3 |
-| Lula de cotovelo | Entrou na rodada da vida, aos 4.790 m | Vista a uns 5.400 m nas Marianas [lido][magna], perto do chão. Na água aberta é ajuste do jogo, dito em 3.3 |
+| Lula de cotovelo | Entrou na rodada da vida, aos 4.790 m, e hoje está aos 5.375 m, perto da fundura da fonte | Vista a uns 5.400 m nas Marianas [lido][magna], perto do chão. Na água aberta é ajuste do jogo, dito em 3.3 |
 
 ---
 
@@ -63,29 +63,29 @@ Havia dois: "O Grilo não subiu" (um aparelho, uma voz, a distância que se ouve
 
 ## 2.1 A tabela dos tempos
 
-Duas listas. O modo calmo usa a lista inteira com menos peso (seção 8). Os tempos são de quem não espera, medidos com a descida rodando no node [conta]. Com qualquer encontro, na primeira ou na segunda vez, a inteira não passa de 12:37 e a curta de 10:59; o teto é 14:20 e 11:30, e quem confere é o teste. Eram 13:45 e 11:04 antes da rodada do crítico novo: saíram o teste do farol, a espera a 4 m, a conversa dos 3.445 m e duas paradas do escuro.
+Duas listas. O modo calmo usa a lista inteira com menos peso (seção 8). Os tempos são de quem não espera, medidos com a descida rodando no node [conta]. Com qualquer encontro, na primeira ou na segunda vez, a inteira não passa de 13:05 e a curta de 11:22; o teto é 14:20 e 11:30, e quem confere é o teste. Eram 12:37 e 10:54 antes da última rodada: as quedas do escuro e a parede ficaram mais compridas.
 
 | # | Fase (`id`) | Inteira: começa, dura | Curta: começa, dura | Fundura | Medo de 0 a 10 [estimado] |
 |---|---|---|---|---|---|
 | 1 | No navio (`navio`) | 0:00, 28 s | 0:00, 27 s | 0 | 1 |
 | 2 | No gancho (`gancho`) | 0:28, 23 s | 0:27, 17 s | no ar | 5 |
 | 3 | A boia (`boia`) | 0:51, 9 s | 0:44, 8 s | 4 m | 5 |
-| 4 | **O navio vai embora** (`queda1`) | 1:00, 47 s | 0:52, 46 s | 4 a 92 m | 7 |
-| 5 | A água segura (`agua`) | 1:47, 20 s | 1:38, 17 s | até 123 m | 2 |
-| 6 | **O cabo acaba** (`queda2`) | 2:07, 47 s | 1:55, 45 s | até 215 m | 6 |
-| 7 | Penumbra (`penumbra`) | 2:54, 48 s | 2:40, 42 s | até 600 m | 6 |
-| 8 | O escuro (`escuro`) | 3:42, 142 s | 3:22, 115 s | até 9.399 m | 2 a 6 |
-| 9 | **O estalo** (`estalo`) | 6:04, 37 s | 5:17, 36 s | 9.400 m | 9 |
-| 10 | Freia. Chão cedo demais (`freia`) | 6:41, 25 s | 5:53, 19 s | até 10.610 m | 6 |
-| 11 | O patamar e a beirada (`beirada`) | 7:06, 47 s | 6:12, 40 s | 10.610 m | 2, depois 8 |
-| 12 | **A parede** (`parede`) | 7:53, 27 s | 6:52, 25 s | até 10.640 m e além | 9 |
-| 13 | **Cadê o fundo** (`cade`) | 8:20, 44 s | 7:17, 39 s | 10.890 a 10.927 m | 10 |
-| 14 | O Grilo (`grilo`) | 9:04, 50 s | 7:56, 44 s | 10.927 m | 5 a 7 |
-| 15 | Sem pressa (`fica`) | 9:54, 42 s ou quanto quiser | 8:40, 41 s | 10.927 m | a pessoa escolhe |
-| 16 | **O chão cai** (`peso`) | 10:36, 12 s | 9:21, 12 s | sai do fundo | 6 |
-| 17 | A subida (`subida`) | 10:48, 68 s | 9:33, 51 s | até a tona | 3, depois 0 |
-| 18 | O que foi cada coisa (`conves`) | 11:56, 41 s | 10:24, 30 s | navio | 0 |
-| | **Total** | **12:37** | **10:54** | | |
+| 4 | **O navio vai embora** (`queda1`) | 1:00, 42 s | 0:52, 41 s | 4 a 92 m | 7 |
+| 5 | A água segura (`agua`) | 1:42, 20 s | 1:33, 17 s | até 123 m | 2 |
+| 6 | **O cabo acaba** (`queda2`) | 2:02, 47 s | 1:50, 45 s | até 215 m | 6 |
+| 7 | Penumbra (`penumbra`) | 2:49, 48 s | 2:35, 42 s | até 600 m | 6 |
+| 8 | O escuro (`escuro`) | 3:37, 155 s | 3:17, 127 s | até 9.399 m | 2 a 6 |
+| 9 | **O estalo** (`estalo`) | 6:12, 37 s | 5:24, 36 s | 9.400 m | 9 |
+| 10 | Freia. Chão cedo demais (`freia`) | 6:49, 27 s | 6:00, 21 s | até 10.610 m | 6 |
+| 11 | O patamar e a beirada (`beirada`) | 7:16, 45 s | 6:21, 40 s | 10.610 m | 2, depois 8 |
+| 12 | **A parede** (`parede`) | 8:01, 40 s | 7:01, 33 s | até 10.640 m e além | 9 |
+| 13 | **Cadê o fundo** (`cade`) | 8:41, 45 s | 7:34, 40 s | 10.890 a 10.927 m | 10 |
+| 14 | O Grilo (`grilo`) | 9:26, 50 s | 8:14, 44 s | 10.927 m | 5 a 7 |
+| 15 | Sem pressa (`fica`) | 10:16, 42 s ou quanto quiser | 8:58, 41 s | 10.927 m | a pessoa escolhe |
+| 16 | **O chão cai** (`peso`) | 10:58, 12 s | 9:39, 12 s | sai do fundo | 6 |
+| 17 | A subida (`subida`) | 11:10, 73 s | 9:51, 54 s | até a tona | 3, depois 0 |
+| 18 | O que foi cada coisa (`conves`) | 12:23, 41 s | 10:45, 30 s | navio | 0 |
+| | **Total** | **13:04** | **11:15** | | |
 
 - Estes tempos são os de quem não espera. Parado na boia, na beirada ou no fundo, o tempo é da pessoa.
 - **Da curta nunca saem:** a queda ao lado do cabo, o meio do caminho, o estalo inteiro, a beirada e o "cadê o fundo". Saem: a lula de clarões e parte do passeio. O último peixe nunca sai.
@@ -93,7 +93,7 @@ Duas listas. O modo calmo usa a lista inteira com menos peso (seção 8). Os tem
 
 ## 2.2 A regra do relógio
 
-- O painel tem um relógio de ponteiro. Nas quedas e nos picos, **1 segundo é 1 segundo**. Nas horas mortas o ponteiro corre, à vista, e a água corre junto: a neve vira risco e sobe até 12 vezes mais depressa, ganhando velocidade, passando e freando com o ponteiro [jogo]. Com a neve na velocidade certa e o número voando, a janela desmentia o painel e a pessoa se sentia parada. O relógio chega a correr 280 vezes; o risco acompanha só até onde o olho ainda vê descida.
+- O painel tem um relógio de ponteiro. Nas quedas e nos picos, **1 segundo é 1 segundo**. Nas horas mortas o ponteiro corre, à vista, e a água corre junto: a neve vira risco e sobe até 10 vezes mais depressa, ganhando velocidade, passando e freando com o ponteiro [jogo]. Com a neve na velocidade certa e o número voando, a janela desmentia o painel e a pessoa se sentia parada. O relógio chega a correr 280 vezes; o risco acompanha só até onde o olho ainda vê descida.
 - **Som é sempre em tempo real.** Chamou, perguntou ou respondeu: o ponteiro volta ao passo normal até a resposta chegar. É essa regra que faz os 14 segundos valerem.
 - Antes de entrar, a tela diz: **"O relógio do painel anda mais depressa que o seu."**
 - O painel começa na hora do jogo (`d.hora0`), e não numa hora fixa. Relógio de quem sai às 9:20 [conta, seção 4]: 600 m às 9:27; meio do caminho às 10:09; estalo às 10:58; patamar às 11:19; fundo às 11:41; tona às 12:57. Descida de 2 h 21 min. Na vida real: 2 h 36 em 2012 [lido][impossivel], 3 h 30 em 2019 [lido][five-pdf], perto de 5 h em 1960 [lido][piccard].
@@ -171,7 +171,7 @@ Em cada uma: **Vê**, **Ouve**, **Mão** (só no celular), **Faz**, **Muda**. As
 - **Mão.** `w` a cada estalo, no compasso.
 
 ### 8. O escuro · `escuro`
-Uma hora e meia em dois minutos e vinte. O vazio ainda precisa parecer vazio: cada trecho traz **uma** coisa, e entre uma e outra o relógio corre, no escuro. Quem está em cada vaga sai da semente (3.3). Abaixo dos 1.195 m o farol acende sozinho, se a pessoa não o acendeu, e some toda vez que o relógio corre: a luz volta com o bicho já ali.
+Uma hora e meia em dois minutos e meio. O vazio ainda precisa parecer vazio: cada trecho traz **uma** coisa, e entre uma e outra o relógio corre. São **poucas quedas, e compridas**: três, de 10 a 15 s, porque o corpo precisa de tempo para acreditar que cai. Nelas o farol fica aceso, e a água passa diante do vidro cada vez mais depressa; só a freada é no escuro, e a luz volta com o bicho já ali. Nas corridas de menos de 7 s (`LONGA`) ele cai logo. Abaixo dos 1.195 m o farol acende sozinho, se a pessoa não o acendeu. Quem está em cada vaga sai da semente (3.3).
 
 Os grandes não passam mais de uma vez: os motores seguram o barco a 0,28 m/s (`ronda`), e cada um mostra um pedaço, some, volta mais perto e encosta. Menos bichos, e mais tempo com cada um.
 
@@ -181,22 +181,20 @@ Os grandes não passam mais de uma vez: os motores seguram o barco a 0,28 m/s (`
 | 9 s | **806 m** | sem farol. Um **clarão** azul longe. Outro, mais perto. No terceiro, uma **lula** do tamanho de uma pessoa passa por cima do próprio clarão | sai |
 | 5 s | até 1.301 m | nada | |
 | 20 s | **1.301 m** | **tubarão-dorminhoco**: a cauda de um lado, nada, a cara do outro, e um flanco que tapa a vigia inteira e **encosta** no casco. Ou **água-viva fantasma** aos 1.640 m: as fitas primeiro, o preto, e então o sino sobe e as fitas passam rente ao vidro. Ou, só da segunda vez em diante, **peixe-víbora** aos 1.420 m, 9 s | 17 s, sem a víbora |
-| 9 s | até 3.445 m | gotas descem **por dentro** do vidro. Botão: `Está pingando`, resposta 14, depois `Limpar o vidro`. O risco da mão fica | 7 s |
-| 5 s | até 4.790 m | nada | 4 s |
-| 17 s | **4.790 m** | **lula-de-cotovelo**: primeiro os fios, que arrastam no vidro com um guincho; depois o corpo, parado na borda da luz; e os fios continuam passando | 14 s |
-| 4 s | até 5.372 m | nada. A água bate no mais frio de todo o caminho, perto de 1,5 °C, e dali em diante **esquenta** [lido][temp] | 3 s |
-| 16 s | **5.372 m** | **o meio do caminho** (abaixo), às escuras até a resposta chegar | 16 s |
-| 7 s | até 8.165 m | nada | 5 s |
-| 16 s | **8.165 m** | os motores seguram o barco, e a foto do bilhete acende no painel. Um **peixe-caracol** chega ao vidro, de lado, fica, vira a cara e vai. Os motores desligam, e o número passa de 8.178, que é o do **bilhete**. Um **estalinho fino**: o casco range. É o último peixe. Dali para baixo não há mais nenhum | 14 s |
-| 5 s | até 8.932 m | nada | 4 s |
-| 14 s | **8.932 m** | a pergunta. 11,6 s até a resposta 15. No meio da espera, **outro estalinho fino**. Mais nada | 14 s |
-| 4 s | até 9.399 m | nada | 3 s |
+| 10 s | **1.301 m** | o barco ainda quase parado. Gotas descem **por dentro** do vidro. Botão: `Está pingando`, resposta 14, depois `Limpar o vidro`. O risco da mão fica uns segundos | 8 s |
+| 15 s | até 5.375 m | **a primeira queda comprida.** No meio dela um véu grande passa pelo vidro, de baixo para cima, em menos de um segundo: é o barco que está caindo [jogo]. Ninguém fala dele. Com "Bichos grandes" afastados, ou se a fantasma já passou, não vem. A água bate no mais frio de todo o caminho, perto de 1,5 °C, e dali em diante **esquenta** [lido][temp] | 13 s |
+| 17 s | **5.375 m** | **lula-de-cotovelo**: primeiro os fios, que arrastam no vidro com um guincho; depois o corpo, parado na borda da luz; e os fios continuam passando | 14 s |
+| 16 s | **5.375 m** | **o meio do caminho** (abaixo), às escuras até a resposta chegar | 16 s |
+| 13 s | até 8.165 m | **a segunda queda comprida.** No meio dela passa uma água-viva só, do mesmo jeito [jogo] | 11 s |
+| 16 s | **8.165 m** | os motores seguram o barco, e a foto do bilhete acende no painel. Um **peixe-caracol** chega ao vidro, sempre de lado, fica, e vai. Os motores desligam, e o número passa de 8.178, que é o do **bilhete**. Um **estalinho fino**: o casco range. É o último peixe. Dali para baixo não há mais nenhum | 14 s |
+| 10 s | até 9.384 m | **a terceira queda comprida**, e nela não passa nada | 8 s |
+| 14 s | **9.384 m** | a pergunta. 12,2 s até a resposta 15. No meio da espera, **outro estalinho fino**. Mais nada | 14 s |
 
 Da segunda descida em diante, na inteira, entram mais dois trechos (`MAIS`): o **sifonóforo** aos 1.172 m, 10 s, e a vaga dos 6.420 m, com o **polvo-dumbo** ou o **pepino que nada** aos 5.610 m, 9 s.
 
-São duas esperas pela voz até ali, a segunda maior: 7,1 s no meio do caminho e 11,6 s.
+São duas esperas pela voz até ali, a segunda maior: 7,1 s no meio do caminho e 12,2 s.
 
-**O meio do caminho, 5.372 m.** É a cena que segura a missão.
+**O meio do caminho, 5.375 m.** É a cena que segura a missão.
 1. O ponteiro desacelera. A luz de CHAMAR acende. (Quem não chama em 3,5 s: o barco chama sozinho.)
 2. Sete segundos. O ventilador.
 3. **Toc e cri, no mesmo instante.** 7,1 s ida e volta ao navio, 7,1 s ao Grilo [conta].
@@ -248,11 +246,11 @@ Um por um. Sem aviso, mas **com preparo**: a pessoa já ouviu o casco ranger fin
 
 ### 12. A parede · `parede` · frio na barriga 3
 - **Faz.** `Descer`, segurando. É a pessoa quem cai, segundo a segundo. **O vão**, 1 s. Os motores empurram para baixo, até 1,4 m/s.
-- **Vê.** A parede sobe a 3 m do vidro, 30 m em 27 s [conta]: lama pendurada, pedra escura, uma fenda, uma prateleira com um torrão igual ao que caiu. Coladas na pedra, viradas para baixo, **penas de pedra**: coisinhas claras, de milímetros, aos milhares. São bichos de uma célula só, comuns em faces em pé de 9.000 a 10.898 m [lido][cas]. Depois a parede recua, o farol ainda a alcança, e depois não.
+- **Vê.** A parede sobe a 3 m do vidro, 23 m de pedra (17 na curta), e depois se afasta: lama pendurada, pedra escura, uma fenda, uma prateleira com um torrão igual ao que caiu. Coladas na pedra, viradas para baixo, **penas de pedra**: coisinhas claras, de milímetros, aos milhares. São bichos de uma célula só, comuns em faces em pé de 9.000 a 10.898 m [lido][cas]. A encosta não é a pique: quem desce reto vê a pedra ficar mais longe e mais apagada, correndo cada vez mais, e por uns 10.750 m a luz não chega mais nela. Não há corte nenhum.
 - **Largar freia,** e não na hora: o barco leva uns 12 s e mais de 6 m para parar [conta]. Dá para descer aos poucos, parando em cada prateleira. É tão bom quanto cair de uma vez, e paga igual.
 - **Ouve.** Um grave que vem de tudo, entre 90 e 160 Hz, que some com a parede. Aos 14 s da saída, fala 22: a resposta chega quando já não há como voltar atrás.
 - A parede é pedra com costelas que descem de ponta a ponta, e em metade da largura não há prateleira nenhuma: ela cai lisa. O pedaço de 12 m repete, e as costelas não param na emenda.
-- No fim o ponteiro corre 8 s: 20 minutos de relógio, descendo de viés na direção da seta.
+- Enquanto ela se afasta o ponteiro corre, 18 s na inteira e 15 na curta (`some`): 20 minutos de relógio. A água passa a até 3,8 m/s [jogo] e freia no fim. Só depois que a pedra sumiu o barco volta ao rumo da seta.
 - **É honesto?** O degrau existe no papel e a forma é nossa: seção 4.7.
 
 ### 13. Cadê o fundo · `cade` · frio na barriga 4, o maior
@@ -300,12 +298,12 @@ Quem sobe na hora não perde moeda nenhuma, fora o pote.
 
 | Inteira | Fundura | O que há |
 |---|---|---|
-| 11:07 | 10.908 m | o ponteiro corre |
-| 11:12, 11 s | uns 230 m acima do chão na curta e 580 na inteira | uma luzinha acima, a cada 2 s. **É o Grilo.** Você sobe a 3,3 m/s e ele a 2,1 [jogo]. Passa perto do vidro em uns 5 s, torto, pingando lama, com a lâmpada dele fazendo um halo. Cri, na hora. Fica para baixo. Quem ficou mais tempo no fundo o encontra mais alto [conta, simulada] |
-| 11:23, 7 s | até 3.300 m | farol apaga sozinho. Vazio, mas agora os números diminuem |
-| 11:30, 18 s | 3.300 a 600 m | **as luzes vivas.** Um clarão. Dois. Uma corrente que se parte. Depois tantas quanto estrelas. **A única música da missão**, três notas longas |
-| 11:48, 10 s | 600 a 16 m | um cinza em que não se acredita. Depois azul, azul, azul. Fala 30: a voz perdeu o atraso |
-| 11:58, 15 s | 16 m à tona | um por um. Uma mancha de prata cresce, a espuma escorre pelo vidro inteiro, ficam as gotas, o Tatuí salta e **volta a afundar uns 2 m** antes de boiar [jogo]; em 2012 foram 5 m [lido][c8000]. O balanço voltou. O navio está a 1,5 km, pequeno, entre uma onda e outra: em 2012 foi essa a distância [lido][c8000]. Fala 31 |
+| 11:10, 5 s | 10.908 m | o ponteiro corre |
+| 11:15, 11 s | uns 230 m acima do chão na curta e 580 na inteira | uma luzinha acima, a cada 2 s. **É o Grilo.** Você sobe a 3,3 m/s e ele a 2,1 [jogo]. Passa perto do vidro em uns 5 s, torto, pingando lama, com a lâmpada dele fazendo um halo. Cri, na hora. Fica para baixo. Quem ficou mais tempo no fundo o encontra mais alto [conta, simulada] |
+| 11:26, 12 s | até 3.300 m | farol apaga sozinho. Vazio, mas agora os números diminuem. Faíscas vivas raras, e mais delas quanto mais perto dos 3.300 m |
+| 11:38, 18 s | 3.300 a 600 m | **as luzes vivas.** Um clarão. Dois. Uma corrente que se parte. Depois tantas quanto estrelas. **A única música da missão**, três notas longas |
+| 11:56, 10 s | 600 a 16 m | um cinza em que não se acredita. Depois azul, azul, azul. Fala 30: a voz perdeu o atraso |
+| 12:06, 15 s | 16 m à tona | um por um. Uma mancha de prata cresce, a espuma escorre pelo vidro inteiro, ficam as gotas, o Tatuí salta e **volta a afundar uns 2 m** antes de boiar [jogo]; em 2012 foram 5 m [lido][c8000]. O balanço voltou. O navio está a 1,5 km, pequeno, entre uma onda e outra: em 2012 foi essa a distância [lido][c8000]. Fala 31 |
 
 - **O fio** sem dono continua ao lado do vidro por uns 7 s e 140 m de subida. Aí se afasta e some. Ninguém fala dele.
 - **Passar da água para o ar** é num golpe, atrás de uma cortina de água: com os olhos bem na linha d'água sobrava uma faixa azul chapada.
@@ -344,9 +342,9 @@ Letra por letra na tira do telefone, junto com o som de voz. Nunca dizem "cuidad
 | 10 | 40 s parado, na boia ou na beirada | Sem pressa. |
 | 11 | parou na água fria | Parou? A água faz isso. Enche o tanque quando quiser. |
 | 12 | 206 m | Passou a ponta do nosso cabo. Daqui para baixo não tem mais nada nosso. Só o Grilo. Chama ele de vez em quando. |
-| 13 | 8.932 m | Tatuí, como está? |
+| 13 | 9.384 m | Tatuí, como está? |
 | 14 | disse que pinga | É você respirando. O ar encosta no ferro frio. |
-| 15 | 8.932 m | Recebido. Sua voz está longe. |
+| 15 | 9.384 m | Recebido. Sua voz está longe. |
 | 16 | meio do caminho | Aqui em cima não chegou nada. Ele está falando é com você. |
 | 17 | 15 s depois do estalo | Tatuí, ouvimos daqui. O que foi isso? |
 | 18 | depois do "Não sei" | Também não sabemos. Os números daqui estão bons. Quem decide é você. |
@@ -434,7 +432,7 @@ A vida muda de faixa em faixa, e a segunda descida não repete a primeira. Cada 
 |---|---|---|
 | 806 m | lula de clarões, ou ninguém | sempre ela |
 | 1.301 m | tubarão-dorminhoco; água-viva fantasma, 1.640 m; peixe-víbora, 1.420 m | um dos dois primeiros |
-| 4.790 m | lula-de-cotovelo | sempre |
+| 5.375 m | lula-de-cotovelo | sempre |
 | 6.420 m, só da segunda vez e na inteira | polvo-dumbo; pepino que nada, 5.610 m | ninguém |
 | 8.165 m | peixe-caracol, que chega ao vidro perto dos 8.169 m | sempre, em toda descida |
 
@@ -492,7 +490,7 @@ Uma faixa de 192 × 32 pontos, letra de 3 × 5 e número de 5 × 7, sem inclinar
 - Só número. Nenhum texto diz o que pensar. Não há barra de medo, contador de oxigênio nem tela vermelha.
 - **As duas luzes contam o toc e o cri para quem não ouve**, com o mesmo atraso.
 - Celular em pé: o painel continua com 192 × 32, abaixo do aro. Os 279 pontos de largura da tela em pé bastam, e a letra fica igual.
-- `ATM` [conta: fórmula de Saunders, 1981, escrita de cabeça; a pesquisa, por outro caminho, achou 1.113 atm a 10.935 m]: 200 m 21 · 600 m 61 · 5.372 m 541 · 8.178 m 829 · 9.400 m 955 · 10.610 m 1.081 · 10.927 m 1.114.
+- `ATM` [conta: fórmula de Saunders, 1981, escrita de cabeça; a pesquisa, por outro caminho, achou 1.113 atm a 10.935 m]: 200 m 21 · 600 m 61 · 5.375 m 541 · 8.178 m 829 · 9.400 m 955 · 10.610 m 1.081 · 10.927 m 1.114.
 - `TEMP`, ligando os pontos por reta: 0 m 28,4 [lido][dziak] · 100 m 26,5 [estimado] · 200 m 20 [estimado] · 500 m 8,5 **[pesquisa: de 7 a 10, num gráfico]** [greenaway] · 1.000 m 4,5 [estimado] · 2.000 m 2,4 (medido a 1.785 m) [lido][dziak15] · 4.000 a 4.800 m 1,47 (1,446 a 1,488 medidos) [lido][temp] · 8.727 m 2,04 [lido][temp] · 10.927 m 2,45 [lido][dziak].
 
 ## 4.4 Massa, lastro e motores
@@ -558,11 +556,11 @@ O navio está em cima. O Tatuí desce a **1.200 m ao lado** do Grilo, de propós
 |---|---|---|---|
 | 200 m | 0,3 s | não vem | 10,8 km |
 | 1.000 m | 1,3 s | não vem | 10,0 km |
-| 3.445 m | 4,6 s | não vem | 7,6 km |
-| **5.372 m** | **7,1 s** | **7,1 s** | 5,7 km |
+| 1.301 m, as gotas | 1,7 s | não vem | 9,7 km |
+| **5.375 m** | **7,1 s** | **7,1 s** | 5,7 km |
 | 6.508 m | 8,6 s | 5,7 s | 4,6 km |
 | 8.178 m | 10,7 s | 3,7 s | 3,0 km |
-| 8.932 m | 11,6 s | 2,9 s | 2,3 km |
+| 9.384 m, a pergunta | 12,2 s | 2,4 s | 2,0 km |
 | 9.400 m | 12,2 s | 2,4 s | 1,9 km |
 | 10.610 m | 13,7 s | 1,6 s | 1,2 km |
 | 10.884 m | 14,0 s | 0,1 s | 70 m |
@@ -615,7 +613,7 @@ Um botão grande cujo nome muda (**AGIR**) e quatro fixos. Nada exige pontaria.
 - Botões da tela respondem a `pointerdown`, não a `click`: o segundo dedo não gera `click`.
 - **Sem mexer por 3 s,** o ponteiro some e os botões pequenos ficam quase apagados. Nas cenas pretas (`Apagar tudo`, olhos fechados, `escuro`, `estalo`, `cade`) eles somem. Qualquer toque os traz de volta, e com a alavanca armada `Subir` nunca some.
 - **A pausa** para o relógio, a água e o som. Não mostra nada da descida além de "Parado aqui.".
-- **Quem largou o controle na mesa.** Três perguntas sem resposta (3.445 m, 8.932 m e a do estalo), sem nenhum toque nem olhar entre elas, e o navio solta o peso (falas do fim de 2.5). O mesmo depois de 5 minutos parado na beirada ou no fundo; na boia, içam de volta. Nada se perde.
+- **Quem largou o controle na mesa.** Três perguntas sem resposta (1.301 m, 9.384 m e a do estalo), sem nenhum toque nem olhar entre elas, e o navio solta o peso (falas do fim de 2.5). O mesmo depois de 5 minutos parado na beirada ou no fundo; na boia, içam de volta. Nada se perde.
 
 ---
 
@@ -678,8 +676,8 @@ Mesmos programas nas duas imagens (WebGL 2 completa, WebGL 1 leve): um GLSL só,
 
 | Pior caso, com a descida inteira desenhada | Triângulos | Chamadas | Memória de malha |
 |---|---|---|---|
-| Leve (411 × 231) | 7.497 (`queda1`) | 18 (`navio`, `gancho`, `fica`) | 774 KB, com os bichos |
-| Completa (534 × 300) | 10.973 (`fica`) | 18 (`navio`, `gancho`, `cade`, `fica`) | 1.022 KB, com os bichos |
+| Leve (411 × 231) | 7.462 (`queda2`) | 18 (`navio`, `gancho`) | 1.118 KB: 832 do lugar e até 286 de bichos e coisas |
+| Completa (534 × 300) | 12.428 (`queda2`) | 19 (`fica`) | 1.514 KB: 1.112 e até 402 |
 
 **Teto:** 7.500 triângulos e 1,2 MB na TV, e não mais chamadas do que as de antes (18 na leve, 20 na completa). Tudo com índice de 16 bits. O plano pedia 12 chamadas e isso não deu. Para caber: o cabo tem 5 lados na leve, a água abaixo de 1.300 m é um retângulo liso (`M.liso`), o casco do navio some aos 128 m e, com a vista nos pés, só vai para a placa a metade de baixo da cabine.
 
@@ -1626,3 +1624,45 @@ Um crítico que não sabia de nada jogou e deu 6,3. Elogiou a Nair, a mergulhado
 - O cabo e a lula não têm o brilho fino na beirada que ele pediu para a sala clara.
 - Os sons novos foram medidos, e ninguém os ouviu. Nada foi visto numa TV de verdade.
 - Duas coisas tocam o casco por ajuste do jogo, sem fonte: o tubarão e o que roça no apagão.
+
+## O que a última rodada antes de publicar mudou
+Um testador procurou defeito e um crítico novo jogou de ponta a ponta. Os dois pediam três coisas: que nada quebrasse, que a queda fosse comprida, e que o que parecia brinquedo deixasse de parecer. A voz da Nair, os 15 s de silêncio, a ponta do cabo, o "também não sabemos", o apagão, o fio sem dono, o número que passa de 10.910, a volta do azul e a foto final ficaram como estavam.
+
+**Defeitos**
+1. Quem entrava pela vista de lado, com a primeira pessoa desligada, ficava sem imagem. Agora ela abre também por ali.
+2. O barbante da porca e a gaiola do copinho se partiam em pontos nas telas de poucas linhas. São faixas que nunca ficam mais finas que um pixel (`ra`), e custam 80 KB.
+3. A tecla E vale como o botão grande, e a tecla que vale aparece embaixo do nome dele. No escuro os botões somem, e o primeiro toque só os traz de volta: botão que não se vê não age. Na pausa, o que se aperta não fica guardado para depois.
+4. No celular, botão que não faz nada naquela hora fica apagado (`h` na mensagem da TV: 1 Chamar, 2 Farol, 4 Vigia).
+5. No telefone em pé, os objetos do convés caíam no chão, abaixo da mesa. A altura da mesa (`--mb`) agora se refaz quando a tela muda.
+6. **A memória estava errada neste plano.** Os 774 KB eram só do lugar: com os bichos eram 1.052 parados e mais de 1.150 no convés. Sifonóforo e água-viva de coroa passaram a montar só quando a cena deles vem, e no convés o que era do fundo sai da placa (`DOMAR`).
+
+**O frio na barriga**
+1. **Três quedas compridas**, de 10 a 15 s, no lugar de seis corridas de 4 a 9 s abaixo dos 1.301 m, com o farol aceso até a freada (`LONGA`, 2.4). A água ganha velocidade, passa e freia com o ponteiro, e a porca sobe o dobro do que subia.
+2. **Alguma coisa grande passa** pelo vidro em duas delas, em menos de um segundo.
+3. **A parede** dura 40 s em vez de 27, e se afasta até sumir. Antes ela acabava num corte preto.
+4. **Quem apagou o farol sem querer não perde a missão.** Ele volta com os outros depois de cada queda, na parede, perto do chão e no Grilo (`acende`). Apagar na frente de um bicho vale até a queda seguinte: de 1 a 41 s no escuro, conforme a hora [conta]. Uma lâmpada `LUZ` no painel fica acesa com ele e pisca vermelha quando foi a pessoa que apagou. A Nair não ganhou fala para isso.
+5. **A água só escurece.** Havia um clarão azul no começo da penumbra.
+6. **O chiado morre com a fundura.** Ventilador e água baixam entre os 5.000 e os 9.300 m, e o gemido do casco vem em ondas de uns 20 s, com silêncio entre elas. Numa caixa de TV, do estalo à tona: de -35 para -38 dB no meio, e de -38 para -44 nos 10% mais quietos [conta]. O estalo ganhou uma camada média, entre 290 e 560 Hz, porque a caixa da TV não dá o grave: de 3,69 para 3,87 ventiladores ali. Continua sendo o mais forte de todos.
+
+**O que parecia brinquedo**
+1. O **peixe-caracol** nunca vira a cara para o vidro, e ondula mais.
+2. O **cachalote** trabalha o corpo inteiro: a batida corre pelas costas, a cabeça responde ao contrário e ele rola um pouco.
+3. O **fio** é corda torcida quando chega perto, e é um fio só enquanto se mexe.
+4. O **peso** que fica no fundo são lingotes de ferro partidos, cada um com a sua ferrugem. Duas metades lisas de duas cores pareciam pilhas de rádio.
+5. As **coisas da mesa** estão deitadas ou pousadas no tampo, e a caneca é de ágata branca de beirada escura.
+6. Na **foto final** há um pé do Grilo, redondo e do tamanho dos três furos, no canto. Os furos deixam de ser pegada de ninguém.
+7. Com a **sala clara**, bichos e coisas ganham um contorno fino, só enquanto o farol está aceso.
+8. O **vulto** atrás do cabo passa a 9 m, e não a 12,5.
+9. Na **subida pelo preto** há faíscas vivas raras, e mais delas quanto mais perto dos 3.300 m. Eram 12 s de vidro apagado.
+
+**Onde o pedido não foi atendido**
+- Gente do convés com braço de palito: é a mesma malha leve de antes.
+- Na segunda descida, os 14 s depois da falha continuam iguais.
+- Pelo celular dá para sair da pausa, mas não para começar uma.
+
+**Conferido.** A missão inteira nas duas imagens, com foto a cada 4 s, depois a segunda descida na leve e a curta nas duas: nenhum erro. Quem não espera leva de 13:00 a 13:05 na inteira e de 11:17 a 11:22 na curta.
+
+**O que continua fraco**
+- Os sons foram medidos, e ninguém os ouviu. Nada foi visto numa TV de verdade.
+- São 38 triângulos de folga na leve, na segunda queda, e uns 50 KB até 1,2 MB. Coisa nova só entra se outra sair.
+- Os objetos da mesa aparecem todos no mesmo ritmo.
