@@ -221,10 +221,10 @@
   B.append(el('p','','<b>Maior fundura: '+metros(s.m)+'.</b> Descidas: '+s.q+'.'+(s.a?' Potes de lama: '+s.a+'.':'')));
   if(s.f.length&&FOSSA.B){const g=el('div','ffotos');for(const f of s.f.slice().reverse()){const c=FOSSA.B.foto(f);c.setAttribute('role','img');c.setAttribute('aria-label','A última foto do Grilo, a '+metros(f.m));g.append(c)}B.append(g)}
   if(s.g)row(FOSSA.B?desenho(FOSSA.B.objeto('fita')):show(icon('som'),4),'<b>A fita do Grilo</b>',FOSSA.A&&FOSSA.A.fita?'Ouvir':'',()=>{SND.on();FOSSA.A.fita()});
-  // o retrato de quem já foi visto entra depois, um por vez: montar todos de uma vez travaria a tela da TV
+  // o retrato de quem já foi visto entra depois, um por vez: montar todos de uma vez travaria a tela da TV. O lugar dele já fica guardado, para o texto não pular
   const falta=[];
-  for(const k in FOSSA.BICHOS){const b=FOSSA.BICHOS[k],ja=s.b[k],ic=el('div');ic.style.cssText='display:flex;gap:8px;align-items:center';ic.append(show(regua(b),1.2));if(ja&&FOSSA.B)falta.push([ic,k]);row(ic,ja?'<b>'+b.n+'</b><p>'+(/^[A-Z][a-z]+( [a-z]+)?$/.test(b.c)&&!/idae$/.test(b.c)?'<i>'+b.c+'</i>':b.c)+', '+faixaDe(b)+'</p><p>'+b.conta+'</p>':'<b>?</b><p>'+faixaDe(b)+'</p>')}
-  (function um(){const f=falta.shift();if(!f||G.modal!='fundo'||!f[0].isConnected)return;try{const c=RETRATO[f[1]]||(RETRATO[f[1]]=FOSSA.B.retrato(f[1],96,72));if(c){c.style.width='72px';c.style.imageRendering='pixelated';f[0].append(c)}}catch(e){}setTimeout(um,30)})();
+  for(const k in FOSSA.BICHOS){const b=FOSSA.BICHOS[k],ja=s.b[k],ic=el('div');ic.style.cssText='display:flex;gap:8px;align-items:center';ic.append(show(regua(b),1.2));if(ja&&FOSSA.B){const q=el('div');q.style.cssText='width:72px;height:54px;flex:none';ic.append(q);if(RETRATO[k])q.append(RETRATO[k]);else falta.push([q,k])}row(ic,ja?'<b>'+b.n+'</b><p>'+(/^[A-Z][a-z]+( [a-z]+)?$/.test(b.c)&&!/idae$/.test(b.c)?'<i>'+b.c+'</i>':b.c)+', '+faixaDe(b)+'</p><p>'+b.conta+'</p>':'<b>?</b><p>'+faixaDe(b)+'</p>')}
+  (function um(){const f=falta.shift();if(!f||G.modal!='fundo'||!f[0].isConnected)return;try{const c=RETRATO[f[1]]=FOSSA.B.retrato(f[1],96,72);if(c){c.style.width='72px';c.style.imageRendering='pixelated';f[0].append(c)}}catch(e){}setTimeout(um,30)})();
   B.append(el('p','','Um aparelho ficou mesmo preso aqui, em 2019. Ele também subiu.'),el('p','','O degrau é nosso. Degraus assim existem ali.'))}
  // a fita para de tocar quando a janela fecha
  new MutationObserver(()=>{if($('#veil').hidden&&FOSSA.A&&FOSSA.A.calaFita)FOSSA.A.calaFita()}).observe($('#veil'),{attributes:true,attributeFilter:['hidden']});
