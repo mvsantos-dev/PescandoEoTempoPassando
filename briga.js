@@ -116,8 +116,8 @@ const BRIGA=(()=>{
    const V=this.tra,tr=this.tr;if(V)this.trava(h,V);
    this.fase+=h*6.2832*sp.cabF*(.85+.3*this.stam);this.sac+=(PLANO[this.plano].sac*(.35+.65*this.stam)-this.sac)*h*6;
    const lat=Math.abs((v[0]*u[2]-v[2]*u[0])),arr=Math.min(5,60*this.lin.mm*1e-3*Math.max(0,this.L-3)*lat*lat*.35);   // linha comprida arrastada de lado na água pesa na ponta
-   // travado, o corpo inteiro se apoia na linha: ela estica um pouco mais sem ele sair do lugar, a batida some e a ponta da vara desce devagar
-   const s=d-this.L+(sp.bat?this.mexe(h):Math.sin(this.fase)*this.sac*(sp.cabA+.03*this.g)*(1-tr.z))+(V?tr.z*Math.min((this.cola?1.5:.4)*Math.max(0,d-this.L),C*this.Fc*.24):0);this.T=s>0?s/C+arr:0;this.folga=Math.max(0,this.L-d);
+   // travado, o corpo inteiro se apoia na linha: ela estica um pouco mais sem ele sair do lugar, a batida some e a ponta da vara desce devagar. Colado no fundo ele não nada, então esse peso é maior e vale mesmo com a linha fraca (ajuste do jogo)
+   const s=d-this.L+(sp.bat?this.mexe(h):Math.sin(this.fase)*this.sac*(sp.cabA+.03*this.g)*(1-tr.z))+(V?tr.z*Math.min((this.cola?4:.4)*Math.max(0,d-this.L),C*this.Fc*(this.cola?.35:.24)):0);this.T=s>0?s/C+arr:0;this.folga=Math.max(0,this.L-d);
    // --- molinete: passou do freio, a linha sai
    // o freio segura um torque: com menos linha no carretel o raio encolhe, a mesma regulagem segura mais força e o carretel dá mais voltas por metro. Vale 1 com 18 m para fora, a distância comum de uma mordida
    const rv=this.rv=Math.sqrt((1-(1-MIOLO*MIOLO)*18/this.car)/(1-(1-MIOLO*MIOLO)*clamp(this.L/this.car,0,1))),Fd=this.freio*rv*Math.exp(ATRITO*an);this.Fd=Fd;let sai=0;if(this.T>Fd){sai=Math.min(14,(this.T-Fd)*C*30);this.L+=sai*h}this.sai+=(sai-this.sai)*Math.min(1,h*18);
