@@ -25,11 +25,12 @@ const dentro=(i,x,y,z,r)=>{const B=B3[i],g=noBarco(x,y,z);if(g[2]<B.za||g[2]>B.z
  MED.forEach((m,i)=>{for(const[n,v,q,e]of[['manto',ma*m.esc,m.manto[0],.08],['largura',la*m.esc,m.manto[1],.12],['cabeça',ca*m.esc,m.cabeca[0],.12],['largura da cabeça',cl_*m.esc,m.cabeca[1],.25]])if(Math.abs(v-q)>q*e)er.push(NOME[i]+' '+n+' '+f(v)+' de '+q);if(m.total>30)er.push(NOME[i]+' passa de 30 m')});
  ok('corpo com as medidas do roteiro, e nunca acima de 30 m',!er.length,u6(er)||'no bote: manto '+f(ma)+' x '+f(la)+' m, cabeça '+f(ca)+' x '+f(cl_)+' m')}
 
-// 3. contorno de quem está de pé: capuz, ombros, cabeça larga e barba que abre. Larguras vistas do barco, em oito alturas
+// 3. contorno de quem está de pé: um sino só, da ponta do capuz à barba que abre, sem pescoço (foi o pescoço que o fazia parecer seta ou chapéu). Larguras vistas do barco, em oito alturas
 {const lar=(n,cols=8)=>{C.arruma(1);const L=Array.from({length:cols},()=>[1e9,-1e9]),A=n.pos,d=Math.hypot(A[0],A[2]),tx=A[2]/d,tz=-A[0]/d,H=n.med.vulto.alto,poe=(x,y,z,r)=>{const k=Math.floor(y/H*cols);if(k<0||k>=cols)return;const v=x*tx+z*tz;L[k][0]=Math.min(L[k][0],v-r);L[k][1]=Math.max(L[k][1],v+r)};const o=FORMA.corpoP();for(let i=0;i<o.n;i++)poe(...vertice(n,o,i),0);for(const l of n.L)for(let s=0;s<=60;s++){naCurva(l.P,s/60,P);poe(P[0],P[1],P[2],P[3])}return L.map(q=>Math.max(0,q[1]-q[0]))};
- const er=[];let tx='';for(let i=0;i<5;i++)for(const h of[.85,1.3]){barco(i,0,0);C.limpa();const m=MED[i],n=C.nasce({barco:i}).depe({x:0,z:m.vulto.dist,h,ja:1});anda(1);const w=lar(n),e=m.esc,base=w[0],pes=Math.min(w[2],w[3]),omb=Math.max(w[4],w[5],w[6]);if(!tx)tx=w.map(v=>f(v,1)).join(' ');
-  if(base<pes*1.25)er.push(NOME[i]+' '+h+': barba não abre ('+f(base)+' contra '+f(pes)+')');if(omb<pes*1.2)er.push(NOME[i]+' '+h+': sem ombros ('+f(omb)+' contra '+f(pes)+')');if(w[7]>omb*.75)er.push(NOME[i]+' '+h+': ponta larga');const al=n.pos[1]+TOPO*e*n.M[7];if(Math.abs(al-m.vulto.alto)>.5*e)er.push(NOME[i]+' altura '+f(al))}
- ok('contorno: barba que abre, ombros e capuz, em todos os barcos',!er.length,u6(er)||'no bote, de baixo para cima (m): '+tx);C.limpa()}
+ const er=[];let tx='';for(let i=0;i<5;i++)for(const h of[.75,1.3]){barco(i,0,0);C.limpa();const m=MED[i],n=C.nasce({barco:i}).depe({x:0,z:m.vulto.dist,h,ja:1});anda(1);const w=lar(n),e=m.esc,base=w[0];if(!tx)tx=w.map(v=>f(v,1)).join(' ');
+if(process.env.VER)console.log(NOME[i],h,w.map(v=>f(v,1)).join(' '));
+  if(base<Math.max(...w.slice(4))*1.15)er.push(NOME[i]+' '+h+': barba não abre ('+f(base)+' contra '+f(Math.max(...w.slice(4)))+')');for(let k=1;k<6;k++)if(w[k]<Math.max(...w.slice(k+1))*.78)er.push(NOME[i]+' '+h+': cintura na faixa '+k+' ('+f(w[k])+')');if(w[7]>Math.max(w[4],w[5])*.75)er.push(NOME[i]+' '+h+': ponta larga');const al=n.pos[1]+TOPO*e*n.M[7];if(Math.abs(al-m.vulto.alto)>.5*e)er.push(NOME[i]+' altura '+f(al))}
+ ok('contorno: ponta fina, nenhuma cintura e barba que abre, em todos os barcos',!er.length,u6(er)||'no bote, de baixo para cima (m): '+tx);C.limpa()}
 
 // 4. roda e funil: nada entra no casco, com o barco balançando e a água embaixo dele descendo
 {const nan=[],fura=[];let folga=9,qf='';global.FP={ok:true,st:{yaw:.4},campo:{olho:[0,1.2,0]},casco:null,agua:null};let agora=0;FP.agua=(x,z)=>({y:-agora*Math.exp(-((x*x+z*z)/(40+S.boat*60))),ix:0,iz:0});global.OFF={x:300,z:-90};
