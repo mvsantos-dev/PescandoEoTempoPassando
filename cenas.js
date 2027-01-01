@@ -375,7 +375,7 @@ const CENAS=(()=>{
  // ---------- O passo ----------
  // o que a pessoa está fazendo, para o ritmo (ritmo.js) saber se cabe coisa nova
  const OCUPADO=/^(nibble|bite|fight|haul|deck|mao|covo)$/;
- function ritmo(h){RITMO.int=S.plano;const T=!!G.modal||G.st=='trip';RITMO.passo(h,{tela:T,peixe:OCUPADO.test(G.st),linha:G.st=='fly'||G.st=='sink',anda:NAV.pode()&&NAV.vel>.5&&!NAV.anc,emerg:(G.bail||0)>.6||WIND.sp>18||V.some(o=>o.e.d.tipo&&o.e.d.tam=='g'&&o.i>0&&o.i<4)});if(!T&&S.saida){S.saida.t+=h;S.saida.d=Date.now()}}
+ function ritmo(h){RITMO.int=S.plano;const T=!!G.modal||G.st=='trip';RITMO.passo(h,{tela:T,peixe:OCUPADO.test(G.st)||CORRICO.peixe,linha:G.st=='fly'||G.st=='sink'||G.st=='corrico',anda:NAV.pode()&&NAV.vel>.5&&!NAV.anc,emerg:(G.bail||0)>.6||WIND.sp>18||V.some(o=>o.e.d.tipo&&o.e.d.tam=='g'&&o.i>0&&o.i<4)});if(!T&&S.saida){S.saida.t+=h;S.saida.d=Date.now()}}
  function contexto(){const e=CLIMA.e,M=MARGEM.on,b=FB().remo;cx.env=S.env;cx.mes=EVENTOS.mes(CLIMA.agora);cx.hora=S.hour;cx.vento=WIND.sp;cx.nuvem=e.N;cx.chuva=sky.r||0;cx.instavel=e.I;cx.trovoada=e.T;cx.neblina=e.F;cx.lua=.5-.5*Math.cos(S.moon/29.53*2*PI);cx.mar=MAR.total();cx.prof=M?MARGEM.fundo(0,0):PROF[S.env];cx.corrente=Math.abs(M?MARGEM.ritmo():tide.cur);cx.vaza=(M?MARGEM.ritmo():tide.cur)<0;cx.briga=G.st=='fight';cx.folga=RITMO.folga;cx.vezes=RITMO.vezes;cx.cabe=RITMO.livre;
   if(M){const c=MARGEM.corrente(),km=BAIA.doMar(OFF.x,OFF.z);cx.aberto=cx.prof>3&&BAIA.dist(OFF.x,OFF.z)>60;cx.estreito=Math.hypot(c[0],c[1])>.22;cx.canal=cx.prof>7.5;cx.barra=km<7}else cx.aberto=cx.estreito=cx.canal=cx.barra=true;
   cx.ocupado=!!(G.modal||G.st=='menu'||G.st=='trip'||G.st=='mao'||G.st=='covo'||!pedido&&(PESCA.on&&PESCA.treinando||S.catches<2)||espera>0);return cx}

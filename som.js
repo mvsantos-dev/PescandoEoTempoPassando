@@ -86,6 +86,7 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
   // Os tons de marcha lenta ficam abaixo de 40 Hz e a caixa da TV não os toca. Quem conta o motor ali é o sopro do escape: ruído médio que bate uma vez por explosão
   motor:g=>{const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=420;f.connect(g);const a=osc('sawtooth',60,.5),b=osc('triangle',25,.7),c=osc('square',30,.16),r=rui('bandpass',330,.6),rg=A.createGain(),p=A.createGain(),s=A.createBiquadFilter();rg.gain.value=.5;for(const n of[a,b,c])n.connect(f);const l=osc('sawtooth',25,-.5);p.gain.value=.5;l.connect(p.gain);r.connect(p);p.connect(s);s.connect(rg);rg.connect(g);s.type='lowpass';s.frequency.value=1200;return(k,t,o)=>{const q=o.q||{},v=(q.rpm||1100)/60,n=A.currentTime;a.o.frequency.setTargetAtTime(v*(q.cil||3)/2,n,.08);b.o.frequency.setTargetAtTime(Math.max(22,v/(q.red||2)*(q.pas||3)),n,.08);c.o.frequency.setTargetAtTime(v,n,.08);l.o.frequency.setTargetAtTime(v*(q.cil||3)/2,n,.08);f.frequency.setTargetAtTime(q.corte||300+v*7,n,.1);s.frequency.setTargetAtTime((q.corte||420)*3,n,.1);rg.gain.setTargetAtTime(5.5+(q.ar||0)*3,n,.1);return k*.2}}};
  // >>> corrico: som que dura: FAZ.nome=g=>{...;return(k,t,o)=>volume}. Quem toca chama SND.laco(nome,k,x,z,q) a cada quadro
+ FAZ.catraca=g=>{/* o dente do molinete correndo: ruído estreito picado uma vez por dente. q.v: metros de linha por segundo */const a=rui('bandpass',2300,2.4),b=rui('bandpass',4700,3),p=A.createGain(),l=osc('square',34,.5),q=A.createGain();q.gain.value=.5;p.gain.value=.5;l.connect(p.gain);a.connect(p);b.connect(q);q.connect(p);p.connect(g);return(k,t,o)=>{const v=(o.q&&o.q.v)||2;l.o.frequency.setTargetAtTime(14+v*9,A.currentTime,.1);return k*.3}};
  // <<< corrico
  // fica mudo sozinho quando ninguém chama
  // >>> iscas: som que dura
@@ -163,6 +164,7 @@ const SND=(()=>{let A,out,veu,cas,fun,fim,teto,amb,rainG,tamb,asso,fio=null,casT
  // <<< iscas
  // ruído: R(filtro, Hz, Hz no fim, segundos, volume, subida, atraso, Q)
  // >>> corrico: linha armando, catraca do suporte, linha no casco
+ armou(v){N(92,.3,'triangle',.16*v,58);R('lowpass',520,160,.22,.4*v,.004);N(310,.16,'sawtooth',.03*v,720,.03);for(let i=0;i<5;i++)this.catraca(v,.05+i*.035)},catraca:(v=1,t=0)=>{N(2300,.02,'square',.022*v,1700,t);R('bandpass',3100,2300,.022,.11*v,.001,t,2)},
  // <<< corrico
  buzina(v,grande){diz(grande?'buzina de navio':'buzina de barco',v);if(grande)T([87,110,131],3.6,.3*v,'sawtooth',520,.3);else T([311,392],1.2,.12*v,'sawtooth',1500,.05)},
  radio(v){diz('rádio chamando',v,8);for(let i=0;i<7;i++){const q=i*.19+rnd(.05);R('bandpass',1700,1500,.17,.1*v,.01,q,1.4);if(rnd()<.8)N(rnd(300,640),.13,'square',.02*v,rnd(260,560),q)}},
