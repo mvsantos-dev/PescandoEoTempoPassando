@@ -142,7 +142,16 @@ const BORDO=(()=>{
  // ---------- Vara no suporte e vara fora da vista ----------
  const SUP=[{z:.3,d:[.22,.62,.6]},{z:.75,d:[.22,.66,.6]},{z:1.35,d:[.2,.66,.6]},{z:2.75,d:[.22,.7,.6]},{z:7.9,d:[.22,.7,.6]}],pSup=()=>{const b=B_(),o=SUP[S.boat];return[hbf(b,o.z)-FB().sup[0],shf(b,o.z)+FB().sup[1],o.z]};
  // >>> tralha: os suportes onde descansam as varas prontas, por barco: [{p:[x,y,z] do cabo, d:[x,y,z] para onde a ponta aponta}], nos eixos do barco
- const PORTA=[[],[],[],[],[]];
+ // um a menos que FB().prontos: a outra vara está na mão. De longe a vara engrossa um pouco (g), senão vira pontinhos. Barco novo: PORTA[5]=[...]. testes/loja.js confere que a vara não atravessa nada do barco. Ajuste do jogo
+ const PORTA=[
+  [{p:[-.6,.47,.78],d:[-.36,.9,.24]}],
+  [{p:[-.75,.62,.72],d:[-.36,.9,.24]},{p:[-.73,.63,1.28],d:[-.36,.9,.24]}],
+  [{p:[-1.07,1.54,1.15],d:[-.36,.9,.24]},{p:[-1.01,1.57,1.8],d:[-.36,.9,.24]}],
+  [{p:[-1.72,2.3,3.5],d:[-.36,.9,.24]},{p:[-1.56,2.37,4.05],d:[-.36,.9,.24]},{p:[1.71,2.31,3.55],d:[.36,.9,.24]}],
+  [{p:[-2.81,6.3,9.9],d:[-.36,.9,.24]},{p:[-2.5,6.34,10.5],d:[-.36,.9,.24]},{p:[-2.15,6.39,11.1],d:[-.36,.9,.24]},{p:[2.56,6.33,10.4],d:[.36,.9,.24]}]];
+ // a vara de pé no suporte: seis pedaços de quatro lados, na cor da peça. u: metros a partir do cabo
+ const COMP={praia:2.05,fundo:1.6,corrico:1.45},noSup=(o,u)=>{const l=Math.hypot(...o.d);return o.p.map((v,i)=>v+o.d[i]/l*u)};
+ function varasDe(l,b){const K=meshKit();l.forEach((c,k)=>{const o=PORTA[b][k];if(!c||!o)return;const C=(typeof c.v=='string'?VARAS:RODS)[c.v].c,L=COMP[c.v]||1.75,g=Math.min(2,Math.max(1,Math.hypot(...o.p.map((v,i)=>v-B3[b].eye[i]))/2)),t=(a,e,r,h,m)=>K.tube(noSup(o,a),noSup(o,e),r*g,h,m,4);t(-.2,-.04,.03,'#4c565c',2);t(-.14,.24,.0165,'#c9a070',1);t(.1,.16,.04,LINES[c.l].c,0);t(.24,L*.55,.0115,C,0);t(L*.55,L,.0065,mix(C,'#ffffff',.25),0);t(L*.54,L*.57,.016,'#e8eef0',2)});return new Float32Array(K.V)}
  // <<< tralha
  const suave=u=>u*u*(3-2*u),mixP=(h,P,Q,u)=>{const v=h.D.map((a,i)=>a*(1-u)+Q[i]*u),l=Math.hypot(...v)||1;return{P:h.P.map((a,i)=>a*(1-u)+P[i]*u),D:v.map(a=>a/l)}};
  function mao(h,casco,Rb,C){if(sup>0){const p=pSup(),d=SUP[S.boat].d,l=Math.hypot(...d);h=mixP(h,casco(p),mv(Rb,d.map(a=>a/l)),suave(sup))}if(baixa>0){const u=baixa,c=mv(C,[.25*u,-.6*u,0]);h=mixP(h,h.P,mv(C,[.86,-.45,.25]),u);h.P=h.P.map((a,i)=>a+c[i])}return h}
@@ -352,6 +361,7 @@ const BORDO=(()=>{
    if(!en)fer.pinta(malha(fer,'vidros',b,()=>{const K=meshKit();for(const v of q.v)K.win(v[0],v[1],v[2],v[3],q.z+.005);return new Float32Array(K.V)}),Rb,o)}
   if(aj&&AJ[b]){const an=!!aj.l,ab=!an&&c.tr=='rede',oi=aj.oi>.3&&!an,k=oi?'oi':ab?'curvo':'pe',y=piso(B_(),aj.z)+.01+(an?Math.abs(Math.sin(aj.t*4.2))*.03:Math.sin(aj.b*1.7)*.004);fer.pinta(malha(fer,'gente'+k,'',()=>pessoa(ab,oi)),fer.mul(Rb,fer.mul(fer.ry(aj.a),fer.rx(ab?Math.sin(aj.b*2.6)*.05:0))),FP.casco([aj.x,y,aj.z]))}
   // >>> tralha: as varas prontas nos suportes (PORTA)
+  {const u=TRALHA.desce(),l=PESCA.on?TRALHA.portas().map(i=>S.conj[i]):[];if(u>baixa)baixa=u;if(l.some(c=>c))fer.pinta(malha(fer,'portas',b+l.map(c=>c?c.v+'/'+c.l:'-').join(),()=>varasDe(l,b)),Rb,o)}   // no meio da troca a vara da mão desce e some da vista
   // <<< tralha
   // malha(fer,nome,chave,faz) guarda a malha e refaz quando a chave muda
   // >>> corrico: a vara de corrico no suporte. A linha e a isca são de CORRICO.desenha
@@ -367,6 +377,7 @@ const BORDO=(()=>{
  const ACT={badianta:()=>'Adiantar',bcafe:()=>'Tomar um café',blem:()=>'Suas lembranças',bradio:()=>'Ligar o rádio',bsup:()=>quer?'Pegar a vara':'Pôr a vara no suporte',bposto:f=>f.o.i?postoDe(f.o.i).dentro?'Entrar n'+postoDe(f.o.i).n:'Ir para '+postoDe(f.o.i).n:postoDe(posto).dentro?'Sair para '+postoDe(0).n:'Voltar para '+postoDe(0).n,bvidro:()=>'Limpar o vidro',bajuda:()=>'Pedir ajuda',bcama:()=>'Deitar',bfogo:()=>'Cozinhar',bprende:()=>casa(S).p?'Soltar as caixas':'Prender as caixas'};
  // tipo novo: ACT.bvara=f=>'Pegar a vara'. Com nome aqui quem responde é usa(f), logo abaixo
  // >>> tralha: nomes do E
+ ACT.bvara=f=>'Trocar para '+(S.conj[f.o.i]?TRALHA.curto(S.conj[f.o.i]):'outra vara');
  // <<< tralha
  // e o que ele faz entra em usa(f), no canteiro de mesmo nome
  // >>> corrico: nomes do E
@@ -380,13 +391,15 @@ const BORDO=(()=>{
   const r=RADIO[b];q('bradio',[r[0],r[1]+.07,r[2]],0);q('bsup',pSup(),0,12);if(calmo()&&G.st=='idle'){const i=LUG[b].c[c.m[b].caixa];q('bprende',[i[0],piso(B_(),i[1]-.26)+.02,i[1]-.3],0,18)}
   if(AJ[b]&&aj&&!aj.l)q('bajuda',[aj.x,piso(B_(),aj.z)+1.15,aj.z],0,22);
   // >>> tralha: a vara pronta no suporte
+  if(G.st=='idle'&&PESCA.on)TRALHA.portas().forEach((i,k)=>{if(i>=0&&PORTA[b][k])for(let u=0;u<1;u+=.15)q('bvara',noSup(PORTA[b][k],u),{i},16)});   // comprida: vale olhar para qualquer ponto do primeiro metro
   // <<< tralha
   // q(tipo,[x,y,z] no barco,o,raio). O tipo precisa de um nome em ACT, aqui ou em jogo.js
   // >>> corrico: a vara com a linha atrás do barco. alvos() só trabalha em idle e sink: abra para corrico na primeira linha
   // <<< corrico
   POSTOS[b].forEach((p,i)=>{if(i==posto)return;if(!i){const f=FB(b).porte>2?.75:.6,s=P.id=='popa'?-1:1;q('bposto',[P.p[0]*.9,altura(P)+.05,P.p[1]+(s>0?-.05:0)+f*(s>0?1:1)],{i:0},16);return}if(posto&&!p.dentro&&p.p[1]*P.p[1]<0)return;const po=CABINE[b]?.porta;q('bposto',p.dentro?po?[(po[0]+po[2])/2,2.55,z0]:[2.1,6.2,z0]:[p.p[0],altura(p)+.03,p.p[1]],{i},p.dentro?26:15)});return L}
  function usa(f){const k=f&&f.k;if(!k||!ACT[k])return false;
-  // >>> tralha: if(k=='bvara'){...;return true}
+  // >>> tralha: troca pela que está no suporte
+  if(k=='bvara'){TRALHA.veste(f.o.i);return true}
   // <<< tralha
   // f.o: o que alvos() deu
   // >>> corrico: if(k=='bcorrico'){...;return true}
