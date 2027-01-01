@@ -259,7 +259,7 @@ function passo(dt){
   else if(hv){G.o.x=G.hx;G.o.y=G.hy+6}else{const o=objs.find(o=>Math.hypot(o.x-G.hx,o.y-G.hy)<8);if(o&&!G.f){G.o=o;G.st='haul';SND.nib();toast(o.k=='bau'?'Prendeu num baú! Segure para puxar.':'Prendeu em algo… segure para puxar.')}}}
  else if(G.st=='nibble'){ta=.55;G.nt-=dt;G.ng-=dt;G.nk-=dt;bend=.12;if(G.nk<=0){SND.nib();FP.nib();G.nk=rnd(.18,.4);bend=.4;burst(G.hx,G.hy,'#ffffff',2)}if(G.nt<=0){G.st='bite';G.bw=G.nt=(1.15-G.f.sp.r*.1)*(has('boia')?1.4:1);SND.bite();SND.plop();FP.morde();useBait()}}
  else if(G.st=='bite'){ta=.5;bend=.7;G.nt-=dt;if(G.nt<=-(G.folga||0)){flee(G.f);G.f=null;G.st='sink';RITMO.contato(S.saida);toast('Demorou! O peixe levou a isca.');SND.lose();S.combo=0;hud()}}
- else if(G.st=='fight'){ta=.95;bend=.3+G.F.T*1.1;stepFight(dt)}
+ else if(G.st=='fight'&&(!G.f||!G.F))reset();/* briga da primeira pessoa que ficou sem a imagem: aqui ela não tem peixe */else if(G.st=='fight'){ta=.95;bend=.3+G.F.T*1.1;stepFight(dt)}
  G.ang+=(ta-G.ang)*Math.min(1,dt*(G.st=='fly'?18:7));G.bend+=(bend-G.bend)*Math.min(1,dt*9)}
 
 // ---------- Desenho ----------
