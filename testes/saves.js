@@ -19,20 +19,23 @@ const peixe=ESPECIES.base.find(s=>s.modo=='pesca'&&s.kgs[0]<.2&&s.kgs[0]>.02),gr
  const t=fix(cp(s));ok('consertar duas vezes dá o mesmo',J(t)==J(s))}
 {const s=fix(velho(TUDO));ok('tudo comprado: nenhuma peça, moeda nem barco a menos',J(s.rods)==J(TUDO.rods)&&J(s.lines)==J(TUDO.lines)&&J(s.boats)==J(TUDO.boats)&&s.coins==98765&&s.rod==5&&s.line==5&&s.boat==4&&s.gear.aco==1&&s.gear.sonar==1&&s.sn==3&&s.baits.ouro==3);
  const c=s.conj[0];ok('o primeiro conjunto é o que estava na mão',c.v==5&&c.l==5&&c.d==2&&J(c.e)==J(s.eq)&&c.z==s.anz&&c.t===undefined,J(c))}
-{const e=[];for(let r=0;r<6;r++)for(let l=0;l<6;l++)for(const cl of[undefined,null,0,2,5]){const s=fix(velho({...TUDO,rod:r,line:l,cl}));if(s.rod!=r||s.line!=l||s.cl!=cl)e.push([r,l,cl])}ok('vara, linha e conjunto leve em uso continuam os mesmos (180 casos)',!e.length||TRALHA.FORCA,J(e.slice(0,4)))}
+// o que valia na briga de antes: a peça em uso, no teto do conjunto leve (S.cl). Quem dá os números agora é TRALHA.jeito()
+const teto=s=>Number.isInteger(s.cl)?s.cl:5,eraV=s=>Math.min(s.rod,teto(s)),eraL=s=>Math.min(s.line,teto(s)),vale=s=>{A.POE(s);const j=TRALHA.jeito();return{v:j.cV,l:j.cL,m:j.m}};
+{const e=[];for(let r=0;r<6;r++)for(let l=0;l<6;l++)for(const cl of[undefined,null,0,2,5]){const s0=velho({...TUDO,rod:r,line:l,cl}),s=fix(cp(s0)),a=vale(s);if(s.rod!=5||s.line!=5||a.m!=eraL(s0)||s.conj[0].v!=r||a.v<eraV(s0)||a.l<eraL(s0))e.push([r,l,cl,a])}ok('a vara e o material da linha em uso continuam na mão, e a força é a de antes ou mais (180 casos)',!e.length,J(e.slice(0,4)))}
 
-// ---------- A passagem para conjuntos (TRALHA.FORCA) ----------
-// a força de antes é a menor entre a peça e S.cl, para cada uma. Depois da passagem ela nunca pode ser menor, e o que passa dela só passa porque a pessoa já tinha a peça
-{const e=[];let igual=0,n=0;const forca=s=>[s.rod,s.line].map(i=>Math.min(i,Number.isInteger(s.cl)?s.cl:5));
- for(let R=0;R<6;R++)for(let L=0;L<6;L++)for(let r=0;r<=R;r++)for(let l=0;l<=L;l++)for(const cl of[undefined,0,1,3,5]){const de=(m=>Array.from({length:m+1},(_,i)=>i)),s0=velho({...TUDO,rods:de(R),lines:de(L),rod:r,line:l,cl}),a=forca(s0);
-  // primeiro abre nesta versão (o espelho), depois na que liga a força; e também direto
-  for(const passa of[1,0]){const s=passa?fix(cp(s0)):cp(s0);if(!passa)Object.assign(s,{vg:{},cj:0});const t=TRALHA.conserta(s,passa?cp(s):s0,true),b=forca(t);n++;if(b[0]<a[0]||b[1]<a[1])e.push(['menor',R,L,r,l,cl,a,b]);if(b[0]==a[0]&&b[1]==a[1])igual++;if(t.rod!=R||t.line!=L||t.conj[0].x||!Number.isInteger(t.cl)&&t.cl!==null)e.push(['forma',R,L,r,l,cl,t.rod,t.line]);
+// ---------- A passagem para conjuntos ----------
+// S.rod e S.line passam a ser a maior peça comprada, e o que estava em uso vira o primeiro conjunto. Vale para todo save de antes, e para o da versão do meio (x:1)
+{const e=[];let igual=0,n=0;const de=m=>Array.from({length:m+1},(_,i)=>i);
+ for(let R=0;R<6;R++)for(let L=0;L<6;L++)for(let r=0;r<=R;r++)for(let l=0;l<=L;l++)for(const cl of[undefined,0,1,3,5]){const s0=velho({...TUDO,rods:de(R),lines:de(L),rod:r,line:l,cl}),a=[eraV(s0),eraL(s0)];
+  for(const meio of[0,1]){const q=cp(s0);if(meio)Object.assign(q,{vg:{},conj:[{v:r,l,d:2,e:[1,1,1],z:0,x:1}],cj:0});const t=fix(q),b=vale(t);n++;if(b.v<a[0]||b.l<a[1])e.push(['menor',R,L,r,l,cl,a,b]);if(b.v==a[0]&&b.l==a[1])igual++;if(b.m!=a[1])e.push(['material',R,L,r,l,cl,b.m]);if(t.rod!=R||t.line!=Math.max(L,...t.lines)||t.conj[0].x||!Number.isInteger(t.cl)&&t.cl!==null)e.push(['forma',R,L,r,l,cl,t.rod,t.line]);
    // e abrir de novo não muda mais nada
-   const u=TRALHA.conserta(cp(t),cp(t),true);if(J(u)!=J(t))e.push(['volta',R,L,r,l,cl])}}
- ok('com a força ligada ninguém fica mais fraco, e a segunda vez não muda nada ('+n+' casos)',!e.length,igual+' iguais; '+J(e.slice(0,3)))}
-{const s=TRALHA.conserta(fix(velho({...TUDO,vg:{fundo:1}})),{conj:[{v:5,l:5,d:0,e:[1,1,1],z:0},{v:'fundo',l:3,d:1,e:[0,2,3],z:1,t:2},{v:'praia',l:9,d:1,e:[7,'x'],z:5},{v:5,l:5,d:0,e:[1,1,3],z:0},null,3]},true),[a,b,c,d]=s.conj;
+   if(J(fix(cp(t)))!=J(t))e.push(['volta',R,L,r,l,cl])}}
+ ok('na passagem ninguém fica mais fraco nem troca de material, e a segunda vez não muda nada ('+n+' casos)',!e.length,igual+' com a mesma força; '+J(e.slice(0,3)))}
+// quem pulou uma linha na loja e usava o conjunto leve naquele degrau
+{const s=fix(velho({...TUDO,lines:[0,5],line:5,cl:2})),a=vale(s);ok('conjunto leve num degrau que a pessoa pulou: o material continua o mesmo, e a peça vem junto',a.m==2&&a.l==2&&J(s.lines)=='[0,5,2]'&&s.line==5,J(s.lines))}
+{const s=TRALHA.conserta(fix(velho({...TUDO,vg:{fundo:1}})),{conj:[{v:5,l:5,d:0,e:[1,1,1],z:0},{v:'fundo',l:3,d:1,e:[0,2,3],z:1,t:2},{v:'praia',l:9,d:1,e:[7,'x'],z:5},{v:5,l:5,d:0,e:[1,1,3],z:0},null,3]}),[a,b,c,d]=s.conj;
  ok('conjuntos gravados: peça que não se tem vira a primeira, e o chumbo extra só com a vara de fundo',s.conj.length==4&&b.v=='fundo'&&b.l==3&&b.d==0&&b.e[2]==3&&b.t==2&&b.z==1&&c.v==0&&c.l==0&&J(c.e)=='[1,1,1]'&&d.e[2]==1,J(s.conj));
- const q={...s,cj:1},t=TRALHA.conserta(cp(q),cp(q),true);ok('o conjunto da mão manda em grossura, ação, chumbo, anzol e força máxima',J(t.eq)=='[0,2,3]'&&t.anz==1&&t.cl==2&&t.cj==1)}
+ const q={...s,cj:1},t=TRALHA.conserta(cp(q),cp(q));ok('o conjunto da mão manda em grossura, ação, chumbo, anzol e força máxima',J(t.eq)=='[0,2,3]'&&t.anz==1&&t.cl==2&&t.cj==1)}
 
 // ---------- Save estragado ----------
 const LIXO=[undefined,null,0,-1,99,1.5,'x','2','',[],{},[3,3,3],['2','2',1],[99,-1,4],true,NaN,{a:1},'[object Object]'];
@@ -57,6 +60,8 @@ const LIXO=[undefined,null,0,-1,99,1.5,'x','2','',[],{},[3,3,3],['2','2',1],[99,
 // ---------- A versão de antes ----------
 if(ANTES){const B=monta(ANTES),e=new Set,NOVOS=new Set(['vg','conj','cj','sn','fnd','viva','viv']);let n=0;
  const casos=[velho({}),velho(TUDO)];for(let r=0;r<6;r++)for(let l=0;l<6;l++)for(const cl of[undefined,0,3])for(let b=0;b<5;b++)casos.push(velho({...TUDO,rod:r,line:l,cl,boat:b,eq:[r%3,l%3,b%3],anz:r%2,son:{a:b%2,c:1},coins:r*1000+l,balde:[{id:peixe.id,q:.4,kg:.1,p:9,h:3,g:.2,u:5}],bait:l%2?'colher':'minhoca',sinais:{cheio:4}}));
- for(const c of casos){const a=fix(cp(c)),b=B.fix(cp(c));n++;for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(NOVOS.has(k))continue;const x=cp(a[k]===undefined?null:a[k]),y=cp(b[k]===undefined?null:b[k]);if(k=='son')delete x.p;if(k=='tt'||k=='saida')continue;if(J(x)!=J(y))e.add(k+': '+J(y).slice(0,60)+' virou '+J(x).slice(0,60))}}
+ for(const c of casos){const a=fix(cp(c)),b=B.fix(cp(c));n++;for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(NOVOS.has(k))continue;const x=cp(a[k]===undefined?null:a[k]),y=cp(b[k]===undefined?null:b[k]);if(k=='son')delete x.p;if(k=='tt'||k=='saida')continue;
+  // de propósito: S.rod e S.line agora são a maior peça, e S.cl é a cópia do conjunto da mão
+  if(k=='rod'||k=='line'||k=='cl')continue;if(J(x)!=J(y))e.add(k+': '+J(y).slice(0,60)+' virou '+J(x).slice(0,60))}}
  ok('save inteiro de antes sai igual nos campos que já existiam ('+n+' saves)',!e.size,[...e].slice(0,6).join(' | '))}
 console.log(mal?mal+' com erro':'tudo certo');process.exit(mal?1:0);
