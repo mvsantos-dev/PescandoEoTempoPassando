@@ -435,14 +435,21 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - A volta deixa o jogo como estava, sem `reset()`, `buildEnv()` nem mar novo. Pegou alguma coisa emprestada do jogo? Guarde em `gu` e devolva em `sobe`.
 - O medo é do mar fundo: nada de monstro, sangue, grito, morte nem acidente com vítima. Dá para subir a qualquer hora e recebe-se pelo que desceu.
 - O cabo e a parede passam na velocidade de verdade (`d.z`). A neve também, menos quando o ponteiro do relógio corre: aí ela vira risco e sobe até 9 vezes mais depressa (`d.vv`). É ela que faz cair.
-- A vista vai para os pés sozinha em cinco momentos (`d.mira`, `olhaPes` em `fossa.js`). Mexeu mais de 7 graus, a pessoa manda. Não ponha um sexto.
+- A vista vai para os pés sozinha em cinco momentos (`d.mira`, `olhaPes` em `fossa.js`). Mexeu mais de 7 graus, a pessoa manda. Não ponha um sexto. Na segunda queda é dos 181 aos 197 m, quando a ponta do cabo vem de baixo; depois ela passa e a vista sobe atrás dela.
+- A água que o farol acende é o programa `bruma` (`fossa3d.js`), somado por cima do fundo: brilha nas bordas e deixa um buraco no meio. Quanto em cada fundura é `turva`; as faixas leitosas são `CAM_`, e a dos 10.898,6 m é o chão que não é chão. Dos 8.176 aos 8.240 m, abaixo do último peixe, a água fica limpa e preta de propósito.
+- Com a sala clara não clareie o preto: clareie o que está atrás e em volta (`az`, `pai`, `turva`). O azul do alto só pode cair de 20 a 800 m.
+- Pancada é `tranco(d,força,subida,corpo)`: `d.so` é o corpo de quem está dentro, e a cabine anda na frente dos olhos por ele. Respeita `S.trem`, `S.sway` e `S.susto`. O evento `quase`, metro e meio antes do chão, cala os motores.
+- O painel tem uma medida só: a do nível 0 na imagem completa e a do nível 1 na leve. Nos outros níveis quem o põe na tela é `fossa-tela.js` (`folha`, `porCima`). Mudou onde ele fica? É `V.lugar`, que serve aos dois.
 - Subir cedo não gasta nada: segunda descida é a de quem já passou dos 9.399 m, e a curva do prêmio só conta o que foi pago (`usa`).
 - Entra-se das 7 h às 12 h. As horas que faltam passar ficam em `S.fossa.h`, para quem fecha o jogo no convés.
 - Um texto só de shader serve às duas imagens (`fossa3d.js`, GLSL do WebGL 1). Tetos da TV: 7.500 triângulos e 1,2 MB. O volume de cada som é medido em ventiladores (`VOL`, `fossa-som.js`), e nada passa do estalo.
 - Número com fonte tem a fonte no plano; o resto é "ajuste do jogo" ou "estimado". Nada de nome de empresa, de pessoa ou de submersível de verdade na tela.
 - O pagamento é um só, no convés, por `ECON.recebe(...,'x')`, e cai com a repetição. Na sessão à parte (`d.prova`) nada é gravado.
 - Celular: a TV manda `FOSSA.diz()` e recebe em `FOSSA.cel(m)`. Botão que já estava apertado ao chegar, ao armar a alavanca ou ao voltar o sinal não conta até soltar.
-- Ver uma: `?fossa=cade` (qualquer fase), com `&z= &modo=curto &semente=5 &farol=0 &parado &limpo`. Sessão à parte: `?saida=fossa`.
+- Bichos do escuro: cada vaga de `VAGA` (`fossa.js`) é um trecho, e a semente diz quem está nela; da segunda descida em diante entra primeiro quem falta no álbum. Bicho novo: ficha em `BICHOS`, lugar em `VAGA`, cena com `passante`, malha em `PECAS` (`fossa-bichos.js`: monta quando chega a vez e sai depois), retrato em `RET` e fonte no plano (3.3 e 13). Abaixo do peixe-caracol não há peixe, e no silêncio depois do estalo não há nada vivo: o teste confere, junto com o teto de 14:20 e 11:30.
+- Cena de bicho (`PARA`) só começa a contar quando o ponteiro freou (`trechos`, `fossa.js`): senão ele entra com a água ainda correndo. Ela come fundura até frear, então o último peixe começa aos 8.170 m para sair antes dos 8.178.
+- Com linha na água (`G.st` fora de `idle`) não se entra: o gancho não acende e `FOSSA.painel` não abre.
+- Ver uma: `?fossa=cade` (qualquer fase, ou o bicho de uma vaga: `tubarao`, `fantasma`, `magna`, `dumbo`, `peixe`...), com `&z= &modo=curto &semente=5 &farol=0 &parado &limpo`. Sessão à parte: `?saida=fossa`.
 
 ## Cuidados
 - Não quebrar saves: a chave é `mare-funda-2`; novos campos entram em `NEW()`.
