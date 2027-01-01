@@ -189,8 +189,8 @@ const PESCA=(()=>{
  // q: {sp espécie que empresta o nome interno,kg,comp,pos onde está a boca, a partir do barco,linha: funções que entram no lugar das da Briga,botao(B),usa(B),fim(motivo,p)}. Nunca vira captura, diário, fuga nem recorde
  function agarra(q){if(!I||I.seco||B||!ativa())return null;comeca({sp:q.sp,kg:q.kg,firme:1,rasgo:0,fuga:null,bicho:q,pos:q.pos});B.sp={...B.sp,bat:'',cabF:.42,toca:0};B.comp=q.comp;Object.assign(B,q.linha);return B}
  // briga que começa sem isca na água: o peixe bateu numa linha de corrico, ou a pessoa pegou a vara do suporte. Não mexe no leme, no olhar, na altura da vara nem no freio: isso é de quem chama
- // o: {sp id do jogo ou do arquivo,kg,firme 0 a 1,rasgo 0 a 1,pos [x,y,z] da boca a partir do barco, com y negativo,fuga,jeito: TRALHA.suporte()}. Devolve se começou: nunca com janela aberta, com a isca na água nem com a pessoa no leme (antes, LEME.larga())
- function entra(o){const sp=o&&acha(o.sp&&o.sp.id||o.sp);if(!sp||!(o.kg>0)||!Array.isArray(o.pos)||!on()||G.modal||B||I||NAV.remo||G.st!='idle'&&G.st!='corrico')return false;comeca({firme:.8,rasgo:0,fuga:null,...o,sp});return true}
+ // o: {sp id do jogo ou do arquivo,kg,firme 0 a 1,rasgo 0 a 1,pos [x,y,z] da boca a partir do barco, com y negativo,fuga,jeito: TRALHA.suporte()}. Devolve se começou: nunca com janela aberta, com a isca na água, com a pessoa no leme (antes, LEME.larga()) nem na cabine (antes, BORDO.vai)
+ function entra(o){const sp=o&&acha(o.sp&&o.sp.id||o.sp);if(!sp||!(o.kg>0)||!Array.isArray(o.pos)||!on()||G.modal||B||I||NAV.remo||BORDO.dentro||G.st!='idle'&&G.st!='corrico')return false;comeca({firme:.8,rasgo:0,fuga:null,...o,sp});return true}
  // aro que o jogador vê: onde a linha entra na água. Peixe fundo e perto deixa a linha quase em pé; peixe correndo para longe, deitada
  function entrada(){const T=ROD.tip(),p=B.p;if(p[1]>-.08)return p;const t=clamp(T[1]/(T[1]-p[1]),.02,1);return[T[0]+(p[0]-T[0])*t,0,T[2]+(p[2]-T[2])*t]}
  // metros do ponto e até a beirada do casco, na direção de p

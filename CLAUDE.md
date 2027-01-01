@@ -320,7 +320,7 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - Número de vara, linha e líder só se lê por `TRALHA.jeito()`. O objeto é reaproveitado: guarde os números.
 - `TRALHA.FORCA` está em falso: `S.rod` e `S.line` ainda são a peça em uso, e `S.conj[0]` é só um espelho deles. Ligado, passam a ser a maior peça comprada.
 - `SONAR.nivel` é o que vale no barco de agora: o que foi comprado (`S.sn`, de 0 a 6), até onde o casco leva (`sonda` na ficha). O sonar de hoje é o nível 3. `mordida.js`, `briga.js` e `PESCA.quem` nunca leem o sonar.
-- `PESCA.entra({sp,kg,pos})` começa a briga sem isca na água; `PESCA.naAgua()` diz onde a isca está e o que o sonar veria dela; `LEME.larga()` deixa o barco andando sem ninguém no leme, por `LEME.L.auto`, até `LEME.L.deriva` voltar a 0.
+- `PESCA.entra({sp,kg,pos})` começa a briga sem isca na água, e recusa com janela aberta, no leme ou na cabine; `TRALHA.suporte()` é a vara do suporte, com a força inteira da pessoa; `PESCA.naAgua()` diz onde a isca está e o que o sonar veria dela; `LEME.larga()` deixa o barco andando sem ninguém no leme, por `LEME.L.auto`, até `LEME.L.deriva` voltar a 0.
 - Canteiro é um par de linhas `// >>> nome` e `// <<< nome`: cada pacote do plano só escreve dentro do seu, e a linha comum entre dois deles fica como está. Na junção as marcas saem.
 
 ## Mundo e clima
