@@ -237,7 +237,7 @@ const BORDO=(()=>{
  // x, z e para onde olha; depois, para onde recua quando se assusta: longe da borda, com alguma coisa às costas
  const AJ=[,,,{'':[-1.42,-1.3,.5,-.42,-1.95],rede:[-1.35,-.1,.15,-.42,-1.95],vigia:[-.75,4.75,0,-.4,4.62]},{'':[-1.75,8.35,2.6,-.8,8.72],rede:[1.8,8.72,-.35,.75,8.72],vigia:[-1.1,11.3,0,-.55,10.45]}];
  // quem ajuda de cima: a altura do chão dele e o nome das paredes e dos caminhos de lá, em PAREDE e NOS. leme, em AJ: onde fica na briga
- const ALTO=[];ALTO[6]={y:3.1,m:'ponte'};PAREDE.ponte=[[-.72,-1.84,.72,-1.3],[-1.3,-.75,1.3,-.15],[.89,-2.86,1.41,-2.32],[-1.41,-2.86,-.89,-2.32],[1.7,-2.4,2.5,.4],[-2.5,-2.4,-1.7,.4],[-2.5,1.6,2.5,2]];NOS.ponte=[[1.05,-2.08],[1.53,-1.2],[1.53,0]];
+ const ALTO=[];ALTO[6]={y:3.1,m:'ponte'};PAREDE.ponte=[[-.72,-1.84,.72,-1.3],[-1.3,-.75,1.3,-.15],[.89,-2.86,1.41,-2.32],[-1.41,-2.86,-.89,-2.32],[1.7,-2.4,2.5,.4],[-2.5,-2.4,-1.7,.4],[-2.5,1.6,2.5,2]];NOS.ponte=[[-.5,-3.05],[1.05,-2.08],[1.53,-1.2],[1.53,0]];
  const solo=z=>ALTO[S.boat]?ALTO[S.boat].y:piso(B_(),z);let naRoda=0;
  // a briga pede alguém no leme? Com bicho que não é peixe na linha, no cerco e com a pessoa pilotando, não
  const pedeLeme=()=>!!AJ[S.boat].leme&&G.st=='fight'&&!!PESCA.B&&!PESCA.B.fim&&!PESCA.bicho&&!sus.q&&!NAV.remo&&fpOn()&&!(typeof COLOSSO!='undefined'&&COLOSSO.o);
@@ -321,8 +321,8 @@ const BORDO=(()=>{
  // <<< canoa
  // MOVEL[b] é função mesmo quando o barco não tem móvel: K=>{}
  // >>> oceanica: barco 6 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA
- // o suporte fica no espelho, à direita de quem olha para a popa. O mestre vive na ponte aberta (ALTO) e não desce: na briga vai para a roda, de costas para ela, olhando o peixe (leme, na tabela). Fala nenhuma
- SUP[6]={x:-1.3,z:-6.47,d:[-.08,.8,-.5]};LONGE_[6]=[15,6.5];AJ[6]={'':[1.24,-1.42,-.6,.5,-2.08],vigia:[.8,.5,0,.7,.1],leme:[0,-2.12,3.1416,0,-2.25]};RADIO[6]=[.5,1.655,-3.3,0];MOVEL[6]=()=>{};CORES[6]=['#f4f6f3','#bd8d5c','#e7ecea'];
+ // o suporte fica no espelho, à direita de quem olha para a popa. O mestre vive na ponte aberta (ALTO), atrás de quem pilota e olhando as linhas, e não desce: na briga vai para a roda, de costas para ela, olhando o peixe (leme, na tabela). Fala nenhuma
+ SUP[6]={x:-1.3,z:-6.47,d:[-.08,.8,-.5]};LONGE_[6]=[15,6.5];AJ[6]={'':[-1.3,-3.08,3.3,-.45,-2.95],vigia:[.8,.5,0,.7,.1],leme:[0,-2.12,3.1416,0,-2.25]};RADIO[6]=[.5,1.655,-3.3,0];MOVEL[6]=()=>{};CORES[6]=['#f4f6f3','#bd8d5c','#e7ecea'];
  PORTA[6]=[{p:[-2.19,1.44,-6],d:[-.3,.9,-.22]},{p:[-2.28,1.44,-5],d:[-.3,.9,-.12]},{p:[2.19,1.44,-6],d:[.3,.9,-.22]},{p:[2.28,1.44,-5],d:[.3,.9,-.12]}];
  // <<< oceanica
  function monta(fora){const b=S.boat,K=meshKit(),m=casa(S).m[b];for(const k of PEQ){if(k==fora||!tem(S,k,SP))continue;const q=ponto(m[k]);com(K,q[0],q[1],q[2],q[3],()=>FORMA[k](K,0),1.12)}
