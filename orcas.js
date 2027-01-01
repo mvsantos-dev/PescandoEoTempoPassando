@@ -14,8 +14,8 @@ const ORCAS=(()=>{
  const borda=()=>{const b=B3[S.boat];return Math.min(28,b.b+Math.max(0,b.s0-1)*b.b/(b.eye[1]-b.s0+FB().pe))};
  // o mesmo para o que boia rente à água: a que distância do meio do barco um peixe morto aparece por cima da borda, com folga para o balanço
  const tona=()=>{const b=B3[S.boat];return Math.min(28,b.b*b.eye[1]/(b.eye[1]-b.s0)+FB().tona)};
- // na traineira e no navio a proa alta tapa a água da frente até longe (na traineira, uns 37 m): o que é para ser visto fica de lado
- const vista=az=>{if(!FB().cego)return az;const v=gira(az-FP.st.yaw);return FP.st.yaw+(v<0?-1:1)*cl(Math.abs(v),.8,1.9)};
+ // na traineira e no navio a proa alta tapa a água da frente até longe (na traineira, uns 37 m): o que é para ser visto fica de lado. Quem pesca virado para a popa vê bem atrás
+ const vista=az=>{if(!FB().cego)return az;const v=gira(az-FP.st.yaw);return FP.st.yaw+(v<0?-1:1)*cl(Math.abs(v),.8,FB().vira?PI:1.9)};
  // quanto de casco há debaixo d'água, com sobra: nos barcos pequenos a altura da borda; o navio tem a borda alta demais para servir de medida
  const calado=()=>FB().porte>3?FP.barco.T+.6:B3[S.boat].s0;
  // o rumo mais perto de h que não passa por cima do barco: o casco com g metros de folga, até d metros à frente. Já dentro da folga, sai pelo lado mais próximo

@@ -102,7 +102,7 @@
    o=>{o.pc=o.A.slice()},
    // silêncio, o clarão embaixo, e a subida
    o=>{SND.cala=.9;const K=o.kit,b3=B3[S.boat],saiu=o.p&&Math.hypot(OFF.x-o.p[0],OFF.z-o.p[1])>7+b3.b;let l=Math.sin(K.olhar()-FP.st.yaw)<0?-1:1,x,z,h;o.lado=l;
-     if(saiu){[x,z]=o.p;h=K.rumo(x,z)+PI-.8*l;o.saiu=1}else{const f=cl(b3.eye[2]+(FB().porte>2?2.5:1.3),b3.za*.6,b3.zf*.55);[x,z]=doBarco(l*(hbf(b3,f)+3.6),f);if(anda()>.6)[x,z]=doBarco(l*3,b3.za-8);h=K.rumo(x,z)+PI-l*rd(.95,1.2)}
+     if(saiu){[x,z]=o.p;h=K.rumo(x,z)+PI-.8*l;o.saiu=1}else{const f=FB().vira?b3.eye[2]-1.3:cl(b3.eye[2]+(FB().porte>2?2.5:1.3),b3.za*.6,b3.zf*.55);[x,z]=doBarco(l*(hbf(b3,f)+3.6),f);if(anda()>.6)[x,z]=doBarco(l*3,b3.za-8);h=K.rumo(x,z)+PI-l*rd(.95,1.2)}
      if(!K.agua(x-OFF.x,z-OFF.z,18)){o.nada=1;o.e.s[2]=6;return}
      o.x=x;o.z=z;const b=o.b2=K.bicho(o,JU,{x,z,rumo:h,fundo:16,escala:.97});o.tw=4.2;if(b)b.faz('engole',{jeito:'pe',x,z,rumo:h,quanto:.36,boca:.68,espera:o.tw,recua:-1.2});o.morro=FP.oc.solta({tipo:3,x,z,H:0,r0:4.5,dura:30})},
    o=>{const K=o.kit;if(o.av)o.av.merg=.25;if(o.b2)tonto(o,o.x,o.z,7,6,K);
