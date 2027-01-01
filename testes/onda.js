@@ -30,7 +30,7 @@ for(const r of[12,20,50]){const D=L[r]=cai(r),m=mede(D),t=r/2.7,c=Math.max(...D.
 
 // ---------- A queda ----------
 // Em todas as contas a aceleração do barco é a média de 0,1 s: é o que o corpo sente. Um passo sozinho chega a 3 g na batida.
-const HMAX=[.5,1,1.4,2,2.5],MEDE=12,Q={},faz=(q,f)=>{while(q.vivo){f&&f();passo()}};
+const HMAX=[.5,1,1.4,2,2.5,.5],MEDE=12,Q={},faz=(q,f)=>{while(q.vivo){f&&f();passo()}};
 // roda uma queda e devolve o que o barco fez. hs: mar em volta (0 é liso)
 function queda(n,i,{hs=0,sem=7,k=1}={}){const c=novo(i);if(hs){mar('mar',4+hs*2,sem);vento(4+hs*2);J.oc.amp=Math.min(3,hs/Math.hypot(MAR.m.H,MAR.m.h));MAR.m.h*=J.oc.amp}else liso();for(let t=0;t<600;t++)passo();G.bail=0;
  const b=B3[i],q=QUEDA.nova(J.oc,{n,barco:i,rumo:Math.PI/2,k}),D=[];let on=0;
