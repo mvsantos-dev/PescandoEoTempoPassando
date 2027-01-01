@@ -64,11 +64,11 @@ void main(){vec2 p=a.xy;float r=distance(p,cp.xz),h2=e.w*2.55;float s0=dot(v_sw0
  uv0=p/v_LL.x+fract(v_off/v_LL.x+v_mt);uv1=p/v_LL.y+fract(v_off/v_LL.y+v_mt);
  nA=p*.0359+fract(v_off*.0359+(-v_wo*.3+v_tv*.4)*.015625);nB=p*.0011+fract(v_off*.0011-v_wo*.0041);nC=p*.0195+fract(v_off*.0195+v_tv*.0009);
  vec2 eq=vec2(p.x*v_ed.y-p.y*v_ed.x,dot(p,v_ed));eu=eq*vec2(${ESC[0]},${ESC[1]})+v_eo.xy;nD=eq*vec2(${ESC[2]},${ESC[3]})+v_eo.zw;}`;
- const MAR_F=COMUM+`uniform sampler2D M0,M1,pano,esu;uniform vec4 ris;uniform vec2 ed;uniform vec2 es,ven;uniform float amp,raj,bio,leite;uniform vec4 hull,nod,nco,nog,lz[4],lzc[4];uniform vec3 ring;uniform sampler2D esT;uniform float esm,sol,lua,onl;uniform vec2 esk,esR;varying vec2 uv0,uv1,nA,nB,nC,nD,eu,rg,lo,W;varying vec4 V,K,Q,M,E;
+ const MAR_F=COMUM+`uniform sampler2D M0,M1,pano,esu;uniform vec4 ris;uniform vec2 ed;uniform vec2 es,ven;uniform float amp,raj,bio,leite;uniform vec4 hull,nod,nco,nog,lz[4],lzc[4];uniform vec2 pop;uniform vec3 ring;uniform sampler2D esT;uniform float esm,sol,lua,onl;uniform vec2 esk,esR;varying vec2 uv0,uv1,nA,nB,nC,nD,eu,rg,lo,W;varying vec4 V,K,Q,M,E;
 // luz da água. Igual à de primeira.js
 float fres(float c,float sg){float g=sqrt(.777+c*c),a=(g-c)/(g+c),b=(c*(g+c)-1.)/(c*(g-c)+1.),x=1.-c;return .5*a*a*(1.+b*b)*(.02+.98*pow(x,5.*exp(-2.69*sg))/(1.+22.7*sg*sqrt(sg)))/(.02+.98*x*x*x*x*x);}
 // o contorno do casco só é contado junto dele: longe do barco a espuma da borda já dá zero
-void main(){float hb=0.;if(abs(Q.x)<hull.z+.5&&Q.y>hull.x-.6&&Q.y<hull.y+.6){hb=hull.z*pow(max(0.,1.-pow(max(0.,(Q.y-hull.w)/(hull.y-hull.w)),2.1)),.72);if(Q.y>hull.x&&Q.y<hull.y&&abs(Q.x)<hb*.97)discard;}
+void main(){float hb=0.;if(abs(Q.x)<hull.z+.5&&Q.y>hull.x-.6&&Q.y<hull.y+.6){hb=hull.z*pow(max(0.,1.-pow(max(0.,max((Q.y-hull.w)/(hull.y-hull.w),(pop.x-Q.y)*pop.y)),2.1)),.72);if(Q.y>hull.x&&Q.y<hull.y&&abs(Q.x)<hb*.97)discard;}
  vec4 A=texture2D(M0,uv0),B=texture2D(M1,uv1),na=texture2D(ru,nA),nc=texture2D(ru,nC);float sI=sunI*(1.-.88*M.w),rl=V.w,gp=texture2D(ru,nB).g,man=smoothstep(.5,.72,gp)*smoothstep(1.2,4.5,wind)*(.55+.45*raj);
  // jeito da mancha (ver primeira.js), só no segundo programa do mar (JEITO), usado enquanto há mancha assim: o de sempre continua do mesmo tamanho para a TV. A espiral e as fileiras são contadas em raios da mancha, para caber na pouca precisão
  float zb=60.,liz=0.,rug=0.,gir=0.,boca=0.;if(nod.w>.01){zb=E.x+((na.g-.5)*9.+(gp-.5)*22.)*min(1.,nod.z*.04);

@@ -17,7 +17,7 @@ function hull(B,o){
 const boatC={};
 function boatSprite(i,water){
  const key=i+water;if(boatC[key])return boatC[key];
- const S2=[[70,40],[88,44],[118,64],[172,104],[250,132]][i],F=new Buf(...S2),K=new Buf(...S2);let wl,ax,deck,lamp,seat=0;
+ const S2=[[70,40],[88,44],[118,64],[172,104],[250,132],[108,40]][i],F=new Buf(...S2),K=new Buf(...S2);let wl,ax,deck,lamp,seat=0;
  const rect=(B,x,y,w,h,c)=>{for(let a=0;a<w;a++)for(let b=0;b<h;b++)B.set(x+a,y+b,typeof c=='function'?c(a,b):c)};
  const win=(B,x,y,w,h)=>rect(B,x,y,w,h,(a,b)=>a==0||b==0||a==w-1||b==h-1?'#26343e':a+b<w*.55?'#a8d4e2':a+b<w*.75?'#d8f0f4':'#4f8296');
  const wall=(B,x,y,w,h,c)=>rect(B,x,y,w,h,(a,b)=>a>w-3?mix(c,INK,.22):b<1?mix(c,'#ffffff',.5):b>h-3?mix(c,INK,.16):(a*7+b*3)%37==0?mix(c,INK,.1):c);
@@ -73,6 +73,16 @@ function boatSprite(i,water){
   hull(F,{x0:8,x1:246,wl,sheer:sh,keel:t=>128-Math.pow(Math.max(0,t-.8)/.2,1.5)*62-Math.pow(Math.max(0,.06-t)/.06,2)*14,col:'#1d3f66',low:'#9a3a2c',rail:'#eef1ee',stripes:[[0,2,'#eef1ee'],[5,7,'#ff7a4a']],shine:10});
   for(let y=98;y<111;y+=4)F.line(226,y,228,y,'#eef1ee');F.ell(228,84,2,2,'#0f2236');F.line(228,86,228,94,'#93a2a8');F.line(225,92,231,92,'#93a2a8');F.line(225,92,226,94,'#93a2a8');
   for(let q=0;q<9;q++)F.ell(60+q*15,98,1.6,1.6,'#0f2236');for(const x of[88,133,190])for(let q=0;q<7;q++)F.set(x+(q>4?1:0),101+q,'#7a4a38');for(let x=20;x<240;x+=34)for(let y=88;y<112;y+=2)F.set(x,y,'#18365a');lamp=[98,-1];
+ }else if(i==5){wl=29;ax=32;deck=-2;seat=1;
+  // canoa caiçara: 8 m, baixa, com a proa mais alta que a popa. X(z)=7+(z+4)*11,76, as mesmas medidas do casco em 3D (oceano.js)
+  const sh=t=>24.6-Math.pow(Math.max(0,t-.625)/.375,2)*3.9-Math.pow(Math.max(0,.375-t)/.375,2)*2;
+  for(let x=9;x<97;x++){const t=(x-7)/94,a=sh(t);for(let y=a-1;y<a+4;y++)K.set(x,y,y<a?'#5d7763':'#7f9c84')}
+  for(const x of[28,53,80])rect(K,x,23,5,2,(a,b)=>b?'#94693c':'#c2935c');
+  hull(F,{x0:7,x1:101,wl,sheer:sh,keel:t=>32.5-Math.pow(Math.max(0,t-.9)/.1,2)*9-Math.pow(Math.max(0,.03-t)/.03,2)*2,col:'#e9dfc8',low:'#9a957f',rail:'#c2935c',stripes:[[0,2.2,'#c2402f']],shine:9});
+  for(const x of[54,81])rect(F,x,24,3,1,'#c2935c');
+  // remo de pá em folha, atravessado na borda, e o lampião no banco da proa
+  F.line(40,24,57,21,'#d3a869');F.line(40,25,57,22,'#a87c48');for(let q=0;q<7;q++){const h=[1,1.6,2,2,1.6,1,.5][q];for(let y=-h;y<=h;y++)F.set(57+q,20.6-q*.18+y,y>0?'#b98a4e':'#d3a869')}
+  K.line(82,24,82,15,'#4c565c');rect(K,81,14,3,5,'#4a5258');K.set(82,15,'#ffe08a');K.set(82,16,'#ffe08a');lamp=[82,15];
  }
  for(const B of[F,K]){for(let y=wl+1;y<B.h;y++)for(let x=0;x<B.w;x++){const q=y*B.w+x;if(B.p[q])B.p[q]=mix(B.p[q],water,.42+Math.min(.3,(y-wl)*.02))}}
  F.outline(INK);K.outline('#26343e');

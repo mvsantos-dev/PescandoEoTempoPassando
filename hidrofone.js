@@ -9,6 +9,7 @@ const HIDRO=(()=>{
  const AGUDO={boto:8,golfinho:3,camarao:2.5,chuva:2.5};
  // onde ele fica em cada barco, em metros do barco: perto da pessoa e fora do caminho da caixa e do balde
  const ONDE=[[-.36,.31,.48],[.42,.44,1.46],[-.78,1.06,1.6],[-1,1.51,3],[-.9,4.73,8.4]];
+ ONDE[5]=[-.34,.29,0];
  let on=false,k=0,fila=[],B='',G0=null,ouviu=false;
  const ouve=(x,z,f)=>{const d=dist(x,z);fila.push({t:d/AGUA,f:()=>SND.dentro(x,z,()=>f(d))})},conta=(t,raro)=>LEGENDA.diz(t,undefined,undefined,raro);
  const pode=()=>has('hidrofone')&&fpOn();
@@ -71,6 +72,6 @@ const HIDRO=(()=>{
   if(k>.03&&(!S.mute||S.leg))vozes(dt);if(!k){fila=[];return}
   if(fila.length){for(const s of fila)s.t-=dt;const v=fila.filter(s=>s.t<=0);if(v.length){fila=fila.filter(s=>s.t>0);for(const s of v)s.f()}}}
  // cabo: da caixa até a borda, folgado, e dali até a água, com a boinha que segura a ponta. Borda alta: ele corre pelo convés e sobe a parede. b: onde está a boinha; vazio quando a borda a esconde de quem está no barco
- function fio(casco){if(!on||!pode())return null;const p=ONDE[S.boat],b=B3[S.boat],l=p[0]<0?-1:1,h=hbf(b,p[2]),s=shf(b,p[2])+.05,a=casco([p[0]+l*.08,p[1]+.09,p[2]]),c=casco([l*(h+.02),s,p[2]]),w=casco([l*(h+.7),0,p[2]+.4]),e=b.eye[1]+FB().pe;w[1]=FP.height(w[0],w[2])+.03;
+ function fio(casco){if(!on||!pode())return null;const p=ONDE[S.boat],b=B3[S.boat],l=p[0]<0?-1:1,h=hbf(b,p[2]),s=shf(b,p[2])+.05,a=casco([p[0]+l*.08,p[1]+.09,p[2]]),c=casco([l*(h+.02),s,p[2]]),w=casco([l*(h+.7),0,p[2]+.4]),e=b.eye[1]+FB().pe*(1-NAV.senta);w[1]=FP.height(w[0],w[2])+.03;
   const cai=(A,B,q)=>[.25,.5,.75].map(k=>A.map((v,i)=>v+(B[i]-v)*k-(i==1?q*4*k*(1-k):0))),pe=s-b.fy>.55?[[p[0]+l*.16,b.fy+.03,p[2]+.03],[l*h*.94,b.fy+.03,p[2]+.1]].map(casco):cai(a,c,.05),ve=e-e*h/(h+.7)>s+.04;return{p:[a,...pe,c,...(ve?[...cai(c,w,.09),w]:[])],b:ve?w:null}}
  return{troca,quadro,fio,AGUDO,get on(){return on},get k(){return k},get onde(){return pode()?ONDE[S.boat]:null},texto:()=>on?'Recolher o hidrofone':'Baixar o hidrofone',_:{ouve,ronca,assobio,buzina,clique,orca,gemido,canta,get fila(){return fila},get lista(){return lista},get ronq(){return ronq},get jub(){return jub}}}})();

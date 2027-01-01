@@ -337,7 +337,7 @@ const PESCA=(()=>{
   // peixe entre a pessoa e a ponta da vara: visto da ponta, o rumo aponta para dentro do barco. De perto vale o rumo a partir dos olhos
   let a=B?B.b:G.az;if(B&&B.dh<6){const e=FP.campo.olho;a+=gira(Math.atan2(B.p[0]-e[0],B.p[2]-e[2])-a)*(1-sv(4,6,B.dh))}L.base+=gira(a-FP.st.yaw-L.base-L.ty)*k;L.ty*=1-k;
   // de barco alto se olha mais para baixo
-  const n=B?B.dh:G.D||10,b={eye:BORDO.olho(B3[S.boat])},p=B&&noBarco(B.p),al=B?clamp(Math.atan2(b.eye[1]+FB().pe,Math.hypot(p[0]-b.eye[0]-Q.x,p[2]-b.eye[2]-Q.z)),.36,1.1):.42;L.tp+=(-al*(1-sv(2.5,10,n))+.36*sv(.45,1.2,V.el)*sv(2.5,7,n)+ponta()-L.tp)*Math.min(1,dt*3.2)}
+  const n=B?B.dh:G.D||10,b={eye:BORDO.olho(B3[S.boat])},p=B&&noBarco(B.p),al=B?clamp(Math.atan2(b.eye[1]+FB().pe*(1-NAV.senta),Math.hypot(p[0]-b.eye[0]-Q.x,p[2]-b.eye[2]-Q.z)),.36,1.1):.42;L.tp+=(-al*(1-sv(2.5,10,n))+.36*sv(.45,1.2,V.el)*sv(2.5,7,n)+ponta()-L.tp)*Math.min(1,dt*3.2)}
  // a briga parou no meio (o barco afundou, a imagem caiu, a pessoa viajou): o peixe vai embora, mas continua por ali
  function limpa(){if(B&&!B.fim&&ficha&&ficha.bicho)ficha.bicho.fim('parou',B.p);else if(B&&!B.fim&&ficha&&!ficha.treino){const o=ficha;anota({sp:o.sp,kg:o.kg,m:'parou',t:B.t,mx:B.mx,f:deNovo(o)});foge(o,'parou',B.p)}if(ativa())G.st='idle';Q.x=Q.z=0;B=I=r=rede=conves=pend=null;arma=false;SND.canta(0,true)}
  // o barco andou: o que está na água fica para trás

@@ -31,6 +31,7 @@ const AMBIENTE=(()=>{
  // lenta e viagem: rotação em rpm; red: voltas do motor por volta do eixo; pas: pás da hélice; z: onde ele fica no barco. Os tons saem disso: rpm/60, rpm/60/red e rpm/60/red x pas.
  // Nos barcos de popa, 2:1 e 3 pás são o exemplo do documento. O resto é o costume de cada tipo de barco: estimado
  const MOTOR=[null,{lenta:850,viagem:4500,cil:3,red:2,pas:3,v:.5,z:-2.2},{lenta:700,viagem:4000,cil:6,red:2,pas:3,v:.55,z:-3.6},{lenta:600,viagem:1600,cil:6,red:3,pas:4,v:.6,z:-4.4,corte:270},{lenta:450,viagem:750,cil:8,red:4,pas:4,v:.5,z:-15,corte:180}];
+ MOTOR[5]=null;
  // treme no convés: a rotação e as explosões, só o grave
  FAZ.vibra=g=>{const f=SND.ac.createBiquadFilter();f.type='lowpass';f.frequency.value=150;f.connect(g);const a=osc('sine',16,.6),b=osc('sawtooth',40,.3);a.connect(f);b.connect(f);return(k,t,o)=>{const v=(o.q&&o.q.rpm||800)/60,n=SND.ac.currentTime;a.o.frequency.setTargetAtTime(Math.max(24,v),n,.08);b.o.frequency.setTargetAtTime(Math.max(28,v*(o.q&&o.q.cil||3)/2),n,.08);return k*.12}};
  const CHEGA=3.4,FICA=2.6;                                        // segundos até a marcha lenta e segundos nela antes de desligar

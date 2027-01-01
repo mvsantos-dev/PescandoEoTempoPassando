@@ -24,7 +24,7 @@ cinco('campos',(k,b)=>FB(b)[k]);cinco('contas',(k,b)=>CONTAS[k](b));
 // ---------- Vale para qualquer barco, também os que vierem ----------
 const TODOS=BOATS.map((_,i)=>i),ATE=Math.max(...ENVS.map(e=>e.boat)),K=Object.keys(FB(0));
 {const e=[];for(const b of TODOS)for(const k of new Set([...K,...Object.keys(BOATS[b].f||{})]))if(!(k in FB(b))||!(k in FB(0)))e.push(k+' do barco '+b);ok('todo barco tem a ficha inteira',!e.length,e.join(', '))}
-{const e=[];for(const b of TODOS)for(const k of K){const v=FB(b)[k];if(k=='reg'?!ECON.REG[v]:k=='radio'?!v:!['ent','pes','cir','cirp','sup','covo'].includes(k)&&!(isFinite(v)&&v!==null))e.push(k+' do barco '+b)}ok('nenhum número quebrado',!e.length,e.join(', '))}
+{const e=[];for(const b of TODOS)for(const k of K){const v=FB(b)[k];if(k=='reg'?!ECON.REG[v]:k=='radio'?!v:!['ent','pes','cir','cirp','sup','covo','solto'].includes(k)&&!(isFinite(v)&&v!==null))e.push(k+' do barco '+b)}ok('nenhum número quebrado',!e.length,e.join(', '))}
 ok('a loja mostra cada barco uma vez',igual([...ORDEM_B].sort((a,b)=>a-b),TODOS));
 ok('o caminho principal abre um lugar novo por vez, até o último',TRONCO.every((b,i)=>FB(b).vai==i)&&TRONCO.length==ATE+1,TRONCO.join(' '));
 ok('quem anda a remo não tem litro nem fiado, e tem por onde a água entra',TODOS.every(b=>FB(b).remo?!FB(b).lkm&&!FB(b).teto&&FB(b).ent&&FB(b).pes&&FB(b).cir&&FB(b).cirp:FB(b).lkm>0&&FB(b).teto>0));
@@ -41,6 +41,15 @@ const posicoes=(f,n)=>{const t=le(f).replace(/^\s*\/\/.*$/gm,'');let v=daTabela(
 {const T=[['oceano.js','B3'],['oceano.js','CABINE'],['casco.js','FIS'],['casco.js','ZETA'],['leme.js','B4'],['ambiente.js','MOTOR'],['som.js','CASCO'],['bordo.js','LUG'],['bordo.js','POSTOS'],['bordo.js','PAREDE'],['bordo.js','NOS'],['bordo.js','SUP'],['bordo.js','PORTA'],['bordo.js','LONGE_'],['bordo.js','AJ'],['bordo.js','RADIO'],['bordo.js','MOVEL'],['bordo.js','CORES'],['hidrofone.js','ONDE']].map(([f,n])=>[n,posicoes(f,n)]);ok('uma posição por barco em cada tabela com nome ('+T.length+')',T.every(t=>t[1]==BOATS.length),T.filter(t=>t[1]!=BOATS.length).map(t=>t.join(' ')).join(', '))}
 {const e=[];for(const b of TODOS){let m;try{m=boatMesh(b)}catch(x){e.push('boatMesh('+b+'): '+x.message+'. As cores e a borda (col, out e cap) são listas dentro dela, uma posição por barco');continue}if(m.length<12*900||[...m].some(v=>!isFinite(v)))e.push('malha '+b);const c=CASCO.novo(B3[b],b,hbf,shf);if(!(c.T>0&&isFinite(c.m0+c.I4+c.I5+c.I6)))e.push('casco '+b)}ok('malha e casco sem número quebrado',!e.length,e.join(', '))}
 {let e='';const F=new Function('document',le('arte.js')+'\n'+le('barcos.js')+'\nreturn boatSprite'),tela=()=>({width:1,height:1,getContext:()=>new Proxy({},{get:(o,k)=>k in o?o[k]:()=>new Proxy({},{get:()=>()=>{}}),set:(o,k,v)=>{if(/undefined|NaN/.test(v))throw Error(k+'='+v);return true}}),toDataURL:()=>''});try{const f=F({createElement:tela});for(const b of TODOS){const q=f(b,'#3a6f8a');if(!q)e+=' '+b}}catch(x){e=x.message}ok('desenho de lado de todo barco',!e,e)}
+
+// ---------- Canoa: barco 5 (docs/pesca-parte-2/plano.md, 7, C5) ----------
+{const c=FB(5),b=FB(0),abre=L=>ENVS.map((e,i)=>e.boat<=ECON.barcoMax({boat:L[L.length-1],boats:L})?i:-1).filter(i=>i>=0);
+ ok('canoa: abre os mesmos lugares do bote',igual(abre([0,5]),abre([0]))&&igual(ENVS.map((_,i)=>!!ECON.pode({boat:5,boats:[0,5],lv:99,fama:1e9},i)),ENVS.map((_,i)=>!!ECON.pode({boat:0,boats:[0],lv:99,fama:1e9},i))),abre([0,5]).map(i=>ENVS[i].n).join(', '));
+ ok('canoa: fora do caminho principal, logo depois do bote na loja, e sem combustível',!TRONCO.includes(5)&&ORDEM_B.indexOf(5)==1&&!c.lkm&&BOATS[5].cost>0&&BOATS[5].cost<BOATS[1].cost,BOATS[5].cost+' moedas');
+ ok('canoa: sem corrico nem viveiro, sonar até o nível 3, dois conjuntos',!c.linhas&&!c.viveiro&&c.sonda==3&&c.prontos==2);
+ ok('canoa: chega com um terço do barulho; os outros barcos, igual a antes',c.ruido==.35&&CINCO.every(i=>FB(i).ruido==1));
+ const s={boat:5,boats:[0,5],line:4,rod:4,bcap:4,env:0,fuga:[],balde:[],gear:{},baits:{}};let q=ECON.limita(s);const d=BALDE.nivel(s);ok('canoa: leva só até o cooler, mesmo de quem comprou o porão',d==1&&c.guarda==1&&b.guarda>=1,'recipiente '+d+'; no bote, '+b.guarda);
+ const g=c.guarda;c.guarda=4;q=ECON.limita(s);c.guarda=g;ok('canoa: quando o barco limita, a loja manda para a voadeira, e não para ela',q.q=='barco'&&q.t.includes(BOATS[1].n),q.t)}
 
 // ---------- Ninguém compara o número do barco ----------
 // Fica por número o que é um objeto de um barco só: [arquivo, trecho, quantas vezes]

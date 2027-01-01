@@ -9,9 +9,9 @@ const CASCO=(()=>{
  const lim=(x,a,b)=>x<a?a:x>b?b:x;
  // Por barco. Tudo aqui é ajuste do jogo, conferido contra barcos parecidos; o resto sai das medidas de B3.
  // cub: kg de casco vazio por m³ de comprimento x boca x pontal. tra: motor, tralha e carga (kg). sec: forma da seção (2 = em V, 6 = caixa)
- // alt: altura do peso dessa tralha. casa: área de lado, área de frente (m²) e altura da cabine
- const FIS=[{cub:28,tra:40,alt:.24,sec:3.3,casa:[0,0,0]},{cub:24,tra:95,alt:.35,sec:3.7,casa:[.3,.3,1]},{cub:40,tra:700,alt:.3,sec:3.5,casa:[2.2,1.8,1.6]},{cub:85,tra:5e3,alt:-.2,sec:4,casa:[11,8,2.8]},{cub:125,tra:1.2e5,alt:-1.6,sec:8,casa:[82,60,8]}];
- const ZETA=[[.14,.2,.36],[.1,.2,.36],[.09,.2,.36],[.085,.2,.36],[.085,.2,.36]];   // amortecimento de balanço, arfagem e subida (fração do crítico)
+ // alt: altura do peso dessa tralha. casa: área de lado, área de frente (m²) e altura da cabine. tz: onde a tralha vai, quando é pouca demais para nivelar o barco (a poita de pedra na proa da canoa)
+ const FIS=[{cub:28,tra:40,alt:.24,sec:3.3,casa:[0,0,0]},{cub:24,tra:95,alt:.35,sec:3.7,casa:[.3,.3,1]},{cub:40,tra:700,alt:.3,sec:3.5,casa:[2.2,1.8,1.6]},{cub:85,tra:5e3,alt:-.2,sec:4,casa:[11,8,2.8]},{cub:125,tra:1.2e5,alt:-1.6,sec:8,casa:[82,60,8]},{cub:55,tra:15,tz:2.8,alt:.05,sec:3.6,casa:[0,0,0]}];
+ const ZETA=[[.14,.2,.36],[.1,.2,.36],[.09,.2,.36],[.085,.2,.36],[.085,.2,.36],[.12,.2,.3]];   // amortecimento de balanço, arfagem e subida (fração do crítico)
  const LADO=.9,AFUNDA=.45;                                         // massa de água que anda junto de lado (fração do peso) e arrasto a mais por peso a mais
  const DEDENTRO=.5;                                                // casco fino embaixo, bancos e tralha: só metade do volume de dentro enche
  const SOLTA=4;                                                    // quanto a água de dentro corre por radiano: ajuste do jogo, o bote com água fica bambo sem deitar
@@ -28,7 +28,7 @@ const CASCO=(()=>{
    let A=0,z=0,x=0;for(let k=0;k<NP;k++){A+=this.pA[k];z+=this.pA[k]*this.pz[k]}this.zc=z/A;this.kx=.38*B;this.kz=.26*L;this.yc=-T+.5*(b.s0+T);
    // a pessoa no lugar de costume, em pé. A tralha fica onde deixa o barco sem inclinar para a proa ou para a popa
    this.gx=0;this.gy=b.eye[1]+FB(i).pe-.6;this.gz=b.eye[2];let zb=0,V=0;for(let k=0;k<NP;k++){const v=this.pA[k]*this.imerso(k,-this.py[k]);V+=v;zb+=v*this.pz[k]}zb/=V;
-   this.ty=F.alt;this.tz=(this.m0*zb-this.mc*this.zc-GENTE*this.gz)/F.tra;
+   this.ty=F.alt;this.tz=F.tz===undefined?(this.m0*zb-this.mc*this.zc-GENTE*this.gz)/F.tra:F.tz;
    // água dentro: até onde o desenho mostra (0,21 m de altura no piso)
    for(let k=0;k<NP;k++)x+=this.pA[k];this.mA=RO*x*.86*.8*.21*DEDENTRO;this.lx=b.b*.42;this.lz=L*.16;this.ag=0;this.ax=this.az=0;
    // rigidez medida no próprio modelo e, dela, a água que o casco leva junto: a que dá o período natural de cada barco (per em B3)
