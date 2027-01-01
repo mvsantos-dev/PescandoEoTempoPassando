@@ -140,7 +140,7 @@ function stepFish(dt){
 const flee=f=>{if(!f)return;f.st='flee';f.t=0;f.dir=f.x>W/2?1:-1;f.hy=clamp(f.y+20,10,E.dp-9)};
 
 // ---------- Ação ----------
-function useBait(){
+function useBait(){if(CORRICO.briga)return;   // o peixe veio na linha de trás: a isca do anzol ficou no convés
  // >>> iscas: a isca viva não tem quantidade: ela é S.viva. Gaste aqui e volte
  // <<< iscas
  const b=BAITS[S.bait];if(!b.pack)return;S.baits[S.bait]=(S.baits[S.bait]||0)-1;if(S.baits[S.bait]<=0){delete S.baits[S.bait];toast('Acabou: '+b.n+'. Voltando para a minhoca.');S.bait='minhoca'}dock()}

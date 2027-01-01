@@ -37,11 +37,13 @@ const CEL=(()=>{
   down()}
  // Soltar o arremesso: a pessoa solta pelo que vê, e o que ela vê já está atrasado
  function solta(){seg=false;if(preso)return;if(G.st=='charge'&&G.cel&&!G.arma){const q=Math.max(0,G.pt-1.15*((G.folga||0)/2+.03))%2;G.pow=q<1?q:2-q}up()}
- function pega(){if(G.modal)return;if(!balde()&&CORRICO.texto()){CORRICO.usa();return}act(balde()?{k:'balde'}:0)}
+ function pega(){if(G.modal)return;if(!balde()&&linhas()){CORRICO.usa();return}act(balde()?{k:'balde'}:0)}
  // entrando muita água, o balde fica à mão sem precisar olhar para ele
  const balde=()=>(G.bail||0)>.3&&fpOn()&&!G.modal&&['idle','sink','corrico'].includes(G.st);
  // no leme de um barco que leva linhas, com ele andando, não há o que mirar: o botão solta e recolhe as de corrico
- const pegar=()=>{if(balde())return ACT.balde();{const t=!G.modal&&CORRICO.texto();if(t)return t}if(PESCA.ativa){const b=PESCA.botao();return b?ACT[b.k](b):''}const f=fpOn()&&!G.modal&&!['menu','fight','bite','charge','fly'].includes(G.st)&&FP.foc;return f?ACT[f.k](f):''};
+ // parado, ou com uma cena pedindo a mão, vale o que se olha
+ const linhas=()=>{const f=FP.foc;return G.modal||f&&(f.k=='cena'||G.st=='idle'&&NAV.vel<.8)?'':CORRICO.texto()};
+ const pegar=()=>{if(balde())return ACT.balde();{const t=linhas();if(t)return t}if(PESCA.ativa){const b=PESCA.botao();return b?ACT[b.k](b):''}const f=fpOn()&&!G.modal&&!['menu','fight','bite','charge','fly'].includes(G.st)&&FP.foc;return f?ACT[f.k](f):''};
 
  // ---------- Menus pelo celular ----------
  // Deslizar o dedo anda pelos botões da tela e tocar escolhe. O botão Menu abre a barra de baixo ou fecha a janela.

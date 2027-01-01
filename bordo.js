@@ -395,7 +395,7 @@ const BORDO=(()=>{
  // <<< tralha
  // e o que ele faz entra em usa(f), no canteiro de mesmo nome
  // >>> corrico: nomes do E
- ACT.bcorrico=()=>'Pegar a vara';
+ ACT.bcorrico=()=>CORRICO.texto()||'Recolher linhas';   // a mesma palavra com ou sem peixe: quem diz é a vara
  // <<< corrico
  const calmo=()=>MAR.total()<.5&&NAV.vel<.6,AG=/^b(cafe|radio|sup|posto|vidro|ajuda|prende)$/,marca=k=>G.st=='sink'&&AG.test(k)&&!(PESCA.podeSoltar&&PESCA.podeSoltar()),foco=()=>R&&!R.novo&&!G.modal&&(G.touch||G.cel)?{k:'badianta',x:FP.W/2,y:FP.H*.66}:null,tapado=k=>!!R||!!mov||dentro()&&!ACT[k]&&k!='leme'&&k!='vara';
  // de dentro, o que voa, a linha e a chuva só aparecem pelo vidro
@@ -410,7 +410,7 @@ const BORDO=(()=>{
   // <<< tralha
   // q(tipo,[x,y,z] no barco,o,raio). O tipo precisa de um nome em ACT, aqui ou em jogo.js
   // >>> corrico: a vara com a linha atrás do barco. alvos() só trabalha em idle e sink: abra para corrico na primeira linha
-  if(G.st=='corrico')for(const l of CORRICO.linhas)if(l.p&&l.f3)for(const p of l.f3.slice(0,4))q('bcorrico',p,{},18);
+  if(G.st=='corrico')for(const l of CORRICO.linhas)if(l.f3)for(const p of l.f3.slice(0,4))q('bcorrico',p,{},18);
   // <<< corrico
   POSTOS[b].forEach((p,i)=>{if(i==posto)return;if(!i){const f=FB(b).porte>2?.75:.6,s=P.id=='popa'?-1:1;q('bposto',[P.p[0]*.9,altura(P)+.05,P.p[1]+(s>0?-.05:0)+f*(s>0?1:1)],{i:0},16);return}if(posto&&!p.dentro&&p.p[1]*P.p[1]<0)return;const po=CABINE[b]?.porta;q('bposto',p.dentro?po?[(po[0]+po[2])/2,2.55,z0]:[2.1,6.2,z0]:[p.p[0],altura(p)+.03,p.p[1]],{i},p.dentro?26:15)});return L}
  function usa(f){const k=f&&f.k;if(!k||!ACT[k])return false;
