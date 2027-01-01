@@ -28,8 +28,8 @@ const J=new Function('BAIA','EVENTOS','CLIMA','Ctx','div','relogio',`
   MARGEM={on:false,lugar:()=>({mangue:0,pedra:0,canal:0}),fundo:()=>8},FP={ok:true,look:{y:0},st:{y:0,p:0,r:0,yaw:0,vr:0,vp:0},alt:0,height:()=>FP.alt,vibra:nada};
  ${le('som.js')};${le('ambiente.js')};${le('hidrofone.js')};
  const poe=(env,hora)=>{S.env=env;E=ENVS[env];S.hour=hora;sky.night=isNight()?1:0;OFF.x=OFF.z=0;MARGEM.on=TERRA.on=false;obras.length=0;LUGAR.coisas=[];BICHOS.lista=[];COISAS.lista=[]};
- return{S,G,E,WIND,MAR,NAV,LUGAR,TERRA,BICHOS,COISAS,CENAS,MARGEM,FP,OFF,ENVS,B3,SND,AMBIENTE,HIDRO,LEGENDA,GEAR,sky,tide,obras,poe}`)(BAIA,require(D+'eventos.js'),require(D+'clima.js'),Ctx,div,()=>agora);
-const{S,FP,OFF,SND,AMBIENTE,HIDRO,LEGENDA,G,MAR,WIND}=J;S.gear.hidrofone=1;SND.on();
+ return{S,G,E,WIND,MAR,NAV,LUGAR,TERRA,BICHOS,COISAS,CENAS,MARGEM,FP,OFF,ENVS,B3,BOATS,SND,AMBIENTE,HIDRO,LEGENDA,GEAR,sky,tide,obras,poe}`)(BAIA,require(D+'eventos.js'),require(D+'clima.js'),Ctx,div,()=>agora);
+const{S,FP,OFF,SND,AMBIENTE,HIDRO,LEGENDA,G,MAR,WIND,BOATS}=J;S.gear.hidrofone=1;SND.on();
 const passo=dt=>{agora+=dt;AMBIENTE.quadro(dt);SND.tick(dt,J.sky.r,agora,false);for(const v of vivas)if(v.fim<agora)vivas.delete(v)},roda=(s,dt=1/60,f)=>{for(let t=0;t<s;t+=dt){passo(dt);f&&f(t)}};
 const env=id=>J.ENVS.findIndex(e=>e.id==id);
 
@@ -60,8 +60,8 @@ titulo('Tons do motor (virabrequim, eixo e pás; redução 2:1 e 3 pás)');
 {const tab={1000:[16.67,8.33,25],3500:[58.33,29.17,87.5],4000:[66.67,33.33,100],6000:[100,50,150]};J.poe(env('mar'),12);
  for(const r in tab){nos=[];const n0=vivas.size;roda(.5,1/60,()=>SND.laco('motor:teste'+r,.5,undefined,undefined,{rpm:+r,cil:3,red:2,pas:3}));const o=nos.filter(n=>n.k=='osc'&&n.frequency.h.length>5).map(n=>n.frequency.value),t=tab[r],pas=o[1],vir=o[2];ok(perto(vir,t[0],.01)&&perto(pas/3,t[1],.01)&&perto(pas,t[2],.01),r+' rpm: '+vir.toFixed(2)+' / '+(pas/3).toFixed(2)+' / '+pas.toFixed(2)+' Hz','documento '+t.join(' / '))}
  roda(12);
- for(const b of[1,2,3,4]){S.boat=b;MAR.H=.3;AMBIENTE.parte();roda(5);const m=AMBIENTE.motor,alto=m.rpm;AMBIENTE.chega();let cala=0,agua=0,lenta=0;const t0=agora;roda(40,1/60,()=>{const l=SND.vozes.lacos,q=AMBIENTE.motor;if(q&&q.f=='lenta'&&!lenta)lenta=q.rpm;if(!cala&&agora-t0>1&&!(l['motor:meu']>.01))cala=agora-t0;if(!agua&&agora-t0>1&&!(l['corre:meu']>.01))agua=agora-t0});
-  ok(cala>4&&agua>cala+2&&lenta<alto*.65&&!AMBIENTE.motor,['','voadeira','lancha','traineira','navio'][b]+': '+alto.toFixed(0)+' rpm, baixa a '+lenta.toFixed(0)+', motor cessa aos '+cala.toFixed(1)+' s e a água aos '+agua.toFixed(1)+' s')}
+ for(let b=0;b<BOATS.length;b++){if(BOATS[b].f.remo)continue;S.boat=b;MAR.H=.3;AMBIENTE.parte();roda(5);const m=AMBIENTE.motor,alto=m.rpm;AMBIENTE.chega();let cala=0,agua=0,lenta=0;const t0=agora;roda(40,1/60,()=>{const l=SND.vozes.lacos,q=AMBIENTE.motor;if(q&&q.f=='lenta'&&!lenta)lenta=q.rpm;if(!cala&&agora-t0>1&&!(l['motor:meu']>.01))cala=agora-t0;if(!agua&&agora-t0>1&&!(l['corre:meu']>.01))agua=agora-t0});
+  ok(cala>4&&agua>cala+2&&lenta<alto*.65&&!AMBIENTE.motor,(['','voadeira','lancha','traineira','navio'][b]||BOATS[b].n)+': '+alto.toFixed(0)+' rpm, baixa a '+lenta.toFixed(0)+', motor cessa aos '+cala.toFixed(1)+' s e a água aos '+agua.toFixed(1)+' s')}
  S.boat=1;const tom=alt=>{FP.alt=alt;AMBIENTE.parte();roda(6);const q=AMBIENTE.motor;return[q.rpm,q.q.rpm]},b=tom(0),a=tom(-1.2);ok(a[1]>b[1]*1.15&&perto(a[0],b[0],b[0]*.01),'popa fora da água: tom sobe '+((a[1]/b[1]-1)*100).toFixed(0)+'% sem mudar a marcha do barco');FP.alt=0;AMBIENTE.chega();roda(40);
  // menu aberto na chegada: o jogo para, e o motor não pode ficar roncando atrás da loja
  S.boat=3;AMBIENTE.parte();roda(3);AMBIENTE.chega();roda(1);const v0=SND.vozes.lacos['motor:meu'];for(let i=0;i<60*12;i++){agora+=1/60;AMBIENTE.quadro(1/60);SND.segue(1/60)}ok(v0>.1&&!(SND.vozes.lacos['motor:meu']>.004),'menu aberto na chegada: o motor cala mesmo assim');roda(20);

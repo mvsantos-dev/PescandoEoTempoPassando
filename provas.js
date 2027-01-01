@@ -43,7 +43,7 @@ const PROVAS=(()=>{
  const acaba=()=>{const b=document.getElementById('encerra');setTimeout(()=>{if(O&&b&&!b.hidden)b.onclick()},1600)};
  const kit={rod:1,line:1,bait:'camarao'};
  // todo mundo com o mesmo equipamento, seja qual for o save. As ajudas (anzol, fisgada segurando, vista) continuam as da pessoa
- function igual(){S.rod=kit.rod;S.line=kit.line;S.eq=[1,1,1];S.cl=undefined;S.bait=kit.bait;S.baits=S.baits||{};S.baits[kit.bait]=99;S.gear={...S.gear,sonar:0,boia:0,amuleto:0,ima:0};S.balde=[];S.fuga=[];S.lenda={};S.pesca=1;S.combo=0;S.mao=null;S.guara=1}
+ function igual(){S.rod=kit.rod;S.line=kit.line;S.eq=[1,1,1];S.cl=undefined;S.bait=kit.bait;S.baits=S.baits||{};S.baits[kit.bait]=99;S.gear={...S.gear,sonar:0,boia:0,amuleto:0,ima:0};S.sn=0;S.conj=[{v:kit.rod,l:kit.line,d:S.gear.aco?2:0,e:[1,1,1],z:S.anz}];S.cj=0;S.viva=null;S.viv=[];S.balde=[];S.fuga=[];S.lenda={};S.pesca=1;S.combo=0;S.mao=null;S.guara=1}
  const min=t=>{const m=Math.round(t/60);return m<2?'um minuto':m+' minutos'};
 
  const L=[
@@ -61,7 +61,7 @@ const PROVAS=(()=>{
    fim(){botoes(null);LENDAS.prova(null)}},
 
   {id:'distante',n:'Porto distante',so:1,min:35,x:'Leve gelo e mantimentos do Pontal do Sul até o Superagui, de lancha, com vento de leste. O piloto segura o rumo se você quiser.',c:{env:0,boat:2,hora:9,lento:.03,lugar:'pontal',pos:[CASA[0],CASA[1],1.57],semente:63,mudo:1,plano:3,teto:'p',assist:1,forca:{V:10,R:0,F:0,N:.45}},
-   pronta(o){igual();S.gear.sonar=1;o.r=o.v==1?'dentro':'';o.i=0;o.pil=0;o.tro=0;botoes(o);if(o.v==1)setTimeout(()=>O==o&&toast('A carga vai pela rota marcada, por dentro da baía.'),1500);else setTimeout(()=>O==o&&escolhe(),1500)},
+   pronta(o){igual();S.gear.sonar=1;S.sn=3;o.r=o.v==1?'dentro':'';o.i=0;o.pil=0;o.tro=0;botoes(o);if(o.v==1)setTimeout(()=>O==o&&toast('A carga vai pela rota marcada, por dentro da baía.'),1500);else setTimeout(()=>O==o&&escolhe(),1500)},
    passo(o,dt){const l=o.r=='casa'?[CASA]:ROTA[o.r];if(!l){alvo=null;return}const m=MAR.total();o.pior=Math.max(o.pior||0,m);o.i=segue(l,o.i,OFF.x,OFF.z);const p=l[o.i];alvo=[p[0],p[1],o.i==l.length-1?o.r=='casa'?'Pontal do Sul':'Superagui':''];
     if(o.i==l.length-1&&longe(...p)<60&&!o.fim){o.fim=1;o.fez=o.r;SAIDAS.anota('chegou',{r:o.r});alvo=null;pil(o,0);acaba()}},
    nota(o){o.x={r:o.r,fim:o.fez||null,trocas:o.tro,onda:+(o.pior||0).toFixed(2),piloto:o.usou?1:0};const f=o.fez;return f=='casa'?'Você voltou ao Pontal com a carga inteira. O frete espera, e paga os mesmos '+240+' na próxima.':f?'A carga chegou ao Superagui em '+min(o.t)+', por '+f+'. O frete pagou 240 moedas.':'A viagem parou no meio. A carga está inteira, e o frete espera.'},

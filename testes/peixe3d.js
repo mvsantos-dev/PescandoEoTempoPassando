@@ -25,7 +25,7 @@ for(const leve of[false,true]){const a=erros,nt=[],ms=[],ab=[],lg=[];for(const s
 // ---------- Balde ----------
 const novo=x=>({boat:0,bcap:0,balde:[],coins:0,mao:null,foto:{},...x}),it=(kg,p=100,x={})=>({id:'corvina',q:.5,sh:false,kg,c:40,p,cb:1,h:0,g:0,...x});
 {const a=erros,T=BALDE.TIPOS;if(T.length!=5)erro('são cinco lugares');for(let i=1;i<5;i++){if(!(T[i].cost>T[i-1].cost&&T[i].kg>T[i-1].kg&&T[i].un>T[i-1].un))erro(T[i].n+' não é melhor nem mais caro que o anterior');if(T[i].dura<=T[0].dura)erro(T[i].n+' conserva menos que o balde')}
- for(let b=0;b<5;b++)for(let k=0;k<5;k++){const s=novo({boat:b,bcap:k}),n=BALDE.nivel(s);if(T[n].barco>b||n>k)erro('barco '+b+' leva '+T[n].n);s.coins=1e6;const c=novo({boat:b,coins:1e6}),ok=BALDE.compra(c,k);if(ok!=(k>0&&T[k].barco<=b))erro('compra de '+T[k].n+' no barco '+b);if(ok&&(c.bcap!=k||c.coins!=1e6-T[k].cost))erro('conta da compra')}
+ for(let b=0;b<BOATS.length;b++)for(let k=0;k<5;k++){const s=novo({boat:b,bcap:k}),n=BALDE.nivel(s);if(BOATS[b].f.guarda<n||n>k)erro('barco '+b+' leva '+T[n].n);s.coins=1e6;const c=novo({boat:b,coins:1e6}),ok=BALDE.compra(c,k);if(ok!=(k>0&&BOATS[b].f.guarda>=k))erro('compra de '+T[k].n+' no barco '+b);if(ok&&(c.bcap!=k||c.coins!=1e6-T[k].cost))erro('conta da compra')}
  const s=novo({coins:10});if(BALDE.compra(s,1)||s.coins!=10)erro('comprou sem dinheiro');
  for(let k=0;k<5;k++){const s=novo({boat:4,bcap:k});let n=0;while(BALDE.guarda(s,it(.1),0))n++;if(n!=T[k].un)erro(T[k].n+' aceitou '+n+' peixes');const g=novo({boat:4,bcap:k});let kg=0;while(BALDE.guarda(g,it(T[k].kg/3.5),0))kg+=T[k].kg/3.5;if(kg>T[k].kg+1e-6)erro(T[k].n+' aceitou '+kg+' kg');if(BALDE.guarda(g,it(T[k].kg*1.01),0))erro('passou do peso')}
  ok('compra e capacidade dos cinco lugares',a)}

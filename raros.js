@@ -38,7 +38,7 @@
    // sobra comida: o peixe miúdo aparece, e as aves descem
    if(i==4){o.cardume=o.cardume||{x:o.x,z:o.z,p:3,r:5,q:0};o.cardume.x=o.x;o.cardume.z=o.z;o.cardume.q=Math.min(.7,o.cardume.q+dt*.05);if(Math.random()<dt*1.2)SIN.anel(o.x+rd(-4,4),o.z+rd(-4,4),rd(.2,.4),1.2,.6)}
    // quem chega perto com motor faz as orcas levarem a caça para o fundo
-   if(i<3&&i>0){const q=dist(o.x,o.z);o.perto=cl((o.perto||0)+(q<20&&(LEME.liga>.1&&S.boat>0||NAV.vel>.7)?dt:-dt*.4),0,9);if(o.perto>3&&!o.fora){o.fora=1;CENAS.diretor.pula(o.e,3);o.afunda=Math.max(o.afunda,1)}}}});
+   if(i<3&&i>0){const q=dist(o.x,o.z);o.perto=cl((o.perto||0)+(q<20&&(LEME.liga>.1&&!FB().remo||NAV.vel>.7)?dt:-dt*.4),0,9);if(o.perto>3&&!o.fora){o.fora=1;CENAS.diretor.pula(o.e,3);o.afunda=Math.max(o.afunda,1)}}}});
  function roda(o,b,k=1){b.faz('cerca',{em:o,r:(8.5+b.ro%2*2.2)*k+(o.i<1?2.5:0),lado:o.lado,vel:o.i<1?2.6:3.1,fundo:1.6,t:60})}
  function baque(o,b){o.nb++;const f=o.nb<4?1:.75,x=o.x+rd(-.8,.8),z=o.z+rd(-.8,.8);F.pancada(x,z,b.E[H],3.4*f,1.8,3.6*f,.34*f);SIN.espuma(x,z,1.6,4.5,.85);SIN.anel(x,z,2.4,2.6,1);o.vira=Math.min(1,o.vira+.05);
   // o baque chega primeiro pelo casco, depois pelo ar

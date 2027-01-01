@@ -3,8 +3,8 @@
 const VIDA=(()=>{
  // do mais perto ao mais longe. Lago e rio são passeio de água doce, fora das 12 regiões
  const ORDEM=[0,1,2,3,7,4,5,8,9,10,11,12,13,17,14,6,15,16];
- const pode=i=>{const e=ENVS[i];return S.boat>=e.boat&&(e.fama?S.fama>=e.fama:S.lv>=e.lv)};
- const falta=i=>{const e=ENVS[i],o=[];if(e.fama&&S.fama<e.fama)o.push('fama '+e.fama+' (você tem '+fmt(S.fama)+')');if(!e.fama&&S.lv<e.lv)o.push('nível '+e.lv);if(S.boat<e.boat)o.push('o barco '+BOATS[e.boat].n);return o.length?'Precisa de '+o.join(' e de ').replace('de o ','do ')+'.':''};
+ const pode=i=>{const e=ENVS[i];return FB().vai>=e.boat&&(e.fama?S.fama>=e.fama:S.lv>=e.lv)};
+ const falta=i=>{const e=ENVS[i],o=[];if(e.fama&&S.fama<e.fama)o.push('fama '+e.fama+' (você tem '+fmt(S.fama)+')');if(!e.fama&&S.lv<e.lv)o.push('nível '+e.lv);if(FB().vai<e.boat)o.push('o barco '+BOATS[e.boat].n);return o.length?'Precisa de '+o.join(' e de ').replace('de o ','do ')+'.':''};
  const grau=()=>Math.min(6,Math.round(ORDEM.indexOf(S.env)*(S.env<4?1:.62)+(S.env<4?0:1.4)));
  // save de antes da fama: quem já podia ir a um lugar pelo nível continua podendo
  const herda=s=>Math.max(s.lv>=13?1400:s.lv>=10?230:s.lv>=7?115:s.lv>=3?42:0,Object.keys(s.album||{}).length*4);
@@ -15,7 +15,7 @@ const VIDA=(()=>{
 
  // ---------- Fama ----------
  const NOVA=[8,11,16,26,40];                                      // ajuste do jogo: fama por espécie nova, da comum à lendária
- function ganha(n){if(!(n>0))return 0;n=Math.round(n);const a=S.fama;S.fama+=n;const l=ORDEM.filter(i=>ENVS[i].fama>a&&ENVS[i].fama<=S.fama);if(l.length&&!(typeof G!='undefined'&&G.prova))(typeof avisa=='undefined'?toast:avisa)('Sua fama chegou longe: '+l.map(i=>ENVS[i].n).join(' e ')+(S.boat<ENVS[l[0]].boat?', quando você tiver o barco '+BOATS[ENVS[l[0]].boat].n:'')+'.','hot');return n}
+ function ganha(n){if(!(n>0))return 0;n=Math.round(n);const a=S.fama;S.fama+=n;const l=ORDEM.filter(i=>ENVS[i].fama>a&&ENVS[i].fama<=S.fama);if(l.length&&!(typeof G!='undefined'&&G.prova))(typeof avisa=='undefined'?toast:avisa)('Sua fama chegou longe: '+l.map(i=>ENVS[i].n).join(' e ')+(FB().vai<ENVS[l[0]].boat?', quando você tiver o barco '+BOATS[ENVS[l[0]].boat].n:'')+'.','hot');return n}
  const dia=()=>Math.floor((CLIMA.agora||0)/24);
  const cheia=sp=>!!(sp.cota&&S.cota&&S.cota.d==dia()&&S.cota.l[sp.id]);
  // o que acontece com quem subiu ao barco. solta: só mede e devolve

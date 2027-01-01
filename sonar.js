@@ -43,7 +43,10 @@ const SONAR=(()=>{
 
  // ---------- Painel ----------
  const W=132,N=84,COR=[['#06161f','#0c3148','#13607e','#1f9a90','#93cb4c','#ffd84a','#f58a2e','#e23a2a'],['#000000','#1e1e1e','#454545','#747474','#a4a4a4','#d0d0d0','#ffffff','#ffe600']];
- const tem=()=>has('sonar');let c=null,x=null,fx=[1,1,1],quem='',ult=0,cols=0,rastro=[],visto=new Map(),aba=0,mao=0,larga=0,cx=null,cv=null,cg=null,atual=new Uint8Array(N),H_=[],ligado=0,tr=0,sig=0;
+ const tem=()=>has('sonar');
+ // nivel: o que o aparelho comprado mostra no barco de agora, de 0 (nenhum) a 6. O pequeno não leva os maiores (FB().sonda). S.sn 0 com sonar comprado é o de sempre, o 3
+ const nivel=()=>tem()?Math.min(S.sn||3,FB().sonda):0;
+ let c=null,x=null,fx=[1,1,1],quem='',ult=0,cols=0,rastro=[],visto=new Map(),aba=0,mao=0,larga=0,cx=null,cv=null,cg=null,atual=new Uint8Array(N),H_=[],ligado=0,tr=0,sig=0;
  const F=()=>FX(E)[f_()],f_=()=>lim(fx[0],0,2);
  const novoC=(w,h)=>{const q=document.createElement('canvas');q.width=w;q.height=h;return q};
  // no lugar novo a tela começa vazia, na menor faixa que mostra o fundo dali. Em mar fundo começa na do meio, sem fundo: é onde estão os peixes, e um banco que sobe aparece sozinho
@@ -97,7 +100,7 @@ const SONAR=(()=>{
  // ---------- Telinha no barco ----------
  // num pé, à esquerda da pessoa, virada para ela. A caixa é 3D; a imagem é a mesma do painel, colada nos cantos da tela
  let mC=null,P0=null,pB=-1;
- function lugar(){if(pB==S.boat)return P0;pB=S.boat;const b=B3[S.boat],z=b.eye[2]+1.12,l=Math.min(hbf(b,z)-.1,.92),y=(S.boat?b.fy+1.02:.66),g=Math.atan2(l*.75,-(z-b.eye[2])),r=-.32,s=Math.sin(g),c=Math.cos(g),cr=Math.cos(r),sr=Math.sin(r);
+ function lugar(){if(pB==S.boat)return P0;pB=S.boat;const b=B3[S.boat],z=b.eye[2]+1.12,l=Math.min(hbf(b,z)-.1,.92),y=(!FB().remo?b.fy+1.02:.66),g=Math.atan2(l*.75,-(z-b.eye[2])),r=-.32,s=Math.sin(g),c=Math.cos(g),cr=Math.cos(r),sr=Math.sin(r);
    // eixos da caixa: u para a direita de quem lê, v para cima, n para a pessoa
    const n=[s*cr,-sr,c*cr],u=[-c,0,s],v=[s*sr,cr,c*sr];return P0={o:[-l,y,z],u,v,n,b}}
  const em=(p,a,b,n)=>p.o.map((q,i)=>q+p.u[i]*a+p.v[i]*b+p.n[i]*n);
@@ -114,5 +117,5 @@ const SONAR=(()=>{
  function exemplos(){const w=84,n=63,K=COR[S.son.c],v=new Uint8Array(n),f=(t,q)=>{const e=novoC(w,n),g=e.getContext('2d');g.fillStyle=K[0];g.fillRect(0,0,w,n);for(let i=0;i<w;i++){coluna({N:n,F:26,mar:.3,chiado:.002,alvos:[],...q(i)},Math.random,v);for(let j=0;j<n;j++)if(v[j]){g.fillStyle=K[v[j]];g.fillRect(i,j,1,1)}}return[e,t]},lama=[[0,23.5,.35]];
   return[f('barco andando: bicho vira arco',i=>({fundo:lama,alvos:[[Math.abs(i-42)*.1,18,.8,.5,1]]})),f('barco parado: risco comprido',()=>({fundo:lama,alvos:[[.4,18,.8,.5,1]]})),f('lama: eco fino',()=>({fundo:[[0,16,.1]]})),f('pedra ou ferro: eco grosso, que às vezes se repete',()=>({fundo:[[0,11,.97]]}))]}
  if(typeof addEventListener!='undefined')addEventListener('keydown',e=>{if(e.key.toLowerCase()=='q'&&!e.repeat&&!G.modal&&G.st!='menu'&&!e.target.matches('textarea,input'))troca()});
- return{C,ABRE,ARCO,eco,mancha,reta,volta,ganho,coluna,FX,alvos,chaoDe,camada,COR,W,N,quadro,troca,desenha,tela,alvo,foto,abre,exemplos,zera,dc,get faixa(){return F()},faixaN(i){mao=1;fx[0]=i;H_=[];if(x)repinta();if(cx)rotulos()},get atual(){return atual},get historia(){return H_},get rastro(){return rastro},get visto(){return visto},get tem(){return tem()},get aberto(){return !!S.son.a},texto:()=>S.son.a?'Fechar o sonar':'Abrir o sonar'}})();
+ return{C,ABRE,ARCO,eco,mancha,reta,volta,ganho,coluna,FX,alvos,chaoDe,camada,COR,W,N,quadro,troca,desenha,tela,alvo,foto,abre,exemplos,zera,dc,get faixa(){return F()},faixaN(i){mao=1;fx[0]=i;H_=[];if(x)repinta();if(cx)rotulos()},get atual(){return atual},get historia(){return H_},get rastro(){return rastro},get visto(){return visto},get tem(){return tem()},get nivel(){return nivel()},get aberto(){return !!S.son.a},texto:()=>S.son.a?'Fechar o sonar':'Abrir o sonar'}})();
 if(typeof module!='undefined')module.exports=SONAR;

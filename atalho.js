@@ -10,7 +10,7 @@ const ATALHO=(()=>{
    hora=o.hora!==undefined&&o.hora!==''?+o.hora:NOITE.test(o.evento||'')||V&&V.noite?22:lug&&(S.hour<7||S.hour>16)?10:S.hour;
   if($('#start')&&!$('#start').hidden)$('#play').onclick();if(G.modal)close_();
   TEMPORAL.poe({mudo:true});S.catches=Math.max(S.catches,3);S.hour=hora;CLIMA.e.h=hora;if(mes)CLIMA.e.t=CLIMA.e.t%120+(mes+4)%12*120;if(/bioluminescente|leitoso|aurora/.test(o.evento||''))S.moon=0;
-  S.boat=o.barco!==undefined&&o.barco!==''?clamp(+o.barco,0,4):env<2?S.boat:Math.max(S.boat,env==7?1:env==6||env>14?4:3);
+  const mi=env==7?1:env==6||env>14?4:3;S.boat=o.barco!==undefined&&o.barco!==''?clamp(+o.barco,0,BOATS.length-1):env<2||FB().vai>=mi?S.boat:mi;
   for(const k in CLIMA.forca)delete CLIMA.forca[k];if(o.clima=='limpo'||V)Object.assign(CLIMA.forca,{N:.25,R:0,F:0,T:0});if(o.evento=='raio-perto'||o.evento=='fogo-de-santelmo')Object.assign(CLIMA.forca,{N:1,T:.7,V:9});if(o.evento=='tromba-d-agua')Object.assign(CLIMA.forca,{N:.85,V:4,R:0});
   if(env!=S.env){S.env=env;S.spot=0}reset();buildEnv();hud();CENAS.limpa();if(E)CENAS.chama(o.evento,{d:+o.d||0,auge:!!o.auge});if(V)CENAS.visite(o.gigante,{d:+o.d||0});return true}
  const q=new URLSearchParams(location.search);

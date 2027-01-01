@@ -6,7 +6,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 `npx serve .` (ou `python3 -m http.server`) e abrir no navegador. A primeira pessoa tem duas imagens: completa (WebGL 2) e leve (WebGL 1, para TV simples). Sem nenhuma das duas, cai na vista lateral.
 
 ## Arquivos (scripts comuns, nesta ordem, escopo global compartilhado)
-- `dados.js`: ambientes, pontos da baía, as 62 espécies do começo, varas, linhas, iscas, barcos, itens. Balanceamento fica aqui.
+- `dados.js`: ambientes, pontos da baía, as 62 espécies do começo, varas, linhas, iscas, barcos (com a ficha de cada um), itens. Balanceamento fica aqui.
 - `especies.js`: as 300 espécies (`ESPECIES`), as 12 regiões (`REGIOES`) e quem mora onde (`ESPECIES.naAgua`). Junta com as antigas de `dados.js`: mesma espécie fica com o id antigo. A tabela é feita por `node testes/especies.js --gera` a partir de `docs/especies.json`; não edite à mão. Não usa tela; roda no node.
 - `peixe3d.js`: o corpo 3D de qualquer espécie (`PEIXE3D`), feito na hora a partir do desenho dela, para as duas imagens e para um canvas comum. Roda no node.
 - `balde.js`: onde o peixe fica guardado (`BALDE`): balde, cooler, caixa térmica, geladeira e porão; peso, frescor e preço. Não usa tela; roda no node.
@@ -47,8 +47,9 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `terra.js`: a terra em 3D (`TERRA`): malha por pedaços, mangue, casas, porto, igrejas, navios e a serra no horizonte.
 - `primeira.js`: render em primeira pessoa (`FP`), passo do casco (`motion`, que chama `casco.js`), câmera e foco do E.
 - `remo.js`: barco a remo (`NAV`): remos e âncora como forças no casco, encosto nas pedras, esteira, água no barco e a troca entre remar e pescar.
-- `leme.js`: os barcos 1 a 4 em marcha lenta (`LEME`): motor e leme como força na popa do casco, âncora, raso, pedra e a volta para casa depois de 700 m. `remo.js` recebe os comandos e chama este arquivo quando `S.boat>0`.
+- `leme.js`: os barcos 1 a 4 em marcha lenta (`LEME`): motor e leme como força na popa do casco, âncora, raso, pedra e a volta para casa depois de 700 m. `remo.js` recebe os comandos e chama este arquivo quando o barco tem motor (`FB().remo` é 0).
 - `relevo.js`: o que há no fundo (`RELEVO`): bancos, naufrágios, lajes e troncos inventados, com lugar fixo, e os cardumes que andam em cima deles. Não usa tela; roda no node.
+- `sonda.js`: a tabela dos seis aparelhos de sonar e o save deles (`SONDA`). Só o alicerce: as telas ainda não existem. Roda no node.
 - `sonar.js`: o sonar (`SONAR`): eco, feixe em cone, painel (tecla Q) e a telinha no barco. A conta roda no node.
 - `achados.js`: marcas, as três etapas e a câmera de fundo (`ACHADO`), na aba Achados do painel da pesca.
 - `misterio.js`: as cenas de `docs/exploracao-e-misterio.md` que faltavam e a cena pronta de 3 minutos (`MISTERIO`). O cabeçalho diz onde está cada uma das doze.
@@ -57,6 +58,8 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `perfis.js`: como cada espécie morde e briga (`PERFIL`): 13 estilos, fichas feitas à mão e o que o equipamento da loja aguenta. Não usa tela; roda no node.
 - `briga.js`: a briga nova em newtons (`Briga`, `BRIGA`): peixe com massa e planos, linha, freio, desgaste, faixa verde e motivos da perda. Não usa tela; roda no node.
 - `mordida.js`: isca na água, desconfiança, mordida de cada espécie, mordida falsa e o resultado da fisgada (`MORDIDA`). Não usa tela; roda no node.
+- `tralha.js`: os números da vara, da linha e do líder na mão e os conjuntos prontos (`TRALHA`). Só o alicerce: hoje devolve o que o jogo já fazia. Roda no node.
+- `corrico.js`: pescar com o barco andando (`CORRICO`). Só o alicerce: nunca está ligado.
 - `pesca.js`: junta as duas ao jogo (`PESCA`): vara, isca, barra, passaguá, convés, fugas, diário, treino e o painel "Pesca nova". Carrega antes de `jogo.js` e só começa em `PESCA.inicia()`.
 - `jogo.js`: estado (`S` salvo em localStorage, `G` da sessão), regras, briga antiga (`fightStep`), interface e entrada.
 - `remoto.js`: conexão entre TV e celular (`Remoto`). Único arquivo que conhece o PeerJS; usado pelo jogo e pelo controle.
@@ -70,6 +73,8 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `testes/`: `node testes/mar.js` mede a altura e o período na água gerada contra o JONSWAP, mais pista, corrente, raso, mudança de vento, interpolação e coerência da água (perto de 1 minuto; rode sempre que mudar `mar.js` ou `oceano.js`); `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
 - `node testes/onda.js`: a onda da queda da baleia a 12, 20 e 50 m (altura, hora, cristas) e quanto cada barco sente; `--grafico x.svg` desenha. Rode sempre que mudar `ONDA`.
 - `node testes/barco.js`: flutuação, períodos, perda de energia, peso da pessoa e da água, remo, âncora, temporal e custo do casco (cerca de 30 s). Rode sempre que mudar `casco.js`, `remo.js` ou as medidas em `B3`. Também serve de bancada: `require` devolve o barco com o `remo.js` de verdade.
+- `node testes/barcos.js`: a ficha de cada barco contra os números de sempre (`testes/barcos-ouro.json`), uma posição por barco em cada tabela e ninguém comparando `S.boat` com número (2 s). Rode sempre que mudar a ficha ou juntar arquivo novo.
+- `node testes/saves.js`: save novo, cheio, antigo e estragado passando por `fix()` (poucos segundos). Com `--antes pasta` compara com o jogo de outra versão. Rode sempre que mudar `NEW`, `fix` ou um `conserta`.
 - `testes/briga.js 200`: 200 brigas por espécie e porte com jogadores de habilidade diferente, mais a física da linha, do freio e da vara (cerca de 1 minuto). Rode sempre que mudar `briga.js` ou os números dela em `dados.js`. `node testes/mordida.js` faz o mesmo com a isca e a fisgada.
 - `node testes/cenarios.js`: marcos próprios de cada lugar, distância do barco, degrau do fundo, pedras, espaço para os acontecimentos e triângulos (cerca de 30 s). Rode sempre que mudar `cenarios.js`.
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
@@ -306,9 +311,23 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - `PESCA.Q` está nos eixos do barco; peixe e isca estão nos eixos do mundo. Para passar de um para o outro, `noBarco` (`pesca.js`).
 - Números marcados como "ajuste do jogo" em `casco.js` e `remo.js` não vieram de fonte.
 
+## Ficha do barco
+- `BOATS[i].f` (`dados.js`) diz tudo que um barco pode ou não fazer; a lista comentada dos campos fica em cima da tabela. Leia com `FB()` (o barco em uso) ou `FB(b)`. Nenhum arquivo compara o número do barco: `testes/barcos.js` acusa.
+- O número do barco vai no save: barco novo entra no fim. A ordem da loja é `ORDEM_B`, e `TRONCO` são os que contam como avanço.
+- Barco novo também precisa de uma posição nas tabelas de `oceano.js`, `casco.js`, `leme.js`, `ambiente.js`, `som.js`, `hidrofone.js` e `bordo.js` (`BORDO.PORTA` são os suportes das varas, por enquanto vazios).
+
+## Peças novas e canteiros (pesca nova, parte 2)
+- Plano: `docs/pesca-parte-2/plano.md`. Por enquanto só existe a base, e quem joga não vê diferença.
+- Peça nova nasce com `off:1`: existe, mas está fora da loja. `VENDE(x)` diz se aparece, e `?tudo` no endereço mostra todas, para testar. `so:1` é o que nunca se compra.
+- Número de vara, linha e líder só se lê por `TRALHA.jeito()`. O objeto é reaproveitado: guarde os números.
+- `TRALHA.FORCA` está em falso: `S.rod` e `S.line` ainda são a peça em uso, e `S.conj[0]` é só um espelho deles. Ligado, passam a ser a maior peça comprada.
+- `SONAR.nivel` é o que vale no barco de agora: o que foi comprado (`S.sn`, de 0 a 6), até onde o casco leva (`sonda` na ficha). O sonar de hoje é o nível 3. `mordida.js`, `briga.js` e `PESCA.quem` nunca leem o sonar.
+- `PESCA.entra({sp,kg,pos})` começa a briga sem isca na água, e recusa com janela aberta, no leme ou na cabine; `TRALHA.suporte()` é a vara do suporte, com a força inteira da pessoa; `PESCA.naAgua()` diz onde a isca está e o que o sonar veria dela; `LEME.larga()` deixa o barco andando sem ninguém no leme, por `LEME.L.auto`, até `LEME.L.deriva` voltar a 0.
+- Canteiro é um par de linhas `// >>> nome` e `// <<< nome`: cada pacote do plano só escreve dentro do seu, e a linha comum entre dois deles fica como está. Na junção as marcas saem.
+
 ## Mundo e clima
 - O barco fica sempre na origem. Andar muda `OFF` (`oceano.js`); o que está no mundo é desenhado menos `OFF`. `oc.agua(x,z)` recebe posição a partir do barco.
-- Só o barco inicial (`S.boat==0`) tem remos. Os outros têm motor em marcha lenta, com os mesmos comandos (`leme.js`).
+- Só barco com `remo:1` na ficha tem remos (hoje, o inicial). Os outros têm motor em marcha lenta, com os mesmos comandos (`leme.js`).
 - `?semente=123` repete a mesma partida. Sem ela, cada save tem a sua, guardada em `S.clima`.
 - As fases das ondas não mudam depois do `oc.build()`. Para mudar o mar, use `oc.espectro()` e `oc.longe()`, que não dão salto. Quem chama são `mar` e `ondula` (`primeira.js`).
 - Pista e fundo são fáceis de trocar pelo mapa real: `MAR.mapa.pista=(rumo,lugar,ponto)=>metros` e `MAR.mapa.fundo=(x,z)=>metros de água já com a maré`, com `x` e `z` a partir do barco. Sem eles valem a tabela `SETOR` (`mar.js`, ajuste do jogo) e `PESCA.fundo`.

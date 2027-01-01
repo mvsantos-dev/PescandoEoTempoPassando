@@ -27,7 +27,7 @@ const CASCO=(()=>{
    // casco vazio: centro na metade do pontal e raios de giração usuais em barco (0,38 da boca, 0,26 do comprimento)
    let A=0,z=0,x=0;for(let k=0;k<NP;k++){A+=this.pA[k];z+=this.pA[k]*this.pz[k]}this.zc=z/A;this.kx=.38*B;this.kz=.26*L;this.yc=-T+.5*(b.s0+T);
    // a pessoa no lugar de costume, em pé. A tralha fica onde deixa o barco sem inclinar para a proa ou para a popa
-   this.gx=0;this.gy=b.eye[1]+(i?0:.46)-.6;this.gz=b.eye[2];let zb=0,V=0;for(let k=0;k<NP;k++){const v=this.pA[k]*this.imerso(k,-this.py[k]);V+=v;zb+=v*this.pz[k]}zb/=V;
+   this.gx=0;this.gy=b.eye[1]+FB(i).pe-.6;this.gz=b.eye[2];let zb=0,V=0;for(let k=0;k<NP;k++){const v=this.pA[k]*this.imerso(k,-this.py[k]);V+=v;zb+=v*this.pz[k]}zb/=V;
    this.ty=F.alt;this.tz=(this.m0*zb-this.mc*this.zc-GENTE*this.gz)/F.tra;
    // água dentro: até onde o desenho mostra (0,21 m de altura no piso)
    for(let k=0;k<NP;k++)x+=this.pA[k];this.mA=RO*x*.86*.8*.21*DEDENTRO;this.lx=b.b*.42;this.lz=L*.16;this.ag=0;this.ax=this.az=0;
@@ -57,7 +57,7 @@ const CASCO=(()=>{
    R[0]=cr*ch+sr*sp*sh;R[1]=-sr*cp;R[2]=-cr*sh+sr*sp*ch;R[3]=sr*ch-cr*sp*sh;R[4]=cr*cp;R[5]=-sr*sh-cr*sp*ch;R[6]=cp*sh;R[7]=sp;R[8]=cp*ch}
   // massa, centro de gravidade e inércia com o que está a bordo agora
   pesa(){const F=this.F,mw=this.mA*this.ag,m=this.m=this.mc+F.tra+GENTE+mw,wy=this.b.fy+.1*this.ag,X=(GENTE*this.gx+mw*this.ax)/m,Y=(this.mc*this.yc+F.tra*this.ty+GENTE*this.gy+mw*wy)/m,Z=(this.mc*this.zc+F.tra*this.tz+GENTE*this.gz+mw*this.az)/m,s=(M,x,y,z)=>{x-=X;y-=Y;z-=Z;this.I5+=M*(y*y+z*z);this.I6+=M*(x*x+z*z);this.I4+=M*(x*x+y*y)};
-   const f=this.mc+F.tra*(this.i?1:.3),k2=this.kz*this.kz,q2=this.kx*this.kx;this.I4=f*q2+GENTE*.24;this.I5=f*k2+GENTE*.24;this.I6=f*(k2+q2*.6)+GENTE*.03;s(this.mc,0,this.yc,this.zc);s(F.tra,0,this.ty,this.tz);s(GENTE,this.gx,this.gy,this.gz);s(mw,this.ax,wy,this.az);
+   const f=this.mc+F.tra*(FB(this.i).remo?.3:1),k2=this.kz*this.kz,q2=this.kx*this.kx;this.I4=f*q2+GENTE*.24;this.I5=f*k2+GENTE*.24;this.I6=f*(k2+q2*.6)+GENTE*.03;s(this.mc,0,this.yc,this.zc);s(F.tra,0,this.ty,this.tz);s(GENTE,this.gx,this.gy,this.gz);s(mw,this.ax,wy,this.az);
    const R=this.R;this.cx=R[0]*X+R[3]*Y+R[6]*Z;this.cy=R[1]*X+R[4]*Y+R[7]*Z;this.cz=R[2]*X+R[5]*Y+R[8]*Z}
   // empuxo ponto a ponto. f: força e momento em volta da origem. A água empurra para fora da ladeira da onda, não só para cima
   // Perguntar à água é o que mais custa: cada passo pergunta em metade das fatias e, nas outras, a altura segue com a velocidade que tinha (erro abaixo de 1 mm)
@@ -79,7 +79,7 @@ const CASCO=(()=>{
    let mx=0,mz=0;for(let k=0;k<NZ;k++){const q=this.sq[k];mx+=this.sx[k]*q;mz+=this.sv[k]*q;if(solto){const s=(this.vx-this.sx[k])*ch-(this.vz-this.sv[k])*sh+this.w*this.sz[k];poe(0,yT,this.sz[k],-D*q*(.9*s+1.3*s*Math.abs(s)),0)}}
    if(solto){const u=(this.vx-mx)*sh+(this.vz-mz)*ch;poe(0,yT,0,0,-D*(.1*u+.17*u*Math.abs(u)));ty-=(this.I6+this.A6)*(.2*this.w+.4*this.w*Math.abs(this.w))}
    // vento no casco e na cabine, e outro tanto na pessoa
-   {const a=vento.x-this.vx,c=vento.z-this.vz,n=.5*AR*Math.hypot(a,c),s=(a*ch-c*sh)*n,u=(a*sh+c*ch)*n,pe=this.i>2?0:.5;poe(0,this.valt,this.vlon,s*this.vl,u*this.vf);if(pe)poe(this.gx,this.gy+.1,this.gz,s*pe,u*pe)}
+   {const a=vento.x-this.vx,c=vento.z-this.vz,n=.5*AR*Math.hypot(a,c),s=(a*ch-c*sh)*n,u=(a*sh+c*ch)*n,pe=FB(this.i).porte>2?0:.5;poe(0,this.valt,this.vlon,s*this.vl,u*this.vf);if(pe)poe(this.gx,this.gy+.1,this.gz,s*pe,u*pe)}
    // do ponto de origem para o centro de gravidade. Amarrado, o barco ainda acompanha o vaivém da onda (o cabo é frouxo para isso),
    // mas quem segura o vento e o peixe é o cabo, na linha d'água
    {const a=S*ch+U*sh,c=U*ch-S*sh,Y=solto?this.cy:-this.y;tx-=this.cy*f[2]+Y*c-this.cz*fy;tz-=this.cx*fy-this.cy*f[0]-Y*a;if(solto)ty-=this.cz*(f[0]+a)-this.cx*(f[2]+c)}

@@ -17,7 +17,7 @@ const SIN=(()=>{
  const lado=f=>f.lt===undefined?(f.lt=rnd(-3.2,3.2)):f.lt;
  function onde(f){const tp=tip(),b=B3[S.boat],esc=Math.max(10,(G.fx1||W)-tp.x),D=b.zf*.55+2+(G.D0||12)*clamp((f.x-tp.x)/esc,-.1,1.5),k=clamp((Math.abs(f.x-G.hx)-6)/50,0,1),l=lado(f)*k,s=Math.sin(G.az||0),c=Math.cos(G.az||0);return[s*D+c*l,c*D-s*l]}
  let bT=0;
- function peixes(dt){if(PESCA.on||!['sink','nibble','bite'].includes(G.st))return;bT-=dt;const tp=tip(),raso=S.boat<4?86:120;
+ function peixes(dt){if(PESCA.on||!['sink','nibble','bite'].includes(G.st))return;bT-=dt;const tp=tip(),raso=FB().porte<4?86:120;
   for(const f of fish){if(f.x<tp.x-20||f.st=='hook')continue;const d=Math.hypot(f.x-G.hx,f.y-G.hy),perto=f.st=='look'||f.st=='come'||f.st=='nib';
    if(bT<0&&d<120&&f.y>=raso*.7&&Math.random()<(perto?.6:.08)){const p=onde(f);bolhas(p[0]+rnd(-.4,.4)+OFF.x,p[1]+rnd(-.4,.4)+OFF.z,rnd(.18,.4),perto?1:.7)}
    // rente à superfície, o peixe empurra uma marola

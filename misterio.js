@@ -100,7 +100,7 @@ const MISTERIO=(()=>{
   if((acc+=dt)<.5)return;const h=acc;acc=0;if(!prepara())return;
   // peixe na linha: a cena que ainda não se explicou vai embora em silêncio e fica para outra hora
   if(G.st=='fight')for(const o of CENAS.ativas)if(POR[o.id]&&o.i<3&&!o.nao){o.nao=1;if(S.mist&&S.mist.n){S.mist.n[o.id]=Math.max(0,(S.mist.n[o.id]||1)-1);S.mist.l=Math.round(rnd(240,420))}}
-  const v=S.boat&&LEME.movel?NAV.vel:0;if(LEME.liga>.4&&v>.8){rodou=Math.min(400,rodou+h);calou=0}else if(S.boat&&LEME.liga<.1)calou+=h;if(calou>90)rodou=0;
+  const v=!FB().remo&&LEME.movel?NAV.vel:0;if(LEME.liga>.4&&v>.8){rodou=Math.min(400,rodou+h);calou=0}else if(!FB().remo&&LEME.liga<.1)calou+=h;if(calou>90)rodou=0;
   if(G.prova||G.remoto)return;let A=S.mist;if(!A||!isFinite(A.l)||!A.n||typeof A.n!='object')A=S.mist={l:Math.round(rnd(420,800)),u:'',n:{}};
   const c=CENAS.contexto();if(c.ocupado)return;A.l-=h;
   // só com a vara livre ou a isca parada na água, sem mordida nem briga, e com o mar sem outra história acontecendo

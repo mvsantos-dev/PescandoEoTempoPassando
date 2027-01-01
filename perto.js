@@ -1,7 +1,7 @@
 // Grandes encontros da noite, em volta do barco (GRANDES, veja grandes.js): a roda dos golfinhos e os filhotes de tartaruga que vêm para a luz.
 // O estudo com as fontes está em docs/bichos-grandes.md. Tempos, distâncias e tamanhos sem fonte no comentário são ajuste do jogo.
 {const{cena,chama,ouve,depois,treme,rampa,vol,gotas,dist,rumo,ferve,agua,bicho,alto}=CENAS.kit,{rd,cl}=GRANDES,PI=Math.PI,NOITE=c=>c.hora>19.5||c.hora<4.5;
- const motor=()=>S.boat>0&&LEME.liga>.1&&Math.abs(LEME.L.gas)>.12,mexe=()=>motor()||NAV.vel>.7,isca=()=>['sink','nibble','bite'].includes(G.st)&&PESCA.on?PESCA.alvo:null;
+ const motor=()=>!FB().remo&&LEME.liga>.1&&Math.abs(LEME.L.gas)>.12,mexe=()=>motor()||NAV.vel>.7,isca=()=>['sink','nibble','bite'].includes(G.st)&&PESCA.on?PESCA.alvo:null;
 
  // ---------- A roda da noite ----------
  // De noite os rotadores cercam o peixe miúdo que subiu, 16 a 28 juntos, e o apertam até 200 vezes (Benoit-Bird e Au, 2009, Havaí). A cada 5 minutos sobem todos ao mesmo tempo, em roda, e respiram uma vez.

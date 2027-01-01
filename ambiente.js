@@ -40,7 +40,7 @@ const AMBIENTE=(()=>{
  const popa=()=>{const z=B3[S.boat].za*.9,q=FP.st;return q.y+z*Math.sin(q.p)-FP.height(z*Math.sin(q.yaw),z*Math.cos(q.yaw))};
  function motor(dt){const m=MOTOR[S.boat];
   // barco grande não desliga com mar grosso: fica em ponto morto, pronto. Volta a calar quando acalma
-  const mau=S.boat>2&&fpOn()&&(MAR.total()>1.7||WIND.sp>11.5);bravo=mau?bravo+dt:0;calmo=mau?0:calmo+dt;
+  const mau=FB().porte>2&&fpOn()&&(MAR.total()>1.7||WIND.sp>11.5);bravo=mau?bravo+dt:0;calmo=mau?0:calmo+dt;
   // no leme quem manda na rotação é o acelerador (leme.js)
   if(typeof LEME!='undefined'&&LEME.liga>.02)M={b:S.boat,f:'leme',t:0,rpm:LEME.rpm,k:LEME.liga*(.55+.45*Math.abs(LEME.gas)),ag:0};else if(M&&M.f=='leme')M=null;
   if(!M&&bravo>5)M={b:S.boat,f:'lenta',t:0,rpm:m.lenta*.4,k:.2,ag:0,fica:1};
@@ -128,7 +128,7 @@ const AMBIENTE=(()=>{
 
  // ---------- Cabine ----------
  // Na traineira e no navio a cabine fica atrás de quem pesca. Vento que vem de trás bate nela primeiro
- function cabine(dt){const n=Math.hypot(WIND.x,WIND.z),y=FP.ok?FP.st.yaw:0,a=n>.1?(WIND.x*Math.sin(y)+WIND.z*Math.cos(y))/n:0,k=typeof BORDO!='undefined'&&BORDO.dentro?.95:[0,0,0,.85,.75][S.boat]*sv(.1,.85,a);SND.abrigo+=(k-SND.abrigo)*Math.min(1,dt*.7)}
+ function cabine(dt){const n=Math.hypot(WIND.x,WIND.z),y=FP.ok?FP.st.yaw:0,a=n>.1?(WIND.x*Math.sin(y)+WIND.z*Math.cos(y))/n:0,k=typeof BORDO!='undefined'&&BORDO.dentro?.95:FB().abafa*sv(.1,.85,a);SND.abrigo+=(k-SND.abrigo)*Math.min(1,dt*.7)}
 
  let est='';
  function quadro(dt){LEGENDA.quadro();if(G.st=='menu')return;prepara();margem();motor(dt);if(!S.mute||S.leg){vozes(dt);obras(dt)}cabine(dt);HIDRO.quadro(dt);

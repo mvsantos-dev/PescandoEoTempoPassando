@@ -61,7 +61,7 @@ const BORDO=(()=>{
   if(s.casa!=null){const c=obj(s.casa)?s.casa:{},n=nova();for(const k of['p','t'])n[k]=c[k]?1:0;n.b=cl(c.b|0,0,9);n.tr=TAREFAS.some(t=>t[0]==c.tr)?c.tr:'';n.pf=typeof c.pf=='string'&&SP[c.pf]?c.pf:null;if(obj(c.v))for(const k in RIT)if(c.v[k])n.v[k]=1;
    if(Array.isArray(c.m))n.m=n.m.map((d,b)=>{const o=c.m[b];if(!obj(o))return d;const vistos=new Set();for(const k of TODAS){const i=o[k];if(!Number.isInteger(i)||!LUG[b][grupo(k)][i]||vistos.has(grupo(k)+i))return d;vistos.add(grupo(k)+i)}return Object.fromEntries(TODAS.map(k=>[k,o[k]]))});
    if(Array.isArray(c.r))n.r=c.r.filter(r=>obj(r)&&FALAS[r.i]&&num(r.h)).slice(-20).map(r=>({i:r.i,h:r.h}));
-   if(Array.isArray(c.f))n.f=c.f.filter(f=>obj(f)&&[f.h,f.a,f.t,f.c,f.r,f.x,f.z,f.b,f.e].every(num)&&f.e>=0&&f.e%1==0&&f.b>=0&&f.b<5&&(typeof ENVS=='undefined'||ENVS[f.e])).slice(-12).map(f=>({...f,n:String(f.n||'').slice(0,60)}));s.casa=n}
+   if(Array.isArray(c.f))n.f=c.f.filter(f=>obj(f)&&[f.h,f.a,f.t,f.c,f.r,f.x,f.z,f.b,f.e].every(num)&&f.e>=0&&f.e%1==0&&f.b>=0&&f.b<LUG.length&&(typeof ENVS=='undefined'||ENVS[f.e])).slice(-12).map(f=>({...f,n:String(f.n||'').slice(0,60)}));s.casa=n}
   if(s.gelo!=null)s.gelo=obj(s.gelo)&&num(s.gelo.k)&&num(s.gelo.u)&&s.gelo.k>=0?{k:Math.min(s.gelo.k,24),u:s.gelo.u}:null;
   for(const f of s.balde||[])if(f&&f.tc!==undefined&&!(num(f.tc)&&f.tc>-30&&f.tc<60))delete f.tc}
 
@@ -78,6 +78,12 @@ const BORDO=(()=>{
   [[-1.55,-2.46,.6,-2.34],[1.26,-2.46,1.55,-2.34],[-1.6,-6.6,-1.5,-2.4],[1.5,-6.6,1.6,-2.4],[-1.5,-2.85,.45,-2.45],[-1.75,.3,-.99,1.5],[1.05,.17,1.73,1.13],[-.68,3.95,.88,4.25],[-1.19,3.31,-1.01,3.49]],
   [[-3.7,-14,3.7,-2.6],[-3.4,1.2,-2.2,5],[2.86,3.16,3.34,3.64],[-1.4,9.2,1.4,10],[-2.73,7.77,-2.47,8.53],[2.47,7.77,2.73,8.53],[-2.12,6.85,-1.28,7.5],[-1.71,9.89,-1.49,10.11]]],
   NOS=[[],[],[[.8,-.6],[.8,-1.95],[-.8,-.6],[-.8,-1.95],[0,.5],[-.3,1.5],[-.3,2.3]],[[.93,-1.9],[.93,-3.05],[1.15,3.1],[1.06,4.5],[-1.42,3.4],[-1.05,4.5],[0,-.4]],[[1.95,8.8],[1.95,10.45],[-1,6.3],[-2.05,8.8],[-2.05,10.45],[.9,6.2]]];
+ // barco novo: uma linha por tabela, com o número dele: LUG[5]={p:[...],v:[...],c:[...]}; e assim POSTOS, PAREDE e NOS
+ // >>> canoa: barco 5 em LUG, POSTOS, PAREDE e NOS
+ // <<< canoa
+ // testes/barcos.js conta estas linhas junto com as da tabela
+ // >>> oceanica: barco 6 em LUG, POSTOS, PAREDE e NOS
+ // <<< oceanica
  const RAIO=.12,naParede=(b,x,z,r=RAIO,mais)=>(mais&&mais.length?PAREDE[b].concat(mais):PAREDE[b]).some(w=>x>w[0]-r&&x<w[2]+r&&z>w[1]-r&&z<w[3]+r);
  const livre=(b,p,q,mais)=>{const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.04)+1;for(let i=0;i<=n;i++)if(naParede(b,mi(p[0],q[0],i/n),mi(p[1],q[1],i/n),RAIO,mais))return false;return true};
  // caminho mais curto de um ponto a outro sem passar por parede; mais: o que está no convés agora e também tapa
@@ -134,7 +140,10 @@ const BORDO=(()=>{
   if(mov&&mov.l){mov.t+=dt;const u=cl(mov.t/mov.T,0,1),k=u*u*(3-2*u),[x,z]=noCaminho(mov.l,k);olhos(x,mi(mov.y0,mov.y1,k)+Math.abs(Math.sin(k*compr(mov.l)*2.6))*.035*(1-Math.abs(2*u-1)),z);if((mov.passo+=dt)>.27){mov.passo=0;SND.toc(.12)}if(u>=1){const f=mov.fim;posto=mov.i;olhos(postoDe(posto).p[0],altura(postoDe(posto)),postoDe(posto).p[1]);mov=null;f&&f()}}}
 
  // ---------- Vara no suporte e vara fora da vista ----------
- const SUP=[{z:.3,d:[.22,.62,.6]},{z:.75,d:[.22,.66,.6]},{z:1.35,d:[.2,.66,.6]},{z:2.75,d:[.22,.7,.6]},{z:7.9,d:[.22,.7,.6]}],pSup=()=>{const b=B_(),o=SUP[S.boat];return[hbf(b,o.z)-[.07,.06,.12,.17,.24][S.boat],shf(b,o.z)+[.03,.03,.05,.08,.1][S.boat],o.z]};
+ const SUP=[{z:.3,d:[.22,.62,.6]},{z:.75,d:[.22,.66,.6]},{z:1.35,d:[.2,.66,.6]},{z:2.75,d:[.22,.7,.6]},{z:7.9,d:[.22,.7,.6]}],pSup=()=>{const b=B_(),o=SUP[S.boat];return[hbf(b,o.z)-FB().sup[0],shf(b,o.z)+FB().sup[1],o.z]};
+ // >>> tralha: os suportes onde descansam as varas prontas, por barco: [{p:[x,y,z] do cabo, d:[x,y,z] para onde a ponta aponta}], nos eixos do barco
+ const PORTA=[[],[],[],[],[]];
+ // <<< tralha
  const suave=u=>u*u*(3-2*u),mixP=(h,P,Q,u)=>{const v=h.D.map((a,i)=>a*(1-u)+Q[i]*u),l=Math.hypot(...v)||1;return{P:h.P.map((a,i)=>a*(1-u)+P[i]*u),D:v.map(a=>a/l)}};
  function mao(h,casco,Rb,C){if(sup>0){const p=pSup(),d=SUP[S.boat].d,l=Math.hypot(...d);h=mixP(h,casco(p),mv(Rb,d.map(a=>a/l)),suave(sup))}if(baixa>0){const u=baixa,c=mv(C,[.25*u,-.6*u,0]);h=mixP(h,h.P,mv(C,[.86,-.45,.25]),u);h.P=h.P.map((a,i)=>a+c[i])}return h}
 
@@ -144,7 +153,7 @@ const BORDO=(()=>{
  function paraTerra(){if(!TERRA.on)return null;let m=-1,az=0;for(let i=0;i<48;i++){const a=i/48*2*PI;let v=0;for(const da of[-.35,-.18,0,.18,.35])for(let r=30;r<1600;r*=1.25){const x=OFF.x+Math.sin(a+da)*r,z=OFF.z+Math.cos(a+da)*r;if(BAIA.dist(x,z)>0)continue;const t=BAIA.tipo(x,z);v+=(t==BAIA.PORTO?3:t==BAIA.CIDADE?2.4:1)*(r<90?.3:r<700?1:.5);break}if(v>m){m=v;az=a}}return az}
  // lugar da câmera no mundo, a partir do barco; null quando a vista é a da pessoa
  function capa(){return capa_&&capa_.p}
- function vista(dt){const on=G.st=='menu'&&fpOn();if(!on){if(capa_){const L=FP.look;capa_=null;L.base=0;L.ty=0;L.tp=k0;L.y=L.p=0;escuro(.55)}return}
+ function vista(dt){const on=G.st=='menu'&&fpOn();if(!on){if(capa_){const L=FP.look;capa_=null;L.y=L.base=FB().vira;L.ty=0;L.tp=k0;L.p=0;escuro(.55)}return}
   const L=FP.look,t=TERRA.on;if(!capa_){k0=L.tp;capa_={p:[0,2,0],a:null,t:-1}}if(capa_.t!=t||capa_.b!=S.boat||Math.hypot(OFF.x-capa_.x,OFF.z-capa_.z)>4){capa_.t=t;capa_.b=S.boat;capa_.x=OFF.x;capa_.z=OFF.z;capa_.a=paraTerra()??FP.st.yaw+.5;capa_.s=1}
   // sempre um pouco de lado, para o barco aparecer inteiro, e balançando bem devagar
   const[d,h]=LONGE_[S.boat],em=innerHeight>innerWidth,q=em?2:1,a=capa_.a+Math.sin(G.t*.05)*.03,la=a+.34;let k=q;for(let i=0;i<5&&MARGEM.on&&!MARGEM.livre(-Math.sin(la)*d*k,-Math.cos(la)*d*k,.3);i++)k*=.75;
@@ -159,7 +168,7 @@ const BORDO=(()=>{
  // ---------- Rituais ----------
  const abrigado=()=>{const m=MAR.total();if(G.prova)return'Não dá para dormir numa cena pronta.';if(m>.5||WIND.sp>9)return'O mar está mexido demais para dormir aqui.';if(MARGEM.on?BAIA.dist(OFF.x,OFF.z)>600:!['baia','lago','rio','mangue'].includes(E.id))return'Aqui não há abrigo. Durma perto de um cais ou da margem.';return''};
  // por que não dá agora ('' quando dá)
- function porque(k){const r=RIT[k];if(r.so&&!r.so.includes(S.boat))return'Só na traineira e no navio.';if(R)return'Uma coisa de cada vez.';if(!fpOn()&&(k=='suporte'||k=='vidro'))return'Só na primeira pessoa.';if(k=='dorme')return G.st!='idle'?'Recolha a linha primeiro.':abrigado();if(!['idle','sink'].includes(G.st)||G.remoto)return ['nibble','bite','fight','haul'].includes(G.st)?'Agora não: há peixe na linha.':G.st=='menu'?'Comece a pescaria primeiro.':'Uma coisa de cada vez.';if(G.st=='sink'&&!r.ag)return'Recolha a linha primeiro.';if(NAV.remo&&!['radio',...(S.boat?['vidro']:[])].includes(k))return S.boat?'Largue o leme primeiro.':'Solte os remos primeiro.';if(k=='vidro'&&!dentro())return'Entre na cabine primeiro.';return k=='cozinha'&&!S.balde.some(f=>f.kg<=4)?'Não há peixe de até 4 kg guardado.':''}
+ function porque(k){const r=RIT[k];if(r.so&&!r.so.includes(S.boat))return'Só na traineira e no navio.';if(R)return'Uma coisa de cada vez.';if(!fpOn()&&(k=='suporte'||k=='vidro'))return'Só na primeira pessoa.';if(k=='dorme')return G.st!='idle'?'Recolha a linha primeiro.':abrigado();if(!['idle','sink'].includes(G.st)||G.remoto)return ['nibble','bite','fight','haul'].includes(G.st)?'Agora não: há peixe na linha.':G.st=='menu'?'Comece a pescaria primeiro.':'Uma coisa de cada vez.';if(G.st=='sink'&&!r.ag)return'Recolha a linha primeiro.';if(NAV.remo&&!['radio',...(!FB().remo?['vidro']:[])].includes(k))return !FB().remo?'Largue o leme primeiro.':'Solte os remos primeiro.';if(k=='vidro'&&!dentro())return'Entre na cabine primeiro.';return k=='cozinha'&&!S.balde.some(f=>f.kg<=4)?'Não há peixe de até 4 kg guardado.':''}
  const pode=k=>!porque(k);
  // o: {fim(), ...}. Fora da primeira pessoa não há animação: o resultado sai na hora
  function comeca(k,o={}){if(!pode(k)||mov)return false;const r=RIT[k],c=casa(S);if(G.modal)close_();SND.on();if(k=='suporte'){quer=quer?0:1;c.v[k]=1;SND.dente(.4);save();return true}
@@ -254,9 +263,16 @@ const BORDO=(()=>{
   MOVEL=[()=>{},()=>{},()=>{},
    K=>{K.box(-1.42,2.49,-2.38,.42,2.53,-2.15,'#a5683c',1);K.box(-1.42,2.53,-2.17,.42,2.555,-2.15,'#8a5230',1);for(const x of[-1.3,-.5,.3]){K.tube([x,2.49,-2.18],[x,2.3,-2.38],.014,'#7a4628',1,5)}for(const x of[-.85,.05]){K.box(x,3.59,-2.39,x+.03,3.63,-2.3,'#7a4628',1);K.box(x,3.63,-2.31,x+.03,3.67,-2.3,'#7a4628',1)}},
    K=>{K.box(-2.12,5.3,6.85,-1.28,5.36,7.5,'#a5683c',1);for(const x of[-2.06,-1.38])for(const z of[6.91,7.4])K.box(x,4.6,z,x+.05,5.3,z+.05,'#7a4628',1);K.box(-2.12,4.8,6.9,-1.28,4.84,7.45,'#8a5230',1)}];
+ // cores de cada barco na planta e na foto do lugar: [borda, chão da planta, chão da foto]
+ const CORES=[['#dca566','#b98050','#8a5430'],['#dfe8ea','#93a2a9','#93a2a9'],['#ffffff','#dfe6e4','#dfe6e4'],['#f4ead0','#8f623c','#8f623c'],['#eef1ee','#51705f','#51705f']];
+ // >>> canoa: barco 5 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA
+ // <<< canoa
+ // MOVEL[b] é função mesmo quando o barco não tem móvel: K=>{}
+ // >>> oceanica: barco 6 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA
+ // <<< oceanica
  function monta(fora){const b=S.boat,K=meshKit(),m=casa(S).m[b];for(const k of PEQ){if(k==fora||!tem(S,k,SP))continue;const q=ponto(m[k]);com(K,q[0],q[1],q[2],q[3],()=>FORMA[k](K,0),1.12)}
-  if(fora!='vara1'){const q=LUG[b].v[m.vara1];com(K,q[0],q[1],q[2],q[3],()=>FORMA.vara1(K),b>2?1.25:1)}if(fora!='radio'){const q=RADIO[b];com(K,q[0],q[1],q[2],q[3],()=>FORMA.radio(K))}
-  MOVEL[b](K);const p=pSup(),d=SUP[b].d,l=Math.hypot(...d),P=t=>p.map((v,i)=>v+d[i]/l*t);K.tube(P(-.2),P(.02),.03,b==0?'#4c565c':'#c3ced2',2,9);K.tube(P(.0),P(.03),.036,'#26323c',0,9);K.box(p[0]-.02,p[1]-.16,p[2]-.12,p[0]+.05,p[1]-.02,p[2]-.03,b==0?'#7f4e2c':'#8fa0a8',b==0?1:2);
+  if(fora!='vara1'){const q=LUG[b].v[m.vara1];com(K,q[0],q[1],q[2],q[3],()=>FORMA.vara1(K),FB(b).porte>2?1.25:1)}if(fora!='radio'){const q=RADIO[b];com(K,q[0],q[1],q[2],q[3],()=>FORMA.radio(K))}
+  MOVEL[b](K);const p=pSup(),d=SUP[b].d,l=Math.hypot(...d),P=t=>p.map((v,i)=>v+d[i]/l*t);K.tube(P(-.2),P(.02),.03,FB(b).remo?'#4c565c':'#c3ced2',2,9);K.tube(P(.0),P(.03),.036,'#26323c',0,9);K.box(p[0]-.02,p[1]-.16,p[2]-.12,p[0]+.05,p[1]-.02,p[2]-.03,FB(b).remo?'#7f4e2c':'#8fa0a8',FB(b).remo?1:2);
   // porções prontas: um pote ao lado da caixa
   if(casa(S).b){const c=LUG[b].c[m.caixa],x=c[0]-.03,z=c[1]-.27;com(K,x,piso(B3[b],z)+.01,z,.3,()=>{FORMA.pote(K);for(let i=0;i<Math.min(6,casa(S).b);i++)com(K,Math.cos(i*1.05)*.028*(i?1:0),.03+(i>4?.012:0),Math.sin(i*1.05)*.028*(i?1:0),i*.9,()=>FORMA.naco(K))},1.1)}return new Float32Array(K.V)}
  // a corda por cima de cada caixa, presa em argolas no piso. q: quanto já foi passado (0 a 1)
@@ -335,6 +351,11 @@ const BORDO=(()=>{
    if(d)fer.pinta(forma(fer,'folha'),fer.mul(Rb,fer.ry(-suave(porta)*1.75)),FP.casco([d[2],d[1],q.z-.01]),luz);
    if(!en)fer.pinta(malha(fer,'vidros',b,()=>{const K=meshKit();for(const v of q.v)K.win(v[0],v[1],v[2],v[3],q.z+.005);return new Float32Array(K.V)}),Rb,o)}
   if(aj&&AJ[b]){const an=!!aj.l,ab=!an&&c.tr=='rede',oi=aj.oi>.3&&!an,k=oi?'oi':ab?'curvo':'pe',y=piso(B_(),aj.z)+.01+(an?Math.abs(Math.sin(aj.t*4.2))*.03:Math.sin(aj.b*1.7)*.004);fer.pinta(malha(fer,'gente'+k,'',()=>pessoa(ab,oi)),fer.mul(Rb,fer.mul(fer.ry(aj.a),fer.rx(ab?Math.sin(aj.b*2.6)*.05:0))),FP.casco([aj.x,y,aj.z]))}
+  // >>> tralha: as varas prontas nos suportes (PORTA)
+  // <<< tralha
+  // malha(fer,nome,chave,faz) guarda a malha e refaz quando a chave muda
+  // >>> corrico: a vara de corrico no suporte. A linha e a isca são de CORRICO.desenha
+  // <<< corrico
   if(r&&r.d)r.d(cena_(en?{...fer,pinta:(a,m,p,x)=>fer.pinta(a,m,p,{...luz,...x})}:fer,U),R.u,R);
   if(en&&vap)vidros(fer,U,Rb,o)}
  // o embaçado: três forças, cada uma com a sua transparência
@@ -344,6 +365,12 @@ const BORDO=(()=>{
 
  // ---------- Alvos do E ----------
  const ACT={badianta:()=>'Adiantar',bcafe:()=>'Tomar um café',blem:()=>'Suas lembranças',bradio:()=>'Ligar o rádio',bsup:()=>quer?'Pegar a vara':'Pôr a vara no suporte',bposto:f=>f.o.i?postoDe(f.o.i).dentro?'Entrar n'+postoDe(f.o.i).n:'Ir para '+postoDe(f.o.i).n:postoDe(posto).dentro?'Sair para '+postoDe(0).n:'Voltar para '+postoDe(0).n,bvidro:()=>'Limpar o vidro',bajuda:()=>'Pedir ajuda',bcama:()=>'Deitar',bfogo:()=>'Cozinhar',bprende:()=>casa(S).p?'Soltar as caixas':'Prender as caixas'};
+ // tipo novo: ACT.bvara=f=>'Pegar a vara'. Com nome aqui quem responde é usa(f), logo abaixo
+ // >>> tralha: nomes do E
+ // <<< tralha
+ // e o que ele faz entra em usa(f), no canteiro de mesmo nome
+ // >>> corrico: nomes do E
+ // <<< corrico
  const calmo=()=>MAR.total()<.5&&NAV.vel<.6,AG=/^b(cafe|radio|sup|posto|vidro|ajuda|prende)$/,marca=k=>G.st=='sink'&&AG.test(k)&&!(PESCA.podeSoltar&&PESCA.podeSoltar()),foco=()=>R&&!R.novo&&!G.modal&&(G.touch||G.cel)?{k:'badianta',x:FP.W/2,y:FP.H*.66}:null,tapado=k=>!!R||!!mov||dentro()&&!ACT[k]&&k!='leme'&&k!='vara';
  // de dentro, o que voa, a linha e a chuva só aparecem pelo vidro
  function janela(g,proj){if(!dentro()||!CABINE[S.boat])return false;g.save();g.beginPath();for(const[a,b,c,d]of CABINE[S.boat].v){const z=CABINE[S.boat].z,p=[[a,b],[c,b],[c,d],[a,d]].map(q=>proj(FP.casco([q[0],q[1],z])));if(p.every(q=>q))p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]))}g.clip();return true}
@@ -352,8 +379,19 @@ const BORDO=(()=>{
   if(en){const w=CABINE[b],g4=b==4,F=w.z,y=g4?6.2:1.5,sx=w.d[3],nv=()=>{if(vap){const v=vap[vidroDe()];if(fosco(v)>.14)q('bvidro',[v.a+v.w*v.cw/2,v.b+v.h*v.ch/2,F],v,40)}};if(NAV.remo){L.length=0;nv();return L}q('bposto',w.porta?[(w.porta[0]+w.porta[2])/2,2.55,F]:[3.2,7.3,F-1.6],{i:0},24);nv();q('bcama',[w.d[0]+.8,y+.5,(g4?-7.4:-6.6)+.5],0,30);q('bfogo',[sx-.28,y+.95,F-1.45],0,26);q('bradio',[(g4?-1.7:w.d[0])+.35,w.v[0][1]-.04,F-.2],0,16);return L}
   const r=RADIO[b];q('bradio',[r[0],r[1]+.07,r[2]],0);q('bsup',pSup(),0,12);if(calmo()&&G.st=='idle'){const i=LUG[b].c[c.m[b].caixa];q('bprende',[i[0],piso(B_(),i[1]-.26)+.02,i[1]-.3],0,18)}
   if(AJ[b]&&aj&&!aj.l)q('bajuda',[aj.x,piso(B_(),aj.z)+1.15,aj.z],0,22);
-  POSTOS[b].forEach((p,i)=>{if(i==posto)return;if(!i){const f=b>2?.75:.6,s=P.id=='popa'?-1:1;q('bposto',[P.p[0]*.9,altura(P)+.05,P.p[1]+(s>0?-.05:0)+f*(s>0?1:1)],{i:0},16);return}if(posto&&!p.dentro&&p.p[1]*P.p[1]<0)return;const po=CABINE[b]?.porta;q('bposto',p.dentro?po?[(po[0]+po[2])/2,2.55,z0]:[2.1,6.2,z0]:[p.p[0],altura(p)+.03,p.p[1]],{i},p.dentro?26:15)});return L}
- function usa(f){const k=f&&f.k;if(!k||!ACT[k])return false;if(k=='bcafe')comeca('cafe');else if(k=='blem')abre('coisas',f.o);else if(k=='bradio')comeca('radio');else if(k=='bsup')comeca('suporte');else if(k=='bposto')vai(f.o.i);else if(k=='bvidro')comeca('vidro',{v:f.o});else if(k=='bajuda')abre('ajuda');else if(k=='bcama')abre('sono');else if(k=='bfogo')abre('cozinha');else if(k=='bprende')conves();return true}
+  // >>> tralha: a vara pronta no suporte
+  // <<< tralha
+  // q(tipo,[x,y,z] no barco,o,raio). O tipo precisa de um nome em ACT, aqui ou em jogo.js
+  // >>> corrico: a vara com a linha atrás do barco. alvos() só trabalha em idle e sink: abra para corrico na primeira linha
+  // <<< corrico
+  POSTOS[b].forEach((p,i)=>{if(i==posto)return;if(!i){const f=FB(b).porte>2?.75:.6,s=P.id=='popa'?-1:1;q('bposto',[P.p[0]*.9,altura(P)+.05,P.p[1]+(s>0?-.05:0)+f*(s>0?1:1)],{i:0},16);return}if(posto&&!p.dentro&&p.p[1]*P.p[1]<0)return;const po=CABINE[b]?.porta;q('bposto',p.dentro?po?[(po[0]+po[2])/2,2.55,z0]:[2.1,6.2,z0]:[p.p[0],altura(p)+.03,p.p[1]],{i},p.dentro?26:15)});return L}
+ function usa(f){const k=f&&f.k;if(!k||!ACT[k])return false;
+  // >>> tralha: if(k=='bvara'){...;return true}
+  // <<< tralha
+  // f.o: o que alvos() deu
+  // >>> corrico: if(k=='bcorrico'){...;return true}
+  // <<< corrico
+  if(k=='bcafe')comeca('cafe');else if(k=='blem')abre('coisas',f.o);else if(k=='bradio')comeca('radio');else if(k=='bsup')comeca('suporte');else if(k=='bposto')vai(f.o.i);else if(k=='bvidro')comeca('vidro',{v:f.o});else if(k=='bajuda')abre('ajuda');else if(k=='bcama')abre('sono');else if(k=='bfogo')abre('cozinha');else if(k=='bprende')conves();return true}
  function conves(){const v=casa(S).p?0:1;return comeca('prende',{v,antes(){const c=LUG[S.boat].c[casa(S).m[S.boat].caixa];R.o.de=caixas().map(o=>[o,o.x,o.z,o.a]);if(v)for(const o of caixas()){o.fixo=o.fixo||2;o.vx=o.vz=0;if(o.k=='caixa')o.a0=c[2]}},para(){if(v)solto()}})}
 
  // ---------- Foto do lugar: guarda números e desenha de novo ----------
@@ -369,7 +407,7 @@ const BORDO=(()=>{
   else{const F=farScene(ev,520,76),o=((f.a/(2*PI)%1+1)%1)*(520-w);g.drawImage(F,o,0,w,76,0,ho-76,w,76);if(no){g.fillStyle='rgba(12,20,52,.55)';g.globalCompositeOperation='source-atop';g.fillRect(0,ho-76,w,76);g.globalCompositeOperation='source-over'}}
   for(let y=ho;y<h;y++){const k=(y-ho)/(h-ho);P(0,y,w,1,mix(mix(sh(ev.w[0]),bot,.42*(1-k)),sh(ev.w[1]),k*.7))}for(let k=0;k<300;k++){const y=ho+1+Math.pow(Rn(),1.6)*(h-ho),e=(y-ho)/(h-ho);P(Rn()*w,y,3+e*16,1+(e>.45?1:0),mix(sh(ev.w[0]),bot,.35+Rn()*.4))}for(const x of[sx,lx])if(x!==null)for(let y=ho+1;y<h;y+=2)P(x-3-Rn()*8*(1+(y-ho)/30),y,5+Rn()*14,1,sx!==null?'#ffe9b8':'#cfd8ff');
   // a proa do barco em que se estava
-  const co=[['#dca566','#8a5430'],['#dfe8ea','#93a2a9'],['#ffffff','#dfe6e4'],['#f4ead0','#8f623c'],['#eef1ee','#51705f']][f.b];for(let y=0;y<h*.2;y++){const e=(y/(h*.2)),a=Math.pow(e,.62)*w*.36;P(w/2-a,h*.8+y,a*2,1,sh(co[1]));P(w/2-a-2,h*.8+y,4,1,sh(co[0]));P(w/2+a-2,h*.8+y,4,1,sh(co[0]))}
+  const co=CORES[f.b];for(let y=0;y<h*.2;y++){const e=(y/(h*.2)),a=Math.pow(e,.62)*w*.36;P(w/2-a,h*.8+y,a*2,1,sh(co[2]));P(w/2-a-2,h*.8+y,4,1,sh(co[0]));P(w/2+a-2,h*.8+y,4,1,sh(co[0]))}
   if(f.r>.15)for(let k=0;k<f.r*150;k++)P(Rn()*w,Rn()*h,1,3+Rn()*4,'rgba(210,228,240,.5)');g.strokeStyle='#fbf6e6';g.lineWidth=6;g.strokeRect(0,0,w,h);return c}
 
  // ---------- Dormir ----------
@@ -383,8 +421,8 @@ const BORDO=(()=>{
  let aba='coisas',sel=null;const abre=(a,k)=>{SND.click();if(a)aba=a;sel=k&&PEQ.includes(k)?k:sel;if(G.modal){G.modal='bordo';render();$('#body').scrollTop=0}else open_('bordo')};
  const bot=(t,fn,on,dis)=>{const b=el('button',on?'go':'',t);b.disabled=!!dis;b.onclick=fn;return b},linha=(...b)=>{const p=el('div');p.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';p.append(...b);return p};
  // o barco visto de cima, com os pontos onde a coisa escolhida cabe
- function planta(k){const b=B_(),i=S.boat,G_=grupo(k),L=LUG[i][G_],Z=[...LUG[i].p.map(q=>q[2]),...LUG[i].c.map(q=>q[1])],z0=Math.max(b.za,Math.min(...Z)-1),z1=Math.min(b.zf,Math.max(...Z)+(i>2?2.2:1.3)),w=300,e=Math.min(w/(z1-z0),i>2?44:64),W=Math.round((z1-z0)*e),H=Math.round(b.b*2*e)+10,c=mk(W,H),g=c.getContext('2d'),X=z=>(z-z0)*e,Y=x=>H/2+x*e;g.fillStyle='#2f7f9a';g.fillRect(0,0,W,H);
-  for(let x=0;x<W;x++){const z=z0+x/e,q=hbf(b,z);if(!(q>0))continue;g.fillStyle=['#dca566','#dfe8ea','#ffffff','#f4ead0','#eef1ee'][i];g.fillRect(x,Y(-q),1,q*2*e);g.fillStyle=['#b98050','#93a2a9','#dfe6e4','#8f623c','#51705f'][i];g.fillRect(x,Y(-q*.86),1,q*1.72*e)}
+ function planta(k){const b=B_(),i=S.boat,G_=grupo(k),L=LUG[i][G_],Z=[...LUG[i].p.map(q=>q[2]),...LUG[i].c.map(q=>q[1])],z0=Math.max(b.za,Math.min(...Z)-1),z1=Math.min(b.zf,Math.max(...Z)+(FB(i).porte>2?2.2:1.3)),w=300,e=Math.min(w/(z1-z0),FB(i).porte>2?44:64),W=Math.round((z1-z0)*e),H=Math.round(b.b*2*e)+10,c=mk(W,H),g=c.getContext('2d'),X=z=>(z-z0)*e,Y=x=>H/2+x*e;g.fillStyle='#2f7f9a';g.fillRect(0,0,W,H);
+  for(let x=0;x<W;x++){const z=z0+x/e,q=hbf(b,z);if(!(q>0))continue;g.fillStyle=CORES[i][0];g.fillRect(x,Y(-q),1,q*2*e);g.fillStyle=CORES[i][1];g.fillRect(x,Y(-q*.86),1,q*1.72*e)}
   const q=CABINE[i];if(q){g.fillStyle=i==3?'#c84a3c':'#c3ced2';g.fillRect(0,Y(q.d[0]),Math.max(0,X(q.z)),(q.d[3]-q.d[0])*e)}if(i==0)for(const z of[-1.1,.38,1.35]){g.fillStyle='#c48d58';const u=hbf(b,z)-.06;g.fillRect(X(z),Y(-u),.24*e,u*2*e)}if(i==1)for(const z of[-1.5,-.1,1.35]){g.fillStyle='#a9b8bf';const u=hbf(b,z)-.05;g.fillRect(X(z),Y(-u),.32*e,u*2*e)}if(i==2)for(const d of[-1,1])for(let z=.9;z<2.9;z+=.68){const u=hbf(b,z+.6)-.12;g.fillStyle='#2a7fb0';g.fillRect(X(z),Y(d<0?-u:u-.42),.6*e,.42*e)}
   const m=casa(S).m[i];g.font='13px monospace';g.textAlign='center';g.textBaseline='middle';const E_=L.map(q=>[X(G_=='c'?q[1]:q[2]),Y(q[0])]),N=E_.map((q,i)=>[q[0]+i*.01,q[1]]);
   // os números se afastam um do outro; um risco liga cada um ao lugar de verdade
@@ -415,7 +453,7 @@ const BORDO=(()=>{
  function conforto(){const i=nivel(S);row(show(icon('onda'),4),'<b>Conforto: '+(i<0?'do seu jeito':NIVEL[i][0])+'</b><p>'+(i<0?'Você mudou os ajustes um por um. O botão volta aos três níveis.':NIVEL[i][4])+'</p>',i<0?'Usar '+NIVEL[1][0]:'Mudar',()=>{confere(S,i<0?1:(i+1)%3);SND.click();save();render()})}
  const comecaTela=()=>{Object.assign(SND.tijolo.FAZ,{frita:g=>{SND.tijolo.rui('highpass',3600,.6).connect(g);return(k,t)=>k*.075*(.55+.45*Math.abs(Math.sin(t*37)*Math.sin(t*23.3)))}})};
 
- return{FAO,pede,CABE,PRECO,doAr,doMar,esfria,gelo,caixa,custo,poeGelo,desvio,empurra,massa,TODAS,PEQ,NOMES,LUG,casa,lugar,poe,prende,tem,fotoP,conserta,nova,POSTOS,PAREDE,naParede,livre,caminho,rota,dura,compr,noCaminho,NIVEL,nivel,confere,RIT,TAREFAS,FALAS,fala,ateHora,
+ return{FAO,pede,CABE,PRECO,doAr,doMar,esfria,gelo,caixa,custo,poeGelo,desvio,empurra,massa,TODAS,PEQ,NOMES,LUG,casa,lugar,poe,prende,tem,fotoP,conserta,nova,POSTOS,PAREDE,PORTA,naParede,livre,caminho,rota,dura,compr,noCaminho,NIVEL,nivel,confere,RIT,TAREFAS,FALAS,fala,ateHora,
   // tela
   passo,quadro,soma,olho,troca,mao,capa,aperta,acelera,alvos,marca,foco,tapado,janela,usa,desenha,painel,mapa,telaGelo,conforto,ACT,vai,comeca,para,dorme,abre,desenhaFoto,comecaTela,
   postos:b=>POSTOS[b].map((p,i)=>({...p,i,olho:[p.p[0],B3[b].eye[1]-piso(B3[b],B3[b].eye[2])+(p.y===undefined?piso(B3[b],p.p[1]):p.y),p.p[1]]})),

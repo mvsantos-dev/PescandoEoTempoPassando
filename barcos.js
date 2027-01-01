@@ -58,7 +58,7 @@ function boatSprite(i,water){
   hull(F,{x0:6,x1:168,wl,sheer:sh,keel:t=>98-Math.pow(Math.max(0,t-.72)/.28,2)*44-Math.pow(Math.max(0,.1-t)/.1,2)*10,col:'#2c74a8',low:'#8a3428',rail:'#f4ead0',stripes:[[0,3,'#f4ead0'],[3,5,'#d8443c']],plank:4,shine:6,rub:11});
   for(const x of[40,66,96])for(const[r,c]of[[4,'#20282e'],[1.7,'#2c74a8']])F.ell(x,77,r,r,c);
   F.line(152,60,158,64,'#d8cfb0');for(let q=0;q<16;q++)F.set(142+q,64+(q%4==0?1:0),'#f4ead0');for(let q=0;q<5;q++)F.set(30,80+q,'#7a5138');lamp=[92,2];
- }else{wl=112;ax=224;deck=-40;
+ }else if(i==4){wl=112;ax=224;deck=-40;
   const sh=t=>78-Math.pow(Math.max(0,t-.6)/.4,1.7)*16;
   const S=(x,y,w,h)=>wall(K,x,y,w,h,'#eef1ee');
   S(40,52,96,28);S(50,32,76,20);S(62,14,54,18);

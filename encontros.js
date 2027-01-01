@@ -82,7 +82,7 @@ const ENCONTROS=(()=>{
     // faixa eriçada: ondinha curta em pé, que não sai do lugar
     for(let q=dt*20*k;q>0;q--)if(Math.random()<q){const s=Math.sin(o.dir),c=Math.cos(o.dir),a=rnd(-26,26),b=rnd(-7,7),x=o.x+c*a+s*b,z=o.z-s*a+c*b;if(agua(x-OFF.x,z-OFF.z,.6)){SIN.espuma(x,z,rnd(.3,.8),rnd(1,2),.8,{along:.3,giro:PI/2-o.dir});if(Math.random()<.2)K().gotas(x,z,2,1.6)}}}SND.laco('ronco',k*.2,o.x,o.z)},fim(){fora.k=0;K().corre=1}});
  // 8. o barco da frente some atrás da crista. Depois, o convés precisa de arrumação
- cena('onda-anomala',{f:[o=>{const m=MAR.m;o.am=m.h*m.ser>m.H?m.d:m.D;o.ba=barcoDe(o,o.am+rd(-.12,.12),rd(120,150),o.am+PI*.5,.5);o.alt=clamp(MAR.total()*2.15,S.boat<2?3.6:5,S.boat<2?4.6:S.boat<4?9:12)},o=>{const e=o.e.s,s=[...e];o.t0=o.t;const x={...o,t:0,e:{s:[s[1]*.4,s[1]*.6,s[2],s[3],s[4]]}};parte(x,'onda-excepcional-rogue',0);o.sub=x;diz('onda grande vindo',OFF.x+Math.sin(x.az||0)*60,OFF.z+Math.cos(x.az||0)*60)}],
+ cena('onda-anomala',{f:[o=>{const m=MAR.m;o.am=m.h*m.ser>m.H?m.d:m.D;o.ba=barcoDe(o,o.am+rd(-.12,.12),rd(120,150),o.am+PI*.5,.5);o.alt=clamp(MAR.total()*2.15,FB().porte<2?3.6:5,FB().porte<2?4.6:FB().porte<4?9:12)},o=>{const e=o.e.s,s=[...e];o.t0=o.t;const x={...o,t:0,e:{s:[s[1]*.4,s[1]*.6,s[2],s[3],s[4]]}};parte(x,'onda-excepcional-rogue',0);o.sub=x;diz('onda grande vindo',OFF.x+Math.sin(x.az||0)*60,OFF.z+Math.cos(x.az||0)*60)}],
   p(o,dt,i,u){const x=o.sub;if(x){x.t+=dt;CENAS.C['onda-excepcional-rogue'].p(x,dt,i,u);
     // o barco some atrás dela quando ela passa por ele
     if(o.ba&&x.w&&!o.sumiu&&Math.abs((x.D0-x.v*x.t)-dist(o.ba.x,o.ba.z))<20)o.sumiu=1}}});
@@ -101,17 +101,17 @@ const ENCONTROS=(()=>{
   p(o,dt,i){const N=o.N;if(!N)return;const d=dist(N.x,N.z);SND.laco('motor',vol(d,85)*1.2,N.x,N.z,{rpm:620,cil:6,red:4,pas:5,corte:190});if((o.bz-=dt)<0&&i<4&&d<460){o.bz=20;ouve(N.x,N.z,D=>{SND.buzina(vol(D,170),1);diz('buzina de navio',N.x,N.z)})}
     if(o.desvia&&o.ds<1){o.ds+=dt*.05;const h=o.h,s=o.lado0;N.x+=Math.cos(h)*s*dt*1.6;N.z-=Math.sin(h)*s*dt*1.6;if(o.w){o.w.x+=Math.cos(h)*s*dt*1.6;o.w.z-=Math.sin(h)*s*dt*1.6}}if(!o.es&&o.w&&d>200&&i>2){o.es=1}},
   alvo:o=>o.N&&!o.meu&&dist(o.N.x,o.N.z)<420?naProa():null,
-  usa(o){o.meu=1;SND.buzina(.5,S.boat>2?1:0);depois(2+dist(o.N.x,o.N.z)/340,()=>{ouve(o.N.x,o.N.z,d=>SND.buzina(vol(d,170),1));o.bz=22;o.desvia=1;o.ds=0;const dx=o.N.x-OFF.x,dz=o.N.z-OFF.z;o.lado0=dx*Math.cos(o.h)-dz*Math.sin(o.h)>0?1:-1})},fim(o){if(o.N)o.N.vai=1}});
+  usa(o){o.meu=1;SND.buzina(.5,FB().porte>2?1:0);depois(2+dist(o.N.x,o.N.z)/340,()=>{ouve(o.N.x,o.N.z,d=>SND.buzina(vol(d,170),1));o.bz=22;o.desvia=1;o.ds=0;const dx=o.N.x-OFF.x,dz=o.N.z-OFF.z;o.lado0=dx*Math.cos(o.h)-dz*Math.sin(o.h)>0?1:-1})},fim(o){if(o.N)o.N.vai=1}});
  // 14. caixas, cordas e um contêiner em fila com o vento, aparecendo e sumindo entre as cristas
  cena('carga-a-deriva',{f:[o=>{CLIMA.evento('frente',{s:o.e.s[0],d:o.e.s[1]+o.e.s[2]+o.e.s[3]*.6,f:.95,dir:CLIMA.e.D});fora.h=rd(1.6,2.4);fora.t=rd(9,11);fora.d=CLIMA.e.D;fora.h2=0;o.l=[];o.n=0},o=>{const a0=WIND.az===undefined?CLIMA.e.D:WIND.az;for(let k=0;k<9;k++){const d=26+k*13+rd(-4,4),w=rd(-9,9),x=Math.sin(a0)*d+Math.cos(a0)*w,z=Math.cos(a0)*d-Math.sin(a0)*w;if(!agua(x,z,1))continue;const t=k==5?'conteiner':k%3==2?'toras':'caixa',c=coisa(o,t,x+OFF.x,z+OFF.z,{vx:-Math.sin(a0)*.75,vz:-Math.cos(a0)*.75,...(t=='conteiner'?{y:-.75,vg:.01,tomba:.1}:{})});o.l.push(c);if(t=='conteiner')o.k=c}}],
   p(o,dt,i){fora.k=rampa(o,[.4,1,1,.7,.2]);if(o.k&&Math.random()<dt*.2)ouve(o.k.x,o.k.z,d=>SND.metal(vol(d,26)));
-   for(const c of o.l)if(c.k=='caixa'){const d=dist(c.x,c.z);if(d>6&&d<40&&!S.boat){}else if(d<34&&S.boat){c.x+=(OFF.x-c.x)/d*dt*.3;c.z+=(OFF.z-c.z)/d*dt*.3}}},
+   for(const c of o.l)if(c.k=='caixa'){const d=dist(c.x,c.z);if(d>6&&d<40&&FB().remo){}else if(d<34&&!FB().remo){c.x+=(OFF.x-c.x)/d*dt*.3;c.z+=(OFF.z-c.z)/d*dt*.3}}},
   enrosca:(o,x,z)=>o.l.some(c=>c.k!='conteiner'&&c.vai!=2&&Math.hypot(c.x-x,c.z-z)<1.4)?.7:0,
-  alvo(o){if(o.k&&!o.marcado&&dist(o.k.x,o.k.z)<70)return{x:o.k.x,z:o.k.z,y:1.4,t:'Marcar a posição'};const c=o.l.filter(c=>c.k=='caixa'&&c.vai!=2).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))[0];return c&&dist(c.x,c.z)<(S.boat?16:5)?{x:c.x,z:c.z,y:.4,t:'Puxar a caixa',c}:null},
+  alvo(o){if(o.k&&!o.marcado&&dist(o.k.x,o.k.z)<70)return{x:o.k.x,z:o.k.z,y:1.4,t:'Marcar a posição'};const c=o.l.filter(c=>c.k=='caixa'&&c.vai!=2).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))[0];return c&&dist(c.x,c.z)<(!FB().remo?16:5)?{x:c.x,z:c.z,y:.4,t:'Puxar a caixa',c}:null},
   usa(o){const a=this.alvo(o);if(!a)return;SND.grab();if(!a.c){o.marcado=1;SND.radio(.4);S.marca={e:S.env,h:ja()};VIDA.ganha(5);registra('marca');return}a.c.vai=2;SND.agua(1);o.n++;toast('Uma caixa a bordo: '+fmt(ganhou(vale(40,S.env)))+' moedas pelo resgate.','hot')},fim(){fora.k=0}});
  // na saída seguinte, quem marcou pode procurar
  cena('busca-da-carga',{f:[o=>{o.dist=0;for(let k=0;k<40;k++){const a=rd(6.283),d=rd(34,58),x=Math.sin(a)*d,z=Math.cos(a)*d;if(!agua(x,z,3))continue;o.k=coisa(o,'conteiner',x+OFF.x,z+OFF.z,{y:-.8,vg:.01,tomba:.14});S.marca=null;return}o.nao=1}],
-  p(o,dt){if(o.k&&Math.random()<dt*.25)ouve(o.k.x,o.k.z,d=>SND.metal(vol(d,24)))},alvo:o=>o.k&&!o.ok&&dist(o.k.x,o.k.z)<(S.boat?62:11)?{x:o.k.x,z:o.k.z,y:1.4,t:'Prender um cabo'}:null,
+  p(o,dt){if(o.k&&Math.random()<dt*.25)ouve(o.k.x,o.k.z,d=>SND.metal(vol(d,24)))},alvo:o=>o.k&&!o.ok&&dist(o.k.x,o.k.z)<(!FB().remo?62:11)?{x:o.k.x,z:o.k.z,y:1.4,t:'Prender um cabo'}:null,
   usa(o){o.ok=1;SND.grab();SND.metal(.6);SND.radio(.5);VIDA.ganha(10);toast('Carga encontrada. O rebocador vem buscar: '+fmt(ganhou(vale(260,S.env)))+' moedas e fama +10.','hot')}});
 
  // ---------- Cenas prontas ----------
@@ -122,8 +122,8 @@ const ENCONTROS=(()=>{
    if(o.bc){SND.laco('motor',vol(dist(o.bc.x,o.bc.z),26),o.bc.x,o.bc.z,{rpm:2600,cil:3,red:2,pas:3})}if(o.b2){const v=dt*2.4;o.b2[0]-=Math.cos(o.b2[2])*v;o.b2[1]+=Math.sin(o.b2[2])*v;SND.laco('motor',.5*vol(dist(o.b2[0],o.b2[1]),50),o.b2[0],o.b2[1],{rpm:1800,cil:2,red:2,pas:3})}
    if(i==3){o.tn+=dt;o.ab+=dt*LUGAR.abrigo}if(i>=2)folhas(dt,i==4?9:6);if(o.m&&i==4&&Math.random()<dt*5){const a=rnd(6.283),x=o.m[0]+Math.sin(a)*rnd(9),z=o.m[1]+Math.cos(a)*rnd(9);SIN.espuma(x,z,rnd(.5,1.2),rnd(5,9),.8,{...deriva(1.4),c:.05})}
    if(!o.fg)o.fg=G.st=='fight'?1:0;if(o.fg==1&&G.st=='deck')o.fg=3;else if(o.fg==1&&G.st!='fight')o.fg=2;o.nota=()=>({abrigo:o.tn?o.ab/o.tn:0,peixe:o.fg})},fim(){K().corre=1}});
- cena('cena-onda',{f:[o=>{const m=MAR.m;o.am=m.h*m.ser>m.H?m.d:m.D;const longe=S.boat<2;o.bd=longe?95:115;o.ba=barcoDe(o,o.am+.1,o.bd,o.am+1.2,.4);o.ba.luz.push({p:[0,3.2,0],f:14,c:[1,.8,.5]});o.alt=longe?5.2:S.boat<4?9.5:12.5;FP.look.base=o.am-FP.st.yaw;FP.look.ty=0},
-   o=>{const e=o.e.s,x={...o,b:[],c:[],t:0,q:0,e:{s:[e[1],e[2]*.35,e[2]*.45,e[3],e[4]]}};parte(x,'onda-excepcional-rogue',0);o.sub=x;if(S.boat<2&&x.w){// no barco pequeno ela quebra ao largo: vê-se a crista cortar o céu, mas o que passa por baixo é o ombro dela
+ cena('cena-onda',{f:[o=>{const m=MAR.m;o.am=m.h*m.ser>m.H?m.d:m.D;const longe=FB().porte<2;o.bd=longe?95:115;o.ba=barcoDe(o,o.am+.1,o.bd,o.am+1.2,.4);o.ba.luz.push({p:[0,3.2,0],f:14,c:[1,.8,.5]});o.alt=longe?5.2:FB().porte<4?9.5:12.5;FP.look.base=o.am-FP.st.yaw;FP.look.ty=0},
+   o=>{const e=o.e.s,x={...o,b:[],c:[],t:0,q:0,e:{s:[e[1],e[2]*.35,e[2]*.45,e[3],e[4]]}};parte(x,'onda-excepcional-rogue',0);o.sub=x;if(FB().porte<2&&x.w){// no barco pequeno ela quebra ao largo: vê-se a crista cortar o céu, mas o que passa por baixo é o ombro dela
      const g=x.dir+PI/2;x.w.x+=Math.sin(g)*60;x.w.z+=Math.cos(g)*60;x.w.r0=52}diz('onda grande vindo',OFF.x+Math.sin(x.az)*60,OFF.z+Math.cos(x.az)*60)},null,null],
   p(o,dt,i,u){const x=o.sub;if(x){x.t+=dt;CENAS.C['onda-excepcional-rogue'].p(x,dt,i,u)}},alvo:o=>o.e.i>2&&!o.rad?naProa('Pedir ajuda pelo rádio'):null,usa(o){o.rad=1;SND.radio(.7);depois(4,()=>SND.radio(.5));const h=rumo(o.ba.x,o.ba.z)+PI;o.ba.g=h;o.ba.vx=Math.sin(h)*2.4;o.ba.vz=Math.cos(h)*2.4}});
  // a expedição inteira: boletim, primeira faixa, parede, olho e a volta do vento. Quem decide o que se vê é a missão (boletim.js), por o.miss
@@ -135,8 +135,8 @@ const ENCONTROS=(()=>{
  // água na lente da câmera do veículo
  function lente(dt,k){if(S.agua!==0&&Math.random()<dt*1.6*k)FP.molha(3+Math.random()*9*k|0,.8)}
  // boias de medição do contrato: ficam em volta e vão embora com a corrente
- function boias(o){o.bo=[];for(let k=C.n;k<3;k++)for(let q=0;q<30;q++){const a=olhar()+rd(-1,1)+k*.9,d=S.boat?rd(16,24):rd(18,34),x=Math.sin(a)*d,z=Math.cos(a)*d;if(!agua(x,z,1.5))continue;o.bo.push(coisa(o,'boiaP',x+OFF.x,z+OFF.z,{e:.5,vx:0,vz:0,luz:[{p:[0,1.5,0],f:10,c:[1,.86,.4],pisca:1.3}]}));break}}
- function boiaPerto(o){const b=(o.bo||[]).filter(b=>b.vai!=2).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))[0];return b&&dist(b.x,b.z)<(S.boat?27:6.5)?{x:b.x,z:b.z,y:1.1,t:'Recolher a boia',b}:null}
+ function boias(o){o.bo=[];for(let k=C.n;k<3;k++)for(let q=0;q<30;q++){const a=olhar()+rd(-1,1)+k*.9,d=!FB().remo?rd(16,24):rd(18,34),x=Math.sin(a)*d,z=Math.cos(a)*d;if(!agua(x,z,1.5))continue;o.bo.push(coisa(o,'boiaP',x+OFF.x,z+OFF.z,{e:.5,vx:0,vz:0,luz:[{p:[0,1.5,0],f:10,c:[1,.86,.4],pisca:1.3}]}));break}}
+ function boiaPerto(o){const b=(o.bo||[]).filter(b=>b.vai!=2).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))[0];return b&&dist(b.x,b.z)<(!FB().remo?27:6.5)?{x:b.x,z:b.z,y:1.1,t:'Recolher a boia',b}:null}
  function pegaBoia(o){const a=boiaPerto(o);if(!a)return;a.b.vai=2;SND.agua(1);SND.grab();if(C&&C.t=='boias')C.n++}
  }
  let MISSAO=null;
@@ -209,11 +209,11 @@ const ENCONTROS=(()=>{
  const pega=()=>{C=C0()};
  function oferta(){const h=ja();if(S.ofe&&h<S.ofe.a&&Array.isArray(S.ofe.l))return S.ofe.l;const V=ENVS.map((e,i)=>i).filter(i=>VIDA.pode(i)),l=[],de=(t,q)=>l.push({t,ate:h+rd(40,64),n:0,...q,paga:vale(q.paga,q.e)}),mar=V.filter(i=>i>3);
   {const i=pick(V.filter(i=>LISTA.some(e=>e.tipo=='l'&&e.onde.includes(i)))),e=pick(LISTA.filter(e=>e.tipo=='l'&&e.onde.includes(i)));de('registro',{e:i,enc:e.id,paga:140+VIDA.ORDEM.indexOf(i)*22,m:5})}
-  {const p=[0,1,2,3].filter(i=>S.lv>=SPOTS[i].lv),q=p.filter(i=>S.env||i!=S.spot),i=pick(q.length?q:p);de('entrega',{e:0,sp:i,m:3+(S.boat>1?2:0),paga:90+S.boat*70+S.lv*6})}
+  {const p=[0,1,2,3].filter(i=>S.lv>=SPOTS[i].lv),q=p.filter(i=>S.env||i!=S.spot),i=pick(q.length?q:p);de('entrega',{e:0,sp:i,m:3+(FB().porte>1?2:0),paga:90+FB().porte*70+S.lv*6})}
   // na baía a volta é para o Rocio, vindo de qualquer outro lugar dela
-  if(S.env||S.lv>=SPOTS[1].lv)de('volta',{e:S.env,paga:80+S.boat*50});
+  if(S.env||S.lv>=SPOTS[1].lv)de('volta',{e:S.env,paga:80+FB().porte*50});
   const f=V.filter(i=>FURA.includes(i));if(f.length)de('boias',{e:pick(f),enc:'banda-externa',paga:420,m:3});
-  const m=mar.filter(i=>FRIO.includes(i)||i==5||i==7);if(m.length&&S.boat>=2&&A.m>=3600){const i=pick(m),e=FRIO.includes(i)&&sorte()<.4?'onda-anomala':'carga-a-deriva';de('mar',{e:i,enc:e,paga:520+S.boat*60,m:5})}
+  const m=mar.filter(i=>FRIO.includes(i)||i==5||i==7);if(m.length&&FB().porte>=2&&A.m>=3600){const i=pick(m),e=FRIO.includes(i)&&sorte()<.4?'onda-anomala':'carga-a-deriva';de('mar',{e:i,enc:e,paga:520+FB().porte*60,m:5})}
   S.ofe={a:h+72,l};return l}
  const NOME={registro:'Registrar o tempo',entrega:'Entrega antes do mau tempo',volta:'Voltar antes da tempestade',boias:'Recolher as boias de medição',mar:'Mar severo: registrar de dentro'};
  function texto(c){const o=ENVS[c.e].n,e=c.enc&&POR[c.enc];return c.t=='registro'?'Em '+o+': '+e.n.toLowerCase()+'. Paga por fase vista, mesmo que falte uma parte.':c.t=='entrega'?'Pegue '+c.m+' peixes e chegue a '+SPOTS[c.sp].n+' em até dois dias, antes da frente fria.':c.t=='volta'?(c.e?'Pesque em '+o+' com a frente a caminho e saia de lá antes que ela chegue.':'Pesque longe do Rocio com a frente a caminho e volte para lá antes que ela chegue.')+' Pagam por voltar inteiro e cedo.':c.t=='boias'?'Três boias em '+o+', antes da faixa de chuva do furacão. Paga por boia.':'Em '+o+': '+e.n.toLowerCase()+'. Mar de verdade, só para quem escolhe. Paga por fase vista.'}

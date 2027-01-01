@@ -109,8 +109,8 @@ const PINGUIM=(()=>{
 
  // ---------- A cena ----------
  // Do convés do navio a borda tapa a água até uns 35 m, e pinguim a essa distância não se vê: com ele a cena não é chamada
- const motor=()=>S.boat>0&&LEME.liga>.1&&Math.abs(LEME.L.gas)>.12;
- GRANDES.nova({id:'pinguim-cansado',n:'O viajante que ficou para trás',tam:'m',s:[19,18,42,104,30],onde:[7,0],mes:[5,6,7,8,9],hora:7.5,h:1.3,arte:'Nb '+PIN,quando:c=>c.hora>5.6&&c.hora<10.8&&c.vento<9&&c.chuva<.3&&c.mar<1.8&&S.boat<4&&(c.env||boca()),
+ const motor=()=>!FB().remo&&LEME.liga>.1&&Math.abs(LEME.L.gas)>.12;
+ GRANDES.nova({id:'pinguim-cansado',n:'O viajante que ficou para trás',tam:'m',s:[19,18,42,104,30],onde:[7,0],mes:[5,6,7,8,9],hora:7.5,h:1.3,arte:'Nb '+PIN,quando:c=>c.hora>5.6&&c.hora<10.8&&c.vento<9&&c.chuva<.3&&c.mar<1.8&&FB().porte<4&&(c.env||boca()),
   pesca:{k:[1,1.1,1.3,1.35,1.25],so:pred,x:2.6}},{
   ini(o){chama(o,PIN);if(o.bem===undefined)o.bem=rd()<.5;o.l=rd()<.5?1:-1;o.R0=5.4;o.forca=1;o.foge=0;o.medo=0;o.vx=o.vz=0;o.lugar=lugarBem(o);o.fura=b=>{for(let i=0;i<3;i++)SIN.salto(o.x+rd(-.9,.9),o.z+rd(-.9,.9));gotas(o.x,o.z,8,2.4);SIN.espuma(o.x,o.z,rd(.3,.6),1.4,.85);o.golpe=.5;ouve(o.x,o.z,d=>SND.tapa(vol(d,14)*.28))};if(CLIMA.ja('F')<.2&&S.hour<9.5)CLIMA.evento('neblina',{d:75,f:.36})},
   f:[o=>{if(!roda(o))return;o.bo=[];const n=o.bem?7:6,x=o.x+Math.cos(o.az)*o.l*3,z=o.z-Math.sin(o.az)*o.l*3;
@@ -189,5 +189,5 @@ const PINGUIM=(()=>{
   if(vem){if(!CENAS.ativas.includes(vem)){if(vem.i>1&&!vem.nao)S.pin=null;else if(S.pin)S.pin.t=CLIMA.agora+2;vem=null;save()}return}
   const n=S.pin;if(!n||G.prova||G.remoto||!(CLIMA.agora>=n.t))return;const c=CENAS.contexto();if(c.ocupado||c.briga||CENAS.visita||CENAS.ativas.length||ENCONTROS.A.f>0)return;
   if(!n.b){if(!['idle','sink'].includes(G.st)||BORDO.ritual||c.cabe&&!c.cabe('p'))return;S.pin=null;BORDO.recado(1);save();return}
-  if(S.boat<4&&volta1(c.mes)&&c.hora>6&&c.hora<17.5&&c.vento<10&&c.chuva<.5&&c.neblina<.6&&(c.env==7||!c.env&&boca())&&(!c.cabe||c.cabe('m')))vem=volta()}
+  if(FB().porte<4&&volta1(c.mes)&&c.hora>6&&c.hora<17.5&&c.vento<10&&c.chuva<.5&&c.neblina<.6&&(c.env==7||!c.env&&boca())&&(!c.cabe||c.cabe('m')))vem=volta()}
  return{passo,conserta,volta,sina,boca,zurro,get sobra(){return sobra},get vem(){return vem},get indo(){return indo}}})();
