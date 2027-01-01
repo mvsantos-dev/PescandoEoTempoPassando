@@ -169,7 +169,13 @@ for(const n in PESCA){const linha=[],mot={};let toa=0,horas=0;for(const sp in LU
  confere(med('v')<=.33,'na média, até 33% dos arremessos de quem não sabe nada ficam sem contato ('+pc(med('v'))+')');for(const x of L)if(META[x.id])confere(x.v<=META[x.id]+FOLGA,x.n+': sem contato até '+pc(META[x.id])+' ('+pc(x.v)+')');
  confere(L.every(x=>x.v<=.6),'nenhum lugar deixa mais de 6 em cada 10 arremessos vazios');confere(alem<=series*.02,'seca de mais de 6 arremessos só em até 2% das séries ('+alem+' de '+series+', a maior com '+pior+')');
  confere(Math.abs(med('m')-med('m0'))<=.04,'a focinhada não muda a dificuldade: mordida de verdade a até 4 pontos ('+pc(med('m0'))+' e '+pc(med('m'))+')');confere(focos>200&&!longe,'focinhada só com peixe que veio a menos de 1,5 m ('+longe+' de '+focos+' sem)');
- confere(Math.abs(mar(1)/mar(0)-1)<.08,'a focinhada não esconde a bolha, o aro e a sombra dos outros');delete global.PERFIL}
+ confere(Math.abs(mar(1)/mar(0)-1)<.08,'a focinhada não esconde a bolha, o aro e a sombra dos outros');
+ // o toque serve de detector? Lugares com 0 a 6 peixes, 20 s para trocar de lugar. Um só olha o relógio; o outro larga o lugar se ninguém tocou na isca até certa hora. Conta mordida por hora
+ {const regra={relogio:[[45,45],[90,90],[150,150]],toque:[[20,90],[30,120],[40,150],[50,150]]},N=150;for(const id of['baia','lago','rio']){const e=o.ENVS.findIndex(x=>x.id==id),E=o.ENVS[e],fundo=E.pf||8,R2={};
+   for(const[n,L2]of Object.entries(regra)){R2[n]=0;for(const[sem,com]of L2){let T=0,B=0;for(let i=0;i<N;i++){const R=sorte(i*131+e*977+9);Math.random=sorte(i*77+e*31+3);const M=MORDIDA(R),casa=[];for(let j=Math.floor(R()*7);j>0;j--){const sp=E2.escolhe(E2.naAgua({env:e,noite:false,chuva:0,fundo:false}));if(sp)casa.push({sp:sp.id,kg:E2.peso(sp,E2.sorteia()),env:e})}
+      const q={prof:.1,fundo,vy:-.8,vh:.05,barulho:0,isca:'minhoca',vis:.4,mare:.5,luz:.6,lugar:{mangue:.1,pedra:.3,canal:.4},onda:.1,ondaT:3,apetite:1};M.povoa(casa);M.caiu({forca:.2,prof:.1});let t=0,tocou=0;for(;t<(tocou?com:sem);t+=h){if(q.prof<fundo)q.prof=Math.min(fundo,q.prof+.8*h);else{q.vy=0;q.vh=.02}const r=M.passo(h,q);if(r.sinal&&r.sinal.k=='focinho')tocou=1;if(!r.falso&&(r.st=='leva'||r.st=='belisca')){B++;break}}T+=t+20}R2[n]=Math.max(R2[n],B/T*3600)}}
+   Math.random=acaso;confere(R2.toque<=R2.relogio*1.12,E.n+': trocar de lugar porque ninguém tocou na isca não rende mais que olhar o relógio ('+Math.round(R2.toque)+' e '+Math.round(R2.relogio)+' mordidas por hora)')}}
+ delete global.PERFIL}
 
 // ---------- 9b. A focinhada ----------
 // um toque só, fraco, que não é mordida: a linha não diz que mordeu, e quem puxa nessa hora fica sem nada e espanta o peixe
