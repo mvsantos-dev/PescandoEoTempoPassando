@@ -447,6 +447,8 @@ Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.
 - O pagamento é um só, no convés, por `ECON.recebe(...,'x')`, e cai com a repetição. Na sessão à parte (`d.prova`) nada é gravado.
 - Celular: a TV manda `FOSSA.diz()` e recebe em `FOSSA.cel(m)`. Botão que já estava apertado ao chegar, ao armar a alavanca ou ao voltar o sinal não conta até soltar.
 - Bichos do escuro: cada vaga de `VAGA` (`fossa.js`) é um trecho, e a semente diz quem está nela; da segunda descida em diante entra primeiro quem falta no álbum. Bicho novo: ficha em `BICHOS`, lugar em `VAGA`, cena com `passante`, malha em `PECAS` (`fossa-bichos.js`: monta quando chega a vez e sai depois), retrato em `RET` e fonte no plano (3.3 e 13). Abaixo do peixe-caracol não há peixe, e no silêncio depois do estalo não há nada vivo: o teste confere, junto com o teto de 14:20 e 11:30.
+- Cena de bicho (`PARA`) só começa a contar quando o ponteiro freou (`trechos`, `fossa.js`): senão ele entra com a água ainda correndo. Ela come fundura até frear, então o último peixe começa aos 8.170 m para sair antes dos 8.178.
+- Com linha na água (`G.st` fora de `idle`) não se entra: o gancho não acende e `FOSSA.painel` não abre.
 - Ver uma: `?fossa=cade` (qualquer fase, ou o bicho de uma vaga: `tubarao`, `fantasma`, `magna`, `dumbo`, `peixe`...), com `&z= &modo=curto &semente=5 &farol=0 &parado &limpo`. Sessão à parte: `?saida=fossa`.
 
 ## Cuidados
