@@ -170,7 +170,7 @@ const COLOSSO=(()=>{
   if(q&&q.k=='braco'&&!q.dono){q.aponta(null);q.desce({t:1.3})}else if(q&&q.sai&&vivo(o.n)){const h=q.alto.v;o.n.ponta(q.k,{alto:h*.34,dobra:1.3,t:.9});/* a beira da pele desce junto */depois(1.5,()=>o.vai&&o.T<158&&vivo(o.n)&&o.n.ponta(q.k,{alto:h*1.1,dobra:.5,t:1.1}))}else if(vivo(o.n)&&o.T>190)o.n.pose({palpebra:0});
   COLOSSO3D.quieto(1,.25);depois(1.5,()=>{if(!o.vai)return;if(!(o.T>131&&o.T<134||o.T>203.4))COLOSSO3D.quieto(0,.4);if(o.T<204)reage(o,1)})}
  // mexeu ou bateu: na roda as pontas se fecham por cima e o barco escorrega para a boca, que se abre inteira; no encosto o olho fecha e a borda desce mais um pouco. Depois volta
- function reage(o,forte){o.brigou=1;const nova=forte||!(o.fe>0),T=o.T;if(T<167){o.fe=5;if(nova&&vivo(o.n)){o.n.fecha({q:S.susto===0?.4:forte?.85:.7,t:forte?.9:1.5});if(!o.le){o.le=1;FP.prende(1,{t:.3,leva:para(o,.5)})}const p=naBoca(o);no(p[0]+OFF.x,p[2]+OFF.z,()=>BI.couro(.75*alto(),1.8));depois(.5,()=>o.vai&&treme('m'));if(forte&&T>144&&T<158){abre(o,.5);depois(1.9,()=>o.vai&&fecha_(o,.5))}}}
+ function reage(o,forte){o.brigou=1;const nova=forte||!(o.fe>0),T=o.T;if(T<167){o.fe=5;if(nova&&vivo(o.n)){o.n.fecha({q:S.susto===0?.4:forte?.85:.7,t:forte?.9:1.5});if(!o.le){o.le=1;FP.prende(1,{t:.3,leva:para(o,forte?.9:.5)})}const p=naBoca(o);no(p[0]+OFF.x,p[2]+OFF.z,()=>BI.couro(.75*alto(),1.8));depois(.5,()=>o.vai&&treme('m'));if(forte&&T>144&&T<158){abre(o,.5);depois(1.9,()=>o.vai&&fecha_(o,.5))}}}
   else{o.fe=forte?2.6:3.6;if(nova&&vivo(o.n)){o.n.pose({palpebra:0});BI.geme(.8,o.ez,2);depois(.5,()=>o.vai&&treme('m'));if(forte){FP.prende(.3,{t:.3});o.an*=1.5}}}}
 
  // ---------- A força dele na borda ----------

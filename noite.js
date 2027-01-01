@@ -73,10 +73,10 @@ float lampada(float d){float w=clamp(1.-d*d*d*d*${(1/ALC**4).toFixed(7)},0.,1.);
 
  // ---------- Bancos rentes ao mar ----------
  // Quatro faixas deitadas (NEVOA.fita), da cor da névoa, que passam devagar na frente do pé do que está de pé lá fora. Transparência de verdade: em pontinhos, o vulto parecia furado
- let B=[];const FX=[[.3,.8,.6,.045],[.4,1,.7,-.03],[.6,1.2,.75,.022],[.85,1.7,.85,-.016]],NP=11;     // por faixa: distância (fração de pe), altura (m), força e quanto anda (rad/s)
+ let B=[];const FX=[[.21,.7,.55,.045],[.45,1,.7,-.03],[.6,1.2,.75,.022],[.85,1.7,.85,-.016]],NP=11;     // por faixa: distância (fração de pe), altura (m), força e quanto anda (rad/s). Entre 0,26 e 0,41 fica quem está de pé lá fora: faixa que passa por dentro dele aparece cortada a faca
  function bancos(dt){const q=V.k.v*V.baixa.v;if(q<.02||typeof NEVOA=='undefined'){if(B.length){for(const f of B)NEVOA.tira(f);B=[]}return}
   if(!B.length||!NEVOA.fitas.includes(B[0]))B=FX.map((_,i)=>NEVOA.fita({p:Array.from({length:NP},()=>[0,0,0,1,0]),c:[.3,.3,.3],esp:0,s:i*2.7}));
-  const l=litN(),c=E.nev.c.map((v,i)=>v/(.98*.86*l[i]+.004)),la=Math.min(V.larg.v,PI),T=G.t;B.forEach((f,i)=>{const[d,h,a,w]=FX[i],D=V.pe.v*d;f.c=c;
+  const l=litN(),c=E.nev.c.map((v,i)=>v/(.98*.86*l[i]+.004)),la=Math.min(V.larg.v,PI),T=G.t;B.forEach((f,i)=>{const[d,h,a,w]=FX[i],D=V.pe.v*d;f.c=i?c:c.map(v=>v*(1-.55*ra.k));/* a da frente não acende no relâmpago: ele continua preto até a água */
    f.p.forEach((p,j)=>{const u=j/(NP-1)*2-1,g=V.az.v+u*la,x=Math.sin(g)*D,z=Math.cos(g)*D,n=.5+.5*Math.sin(g*5.3+T*w*5+i*2.1)*Math.sin(g*2.7-T*w*3+i);p[0]=OFF.x+x;p[2]=OFF.z+z;p[3]=h*(.65+.7*n);p[1]=(FP.ok?FP.height(x,z):0)+p[3]*.38;p[4]=q*a*(.35+.65*n)*(la>=PI?1:Math.min(1,(1-Math.abs(u))*3))})})}
  const litN=()=>{const b=E.breu;return sky.lit.map((v,i)=>v+(COR.lit[i]-v)*b)};
 

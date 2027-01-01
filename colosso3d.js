@@ -414,7 +414,7 @@ void main(){${fundo?'if(ex.w>.2)discard;':''}vec3 vv=olho-wp;float D=length(vv);
  float mo=clamp(q.b*1.5-.55+(ns(uv*vec2(310.,390.))-.5)*1.9,0.,1.)*mol,sp=pow(max(dot(nn,normalize(v+ld)),0.),26.)*sqrt(lu);c+=es*.62*smoothstep(.14,.7,sp*mo+b*.1);
  float sm=pow(max(dot(nn,normalize(v+md)),0.),16.)*moonI;c+=vec3(.37,.435,.525)*step(.4,sm*mo+b*.08)*.45*(1.-vul.x);
  // a névoa acesa passa pela teia fina e mostra a veia
- if(k>4.5&&k<5.5){c*=1.-vei*.62;c.r+=vei*.018*(.4+lu);float T=nvd.z*(.07*smoothstep(-2.,1.5,wp.y)+.93*smoothstep(.52,1.02,ex.z+.16*(q.r-.4)))*(.3+.7*smoothstep(-.4,.7,dot(normalize(wp.xz-olho.xz+.001),nvd.xy)));c+=vec3(.245,.115,.11)*T*(1.-.85*vei)*(.25+1.1*q.r);}
+ if(k>4.5&&k<5.5){c*=1.-vei*.62;c.r+=vei*.018*(.4+lu);float T=nvd.z*(.11*smoothstep(-2.,1.5,wp.y)+.93*smoothstep(.52,1.02,ex.z+.16*(q.r-.4)))*(.3+.7*smoothstep(-.4,.7,dot(normalize(wp.xz-olho.xz+.001),nvd.xy)));c+=vec3(.245,.115,.11)*T*(1.-.85*vei)*(.25+1.1*q.r);}
  // relâmpago: acende a beirada do que está molhado
  float be=vul.z*step(.86,ri+b*.16+(ns(uv*vec2(60.,90.))-.5)*.3)*mol;vec3 bc=vec3(.435,.486,.549);
  c=mix(min(c,vec3(.72,.65,.533)),vec3(.043,.035,.047),vul.x);c=mix(c,bc,be*.6*(1.-.9*vul.x));

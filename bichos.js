@@ -586,7 +586,7 @@ void main(){vec3 vv=olho-wp;float D=length(vv);vec3 n=normalize(wn),v=vv/max(D,.
  // sombra e marcas: retalhos colados na superfície. i: tipo, vida, força, semente. e: raio ou borrão, visibilidade
  const MAR_V=P=>`#version 300 es
 precision highp float;in vec3 p;in vec2 q;in vec4 i;in vec2 e;${P}out vec3 wp;out vec2 uv;out vec4 f;out vec2 g;void main(){wp=p;uv=q;f=i;g=e;gl_Position=proj(p);gl_Position.z-=.00025*gl_Position.w;}`;
- const MAR_F=C=>C+`uniform vec3 olho,lamp;uniform float bio,pla;uniform vec4 ofn;in vec3 wp;in vec2 uv;in vec4 f;in vec2 g;uniform sampler2D pel;out vec4 o;
+ const MAR_F=C=>C+`uniform vec3 olho,lamp;uniform float bio,pla,bre;uniform vec4 ofn;in vec3 wp;in vec2 uv;in vec4 f;in vec2 g;uniform sampler2D pel;out vec4 o;
 vec4 m(vec2 p){return ${tx()}(pel,p);}
 void main(){vec3 v=normalize(olho-wp);float nv=max(v.y,0.),b=by(gl_FragCoord.xy),r=length(uv),fr=.02+.9*pow(1.-nv,5.),A=0.;vec3 es=lit*.92+sunC*sunI*.1+vec3(.5,.62,1.)*moonI*.14,c;es=mix(es,vec3(dot(es,vec3(.3,.45,.2))),.45*nightK);c=es;
  if(f.x<-.5){vec2 w=vec2(ns(uv*vec2(420.,315.)+t*1.3)-.5,ns(uv*vec2(420.,315.)+9.-t*1.1)-.5)*g.x*vec2(.5,.667)*(1.-.45*nightK),d=g.x*vec2(.5,.667),p=uv+w;vec4 s=m(p)*2.;s+=m(p+d*vec2(1.,.1))+m(p-d*vec2(1.,.1))+m(p+d*vec2(.1,1.))+m(p-d*vec2(.1,1.));s+=(m(p+d*.7)+m(p-d*.7)+m(p+d*vec2(.7,-.7))+m(p-d*vec2(.7,-.7)));float co=s.a*.1;if(co<.02)discard;float dp=s.g/s.a*16.,al=s.b/s.a;
@@ -596,7 +596,7 @@ void main(){vec3 v=normalize(olho-wp);float nv=max(v.y,0.),b=by(gl_FragCoord.xy)
   // f.w: quanto ele remexe a água; abaixo de -0,5 a pele é vermelha (as lulas) e o resto é -1 menos o valor
   float ver=step(f.w,-.5),rem=mix(f.w,-1.-f.w,ver);
   // à noite, o que chega perto da lâmpada clareia embaixo d'água: a água devolve pouco, a pele devolve mais, até a escura. Lâmpada no mastro é mais forte e alcança mais longe (ajuste do jogo)
-  float ld=distance(wp,lamp),lm=ld/max(1.,lamp.y*.55);c+=mix(mix(vec3(1.,.74,.4),vec3(1.,.36,.21),ver),w0+.25,.42-.34*ver)*nightK*(.1+.95*sqrt(s.r/s.a))*exp(-dp*.45)*(2.6/(1.+lm*lm*.05));
+  float ld=distance(wp,lamp),lm=ld/max(1.,lamp.y*.55);c+=mix(mix(vec3(1.,.74,.4),vec3(1.,.36,.21),ver),w0+.25,.42-.34*ver)*nightK*(.1+.95*sqrt(s.r/s.a))*exp(-dp*.45)*(2.6/(1.+lm*lm*.05))*(1.-.68*bre);/* na noite do cerco a lâmpada não faz dele uma faixa acesa */
   // brilho natural do plâncton (pla): a água remexida acende onde o corpo e a cauda passam. O grão fica parado na água e o corpo passa por ele: sem contorno fechado
   // f.y: 1 no focinho, -1 na cauda
   float gr=ns(wp.xz*3.1+ofn.xy)*.45+ns(wp.xz*9.+ofn.zw+t*.6)*.55,lu=pla*rem*(co*(1.-co)*2.+.12+.3*smoothstep(.1,-.9,f.y))*smoothstep(.24,.84,gr)*exp(-dp*.3)/(1.+30./(6.+ld*ld));c+=vec3(.2,.6,.7)*lu*2.2;A=max(A,min(lu*2.6,.85)*smoothstep(.03,.4,co));
@@ -662,7 +662,7 @@ precision highp float;in vec3 p,v;in vec4 h;in vec4 q;${P}uniform vec4 v_ve;unif
   // cada batida da cauda manda água para cima e deixa uma mancha lisa, sem ruga, que reflete o céu por inteiro
   if(b.L>2.5&&D<60&&h>.1&&h<.6+b.L*.3&&T>(b.lisa||0)&&MA.length<45){b.lisa=T+cl(b.L*.12,.7,1.7);marca(3,x,z,b.L*rd(.1,.14),rd(6,9),{c:b.L*.013,a:1})}
   if(p<.05||h<-.1||h>Math.min(v*.5,3.5)||D>28||SIN.lista.length>170)continue;const r=cl(b.L*.05,.14,.8);SIN.poe(SIN.LUZ,x+rd(-r,r),z+rd(-r,r),{r:r*rd(.7,1.3),c:r*.25,d:rd(1,2.2),a:p*mexe(b)*Math.exp(-h*.45)*.8})}}
- function desenha(x,U,eye){if(!L0.length&&!MA.length)return;if(ctx0!=x.gl)return;U=Object.assign({},U,{olho:U.cp,lamp:U.lampP,pel:7,bio:FP.EFE&&FP.EFE.bio||0,pla:plancton(),ofn:[O0(OFF.x*3.1),O0(OFF.z*3.1),O0(OFF.x*9),O0(OFF.z*9)]});const{gl,set}=x,O=OFF,H0=FP.H,vis=some();kq=cl(REL.n-(passos-1),0,1);nq++;const cor=[],som=[];
+ function desenha(x,U,eye){if(!L0.length&&!MA.length)return;if(ctx0!=x.gl)return;U=Object.assign({},U,{olho:U.cp,lamp:U.lampP,pel:7,bio:FP.EFE&&FP.EFE.bio||0,pla:plancton(),bre:FP.EFE&&FP.EFE.breu||0,ofn:[O0(OFF.x*3.1),O0(OFF.z*3.1),O0(OFF.x*9),O0(OFF.z*9)]});const{gl,set}=x,O=OFF,H0=FP.H,vis=some();kq=cl(REL.n-(passos-1),0,1);nq++;const cor=[],som=[];
   for(const b of L0){const m=M3[b.id];if(!m||!m.ok){chama(b.id);continue}m.uso=T;if(!b.vis&&!b.solto)continue;const d=b.dv;for(let i=X;i<=Z;i++)d[i]=mi(b.A[i],b.E[i],kq);const cx=b.nx[12]-O.x,cy=b.nx[13],cz=b.nx[14]-O.z,r=b.L*.62*(b.e.env?1.3:1),zz=ve(U,cx,cy,cz,r);if(zz<0)continue;const di=Math.max(1,Math.hypot(cx-eye[0],cy-eye[1],cz-eye[2])),px=b.L/(di*2*U.ft)*H0;if(px<1.5)continue;b.px=px;b.nvl=px>(FP.leve?70:45)?0:px>14?1:2;cor.push(b);
    if(!b.ar&&!b.solto){const w=agua(b.nx[12],b.nx[14]);b.ix=w.ix;b.iz=w.iz;if(fbo&&px>5&&som.length<16){let f=0;for(let i=0;i<NP;i++)if(b.sf[i]<.995&&b.nx[i*3+1]>b.ha[i]-vis-1)f=1;if(f)som.push(b)}}}
   nm=ni=0;
