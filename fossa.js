@@ -110,7 +110,7 @@ const FOSSA=(()=>{
  const passa=(d,t)=>d.ta<t&&d.t>=t,passaT=(d,t)=>d.tra<t&&d.tr>=t;
 
  // O que se lê em d (só passo escreve):
- //   f, i: nome e número da fase. t, T: segundos na fase e na descida, de tela. cena: o trecho da fase ('azul','camada','encontro','corre','clarao','sifonoforo','tubarao','fantasma','vibora','gotas','pergunta','magna','meio','dumbo','galinha','peixe','pergunta2','estalo','chega','grilo','vazio','luzes','tona')
+ //   f, i: nome e número da fase. t, T: segundos na fase e na descida, de tela. cena: o trecho da fase ('azul','camada','encontro','corre','clarao','sifonoforo','tubarao','fantasma','vibora','gotas','magna','meio','dumbo','galinha','peixe','pergunta2','estalo','chega','grilo','vazio','luzes','tona')
  //   z: fundura em metros (negativa no gancho). v: m/s para baixo, no tempo do relógio. rel: segundos do relógio do painel, e relogio(d) dá a hora. ritmo: quantas vezes o relógio corre mais que a tela
  //   px, pz: metros que o barco andou de lado, nos eixos do mundo lá fora. neve: metros que a neve andou diante do vidro, para os pontinhos passarem na velocidade de verdade. hv: m/s para a frente. gira: o rumo do barco em graus; ele vira sozinho para a parede depois da beirada, e o fio o vira no fundo. h: metros de lado até o Grilo
  //   onda: altura do mar lá em cima, em metros. bal: o balanço que chega aqui, em metros. tampa: a escotilha, 0 aberta e 1 fechada. porca: a porca no barbante, -1 a 1, para cima positivo. tranco: 0 a 1. motor: força dos motores, 0 a 1
@@ -175,8 +175,8 @@ const FOSSA=(()=>{
  function corre(d,dt,z,seg,sente=1){const r=(z-d.z)*sente;if(r<=.4)return true;const s=cl(d.tr/seg,0,.985),w=6*s/(seg*(1-s)*(1+2*s));if(d.tr>seg*.985)d.quer=Math.max(1,r/(.25*Math.max(.3,Math.abs(d.v))));else d.quer=Math.max(1,r*w/Math.max(.3,Math.abs(d.v)));d.quer=Math.min(d.quer,900,Math.max(1,r*11/Math.max(.3,Math.abs(d.v))));return false}
  // anda pelos trechos da fase. Devolve verdadeiro quando acabam
  function trechos(d,dt,l){const o=l[d.j];if(!o)return true;
-  // o relógio leva meio segundo para frear. Até lá a cena não começa, senão o barco anda 2 ou 3 m na frente do bicho e ele já entra indo embora
-  if(PARA[o.cena]&&d.tr<=0&&d.ritmo>1.05){d.z1=d.z;return false}
+  // o relógio leva meio segundo para frear. Até lá a cena não começa, senão o barco anda 2 ou 3 m na frente do bicho e ele já entra indo embora. Passou 3 m do lugar, ele freia mais depressa: o último peixe tem de chegar antes dos 8.178 m
+  if(PARA[o.cena]&&d.tr<=0&&d.ritmo>1.05){d.z1=d.z;if(d.z>o.z+3)d.ritmo+=(1-d.ritmo)*Math.min(1,dt*25);return false}
   d.tra=d.tr;
   // o tempo do trecho para enquanto há som viajando, menos onde a espera já está na conta
   if(!viaja(d)||PARA[o.cena]||o.cena=='gotas')d.tr+=dt*(1+2*d.olhos);
