@@ -263,10 +263,12 @@ const BORDO=(()=>{
   MOVEL=[()=>{},()=>{},()=>{},
    K=>{K.box(-1.42,2.49,-2.38,.42,2.53,-2.15,'#a5683c',1);K.box(-1.42,2.53,-2.17,.42,2.555,-2.15,'#8a5230',1);for(const x of[-1.3,-.5,.3]){K.tube([x,2.49,-2.18],[x,2.3,-2.38],.014,'#7a4628',1,5)}for(const x of[-.85,.05]){K.box(x,3.59,-2.39,x+.03,3.63,-2.3,'#7a4628',1);K.box(x,3.63,-2.31,x+.03,3.67,-2.3,'#7a4628',1)}},
    K=>{K.box(-2.12,5.3,6.85,-1.28,5.36,7.5,'#a5683c',1);for(const x of[-2.06,-1.38])for(const z of[6.91,7.4])K.box(x,4.6,z,x+.05,5.3,z+.05,'#7a4628',1);K.box(-2.12,4.8,6.9,-1.28,4.84,7.45,'#8a5230',1)}];
- // >>> canoa: barco 5 em SUP, LONGE_, AJ, RADIO, MOVEL e PORTA
+ // cores de cada barco na planta e na foto do lugar: [borda, chão da planta, chão da foto]
+ const CORES=[['#dca566','#b98050','#8a5430'],['#dfe8ea','#93a2a9','#93a2a9'],['#ffffff','#dfe6e4','#dfe6e4'],['#f4ead0','#8f623c','#8f623c'],['#eef1ee','#51705f','#51705f']];
+ // >>> canoa: barco 5 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA
  // <<< canoa
  // MOVEL[b] é função mesmo quando o barco não tem móvel: K=>{}
- // >>> oceanica: barco 6 em SUP, LONGE_, AJ, RADIO, MOVEL e PORTA
+ // >>> oceanica: barco 6 em SUP, LONGE_, AJ, RADIO, MOVEL, CORES e PORTA
  // <<< oceanica
  function monta(fora){const b=S.boat,K=meshKit(),m=casa(S).m[b];for(const k of PEQ){if(k==fora||!tem(S,k,SP))continue;const q=ponto(m[k]);com(K,q[0],q[1],q[2],q[3],()=>FORMA[k](K,0),1.12)}
   if(fora!='vara1'){const q=LUG[b].v[m.vara1];com(K,q[0],q[1],q[2],q[3],()=>FORMA.vara1(K),FB(b).porte>2?1.25:1)}if(fora!='radio'){const q=RADIO[b];com(K,q[0],q[1],q[2],q[3],()=>FORMA.radio(K))}
@@ -405,7 +407,7 @@ const BORDO=(()=>{
   else{const F=farScene(ev,520,76),o=((f.a/(2*PI)%1+1)%1)*(520-w);g.drawImage(F,o,0,w,76,0,ho-76,w,76);if(no){g.fillStyle='rgba(12,20,52,.55)';g.globalCompositeOperation='source-atop';g.fillRect(0,ho-76,w,76);g.globalCompositeOperation='source-over'}}
   for(let y=ho;y<h;y++){const k=(y-ho)/(h-ho);P(0,y,w,1,mix(mix(sh(ev.w[0]),bot,.42*(1-k)),sh(ev.w[1]),k*.7))}for(let k=0;k<300;k++){const y=ho+1+Math.pow(Rn(),1.6)*(h-ho),e=(y-ho)/(h-ho);P(Rn()*w,y,3+e*16,1+(e>.45?1:0),mix(sh(ev.w[0]),bot,.35+Rn()*.4))}for(const x of[sx,lx])if(x!==null)for(let y=ho+1;y<h;y+=2)P(x-3-Rn()*8*(1+(y-ho)/30),y,5+Rn()*14,1,sx!==null?'#ffe9b8':'#cfd8ff');
   // a proa do barco em que se estava
-  const co=[['#dca566','#8a5430'],['#dfe8ea','#93a2a9'],['#ffffff','#dfe6e4'],['#f4ead0','#8f623c'],['#eef1ee','#51705f']][f.b];for(let y=0;y<h*.2;y++){const e=(y/(h*.2)),a=Math.pow(e,.62)*w*.36;P(w/2-a,h*.8+y,a*2,1,sh(co[1]));P(w/2-a-2,h*.8+y,4,1,sh(co[0]));P(w/2+a-2,h*.8+y,4,1,sh(co[0]))}
+  const co=CORES[f.b];for(let y=0;y<h*.2;y++){const e=(y/(h*.2)),a=Math.pow(e,.62)*w*.36;P(w/2-a,h*.8+y,a*2,1,sh(co[2]));P(w/2-a-2,h*.8+y,4,1,sh(co[0]));P(w/2+a-2,h*.8+y,4,1,sh(co[0]))}
   if(f.r>.15)for(let k=0;k<f.r*150;k++)P(Rn()*w,Rn()*h,1,3+Rn()*4,'rgba(210,228,240,.5)');g.strokeStyle='#fbf6e6';g.lineWidth=6;g.strokeRect(0,0,w,h);return c}
 
  // ---------- Dormir ----------
@@ -420,7 +422,7 @@ const BORDO=(()=>{
  const bot=(t,fn,on,dis)=>{const b=el('button',on?'go':'',t);b.disabled=!!dis;b.onclick=fn;return b},linha=(...b)=>{const p=el('div');p.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';p.append(...b);return p};
  // o barco visto de cima, com os pontos onde a coisa escolhida cabe
  function planta(k){const b=B_(),i=S.boat,G_=grupo(k),L=LUG[i][G_],Z=[...LUG[i].p.map(q=>q[2]),...LUG[i].c.map(q=>q[1])],z0=Math.max(b.za,Math.min(...Z)-1),z1=Math.min(b.zf,Math.max(...Z)+(FB(i).porte>2?2.2:1.3)),w=300,e=Math.min(w/(z1-z0),FB(i).porte>2?44:64),W=Math.round((z1-z0)*e),H=Math.round(b.b*2*e)+10,c=mk(W,H),g=c.getContext('2d'),X=z=>(z-z0)*e,Y=x=>H/2+x*e;g.fillStyle='#2f7f9a';g.fillRect(0,0,W,H);
-  for(let x=0;x<W;x++){const z=z0+x/e,q=hbf(b,z);if(!(q>0))continue;g.fillStyle=['#dca566','#dfe8ea','#ffffff','#f4ead0','#eef1ee'][i];g.fillRect(x,Y(-q),1,q*2*e);g.fillStyle=['#b98050','#93a2a9','#dfe6e4','#8f623c','#51705f'][i];g.fillRect(x,Y(-q*.86),1,q*1.72*e)}
+  for(let x=0;x<W;x++){const z=z0+x/e,q=hbf(b,z);if(!(q>0))continue;g.fillStyle=CORES[i][0];g.fillRect(x,Y(-q),1,q*2*e);g.fillStyle=CORES[i][1];g.fillRect(x,Y(-q*.86),1,q*1.72*e)}
   const q=CABINE[i];if(q){g.fillStyle=i==3?'#c84a3c':'#c3ced2';g.fillRect(0,Y(q.d[0]),Math.max(0,X(q.z)),(q.d[3]-q.d[0])*e)}if(i==0)for(const z of[-1.1,.38,1.35]){g.fillStyle='#c48d58';const u=hbf(b,z)-.06;g.fillRect(X(z),Y(-u),.24*e,u*2*e)}if(i==1)for(const z of[-1.5,-.1,1.35]){g.fillStyle='#a9b8bf';const u=hbf(b,z)-.05;g.fillRect(X(z),Y(-u),.32*e,u*2*e)}if(i==2)for(const d of[-1,1])for(let z=.9;z<2.9;z+=.68){const u=hbf(b,z+.6)-.12;g.fillStyle='#2a7fb0';g.fillRect(X(z),Y(d<0?-u:u-.42),.6*e,.42*e)}
   const m=casa(S).m[i];g.font='13px monospace';g.textAlign='center';g.textBaseline='middle';const E_=L.map(q=>[X(G_=='c'?q[1]:q[2]),Y(q[0])]),N=E_.map((q,i)=>[q[0]+i*.01,q[1]]);
   // os números se afastam um do outro; um risco liga cada um ao lugar de verdade
