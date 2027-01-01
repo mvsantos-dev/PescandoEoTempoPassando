@@ -296,7 +296,8 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
   // ele vai solto dentro de uma gaiolinha de arame, feita na medida dele: o arame não encolhe, e é por ele que se vê quanto o copo encolheu
   if(d.f=='navio'?d.k>1:i>0&&i<17){mem.puxa=chega(mem.puxa,ar||d.v<-1.1?-1:1,pq(1.6));const e=.5+.5*Math.exp(-Math.max(d.mz||0,z,0)/520),N=U.N,no=[.222,-.158,.5],fo=1-e,am=ar?[.9,.9,.88]:luzFora.map(v=>v*1.25),y=mix(.002,.088-.08*e,sm(-1,1,mem.puxa))+Math.sin(t*3.1)*.0012*Math.abs(d.v),b=fo*(.5+.35*Math.sin(t*.7))*(mem.puxa<0?-.6:1);
    pinta(M['copo'+(d.copo||0)],{R:vezes(N,poeEscala(giro(.45,b*.3,b),e)),P:roda(N,[no[0]+Math.sin(t*.5)*.02*fo,no[1]+y,no[2]-.01*fo]),amb:am,nev:0,gr:[8,20,.2,0],con:.1});
-   pinta(M.gaiola,{R:N,P:roda(N,no),amb:am.map(v=>v*.8),nev:0,con:.1})}
+   // arame mais fino que um ponto da imagem virava traços soltos: ele engrossa até caber em um
+   pinta(M.gaiola,{R:N,P:roda(N,no),amb:am.map(v=>v*.8),nev:0,con:.1,gor:Math.max(0,.74*U.ft/FP.H-.0013)})}
   mem.copo=d.copo;
 
   // a altura delas se conta em d.neve, o quanto o barco andou de verdade: a fundura do mostrador às vezes corre
@@ -366,8 +367,8 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
   if(c0!==null&&c0<14||d.f=='beirada'){
    if(i==9||i==10){const b=d.borda,y0=z-FOSSA.LUGAR.pat-OLHO;if(!mem.pat&&solo.beira){const q=[.3,2.75-b-(d.pz||0)];mem.pat=[...q,alturas('beira',[q])[0]];faz('rastroA',rastro(VOLTAS.map(v=>[v[0]+q[0],v[1]+q[1]]),p=>alturas('beira',p)))}const q=mem.pat||[.36,-99,0],Z=q[1]+b;
     if(Z>-2&&c0!==null)pinta(M.pepino,{R:giro(1.02,0,0),P:[q[0],y0+q[2],Z],gr:[6,17,.3,0],con:.12});if(c0!==null&&Z>-7)junto(()=>{pinta(M.rastroA,{P:[0,y0,b],gr:[.5,1.7,.4,0],con:.3});if(d.f=='beirada'&&(d.pz||0)<3&&z<FOSSA.LUGAR.pat-.05)pinta(M.marcas,{P:[0,y0+.005,-(d.pz||0)],gr:[1,3,.5,0]})})}
-   else if(d.f=='fica'){const g=zz=>zz-(d.motorE?d.andou||0:0),X0=(d.px||0),Zf=mem.pzF,mx=FOSSA.MED[d.modo]||FOSSA.MED.inteiro,zx=d.motorE?mx.xeno:mx.perto;if(!M.rastroB&&solo.chao){const l=d.fio.lado,r=rastro([[-.34,0],[.1,-.5],[.9,-1.2],[1.1,-2.3],[.1,-3.3],[-1.6,-3.6]],p=>noChao(p.map(q=>[q[0]+X0,q[1]+8.6+Zf])));mem.bur=d.grilo.solto?1:0;// os três buracos do Grilo vão na mesma malha: uma chamada a menos
-     faz('rastroB',mem.bur?junta(r,poe(FORMA.buracos(),giro(Math.PI-.42*l,0,0),[-.5*l,noChao([[-.5*l+X0,3.1+Zf]])[0],-5.5])):r);
+   else if(d.f=='fica'){const g=zz=>zz-(d.motorE?d.andou||0:0),X0=(d.px||0),Zf=mem.pzF,mx=FOSSA.MED[d.modo]||FOSSA.MED.inteiro,zx=d.motorE?mx.xeno:mx.perto;if(!M.rastroB&&solo.chao){const l=d.fio.lado,r=rastro([[-.34,0],[.1,-.5],[.9,-1.2],[1.1,-2.3],[.1,-3.3],[-1.6,-3.6]],p=>noChao(p.map(q=>[q[0]+X0,q[1]+8.6+Zf])));mem.bur=d.grilo.solto?1:0;mem.rolo=d.motorE?1:0;// os três buracos do Grilo e o rolo do fio vão na mesma malha: duas chamadas a menos
+     faz('rastroB',junta(r,...(mem.bur?[poe(FORMA.buracos(),giro(Math.PI-.42*l,0,0),[-.5*l,noChao([[-.5*l+X0,3.1+Zf]])[0],-5.5])]:[]),...(mem.rolo?[poe(FORMA.rolo(),giro(l>0?0:Math.PI,0,0),[.25*l,noChao([[.25*l+X0,4.24+Zf]])[0],4.24-8.6])]:[])));
      // o pepino e o xenofióforo também: os dois não saem do lugar
      const px=noChao([[-.34+X0,8.6+Zf],[.62+X0,zx+Zf]]),xe=FORMA.xeno();for(let i=0;i<xe.d.length;i+=10)for(let j=0;j<3;j++)xe.d[i+j]*=1.35;faz('vivos',junta(poe(FORMA.pepino(),giro(-.9,0,0),[-.34,px[0],0]),poe(xe,giro(.7,0,0),[.62,px[1]-.006,zx-8.6])))}
     if(M.vivos&&g(zx)>-1)pinta(M.vivos,{P:[0,chao,g(8.6)],gr:[5.5,15,.8,0],con:.36});if(M.rastroB&&g(8.6)>-4)junto(()=>pinta(M.rastroB,{P:[0,chao,g(8.6)],gr:[.5,1.7,.4,0],con:.3}))}
@@ -395,7 +396,7 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
    const V=pr&&!w.roca?roda(U.N,[lado*.262,0,.44]):roda(s>.5?U.N:RI,[lado*.1+(raspa?Math.sin(t*31)*.0012+Math.sin(t*2.1)*.012:0),0,.372]),X=mix(bx,V[0],s),Z=mix(bz,V[2],s);if(Z>.2){const gor=cl(Z/2.4,1,1.8),R=vezes(giro(0,-.012*(1-s)+pux*.4,-lado*.028*(1-s)+pux),[gor,0,0,0,1,0,0,0,gor]),alt=-chao,y=alt>9?-9-(alt%2):chao;
     // de perto ele passa pelo ponto do vidro, e não pelo pé
     pinta(M.fio,{R,P:[X+s*y*R[3],y+s*y*(R[4]-1),Z+s*y*R[5]],gr:[1.3,5,.3,0],con:.1,amb:luzFora.map(v=>v*(.3+.6*s))});if(Z<1.1)pinta(M.trama,{R,P:[X,(mem.corre*1)%.06,Z],gr:[6,19,.3,0],con:.35,nev:0,amb:luzFora.map(v=>v*1.25)});
-    if(s<.05&&alt<6&&d.f!='peso'&&!nA||d.f=='fica'&&an<6&&!pr)pinta(M.rolo,{R:giro(lado>0?0:Math.PI,0,0),P:[bx,chao+noChao([[bx+(d.px||0),bz+(d.pz||0)]])[0],bz],gr:[1,3,.5,0],con:.3})}}else mem.fio=0;
+    if(s<.05&&alt<6&&d.f!='peso'&&!nA&&!(d.f=='fica'&&mem.rolo&&M.rastroB))pinta(M.rolo,{R:giro(lado>0?0:Math.PI,0,0),P:[bx,chao+noChao([[bx+(d.px||0),bz+(d.pz||0)]])[0],bz],gr:[1,3,.5,0],con:.3})}}else mem.fio=0;
 
   // ---- o camarãozinho, do lado de fora do vidro, quando a luz volta. Anda aos pedaços, para, procura com as antenas, anda de novo; o rabo abana água o tempo todo. Um outro passa nadando por trás, de lado. No fim ele dobra o rabo e some de uma vez para trás, como eles fazem
   // Está a um palmo do olho: por isso enche um pedaço da janela. O pulo é lido (bicho desse grupo foge com o rabo); o andar, os tempos e o tamanho na tela são ajuste do jogo
@@ -403,7 +404,7 @@ amb:U.ca.map((v,j)=>v*[30,25,21][j]+.002),nev:(D>25?.013:.034)+.06*sm(572,600,z)
    let X=.088,Y=-.052,r=.95,an=0;for(const[a,b,m,g]of[[.3,1,.03,.3],[1.5,2.2,.034,-.2],[2.9,3.35,.016,-.55],[4.1,4.9,.036,.2]]){const q=sm(a,b,s),[x,y]=roda(rola(r),[0,1,0]);X+=x*m*q;Y+=y*m*q;if(s>a&&s<b)an=Math.sin((s-a)/(b-a)*Math.PI);r=mix(r,g,sm(b-.12,b+.4,s))}
    const pu=Math.max(0,fo),do_=sm(-.3,-.05,fo)*(1-sm(0,.09,fo)),e=2.1,R=vezes(N,poeEscala(rola(r+.05*Math.sin(t*1.9)+.04*an*Math.sin(t*27)+pu*6),e)),P=roda(N,[X+.9*pu*pu+.3*pu,Y-.55*pu+.5*pu*pu+.0008*an*Math.sin(t*27),.332+pu*.9]);
    bicho(R,P,an,.1*Math.sin(t*19)+.12*Math.sin(t*2.3)+1.25*do_-.5*sm(0,.1,fo),pu?.3:(.06+.16*an)*Math.sin(t*(an?34:11)),1);
-   const q=s-1.9;if(q>0&&q<2.6)pinta(M.nadador,{R:vezes(N,poeEscala(vezes(giro(.5+.12*Math.sin(t*23),.5,0),rola(1.75+.55*q-.1*Math.sin(t*9))),1.9)),P:roda(N,[.42-.36*q+.02*q*q,-.17+.2*q-.055*q*q,.8-.07*q]),amb:A.map(v=>v*.55),nev:0,gr:[12,40,.1,0],con:.1})}}
+   const q=s-1.9;if(q>0&&q<2.6&&!(FP.leve&&FOSSA.V.baixa))pinta(M.nadador,{R:vezes(N,poeEscala(vezes(giro(.5+.12*Math.sin(t*23),.5,0),rola(1.75+.55*q-.1*Math.sin(t*9))),1.9)),P:roda(N,[.42-.36*q+.02*q*q,-.17+.2*q-.055*q*q,.8-.07*q]),amb:A.map(v=>v*.55),nev:0,gr:[12,40,.1,0],con:.1})}}
 
   // ---- o Tatuí por fora, pousado no convés do fim, ainda molhado, virado para quem voltou
   if(d.f=='conves'){if(!M.tatui)faz('tatui',FORMA.tatui());pinta(M.tatui,{R:giro(2.3,0,0),P:B.VAGA,nev:.0005,gr:[.3,1,.15,0],con:.12})}};
