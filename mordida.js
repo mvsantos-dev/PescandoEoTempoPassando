@@ -86,7 +86,7 @@ const MORDIDA=(()=>{
     f.fome+=-f.fome*dt/8+(rnd()+rnd()-1)*Math.sqrt(dt)*.22;                                          // a fome vai e vem sozinha: ninguém adivinha a hora
     const alvo=isca>.02?lim(serve(e,q,f.y,f.vai)*(.35+.65*gi)*q.apetite*(f.jeito+f.fome),0,1.2):0;
     // a linha só assusta de perto; isca estranha, idade, já ter sido fisgado e gente insistindo assustam sempre
-    const teme=e.linha*vis*(.8+.5*velho)*(1-sv(2,7,f.d))+.18*(1-gi)*(1-gi)+.21*velho+(f.fuga?f.apr===undefined?.16:.04+.22*f.apr:0)+.3*pressao+.7*N.rapido*(1-(e.mov.rapido||0));
+    const teme=e.linha*vis*(.8+.5*velho)*(1-sv(2,7,f.d))+.18*(1-gi)*(1-gi)+.21*velho*(1-(q.quieta||0))+(f.fuga?f.apr===undefined?.16:.04+.22*f.apr:0)+.3*pressao+.7*N.rapido*(1-(e.mov.rapido||0));
     // isca que ele come passando fora da altura dele: aos poucos vem ver, sem sair muito de onde gosta
     f.fora=gi>.3&&naAltura(e,q,f.y,f.vai)<.55;if(f.fora){const y=q.prof/Math.max(q.fundo,.3),c=f.y!=null&&e.auto?f.y:e.fundo?1:e.fx?(e.fx[0]+e.fx[1])/2:.5;f.vai=lim(f.vai+Math.sign(y-c-f.vai)*dt*(e.fundo?.006:.022),e.fundo?-.12:-.5,.5)}
     f.m+=(teme-f.m)*(1-Math.exp(-dt/(teme>f.m?2.5:15)))+q.barulho*e.ouvido*.1*dt*Math.exp(-f.d/9);f.m=lim(f.m,0,1.3);
@@ -164,9 +164,9 @@ const MORDIDA=(()=>{
   function cospe(){const f=cena.f;ult=cena;acaba();tarde=1;emite('cospe',.2,f.a,.6);come(rnd()<.45?1:en(.15,.4));f.d=en(2,5);f.m=lim(f.m+en(.3,.6),0,1.3);f.g*=.4;f.vem=0}
 
   // ---------- Uso ----------
-  const Q={rec:0,folga:0,longe:0,anzol:0,facil:0,prof:0,fundo:1,vy:0,vh:0,barulho:0,isca:'',vis:0,mare:0,luz:0,lugar:{mangue:0,pedra:0,canal:0},onda:0,ondaT:4,apetite:1},VAZIO={};
+  const Q={rec:0,folga:0,longe:0,anzol:0,facil:0,prof:0,fundo:1,vy:0,vh:0,barulho:0,isca:'',quieta:0,vis:0,mare:0,luz:0,lugar:{mangue:0,pedra:0,canal:0},onda:0,ondaT:4,apetite:1},VAZIO={};
   function passo(h,q){h=lim(h,0,.1);q=q||VAZIO;const l=q.lugar||VAZIO,o=Q.lugar;
-   Q.fundo=lim(q.fundo||5,.1,2e3);Q.prof=lim(q.prof,0,Q.fundo);Q.vy=lim(+q.vy||0,-6,6);Q.vh=lim(Math.abs(q.vh),0,8);Q.barulho=lim(q.barulho,0,1);Q.rec=lim(q.rec,0,8);Q.folga=lim(q.folga,0,99);Q.longe=lim(q.longe,0,999);Q.anzol=q.anzol===1&&!METAL[q.isca]?1:0;Q.facil=q.facil?1:0;Q.isca=q.isca;Q.vis=lim(q.vis,0,1);Q.mare=lim(q.mare,0,1);Q.luz=lim(q.luz,0,1);
+   Q.fundo=lim(q.fundo||5,.1,2e3);Q.prof=lim(q.prof,0,Q.fundo);Q.vy=lim(+q.vy||0,-6,6);Q.vh=lim(Math.abs(q.vh),0,8);Q.barulho=lim(q.barulho,0,1);Q.rec=lim(q.rec,0,8);Q.folga=lim(q.folga,0,99);Q.longe=lim(q.longe,0,999);Q.anzol=q.anzol===1&&!METAL[q.isca]?1:0;Q.facil=q.facil?1:0;Q.isca=q.isca;Q.quieta=lim(q.quieta||0,0,1);Q.vis=lim(q.vis,0,1);Q.mare=lim(q.mare,0,1);Q.luz=lim(q.luz,0,1);
    o.mangue=lim(l.mangue,0,1);o.pedra=lim(l.pedra,0,1);o.canal=lim(l.canal,0,1);Q.onda=lim(q.onda,0,8);Q.ondaT=lim(q.ondaT,1,20);Q.apetite=q.apetite>=0?lim(q.apetite,0,3):1;Q.enrosca=lim(q.enrosca||0,0,1);Q.limpo=q.limpo?1:0;if(Q.limpo)isca=1;
    dentro=true;r.sinal=fila.length?fila.shift():null;r.roubou=!!rouba;rouba=0;r.st='nada';r.falso=null;r.peso=0;r.puxa=0;r.vem=0;r.fisgou=null;r.lado*=1-h*8;
    mede(h,Q);if(tarde>0)tarde-=h;acc+=h;if(acc>=.05){nota(acc,Q);mente(acc,Q);acc=0}
