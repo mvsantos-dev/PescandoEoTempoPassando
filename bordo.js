@@ -209,6 +209,8 @@ const BORDO=(()=>{
  // ---------- Vidro da cabine ----------
  const CEL=.05;
  function embaca(){const J=CABINE[S.boat]?.v;if(!J||vap&&vap.b==S.boat)return;vap=J.map(([a,b,c,d])=>{const w=Math.round((c-a)/CEL),h=Math.round((d-b)/CEL),n=w*h;return{a,b,cw:(c-a)/w,ch:(d-b)/h,w,h,c:Float32Array.from({length:n},(_,i)=>{const x=i%w/w-.5,y=(i/w|0)/h-.5;return cl(.5+umido()*14+(x*x+y*y)*.5+(Math.random()-.5)*.24,.2,1)}),r:Float32Array.from({length:n},()=>Math.random())}});vap.b=S.boat;vap.muda=1}
+ // o vidro embaça (d positivo) ou seca por fora da conta de sempre. Com x, só o que fica mais perto dali (o-cerco)
+ const vidro=(d,x)=>{if(!vap||vap.b!=S.boat)return;const l=x===undefined?vap:[vap.reduce((a,v)=>Math.abs(v.a+v.w*v.cw/2-x)<Math.abs(a.a+a.w*a.cw/2-x)?v:a)];for(const v of l)for(let i=0;i<v.c.length;i++)v.c[i]=cl(v.c[i]+d*(.6+.8*v.r[i]),0,1);vap.muda=1};
  const vidroDe=()=>{if(!vap)return 0;const x=B_().eye[0]+D[0]+Math.tan(cl(FP.look.y,-1,1))*Math.abs(CABINE[S.boat].z-(B_().eye[2]+D[2]));let k=0,m=9;vap.forEach((v,i)=>{const c=Math.abs(v.a+v.w*v.cw/2-x);if(c<m){m=c;k=i}});return k};
  const fosco=v=>v.c.reduce((a,x)=>a+x,0)/v.c.length;
  const pano_=(v,u)=>{const q=cl((u-.12)/.76,0,1)*3.5,l=Math.floor(q),f=q-l;return[v.a+v.w*v.cw*(.12+.76*(l%2?1-f:f)),v.b+v.h*v.ch*(.86-.72*Math.min(1,q/3.5))]};
@@ -453,9 +455,9 @@ const BORDO=(()=>{
  function conforto(){const i=nivel(S);row(show(icon('onda'),4),'<b>Conforto: '+(i<0?'do seu jeito':NIVEL[i][0])+'</b><p>'+(i<0?'Você mudou os ajustes um por um. O botão volta aos três níveis.':NIVEL[i][4])+'</p>',i<0?'Usar '+NIVEL[1][0]:'Mudar',()=>{confere(S,i<0?1:(i+1)%3);SND.click();save();render()})}
  const comecaTela=()=>{Object.assign(SND.tijolo.FAZ,{frita:g=>{SND.tijolo.rui('highpass',3600,.6).connect(g);return(k,t)=>k*.075*(.55+.45*Math.abs(Math.sin(t*37)*Math.sin(t*23.3)))}})};
 
- return{FAO,pede,CABE,PRECO,doAr,doMar,esfria,gelo,caixa,custo,poeGelo,desvio,empurra,massa,TODAS,PEQ,NOMES,LUG,casa,lugar,poe,prende,tem,fotoP,conserta,nova,POSTOS,PAREDE,PORTA,naParede,livre,caminho,rota,dura,compr,noCaminho,NIVEL,nivel,confere,RIT,TAREFAS,FALAS,fala,ateHora,
+ return{maos:cena_,FAO,pede,CABE,PRECO,doAr,doMar,esfria,gelo,caixa,custo,poeGelo,desvio,empurra,massa,TODAS,PEQ,NOMES,LUG,casa,lugar,poe,prende,tem,fotoP,conserta,nova,POSTOS,PAREDE,PORTA,naParede,livre,caminho,rota,dura,compr,noCaminho,NIVEL,nivel,confere,RIT,TAREFAS,FALAS,fala,ateHora,
   // tela
-  passo,quadro,soma,olho,troca,mao,capa,aperta,acelera,alvos,marca,foco,tapado,janela,usa,desenha,painel,mapa,telaGelo,conforto,ACT,vai,comeca,para,dorme,abre,desenhaFoto,comecaTela,
+  passo,quadro,soma,olho,vidro,troca,mao,capa,aperta,acelera,alvos,marca,foco,tapado,janela,usa,desenha,painel,mapa,telaGelo,conforto,ACT,vai,comeca,para,dorme,abre,desenhaFoto,comecaTela,
   postos:b=>POSTOS[b].map((p,i)=>({...p,i,olho:[p.p[0],B3[b].eye[1]-piso(B3[b],B3[b].eye[2])+(p.y===undefined?piso(B3[b],p.p[1]):p.y),p.p[1]]})),
   recado:k=>ouve(COMUNS+k),get posto(){return posto},get mov(){return mov},get dentro(){return dentro()},timao,get some(){return some()},cena:cena_,get sup(){return sup},get ritual(){return R},get D(){return D},_:{abrigado,porque,ponto,RADIO,get vap(){return vap},get aj(){return aj},limpa,embaca,malhas:M,poe(i){posto=i;mov=null;olhos(postoDe(i).p[0],altura(postoDe(i)),postoDe(i).p[1]);if(postoDe(i).dentro){quer=sup=1;embaca()}else quer=sup=0},pula(u){if(R){R.t=u*R.d;R.v=0}}}};
 })();

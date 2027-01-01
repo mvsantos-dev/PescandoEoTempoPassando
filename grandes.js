@@ -1,6 +1,7 @@
 // Acontecimentos com bicho grande (GRANDES): orcas, baleias, tubarões, lulas e o resto de docs/bichos-grandes.md.
 // Este arquivo tem a base: os movimentos novos do corpo, a agenda e as ferramentas. As cenas ficam em orcas.js, fundo.js, baleias.js, costeiros.js, perto.js e raros.js.
 //   GRANDES.nova({id,n,tam,s,onde,quando,pesca,pede,...},cena)  registra um acontecimento. Não entra na conta dos 48 (eventos.js)
+//   longo:1  tem sorteio próprio (colosso.js): fica fora da fila daqui
 //   passo(dt)  a agenda     chama(id,q)  começa um agora     ?grande=id no endereço (com &d= &hora= &mes= &regiao= &barco=)
 // Nada de texto avisando: o mar mostra antes. O que o bicho faz vem do estudo; tempos, distâncias e forças são ajuste do jogo.
 const GRANDES=(()=>{
@@ -68,19 +69,21 @@ const GRANDES=(()=>{
  const meses=(e,v)=>Array.isArray(e.mes)?e.mes:e.mes&&e.mes[v]||null;
  const pode=(id,c)=>{const e=POR[id];if(!e||!e.onde.includes(c.env))return false;const m=meses(e,c.env);return(!m||m.includes(c.mes))&&!!e.quando(c)};
  function chama(id,q={}){if(!prepara()||!POR[id])return null;const o=CENAS.encontro(POR[id],q);if(o&&S.gra){S.gra.u=id;S.gra.n[id]=(S.gra.n[id]||0)+1}return o}
- const novo=()=>({l:Math.round(rd(300,520)),u:'',n:{}});
- function conserta(A){if(!A||typeof A!='object'||!isFinite(A.l)||!A.n||typeof A.n!='object')return novo();for(const k in A.n)if(!POR[k]||!isFinite(A.n[k]))delete A.n[k];return A}
- function passo(dt){if(G.st=='menu'||!FP.ok)return;empurra(dt);if((acc+=dt)<.5)return;const h=acc;acc=0;if(!prepara())return;if(G.prova||G.remoto)return;const A=S.gra=conserta(S.gra),c=CENAS.contexto();if(c.ocupado)return;if(c.folga!==false)A.l-=h*(c.vezes||1);
+ // nome antigo no save: passa para o novo
+ const VELHO={'avo-das-lulas':'o-cerco'};
+ const novo=()=>({l:Math.round(rd(300,520)),u:'',n:{},f:0});
+ function conserta(A){if(!A||typeof A!='object'||!isFinite(A.l)||!A.n||typeof A.n!='object')return novo();for(const k in VELHO)if(A.n[k]>0){A.n[VELHO[k]]=(A.n[VELHO[k]]|0)+A.n[k];if(A.u==k)A.u=VELHO[k]}A.f=A.f>0&&A.f<8?A.f|0:0;for(const k of['cj','cn','cv','cu','cs'])if(A[k]!==undefined&&!isFinite(A[k]))delete A[k];for(const k in A.n)if(!POR[k]||!isFinite(A.n[k]))delete A.n[k];return A}
+ function passo(dt){if(G.st=='menu'||!FP.ok)return;empurra(dt);if((acc+=dt)<.5)return;const h=acc;acc=0;if(!prepara())return;if(G.prova||G.remoto)return;const A=S.gra=conserta(S.gra),c=CENAS.contexto();if(c.ocupado)return;if(typeof COLOSSO!='undefined'&&COLOSSO.sorteia(h,c))return;if(c.folga!==false)A.l-=h*(c.vezes||1);
   // cenas que nascem da briga (a orca que toma o peixe): só com peixe na linha, uma chance por briga
   if(c.briga){lin+=h;if(lin>8&&lin<1e3){lin=1e3;const l=LISTA.filter(e=>e.linha&&!(c.cabe&&0)&&pode(e.id,c)&&!CENAS.ativas.length&&!CENAS.visita&&e.id!=A.u&&rd()<e.linha);if(l.length)chama(l[0].id)}return}lin=0;
   if(A.l>0||CENAS.visita||CENAS.ativas.some(o=>o.e.d.tam!='p')||ENCONTROS.A.f>0||TEMPORAL.agora.k>.35||c.cabe&&!c.cabe('m'))return;
   // o que ainda não foi visto vem primeiro, com um pouco de acaso
-  const l=LISTA.filter(e=>!e.linha&&e.id!=A.u&&(e.tam!='g'||!c.cabe||c.cabe('g'))&&pode(e.id,c)).map(e=>({e,k:(A.n[e.id]||0)*2+e.h*rd()*2+(e.tam=='g'?.6:0)})).sort((a,b)=>a.k-b.k);if(!l.length){A.l=rd(40,80);return}
+  const l=LISTA.filter(e=>!e.linha&&!e.longo&&e.id!=A.u&&(e.tam!='g'||!c.cabe||c.cabe('g'))&&pode(e.id,c)).map(e=>({e,k:(A.n[e.id]||0)*2+e.h*rd()*2+(e.tam=='g'?.6:0)})).sort((a,b)=>a.k-b.k);if(!l.length){A.l=rd(40,80);return}
   const o=chama(l[0].e.id);A.l=o&&!o.nao?Math.round(rd(620,1050)):rd(15,40)}
  // pelo endereço
  const NOITE=/noite|lula|luz/;
  function atalho(q){const id=q.get('grande'),e=POR[id];if(!e){console.warn('Bichos grandes: '+LISTA.map(e=>e.id).join(' '));return}G.prova=1;const env=q.has('regiao')?ENVS.findIndex(e=>e.id==q.get('regiao')):e.onde.includes(S.env)&&S.env?S.env:e.onde[0],mm=meses(e,env),mes=+q.get('mes')||(mm?mm[mm.length>>1]:0),hora=q.has('hora')?+q.get('hora'):e.hora!==undefined?e.hora:NOITE.test(id)?22:10;
   if($('#start')&&!$('#start').hidden)$('#play').onclick();if(G.modal)close_();TEMPORAL.poe({mudo:true});S.catches=Math.max(S.catches,3);S.hour=hora;CLIMA.e.h=hora;if(q.has('lua')||e.lua!==undefined)S.moon=q.has('lua')?+q.get('lua'):e.lua;if(mes)CLIMA.e.t=CLIMA.e.t%120+(mes+4)%12*120;for(const k in CLIMA.forca)delete CLIMA.forca[k];Object.assign(CLIMA.forca,{N:.25,R:0,F:0,T:0,V:q.has('vento')?+q.get('vento'):4});
-  S.boat=q.has('barco')?cl(+q.get('barco'),0,BOATS.length-1):e.barco!==undefined?e.barco:env<2||FB().vai>=(env>3?3:1)?S.boat:env>3?3:1;if(env!=S.env){S.env=env;S.spot=0}reset();buildEnv();hud();CENAS.limpa();let n=0;const vai=()=>{if(!prepara()||n++<8){setTimeout(vai,250);return}GRANDES.o=chama(id,{dist:+q.get('d')||0});if(q.has('auge')&&GRANDES.o)GRANDES.o.pula=1};setTimeout(vai,500)}
+  S.boat=q.has('barco')?cl(+q.get('barco'),0,BOATS.length-1):e.barco!==undefined?e.barco:env<2||FB().vai>=(env>3?3:1)?S.boat:env>3?3:1;if(env!=S.env){S.env=env;S.spot=0}reset();buildEnv();hud();CENAS.limpa();let n=0;const vai=()=>{if(!prepara()||n++<8){setTimeout(vai,250);return}GRANDES.o=chama(id,{dist:+q.get('d')||0});if(q.has('auge')&&GRANDES.o)GRANDES.o.pula=1;if(e.longo&&GRANDES.o){GRANDES.o.pede2=q.get('fim')||'';if(q.has('t'))COLOSSO.ate(+q.get('t'))}};setTimeout(vai,500)}
  {const q=new URLSearchParams(typeof location=='undefined'?'':location.search);if(q.has('grande'))setTimeout(()=>atalho(q),1400)}
- return{LISTA,POR,nova,pode,meses,chama,passo,prepara,novo,conserta,leva,anelBolhas,longe,rd,cl,gira,atalho,get forcas(){return forcas.length}}})();
+ return{LISTA,POR,VELHO,nova,pode,meses,chama,passo,prepara,novo,conserta,leva,anelBolhas,longe,rd,cl,gira,atalho,get forcas(){return forcas.length}}})();

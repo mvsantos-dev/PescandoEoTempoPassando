@@ -369,7 +369,7 @@ const CENAS=(()=>{
 
  // ---------- Quem viu, viu ----------
  // bicho perto e dentro da vista por um segundo e meio entra no álbum
- function repara(dt){for(const b of BICHOS.lista||[]){if(b.so||b.fim)continue;const d=dist(b.E[0],b.E[2]),a=Math.abs(Math.atan2(Math.sin(rumo(b.E[0],b.E[2])-olhar()),Math.cos(rumo(b.E[0],b.E[2])-olhar())));if(d<26+b.L*7&&a<.75&&(b.ar||b.E[1]>-b.L*.16-.5)){const t=(visto.get(b)||0)+dt;visto.set(b,t);if(t>1.5&&t<99){visto.set(b,999);VIDA.avistou(b.id);if(b.id=='rhincodon-typus')LENDAS.fotografa(b);ECON.viu(b,d)}}}
+ function repara(dt){for(const b of BICHOS.lista||[]){if(b.so||b.fim||COLOSSO.o)continue;/* no cerco nada paga nem toca moeda: ele acerta a conta no fim */const d=dist(b.E[0],b.E[2]),a=Math.abs(Math.atan2(Math.sin(rumo(b.E[0],b.E[2])-olhar()),Math.cos(rumo(b.E[0],b.E[2])-olhar())));if(d<26+b.L*7&&a<.75&&(b.ar||b.E[1]>-b.L*.16-.5)){const t=(visto.get(b)||0)+dt;visto.set(b,t);if(t>1.5&&t<99){visto.set(b,999);VIDA.avistou(b.id);if(b.id=='rhincodon-typus')LENDAS.fotografa(b);ECON.viu(b,d)}}}
   for(const b of visto.keys())if(b.fim)visto.delete(b)}
 
  // ---------- O passo ----------
@@ -382,7 +382,7 @@ const CENAS=(()=>{
  const nova=e=>{const q=C[e.id],o={e,id:e.id,q,i:-1,ti:0,u:0,t:0,b:[],c:[],pede:[]};if(pede.d){o.dist=pede.d;pede.d=0}return o};
  function comeca(e){if(!C[e.id]){FALTA[e.id]=1;return}const o=nova(e);V.push(o);o.q.ini&&o.q.ini(o);return o}
  function acaba(o,ja){o.q&&o.q.fim&&o.q.fim(o);for(const b of o.b)ja?b.tira():b.some();for(const c of o.c)resto.push({c,t:0});for(const g of passaros)if(g.o==o)solta(g);if(manchaDe==o){manchaDe=null;FP.EFE.nod=[0,0,0,0]}}
- function limpa(){for(const o of V){D.acaba(o.e);acaba(o,1)}if(visita){visita.b.forEach(b=>b.tira());visita=null}V=[];sons=[];resto=[];passaros=[];COISAS.limpa();NEVOA.limpa();vento.a=vento.k=0;vento.az=null;fora.k=fora.m=0;FP.EFE.ban=null;corre=1;SND.cala=0;Object.assign(FP.EFE,{bio:0,leite:0,aur:0,nod:[0,0,0,0]});visto.clear();BICHOS.limpa&&BICHOS.limpa()}
+ function limpa(){for(const o of V){D.acaba(o.e);acaba(o,1)}if(visita){visita.b.forEach(b=>b.tira());visita=null}V=[];sons=[];resto=[];passaros=[];COISAS.limpa();NEVOA.limpa();COLOSSO3D.limpa();vento.a=vento.k=0;vento.az=null;fora.k=fora.m=0;FP.EFE.ban=null;corre=1;SND.cala=0;FP.apaga&&FP.apaga();Object.assign(FP.EFE,{bio:0,leite:0,aur:0,nod:[0,0,0,0]});visto.clear();BICHOS.limpa&&BICHOS.limpa()}
  let ligado=false;function liga(){if(ligado)return true;if(!FP.ok||typeof BICHOS=='undefined')return false;ligado=true;D=EVENTOS.diretor(Math.random,S.dir);
   BICHOS.aoRomper=q=>{for(const o of V)o.q.rompe&&o.q.rompe(o,q);if(q.b.L>4.5&&!V.some(o=>o.q.rompe))ouve(q.x,q.z,d=>SND.rompe(vol(d,34)*alto()*.7))};BICHOS.aoImpacto=q=>{queda(q);for(const o of V)o.q.cai&&o.q.cai(o,q)};BICHOS.aoSoprar=sopra;BICHOS.aoPassar=q=>{if(q.b.L>4.5)treme('S')};return true}
  function passo(dt){if(!liga()||G.st=='menu')return;const k=S.env+'/'+S.spot;if(k!=chave){if(chave)limpa();chave=k;espera=pedido?1.5:8}espera-=dt;
@@ -407,7 +407,7 @@ const CENAS=(()=>{
   agora(id){if(!liga())return null;const o=comeca(D.nova(EVENTOS.POR[id],{...contexto()}));return o&&o.nao?null:o},
   chama(id,q={}){pedido=id;pede={d:q.d||0,auge:q.auge};espera=0},visite(id,q={}){C._prox=id;pede.v=q.d||0;vT=0;espera=0},
   // para o desenho de cima: aves pequenas e peixes-voadores
-  aves(){const l=[];for(const g of passaros)for(const b of g.l)if(b.m!=2)l.push({x:b.x-OFF.x,y:b.y,z:b.z-OFF.z,f:Math.sin(b.f),fe:b.m==1,asa:g.asa,cor:g.cor,ponta:g.ponta});return l},voadores(){const l=[];for(const o of V)if(o.q.peixes)for(const f of o.q.peixes(o)||[])l.push({x:f.x-OFF.x,y:f.y,z:f.z-OFF.z,h:f.h,f:f.f+f.t*9});return l},
+  aves(){const l=[];for(const g of passaros)for(const b of g.l)if(b.m!=2)l.push({x:b.x-OFF.x,y:b.y,z:b.z-OFF.z,f:Math.sin(b.f),fe:b.m==1,asa:g.asa,cor:g.cor,ponta:g.ponta});for(const o of V)if(o.q.pousos)l.push(...o.q.pousos(o));return l},voadores(){const l=[];for(const o of V)if(o.q.peixes)for(const f of o.q.peixes(o)||[])l.push({x:f.x-OFF.x,y:f.y,z:f.z-OFF.z,h:f.h,f:f.f+f.t*9});return l},
   // quanto o lugar inteiro morde mais ou menos, e quanto cada espécie pesa no sorteio
   fome(){if(!D)return 1;let k=1;for(const e of D.ativos){const p=e.d.pesca;k*=Array.isArray(p.k)?p.k[e.i]:p.k}return clamp(k,.05,1.9)},peixe:sp=>{let k=1;if(D)for(const e of D.ativos){const p=e.d.pesca;if(p.so&&e.i<4&&p.so(sp))k*=1+(p.x-1)*[.35,.7,1,.6][e.i]}return k},
   // perto do cardume morde mais; na alga e na rede a isca enrosca. x e z a partir do barco

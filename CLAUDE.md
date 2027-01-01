@@ -28,8 +28,11 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `sinais.js`: marcas na água (`SIN`): anel, sombra, bolha, espuma, salto.
 - `leve.js`: imagem leve (`LEVE`): shaders, malha do mar e ruído para WebGL 1 com pouca precisão. Só entra se a completa não abrir ou se for escolhida em Ajustes. Mudou algo visual em `primeira.js`? Mude aqui também.
 - `bichos.js`: os 42 gigantes em 3D (`BICHOS`): corpo, nado, sopro, salto e sombra.
+- `colosso3d.js`: o corpo do bicho do cerco (`COLOSSO3D`): manto, cabeça, olho, oito braços, teia, boca, as medidas por casco (`med`) e o que se vê debaixo d'água. Só o bicho; quem conta a história é a cena. As contas rodam no node.
+- `noite.js`: a noite que dá medo (`NOITE`, chamada por `FP`): névoa baixa com a Lua atrás, escuro sem azul, relâmpago mudo, lampião curto e o barco que para. API no cabeçalho.
 - `ritmo.js`: diz se cabe coisa nova agora e conta a história da saída (`RITMO`). Não usa tela; roda no node.
 - `saidas.js`: saídas prontas, plano da saída e o resumo de quem para (`SAIDAS`).
+- `colosso.js`: o maior acontecimento, "O Cerco" (`COLOSSO`): a história em `BAT` (segundo e o que acontece), as ações do E, a força dele no casco, os três finais e a limpeza. Roteiro e fontes: `docs/o-cerco.md`. Atalhos: `?grande=o-cerco` com `&t=segundo` e `&fim=olhou`, `apertou` ou `comeu`, e `?cena=cerco`.
 - `grandes.js`: base dos grandes encontros (`GRANDES`): a lista própria, a agenda (`S.gra`), os movimentos novos do corpo e o atalho `?grande=nome`. As cenas ficam em `perto.js` (noite em volta do barco), `raros.js`, `orcas.js`, `fundo.js` (cachalote, lula, tubarão), `baleias.js`, `costeiros.js`, `tartaruga.js` e `pinguim.js`.
 - `provas.js`: os quatro experimentos em duas versões (`PROVAS`), com roteiro em `docs/teste-experimentos.md`. A primeira metade roda no node.
 - `eventos.js`: os 48 acontecimentos e o diretor que escolhe a hora (`EVENTOS`). Não usa tela; roda no node.
@@ -71,7 +74,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `painel.js`: painel de teste do clima, só com `?painel` ou Ctrl+Alt+C.
 - `api/turn.js`: função da Vercel que entrega o passe do servidor intermediário (TURN).
 - `testes/`: `node testes/mar.js` mede a altura e o período na água gerada contra o JONSWAP, mais pista, corrente, raso, mudança de vento, interpolação e coerência da água (perto de 1 minuto; rode sempre que mudar `mar.js` ou `oceano.js`); `node testes/clima.js 5 20 baia` simula 100 dias; `node testes/sementes.js 300` procura valor quebrado no mar; `node testes/gesto.js 300` simula gente arremessando, fisgando e só mexendo no celular (rode sempre que mudar `gesto.js`).
-- `node testes/onda.js`: a onda da queda da baleia a 12, 20 e 50 m (altura, hora, cristas) e quanto cada barco sente; `--grafico x.svg` desenha. Rode sempre que mudar `ONDA`.
+- `node testes/onda.js`: a onda da queda da baleia a 12, 20 e 50 m (altura, hora, cristas), as duas quedas do cerco (`FP.queda`) e quanto cada barco sente (cerca de 40 s); `--grafico x.svg` desenha. Rode sempre que mudar `ONDA`.
 - `node testes/barco.js`: flutuação, períodos, perda de energia, peso da pessoa e da água, remo, âncora, temporal e custo do casco (cerca de 30 s). Rode sempre que mudar `casco.js`, `remo.js` ou as medidas em `B3`. Também serve de bancada: `require` devolve o barco com o `remo.js` de verdade.
 - `node testes/barcos.js`: a ficha de cada barco contra os números de sempre (`testes/barcos-ouro.json`), uma posição por barco em cada tabela e ninguém comparando `S.boat` com número (2 s). Rode sempre que mudar a ficha ou juntar arquivo novo.
 - `node testes/saves.js`: save novo, cheio, antigo e estragado passando por `fix()` (poucos segundos). Com `--antes pasta` compara com o jogo de outra versão. Rode sempre que mudar `NEW`, `fix` ou um `conserta`.
@@ -80,7 +83,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `testes/baia.js`: distância e rumo de cada lugar, maré, fundo, corrente, altura dos morros e se navios, trapiches e casas estão do lado certo da margem. `--foto pasta` desenha o mapa visto de cima. Rode sempre que mudar `baia.js`, `terra.js` ou `baia/`.
 - `node testes/encontros.js`: de quanto em quanto tempo o mar muda, folga depois de uma emergência, onda anômala e contratos, em 5 processos (cerca de 1 minuto). Rode sempre que mudar `encontros.js`. `node testes/temporal.js` confere as tempestades e `node testes/eventos.js 400` o diretor.
 - `node testes/tartaruga.js`: a tartaruga na linha: calma, corte, força, anzol circular, barco à deriva e nada de troféu (poucos segundos). Rode sempre que mudar `tartaruga.js` ou `briga.js`.
-- `node testes/grandes.js 40`: fichas, textos, lugares e meses das cenas de `GRANDES`, e a agenda delas (poucos segundos). Rode sempre que mudar `grandes.js` ou um arquivo de cena dele.
+- `node testes/grandes.js 40`: fichas, textos, lugares e meses das cenas de `GRANDES`, e a agenda delas, com sorteio de semente fixa (poucos segundos). Rode sempre que mudar `grandes.js` ou um arquivo de cena dele.
 - `node testes/ritmo.js`: três saídas com gente de mentira, com e sem espera dos convites (cerca de 20 s). Rode sempre que mudar `ritmo.js`, `eventos.js` ou `encontros.js`. Roteiro para gente: `docs/teste-ritmo.md`.
 - `node testes/provas.js`: mesma oferta de peixe nas duas versões, rotas e valores dos experimentos (1 s). Rode sempre que mudar `provas.js`.
 - `node testes/lendas.js`: um indivíduo nunca em dois lugares, marcas iguais ao recarregar, os cinco estados, fotos, e a chance de achar e pegar em 10.000 saídas (cerca de 20 s). Rode sempre que mudar `lendas.js` ou `mordida.js`.
@@ -90,6 +93,7 @@ Jogo de pesca em primeira pessoa, pixel art, português. Começa na Baía de Par
 - `node testes/progresso.js`: conta pelo código quantos bichos, gigantes e acontecimentos o jogo entrega (300, 42 e 48) e reescreve `docs/progresso.md`. Rode sempre que mudar espécies, gigantes, cenas ou `coleta.js`.
 - `node testes/sonar.js`: tempo do eco e largura do feixe contra as tabelas do documento, arco, risco comprido, cone, estrutura parada e cardume que anda (poucos segundos). `--mostra mar 0` desenha a passada em letras. Rode sempre que mudar `sonar.js` ou `relevo.js`.
 - `node testes/bichos.js`: malha e medida dos 42 gigantes, movimento, salto da jubarte e distância do barco (cerca de 10 s). Rode sempre que mudar `bichos.js`.
+- `node testes/colosso.js`: triângulos, medidas, contorno de pé, roda, parede e braços nos 5 barcos com o casco balançando, olho, saída, custo, a ordem das batidas e a limpeza do fim (cerca de 10 s). Rode sempre que mudar `colosso3d.js`, `colosso.js` ou as medidas em `B3`. `node testes/noite.js` faz o mesmo com `noite.js` (20 s).
 - `node testes/bordo.js`: gelo contra a tabela da FAO, peso que anda contra a inclinação do barco, convés preso no mar grosso, save estragado, caminhos entre os postos e troca dos 5 barcos (cerca de 20 s). Rode sempre que mudar `bordo.js`, `LOOSE` ou as medidas em `B3`.
 - `lib/`: PeerJS e gerador de QR, copiados sem mudança. Só carregam ao conectar um celular.
 
@@ -130,6 +134,28 @@ Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca
 - Nada de texto de comando na briga. Corrida, salto e cansaço se leem na vara, na linha, na água, no som e no celular.
 - Números marcados como "ajuste do jogo" em `dados.js` não vieram de fonte. Não apresente como dado real.
 - Save: `pesca`, `pn`, `cl` (conjunto mais leve, pode faltar), `eq` (linha, vara, chumbo), `nivel`, `fuga` (peixes que escaparam) e `diario`. `fix()` conserta o que vier estragado.
+
+## O bicho do cerco
+- API no cabeçalho de `colosso3d.js`. `chama()` uns segundos antes (monta um pedaço por quadro); `COLOSSO3D.pronto` diz se já dá para mostrar.
+- Ver: `?colosso=pedra`, `reflexo`, `roda`, `funil`, `boca`, `vulto`, `olho`, `ponta` ou `saida`, com `&barco= &hora= &luz=lampiao|lua|raio &lado=`. Não grava o save.
+- Ele não tem luz própria: só devolve a do lampião, a da Lua e a do relâmpago. De frente nunca se veem os dois olhos, e de longe nenhum. Cor clara, brilho de enfeite ou gesto rápido fora da saída tiram o medo dele.
+- Medida por barco sai de `COLOSSO3D.med(barco)`; em `noite.js` e na queda, de `porte(barco)` (`oceano.js`). As duas escolhem pelo comprimento do casco (`B3`), então barco novo não pede linha nova. Nunca escreva lista de cinco em `colosso.js`.
+- O que está debaixo d'água sai numa imagem à parte (`antes`), que o mar lê e entorta (`colT`, `colk` em `SEA_F` e, na leve, em `MAR_F` com `#ifdef COLOSSO`). Parede e boca saem antes do mar (`perto`). Sem ele na água nada disso roda.
+- `x` e `z` são a partir do barco, no rumo do mundo; braço com `lado` e `z` anda com o barco, e `aponta`, `toque` são nos eixos do barco. Braço nunca atravessa o costado: `parede` e a ordem dos movimentos. Mudou a curva? Rode o teste.
+
+## O Cerco
+- Relógio próprio: `o.T` vai de 0 a 237 s, somando as cinco fases (`FASE`, igual à soma de `s` na ficha). Batida nova entra em `BAT` na ordem do tempo. Ele para à espera do olhar em três lugares (`ESPERA`) e com peixe na linha.
+- O silêncio dos 91 aos 112 s é de propósito: não ponha nada ali.
+- O que assusta nasce onde a pessoa olha: longe por `o.az` e `centra`, perto por `posto`, que dá o lugar mais próximo sem tocar o casco, um pouco à esquerda por causa da vara. Só os braços de pé nascem fora da vista. O cachalote anda em linha reta rente ao casco (`rente`) e nunca vira ao lado do barco. Na borda alta, `tapa` diz a que distância a água volta a aparecer.
+- Tudo o que ele liga (noite, barco preso, queda, sons calados, vento, `EFE.bio`, `G.lento`, âncora) se desliga em `fim(o)`, que vale também para viagem, loja, troca de barco, vista de lado e sessão à parte. Ligou coisa nova? Desligue ali e ponha na lista do teste.
+- Os braços puxam a borda para baixo e cedem quando ela chega perto da água (`o.ce`): o bote inclina e não enche.
+- Marca de ação nunca em cima do olho nem da boca de quem só olha: no encosto, bate-se nos braços que seguram a borda.
+- `longo:1` na ficha: até 330 s, fora da agenda de `grandes.js`. Quem sorteia é `COLOSSO.sorteia`: só à noite, em mar fundo, com 25 peixes ou mais, e nunca com "Bichos grandes" afastados. `S.gra.f` guarda em bits os finais já vistos. O nome antigo no save vira o novo por `GRANDES.VELHO`.
+- De dentro da cabine ou da ponte só se vê pelo vidro: `doVidro` escolhe o lado que tem janela, `janelaDe` e `visto` dizem para que janela, e `BORDO.vidro(d,x)` seca ou embaça. Barco novo com cabine: ponha as janelas em `CABINE` (`oceano.js`) e confira por dentro.
+- Dos 30 s até o fim a classe `recua` no corpo da página apaga placar, botões e painel do sonar quase de todo (continuam funcionando e voltam ao passar por cima). `COLOSSO.so` é verdadeiro dos 91 aos 219 s: a tecla E só fala do cerco, do lampião, dos remos e do leme. `COLOSSO.mudo` esconde o letreiro do E e a mira enquanto a tecla já vale; no toque não, porque ali o letreiro é o botão.
+- Faixa de névoa (`FX`, `noite.js`) nunca na mesma distância de quem está de pé: ela corta o corpo em retalhos. Nada claro na tela além do lampião, da névoa e do olho.
+- No barco de borda alta a pessoa vai até a borda com calma aos 70 s (`beira`) e volta andando aos 233 s; no leme ou com peixe, só vai quando a água some. No navio ela também vai ver o cachalote, dos 19 aos 40 s.
+- O texto do álbum é a única frase que fala do bicho de verdade. Não há mais nenhum texto na cena, e a escolha não é explicada.
 
 ## Celular como vara
 Objetivo: jogar na TV, do sofá, com o celular como controle por movimento.

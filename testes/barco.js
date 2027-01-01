@@ -16,7 +16,7 @@ const jogo=new Function('MAR','sorte','dt',`
   NAV.step(dt);c.ag=G.bail;c.gente(0,b.eye[1]+FB().pe*(1-NAV.e)-.6,b.eye[2]+NAV.corpo);if(peixe)peixe(c);const solto=NAV.movel;c.passo(dt,FP.agua,WIND,solto);if(solto)NAV.anda(dt);const st=FP.st;st.y=c.y;st.p=c.p;st.r=c.r;st.yaw=c.h;NAV.alaga(dt)};
  const mar=(lug,U,sem=77,N=64)=>{if(!lug){oc=null;return}const s={baia:[12,38],recife:[30,82],mar:[400,150],abismo:[4000,180]}[lug];MAR.zera({lug,U,D:-.62,mare:[0,0],ruido:()=>0});oc=new Ocean(N);oc.build(sem,s[0],s[1]);const m=MAR.m;oc.espectro(m.H,m.T,m.D);oc.longe(m.h*m.ser,m.t,m.d,3,0,0);oc.pas=1/15;oc.inicia();passo.x=OFF.x;passo.z=OFF.z;return m};
  const vento=(U,de=-.62)=>{WIND.sp=U;WIND.x=-Math.sin(de)*U;WIND.z=-Math.cos(de)*U};
- return{BOATS:DADOS.BOATS,FB,LEME,PESCA,B3,OFF,G,S,E,TIDE,tide,keys,WIND,NAV,FP,LUGAR,CASCO,novo,passo,mar,vento,get oc(){return oc}}`)(MAR,sorte,dt);
+ return{BOATS:DADOS.BOATS,FB,LEME,PESCA,QUEDA,ONDA,B3,OFF,G,S,E,TIDE,tide,keys,WIND,NAV,FP,LUGAR,CASCO,novo,passo,mar,vento,get oc(){return oc}}`)(MAR,sorte,dt);
 module.exports=jogo;
 if(require.main===module){
  const{BOATS,FB,LEME,PESCA,B3,OFF,G,E,TIDE,tide,keys,NAV,FP,LUGAR,CASCO,novo,passo,mar,vento}=jogo,NOME=BOATS.map((b,i)=>['bote','lancha de alumínio','lancha','traineira','arrastão'][i]||b.n.toLowerCase()),MOTOR=BOATS.map((b,i)=>i).filter(i=>!FB(i).remo),cm=x=>(x*100).toFixed(1)+' cm',gr=x=>(x*GR).toFixed(1)+'°';

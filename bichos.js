@@ -164,7 +164,7 @@ const BICHOS=(()=>{
   jeito(P,s,a){const c=Math.cos(a);if(c>.3&&s>.7&&s<.92)P[1]+=.0055*Math.max(0,Math.cos((s-.7)*PI*2/.045))*c;if(s>.3)P[0]*=1+.012*Math.sin(s*190+P[1]*160)},
   peito:{s:.34,x:.078,y:-.062,P:folha(.075,.055,.026,{q:.8,r:.8})},pose:[-.6,-.7,.1],cauda:{s:.955,n:12,P:lobo(.15,.105,.07,{q:2.2,t:.3})},dorsal:[{s:.63,P:[[0,.07,-.05,.02],[.014,.036,-.036,.014],[.026,.006,-.03,.007],[.032,-.012,-.026,.003]],rijo:1}],
   pele:{c(s,v,x,y){const n=fz(x*.06,y*.09);let t=.8+v*1.2+(n-.5)*1.8;if(s>.3){const r=Math.sin(y*.95+nz(x*.09,y*.13)*9+x*.12);const g=nz(x*.13+7,y*.3);if(r>.5&&g>.36)t-=.8;else if(r<-.6&&g>.5)t+=.4}if(s<.3&&v>.72)return tom(pal('#8d857c','#c9c4b8','#e8e4d8'),.6+n*1.6,x,y);return tom(cac,t,x,y)},x:(u,c,x,y)=>u>.1&&c<.3&&x%3==0?[240,234,214]:tom(pal('#6e635b','#a89f94','#d8d2c4'),1+c,x,y),k:(u,c,b,x,y)=>tom(cac,1+fz(x*.1,y*.2)*1.6,x,y),
-   depois(T){T.riscos(40,cor('#a39a90'),77,{s:[.01,.28],v:[.05,.6],l:.05,a:.5});T.curva([[.05,.72],[.15,.74],[.25,.78]],cor('#ece8dc'),.9,2);for(let i=0;i<8;i++)T.anel(.03+hx(i,5)*.22,.2+hx(i,6)*.45,.006+hx(i,7)*.005,cor('#a39a90'),.5);T.pintas(12,cor('#b8b0a4'),9,{s:[.4,.8],v:[.7,1],r:[.006,.016],a:.6})}},
+   depois(T){T.riscos(40,cor('#a39a90'),77,{s:[.01,.28],v:[.05,.6],l:.05,a:.5});T.curva([[.05,.72],[.15,.74],[.25,.78]],cor('#ece8dc'),.9,2);for(let i=0;i<14;i++)T.anel(.03+hx(i,5)*.22,.2+hx(i,6)*.45,.0045+hx(i,7)*.0041,cor('#a39a90'),.5);T.pintas(12,cor('#b8b0a4'),9,{s:[.4,.8],v:[.7,1],r:[.006,.016],a:.6})}},
   sopro:{s:.012,x:-.03,alt:3.6,leq:.26,n:34,frente:.75,lado:-.4},salto:{v:[6.6,7.6],ang:[45,75],giro:[.4,1.8]}};
 
  // --- golfinhos e parentes
@@ -571,9 +571,9 @@ void main(){vec3 P=p*v_L,N=n.xyz;float s=.5-p.z,k=floor(a.x*255.+.5),u=a.y,L=v_L
  wp=v_Rb*P+v_bp;wn=v_Rb*N;uv=q;ex=vec4(n.w,wp.y-mix(E.x,F.x,f)-dot(mix(E.yz,F.yz,f),O.xz),u,k);
  ${som?'vec2 m=wp.xz-v_so.xy;gl_Position=vec4(dot(m,v_so.zw)/v_sc.x,dot(m,vec2(v_so.w,-v_so.z))/v_sc.y,clamp(-ex.y*.03,-1.,1.),1.);':'gl_Position=proj(wp);'}}`;
  const tx=()=>FP.leve?'texture2D':'texture';
- const COR_F=C=>C+`uniform vec3 olho,lamp;in vec3 wp;in vec3 wn;in vec2 uv;in vec4 ex;uniform sampler2D pel;uniform vec3 boc;uniform float bab,ver,esq,brb,pgo;uniform vec4 cfg;out vec4 o;
+ const COR_F=C=>C+`uniform vec3 olho,lamp;in vec3 wp;in vec3 wn;in vec2 uv;in vec4 ex;uniform sampler2D pel;uniform vec3 boc;uniform float bab,ver,esq,brb,pgo,bre;uniform vec4 cfg;out vec4 o;
 // cfg: molhado, água escorrendo, comprimento, fase
-void main(){vec3 vv=olho-wp;float D=length(vv);vec3 n=normalize(wn),v=vv/max(D,.01);if(dot(n,v)<0.)n=-n;vec3 c=${tx()}(pel,uv).rgb;if(ex.x>.96){vec3 z=boc*(.55+.45*c.g);
+void main(){vec3 vv=olho-wp;float D=length(vv);vec3 n=normalize(wn),v=vv/max(D,.01);if(dot(n,v)<0.)n=-n;vec3 c=${tx()}(pel,uv).rgb;c=mix(c,min(c*1.5+.02,vec3(.3,.285,.27)),.85*bre);/* na noite do cerco a pele clareia um pouco e as marcas dela quase somem */if(ex.x>.96){vec3 z=boc*(.55+.45*c.g);
  // barbatanas: pente escuro dos dois lados do céu da boca; o fundo da mandíbula é escuro, com água
  if(brb>.5){float q=uv.y*1.376;z=ex.w<.5?mix(mix(vec3(.13,.11,.1),vec3(.44,.4,.33),step(.5,fract(uv.x*96.))),z,smoothstep(.8,.86,q)):mix(z,vec3(.2,.13,.15),smoothstep(.12,.42,q));}c=mix(c*.3,z,bab);}
  // papo esticado: as pregas abrem e a pele clara aparece entre elas
@@ -593,7 +593,7 @@ void main(){vec3 vv=olho-wp;float D=length(vv);vec3 n=normalize(wn),v=vv/max(D,.
  // sombra e marcas: retalhos colados na superfície. i: tipo, vida, força, semente. e: raio ou borrão, visibilidade
  const MAR_V=P=>`#version 300 es
 precision highp float;in vec3 p;in vec2 q;in vec4 i;in vec2 e;${P}out vec3 wp;out vec2 uv;out vec4 f;out vec2 g;void main(){wp=p;uv=q;f=i;g=e;gl_Position=proj(p);gl_Position.z-=.00025*gl_Position.w;}`;
- const MAR_F=C=>C+`uniform vec3 olho,lamp;uniform float bio,pla;uniform vec4 ofn;in vec3 wp;in vec2 uv;in vec4 f;in vec2 g;uniform sampler2D pel;out vec4 o;
+ const MAR_F=C=>C+`uniform vec3 olho,lamp;uniform float bio,pla,bre;uniform vec4 ofn;in vec3 wp;in vec2 uv;in vec4 f;in vec2 g;uniform sampler2D pel;out vec4 o;
 vec4 m(vec2 p){return ${tx()}(pel,p);}
 void main(){vec3 v=normalize(olho-wp);float nv=max(v.y,0.),b=by(gl_FragCoord.xy),r=length(uv),fr=.02+.9*pow(1.-nv,5.),A=0.;vec3 es=lit*.92+sunC*sunI*.1+vec3(.5,.62,1.)*moonI*.14,c;es=mix(es,vec3(dot(es,vec3(.3,.45,.2))),.45*nightK);c=es;
  if(f.x<-.5){vec2 w=vec2(ns(uv*vec2(420.,315.)+t*1.3)-.5,ns(uv*vec2(420.,315.)+9.-t*1.1)-.5)*g.x*vec2(.5,.667)*(1.-.45*nightK),d=g.x*vec2(.5,.667),p=uv+w;vec4 s=m(p)*2.;s+=m(p+d*vec2(1.,.1))+m(p-d*vec2(1.,.1))+m(p+d*vec2(.1,1.))+m(p-d*vec2(.1,1.));s+=(m(p+d*.7)+m(p-d*.7)+m(p+d*vec2(.7,-.7))+m(p-d*vec2(.7,-.7)));float co=s.a*.1;if(co<.02)discard;float dp=s.g/s.a*16.,al=s.b/s.a;
@@ -603,7 +603,7 @@ void main(){vec3 v=normalize(olho-wp);float nv=max(v.y,0.),b=by(gl_FragCoord.xy)
   // f.w: quanto ele remexe a água; abaixo de -0,5 a pele é vermelha (as lulas) e o resto é -1 menos o valor
   float ver=step(f.w,-.5),rem=mix(f.w,-1.-f.w,ver);
   // à noite, o que chega perto da lâmpada clareia embaixo d'água: a água devolve pouco, a pele devolve mais, até a escura. Lâmpada no mastro é mais forte e alcança mais longe (ajuste do jogo)
-  float ld=distance(wp,lamp),lm=ld/max(1.,lamp.y*.55);c+=mix(mix(vec3(1.,.74,.4),vec3(1.,.36,.21),ver),w0+.25,.42-.34*ver)*nightK*(.1+.95*sqrt(s.r/s.a))*exp(-dp*.45)*(2.6/(1.+lm*lm*.05));
+  float ld=distance(wp,lamp),lm=ld/max(1.,lamp.y*.55);c+=mix(mix(vec3(1.,.74,.4),vec3(1.,.36,.21),ver),w0+.25,.42-.34*ver)*nightK*(.1+.95*sqrt(s.r/s.a))*exp(-dp*.45)*(2.6/(1.+lm*lm*.05))*(1.-.86*bre);/* na noite do cerco a lâmpada não faz dele uma faixa acesa */
   // brilho natural do plâncton (pla): a água remexida acende onde o corpo e a cauda passam. O grão fica parado na água e o corpo passa por ele: sem contorno fechado
   // f.y: 1 no focinho, -1 na cauda
   float gr=ns(wp.xz*3.1+ofn.xy)*.45+ns(wp.xz*9.+ofn.zw+t*.6)*.55,lu=pla*rem*(co*(1.-co)*2.+.12+.3*smoothstep(.1,-.9,f.y))*smoothstep(.24,.84,gr)*exp(-dp*.3)/(1.+30./(6.+ld*ld));c+=vec3(.2,.6,.7)*lu*2.2;A=max(A,min(lu*2.6,.85)*smoothstep(.03,.4,co));
@@ -669,7 +669,7 @@ precision highp float;in vec3 p,v;in vec4 h;in vec4 q;${P}uniform vec4 v_ve;unif
   // cada batida da cauda manda água para cima e deixa uma mancha lisa, sem ruga, que reflete o céu por inteiro
   if(b.L>2.5&&D<60&&h>.1&&h<.6+b.L*.3&&T>(b.lisa||0)&&MA.length<45){b.lisa=T+cl(b.L*.12,.7,1.7);marca(3,x,z,b.L*rd(.1,.14),rd(6,9),{c:b.L*.013,a:1})}
   if(p<.05||h<-.1||h>Math.min(v*.5,3.5)||D>28||SIN.lista.length>170)continue;const r=cl(b.L*.05,.14,.8);SIN.poe(SIN.LUZ,x+rd(-r,r),z+rd(-r,r),{r:r*rd(.7,1.3),c:r*.25,d:rd(1,2.2),a:p*mexe(b)*Math.exp(-h*.45)*.8})}}
- function desenha(x,U,eye){if(!L0.length&&!MA.length)return;if(ctx0!=x.gl)return;U=Object.assign({},U,{olho:U.cp,lamp:U.lampP,pel:7,bio:FP.EFE&&FP.EFE.bio||0,pla:plancton(),ofn:[O0(OFF.x*3.1),O0(OFF.z*3.1),O0(OFF.x*9),O0(OFF.z*9)]});const{gl,set}=x,O=OFF,H0=FP.H,vis=some();kq=cl(REL.n-(passos-1),0,1);nq++;const cor=[],som=[];
+ function desenha(x,U,eye){if(!L0.length&&!MA.length)return;if(ctx0!=x.gl)return;U=Object.assign({},U,{olho:U.cp,lamp:U.lampP,pel:7,bio:FP.EFE&&FP.EFE.bio||0,pla:plancton(),bre:FP.EFE&&FP.EFE.breu||0,ofn:[O0(OFF.x*3.1),O0(OFF.z*3.1),O0(OFF.x*9),O0(OFF.z*9)]});const{gl,set}=x,O=OFF,H0=FP.H,vis=some();kq=cl(REL.n-(passos-1),0,1);nq++;const cor=[],som=[];
   for(const b of L0){const m=M3[b.id];if(!m||!m.ok){chama(b.id);continue}m.uso=T;if(!b.vis&&!b.solto)continue;const d=b.dv;for(let i=X;i<=Z;i++)d[i]=mi(b.A[i],b.E[i],kq);const cx=b.nx[12]-O.x,cy=b.nx[13],cz=b.nx[14]-O.z,r=b.L*.62*(b.e.env?1.3:1),zz=ve(U,cx,cy,cz,r);if(zz<0)continue;const di=Math.max(1,Math.hypot(cx-eye[0],cy-eye[1],cz-eye[2])),px=b.L/(di*2*U.ft)*H0;if(px<1.5)continue;b.px=px;b.nvl=px>(FP.leve?70:45)?0:px>14?1:2;cor.push(b);
    if(!b.ar&&!b.solto){const w=agua(b.nx[12],b.nx[14]);b.ix=w.ix;b.iz=w.iz;if(fbo&&px>5&&som.length<16){let f=0;for(let i=0;i<NP;i++)if(b.sf[i]<.995&&b.nx[i*3+1]>b.ha[i]-vis-1)f=1;if(f)som.push(b)}}}
   nm=ni=0;
@@ -685,7 +685,7 @@ precision highp float;in vec3 p,v;in vec4 h;in vec4 q;${P}uniform vec4 v_ve;unif
  // os mesmos corpos no espelho da água: só quem tem um pedaço de fora, cada um virado em torno da água onde está
  function espelho(x,U){if(!L0.length||ctx0!=x.gl||!P0||!P0.cor)return 0;const{gl,set}=x,O=OFF;kq=cl(REL.n-(passos-1),0,1);nq++;let k=0;
   for(const b of L0){const m=M3[b.id];if(!m||!m.ok||!b.vis&&!b.solto)continue;let alto=b.ar||b.solto?1:0,h=0;for(let i=0;i<NP;i++){h+=b.ha[i]/NP;if(b.nx[i*3+1]+b.rn[i]>b.ha[i]+.03)alto=1}if(!alto)continue;const d=b.dv;for(let i=X;i<=Z;i++)d[i]=mi(b.A[i],b.E[i],kq);const zz=ve(U,b.nx[12]-O.x,b.nx[13]>0?0:b.nx[13],b.nx[14]-O.z,b.L*.8+Math.max(0,b.nx[13]));if(zz<0||b.L/(zz*2*U.ft)*FP.H<3)continue;
-   if(!k++){set(P0.cor,Object.assign({},U,{olho:U.cp,lamp:U.lampP,pel:7,bio:0}));gl.uniform1i(loc(gl,P0.cor,'pel'),7);gl.activeTexture(gl.TEXTURE7)}gl.uniform2f(loc(gl,P0.cor,'esp'),U.esp[0],h);const n=m.nv[1];poePose(b);manda(gl,P0.cor,b,O);const bo=b.e.bocaV||[.62,.3,.32];gl.uniform3fv(loc(gl,P0.cor,'boc'),bo);gl.uniform1f(loc(gl,P0.cor,'bab'),0);gl.uniform1f(loc(gl,P0.cor,'brb'),0);gl.uniform1f(loc(gl,P0.cor,'pgo'),0);gl.uniform1f(loc(gl,P0.cor,'ver'),.5);gl.uniform1f(loc(gl,P0.cor,'esq'),0);gl.uniform4f(loc(gl,P0.cor,'cfg'),.5,0,b.L,999);gl.bindTexture(gl.TEXTURE_2D,m.tx);gl.bindVertexArray(n.va);gl.drawElements(gl.TRIANGLES,n.n,gl.UNSIGNED_SHORT,0)}
+   if(!k++){set(P0.cor,Object.assign({},U,{olho:U.cp,lamp:U.lampP,pel:7,bio:0,bre:FP.EFE&&FP.EFE.breu||0}));gl.uniform1i(loc(gl,P0.cor,'pel'),7);gl.activeTexture(gl.TEXTURE7)}gl.uniform2f(loc(gl,P0.cor,'esp'),U.esp[0],h);const n=m.nv[1];poePose(b);manda(gl,P0.cor,b,O);const bo=b.e.bocaV||[.62,.3,.32];gl.uniform3fv(loc(gl,P0.cor,'boc'),bo);gl.uniform1f(loc(gl,P0.cor,'bab'),0);gl.uniform1f(loc(gl,P0.cor,'brb'),0);gl.uniform1f(loc(gl,P0.cor,'pgo'),0);gl.uniform1f(loc(gl,P0.cor,'ver'),.5);gl.uniform1f(loc(gl,P0.cor,'esq'),0);gl.uniform4f(loc(gl,P0.cor,'cfg'),.5,0,b.L,999);gl.bindTexture(gl.TEXTURE_2D,m.tx);gl.bindVertexArray(n.va);gl.drawElements(gl.TRIANGLES,n.n,gl.UNSIGNED_SHORT,0)}
   if(k){gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0)}return k}
  // gotas e névoa, por cima de tudo
  // esp: a chamada do espelho da água, sem mistura, porque lá a transparência guarda a distância
