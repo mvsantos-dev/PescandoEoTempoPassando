@@ -110,7 +110,9 @@ const MARGEM=(()=>{
   for(let j=0;j<H;j++){for(let i=0;i<W;i++){const X=x+(i+.5)*m,Z=z-(j+.5)*m,[d,t,h,f]=BAIA.geral(X,Z),q=((i+j*2)&3)/4;let k;if(d>0){k=t==BAIA.LAMA?TE[t][(i+j)&1]:AG[clamp((-f-.8)/3.2+q*.8,0,5)|0];if(d<m*.7)k=[223,242,228]}
     else{k=TE[t]?TE[t][(i*7+j*3)%5?0:1]:MA[clamp((h-14)/150+q*.9,0,5)|0];if(!TE[t]||t==BAIA.MANGUE){const s=BAIA.geral(X-m*1.2,Z+m*1.2)[2]-h,u=clamp(1-s/(m*.8),.7,1.24);k=k.map(v=>v*u)}if(d>-m*.6&&t!=BAIA.MANGUE&&t!=BAIA.AREIA)k=k.map(v=>v*.84)}
     const o=(j*W+i)*4;p[o]=k[0];p[o+1]=k[1];p[o+2]=k[2];p[o+3]=255}if(j%6==5)yield}g.putImageData(I,0,0);tela=c}
- function carta(){if(!tela){obra=obra||pinta();while(!obra.next().done);}return tela}
+ // por cima vai o que a pessoa mediu com o sonar de fundo (S.fnd, sonda.js). Cada casa de 12 m ocupa um ponto inteiro: nesta escala é menor que isso, mas o caminho dela tem de aparecer
+ let medida=null,mk_='';function carta(){if(!tela){obra=obra||pinta();while(!obra.next().done);}const l=Object.keys(S.fnd||{}).filter(k=>k.startsWith('0/'));if(!l.length)return tela;const u=l.length+l[l.length-1]+S.fnd[l[l.length-1]]+S.son.c;if(u!=mk_){mk_=u;medida=medida||mk(CARTA.W,CARTA.H);const g=medida.getContext('2d'),m=CARTA.m*E1;g.drawImage(tela,0,0);
+  SONDA.casas(0,(x,z)=>{const[r,a,b]=SONDA.tom(fundo(x-OFF.x,z-OFF.z),16,S.son.c);g.fillStyle='rgb('+r+','+a+','+b+')';g.fillRect((x-CARTA.x*E1)/m|0,(CARTA.z*E1-z)/m|0,1,1)})}return medida}
  // o recorte do mapa pequeno, na escala que GEO (dados.js) usa
  function antigo(){const p=BAIA.pos(-25.255,-48.8),k=292.9/CARTA.m,c=mk(240,154),g=c.getContext('2d');g.drawImage(carta(),(p[0]/E1-CARTA.x)/CARTA.m,(CARTA.z-p[1]/E1)/CARTA.m,240*k,152*k,0,0,240,154);return c}
  function adianta(){if(tela)return;obra=obra||pinta();if(!obra.next().done)setTimeout(adianta,40)}
