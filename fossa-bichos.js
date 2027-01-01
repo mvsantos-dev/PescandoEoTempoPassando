@@ -2,6 +2,7 @@
 //   B.fatia(ms)          monta uma malha por vez e devolve de 0 a 1. V.fatia chama depois que o lugar está pronto
 //   B.desenha(d,U,pinta) chamado por V depois do chão e antes da água. pinta(malha,{R,P,amb,gr,nado,nev,smb,con,bri}): giro, lugar em metros a partir do barco nos eixos do mundo, e o que mudar do padrão
 //                        U traz C (a câmera), N (o barco), ca (a cor da água ali), z, fk (força do farol), ps (0 a 1, quanto a vista se inclinou para os pés)
+//   B.bytes()            memória das malhas daqui, na placa. V.bytes conta só as de fossa3d.js
 //   B.solta()            apaga da placa. B.esquece() só larga, para quando a placa se perdeu
 //   B.foto(ficha)        canvas de 160 x 100 com a última foto do Grilo. ficha {m fundura, a ângulo, d distância, s semente, h hora}
 //   B.objeto(id,q)       canvas com o que está na mesa: 'tampa','lama','copinho','fio','fita','nada' em 96 x 72, e 'foto' em 160 x 100. q: o desenho do copinho, ou quanto os carretéis da fita já rodaram, em radianos. B.copo(i): o copinho com o desenho i, de 0 a 2
@@ -268,6 +269,7 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
   if(!fila){fila=[...NAFILA.map(n=>()=>faz(n,FORMA[n]())),()=>{M.luz=V.malha(new Float32Array(LUZES*24*9),null,VEU,'feixe',1)},()=>guarda('beira'),()=>guarda('chao')];total=fila.length}
   const t=performance.now();while(fila.length){fila.shift()();if(performance.now()-t>=ms)break}return 1-fila.length/total};
  B.esquece=()=>{for(const n in M)delete M[n];for(const n in solo)delete solo[n];fila=pele=ruido=ult=null;recusou=0;mem.d=null};
+ B.bytes=()=>Object.values(M).reduce((a,m)=>a+m.by,0);
  B.solta=()=>{larga(FP.ctx&&FP.ctx.gl);for(const n in M)FOSSA.V.apaga(M[n]);B.esquece()};
 
  // ---------- Um quadro ----------
