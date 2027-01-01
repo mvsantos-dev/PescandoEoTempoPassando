@@ -181,7 +181,7 @@ const CORRICO=(()=>{
    l.ps=(l.ps||0)+lim((l.pr||0)-(l.ps||0),-dt/6,dt/6);l.fx=Math.max(0,(l.fx||0)-dt/1.4);
    l.s=Math.min(T.S,Math.max(l.s,T.S-l.L));T.em(l.s,q_);
    // na curva a linha corta por dentro em vez de seguir o rastro: metade do ângulo entre a popa e a isca, com teto (ajuste do jogo)
-   const at=T.S-l.s,ru=Math.atan2(q_[4],q_[5]),vi=at>3?Math.atan2(Math.sin(ruP-ru),Math.cos(ruP-ru)):0,pé=suportes()[l.i],larg=deLado(l,pé,at)+lim(vi/2,-.12,.12)*at+(l.p?Math.sin(G.t*.9+l.p.fa)*lim(at*.06,0,1.6)*lim(l.p.t,0,1)*(1-.5*lim(l.p.t-9,0,1)):0),x=q_[0]+q_[5]*larg,z=q_[1]-q_[4]*larg;
+   const at=T.S-l.s,ru=Math.atan2(q_[4],q_[5]),vi=at>3?Math.atan2(Math.sin(ruP-ru),Math.cos(ruP-ru)):0,pé=suportes()[l.i],larg=deLado(l,pé,at)+lim(vi/2,-.12,.12)*at+(l.bl=(l.bl||0)+lim((l.p?Math.sin(G.t*.9+l.p.fa)*lim(at*.06,0,1.6)*(l.p.t<9?1:.5):0)-(l.bl||0),-1.8*dt,1.8*dt))/* o peixe leva a linha para os lados; aos poucos, para ela não pular quando ele pega ou escapa */,x=q_[0]+q_[5]*larg,z=q_[1]-q_[4]*larg;
    if(l.qx!==null){const a=x-l.qx,c=z-l.qz;if(Math.abs(a)+Math.abs(c)<2){/* a média é do rumo e não só do tamanho: o vaivém da popa na onda se anula em vez de somar */const k=Math.min(1,dt/.8);l.ux+=(a/dt-l.ux)*k;l.uz+=(c/dt-l.uz)*k;l.v=Math.hypot(l.ux,l.uz);l.vl+=(l.v-l.vl)*Math.min(1,dt/1.2);if(livreL(l)&&!peixe)l.ac+=l.v*dt}}l.qx=x;l.qz=z;l.x=x+cx-OFF.x;l.z=z+cz-OFF.z;
    if((l.tf-=dt)<0){l.tf=.25;l.f=LEME.fundo(OFF.x+l.x,OFF.z+l.z)}
    const fu=Math.min(fundura(l.i,l.v)*lim(at/8,.15,1)+(l.p?Math.min(3,l.p.t*.3)*(l.p.kg>4?1:.4):0),Math.max(.15,l.f-.4));l.y+=lim(fu-l.y,-1.1*dt,.55*dt);if(l.y>l.f-.15)l.y=Math.max(.1,l.f-.15);
