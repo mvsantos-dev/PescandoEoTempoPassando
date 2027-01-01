@@ -305,7 +305,7 @@ void main(){vec3 c=base*L;float m=uv.z;if(m<1.5){vec4 a=texture2D(ru,uv.xy),b=te
  // a poeira fina que faz o farol virar nuvem. Lido (Oguri e outros, 2013, fossa do Japão): a água clareia diante da câmera dos 6.400 m para baixo, e de uma vez nos últimos 30 m, onde a poeira fica em camadas de 30 a 50 m. Quanto em cada fundura é ajuste do jogo
  const turva=z=>(1-.85*sm(8120,8176,z)*(1-sm(8240,8700,z)))*(.5+.5*sm(440,500,z)*(1-sm(520,640,z))+.08*sm(900,2000,z)+.3*sm(6400,10300,z));
  // camadas mais leitosas, finas como a da água que esfria: fundura, grossura e força. Vê-se a de baixo chegando como um chão, e ela não é chão. A dos 10.898 m fica 30 m acima do fundo de verdade. O lugar das outras é ajuste do jogo
- const CAM_=[[133,3,.55],[3454,2.6,.8],[5393,3.2,1.1],[8942,2.6,.8],[9447,3,.9],[10898.6,2,1.45]];
+ const CAM_=[[133,3,.55],[3454,2.6,.8],[5393,3.2,1.1],[8942,2.6,.8],[9447,3,.9],[10898.6,2,.7]];
  const leite=z=>{let m=null,b=45;for(const c of CAM_){const q=Math.abs(c[0]-z);if(q<b){b=q;m=c}}return m};
  // o cabo anda com a neve. A cor das faixas precisa casar com a ponta, aos 200 m: a diferença é desfeita aos poucos, sem ninguém notar
  function cabo(d){const dn=d.neve-fN,dt=d.T-fT;fN=d.neve;fT=d.T;if(dt<0||dt>.5||Math.abs(dn)>3)fC=d.z;else{fC+=dn;const e=volta15(d.z-fC),k=Math.abs(dn)*(d.z>175?.6:.15);fC+=Math.max(-k,Math.min(k,e))}return volta15(fC)}
