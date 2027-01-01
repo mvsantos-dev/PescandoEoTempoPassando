@@ -146,6 +146,9 @@ Vale em primeira pessoa, em todos os lugares e para toda espécie de modo `pesca
 - Os braços puxam a borda para baixo e cedem quando ela chega perto da água (`o.ce`): o bote inclina e não enche.
 - Marca de ação nunca em cima do olho nem da boca de quem só olha: no encosto, bate-se nos braços que seguram a borda.
 - `longo:1` na ficha: até 330 s, fora da agenda de `grandes.js`. Quem sorteia é `COLOSSO.sorteia`: só à noite, em mar fundo, com 25 peixes ou mais, e nunca com "Bichos grandes" afastados. `S.gra.f` guarda em bits os finais já vistos. O nome antigo no save vira o novo por `GRANDES.VELHO`.
+- De dentro da cabine ou da ponte só se vê pelo vidro: `doVidro` escolhe o lado que tem janela, `janelaDe` e `visto` dizem para que janela, e `BORDO.vidro(d,x)` seca ou embaça. Barco novo com cabine: ponha as janelas em `CABINE` (`oceano.js`) e confira por dentro.
+- Dos 40 aos 270 s a classe `recua` no corpo da página apaga placar, botões e painel do sonar quase de todo (continuam funcionando e voltam ao passar por cima). `COLOSSO.so` é verdadeiro dos 122 aos 262 s: a tecla E só fala do cerco, do lampião, dos remos e do leme.
+- No barco de borda alta a pessoa vai até a borda com calma (`beira`) e volta andando no fim.
 - O texto do álbum é a única frase que fala do bicho de verdade. Não há mais nenhum texto na cena, e a escolha não é explicada.
 
 ## Celular como vara

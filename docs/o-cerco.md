@@ -77,7 +77,16 @@ O lado dele é decidido no segundo 0 e fica até o fim: o lado para onde a pesso
 **O lugar onde ele estava, 248 a 280**
 - 248: o barco sobe com ele ao lado. 254: tudo para. 255: o olho fecha, e ele some num puxão. Onde estava, não há água, e o barco cai no buraco.
 - 260: o mar fecha. 263: a noite comum volta, com os sons na ordem contrária.
-- Na madeira da borda ficam marcas redondas até o fim da pescaria.
+- Por dentro da borda e no piso, ao pé dela, ficam marcas redondas de ventosa até o fim da pescaria.
+- Se houver peixe na linha quando ele encosta (229), o peixe se solta.
+
+### De dentro da cabine ou da ponte
+
+Vê-se pelo vidro, e tudo vem do lado que tem janela. O vidro seca a partir dos 80 s. A ponta do braço apalpa o vidro em vez do rosto. De pé (220), ele fica longe o bastante para caber inteiro na janela. Na borda (230), o olho fica na altura de quem olha, no meio da janela; aos 243 o fôlego dele embaça esse vidro por fora, e é assim que ele some da vista.
+
+### A tela
+
+Dos 40 aos 270 s o placar, os botões e o painel do sonar quase se apagam. Continuam funcionando e voltam ao passar por cima. Dos 122 aos 262 s a tecla E só oferece o que é do cerco, o lampião, os remos e o leme.
 
 ## O que a pessoa muda
 
