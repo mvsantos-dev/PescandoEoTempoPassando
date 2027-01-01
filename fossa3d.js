@@ -33,9 +33,9 @@ vec3 luz(vec3 p,vec3 n,float de){vec3 s=vec3(0.);for(int i=0;i<2;i++){float d,e=
 void main(){vec2 p=a;float r=length(p);vec2 q=p+on.xy;float h=.34*sin(q.x*.42+q.y*.21+on.z*1.1)+.2*sin(q.x*-.33+q.y*.7+on.z*1.5)+.11*sin(q.x*1.3+q.y*.9-on.z*2.1);h*=exp(-r*.012);
  vec3 w=vec3(p.x,on.w+h,p.y);gl_Position=proj(w);v=w-cp;float d=length(v);v/=d;k=vec2(exp(-d*nk),exp(-r*.02));fo=agua(v);uv=vec4(q*.045+on.z*vec2(.011,.007),q*.021-on.z*vec2(.004,.009));}`,
    PIX+`uniform sampler2D ru;uniform vec3 ceu,sol,ver,sv;uniform vec2 sd;varying vec4 uv;varying vec3 v,fo;varying vec2 k;
-void main(){vec4 a=texture2D(ru,uv.xy),b=texture2D(ru,uv.zw);vec2 s=(a.ra-.5)*.3+(b.ra-.5)*.26+(texture2D(ru,uv.xy*3.3).ra-.5)*.16;vec3 d=normalize(v);
+void main(){vec4 a=texture2D(ru,uv.xy),b=texture2D(ru,uv.zw),h=texture2D(ru,uv.xy*3.3);vec2 s=(a.ra-.5)*.3+(b.ra-.5)*.26+(h.ra-.5)*.16;vec3 d=normalize(v);
  if(d.y<0.){vec3 r=normalize(vec3(d.x+s.x*1.3,-d.y+.05,d.z+s.y*1.3));float c=1.-clamp(s.x*d.x+s.y*d.z-d.y,0.,1.);c*=c;float fr=.03+.8*c*c;
-  vec3 m=mix(ver*(.7+.7*a.g),ceu,fr)+sol*(pow(max(dot(r,sv),0.),90.)*2.2+pow(max(dot(r,sv),0.),9.)*.22)+.16*smoothstep(.66,.74,a.g*.6+b.g*.5)*k.y;gl_FragColor=vec4(sai(mix(fo,m,k.x)),1.);return;}
+  vec3 m=mix(ver*(.7+.7*a.g),ceu,fr)+sol*(pow(max(dot(r,sv),0.),90.)*2.2+pow(max(dot(r,sv),0.),9.)*.22)+.3*smoothstep(.62,.95,a.g*.5+b.g*.3+h.g*.45)*k.y;gl_FragColor=vec4(sai(mix(fo,m,k.x)),1.);return;}
  s*=.15+.5*k.y;float c=(d.y-dot(s,d.xz))*.97,sn=1.-c*c,t=1.-1.777*sn,j=smoothstep(.0,.16,t);
  vec2 e=d.xz*1.333+s*.55-sd;float so=dot(e,e);vec3 fora=ceu*(.72+.5*j)+sol*(exp(-so*26.)*1.5+exp(-so*4.)*.42);
  vec3 dentro=fo*(.62+1.*max(a.g-.45,0.));gl_FragColor=vec4(sai(mix(fo,mix(dentro,fora,j),k.x)),1.);}`],
@@ -56,7 +56,7 @@ void main(){vec3 w=(fract(s.xyz+an)-.5)*cx+ct.xyz;w.xz+=.006*cx.x*sin(s.wx*40.+t
  float px=tp.y*.0062*sz/max(de,.25),k=min(px*px,1.)*.7+.3,v=1.;ha=0.;if(viv.x>0.){float y=fract(tp.x*viv.x+s.w*7.3+s.x*13.1)/(viv.x*viv.y);v=y<1.?sin(y*3.1416):0.;ha=1.;gl_PointSize=clamp(px,2.,15.);k=1.;}else gl_PointSize=clamp(px,1.,tp.y*.0095);
  f=(l*fk*tp.z*k*vec3(.5,.6,.64)*sz+amb*k*.5*v)*smoothstep(per.x,per.y,de)*exp(-de*.05)*(1.-smoothstep(ct.w*.76,ct.w,de));gl_Position=proj(w);if(f.b<.006)gl_Position=vec4(2.,2.,2.,1.);}`,PIX+`varying vec3 f;varying float ha;void main(){vec3 c=f;if(ha>.5){vec2 q=gl_PointCoord-.5;float r=dot(q,q)*4.;c*=max(0.,1.-r)*.35+step(r,.13);}gl_FragColor=vec4(sai(c),0.);}`],
   // o que é só luz: cone do farol, raios de sol, clarão, disco de sol dentro da cabine
-  feixe:[VER+`attribute vec3 p;attribute vec4 c;attribute vec2 u;uniform vec4 des;varying vec4 k;varying vec4 uv;void main(){k=c;uv=vec4(u*des.xy+des.zw,u.yx*des.yx*.43-des.zw*1.7);gl_Position=proj(p);}`,PIX+`uniform sampler2D ru;varying vec4 k;varying vec4 uv;void main(){gl_FragColor=vec4(sai(k.rgb*k.a*(.45+1.1*texture2D(ru,uv.xy).g)),0.);}`],
+  feixe:[VER+`attribute vec3 p;attribute vec4 c;attribute vec2 u;uniform vec4 des;varying vec4 k;varying vec4 uv;void main(){k=c;uv=vec4(u*des.xy+des.zw,u.yx*des.yx*.43-des.zw*1.7);gl_Position=proj(p);}`,PIX+`uniform sampler2D ru;varying vec4 k;varying vec4 uv;void main(){gl_FragColor=vec4(sai(k.rgb*k.a*(.55+.9*texture2D(ru,uv.xy).r)),0.);}`],
   lama:0,
   // cabine, nos eixos do barco. m: dois números e que peça é. 1 parede pintada, 2 ferro, 3 liso, 4 luzinha, 5 console, 6 beirada do acrílico, 7 a porca (o primeiro número diz quanto ela anda com mv), 8 a alavanca (idem, com alv)
   cabine:[VER+`attribute vec3 p,n,c,m;uniform vec3 fora,pai,cima,mv;uniform float alv;varying vec3 base,L;varying vec3 uv;
