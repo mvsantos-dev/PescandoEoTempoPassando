@@ -142,13 +142,13 @@ const BORDO=(()=>{
  // ---------- Vara no suporte e vara fora da vista ----------
  const SUP=[{z:.3,d:[.22,.62,.6]},{z:.75,d:[.22,.66,.6]},{z:1.35,d:[.2,.66,.6]},{z:2.75,d:[.22,.7,.6]},{z:7.9,d:[.22,.7,.6]}],pSup=()=>{const b=B_(),o=SUP[S.boat];return[hbf(b,o.z)-FB().sup[0],shf(b,o.z)+FB().sup[1],o.z]};
  // >>> tralha: os suportes onde descansam as varas prontas, por barco: [{p:[x,y,z] do cabo, d:[x,y,z] para onde a ponta aponta}], nos eixos do barco
- // um a menos que FB().prontos: a outra vara está na mão. De longe a vara engrossa um pouco (g), senão vira pontinhos. Barco novo: PORTA[5]=[...]. testes/loja.js confere que a vara não atravessa nada do barco. Ajuste do jogo
+ // um a menos que FB().prontos: a outra vara está na mão. De longe a vara engrossa um pouco (g), senão vira pontinhos. Barco novo: PORTA[5]=[...]. testes/loja.js confere que a vara não atravessa nada do barco e que nem mastro nem ajudante a tapam. Ajuste do jogo
  const PORTA=[
   [{p:[-.6,.47,.78],d:[-.36,.9,.24]}],
   [{p:[-.75,.62,.72],d:[-.36,.9,.24]},{p:[-.73,.63,1.28],d:[-.36,.9,.24]}],
   [{p:[-1.07,1.54,1.15],d:[-.36,.9,.24]},{p:[-1.01,1.57,1.8],d:[-.36,.9,.24]}],
-  [{p:[-1.72,2.3,3.5],d:[-.36,.9,.24]},{p:[-1.56,2.37,4.05],d:[-.36,.9,.24]},{p:[1.71,2.31,3.55],d:[.36,.9,.24]}],
-  [{p:[-2.81,6.3,9.9],d:[-.36,.9,.24]},{p:[-2.5,6.34,10.5],d:[-.36,.9,.24]},{p:[-2.15,6.39,11.1],d:[-.36,.9,.24]},{p:[2.56,6.33,10.4],d:[.36,.9,.24]}]];
+  [{p:[-1.88,2.24,2.7],d:[-.36,.9,.24]},{p:[-1.77,2.29,3.3],d:[-.36,.9,.24]},{p:[1.71,2.31,3.55],d:[.36,.9,.24]}],
+  [{p:[-3.36,6.22,8.6],d:[-.36,.9,.24]},{p:[-2.45,6.35,10.6],d:[-.36,.9,.24]},{p:[3.12,6.25,9.2],d:[.36,.9,.24]},{p:[2.22,6.38,11],d:[.36,.9,.24]}]];
  // a vara de pé no suporte: seis pedaços de quatro lados, na cor da peça. u: metros a partir do cabo
  const COMP={praia:2.05,fundo:1.6,corrico:1.45},noSup=(o,u)=>{const l=Math.hypot(...o.d);return o.p.map((v,i)=>v+o.d[i]/l*u)};
  function varasDe(l,b){const K=meshKit();l.forEach((c,k)=>{const o=PORTA[b][k];if(!c||!o)return;const C=(typeof c.v=='string'?VARAS:RODS)[c.v].c,L=COMP[c.v]||1.75,g=Math.min(2,Math.max(1,Math.hypot(...o.p.map((v,i)=>v-B3[b].eye[i]))/2)),t=(a,e,r,h,m)=>K.tube(noSup(o,a),noSup(o,e),r*g,h,m,4);t(-.2,-.04,.03,'#4c565c',2);t(-.14,.24,.0165,'#c9a070',1);t(.1,.16,.04,LINES[c.l].c,0);t(.24,L*.55,.0115,C,0);t(L*.55,L,.0065,mix(C,'#ffffff',.25),0);t(L*.54,L*.57,.016,'#e8eef0',2)});return new Float32Array(K.V)}

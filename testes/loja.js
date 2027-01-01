@@ -1,14 +1,31 @@
 // Varas, linhas, líder, conjuntos e a loja (tralha.js, dados.js, bordo.js), sem navegador.
 // node testes/loja.js            (cerca de 15 s)
 // node testes/loja.js --mostra   imprime também a tabela de arremessos e a de esperas de cada peixe
+// node testes/loja.js --briga 60 [parte/partes]   a briga com cada linha e com as varas que puxam mais, nos treze estilos (uns 15 minutos; sem parte, roda tudo)
 const fs=require('fs'),D=__dirname+'/../',le=f=>fs.readFileSync(D+f,'utf8').replace(/^if\(typeof module.*$/gm,''),MOSTRA=process.argv.includes('--mostra'),J=JSON.stringify,cp=o=>JSON.parse(J(o));
 let mal=0;const ok=(n,v,x='')=>{console.log((v?'ok    ':'ERRO  ')+n+(x?'  '+x:''));if(!v)mal++},f1=x=>x.toFixed(1).replace('.',','),perto=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a)),pc=x=>Math.round(x*100)+'%';
 // o save vem do texto de jogo.js, como em testes/saves.js
 const A=(()=>{const g=le('jogo.js'),a=g.indexOf('const KEY='),z=g.indexOf('\n',g.indexOf('return s}',a)),M={exports:{}},F=['dados.js','especies-arte.js','especies.js','perfis.js','clima.js','temporal.js','ritmo.js','lendas.js','encontros.js','bordo.js','balde.js','coleta.js','economia.js','tralha.js','sonda.js','vida.js'].map(le).join('\n');
- new Function('module','clamp','document','addEventListener','G','ACHADO','PINGUIM','NAV','RITMO_','SND','hud','dock','save','fpOn',F+'\n'+g.slice(a,z)+'\nmodule.exports={NEW,fix,BOATS,FB,RODS,LINES,VARAS,MATERIA,BITOLAS,ACOES,CHUMBOS,GEAR,BAITS,VENDE,PERFIL,TRALHA,BORDO,ESPECIES,SP,ECON,POE:x=>{S=x},S:()=>S}')
+ new Function('module','clamp','document','addEventListener','G','ACHADO','PINGUIM','NAV','RITMO_','SND','hud','dock','save','fpOn',F+'\n'+g.slice(a,z)+'\nmodule.exports={NEW,fix,ENVS,BOATS,FB,RODS,LINES,VARAS,MATERIA,BITOLAS,ACOES,CHUMBOS,GEAR,BAITS,VENDE,PERFIL,TRALHA,BORDO,ESPECIES,SP,ECON,POE:x=>{S=x},S:()=>S}')
   (M,(v,a,b)=>Math.min(b,Math.max(a,v)),undefined,()=>{},{t:0,st:'idle'},{limpa:l=>Array.isArray(l)?l:[]},{conserta:p=>p||null},{remo:false},0,{grab(){}},()=>{},()=>{},()=>{},()=>false);return M.exports})();
 const{NEW,fix,BOATS,FB,RODS,LINES,VARAS,MATERIA,BITOLAS,ACOES,CHUMBOS,GEAR,BAITS,VENDE,PERFIL,TRALHA,BORDO,ESPECIES,SP,ECON,POE}=A,novo=o=>({...cp(NEW()),pn:1,pesca:1,...o}),de=m=>Array.from({length:m+1},(_,i)=>i);
 const TODAS={rods:de(5),lines:de(5),rod:5,line:5,vg:Object.fromEntries(Object.keys(VARAS).map(k=>[k,1])),gear:{aco:1,lider:1},boats:BOATS.map((_,i)=>i),boat:4},usa=o=>{const s=fix(novo({...cp(TODAS),...o}));POE(s);return s},conj=o=>({v:1,l:1,d:0,n:1,e:[1,1,1],z:0,...o});
+
+// ---------- A briga com cada peça (só com --briga) ----------
+// O jogador é o de testes/estilos.js. Aqui entra o jeito da peça, multiplicado como em comeca (pesca.js)
+if(process.argv[2]=='--briga'){const N=+process.argv[3]||60,[p,q]=(process.argv[4]||'1/1').split('/').map(Number),T=require('./briga.js'),{BRIGA,PEIXE}=(()=>{const le2=['dados.js','especies.js','perfis.js','briga.js'].map(le).join('\n');return new Function('const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));'+le2+';return{BRIGA,PEIXE}')()})();
+ let j=null;class Veste extends T.Briga{constructor(o){super(!j?o:{...o,rasgo:(o.rasgo||0)*j.rasga,linha:{...o.linha,N:o.linha.N*j.no,abr:o.linha.abr/j.gasta,mm:o.linha.mm*j.fina,aco:o.linha.aco||j.aco},vara:{...o.vara,cl:(o.vara.cl||1)*j.puxa,rec:(o.vara.rec||1)*j.puxa}})}}
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),E=require('./estilos.js')({Briga:Veste,BRIGA,PERFIL:T.PERFIL,ESPECIES:T.ESPECIES,ESTILOS:T.ESTILOS,ENVS:A.ENVS,FISH:T.FISH,SP:T.SP,BITOLAS,ACOES,MATERIA,mk:T.mk,gira:BRIGA.gira,clamp}),pct=(a,b)=>b?a/b:0;
+ const meus=E.nomes.filter((_,i)=>i%q==p-1),L={},pes=e=>E.pega.filter(s=>T.PERFIL.estilo(s.id)==e);usa();
+ // o mediano com cada linha, na classe certa do peixe
+ const nl=['algodão','náilon','multifilamento','fluorcarbono','aço','multi oceânico'],tot=nl.map(()=>[0,0]);
+ console.log('MEDIANO com a linha de cada material, vara de bambu: '+N+' brigas por estilo');console.log('  '+'estilo'.padEnd(12)+nl.map(n=>n.padStart(16)).join(''));
+ for(const e of meus){const k0=E.nomes.indexOf(e)*1009,l=[];for(let m=0;m<6;m++){j={...TRALHA.de(conj({v:0,l:m}))};let g=0;for(let i=0;i<N;i++){const r=T.mk(i*7919+k0),[s,kg]=E.sorte(pes(e),r);if(E.luta({sp:s.id,kg,jog:'mediano',rnd:r,mat:m}).fim=='pegou')g++}l.push(g);tot[m][0]+=g;tot[m][1]+=N}console.log('  '+e.padEnd(12)+l.map(g=>pc(g/N).padStart(16)).join(''))}
+ console.log('  '+'todos'.padEnd(12)+tot.map(t=>pc(pct(...t)).padStart(16)).join(''));for(let m=1;m<6;m++)ok('mediano com '+nl[m]+' pega mais de 88%',pct(...tot[m])>.88,pc(pct(...tot[m])));
+ // freio posto uma vez e vara parada, ou balançando sem olhar: não pode ganhar com as varas que puxam mais nem com a que gasta menos. Passou de 10% em poucas brigas? Repete em 200, que 34 têm erro de uns 6 pontos
+ for(const v of[5,4,'fundo','corrico']){j={...TRALHA.de(conj({v,l:5}))};const pior=[[0,''],[0,'']];for(const e of meus){const leve=/beliscador|jato|cardume/.test(e),k0=E.nomes.indexOf(e)*1009;for(const J_ in E.JOG)if(E.JOG[J_].fixo){let g=0,k=0;const mais=n=>{for(;k<n;k++){const r=T.mk(k*7919+k0+77),x=E.sorte(pes(e),r,1);if(!x)break;if(E.luta({sp:x[0].id,kg:x[1],jog:J_,rnd:r,max:400,mat:5}).fim=='pegou')g++}};mais(Math.ceil(N/3));if(!leve&&g/k>.1)mais(200);const u=pct(g,k);if(!leve){const w=pior[/segura|solta/.test(J_)?0:1];if(u>w[0]){w[0]=u;w[1]=e+', '+J_}}else if(u>.85)ok(e+' com a vara '+v,false,pc(u)+' '+J_)}}
+  ok('vara '+(v==5?'de roldanas':v==4?'mista':v)+': vara parada até 10%, balançar sem olhar até 15% (peixe de 1 kg para cima)',pior[0][0]<=.101&&pior[1][0]<=.15,pior.map(w=>pc(w[0])+(w[1]?' ('+w[1]+')':'')).join(' e '))}
+ console.log(mal?mal+' com erro':'tudo certo');process.exit(mal?1:0)}
 
 // ---------- 1. Os números de cada peça ----------
 // +1: mais é melhor. -1: menos é melhor. viva e mexe só valem para isca viva e jig; f é até que força a peça serve
@@ -64,12 +81,18 @@ usa();const num=(v,e=1)=>{const o={...TRALHA.de(conj({v,l:1,e:[1,1,e]}))};o.f=(t
 
 // ---------- 6. Suportes ----------
 // a vara de pé no suporte não pode atravessar convés, teto, mastro, coisa nem passagem do barco. Usa a malha de verdade de oceano.js
-{const o=le('oceano.js'),pega=(a,b)=>{const i=o.indexOf(a),f=o.indexOf(b,i);return o.slice(i,f)},B3=new Function(pega('const B3=[','];')+'];return B3')();const e=[],P=BORDO.PORTA;
+{const{B3,boatMesh}=new Function('clamp','let S={boat:0};'+le('arte.js').split('\n').slice(1,5).join('\n')+'\n'+['dados.js','especies-arte.js','especies.js','perfis.js','balde.js','coleta.js','economia.js','oceano.js'].map(le).join('\n')+'\nreturn{B3,boatMesh}')((v,a,b)=>Math.min(b,Math.max(a,v)));const e=[],P=BORDO.PORTA;
  for(let b=0;b<BOATS.length;b++){if(!P[b]||P[b].length<FB(b).prontos-1){e.push('barco '+b+': '+(P[b]||[]).length+' suportes para '+FB(b).prontos+' conjuntos');continue}}ok('há suporte para todo conjunto que cabe no barco, menos o da mão',!e.length,e.join('; '));
  const d=[],seg=(p,q,r)=>{const u=q.map((v,i)=>v-p[i]),w=r.map((v,i)=>v-p[i]),l=u[0]**2+u[1]**2+u[2]**2,t=Math.max(0,Math.min(1,(u[0]*w[0]+u[1]*w[1]+u[2]*w[2])/l));return Math.hypot(...w.map((v,i)=>v-u[i]*t))};
  for(const b of de(Math.min(BOATS.length,P.length)-1)){const S_=P[b].slice(0,Math.max(0,FB(b).prontos-1)).map(o=>{const l=Math.hypot(...o.d),x=u=>o.p.map((v,i)=>v+o.d[i]/l*u);return[x(-.2),x(2.05)]}),L=BORDO.LUG[b],pts=[...['p','v','c'].flatMap(k=>L[k].map((p,i)=>[k+i,p])),['rádio',BORDO.RADIO&&BORDO.RADIO[b]]].filter(x=>x[1]);
   S_.forEach(([p,q],i)=>{for(const[n,r]of pts){const u=Array.isArray(r)?r:[r.x,r.y,r.z],m=seg(p,q,u);if(m<.14)d.push('barco '+b+' suporte '+i+' encosta em '+n+' ('+m.toFixed(2)+')')}S_.forEach(([a,c],k)=>{if(k>i){let m=9;for(let t=0;t<=20;t++)m=Math.min(m,seg(a,c,p.map((v,j)=>v+(q[j]-v)*t/20)));if(m<.12)d.push('barco '+b+' suportes '+i+' e '+k+' se cruzam ('+m.toFixed(2)+')')}})})}
- ok('a vara no suporte não encosta nas coisas da pessoa nem em outra vara',!d.length,d.slice(0,6).join('; '))}
+ ok('a vara no suporte não encosta nas coisas da pessoa nem em outra vara',!d.length,d.slice(0,6).join('; '))
+ // a malha do barco: a vara só a toca no suporte, e dos olhos da pessoa se vê o carretel e o meio dela. Triângulo estreito (cabo, corrimão) não conta para a vista
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],fura=(p,q,[a,b,c])=>{const D_=sub(q,p),u=sub(b,a),v=sub(c,a),h=cr(D_,v),k=dt(u,h);if(Math.abs(k)<1e-9)return false;const s=sub(p,a),x=dt(s,h)/k,w=cr(s,u),y=dt(D_,w)/k,t=dt(v,w)/k;return x>=0&&y>=0&&x+y<=1&&t>0&&t<1},c=[],t=[],AJ=new Function('return'+le('bordo.js').match(/const AJ=(.*);/)[1])();
+ for(const b of de(Math.min(BOATS.length,P.length)-1)){const M=boatMesh(b),T=[],np=12;if(M.length%36||M.some((v,i)=>i%12==11&&v%1))c.push('a malha do barco '+b+' não tem 12 números por ponto');for(const L=M.length/(np*3);T.length<L;){const k=T.length*np*3;T.push([0,1,2].map(i=>[M[k+i*np],M[k+i*np+1],M[k+i*np+2]]))}const larg=T.filter(q=>{const u=[0,1,2].map(i=>Math.hypot(...sub(q[i],q[(i+1)%3]))),A2=Math.hypot(...cr(sub(q[1],q[0]),sub(q[2],q[0])));return A2/Math.max(...u)>.06});
+  P[b].slice(0,Math.max(0,FB(b).prontos-1)).forEach((o,i)=>{const l=Math.hypot(...o.d),x=u=>o.p.map((v,j)=>v+o.d[j]/l*u);if(T.some(q=>fura(x(.12),x(2.05),q)))c.push('barco '+b+' suporte '+i);for(const u of[.15,.7])if(larg.some(q=>fura(B3[b].eye,x(u),q)))t.push('barco '+b+' suporte '+i+' a '+u+' m');
+   for(const k in AJ[b]||{}){const[ax,az]=AJ[b][k],E_=B3[b].eye,v=x(.5),dx=v[0]-E_[0],dz=v[2]-E_[2],L=dx*dx+dz*dz,w=((ax-E_[0])*dx+(az-E_[2])*dz)/L;if(w>0&&w<1&&Math.abs((ax-E_[0])*dz-(az-E_[2])*dx)/Math.sqrt(L)<.4)t.push('barco '+b+' suporte '+i+': o ajudante'+(k&&' ('+k+')')+' fica na frente')}})}
+ ok('a vara no suporte não atravessa nada do barco',!c.length,c.join('; '));ok('do lugar da pessoa se vê o carretel e o meio de cada vara',!t.length,t.join('; '))}
 
 // ---------- 7. Peixe arisco ----------
 // a mesma água com dois conjuntos. Conta com a isca já na altura do peixe, como em testes/mordida.js. desce: conta também a descida, que é mais lenta com o chumbo leve
