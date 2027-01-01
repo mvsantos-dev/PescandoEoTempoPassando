@@ -4,7 +4,7 @@
 //                        U traz C (a câmera), N (o barco), ca (a cor da água ali), z, fk (força do farol)
 //   B.solta()            apaga da placa. B.esquece() só larga, para quando a placa se perdeu
 //   B.foto(ficha)        canvas de 160 x 100 com a última foto do Grilo. ficha {m fundura, a ângulo, d distância, s semente, h hora}
-//   B.objeto(id)         canvas com o que está na mesa: 'tampa','lama','copinho','fio','fita','nada' em 96 x 72, e 'foto' em 160 x 100. B.copo(i): o copinho com o desenho i, de 0 a 2
+//   B.objeto(id,q)       canvas com o que está na mesa: 'tampa','lama','copinho','fio','fita','nada' em 96 x 72, e 'foto' em 160 x 100. q: o desenho do copinho, ou quanto os carretéis da fita já rodaram, em radianos. B.copo(i): o copinho com o desenho i, de 0 a 2
 //   B.retrato(id)        canvas de 64 x 48, fundo vazio, com cada um de FOSSA.BICHOS, mais 'grilo' e 'tatui', para o álbum. Não usa placa
 //   B.gancho(fer)        o Tatuí pendurado no navio, no convés do jogo, com o pinta de primeira.js
 //   B.forma              as malhas, sem placa: {d: 10 números por ponto (lugar, normal, cor, brilho próprio), ix}
@@ -105,13 +105,14 @@
    const h=c(1);g.push(bola(h[0]-.0012,h[1]+.0002,-.0024,.0009,[.5,.1,.06,0],5,3));for(const[x,y]of[[-.011,.0035],[-.012,-.001],[-.008,.0065]])g.push(fita([[h[0]-.002,h[1],-.001],[h[0]+x*.5,h[1]+y*.3+.002,-.0015],[h[0]+x,h[1]+y,-.001]],t=>.00045*(1-.4*t),nor([-y,x,0]),[0,0,-1],[.95,.88,.8,.05]));
    const r=c(0);for(const s of[0,1])g.push(fita([[r[0],r[1],0],[r[0]-.005,r[1]-.0005-s*.0016,0]],t=>.0008*(1-.6*t),[0,1,0],[0,0,-1],[.9,.8,.72,.04]));return junta(...g)},
   patas(){const g=[];for(let i=0;i<7;i++){const a=mix(-.55,1.05,i/6),x=Math.cos(a)*.0095-.006,y=Math.sin(a)*.0092,l=i<2?.0052:.0075;g.push(fita([[x,y,-.0012],[x-l*.55,y+.001+(i-3)*.0004,-.0022],[x-l,y-.0022+(i-3)*.0009,-.0006]],t=>.0006*(1-.5*t),[.3,.95,0],[0,0,-1],[.94,.84,.74,.04]))}return junta(...g)},
-  // o Grilo: um olho de vidro dentro de meia casca amarela gasta, três pernas dobradas de grilo, a bateria, um ouvido na haste e a lâmpada no alto do mastro. 1,2 m. O pé é y 0, e ele olha para +z
+  // o Grilo: uma bola de vidro dentro de meia casca amarela gasta, com uma câmera pequena lá no fundo e duas barras na frente, três pernas dobradas de grilo, a bateria, um ouvido na haste e a lâmpada no alto do mastro. 1,2 m. O pé é y 0, e ele olha para +z
   grilo(){const{vn}=k(),A=[.8,.55,.1],FE=[.34,.36,.36],g=[],n=PX(10,14),y0=.66;
-   g.push(casca(n,7,(u,v)=>{const a=u*PI2,b=v*Math.PI-Math.PI/2,x=Math.cos(a)*Math.cos(b),y=Math.sin(a)*Math.cos(b),z=Math.sin(b);return[x*.185,y0+y*.185,z*.185,.4,.49,.52,.015]}));
-   // a casca cobre de cima e de trás: fica a cara de fora, redonda
-   g.push(casca(n,5,(u,v)=>{const a=u*PI2,b=mix(-Math.PI/2,.32+.34*Math.sin(a),v),x=Math.cos(a)*Math.cos(b),y=Math.sin(a)*Math.cos(b),z=Math.sin(b),q=.7+.5*vn(u*9,v*7);return[x*.212,y0+y*.212,z*.212-.004,...A.map(c=>c*q),0]}));
-   // o olho: íris de metal, pupila, e um cisco de reflexo fora do centro
-   const disco=(r,z,c,x=0,y=0,m=10)=>leque(Array.from({length:m},(_,i)=>{const a=-i/m*PI2;return[x+Math.cos(a)*r,y0+y+Math.sin(a)*r,z]}),[0,0,1],c);g.push(disco(.1,.168,[.16,.19,.2]),disco(.078,.176,[.5,.44,.3]),disco(.058,.184,[.012,.014,.018]),disco(.014,.19,[.9,.95,.95,.25],-.026,.028,5));
+   g.push(casca(n,7,(u,v)=>{const a=u*PI2,b=v*Math.PI-Math.PI/2,x=Math.cos(a)*Math.cos(b),y=Math.sin(a)*Math.cos(b),z=Math.sin(b);return[x*.185,y0+y*.185,z*.185,...[.16,.21,.23].map(c=>c*(1+.5*y)),.01]}));
+   // a casca cobre a metade de trás, e acaba num aro reto
+   g.push(casca(n,5,(u,v)=>{const a=u*PI2,b=mix(-Math.PI/2,.34,v),x=Math.cos(a)*Math.cos(b),y=Math.sin(a)*Math.cos(b),z=Math.sin(b),q=.7+.5*vn(u*9,v*7);return[x*.212,y0+y*.212,z*.212-.004,...A.map(c=>c*q),0]}));
+   // vidro escuro: é coisa, não é bicho. A câmera fica baixa e fora do centro, sem brilho nenhum. Duas barras de aço guardam o vidro
+   const disco=(r,z,c,x=0,y=0,m=10)=>leque(Array.from({length:m},(_,i)=>{const a=-i/m*PI2;return[x+Math.cos(a)*r,y0+y+Math.sin(a)*r,z]}),[0,0,1],c);g.push(disco(.036,.181,[.33,.34,.32],.035,-.045,8),disco(.022,.185,[.02,.025,.03],.035,-.045,8));
+   for(const x of[-.07,.07])g.push(cano([[x*1.25,y0+.19,.06],[x*1.1,y0+.13,.17],[x,y0,.21],[x*1.1,y0-.13,.17],[x*1.25,y0-.19,.06]],.013,[.62,.62,.57,0],4));
    for(const[a,r]of[[Math.PI/2,1],[Math.PI*7/6,1.04],[Math.PI*11/6,.98]]){const c=Math.cos(a)*r,s=-Math.sin(a)*r;g.push(cano([[c*.15,y0-.04,s*.15],[c*.44,y0+.17,s*.44],[c*.47,y0+.14,s*.47],[c*.6,.02,s*.6]],v=>.017-.003*v,v=>v<.5?[.86,.62,.14,.02]:[.66,.64,.56,.02],5),leque(Array.from({length:7},(_,i)=>{const q=-i/7*PI2;return[c*.6+Math.cos(q)*.075,.02,s*.6+Math.sin(q)*.075]}),[0,1,0],FE))}
    g.push(cano([[-.17,y0-.25,-.06],[.17,y0-.25,-.06]],v=>.058,[.5,.5,.46,0],7),leque(Array.from({length:7},(_,i)=>{const q=i/7*PI2;return[.17,y0-.25+Math.cos(q)*.058,-.06+Math.sin(q)*.058]}),[1,0,0],[.7,.3,.12]),leque(Array.from({length:7},(_,i)=>{const q=-i/7*PI2;return[-.17,y0-.25+Math.cos(q)*.058,-.06+Math.sin(q)*.058]}),[-1,0,0],[.7,.3,.12]),cano([[-.1,y0-.2,-.06],[-.06,y0-.12,-.05]],.014,[...FE,0],4),cano([[.1,y0-.2,-.06],[.06,y0-.12,-.05]],.014,[...FE,0],4));
    g.push(cano([[.17,y0+.04,-.08],[.36,y0+.1,-.1],[.44,y0+.05,-.1]],.008,[...FE,0],4),cano([[.44,y0+.07,-.1],[.44,y0-.04,-.1]],.018,[.08,.08,.09,0],5));
@@ -167,8 +168,8 @@
  const PELE_F=()=>`#version 300 es
 precision mediump float;uniform sampler2D pel;uniform vec3 amb,wt,wh,wb,fa[2],fd[2];uniform float fk,nev;in vec3 wp;in vec3 wn;in vec2 uv;in vec4 ex;out vec4 o;
 float b2(vec2 a){a=mod(floor(a),4.);return fract(a.x*.5+a.y*a.y*.75);}float by(vec2 p){return b2(p*.5)*.25+b2(p);}
-vec3 sai(vec3 c){c=floor(sqrt(clamp(c,0.,1.))*30.+by(gl_FragCoord.xy)*.94)*.03333;return c*c;}
-vec3 agua(vec3 d){float u=max(d.y,0.);return mix(wb,wh,smoothstep(-.9,.12,d.y))+(wt-wh)*u*u;}
+vec3 sai(vec3 c){c=floor(sqrt(clamp(c,0.,1.))*40.+by(gl_FragCoord.xy)*.94)*.025;return c*c;}
+vec3 agua(vec3 d){float u=max(d.y,0.);return mix(wb,wh,smoothstep(-.6,.14,d.y))+(wt-wh)*(u*u*.7+u*.3);}
 void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>0.)n=-n;vec3 c=${leve()?'texture2D':'texture'}(pel,uv).rgb;if(ex.x>.96)c=vec3(.85,.78,.74);
  vec3 l=amb*(.62+.55*n.y+.18*n.y*n.y+.2*pow(1.-abs(dot(n,e)),3.));for(int i=0;i<2;i++){vec3 q=wp-(i==0?fa[0]:fa[1]);float d=length(q);l+=fk*smoothstep(.72,.97,dot(q,i==0?fd[0]:fd[1])/max(d,.01))/(1.+d*d*.05)*max(.2-dot(n,q)/max(d,.01)*.8,0.)*exp(-vec3(.165,.085,.065)*(d+D));}
  o=vec4(sai(mix(agua(e),c*l,exp(-D*nev))),1.);}`;
@@ -199,7 +200,7 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
  // luz somada: um disco virado para quem olha, apagado na beirada. Nunca passa de 2% da tela
  const luzinha=(p,r,c,a)=>{if(brilho.length<LUZES&&a>.01)brilho.push([p,r,c,a])};
  const chega=(v,a,q)=>v+(a-v)*q;
- B.desenha=(d,U,pinta)=>{const{roda,vezes,sm,OLHO}=k(),z=d.z,t=d.T,c0=FOSSA.chaoEm(d),chao=c0===null?-99:-c0-OLHO,bl=typeof S!='undefined'&&S.bl,i=d.i,ar=z<0||d.f=='navio'||d.f=='conves',vivo=1-(d.apagado||0),gl=FP.ctx.gl;ult=U;if(!ruido)ruido=gl.getParameter(gl.TEXTURE_BINDING_2D);// o ruído que V deixou preso na unidade 7: quem troca devolve
+ B.desenha=(d,U,pinta)=>{const{roda,vezes,sm,OLHO}=k(),z=d.z,t=d.T,c0=FOSSA.chaoEm(d),chao=c0===null?-99:-c0-OLHO,bl=typeof S!='undefined'&&S.bl,i=d.i,ar=U.ar,vivo=1-(d.apagado||0),gl=FP.ctx.gl;ult=U;if(!ruido)ruido=gl.getParameter(gl.TEXTURE_BINDING_2D);// o ruído que V deixou preso na unidade 7: quem troca devolve
   if(mem.d!=d||t<mem.T-.01)zera(d);const dt=Math.max(0,t-mem.T),pq=c=>1-Math.exp(-dt*c);mem.T=t;if(mem.f!=d.f){mem.f=d.f;if(d.f=='fica')mem.pzF=(d.pz||0)-(d.motorE?d.andou||0:0);if(d.f=='fica')some('rastroB');if(d.f=='grilo'||d.f=='beirada'){mem.x0=d.px||0;mem.z0=d.pz||0}}
   const luzFora=U.ca.map((v,j)=>v*1.1+(d.farol*vivo)*[.46,.52,.5][j]+[.01,.012,.01][j]*vivo);
 
@@ -221,7 +222,7 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
   if(!bl&&d.encontro=='cachalote'&&!d.subindo&&(d.f=='queda2'||d.f=='penumbra')){const perto=d.f=='penumbra'&&z>503&&z<600;if(!perto||!mem.baleia)mem.baleia=chama(perto)||perto?1:0;
    // com o farol aceso ele se afasta, sem pressa de quem foge
    mem.longe=perto?chega(mem.longe,d.farol?38:15,pq(d.farol?.16:.07)):d.farol?38:15;
-   if(perto){const y=(z-547.7)*.333,vem=1-sm(505,524,z),D=mem.longe+vem*9,T=t*PI2/5.2,o={bate:T,am:.17,arco:[.06,-.03,-.02,0],lado:[0,.02,.05+.03*Math.sin(t*.21),0],nad:-.95,amb:U.ca.map((v,j)=>v*[3.6,3.1,2.8][j]+.002),nev:(D>25?.013:.02)+.06*sm(572,600,z)*(D>25?1:.4)+vem*.02},P=[1.3+Math.sin(t*.13)*.25+vem,y,D];
+   if(perto){const y=(z-547.7)*.333,vem=1-sm(505,524,z),D=mem.longe+vem*9,T=t*PI2/5.2,o={bate:T,am:.17,arco:[.06,-.03,-.02,0],lado:[0,.02,.05+.03*Math.sin(t*.21),0],nad:-.95,amb:U.ca.map((v,j)=>v*[2.8,2.4,2.1][j]+.002),nev:(D>25?.013:.02)+.06*sm(572,600,z)*(D>25?1:.4)+vem*.02},P=[1.3+Math.sin(t*.13)*.25+vem,y,D];
     if(!baleia(d,U,[Math.PI-.62,-Math.PI/2+.1+Math.sin(t*.17)*.02,0],P,o)){if(!M.vulto)faz('vulto',vulto());pinta(M.vulto,{R:giro(.7,-Math.PI/2+.06,0),P,nado:[.004,T,.35,2],nev:o.nev,gr:[.05,.2,.3,0],amb:o.amb})}}}
 
   // ---- sifonóforo: 18 m de fio em pé, parado na água. O barco é que passa por ele, a 2,1 m/s. Os sinos vêm por último
@@ -243,6 +244,9 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
     const px=noChao([[-.34+X0,8.6+Zf],[.45+X0,14+Zf]]);if(g(8.6)>-1)pinta(M.pepino,{R:giro(-.9,0,0),P:[-.34,chao+px[0],g(8.6)],gr:[6,17,.3,0],con:.12});if(M.rastroB&&g(8.6)>-4)junto(()=>pinta(M.rastroB,{P:[0,chao,g(8.6)],gr:[.5,1.7,.4,0],con:.3}));
     if(g(14)>-1&&g(14)<15)pinta(M.xeno,{R:giro(.7,0,0),P:[.45,chao+px[1]-.006,g(14)],gr:[5,13,1.2,0],con:.55})}
    if(d.f=='grilo'&&!d.fio.perto&&(d.pz||0)-mem.z0<3&&c0>.05)junto(()=>pinta(M.marcas,{P:[0,chao+noChao([[mem.x0,mem.z0]])[0]+.005,mem.z0-(d.pz||0)],gr:[1,3,.5,0]}))}
+
+  // ---- um punhado de lama escorrega da quina por baixo do barco, cai abrindo e some: é a única coisa que diz que ali não há chão. Só quem olha os pés vê
+  if(d.f=='beirada'&&d.borda<-1.2&&d.vigia=='pes'&&d.modo!='calmo'){const s=d.k==3?d.aux+2.2:(-1.2-d.borda)/1.1,e=3.3+s*.18;if(s<22)for(const q of[0,1])pinta(M.migalhas,{R:vezes(giro(q*2+.4,0,0),[e,0,0,0,1.7,0,0,0,e]),P:[.2,1.6-s*.55-q*2.2,.5+s*.19+q*.3],gr:[3,9,.4,0],con:.3})}
 
   // ---- o Grilo
   const g=d.grilo,lado=d.fio.lado,LG=i>=12&&i<17&&(i>12||c0!==null);
@@ -295,13 +299,13 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
   // um punhado de lama num pano de prato
   lama:(x,r,o,l)=>{for(let y=0;y<34;y++){const e=y<17?y:33-y,w=38-Math.abs(y-15)*.55+2*Math.sin(y*.7);for(let X=-w;X<=w;X++){const q=((X+60)%12<3)+((y+2)%9<3),c=q==2?'#6d8fb0':q?'#a7bccd':'#dcdccf';r(48+X,30+y,1,1,c)}}r(12,62,68,1,'rgba(0,0,0,.25)');
    for(let y=0;y<26;y++){const t=y/25,w=23*Math.pow(Math.sin(Math.PI*Math.min(1,.12+t*.5)),.8)*(1+.05*Math.sin(y*1.1));for(let X=-w;X<=w;X++){const u=X/w,s=.66+.42*t*(1-.2*Math.abs(u))-.28*(u+.2)*(u>0?1:0)+.1*(som(X*3.7+y*9.1)-.5)+(y<5?.14:0);r(48+X,28+y,1,1,rgb(206*s,188*s,152*s))}}o(41,37,4,'#98886a',.7);o(51,35,3,'#98886a',.7);o(42,38,3,'#7f7158',.6);r(57,46,2,1,'#f1e7cb');r(38,48,1,1,'#f1e7cb')},
-  copinho:(x,r,o,l)=>{o(66,62,20,'rgba(0,0,0,.25)',.16);o(30,62,13,'rgba(0,0,0,.25)',.16);
-   // a xícara ao lado é o tamanho de verdade das coisas
-   for(let y=0;y<30;y++)for(let X=-15;X<=15;X++){const c=1-.24*Math.pow((X+6)/15,2);r(66+X,61-y,1,1,rgb(184*c,66*c,48*c))}o(66,31,15,'#d5674f',.26);o(66,31,13,'#3a2014',.24);r(58,30,8,1,'#6b4530');for(const[a,b]of[[82,40],[85,42],[87,45],[87,49],[85,53],[82,55]])r(a,b,3,4,'#b23f2e');copo2d(r,l,30,61,.6,mem.copo||0);l(38,37,43,29,'#8d8a7c');l(43,29,41,24,'#8d8a7c')},
+  // a caneca é o tamanho de verdade das coisas: 9 cm. Ao lado dela, o copinho de 8 cm virou 4
+  copinho:(x,r,o,l,q)=>{o(66,65,25,'rgba(0,0,0,.25)',.14);o(24,65,11,'rgba(0,0,0,.25)',.16);
+   for(let y=0;y<44;y++)for(let X=-20;X<=20;X++){const c=1-.24*Math.pow((X+8)/20,2);r(64+X,64-y,1,1,rgb(184*c,66*c,48*c))}o(64,20,20,'#d5674f',.24);o(64,20,18,'#3a2014',.22);r(54,19,11,1,'#6b4530');for(const[a,b]of[[85,30],[88,32],[91,35],[92,39],[92,43],[91,47],[88,51],[85,53]])r(a,b,4,5,'#b23f2e');copo2d(r,l,24,64,.46,q|0);l(31,46,35,39,'#8d8a7c');l(35,39,33,35,'#8d8a7c')},
   // um pedaço de fio amarelo: corda torcida, com as duas pontas desfiadas
   fio:(x,r,o,l)=>{const p=[];for(let i=0;i<=150;i++){const t=i/150,a=t*PI2*1.35+2.5;p.push([48+Math.cos(a)*(33-t*9),37+Math.sin(a)*(20-t*6)+t*2])}for(const[X,Y]of p)o(X+1,Y+4,3,'rgba(0,0,0,.2)');p.forEach(([X,Y],i)=>o(X,Y,3,'#8f6606'));p.forEach(([X,Y],i)=>{const b=p[Math.min(150,i+1)],a=p[Math.max(0,i-1)],n=nor([b[1]-a[1],a[0]-b[0]]),f=(i%8)/8*2-1;o(X+n[0]*f*1.4,Y+n[1]*f*1.4,1,f>-.1?'#f6c628':'#cf9a12');if(i%8>4)r(X+n[0]*f*2.2,Y+n[1]*f*2.2,1,1,'#ffe88a')});for(const[i,d]of[[0,-1],[150,1]]){const a=p[i],b=p[i-d*4],n=nor([a[0]-b[0],a[1]-b[1]]);for(let j=-3;j<=3;j++)l(a[0],a[1],a[0]+n[0]*(6+som(j+i)*5)-n[1]*j*1.3,a[1]+n[1]*(6+som(j+i)*5)+n[0]*j*1.3,j%2?'#f6c628':'#c8b98a')}},
   // a fita do Grilo: um cassete, com um grilo riscado na etiqueta
-  fita:(x,r,o,l)=>{r(16,17,66,44,'rgba(0,0,0,.25)');r(14,13,66,44,'#1f2a2f');r(15,13,64,1,'#4b5b62');r(16,15,62,40,'#2c3a40');r(20,18,54,19,'#e9e2cb');r(20,18,54,3,'#c65a2c');for(const[X,Y]of[[16,15],[76,15],[16,53],[76,53]])r(X,Y,2,2,'#7c8b90');r(28,37,38,12,'#141c20');for(const X of[36,58]){o(X,43,5,'#d9d4c2');o(X,43,3,'#2c3a40');for(let i=0;i<6;i++)r(X+Math.cos(i*1.047)*3,43+Math.sin(i*1.047)*3,1,1,'#d9d4c2')}r(43,40,8,6,'#5a4030');r(30,50,34,5,'#1a2327');for(const X of[35,46,57])r(X,52,2,2,'#0c1113');
+  fita:(x,r,o,l,q)=>{r(16,17,66,44,'rgba(0,0,0,.25)');r(14,13,66,44,'#1f2a2f');r(15,13,64,1,'#4b5b62');r(16,15,62,40,'#2c3a40');r(20,18,54,19,'#e9e2cb');r(20,18,54,3,'#c65a2c');for(const[X,Y]of[[16,15],[76,15],[16,53],[76,53]])r(X,Y,2,2,'#7c8b90');r(28,37,38,12,'#141c20');for(const X of[36,58]){o(X,43,5,'#d9d4c2');o(X,43,3,'#2c3a40');for(let i=0;i<6;i++)r(X+Math.cos(i*1.047+q)*3,43+Math.sin(i*1.047+q)*3,1,1,'#d9d4c2')}r(43,40,8,6,'#5a4030');r(30,50,34,5,'#1a2327');for(const X of[35,46,57])r(X,52,2,2,'#0c1113');
    for(const q of RISCO[2].l)for(let j=1;j<q.length;j++){const p=([a,b])=>[35+a*10,35-b*15];l(...p(q[j-1]),...p(q[j]),'#2c5a38')}for(let i=0;i<20;i++)r(49+i,27+Math.round(Math.sin(i*1.9)*(i%7)/3),1,1,'#4a5a8a');for(let i=0;i<14;i++)r(50+i,32+Math.round(Math.sin(i*2.3)*1.2),1,1,'#4a5a8a')},
   nada:()=>{}};
  // A última foto do Grilo, tirada lá de baixo: lama, três buracos, preto, e no alto uma luzinha. É a pessoa. f.a: para que lado; f.d: a que distância; f.s: o grão
@@ -314,7 +318,7 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
   x.putImageData(I,0,0);const w=Math.max(1,Math.round(26/D));x.fillStyle='#f2fffb';for(const s of[-1,1])x.fillRect(Math.round(LX+s*(w+.5)),Math.round(LY),w>2?2:1,w>2?2:1)});
  // o peixe mais fundo já filmado ali, pálido, de cabeça grande e rabo fino. Só aparece em desenho: nos 10.927 m não há peixe
  const caracol=(x,r,o,X,Y,e=1)=>{for(let i=0;i<30*e;i++){const t=i/(30*e),h=(t<.28?5.2*Math.sqrt(Math.min(1,t/.16+.1)):mix(5.2,.7,Math.pow((t-.28)/.72,.7)))*e,y=Y+Math.sin(t*3.4)*1.3*e;for(let j=-h;j<=h;j++){const s=1-.3*(j/h*.5+.5)-.12*t;r(X+i,y+j,1,1,rgb(238*s,206*s,200*s))}}o(X+4*e,Y+.5,1.1*e,'#2a1c22');o(X+9*e,Y+2*e,2.2*e,'#c98d86',.8);for(let i=0;i<5*e;i++)r(X+8*e+i,Y+4*e+i*.4,1,2,'#e3bdb6')};
- B.objeto=id=>id=='foto'?B.foto():tela(96,72,OBJ[id]||OBJ.nada);
+ B.objeto=(id,q=0)=>id=='foto'?B.foto():tela(96,72,(x,r,o,l)=>(OBJ[id]||OBJ.nada)(x,r,o,l,q));
 
  // ---------- Retrato para o álbum: as mesmas malhas, pintadas ponto por ponto, sem placa ----------
  const RET={cachalote:{g:()=>vulto(),y:2.4,p:-.35,c:2.6},sifonoforo:{g:()=>{const g=FORMA.sifonoforo();return corta(g,2,z=>z<.66)},y:1.5,p:.5,r:1.2},atolla:{g:()=>corta(FORMA.atolla(),1,y=>y>-.2),y:.4,p:-.35},pepino:{g:()=>FORMA.pepino(),y:1.05,p:-.5},xeno:{g:()=>FORMA.xeno(),y:.4,p:-.5},hirondellea:{g:()=>junta(FORMA.camarao(),FORMA.patas()),y:.35,p:-.1},grilo:{g:()=>FORMA.grilo(),y:Math.PI-.4,p:-.15,r:.12},tatui:{g:()=>FORMA.tatui(),y:2.5,p:-.2}};

@@ -12,7 +12,7 @@
 (()=>{if(typeof FOSSA=='undefined')return;
  const PASSO=1/120,GR=Math.PI/180,LADO=22*GR,ALTO=15*GR,ALAV=1.5,PISCA=.2,HORAS=5,LER=3.2;   // HORAS: o que passa no mundo numa missão de carreira. LER: segundos da última linha na tela
  const COPO='Amarrar o copinho';
- let d=null,gu=null,op={},resta=0,ui=null,esc=1,fim=0,pis=0,vis='frente',mexeu=0,ult='',mesa='',copo=-1,dedo=false,pago=0,foto=null,nivel=0;
+ let d=null,gu=null,op={},resta=0,ui=null,esc=1,fim=0,pis=0,vis='frente',mexeu=0,ult='',mesa='',rolo=-1,copo=-1,dedo=false,pago=0,foto=null,nivel=0;
  const fontes=new Set(),olhar={y:0,p:0,pes:0,tx:0,ty:0},mando={agir:0,a:0,chama:0,farol:0,vigia:0,sobe:0,mexe:0},seta={x:0,y:0};let sub=0,ry=0,rp=0,arr=null,lugar='';
  document.head.append(el('style','',`body.fossa #dock,body.fossa #hud,body.fossa #side,body.fossa #hint,body.fossa #act,body.fossa #depth,body.fossa #toast{display:none!important}
 #fos{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;color:#bfe9d8;font-size:24px;line-height:1.2;cursor:crosshair}#fos.quieto{cursor:none}
@@ -20,7 +20,7 @@
 #fos button{position:absolute;margin:0;background:#0b1f20;color:#bfe9d8;box-shadow:0 0 0 3px #2b4b4b;font-size:20px;min-height:48px;touch-action:none}#fos button b{font-weight:400;color:#6fa391;margin-right:7px}#fos.dedo button b{display:none}
 #fos .ag{right:14px;bottom:var(--agb,16px);width:var(--agw,210px);min-height:76px;padding:6px 8px;font-size:25px;line-height:1.05;color:#ffd48a;box-shadow:0 0 0 3px #7a5a16;overflow:hidden}#fos .ag small{display:block;margin-top:3px;font-size:17px;color:#a98b4c}#fos .ag.on{background:#3a2a08}
 #fos .ch{left:16px;bottom:var(--le,16px)}#fos .fa{left:16px;bottom:calc(var(--le,16px) + 58px)}#fos .vi{left:16px;bottom:calc(var(--le,16px) + 116px)}#fos .su{left:16px;bottom:calc(var(--le,16px) + 174px);color:#ffb3a6;box-shadow:0 0 0 3px #7c2c22;overflow:hidden}#fos .su i{position:absolute;left:0;top:0;bottom:0;width:0;background:#c93a30;opacity:.55}#fos .su.on{background:#4a130d;box-shadow:0 0 0 3px #ff8d7a}
-#fos canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(56vw,480px);height:auto;image-rendering:pixelated}
+#fos canvas{position:absolute;left:50%;bottom:8vh;transform:translate(-50%,0);width:min(56vw,480px,80vh);height:auto;image-rendering:pixelated}
 #fos .co{position:absolute;right:16px;bottom:var(--cob,110px);display:flex;gap:10px}#fos .co canvas{position:static;transform:none;width:84px;padding:4px;background:#0b1f20;box-shadow:0 0 0 3px #2b4b4b;cursor:pointer}#fos .co canvas.on{box-shadow:0 0 0 4px #ffd48a}#fos .co[hidden]{display:none}
 #fos h3{position:absolute;left:0;right:0;top:46%;margin:0;padding:0 20px;text-align:center;font-size:36px;font-weight:400;line-height:1.25;color:#dff3ea;transition:opacity .7s;opacity:0}#fos h3.on{opacity:1}
 @media(max-aspect-ratio:1/1){#fos .ag{left:16px;right:16px;bottom:16px;width:auto}#fos .ch,#fos .fa,#fos .vi,#fos .su{bottom:108px;padding:6px 0;width:calc(25% - 17px);text-align:center}#fos .ch{left:16px}#fos .fa{left:calc(25% + 8px)}#fos .vi{left:calc(50% + 2px)}#fos .su{left:calc(75% - 2px)}#fos .co{right:0;left:0;bottom:172px;justify-content:center}}@media(max-aspect-ratio:1/1) and (max-height:700px){#fos .ag{min-height:62px}#fos .ch,#fos .fa,#fos .vi,#fos .su{bottom:88px;min-height:46px}#fos .co{left:18px;right:auto;bottom:88px;gap:9px}#fos .co canvas{width:64px}}
@@ -135,7 +135,9 @@
   const m=noMar()&&!d.fim;mostra(q.ch,m);mostra(q.fa,m);mostra(q.vi,!d.fim&&d.i>0&&d.i<17);mostra(q.su,daSubir());const ar=armada();q.su.classList.toggle('on',ar);q.su.lastChild.style.width=Math.min(100,ar?(cl.conf?(performance.now()-cl.conf)/FIRME*100:0):sub/ALAV*100)+'%';
   mostra(q.s,typeof CEL!='undefined'&&CEL.estado.st=='caiu'&&!d.fim);
   mostra(q.co,a.t==COPO&&q.co.childElementCount>0);if(!q.co.hidden&&copo!=d.copo){copo=d.copo;[...q.co.children].forEach((c,i)=>c.classList.toggle('on',i==copo))}
-  const id=d.mesa&&!d.fim?d.mesa.id:'';if(id!=mesa){mesa=id;q.m.hidden=!id||id=='nada'||!FOSSA.B;if(!q.m.hidden){const c=id=='foto'&&foto?FOSSA.B.foto(foto):id=='copinho'?FOSSA.B.copo(d.copo):FOSSA.B.objeto(id);q.m.width=c.width;q.m.height=c.height;q.m.getContext('2d').drawImage(c,0,0)}}
+  const id=d.mesa&&!d.fim?d.mesa.id:'';if(id!=mesa){mesa=id;q.m.hidden=!id||id=='nada'||!FOSSA.B;if(!q.m.hidden){const c=id=='foto'&&foto?FOSSA.B.foto(foto):FOSSA.B.objeto(id,d.copo);q.m.width=c.width;q.m.height=c.height;q.m.getContext('2d').drawImage(c,0,0)}rolo=-1}
+  // enquanto a fita toca, os carretéis rodam, aos pulinhos
+  if(id=='fita'&&d.tocaFita&&FOSSA.B){const n=Math.floor((d.mesa.t-4)*6);if(n!=rolo){rolo=n;q.m.getContext('2d').drawImage(FOSSA.B.objeto('fita',n*.13),0,0)}}
   if(d.fim&&d.saiu>=0&&fim>1.1&&!q.h.textContent){q.h.textContent=d.grilo.solto?'O Grilo voltou.':'Você voltou. O Grilo ainda está lá.';q.h.offsetWidth;q.h.classList.add('on')}}
  // para testar: anda sem som nem tela, e devolve d. mao(d,mando) decide os botões a cada passo
  FOSSA.Q={get d(){return d},get cl(){return cl},mando,olhar,anda(s,mao){for(let i=Math.round(s/PASSO);i-->0&&!d.fim;){if(mao)mao(d,mando);FOSSA.passo(d,PASSO,mando);reparte(1)}mando.agir=0;vis=d.vigia;olhar.pes=vis=='pes'?1:0;pis=0;esc=0;return d},olha(y=0,p=0,pes){olhar.y=olhar.tx=y*GR;olhar.p=olhar.ty=p*GR;if(pes!==undefined)olhar.pes=pes?1:0},ve(){desenha();textos()},

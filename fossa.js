@@ -46,7 +46,7 @@ const FOSSA=(()=>{
  // Nas cenas de PARA o relógio anda no passo normal, e o z ali é só onde ela começa; nas outras o relógio corre até chegar a z no tempo certo
  const PARA={encontro:1,sifonoforo:1,pergunta:1,pergunta2:1,meio:1,nada:1};
  const tre=s=>s.split(' ').map(x=>{const[cena,z,seg]=x.split(':');return{z:+z,seg:+seg,cena}});
- const PENUMBRA={inteiro:tre('azul:480:38 camada:520:4 encontro:520:20 azul:600:8'),curto:tre('azul:480:14 camada:520:4 encontro:520:20 azul:600:7')};
+ const PENUMBRA={inteiro:tre('azul:478:31 camada:520:11 encontro:520:20 azul:600:8'),curto:tre('azul:478:11 camada:520:7 encontro:520:20 azul:600:7')};
  const ESCURO={inteiro:tre('corre:1172:10 sifonoforo:1172:12 gotas:3445:12 pergunta:3445:9 corre:5372:10 meio:5372:22 corre:7200:9 nada:7200:8 corre:8932:8 pergunta2:8932:14 corre:9399:4'),
   curto:tre('corre:1190:7 gotas:3445:9 pergunta:3445:9 corre:5372:8 meio:5372:22 corre:8932:9 pergunta2:8932:14 corre:9399:2')};
  const SUBIDA={inteiro:tre('corre:0:5 grilo:0:10 vazio:3300:8 luzes:600:18 azul:16:14 tona:0:15'),curto:tre('corre:0:3 grilo:0:10 vazio:3300:5 luzes:600:10 azul:16:6 tona:0:11')};
@@ -202,10 +202,10 @@ const FOSSA=(()=>{
     if(d.t>=(d.segunda?30:dur(d))&&d.k>2&&!d.fala){d.farol=0;prox(d)}},
    bot:d=>d.k<3&&d.t>d.N.b[d.k]?[B.ima,B.luz,B.copo][d.k]:NADA},
   // no gancho: a escotilha fecha, o convés sai de baixo, e largam no primeiro cavado depois da hora
-  gancho:{ini(d){d.onda=altura(d,0)},passo(d,dt){const c=curto(d),a=altura(d,d.t),b=altura(d,d.t+.05),z0=d.z;d.onda=a;d.tampa=cl(.15+d.t/(c?2.6:3.6),0,1);if(passa(d,c?3:5))diz(d,8);if(passa(d,2))ev(d,'aco');
+  gancho:{ini(d){d.onda=altura(d,d.T)},passo(d,dt){const c=curto(d),a=altura(d,d.T),b=altura(d,d.T+.05),z0=d.z;d.onda=a;d.tampa=cl(.15+d.t/(c?2.6:3.6),0,1);if(passa(d,c?3:5))diz(d,8);if(passa(d,2))ev(d,'aco');
     if(d.k==0){d.z=-6*sua(cl((d.t-1.5)/4,0,1));if(d.t>(c?9:12)&&(b-a>0&&a<-.1||d.t>(c?14:18))){d.k=1;ev(d,'larga')}}
-    else{d.z=Math.min(4,d.z+(d.z<0?1.5:1.2)*dt);if(z0<0&&d.z>=0)ev(d,'mergulha');if(z0<1.5&&d.z>=1.5)ev(d,'bomba')}
-    d.v=(d.z-z0)/dt;if(d.z>0)d.neve+=d.v*dt;if(d.t>=dur(d)&&d.z>=4)prox(d)}},
+    else{if(!d.aux&&d.z<3.6)d.z+=(d.z<0?1.5:1.2)*dt;else naBoia(d,cl((d.aux+=dt)/2.5,0,1));if(z0<0&&d.z>=0)ev(d,'mergulha');if(z0<1.5&&d.z>=1.5)ev(d,'bomba')}
+    d.v=(d.z-z0)/dt;if(d.z>0)d.neve+=d.v*dt;if(d.t>=dur(d)&&d.aux>1)prox(d)}},
   boia:{passo(d,dt){const c=curto(d),z0=d.z;naBoia(d);d.v=(d.z-z0)/dt;d.neve+=d.v*dt;if(passa(d,c?2.5:4))ev(d,'bate');if(passa(d,c?7:11))diz(d,9);if(passa(d,40))diz(d,10);
     if(d.t>(c?11.5:17.5)&&d.tocou){d.tocou=0;prox(d);return}if(d.t>300)acaba(d)},
    bot:d=>d.t>(curto(d)?11.5:17.5)?B.pode:NADA},
@@ -285,7 +285,7 @@ const FOSSA=(()=>{
     if(!d.veio&&d.z<400){d.veio=1;if(c!='tona'&&d.mz>1000)resp(d,30)}
     if(c=='corre'){const s=cl(d.tr/o.seg,0,.985);d.quer=cl((r-11)*6*s/(o.seg*(1-s)*(1+2*s))/1.6,1,900);f=r<11.5}
     else if(c=='grilo'){if(!d.passouG&&r<1){d.passouG=1;ev(d,'grilo-passa');d.som.push({q:'cri',falta:.05})}f=d.tr>=o.seg&&r<-3||r<-9}
-    else if(c=='tona'){if(d.k==0){if(d.z<=.2){d.k=1;d.aux=0;d.v=0;ev(d,'tona')}}else{d.aux+=dt;const t=d.aux;d.onda=altura(d,d.t);d.z=2.1*Math.exp(-t/2)*Math.sin(t*1.5-.35)+.8;d.livre=0;if(t>1.6&&!d.fa31){d.fa31=1;d.som.push({q:'fala',k:31,falta:.1})}if(t>5.6&&!d.fala&&!d.som.length){acabaMergulho(d);return}}}
+    else if(c=='tona'){if(d.k==0){if(d.z<=.2){d.k=1;d.aux=0;d.v=0;ev(d,'tona')}}else{d.aux+=dt;const t=d.aux;d.onda=altura(d,d.T);d.z=2.1*Math.exp(-t/2)*Math.sin(t*1.5-.35)+.8;d.livre=0;if(t>1.6&&!d.fa31){d.fa31=1;d.som.push({q:'fala',k:31,falta:.1})}if(t>5.6&&!d.fala&&!d.som.length){acabaMergulho(d);return}}}
     else{if(d.tra<=0){if(c=='vazio'||c=='luzes'&&d.farol){if(d.farol){d.farol=0;ev(d,'farol')}}if(c=='luzes'){ev(d,'musica');viu(d,'faisca')}}
      if(c=='luzes'&&(d.ping-=dt)<=0){d.ping=.5+.9*sorte(d);ev(d,'faisca')}f=corre(d,dt,o.z,o.seg,-1)}
     if(f){d.j++;abre(d,l)}}},
@@ -294,7 +294,8 @@ const FOSSA=(()=>{
    passo(d,dt){const o=d.fl[d.k];d.mesa.t+=dt;if(d.mesa.id=='fita'&&d.mesa.t>4&&!d.tocaFita){d.tocaFita=1;ev(d,'fita');viu(d,'bryde')}if(d.mesa.t>o[2]&&!d.fala||d.tocou&&d.mesa.t>.5){if(d.fala)d.fala=null;d.fila.length=0;objeto(d)}},
    bot:d=>d.mesa&&d.mesa.t>.5?B.segue:NADA}};
  function objeto(d){const o=d.fl[++d.k];if(!o){acaba(d);return}d.mesa={id:o[0],t:0};ev(d,'mesa:'+o[0]);if(o[1])d.som.push({q:'fala',k:o[1],falta:0})}
- const naBoia=d=>{d.onda=altura(d,d.t);d.z+=(4-d.onda*.78-d.z)*.05};
+ // preso na boia, o barco sobe e desce com a onda. q: quanto ela já o pegou. A onda segue d.T, e não a hora da fase: senão ele pularia a cada fase nova
+ const naBoia=(d,q=1)=>{d.onda=altura(d,d.T);d.z+=(4-d.onda*.78-d.z)*.05*q};
  const dur=d=>FASES[d.modo][d.i].seg;
  function acaba(d){if(d.fim)return;d.fim=d.grilo.solto?'grilo':'voltou';ev(d,'fim')}
  function acabaMergulho(d){vai(d,'conves')}
@@ -339,7 +340,7 @@ const FOSSA=(()=>{
   // o Grilo solto sobe com o relógio
   const g=d.grilo;if(g.solto&&d.i<17){d.gt=Math.min(1,d.gt+dt*.4);g.alto=Math.min(L.fundo,g.alto+1.6*d.gt*dt*d.ritmo)}g.y=d.z-fundoGrilo(d);
   // o balanço da onda morre com a fundura: onda de 8 s tem 100 m de comprimento
-  if(d.i>0&&d.i<4)d.onda=altura(d,d.t);d.bal=d.i<1||d.i>16?0:d.i==1&&d.z<0?d.onda*.3:d.onda*Math.exp(-.0628*Math.max(0,d.z));if(d.i>3&&d.f!='subida')d.bal=0;
+  if(d.i>0&&d.i<4)d.onda=altura(d,d.T);d.bal=d.i<1||d.i>16?0:d.onda*(d.i==1?.3*cl(d.t/2,0,1)+.7*sua(cl(d.z/2,0,1)):1)*Math.exp(-.0628*Math.max(0,d.z));if(d.i>3&&d.f!='subida')d.bal=0;
   {const c=d.bal>.12?1:0;if(c&&!d.crista)ev(d,'onda');d.crista=c}
   // sonda: só enxerga até 200 m, e cala com lama nela. tique mais junto quanto mais perto
   const A=d.f=='freia'||d.f=='beirada'&&d.borda>0?L.pat:d.i>=10&&d.i<12?L.pat+d.deg:L.fundo,c=A-d.z,ve=d.i>=9&&d.i<16&&!d.suja&&c<=L.sonda&&d.ritmo<400,a=d.chao;d.chao=ve?Math.max(0,c):null;
