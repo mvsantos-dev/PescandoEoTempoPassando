@@ -70,6 +70,8 @@
   pesinho(c,s,t,r=.5){const f=1850+120*r;O(c,env(c,s,t,.09,.0008,.18),t,.25,f);O(c,env(c,s,t,.03,.0008,.1),t,.15,f*2.76);R(c,F(c,pata(c,s,t+.04,.07,.03,.34,.2),'bandpass',900,1.6),t+.04,.36);return .42},
   // o estalo de 1960: abafado e muito mais grave do que se espera, de lugar nenhum. Atrás dele a cabine treme, duas coisas assentam e cai poeira do teto. x: 1 com os sustos suaves ou no modo calmo: metade e sem ataque
   estalo(c,s,t,r,x){const k=x?.5:1,a=x?.05:.006;cai(O(c,env(c,s,t,.26*k,a,1.05),t,1.3,64),38,t+.5);cai(O(c,env(c,s,t,.44*k,a,.6),t,.75,152),108,t+.4);O(c,env(c,s,t,.24*k,a,.36),t,.5,213);R(c,F(c,env(c,s,t,.9*k,a,.38),'lowpass',185),t,.55);R(c,F(c,env(c,s,t,1.9*k,a,.26),'bandpass',260,.9),t,.4);
+   // o meio: caixa de TV corta abaixo de uns 120 Hz, e sem isto lá só chegava um baque. Um ferro que cede, e a cabine que responde
+   cai(O(c,env(c,s,t,.3*k,a,.3),t,.45,392,'triangle'),286,t+.3);R(c,F(c,env(c,s,t,1.5*k,a,.15),'bandpass',560,1.1),t,.3);O(c,env(c,s,t+.07,.11*k,a+.02,.5),t+.07,.65,318);
    if(!x)R(c,F(c,env(c,s,t,.2,a,.05),'bandpass',700,.8),t,.12);
    const m=G(c,env(c,s,t+.04,3.4*k,.05,1.35),.6);O(c,G(c,m.gain,.4),t+.04,1.5,13);R(c,F(c,m,'bandpass',372,7),t+.04,1.5);
    [[.62,1750],[1.13,1420]].forEach(([q,f])=>O(c,env(c,s,t+q,.022*k,.001,.05),t+q,.08,f*(.95+.1*r),'triangle'));R(c,F(c,env(c,s,t+.5,.012*k,.5,1.9),'highpass',3800),t+.5,2.6);return 3},
@@ -175,9 +177,9 @@
   raspa(c,g,t){const f=F(c,g,'bandpass',420,1.8);R(c,f,t,0,.9);return p=>alvo(c,f.frequency,p.f,.05)}};
 
  // ---------- Volumes ----------
- const VOL={toc:1.6,cri:1.35,chama:.85,clac:1.7,pesinho:.65,estalo:4.5,casco:.45,gota:.45,oxigenio:.55,tique:.5,chave:.5,clique:.9,bomba:.85,pouso:2.9,bota:1.4,raspa:.5,onda:.8,terra:.8,musica:.9,voz:1.45,bipe:.5,tampa:1.4,aco:.6,guincho:.6,bate:.8,mergulho:1.3,para:.8,pote:.5,pano:.45,mesa:.6,escorre:.5,borbulha:.75,relogio:.16,bryde:.7,longe:.5,fita:1.1,rele:.9,encosta:1.9,fios:.6,vulto:.75,roca:.5,
+ const VOL={toc:1.6,cri:1.35,chama:.85,clac:1.7,pesinho:.65,estalo:4.5,casco:.45,gota:.45,oxigenio:.55,tique:.5,chave:.5,clique:.9,bomba:.85,pouso:2.9,bota:1.4,raspa:.5,onda:.8,terra:.8,musica:.9,voz:1.45,bipe:.5,tampa:1.4,aco:.6,guincho:.6,bate:.8,mergulho:1.3,para:.8,pote:.5,pano:.45,mesa:.6,escorre:.5,borbulha:.75,relogio:.16,bryde:.7,longe:.5,fita:1.6,rele:.9,encosta:1.9,fios:.6,vulto:.75,roca:.5,
   ar:1,agua:.5,cabo:.42,navio:.8,motor:.6,parede:.7,helice:.26,fora:.8,esqui:.45,respira:.5,metal:.42,treme:.7};
- const FORCA={escorre:2.21,borbulha:1.77,toc:6.54,cri:4.78,chama:2.78,clac:7.91,pesinho:1.73,estalo:12.42,casco:0.527,gota:0.485,oxigenio:0.982,tique:0.791,chave:0.202,clique:1.2,bomba:2,pouso:10.81,bota:7.64,raspa:0.386,onda:1.06,terra:2.75,musica:3.32,voz:9.04,bipe:3.66,tampa:5.42,aco:0.283,guincho:1.77,bate:1.59,mergulho:5.23,para:2.63,pote:1.25,pano:0.35,mesa:2.29,relogio:0.053,bryde:12.04,longe:3.66,fita:9.64,ar:6.21,agua:9.04,cabo:11.96,navio:4.66,motor:41.25,parede:2.49,helice:7.74,fora:5.63,esqui:4.01,encosta:9.74,rele:2.1,fios:2.08,vulto:2.03,roca:0.753,respira:6.1,metal:2.45,treme:1.66};
+ const FORCA={escorre:2.21,borbulha:1.77,toc:6.54,cri:4.78,chama:2.78,clac:7.91,pesinho:1.73,estalo:13.22,casco:0.527,gota:0.485,oxigenio:0.982,tique:0.791,chave:0.202,clique:1.2,bomba:2,pouso:10.81,bota:7.64,raspa:0.386,onda:1.06,terra:2.75,musica:3.32,voz:9.04,bipe:3.66,tampa:5.42,aco:0.283,guincho:1.77,bate:1.59,mergulho:5.23,para:2.63,pote:1.25,pano:0.35,mesa:2.29,relogio:0.053,bryde:12.04,longe:3.66,fita:9.64,ar:6.21,agua:9.04,cabo:11.96,navio:4.66,motor:41.25,parede:2.49,helice:7.74,fora:5.63,esqui:4.01,encosta:9.74,rele:2.1,fios:2.08,vulto:2.03,roca:0.753,respira:6.1,metal:2.45,treme:1.66};
  const AR=.26,K=n=>AR/.16*VOL[n]/(FORCA[n]||1);
 
  // ---------- Mesa de som ----------
@@ -200,16 +202,19 @@
   // no "cadê o fundo" o ventilador vai sumindo sem ninguém notar
   const some=f=='cade'?1-.55*sua(4,45,d.t):1;
   // cada etapa é mais surda do que a de cima: o ventilador some aos poucos, a água perde o chiado, e no fundo sobram a respiração e o ferro
-  const su=sub?0:sua(250,9000,z),vv=Math.abs(d.vv||0),co=sub||i<6?0:sua(2.6,22,vv);
-  m.ar=[E.ven*aba*so*some*(1-.6*su)*(1+.05*Math.sin(E.T*.41)+.035*Math.sin(E.T*.173))*(f=='conves'?0:1),{g:Math.min(E.ven,aba),k:d.apagado||d.escuta>.02?.45:.2}];
+  // dos 5.000 m para baixo morre até o chiado do ar, tão devagar que só se nota quando já não há
+  const su=sub?0:sua(250,5000,z),mor=sub?0:sua(5000,9300,z),vv=Math.abs(d.vv||0),co=sub||i<6?0:sua(2.6,22,vv);
+  m.ar=[E.ven*aba*so*some*(1-.35*su)*(1-.86*mor)*(1+.05*Math.sin(E.T*.41)+.035*Math.sin(E.T*.173))*(f=='conves'?0:1),{g:Math.min(E.ven,aba),k:d.apagado||d.escuta>.02?.45:.2}];
   // a água. Nas quedas ela começa alta, escorrega para o grave e vira costume; sem o cabo, perde um tom na hora; quanto mais fundo, mais quieta; subindo, clareia
-  const q=E.tq,fa=f=='queda1'?370+620*Math.exp(-q/11):f=='queda2'?(330+520*Math.exp(-q/12))*(d.cabo?.89:1):f=='parede'?320+480*Math.exp(-q/9):sub?330+420*sua(900,0,z):285+22*v,passa=.6+.4*Math.exp(-Math.max(0,q-9)/11),calma=f=='queda2'?passa*(d.cabo?.72:1):f=='queda1'||f=='parede'?passa:sub?.62:f=='cade'?.9:.6-.3*sua(300,5000,z);
+  const q=E.tq,fa=f=='queda1'?370+620*Math.exp(-q/11):f=='queda2'?(330+520*Math.exp(-q/12))*(d.cabo?.89:1):f=='parede'?320+480*Math.exp(-q/9):sub?330+420*sua(900,0,z):285+22*v,passa=.6+.4*Math.exp(-Math.max(0,q-9)/11),calma=f=='queda2'?passa*(d.cabo?.72:1):f=='queda1'||f=='parede'?passa:sub?.62:f=='cade'?.9-.6*sua(2,26,d.t):.6-.3*sua(300,5000,z)-.21*mor;
   m.agua=[z>.3&&i<17?(v*calma+1.5*co)*(1-.88*d.escuta)*(1-.35*d.olhos)*E.esp*(1-.6*E.surdo):0,{f:fa+(sub?0:900*co),k:.12}];
   // com o relógio correndo a água sobe de tom e de força, e a cabine treme; quando ele freia, tudo isso cai de uma vez
   m.treme=[co*E.esp,{k:.2}];
   // a respiração anda com o embaçado do vidro (fossa3d.js). No escuro do fundo ela para por uns segundos, e volta
   const r=(d.T*.19%1)*5.26,sai_=r<1.7?Math.sin(r/1.7*3.14):0,en=r>3&&r<4.6?Math.sin((r-3)/1.6*3.14):0,seg=d.apagado&&d.aux>7.5&&d.aux<12.4?0:1,pe=i<4||i==17||sub?0:.25+.75*sua(600,9000,z);m.respira=[pe*seg*(sai_+.62*en)*Math.max(E.esp,d.apagado?.9:0)*(1-.7*E.surdo)*(1+.35*d.apagado+.3*d.escuta),{f:en?640:430,k:.09}];
-  m.metal=[i<7||sub?0:sua(2500,9500,z)*(1-.5*d.olhos)*E.esp*(1-.4*E.surdo)*(d.apagado?.5:1)*(f=='cade'?1.25:1),{k:.6}];
+  // o ferro: geme em ondas de uns 20 s e cala entre elas. Contínuo, ele virava chiado de fundo, e sem silêncio nada assusta
+  const gem=sua(-.35,.95,Math.sin(E.T*.31)+.45*Math.sin(E.T*.127+1));
+  m.metal=[i<7||sub?0:sua(2500,9500,z)*(.1+.8*gem)*(1-.5*d.olhos)*E.esp*(1-.4*E.surdo)*(d.apagado?.5:1)*(f=='cade'?1.25:1),{k:.6}];
   // faixa do cabo: uma a cada 5 m, e só enquanto o relógio anda no passo normal
   const p=Math.abs(((z/5)%1+1)%1-.5)*2,cb=(f=='queda1'||f=='queda2')&&!sub&&z>5&&z<200&&d.ritmo<2.5&&v>.25;m.cabo=[cb?Math.min(1,v/1.7)*Math.pow(p,7):0,{f:1550-650*(1-p),k:.04}];
   // o navio fica para cima: cai com a distância, e o agudo vai primeiro. Largou, ele já ficou para trás: cai-se ouvindo a água chegar

@@ -289,7 +289,7 @@ void main(){float D=length(wp);vec3 e=wp/max(D,.01),n=normalize(wn);if(dot(n,e)>
  const chega=(v,a,q)=>v+(a-v)*q;
  // um caminho macio que passa pelos pontos [hora, valor] de K
  const curva=(u,K)=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],h=b[0]-a[0],s=cl((u-a[0])/h,0,1),m=j=>{const p=K[Math.max(j-1,0)],q=K[Math.min(j+1,K.length-1)];return(q[1]-p[1])/(q[0]-p[0])*h};return a[1]*(2*s*s*s-3*s*s+1)+m(i)*(s*s*s-2*s*s+s)+b[1]*(3*s*s-2*s*s*s)+m(i+1)*(s*s*s-s*s)};
- B.desenha=(d,U,pinta)=>{const{roda,vezes,sm,OLHO}=k(),z=d.z,t=d.T,c0=FOSSA.chaoEm(d),chao=c0===null?-99:-c0-OLHO,bl=typeof S!='undefined'&&S.bl,i=d.i,ar=U.ar,vivo=1-(d.apagado||0),far=d.farol*(d.lus===undefined?1:d.lus),gl=FP.ctx.gl;ult=U;if(!ruido)ruido=gl.getParameter(gl.TEXTURE_BINDING_2D);// o ruído que V deixou preso na unidade 7: quem troca devolve
+ B.desenha=(d,U,pi_)=>{const cla=U.ar||d.z<600?0:(FOSSA.V.lz||0)*1.5*(.15+.85*d.farol*(d.lus===undefined?1:d.lus))*(1-(d.apagado||0)),pinta=cla?(m,q)=>pi_(m,{cla,...q}):pi_,{roda,vezes,sm,OLHO}=k(),z=d.z,t=d.T,c0=FOSSA.chaoEm(d),chao=c0===null?-99:-c0-OLHO,bl=typeof S!='undefined'&&S.bl,i=d.i,ar=U.ar,vivo=1-(d.apagado||0),far=d.farol*(d.lus===undefined?1:d.lus),gl=FP.ctx.gl;ult=U;if(!ruido)ruido=gl.getParameter(gl.TEXTURE_BINDING_2D);// o ruído que V deixou preso na unidade 7: quem troca devolve
   if(mem.d!=d||t<mem.T-.01)zera(d);const dt=Math.max(0,t-mem.T),pq=c=>1-Math.exp(-dt*c);mem.T=t;if(mem.f!=d.f){mem.f=d.f;if(d.f=='fica')mem.pzF=(d.pz||0)-(d.motorE?d.andou||0:0);if(d.f=='fica'){some('rastroB');some('vivos')}if(d.f=='grilo'||d.f=='beirada'){mem.x0=d.px||0;mem.z0=d.pz||0}}
   const luzFora=U.ca.map((v,j)=>v*1.1+(far*vivo)*[.46,.52,.5][j]+[.01,.012,.01][j]*vivo);
 
