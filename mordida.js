@@ -95,7 +95,7 @@ const MORDIDA=(()=>{
     // isca que ele come passando fora da altura dele: aos poucos vem ver, sem sair muito de onde gosta
     f.fora=gi>.3&&naAltura(e,q,f.y,f.vai)<.55;if(f.fora){const y=q.prof/Math.max(q.fundo,.3),c=f.y!=null&&e.auto?f.y:e.fundo?1:e.fx?(e.fx[0]+e.fx[1])/2:.5;f.vai=lim(f.vai+Math.sign(y-c-f.vai)*dt*(e.fundo?.006:.022),e.fundo?-.12:-.5,.5)}
     f.m+=(teme-f.m)*(1-Math.exp(-dt/(teme>f.m?2.5:15)))+q.barulho*e.ouvido*.1*dt*Math.exp(-f.d/9);f.m=lim(f.m,0,1.3);
-    if(cena&&cena.f==f||fo&&fo.f==f)continue;
+    if(cena&&cena.f==f)continue;if(fo&&fo.f==f){if(f.seg)atras=f;continue}
     if(f.ja){f.vem=1;f.g=1;f.m=0;f.d=Math.max(.25,f.d-dt);if(!cena&&!quem&&calma<=0&&f.d<.9&&isca>.02&&rnd()<1.3*dt)quem=f;continue}      // o cardume está em cima: disputam a isca
     // repara na isca, vem ver e às vezes desiste. Tudo errado só torna raro, nunca impossível: a chance cai suave
     const quer=alvo-f.m;if(!f.vem){if(isca>.02&&rnd()<e.repara*(.1+.9*Math.exp(2.7*(quer-.75)))*clima*dt)f.vem=1}else if(isca<=.02||rnd()<(.025+.22*sv(.1,-.4,quer))*dt)f.vem=0;
@@ -104,8 +104,8 @@ const MORDIDA=(()=>{
     if(f.vem&&f.d<3)perto=Math.max(perto,1-sv(1.5,3,f.d));const anda=f.vem&&!e.fundo&&f.d<2.4&&mh>(f.seg?.05:.14);f.seg=anda;if(anda&&(!atras||f.d<atras.d))atras=f;
     if(f.m>.9&&f.d<3&&f.vem)foge(f,.5);
     if(!cena&&!quem&&!fo&&calma<=0&&f.vem&&f.d<.8&&rnd()<e.pega*(.16+.84*Math.exp(1.8*(v-.7)))*(1.15-.3*velho)*(anda?.6+2.6*muda:1)*clima*dt)quem=f;
-    // isca quase parada, na altura dele, e ele ainda sem decidir: vai lá cheirar. Quem acompanha a isca andando não encosta
-    else if(!cena&&!quem&&!fo&&calma<=0&&descansa<=0&&isca>.02&&f.vem&&!f.fora&&!anda&&f.d<FOCINHO.d&&f.fn<FOCINHO.n&&mh<.35&&my>-.3&&!FOCINHO.sem[q.isca]&&rnd()<FOCINHO.k*dt)cheira(f)}
+    // isca parada ou à deriva com o barco (mh até .35), na altura dele, e ele ainda sem decidir: vai lá cheirar. Isca que a manivela traz é só seguida
+    else if(!cena&&!quem&&!fo&&calma<=0&&descansa<=0&&isca>.02&&f.vem&&!f.fora&&f.d<FOCINHO.d&&f.fn<FOCINHO.n&&mh<.35&&my>-.3&&!FOCINHO.sem[q.isca]&&rnd()<FOCINHO.k*dt)cheira(f)}
    ronda=perto;r.segue=atras&&!quem&&!cena?atras:null;if(quem)comeca(quem.kg>.25&&q.longe>7&&q.fundo-q.prof>.3&&VEM[quem.e.cena||quem.tipo]&&rnd()<.17?'vem':quem.e.cena||quem.tipo,quem);
    // mordidas falsas
    else if(!cena&&!fo&&calma<=0&&!q.limpo){const l=q.lugar,siri=isca>.02?.02*N.chao*(.25+.75*N.parada)*(COME[q.isca]===undefined?.5:COME[q.isca])*(1+.5*l.mangue):0,

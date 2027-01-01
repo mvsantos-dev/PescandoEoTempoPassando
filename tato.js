@@ -51,6 +51,8 @@ const TATO=(()=>{
  // <<< trava
  // esvazia(ms), logo abaixo, cala o som da perda que vem em seguida
  // >>> espera: F, a focinhada
+ // um encostão macio, sem estalo e bem abaixo da batidinha da corvina (t) e do siri (i): quem sente isto espera
+ FAZ.F=()=>{treme([9]);const v=varia(.1);soco(156*v,108*v,.08,.12,0,'sine',.014)};
  // <<< espera
  // som: quanto o grave cresce em aparelho que não vibra
  // >>> iscas: h, a batida com a isca caindo
