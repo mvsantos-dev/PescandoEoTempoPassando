@@ -14,19 +14,21 @@ const KEY='mare-funda-2',NEW=()=>({v:1,coins:0,xp:0,lv:1,env:0,
  temp:null,modo:1,enc:null,contr:null,ofe:null,res:null,marca:null,exp:null,
  agua:1,susto:1,som:0,hor:0,trem:1,leg:0,anz:0,fs:0,
  saida:null,plano:0,lenda:{},
- son:{a:0,c:0},ach:[],mist:null,bl:0,
+ son:{a:0,c:0,p:0},sn:0,fnd:{},ach:[],mist:null,bl:0,
  casa:null,gelo:null,pin:null,tart:null,
- ...ECON.NOVO()});
+ viva:null,viv:[],...TRALHA.NOVO(),...ECON.NOVO()});
 let S=NEW();
 function fix(o){if(!o||typeof o!='object'||typeof o.coins!='number')return null;
  const s={...NEW(),...o};
+ // o barco vem primeiro: balde, dinheiro e coisas de bordo leem a ficha dele. Barco que não existe vira o comprado que vai mais longe
+ s.boats=POSSE(s.boats,BOATS.length);{const v=INTEIRO(s.boat,BOATS.length);s.boat=v<0?s.boats.reduce((a,b)=>FB(b).vai>FB(a).vai?b:a):v}if(!s.boats.includes(s.boat))s.boats.push(s.boat);
  s.env=clamp(s.env|0,0,ENVS.length-1);
  if(!isFinite(o.fama))s.fama=VIDA.herda(s);s.fama=Math.max(0,+s.fama||0);
  for(const k of['visto','viu','gear','album','cons','baits','clean'])if(!s[k]||typeof s[k]!='object'||Array.isArray(s[k]))s[k]={};
  VIDA.conserta(s,o);COLETA.conserta(s,SP);LENDAS.conserta(s);BALDE.conserta(s,SP);ECON.conserta(s,SP);BORDO.conserta(s,SP);
  s.spot=clamp(s.spot|0,0,3);
  if(!Array.isArray(s.tank))s.tank=[];s.tank=s.tank.filter(f=>f&&SP[f.id]);if(!Array.isArray(s.miss))s.miss=[];
- if(!BAITS[s.bait])s.bait='minhoca';
+ if(!BAITS[s.bait]||s.bait=='viva'&&!s.viva)s.bait='minhoca';
  if(!Array.isArray(s.eq)||s.eq.length!=3)s.eq=[1,1,1];s.eq=s.eq.map(i=>clamp(i|0,0,2));
  s.nivel=clamp(s.nivel|0,0,2);s.modo=s.modo===0?0:1;
  for(const k of['enc','contr','ofe','res','marca','exp'])if(!s[k]||typeof s[k]!='object'||Array.isArray(s[k]))s[k]=null;
@@ -39,7 +41,8 @@ function fix(o){if(!o||typeof o!='object'||typeof o.coins!='number')return null;
  s.leg=s.leg===1?1:0;s.anz=s.anz===1?1:0;s.fs=s.fs===1?1:0;
  s.saida=RITMO.conserta(s.saida);s.plano=clamp(s.plano|0,0,3);
  if(!Array.isArray(s.pos)||s.pos.length!=3||!s.pos.every(isFinite))s.pos=null;
- s.son=s.son&&typeof s.son=='object'?{a:s.son.a?1:0,c:s.son.c?1:0}:{a:0,c:0};
+ s.son=s.son&&typeof s.son=='object'?{a:s.son.a?1:0,c:s.son.c?1:0,p:s.son.p}:{a:0,c:0,p:0};
+ SONDA.conserta(s,o);TRALHA.conserta(s,o);
  s.ach=ACHADO.limpa(s.ach);
  if(!s.mist||typeof s.mist!='object'||Array.isArray(s.mist))s.mist=null;
  if(!s.gra||typeof s.gra!='object'||Array.isArray(s.gra))s.gra=null;

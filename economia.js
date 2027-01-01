@@ -145,7 +145,7 @@ function presencia(s,id,tam,e,h){const c=Math.round(ref(e)*P.cena[tam]*gasta(s,'
   s.pontos=(Array.isArray(s.pontos)?s.pontos:[]).filter(p=>p&&num(p.x)&&num(p.z)&&ENVS[p.e]).slice(0,LIM);for(const p of s.pontos){p.s=cl(p.s|0,0,3);p.n=cl(p.n|0,0,NOTAS.length-1);p.f=num(p.f)?p.f:9;p.h=num(p.h)?cl(p.h,0,24):0;p.m=cl(p.m|0,-1,1);if(!p.u||!sp[p.u.id]||!num(p.u.kg)||!num(p.u.h))p.u=null}
   s.merc=obj(s.merc);for(const k in s.merc){const q=s.merc[k];if(!q||!num(q.u)||!num(q.t)||q.u<=0||!sp[k]&&!/^[eogcrk]:/.test(k))delete s.merc[k]}
   const E=obj(s.enco);s.enco={l:(Array.isArray(E.l)?E.l:[]).filter(o=>o&&sp[o.id]&&ENVS[o.e]&&[o.n,o.f,o.q,o.ate,o.paga].every(num)&&o.n>0&&o.f>=0&&o.paga>0).slice(0,3),p:num(E.p)?E.p:0};
-  const r=obj(s.rend);s.rend={};for(const k of'veox')s.rend[k]=num(r[k])&&r[k]>0?r[k]:0;const t=obj(s.torn);s.torn={n:cl(t.n|0,0,NR-1),p:num(t.p)?Math.max(0,t.p):0,r:num(t.r)?Math.max(0,t.r):0};s.sinais=obj(s.sinais);if(!num(s.sinais.cheio))delete s.sinais.cheio;
+  const r=obj(s.rend);s.rend={};for(const k of'veox')s.rend[k]=num(r[k])&&r[k]>0?r[k]:0;const t=obj(s.torn);s.torn={n:cl(t.n|0,0,NR-1),p:num(t.p)?Math.max(0,t.p):0,r:num(t.r)?Math.max(0,t.r):0};s.sinais=obj(s.sinais);if(!num(s.sinais.cheio))delete s.sinais.cheio;for(const k of['susto','lento','bulha','mar','iscou'])if(!num(s.sinais[k])||s.sinais[k]<0)delete s.sinais[k];
   if(!s.ult||!sp[s.ult.id]||![s.ult.x,s.ult.z,s.ult.kg,s.ult.h].every(num))s.ult=null;return s}
  const NOVO=()=>({pontos:[],merc:{},enco:{l:[],p:0},fiado:0,troco:0,pulo:0,rend:{v:0,e:0,o:0,x:0},torn:{n:0,p:0,r:0},sinais:{},ult:null});
 

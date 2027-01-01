@@ -121,6 +121,8 @@ const FB=b=>BOATS[b===undefined?S.boat:b].f;
 const ORDEM_B=[0,1,2,3,4],TRONCO=[0,1,2,3,4];
 // Peça nova nasce com off:1 e não aparece na loja. Com ?tudo no endereço aparece, para testar. Quem tem so:1 nunca se compra
 const TUDO=typeof location=='object'&&!!location&&/[?&]tudo\b/.test(location.search||''),VENDE=x=>!!x&&!x.so&&(!x.off||TUDO);
+// Número vindo do save. INTEIRO: de 0 a n-1, ou -1 se não presta (número guardado como texto vale). POSSE: as peças compradas, sem repetir e sempre com a primeira
+const INTEIRO=(v,n)=>{const q=typeof v=='string'&&/^\d{1,6}$/.test(v)?+v:v;return Number.isInteger(q)&&q>=0&&q<n?q:-1},POSSE=(l,n)=>{const r=[...new Set((Array.isArray(l)?l:[]).map(v=>INTEIRO(v,n)).filter(v=>v>=0))];return r.includes(0)?r:[0,...r]};
 const GEAR={
  boia:{n:'Boia sensível',cost:220,txt:'Mais tempo para fisgar quando o peixe morde.'},
  ima:{n:'Ímã de tesouro',cost:600,txt:'Baús aparecem com o dobro da frequência.'},
