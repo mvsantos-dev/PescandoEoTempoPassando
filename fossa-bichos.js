@@ -244,7 +244,7 @@ amb:U.ca.map((v,j)=>v*[1.15,1.05,.95][j]+.001),nev:(D>25?.013:.017)+.06*sm(572,6
     if(Z>-2&&c0!==null)pinta(M.pepino,{R:giro(1.02,0,0),P:[q[0],y0+q[2],Z],gr:[6,17,.3,0],con:.12});if(c0!==null&&Z>-7)junto(()=>{pinta(M.rastroA,{P:[0,y0,b],gr:[.5,1.7,.4,0],con:.3});if(d.f=='beirada'&&(d.pz||0)<3&&z<FOSSA.LUGAR.pat-.05)pinta(M.marcas,{P:[0,y0+.005,-(d.pz||0)],gr:[1,3,.5,0]})})}
    else if(d.f=='fica'){const g=zz=>zz-(d.motorE?d.andou||0:0),X0=(d.px||0),Zf=mem.pzF,mx=FOSSA.MED[d.modo]||FOSSA.MED.inteiro,zx=d.motorE?mx.xeno:mx.perto;if(!M.rastroB&&solo.chao)faz('rastroB',rastro([[-.34,0],[.1,-.5],[.9,-1.2],[1.1,-2.3],[.1,-3.3],[-1.6,-3.6]],p=>noChao(p.map(q=>[q[0]+X0,q[1]+8.6+Zf]))));
     const px=noChao([[-.34+X0,8.6+Zf],[.62+X0,zx+Zf]]);if(g(8.6)>-1)pinta(M.pepino,{R:giro(-.9,0,0),P:[-.34,chao+px[0],g(8.6)],gr:[6,17,.3,0],con:.12});if(M.rastroB&&g(8.6)>-4)junto(()=>pinta(M.rastroB,{P:[0,chao,g(8.6)],gr:[.5,1.7,.4,0],con:.3}));
-    if(g(zx)>-1&&g(zx)<15)pinta(M.xeno,{R:giro(.7,0,0),P:[.62,chao+px[1]-.006,g(zx)],gr:[5,13,1.2,0],con:.55})}
+    if(g(zx)>-1&&g(zx)<15)pinta(M.xeno,{R:giro(.7,0,0).map(v=>v*1.35),P:[.62,chao+px[1]-.006,g(zx)],gr:[5,13,1.2,0],con:.55})}
    if(d.f=='grilo'&&!d.fio.perto&&(d.pz||0)-mem.z0<3&&c0>.05)junto(()=>pinta(M.marcas,{P:[0,chao+noChao([[mem.x0,mem.z0]])[0]+.005,mem.z0-(d.pz||0)],gr:[1,3,.5,0]}))}
 
   // ---- um punhado de lama escorrega da quina por baixo do barco, cai abrindo e some: é a única coisa que diz que ali não há chão. Só quem olha os pés vê

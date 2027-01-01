@@ -55,7 +55,7 @@ const FOSSA=(()=>{
  const SUBIDA={inteiro:tre('corre:0:5 grilo:0:11 vazio:3300:7 luzes:600:18 azul:16:10 tona:0:15'),curto:tre('corre:0:3 grilo:0:11 vazio:3300:4 luzes:600:10 azul:16:6 tona:0:11')};
  for(const o of[PENUMBRA,ESCURO,SUBIDA])o.calmo=o.inteiro;
  // medidas que mudam do inteiro para o curto: tempo até parar na água fria, metros até a beirada, metros de parede, onde o "cadê" começa, metros até o Grilo, metros de passeio, onde está o xenofióforo (e onde, para quem perdeu um motor e não anda), e a folga do último trecho do patamar
- const MED={inteiro:{agua:16.5,borda:30,parede:28,cade:10890,grilo:26,passeio:11,xeno:13,perto:5.4,freia:[10410,5,10598,5]},curto:{agua:10.5,borda:20,parede:20,cade:10894,grilo:17,passeio:7,xeno:9,perto:5.4,freia:[10410,4,10601,4]}};MED.calmo=MED.inteiro;
+ const MED={inteiro:{agua:16.5,borda:30,parede:28,cade:10890,grilo:26,passeio:11,xeno:14.6,perto:5.4,freia:[10410,5,10598,5]},curto:{agua:10.5,borda:20,parede:20,cade:10894,grilo:17,passeio:7,xeno:10.6,perto:5.4,freia:[10410,4,10601,4]}};MED.calmo=MED.inteiro;
 
  // ---------- Falas ----------
  // O número é o da tabela 2.5 do plano. 39 a 42 são as que lá não têm número. 42 fica no lugar da 34 para quem já trouxe o Grilo uma vez
@@ -339,7 +339,7 @@ const FOSSA=(()=>{
  let dt0=1/120;
  const VEM=1.7;
  // para onde a vista se inclina sozinha: 1 é a janela dos pés. Curto, e só onde o que importa está embaixo
- const olhaPes=d=>d.f=='queda1'?d.k==2&&d.aux<4.2:d.f=='queda2'?d.t>.6&&d.t<4.4:d.f=='beirada'?d.k==2&&d.borda<2.2||d.k==3&&d.aux<1.4:d.f=='cade'?d.t>4&&d.z<L.fundo-11:d.f=='peso'?d.t>.9&&d.t<(d.seco?2.6:4):false;
+ const olhaPes=d=>d.f=='queda1'?d.k==2&&d.aux<4.2:d.f=='queda2'?d.t>.6&&d.t<4.4:d.f=='beirada'?d.k==2&&d.borda<2.2||d.k==3&&d.aux<1.4:d.f=='cade'?d.t>4&&d.z<L.fundo-11:d.f=='peso'?d.t>.9&&d.t<(d.seco?2.6:8.4):false;
  // mando: agir 0 ou 1 (segurando). a, chama, farol, vigia: contas que só sobem, um aperto cada. sobe: 1 quando a alavanca foi confirmada. mexe: conta que sobe quando a pessoa vira a vista. copo: 0 a 2, o desenho do copinho
  function passo(d,dt,m){if(d.fim)return d;dt0=dt;const o=d.m0||(d.m0={a:m.a|0,chama:m.chama|0,farol:m.farol|0,vigia:m.vigia|0,mexe:m.mexe|0});
   d.T+=dt;d.ta=d.t;d.t+=dt;d.quer=1;d.motor*=1-Math.min(1,dt*3);d.chamou=0;
