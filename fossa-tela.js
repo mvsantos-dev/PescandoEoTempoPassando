@@ -23,7 +23,7 @@
 #fos .ch{left:16px;bottom:var(--le,16px)}#fos .fa{left:16px;bottom:calc(var(--le,16px) + 58px)}#fos .vi{left:16px;bottom:calc(var(--le,16px) + 116px)}#fos .su{left:16px;bottom:calc(var(--le,16px) + 174px);color:#ffb3a6;box-shadow:0 0 0 3px #7c2c22;overflow:hidden}#fos .su i{position:absolute;left:0;top:0;bottom:0;width:0;background:#c93a30;opacity:.55}#fos .su.on{background:#4a130d;box-shadow:0 0 0 3px #ff8d7a}#fos .su small{font-size:15px;margin-left:7px;color:#c98a7e}
 #fos .pz{right:16px;top:14px;min-height:44px;font-size:18px}#fos .ch,#fos .fa,#fos .vi,#fos .su,#fos .pz{transition:opacity .9s}#fos.quieto .ch,#fos.quieto .fa,#fos.quieto .vi,#fos.quieto .su,#fos.quieto .pz{opacity:.24}#fos.negro .ch,#fos.negro .fa,#fos.negro .vi,#fos.negro .su,#fos.negro .pz{opacity:0;transition:opacity .25s}#fos .su.ja,#fos .su.on{opacity:1!important;transition:none}
 #fos .pa{position:absolute;inset:0;background:rgba(0,0,0,.72);display:grid;place-content:center;gap:14px;text-align:center;font-size:30px}#fos .pa[hidden]{display:none}#fos .pa button{position:static;min-width:220px;min-height:60px;font-size:24px}
-#fos canvas{position:absolute;left:50%;bottom:8vh;transform:translate(-50%,0);width:min(56vw,480px,80vh);height:auto;image-rendering:pixelated}
+#fos canvas{position:absolute;left:50%;bottom:var(--mb,8vh);transform:translate(-50%,0);width:min(56vw,480px,80vh);height:auto;image-rendering:pixelated}
 #fos .co{position:absolute;right:16px;bottom:var(--cob,110px);display:flex;gap:10px}#fos .co canvas{position:static;transform:none;width:84px;padding:4px;background:#0b1f20;box-shadow:0 0 0 3px #2b4b4b;cursor:pointer}#fos .co canvas.on{box-shadow:0 0 0 4px #ffd48a}#fos .co[hidden]{display:none}
 #fos h3{position:absolute;left:0;right:0;top:46%;margin:0;padding:0 20px;text-align:center;font-size:36px;font-weight:400;line-height:1.25;color:#dff3ea;transition:opacity .7s;opacity:0}#fos h3.on{opacity:1}
 @media(max-aspect-ratio:1/1){#fos .ag{left:16px;right:16px;bottom:16px;width:auto}#fos .ch,#fos .fa,#fos .vi,#fos .su{bottom:108px;padding:6px 0;width:calc(25% - 17px);text-align:center}#fos .su small{display:block;margin:0;line-height:1}#fos p{top:70px}#fos .ch{left:16px}#fos .fa{left:calc(25% + 8px)}#fos .vi{left:calc(50% + 2px)}#fos .su{left:calc(75% - 2px)}#fos .co{right:0;left:0;bottom:172px;justify-content:center}}@media(max-aspect-ratio:1/1) and (max-height:700px){#fos .ag{min-height:62px}#fos .ch,#fos .fa,#fos .vi,#fos .su{bottom:88px;min-height:46px}#fos .co{left:18px;right:auto;bottom:88px;gap:9px}#fos .co canvas{width:64px}}
@@ -35,8 +35,8 @@
  const solta=()=>{fontes.clear();mando.agir=0;sub=0;puxa=false;arr=null;seta.x=seta.y=0};
  // alguém usou um botão ou mexeu na vista: eles voltam a aparecer. O botão grande não conta: é ele que se segura quase o tempo todo
  const escuro=()=>d&&(d.apagado>.05||d.olhos>.3);
- // com tudo apagado eles somem na hora, e só um toque ou uma tecla os traz: mexer no mouse, não
- const aqui=()=>{mexeu=0;if(ui)ui.classList.remove('quieto','negro')};
+ // com tudo apagado eles somem na hora, e só um toque ou uma tecla os traz, por 3 s: mexer no mouse, não
+ let pediu=0;const aqui=()=>{mexeu=0;pediu=1;if(ui)ui.classList.remove('quieto','negro')};
  FOSSA.pausa=on=>{if(!FOSSA.on||!ui||d.fim||on==parada)return;parada=on;solta();aqui();ui.q.pa.hidden=!on;const A=SND.ac;if(A)try{on?A.suspend():A.resume()}catch(e){}if(on)ui.q.pa.lastChild.focus()};
  const noMar=()=>d&&d.i>=3&&d.i<17,daSubir=()=>d&&!d.subindo&&d.i<16&&!d.fim,escolhe=q=>{mando.copo=((q%3)+3)%3};
  const tecla=e=>{if(!FOSSA.on)return;const k=e.key.toLowerCase(),b=e.type=='keydown';if(k=='escape'||k=='p'){if(b&&!e.repeat){e.preventDefault();FOSSA.pausa(!parada)}return}if(parada){if(b&&k.startsWith('arrow')){e.preventDefault();const l=[...ui.q.pa.querySelectorAll('button')];l[(l.indexOf(document.activeElement)+1)%l.length].focus()}return}const s={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,1],arrowdown:[0,-1]}[k];
@@ -136,7 +136,7 @@
   if(seta.x||seta.y){olhar.tx=clamp(olhar.tx+seta.x*dt*.7,-LADO,LADO);olhar.ty=clamp(olhar.ty+seta.y*dt*.5,-ALTO,ALTO)}
   olhar.y=dentro(olhar.y,olhar.tx,1-Math.exp(-dt*9));olhar.p=dentro(olhar.p,olhar.ty,1-Math.exp(-dt*9));if(Math.hypot(olhar.y-ry,olhar.p-rp)>3*GR){ry=olhar.y;rp=olhar.p;mando.mexe++}
   // os botões que ninguém usa somem quase de todo, e de todo quando a cena é o escuro. Continuam funcionando
-  mexeu+=dt;if(ui){ui.classList.toggle('quieto',mexeu>3);ui.classList.toggle('negro',mexeu>.2&&escuro()||mexeu>4&&(d.i==7||d.i==8||d.i==12))}
+  mexeu+=dt;if(ui){ui.classList.toggle('quieto',mexeu>3);if(!escuro())pediu=0;ui.classList.toggle('negro',(mexeu>3||!pediu)&&escuro()||mexeu>4&&(d.i==7||d.i==8||d.i==12))}
   // a vista se inclina sozinha para os pés (d.mira). Mexeu na vista, a pessoa manda: volta devagar até a próxima vez
   if(d.mira<=0)mi0=null;else if(!mi0)mi0=[olhar.tx,olhar.ty,0];if(mi0&&Math.hypot(olhar.tx-mi0[0],olhar.ty-mi0[1])>7*GR)mi0[2]=1;mi+=((mi0&&!mi0[2]?d.mira:0)-mi)*(1-Math.exp(-dt*(mi0&&mi0[2]?2.2:9)));if(mi<.002)mi=0;
   // trocar de vigia: a cabeça desce até os pés, e a cabine passa diante dos olhos
@@ -161,7 +161,8 @@ function desenha(){const V=FOSSA.V,{W,H,r,e:am,fora}=folha(),x=$('#fv').getConte
   const a=1-(1-esc)*(1-d.olhos*.985);if(a>.004)tinta(a)}
  // sem janela e sem nome de tecla nas falas: letra por letra, e a tira some no fim
  // os botões nunca tapam o painel nem o bilhete à esquerda dele (bx e BW em fossa3d.js): se não cabem ao lado, sobem
- function ajeita(){const r=FOSSA.V&&FOSSA.V.ret;if(!r)return;const k=innerWidth/r[4],j=[innerWidth,innerHeight,ui.q.ag.offsetHeight,...r].join();if(j==lugar)return;lugar=j;const e=r[0]*k,di=innerWidth-(r[0]+r[2])*k,ac=innerHeight-r[1]*k+12,cabe=di>=150,b=cabe?16:ac,v=(n,x)=>ui.style.setProperty(n,Math.round(x)+'px');v('--agw',cabe?Math.min(230,di-26):210);v('--agb',b);v('--pb',ac);v('--le',e<124?ac:r[4]>r[2]+136?Math.min(ac+6*k,innerHeight-236):16);v('--cob',Math.max(b+(ui.q.ag.offsetHeight||76)+14,di>=300?0:ac))}
+ // --mb: onde fica o tampo da mesa do convés, que com a tela em pé está mais alto
+ function ajeita(){const r=FOSSA.V&&FOSSA.V.ret;if(!r)return;const k=innerWidth/r[4],j=[innerWidth,innerHeight,ui.q.ag.offsetHeight,...r].join();if(j==lugar)return;lugar=j;const e=r[0]*k,di=innerWidth-(r[0]+r[2])*k,ac=innerHeight-r[1]*k+12,cabe=di>=150,b=cabe?16:ac,v=(n,x)=>ui.style.setProperty(n,Math.round(x)+'px');v('--agw',cabe?Math.min(230,di-26):210);v('--mb',innerHeight*(.5-.252/Math.max(.6,.66*innerHeight/innerWidth)));v('--agb',b);v('--pb',ac);v('--le',e<124?ac:r[4]>r[2]+136?Math.min(ac+6*k,innerHeight-236):16);v('--cob',Math.max(b+(ui.q.ag.offsetHeight||76)+14,di>=300?0:ac))}
  // quão alto a fita toca no segundo s: gemido, hélice, ronco, estalo e motorzinho, nas horas que fossa-som.js dá
  const daFita=(s,x)=>{const q=FOSSA.A&&FOSSA.A.FITA?FOSSA.A.FITA(x):null;let v=.1;if(q)for(const[k,n,f]of[['baleia',2.6,.62],['helice',1.5,.5],['terra',1.9,.72],['estalo',.9,1],['motor',q.fim-q.motor,.58]]){const a=(s-q[k])/n;if(a>0&&a<1)v=Math.max(v,k=='estalo'?1-a*.8:f*(k=='motor'?.3+.7*a:Math.sin(Math.PI*a)))}return s>(q?q.fim:0)?0:v};
  const mostra=(e,on)=>{if(e.hidden==on)e.hidden=!on};
